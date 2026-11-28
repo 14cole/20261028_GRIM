@@ -1,0 +1,17 @@
+{
+ "tree": "cand",
+ "TE": {
+  "regions": 33,
+  "requests": 84,
+  "set_bytes_mib": 0.46282196044921875,
+  "traced_retained_mib": 0.48552703857421875,
+  "traced_peak_mib": 0.4925346374511719
+ },
+ "TM": {
+  "regions": 33,
+  "requests": 84,
+  "set_bytes_mib": 0.5113449096679688,
+  "traced_retained_mib": 0.5340499877929688,
+  "traced_peak_mib": 0.5410575866699219
+ }
+}

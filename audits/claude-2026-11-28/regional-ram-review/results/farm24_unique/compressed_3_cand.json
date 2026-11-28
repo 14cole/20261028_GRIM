@@ -1,0 +1,62 @@
+{
+ "tree": "cand",
+ "backend": "compressed",
+ "threads": 2,
+ "angles": 240,
+ "panels_per_side": 3,
+ "linear_backend": "cpu_hmatrix",
+ "panels": 2272,
+ "nodes": 2272,
+ "unknowns": 3808,
+ "residual_norm_max": 6.205428937550428e-15,
+ "quality_passed": true,
+ "wall_s": 31.576,
+ "rss_before_mib": 71.02,
+ "peak_rss_mib": 562.63,
+ "largest_child_peak_rss_mib": 72.27,
+ "operator_plan_calls": 6,
+ "plans": [
+  {
+   "polarization": "TE",
+   "groups": 4,
+   "requests": 84,
+   "plain": 68,
+   "weighted": 16,
+   "membership_slots": 252,
+   "distinct_membership_objects": 85,
+   "frozen": 204,
+   "membership_entries": 97472,
+   "entries_in_distinct_objects": 6944,
+   "regions": 33,
+   "interfaces": 40,
+   "distinct_wavenumbers": 4
+  },
+  {
+   "polarization": "TM",
+   "groups": 4,
+   "requests": 84,
+   "plain": 68,
+   "weighted": 16,
+   "membership_slots": 252,
+   "distinct_membership_objects": 93,
+   "frozen": 204,
+   "membership_entries": 97472,
+   "entries_in_distinct_objects": 8064,
+   "regions": 33,
+   "interfaces": 40,
+   "distinct_wavenumbers": 4
+  }
+ ],
+ "stage_seconds": {
+  "operators": 17.869934436000676,
+  "hmatrix_norms": 0.15273348100004114,
+  "hmatrix_validation": 0.043533979999892836,
+  "hmatrix_assembly": 23.867721675999974,
+  "compressed_assembly": 25.690338378000206,
+  "factorization": 2.2087251740001648,
+  "excitation": 0.09075642799984962,
+  "linear_solve": 2.6198751839997385,
+  "rhs_compression": 2.625801698000032,
+  "far_field": 0.03184144700003344
+ }
+}

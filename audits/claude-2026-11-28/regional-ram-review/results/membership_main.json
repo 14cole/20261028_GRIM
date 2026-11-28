@@ -1,0 +1,49 @@
+{
+ "tree": "main",
+ "polarizations": {
+  "TE": {
+   "requests": 53,
+   "plain": 27,
+   "weighted": 26,
+   "wavenumber_groups": 4,
+   "regions": 6,
+   "regions_sharing_a_wavenumber": 2,
+   "interfaces_between_equal_wavenumbers": 4,
+   "mixed_pec_impedance_interfaces": 5,
+   "same_keys_as_reference": true,
+   "memberships_equal_reference": true,
+   "membership_slots": 159,
+   "distinct_objects": 159,
+   "objects_with_several_owners": 0,
+   "shared_objects_mutable": 0,
+   "in_place_changes_refused_on_shared": "0 of 0",
+   "other_requests_changed": [],
+   "fresh_plan_unchanged": true,
+   "layout_nodes_unchanged": true,
+   "pickled_copy_equal": true,
+   "original_unchanged_after_copy_modified": true
+  },
+  "TM": {
+   "requests": 53,
+   "plain": 27,
+   "weighted": 26,
+   "wavenumber_groups": 4,
+   "regions": 6,
+   "regions_sharing_a_wavenumber": 2,
+   "interfaces_between_equal_wavenumbers": 4,
+   "mixed_pec_impedance_interfaces": 5,
+   "same_keys_as_reference": true,
+   "memberships_equal_reference": true,
+   "membership_slots": 159,
+   "distinct_objects": 159,
+   "objects_with_several_owners": 0,
+   "shared_objects_mutable": 0,
+   "in_place_changes_refused_on_shared": "0 of 0",
+   "other_requests_changed": [],
+   "fresh_plan_unchanged": true,
+   "layout_nodes_unchanged": true,
+   "pickled_copy_equal": true,
+   "original_unchanged_after_copy_modified": true
+  }
+ }
+}

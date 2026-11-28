@@ -1,0 +1,4 @@
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+4
+ 17:45:47 up 2 min,  0 user,  load average: 0.70, 0.24, 0.08
+3.13.18 2.4.6 1.17.1
