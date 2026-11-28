@@ -1,11 +1,12 @@
 # GHOST efficiency after the November 28 merges
 
-The first change worth trying is sharing row memberships when many dielectric interfaces border the same region. A complete 3,072-unknown Compressed solve peaked about 21 MiB lower on two run orders. The experimental code is available separately from the evidence. The largest measured whole-solve time saving was a narrower Local mesh sizing change, with a 32% improvement on one eligible smooth contour. It did not change the repository airfoil's mesh. The 32 GB Windows Dense comparison remains open.
+GHOST now shares row memberships when several requests use the same dielectric region. This reduces the memory held by the plan. The effect on peak solver-process RAM depends on the geometry. Claude measured median savings of 0.25–1.13% in the three comparisons with disjoint observed ranges. Four comparisons overlapped. The earlier 4.85% saving applies to one 32-region fixture. The change was merged in PR #6. The narrow Local mesh experiment and native 32 GB Windows Dense qualification retain their separate status. [Integration and independent measurements](REGIONAL_REVIEW.md)
 
 | Item | Location |
 |---|---|
 | Baseline | `main` at `38ce928f01784518ab2a569e850af3cd58613956` |
-| Ready to test, regional RAM change alone | `codex/ghost-regional-membership-ram-2026-11-28` at `e65851369080952987c35f501e90a85dbb955b0d` |
+| Reviewed regional RAM change, merged in PR #6 | `codex/ghost-regional-membership-ram-2026-11-28` at `e65851369080952987c35f501e90a85dbb955b0d` |
+| Merge commit on main | `c11417f7d6b4afe548e8125b29828884b81ab5b1` |
 | Evidence only | `codex/ghost-efficiency-round-2026-11-28`, adjacent `EVIDENCE.zip` |
 | Local, assembly and Windows experiments | Source patches, drivers, fixtures, per-process measurements and numerical outputs in the archive |
 
@@ -48,7 +49,7 @@ The candidate changes one planning function. Requests for a source in the same p
 | Unique membership storage in a plan on that job | 10.23 MiB | 0.19 MiB |
 | Separate 65,536-unknown plan, peak traced allocation during layout and planning | 215.04 MiB | 25.44 MiB |
 
-The complete job used 32 disjoint lossy dielectric interfaces, 3,072 unknowns per polarization and 180 monostatic angles. The median reduction in process peak was 20.83 MiB (4.85%). All 18 numeric columns, including angle-by-angle residuals, matched byte for byte. Small mixed-material Dense and Compressed controls showed essentially flat process memory. The larger 65,536-unknown measurement ended before assembly. Existing admission limits should stay in place.
+The complete job used 32 disjoint lossy dielectric interfaces, 3,072 unknowns per polarization and 180 monostatic angles. On this fixture the median reduction in solver-process peak RSS was 20.83 MiB (4.85%). Since the original study, a second host and different geometries showed smaller or unresolved differences. The release carries no general percentage claim for peak RAM. All 18 numeric columns, including angle-by-angle residuals, matched byte for byte. Small mixed-material Dense and Compressed controls showed essentially flat process memory. The larger 65,536-unknown measurement ended before assembly. Existing admission limits should stay in place.
 
 A separate review derived memberships independently for 30 TE/TM requests. The case included equal wavenumbers, partially overlapping memberships and weighted conductors. The production tile worker executed in a separate spawned process. All ten returned coefficient matrices matched across revisions. A separate Standard-certified test of the published candidate on the 15 GHz airfoil reached 17,086 unknowns and 360 incident angles. All 24 saved numerical arrays matched merged main byte for byte, including the 720 complex samples and stored residuals. The maximum stored residual was 2.49 × 10⁻¹⁴. Different instrumentation and process affinity make the airfoil comparison a field-regression check only.
 
