@@ -1,0 +1,55 @@
+{
+ "tree": "main",
+ "experiment": "rebuild",
+ "n": 5760,
+ "columns": 256,
+ "operator_tolerance": 1e-12,
+ "sample_rows": 64,
+ "clean": {
+  "basis_columns": 47,
+  "max_exact": 2.1573523529981693e-14,
+  "max_retained": 1.170127839963876e-16
+ },
+ "design": {
+  "basis_to_column_error_ratio": 1.69554494631815,
+  "eps": 1.4443390192811039e-15,
+  "basis_columns_over_limit": 0,
+  "max_basis_error": 8.170831576188096e-13,
+  "requested_columns_over_limit": 39,
+  "max_requested_error": 1.3673885611736456e-12
+ },
+ "first_half": {
+  "tolerance_before": 1e-12,
+  "outcome": "returned",
+  "columns_returned": 128,
+  "returned_columns_over_exact_limit": 0,
+  "max_exact_error_of_returned": 1.4586649232542287e-14,
+  "max_retained_error_of_returned": 9.120030132411998e-17,
+  "all_finite": true,
+  "tolerance_after": 1e-12,
+  "rebuilt": false,
+  "discrepancy_still_active": false,
+  "solved_columns": 31,
+  "fallback_batches": 0,
+  "fallback_columns": 0,
+  "retained_basis_after": 31,
+  "sampled_rejection": null
+ },
+ "second_half": {
+  "tolerance_before": 1e-12,
+  "outcome": "returned",
+  "columns_returned": 128,
+  "returned_columns_over_exact_limit": 0,
+  "max_exact_error_of_returned": 1.95362796292089e-14,
+  "max_retained_error_of_returned": 4.5316474541198554e-14,
+  "all_finite": true,
+  "tolerance_after": 1e-13,
+  "rebuilt": true,
+  "discrepancy_still_active": false,
+  "solved_columns": 22,
+  "fallback_batches": 0,
+  "fallback_columns": 0,
+  "retained_basis_after": 53,
+  "sampled_rejection": 2.392590190865672e-11
+ }
+}

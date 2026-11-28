@@ -1,0 +1,9 @@
+{
+ "tree": "pr7b",
+ "ram_cap_gib": 0.35,
+ "angles": 360,
+ "outcome": "MemoryError: The multi_region 2-D solve requires an estimated 0.36 GiB, but 15.09 GiB is currently available; the safe allocation limit is 0.35 GiB. Planned system: 5760 DOFs across 2 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or",
+ "wall_s": 0.35,
+ "peak_rss_mib": 103.2,
+ "batches": []
+}

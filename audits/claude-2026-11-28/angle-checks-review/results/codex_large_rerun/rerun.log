@@ -1,0 +1,128 @@
+batch 8240 256 HMatrixFactor True [8.231151909623398e-16, 8.231151909623397e-16, 7.827197966157278e-14, 7.827197966157278e-14]
+batch 8240 104 HMatrixFactor True [6.683732706232987e-16, 6.683732706232988e-16, 6.81704898515584e-14, 6.81704898515584e-14]
+batch 8240 256 HMatrixFactor True [1.7554363538975415e-15, 1.7554363538975415e-15, 4.139416318306297e-14, 4.139416318306297e-14]
+batch 8240 104 HMatrixFactor True [2.6707653601511973e-15, 2.6707653601511973e-15, 4.4441895751086626e-14, 4.444189575108663e-14]
+end True 33.96863690200007 {'VmPeak': 1011544064, 'VmHWM': 689741824, 'VmRSS': 374603776, 'VmSize': 684052480}
+batch 8240 256 HMatrixFactor True [8.231151909623398e-16, 8.231151909623397e-16, 7.827197966157278e-14, 7.827197966157278e-14]
+batch 8240 104 HMatrixFactor True [6.683732706232987e-16, 6.683732706232988e-16, 6.81704898515584e-14, 6.81704898515584e-14]
+batch 8240 256 HMatrixFactor True [1.7554363538975415e-15, 1.7554363538975415e-15, 4.139416318306297e-14, 4.139416318306297e-14]
+batch 8240 104 HMatrixFactor True [2.6707653601511973e-15, 2.6707653601511973e-15, 4.4441895751086626e-14, 4.444189575108663e-14]
+end True 33.507994386000064 {'VmPeak': 1012183040, 'VmHWM': 690311168, 'VmRSS': 356343808, 'VmSize': 665710592}
+batch 8240 128 HMatrixFactor True [6.119163679310727e-16, 6.119163679310728e-16, 8.962580899694603e-14, 8.962580899694604e-14]
+batch 8240 128 HMatrixFactor True [7.089007005334231e-16, 7.089007005334231e-16, 1.0422736534082242e-13, 1.0422736534082241e-13]
+batch 8240 104 HMatrixFactor True [6.961446311348945e-16, 6.961446311348945e-16, 9.37098216732817e-14, 9.370982167328171e-14]
+batch 8240 128 HMatrixFactor True [8.614801513955748e-16, 8.614801513955748e-16, 7.238204008920795e-14, 7.238204008920796e-14]
+batch 8240 128 HMatrixFactor True [5.975181708025421e-16, 5.975181708025421e-16, 8.987813106282238e-14, 8.987813106282238e-14]
+batch 8240 104 HMatrixFactor True [6.24711920737156e-16, 6.24711920737156e-16, 5.371999469680816e-14, 5.371999469680817e-14]
+end True 48.29996391000009 {'VmPeak': 786124800, 'VmHWM': 476454912, 'VmRSS': 272146432, 'VmSize': 581144576}
+batch 8240 128 HMatrixFactor True [6.119163679310727e-16, 6.119163679310728e-16, 8.962580899694603e-14, 8.962580899694604e-14]
+batch 8240 128 HMatrixFactor True [7.089007005334231e-16, 7.089007005334231e-16, 1.0422736534082242e-13, 1.0422736534082241e-13]
+batch 8240 104 HMatrixFactor True [6.961446311348945e-16, 6.961446311348945e-16, 9.37098216732817e-14, 9.370982167328171e-14]
+batch 8240 128 HMatrixFactor True [8.614801513955748e-16, 8.614801513955748e-16, 7.238204008920795e-14, 7.238204008920796e-14]
+batch 8240 128 HMatrixFactor True [5.975181708025421e-16, 5.975181708025421e-16, 8.987813106282238e-14, 8.987813106282238e-14]
+batch 8240 104 HMatrixFactor True [6.24711920737156e-16, 6.24711920737156e-16, 5.371999469680816e-14, 5.371999469680817e-14]
+end True 48.68091232099982 {'VmPeak': 788070400, 'VmHWM': 477310976, 'VmRSS': 276246528, 'VmSize': 586268672}
+end False 0.5405316470000798 {'VmPeak': 384245760, 'VmHWM': 121225216, 'VmRSS': 120659968, 'VmSize': 371036160}
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/rerun_large/run.py", line 127, in <module>
+    result=solver.solve_monostatic_rcs_2d(snap,[args.ghz],list(range(360)),geometry_units='meters',strict_quality_gate=True,
+          execution_options=dict(factorization='compressed',assembly_threads=1,blas_threads=1,rhs_compression='auto',
+               basis_order=1,mesh_strategy='global',ram_budget_gib=args.budget))
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 787, in call
+    return invoke_configured(args,kwargs,admission)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/twod/assembly/session.py", line 106, in call
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/twod/solver.py", line 3542, in solve_monostatic_rcs_2d
+    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        geometry_snapshot=geometry_snapshot,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+        _shared_discretization_cache=shared_cache,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 780, in call
+    return invoke_configured(args,kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/metrics.py", line 241, in measured
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/cpu.py", line 224, in call
+    return invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainc1/tools/GHOST/ghost_backend/twod/solver.py", line 2642, in solve_monostatic_rcs_2d_single_polarization
+    raise MemoryError(
+    ...<15 lines>...
+    )
+MemoryError: The multi_region 2-D solve requires an estimated 0.44 GiB, but 15.12 GiB is currently available; the safe allocation limit is 0.25 GiB. Planned system: 8240 DOFs across 1 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.
+end False 0.49286525299999084 {'VmPeak': 384258048, 'VmHWM': 121749504, 'VmRSS': 121749504, 'VmSize': 372068352}
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/rerun_large/run.py", line 127, in <module>
+    result=solver.solve_monostatic_rcs_2d(snap,[args.ghz],list(range(360)),geometry_units='meters',strict_quality_gate=True,
+          execution_options=dict(factorization='compressed',assembly_threads=1,blas_threads=1,rhs_compression='auto',
+               basis_order=1,mesh_strategy='global',ram_budget_gib=args.budget))
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 787, in call
+    return invoke_configured(args,kwargs,admission)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/twod/assembly/session.py", line 106, in call
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/twod/solver.py", line 3504, in solve_monostatic_rcs_2d
+    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        geometry_snapshot=geometry_snapshot,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+        _shared_discretization_cache=shared_cache,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 780, in call
+    return invoke_configured(args,kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/metrics.py", line 241, in measured
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/cpu.py", line 224, in call
+    return invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr7/tools/GHOST/ghost_backend/twod/solver.py", line 2612, in solve_monostatic_rcs_2d_single_polarization
+    raise MemoryError(
+    ...<15 lines>...
+    )
+MemoryError: The multi_region 2-D solve requires an estimated 0.44 GiB, but 15.09 GiB is currently available; the safe allocation limit is 0.25 GiB. Planned system: 8240 DOFs across 1 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.
+{"n": 8240, "angles": 360, "polarizations": 2, "columns_of_output": 18, "equal_float64_values": 6480, "exact_fields": true, "left_batches": [256, 104, 256, 104], "right_batches": [256, 104, 256, 104], "exact_rows_per_factor": [112, 112, 112, 112], "reconstructed_independently_checked": 720, "all_independent_error_arrays_bit_identical": true, "max_errors_in_order": ["bounded_physical", "full_retained_scaled", "sample_physical", "sample_scaled"], "max_independent_errors": [[2.6707653601511973e-15, 2.6707653601511973e-15, 7.827197966157278e-14, 7.827197966157278e-14], [2.6707653601511973e-15, 2.6707653601511973e-15, 7.827197966157278e-14, 7.827197966157278e-14]], "production_max_checked_columns": 31, "production_max_single_gather_bytes": 4087040, "candidate_gate_seconds": 0.5375801929999398, "main_solver_and_replay_s": 33.96863690200007, "candidate_solver_and_replay_s": 33.507994386000064, "main_audit_extra_seconds": 1.8805279279999922, "candidate_audit_extra_seconds": 1.92233349599951, "solver_ram_cap_gib": 2.0, "enforced_process_address_space_bytes": 3221225472, "main_process_peak_rss_mib": 657.7890625, "candidate_process_peak_rss_mib": 658.33203125}
+{"n": 8240, "angles": 360, "polarizations": 2, "columns_of_output": 18, "equal_float64_values": 6480, "exact_fields": true, "left_batches": [128, 128, 104, 128, 128, 104], "right_batches": [128, 128, 104, 128, 128, 104], "exact_rows_per_factor": [112, 112, 112, 112, 112, 112], "reconstructed_independently_checked": 720, "all_independent_error_arrays_bit_identical": true, "max_errors_in_order": ["bounded_physical", "full_retained_scaled", "sample_physical", "sample_scaled"], "max_independent_errors": [[8.614801513955748e-16, 8.614801513955748e-16, 1.0422736534082242e-13, 1.0422736534082241e-13], [8.614801513955748e-16, 8.614801513955748e-16, 1.0422736534082242e-13, 1.0422736534082241e-13]], "production_max_checked_columns": 31, "production_max_single_gather_bytes": 4087040, "candidate_gate_seconds": 0.5609779920002893, "main_solver_and_replay_s": 48.68091232099982, "candidate_solver_and_replay_s": 48.29996391000009, "main_audit_extra_seconds": 1.9265259640001204, "candidate_audit_extra_seconds": 2.018089570000484, "solver_ram_cap_gib": 0.8, "enforced_process_address_space_bytes": 1288490188, "main_process_peak_rss_mib": 455.19921875, "candidate_process_peak_rss_mib": 454.3828125}

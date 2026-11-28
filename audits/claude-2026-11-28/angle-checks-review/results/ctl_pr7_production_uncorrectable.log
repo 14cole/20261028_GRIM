@@ -1,0 +1,25 @@
+{
+ "tree": "pr7",
+ "experiment": "production_uncorrectable",
+ "n": 5760,
+ "columns": 256,
+ "operator_tolerance": 1e-12,
+ "sample_rows": 64,
+ "clean": {
+  "basis_columns": 47,
+  "max_exact": 2.1573523529981693e-14,
+  "max_retained": 1.170127839963876e-16
+ },
+ "design": {
+  "basis_to_column_error_ratio": 1.69554494631815,
+  "eps": 1.4443390192811039e-15,
+  "basis_columns_over_limit": 0,
+  "max_basis_error": 8.170831576188096e-13,
+  "requested_columns_over_limit": 39,
+  "max_requested_error": 1.3673885611736456e-12
+ },
+ "production": {
+  "outcome": "raised HMatrixRejected",
+  "message": "Hierarchical solve failed its exact sample-row backward error (1.36e-12 > 1e-12). Dense override for this mesh at angle batch size 256 is estimated at 1.54 GiB; fits the currently estimated 13.46 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory "
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "tree": "main",
+ "experiment": "production_correctable",
+ "n": 5760,
+ "columns": 104,
+ "operator_tolerance": 1e-12,
+ "sample_rows": 64,
+ "clean": {
+  "basis_columns": 28,
+  "max_exact": 3.787093844479122e-15,
+  "max_retained": 8.99620150064117e-17
+ },
+ "design": {
+  "basis_to_column_error_ratio": 1.2080341117533837,
+  "eps": 1.0705580037249929e-15,
+  "basis_columns_over_limit": 0,
+  "max_basis_error": 8.035629229532835e-13,
+  "requested_columns_over_limit": 0,
+  "max_requested_error": 9.698599082162467e-13
+ },
+ "production_batches": [
+  {
+   "columns": 256,
+   "returned_columns_over_exact_limit": 39,
+   "max_exact_error": 1.3673885611736456e-12,
+   "operator_tolerance": 1e-12
+  },
+  {
+   "columns": 104,
+   "returned_columns_over_exact_limit": 0,
+   "max_exact_error": 1.5586146062969922e-14,
+   "operator_tolerance": 1e-13
+  }
+ ],
+ "production": {
+  "outcome": "published",
+  "linear_backend": "cpu_hmatrix",
+  "rows": {
+   "VV": 360,
+   "HH": 360
+  },
+  "residual_norm_max": 2.4249386380979972e-11,
+  "warnings": []
+ }
+}

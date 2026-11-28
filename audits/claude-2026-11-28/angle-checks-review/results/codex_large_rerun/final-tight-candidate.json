@@ -1,0 +1,594 @@
+{
+  "panels_per_edge": 2048,
+  "budget_gib": 0.8,
+  "rlimit_as_bytes": 1288490188,
+  "geometry_sha256": "847e44fee5d807b12c606f444f6ed6e7c65937844c457b4e1ddab47d408bf699",
+  "ghz": 2.0,
+  "instrumented": true,
+  "angles": "0, 1, ..., 359 deg",
+  "threads": 1,
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cgroup_memory": "9223372036854771712",
+  "batches": [
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 128,
+      "accepted": true,
+      "sweep_seconds": 0.6774772940000275,
+      "sample_calls": [
+        {
+          "width": 26,
+          "maximum": 1.9580427612417874e-13,
+          "seconds": 0.007575775000077556
+        },
+        {
+          "width": 31,
+          "maximum": 8.962580899694604e-14,
+          "seconds": 0.01157750299989857
+        },
+        {
+          "width": 31,
+          "maximum": 6.220788731073288e-14,
+          "seconds": 0.011853278999979011
+        },
+        {
+          "width": 31,
+          "maximum": 6.703083871796002e-14,
+          "seconds": 0.011649305999981152
+        },
+        {
+          "width": 31,
+          "maximum": 7.808445399703155e-14,
+          "seconds": 0.011655473000018901
+        },
+        {
+          "width": 4,
+          "maximum": 7.076060110854796e-14,
+          "seconds": 0.0036760340001364966
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 128,
+          "seconds": 0.10249775300007968,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            31,
+            4
+          ],
+          "combined_max": 8.962580899694604e-14,
+          "sampled_max": 8.962580899694604e-14
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 745283584,
+        "VmHWM": 428109824,
+        "VmRSS": 381341696,
+        "VmSize": 690688000
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 128,
+        "solved_columns": 26,
+        "accepted_batches": 1,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.926279906290542e-15,
+        "max_reconstructed_backward_error": 8.962580899694604e-14,
+        "retained_basis_columns": 26,
+        "reused_basis_batches": 0,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.42537703000016336,
+      "max_errors": [
+        6.119163679310727e-16,
+        6.119163679310728e-16,
+        8.962580899694603e-14,
+        8.962580899694604e-14
+      ]
+    },
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 128,
+      "accepted": true,
+      "sweep_seconds": 0.627154376000135,
+      "sample_calls": [
+        {
+          "width": 16,
+          "maximum": 3.053615798458564e-13,
+          "seconds": 0.004945699000018067
+        },
+        {
+          "width": 31,
+          "maximum": 7.084840495718137e-14,
+          "seconds": 0.01186717700011286
+        },
+        {
+          "width": 31,
+          "maximum": 6.951098445294974e-14,
+          "seconds": 0.011571818999982497
+        },
+        {
+          "width": 31,
+          "maximum": 8.5164182169601e-14,
+          "seconds": 0.01113188799990894
+        },
+        {
+          "width": 31,
+          "maximum": 1.0422736534082242e-13,
+          "seconds": 0.011775013000033141
+        },
+        {
+          "width": 4,
+          "maximum": 1.0077320514643992e-13,
+          "seconds": 0.0036101969999435823
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 128,
+          "seconds": 0.10212527199996657,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            31,
+            4
+          ],
+          "combined_max": 1.0422736534082242e-13,
+          "sampled_max": 1.0422736534082242e-13
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 758190080,
+        "VmHWM": 448704512,
+        "VmRSS": 448704512,
+        "VmSize": 758177792
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 256,
+        "solved_columns": 42,
+        "accepted_batches": 2,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.926279906290542e-15,
+        "max_reconstructed_backward_error": 1.0422736534082242e-13,
+        "retained_basis_columns": 42,
+        "reused_basis_batches": 1,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.3546463519999179,
+      "max_errors": [
+        7.089007005334231e-16,
+        7.089007005334231e-16,
+        1.0422736534082242e-13,
+        1.0422736534082241e-13
+      ]
+    },
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 104,
+      "accepted": true,
+      "sweep_seconds": 0.46735275500009266,
+      "sample_calls": [
+        {
+          "width": 11,
+          "maximum": 1.5720496511650257e-13,
+          "seconds": 0.004267041000048266
+        },
+        {
+          "width": 31,
+          "maximum": 9.370982167328171e-14,
+          "seconds": 0.010357655000007071
+        },
+        {
+          "width": 31,
+          "maximum": 5.5566335302357025e-14,
+          "seconds": 0.010478002000127162
+        },
+        {
+          "width": 31,
+          "maximum": 7.303857639398541e-14,
+          "seconds": 0.010431339999968259
+        },
+        {
+          "width": 11,
+          "maximum": 7.628548371578532e-14,
+          "seconds": 0.005334464000043226
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 104,
+          "seconds": 0.07411258900015127,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            11
+          ],
+          "combined_max": 9.370982167328171e-14,
+          "sampled_max": 9.370982167328171e-14
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 786124800,
+        "VmHWM": 476454912,
+        "VmRSS": 443031552,
+        "VmSize": 752373760
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 360,
+        "solved_columns": 53,
+        "accepted_batches": 3,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.926279906290542e-15,
+        "max_reconstructed_backward_error": 1.0422736534082242e-13,
+        "retained_basis_columns": 53,
+        "reused_basis_batches": 2,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.26846731100022225,
+      "max_errors": [
+        6.961446311348945e-16,
+        6.961446311348945e-16,
+        9.37098216732817e-14,
+        9.370982167328171e-14
+      ]
+    },
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 128,
+      "accepted": true,
+      "sweep_seconds": 0.6797452790001444,
+      "sample_calls": [
+        {
+          "width": 25,
+          "maximum": 9.073533922609821e-14,
+          "seconds": 0.007350965000114229
+        },
+        {
+          "width": 31,
+          "maximum": 4.3375377808644135e-14,
+          "seconds": 0.011436149000019213
+        },
+        {
+          "width": 31,
+          "maximum": 2.859058863668857e-14,
+          "seconds": 0.011318954999978814
+        },
+        {
+          "width": 31,
+          "maximum": 7.091930359115033e-14,
+          "seconds": 0.011461841000027562
+        },
+        {
+          "width": 31,
+          "maximum": 7.238204008920795e-14,
+          "seconds": 0.011424348999980793
+        },
+        {
+          "width": 4,
+          "maximum": 7.086061938065277e-14,
+          "seconds": 0.003627418000178295
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 128,
+          "seconds": 0.10250996099989607,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            31,
+            4
+          ],
+          "combined_max": 7.238204008920795e-14,
+          "sampled_max": 7.238204008920795e-14
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 786124800,
+        "VmHWM": 476454912,
+        "VmRSS": 388435968,
+        "VmSize": 697667584
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 128,
+        "solved_columns": 25,
+        "accepted_batches": 1,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.044310595898721e-15,
+        "max_reconstructed_backward_error": 7.238204008920795e-14,
+        "retained_basis_columns": 25,
+        "reused_basis_batches": 0,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.35179296300020724,
+      "max_errors": [
+        8.614801513955748e-16,
+        8.614801513955748e-16,
+        7.238204008920795e-14,
+        7.238204008920796e-14
+      ]
+    },
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 128,
+      "accepted": true,
+      "sweep_seconds": 0.6396241940001346,
+      "sample_calls": [
+        {
+          "width": 16,
+          "maximum": 5.631003096519197e-14,
+          "seconds": 0.004902460000039355
+        },
+        {
+          "width": 31,
+          "maximum": 8.809923594771645e-14,
+          "seconds": 0.011869286000091961
+        },
+        {
+          "width": 31,
+          "maximum": 8.987813106282238e-14,
+          "seconds": 0.011614185000098587
+        },
+        {
+          "width": 31,
+          "maximum": 4.8134040905751465e-14,
+          "seconds": 0.011376584999879924
+        },
+        {
+          "width": 31,
+          "maximum": 5.096972656967983e-14,
+          "seconds": 0.010954305000041131
+        },
+        {
+          "width": 4,
+          "maximum": 3.7310875976746496e-14,
+          "seconds": 0.003027242000143815
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 128,
+          "seconds": 0.10056010400012383,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            31,
+            4
+          ],
+          "combined_max": 8.987813106282238e-14,
+          "sampled_max": 8.987813106282238e-14
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 786124800,
+        "VmHWM": 476454912,
+        "VmRSS": 422187008,
+        "VmSize": 731418624
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 256,
+        "solved_columns": 41,
+        "accepted_batches": 2,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.044310595898721e-15,
+        "max_reconstructed_backward_error": 8.987813106282238e-14,
+        "retained_basis_columns": 41,
+        "reused_basis_batches": 1,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.33933853600001385,
+      "max_errors": [
+        5.975181708025421e-16,
+        5.975181708025421e-16,
+        8.987813106282238e-14,
+        8.987813106282238e-14
+      ]
+    },
+    {
+      "kind": "HMatrixFactor",
+      "n": 8240,
+      "width": 104,
+      "accepted": true,
+      "sweep_seconds": 0.4954952030000186,
+      "sample_calls": [
+        {
+          "width": 11,
+          "maximum": 3.119367830801662e-14,
+          "seconds": 0.0042501500001890236
+        },
+        {
+          "width": 31,
+          "maximum": 4.862379980323447e-14,
+          "seconds": 0.011142144999894299
+        },
+        {
+          "width": 31,
+          "maximum": 4.708998407029701e-14,
+          "seconds": 0.011080368999955681
+        },
+        {
+          "width": 31,
+          "maximum": 5.371999469680817e-14,
+          "seconds": 0.011046544999999242
+        },
+        {
+          "width": 11,
+          "maximum": 5.2092769710107023e-14,
+          "seconds": 0.005544567000015377
+        }
+      ],
+      "reconstruction_calls": [
+        {
+          "width": 104,
+          "seconds": 0.07917231300007188,
+          "exact_row_block_widths": [
+            31,
+            31,
+            31,
+            11
+          ],
+          "combined_max": 5.371999469680817e-14,
+          "sampled_max": 5.371999469680817e-14
+        }
+      ],
+      "usage_pre_replay": {
+        "VmPeak": 786124800,
+        "VmHWM": 476454912,
+        "VmRSS": 452640768,
+        "VmSize": 762003456
+      },
+      "stats": {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 360,
+        "solved_columns": 52,
+        "accepted_batches": 3,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 1.044310595898721e-15,
+        "max_reconstructed_backward_error": 8.987813106282238e-14,
+        "retained_basis_columns": 52,
+        "reused_basis_batches": 2,
+        "hint_probe": true,
+        "hint_recorded": true
+      },
+      "memory_caps": {
+        "explicit_ram_budget": 0.8
+      },
+      "stable_budget_gib": 0.8,
+      "phase_peak_bytes": {
+        "assembly": 322267616,
+        "factorization": 439902776,
+        "solve": 727632864
+      },
+      "paired": null,
+      "storage_budget_bytes": null,
+      "rows": 112,
+      "replay_seconds": 0.27846737799995935,
+      "max_errors": [
+        6.24711920737156e-16,
+        6.24711920737156e-16,
+        5.371999469680816e-14,
+        5.371999469680817e-14
+      ]
+    }
+  ],
+  "audited_sources_sha256": {
+    "linalg/sweep.py": "c4d1fefeb2a4f2bc61fe187a3871d9173dfd4b11d29936908799e53cd0eac236",
+    "compressed/hmatrix_factor.py": "c86e3fc89095ac533af2e8bdb622bb240e6ef1b83cfb11ea23585a7275ea6ec6",
+    "twod/solver.py": "5e66403330a31a673a6475526133d5572f895d1f1dbcd9e43aa933be11254c6c",
+    "twod/geometry.py": "5e8340dfea220eaa7bd1f6a8c12eede640400ee1647de424746d9e4362c33940",
+    "twod/operators.py": "c491edff35e19e73af5fbd3ff9eb67742894d496baf8a8ae3d62d03fb33caa56",
+    "compressed/regional_coefficients.py": "6ccfbc4759fa270338c96133cedee7f2d1781815ca19380c2d548da09bbf0300"
+  },
+  "elapsed_s": 48.29996391000009,
+  "quality": true,
+  "linear_backend": "cpu_hmatrix",
+  "unknowns": 8240,
+  "panels": 8240,
+  "passed": true,
+  "usage": {
+    "VmPeak": 786124800,
+    "VmHWM": 476454912,
+    "VmRSS": 272146432,
+    "VmSize": 581144576
+  }
+}
