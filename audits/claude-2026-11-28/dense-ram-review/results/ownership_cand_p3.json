@@ -1,0 +1,79 @@
+{
+ "tree": "cand",
+ "has_readonly": true,
+ "nodes": 2304,
+ "columns": 120,
+ "load_slot_active": true,
+ "degree": 3,
+ "solver_requested_readonly": true,
+ "ordinary_builder": {
+  "writable": true,
+  "projection_unchanged_after_caller_zeroed_rhs": {
+   "SLP": true,
+   "DLP": true
+  },
+  "change_relative_to_reference": {
+   "SLP": 1.7229582590599048e-15,
+   "DLP": 2.098800702023537e-15
+  },
+  "cached_vs_geometry_walk": {
+   "SLP": 1.7229582590599048e-15,
+   "DLP": 2.098800702023537e-15
+  }
+ },
+ "weighted_boundary": {
+  "dlp_vs_geometry_walk": 2.098800702023537e-15,
+  "slp_vs_geometry_walk": 1.7229582590599048e-15
+ },
+ "borrowed_views": {
+  "rhs_writable": false,
+  "shares_memory_with_rhs": {
+   "u": true,
+   "dn": true
+  },
+  "writes": {
+   "rhs[0,0]=1": "refused: ValueError",
+   "rhs[:n] *= 2": "refused: ValueError",
+   "u view [0,0]=1": "refused: ValueError",
+   "dn view [0,0]=1": "refused: ValueError",
+   "u view writeable=True": "refused: ValueError",
+   "np.add.at(dn view)": "refused: ValueError",
+   "fresh view of rhs[n:] [0,0]=1": "refused: ValueError",
+   "np.asarray(rhs)[0,0]=1": "refused: ValueError"
+  },
+  "vs_geometry_walk": {
+   "SLP": 1.7229582590599048e-15,
+   "DLP": 2.098800702023537e-15
+  },
+  "vs_ordinary_builder_bitwise": {
+   "SLP": true,
+   "DLP": true
+  },
+  "vs_ordinary_builder_relative": {
+   "SLP": 0.0,
+   "DLP": 0.0
+  },
+  "one_column": {
+   "SLP": 1.5030564265848518e-15,
+   "DLP": 1.8790203952964183e-15
+  },
+  "zero_density_all_zero": {
+   "SLP": true,
+   "DLP": true
+  },
+  "rhs_equals_ordinary_rhs": true,
+  "stale_slot_not_used": {
+   "other_angles": 0.0,
+   "other_wavenumber": 0.0,
+   "masked_elements": 0.0
+  },
+  "owner": {
+   "owner_can_re_enable_writing": "allowed",
+   "dlp_error_after_owner_wrote": 0.38549417564152294
+  }
+ },
+ "after_solve": {
+  "solve_completed": true,
+  "load_slot_entries": []
+ }
+}

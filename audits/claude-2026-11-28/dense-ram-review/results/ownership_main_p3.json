@@ -1,0 +1,32 @@
+{
+ "tree": "main",
+ "has_readonly": false,
+ "nodes": 2304,
+ "columns": 120,
+ "load_slot_active": true,
+ "degree": 3,
+ "solver_requested_readonly": false,
+ "ordinary_builder": {
+  "writable": true,
+  "projection_unchanged_after_caller_zeroed_rhs": {
+   "SLP": true,
+   "DLP": true
+  },
+  "change_relative_to_reference": {
+   "SLP": 1.7229582590599048e-15,
+   "DLP": 2.098800702023537e-15
+  },
+  "cached_vs_geometry_walk": {
+   "SLP": 1.7229582590599048e-15,
+   "DLP": 2.098800702023537e-15
+  }
+ },
+ "weighted_boundary": {
+  "dlp_vs_geometry_walk": 2.098800702023537e-15,
+  "slp_vs_geometry_walk": 1.7229582590599048e-15
+ },
+ "after_solve": {
+  "solve_completed": true,
+  "load_slot_entries": []
+ }
+}

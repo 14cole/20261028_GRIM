@@ -1,0 +1,9 @@
+{
+ "tree": "first",
+ "case": "bean_dense_rhs_off",
+ "as_limit_gib": "0.700",
+ "angles": 360,
+ "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128",
+ "peak_rss_mib": 421.32,
+ "peak_vm_mib": 712.91
+}

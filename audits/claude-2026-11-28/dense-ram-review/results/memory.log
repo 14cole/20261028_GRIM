@@ -1,0 +1,48 @@
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "so
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "so
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "so
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_batches": 4, "max_rhs_columns": 256, "sol
+{"tree": "main", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "first", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve
+{"tree": "cand", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "cand", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "first", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve
+{"tree": "main", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "main", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "first", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve
+{"tree": "cand", "case": "bean_dense_disk", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 6144, "rhs_batches": 4, "max_rhs_columns": 256, "solve_
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (1536, 256) and data type complex128
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex12
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex12
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (1536, 256) and data type complex128
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex12
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex12
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072, 256) and data type float64",
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072, 256) and data type float64",
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072, 256) and data type complex128
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072, 256) and data type float64", 
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072, 256) and data type float64", 
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "cand", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b
+{"tree": "first", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_
+{"tree": "main", "case": "bean_dense_rhs_off", "outcome": "solved", "linear_backend": "cpu", "formulation": "co-polarized 2-D BIE/MoM", "unknowns": 3072, "rhs_b

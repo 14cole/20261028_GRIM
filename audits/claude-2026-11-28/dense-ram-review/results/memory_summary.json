@@ -1,0 +1,152 @@
+{
+ "memory": {
+  "bean_dense_rhs_off": {
+   "cand": {
+    "rss": [
+     435.4,
+     439.68,
+     439.87
+    ],
+    "wall": [
+     9.108,
+     9.928,
+     10.049
+    ]
+   },
+   "first": {
+    "rss": [
+     451.38,
+     451.75,
+     452.12
+    ],
+    "wall": [
+     9.528,
+     9.665,
+     9.769
+    ]
+   },
+   "main": {
+    "rss": [
+     465.11,
+     465.27,
+     465.46
+    ],
+    "wall": [
+     9.033,
+     9.199,
+     9.434
+    ]
+   }
+  },
+  "bean_dense_disk": {
+   "cand": {
+    "rss": [
+     786.3,
+     787.91,
+     792.98
+    ],
+    "wall": [
+     39.633,
+     39.878,
+     40.438
+    ]
+   },
+   "first": {
+    "rss": [
+     794.3,
+     801.61,
+     801.64
+    ],
+    "wall": [
+     38.81,
+     41.05,
+     41.216
+    ]
+   },
+   "main": {
+    "rss": [
+     823.89,
+     825.54,
+     826.23
+    ],
+    "wall": [
+     38.475,
+     41.334,
+     41.587
+    ]
+   }
+  }
+ },
+ "ceiling": {
+  "0.746": {
+   "main": [
+    "ok",
+    "ok"
+   ],
+   "cand": [
+    "ok",
+    "ok"
+   ],
+   "first": [
+    "ok",
+    "ok"
+   ]
+  },
+  "0.700": {
+   "main": [
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (1536",
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (1536"
+   ],
+   "first": [
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ],
+   "cand": [
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ]
+  },
+  "0.722": {
+   "first": [
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072"
+   ],
+   "cand": [
+    "ok",
+    "ok"
+   ],
+   "main": [
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ]
+  },
+  "0.712": {
+   "cand": [
+    "ok",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ],
+   "first": [
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ],
+   "main": [
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 12.0 MiB for an array with shape (3072"
+   ]
+  },
+  "0.734": {
+   "cand": [
+    "ok",
+    "ok"
+   ],
+   "main": [
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072",
+    "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072"
+   ],
+   "first": [
+    "ok",
+    "ok"
+   ]
+  }
+ }
+}

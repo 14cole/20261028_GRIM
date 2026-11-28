@@ -1,0 +1,30 @@
+{
+ "tree": "cand",
+ "case": "bean_dense_memory",
+ "as_limit_gib": null,
+ "angles": 360,
+ "solve_wall_s": 37.81,
+ "grim_files": 1,
+ "outcome": "solved",
+ "linear_backend": "cpu",
+ "panels": 3072,
+ "unknowns": 6144,
+ "residual_norm_max": 4.010699689116343e-13,
+ "formulation": "co-polarized 2-D BIE/MoM",
+ "rhs_batches": 4,
+ "max_rhs_columns": 256,
+ "stage_seconds": {
+  "operators": 12.943946458000028,
+  "condition_scaling": 0.3242097730000637,
+  "factorization": 15.19146367999997,
+  "excitation": 0.287953921000053,
+  "rhs_solve": 3.031699519999961,
+  "linear_solve": 6.940163814000016,
+  "rhs_compression": 6.948694772000067,
+  "far_field": 0.09705626200002371
+ },
+ "numeric_arrays": 25,
+ "numeric_values": 9722,
+ "peak_rss_mib": 1361.8,
+ "peak_vm_mib": 1648.34
+}

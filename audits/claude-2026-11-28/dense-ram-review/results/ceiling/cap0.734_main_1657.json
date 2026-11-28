@@ -1,0 +1,9 @@
+{
+ "tree": "main",
+ "case": "bean_dense_rhs_off",
+ "as_limit_gib": "0.734",
+ "angles": 360,
+ "outcome": "MemoryError: Unable to allocate 6.00 MiB for an array with shape (3072, 256) and data type float64",
+ "peak_rss_mib": 460.6,
+ "peak_vm_mib": 751.45
+}

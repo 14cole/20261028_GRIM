@@ -1,0 +1,2106 @@
+{
+ "cases": 507,
+ "arrays": 880,
+ "arrays_differing": [],
+ "outcomes_differing": [],
+ "events_differing": [],
+ "raised": {
+  "well_600|nonfinite_rhs": "raised ValueError: Nonfinite RHS",
+  "growth_100|c_180": "raised RuntimeError: growth_100 normwise backward error 0.00013613505510111568 exceeds the release limit 1e-12.",
+  "growth_100|f_180": "raised RuntimeError: growth_100 normwise backward error 0.00013613505510111568 exceeds the release limit 1e-12.",
+  "growth_100|every_second_of_400": "raised RuntimeError: growth_100 normwise backward error 0.00017008517006658524 exceeds the release limit 1e-12.",
+  "growth_100|reversed_columns": "raised RuntimeError: growth_100 normwise backward error 0.00013613505510111568 exceeds the release limit 1e-12.",
+  "growth_100|reversed_rows": "raised RuntimeError: growth_100 normwise backward error 0.00011111504863366628 exceeds the release limit 1e-12.",
+  "growth_100|one_column": "raised RuntimeError: growth_100 normwise backward error 3.1164668487490123e-05 exceeds the release limit 1e-12.",
+  "growth_100|two_columns": "raised RuntimeError: growth_100 normwise backward error 6.314812737449723e-05 exceeds the release limit 1e-12.",
+  "growth_100|three_columns": "raised RuntimeError: growth_100 normwise backward error 6.314812737449723e-05 exceeds the release limit 1e-12.",
+  "growth_100|vector": "raised RuntimeError: growth_100 normwise backward error 3.1164668487490123e-05 exceeds the release limit 1e-12.",
+  "growth_100|complex64": "raised RuntimeError: growth_100 normwise backward error 0.0001331435074218793 exceeds the release limit 1e-12.",
+  "growth_100|real_float": "raised RuntimeError: growth_100 normwise backward error 5.6650593963168845e-05 exceeds the release limit 1e-12.",
+  "growth_100|with_zero_columns": "raised RuntimeError: growth_100 normwise backward error 0.00013613505510111568 exceeds the release limit 1e-12.",
+  "growth_100|scaled_columns": "raised RuntimeError: growth_100 normwise backward error 0.0001341096533176554 exceeds the release limit 1e-12.",
+  "growth_100|read_only": "raised RuntimeError: growth_100 normwise backward error 0.00013613505510111568 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks-1_(2619)": "raised RuntimeError: growth_100 normwise backward error 0.00018622443901476201 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks-1_(2619)_fortran": "raised RuntimeError: growth_100 normwise backward error 0.00018622443901476201 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+0_(2620)": "raised RuntimeError: growth_100 normwise backward error 0.00017581617651027417 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+0_(2620)_fortran": "raised RuntimeError: growth_100 normwise backward error 0.00017581617651027417 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+1_(2621)": "raised RuntimeError: growth_100 normwise backward error 0.0002665592564362324 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+1_(2621)_fortran": "raised RuntimeError: growth_100 normwise backward error 0.0002665592564362324 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+2_(2622)": "raised RuntimeError: growth_100 normwise backward error 0.00018582970445392587 exceeds the release limit 1e-12.",
+  "growth_100|two_blocks+2_(2622)_fortran": "raised RuntimeError: growth_100 normwise backward error 0.00018582970445392587 exceeds the release limit 1e-12.",
+  "growth_200|c_180": "raised RuntimeError: growth_200 normwise backward error 0.016814076932973064 exceeds the release limit 1e-12.",
+  "growth_200|f_180": "raised RuntimeError: growth_200 normwise backward error 0.016814076932973064 exceeds the release limit 1e-12.",
+  "growth_200|every_second_of_400": "raised RuntimeError: growth_200 normwise backward error 0.016071410853126952 exceeds the release limit 1e-12.",
+  "growth_200|reversed_columns": "raised RuntimeError: growth_200 normwise backward error 0.016814076932973064 exceeds the release limit 1e-12.",
+  "growth_200|reversed_rows": "raised RuntimeError: growth_200 normwise backward error 0.015583706592223185 exceeds the release limit 1e-12.",
+  "growth_200|one_column": "raised RuntimeError: growth_200 normwise backward error 0.010020628526456675 exceeds the release limit 1e-12.",
+  "growth_200|two_columns": "raised RuntimeError: growth_200 normwise backward error 0.010020628526456675 exceeds the release limit 1e-12.",
+  "growth_200|three_columns": "raised RuntimeError: growth_200 normwise backward error 0.012389134196938831 exceeds the release limit 1e-12.",
+  "growth_200|vector": "raised RuntimeError: growth_200 normwise backward error 0.010020628526456675 exceeds the release limit 1e-12.",
+  "growth_200|complex64": "raised RuntimeError: growth_200 normwise backward error 0.014066491832583149 exceeds the release limit 1e-12.",
+  "growth_200|real_float": "raised RuntimeError: growth_200 normwise backward error 0.01678050159759324 exceeds the release limit 1e-12.",
+  "growth_200|with_zero_columns": "raised RuntimeError: growth_200 normwise backward error 0.016814076932973064 exceeds the release limit 1e-12.",
+  "growth_200|scaled_columns": "raised RuntimeError: growth_200 normwise backward error 0.016512363833261285 exceeds the release limit 1e-12.",
+  "growth_200|read_only": "raised RuntimeError: growth_200 normwise backward error 0.016814076932973064 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks-1_(1309)": "raised RuntimeError: growth_200 normwise backward error 0.020331648861186102 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks-1_(1309)_fortran": "raised RuntimeError: growth_200 normwise backward error 0.020331648861186102 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+0_(1310)": "raised RuntimeError: growth_200 normwise backward error 0.018340485406285266 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+0_(1310)_fortran": "raised RuntimeError: growth_200 normwise backward error 0.018340485406285266 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+1_(1311)": "raised RuntimeError: growth_200 normwise backward error 0.020835074417259517 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+1_(1311)_fortran": "raised RuntimeError: growth_200 normwise backward error 0.020835074417259517 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+2_(1312)": "raised RuntimeError: growth_200 normwise backward error 0.019382828659378598 exceeds the release limit 1e-12.",
+  "growth_200|two_blocks+2_(1312)_fortran": "raised RuntimeError: growth_200 normwise backward error 0.019382828659378598 exceeds the release limit 1e-12.",
+  "growth_1100|c_180": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|f_180": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|every_second_of_400": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|reversed_columns": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|reversed_rows": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|one_column": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_columns": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|three_columns": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|vector": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|complex64": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|real_float": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|with_zero_columns": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|scaled_columns": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|read_only": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks-1_(237)": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks-1_(237)_fortran": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+0_(238)": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+0_(238)_fortran": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+1_(239)": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+1_(239)_fortran": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+2_(240)": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients.",
+  "growth_1100|two_blocks+2_(240)_fortran": "raised RuntimeError: growth_1100 returned a nonfinite solution: the matrix is singular to working precision or contains nonfinite coefficients."
+ },
+ "traced_peak_mib": {
+  "well_600|c_180": [
+   5.01650333404541,
+   5.01741886138916
+  ],
+  "well_600|f_180": [
+   5.013138771057129,
+   5.013962745666504
+  ],
+  "well_600|every_second_of_400": [
+   5.564668655395508,
+   5.565492630004883
+  ],
+  "well_600|reversed_columns": [
+   5.069719314575195,
+   5.071781158447266
+  ],
+  "well_600|reversed_rows": [
+   5.069631576538086,
+   5.07182502746582
+  ],
+  "well_600|one_column": [
+   0.03890037536621094,
+   0.03972816467285156
+  ],
+  "well_600|two_columns": [
+   0.09383201599121094,
+   0.09466743469238281
+  ],
+  "well_600|three_columns": [
+   0.13960838317871094,
+   0.14040756225585938
+  ],
+  "well_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "well_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "well_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "well_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "well_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "well_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "well_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "well_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "well_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "well_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "well_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "well_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "well_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.14710807800293
+  ],
+  "well_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.14710807800293
+  ],
+  "well_600|nonfinite_rhs": [
+   0.10430145263671875,
+   0.104339599609375
+  ],
+  "well_3000|c_180": [
+   24.79060935974121,
+   18.577312469482422
+  ],
+  "well_3000|f_180": [
+   24.78761863708496,
+   18.57720375061035
+  ],
+  "well_3000|every_second_of_400": [
+   27.53717613220215,
+   20.408483505249023
+  ],
+  "well_3000|reversed_columns": [
+   24.844961166381836,
+   18.5772762298584
+  ],
+  "well_3000|reversed_rows": [
+   24.844961166381836,
+   18.5772762298584
+  ],
+  "well_3000|one_column": [
+   0.18532371520996094,
+   0.1860637664794922
+  ],
+  "well_3000|two_columns": [
+   0.45998191833496094,
+   0.46072959899902344
+  ],
+  "well_3000|three_columns": [
+   0.6765041351318359,
+   0.6772594451904297
+  ],
+  "well_3000|vector": [
+   0.1844768524169922,
+   0.18524742126464844
+  ],
+  "well_3000|complex64": [
+   7.390813827514648,
+   7.391668319702148
+  ],
+  "well_3000|real_float": [
+   7.390783309936523,
+   7.391637802124023
+  ],
+  "well_3000|with_zero_columns": [
+   24.790563583374023,
+   18.5772762298584
+  ],
+  "well_3000|scaled_columns": [
+   24.79059410095215,
+   18.577253341674805
+  ],
+  "well_3000|read_only": [
+   24.79059410095215,
+   18.5772762298584
+  ],
+  "well_3000|two_blocks-1_(85)": [
+   11.74116325378418,
+   9.878995895385742
+  ],
+  "well_3000|two_blocks-1_(85)_fortran": [
+   11.739683151245117,
+   9.879056930541992
+  ],
+  "well_3000|two_blocks+0_(86)": [
+   11.878606796264648,
+   9.970617294311523
+  ],
+  "well_3000|two_blocks+0_(86)_fortran": [
+   11.877111434936523,
+   9.970617294311523
+  ],
+  "well_3000|two_blocks+1_(87)": [
+   12.016096115112305,
+   10.108175277709961
+  ],
+  "well_3000|two_blocks+1_(87)_fortran": [
+   12.014585494995117,
+   10.108175277709961
+  ],
+  "well_3000|two_blocks+2_(88)": [
+   12.153509140014648,
+   10.153738021850586
+  ],
+  "well_3000|two_blocks+2_(88)_fortran": [
+   12.151983261108398,
+   10.153738021850586
+  ],
+  "cond1e10_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "cond1e10_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "cond1e10_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "cond1e10_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e10_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e10_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "cond1e10_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "cond1e10_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "cond1e10_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "cond1e10_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "cond1e10_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "cond1e10_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "cond1e10_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e10_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e10_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "cond1e10_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "cond1e10_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "cond1e10_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "cond1e10_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "cond1e10_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "cond1e10_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147085189819336
+  ],
+  "cond1e10_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147085189819336
+  ],
+  "cond1e13_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "cond1e13_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "cond1e13_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "cond1e13_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e13_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e13_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "cond1e13_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "cond1e13_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "cond1e13_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "cond1e13_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "cond1e13_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "cond1e13_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "cond1e13_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e13_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e13_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "cond1e13_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "cond1e13_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "cond1e13_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "cond1e13_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "cond1e13_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "cond1e13_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147062301635742
+  ],
+  "cond1e13_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147062301635742
+  ],
+  "cond1e15_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "cond1e15_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "cond1e15_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "cond1e15_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e15_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e15_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "cond1e15_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "cond1e15_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "cond1e15_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "cond1e15_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "cond1e15_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "cond1e15_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "cond1e15_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e15_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e15_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "cond1e15_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "cond1e15_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "cond1e15_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "cond1e15_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "cond1e15_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "cond1e15_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147085189819336
+  ],
+  "cond1e15_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147085189819336
+  ],
+  "cond1e17_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "cond1e17_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "cond1e17_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "cond1e17_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e17_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e17_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "cond1e17_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "cond1e17_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "cond1e17_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "cond1e17_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "cond1e17_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "cond1e17_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "cond1e17_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e17_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e17_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "cond1e17_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "cond1e17_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "cond1e17_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "cond1e17_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "cond1e17_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "cond1e17_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147085189819336
+  ],
+  "cond1e17_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147085189819336
+  ],
+  "rows_graded_1e12_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "rows_graded_1e12_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "rows_graded_1e12_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "rows_graded_1e12_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "rows_graded_1e12_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "rows_graded_1e12_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "rows_graded_1e12_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "rows_graded_1e12_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "rows_graded_1e12_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "rows_graded_1e12_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "rows_graded_1e12_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "rows_graded_1e12_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "rows_graded_1e12_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "rows_graded_1e12_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "rows_graded_1e12_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "rows_graded_1e12_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "rows_graded_1e12_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "rows_graded_1e12_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "rows_graded_1e12_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "rows_graded_1e12_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "rows_graded_1e12_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147085189819336
+  ],
+  "rows_graded_1e12_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147085189819336
+  ],
+  "cond1e12_rows_graded_1e8_600|c_180": [
+   5.015233993530273,
+   5.016149520874023
+  ],
+  "cond1e12_rows_graded_1e8_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "cond1e12_rows_graded_1e8_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "cond1e12_rows_graded_1e8_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e12_rows_graded_1e8_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "cond1e12_rows_graded_1e8_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "cond1e12_rows_graded_1e8_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "cond1e12_rows_graded_1e8_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "cond1e12_rows_graded_1e8_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "cond1e12_rows_graded_1e8_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "cond1e12_rows_graded_1e8_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "cond1e12_rows_graded_1e8_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "cond1e12_rows_graded_1e8_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e12_rows_graded_1e8_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147085189819336
+  ],
+  "cond1e12_rows_graded_1e8_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147085189819336
+  ],
+  "growth_30|c_180": [
+   0.4973583221435547,
+   0.49761009216308594
+  ],
+  "growth_30|f_180": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|every_second_of_400": [
+   0.5523357391357422,
+   0.5525569915771484
+  ],
+  "growth_30|reversed_columns": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|reversed_rows": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|one_column": [
+   0.005278587341308594,
+   0.006163597106933594
+  ],
+  "growth_30|two_columns": [
+   0.008512496948242188,
+   0.009160995483398438
+  ],
+  "growth_30|three_columns": [
+   0.011259078979492188,
+   0.011716842651367188
+  ],
+  "growth_30|vector": [
+   0.005385398864746094,
+   0.006300926208496094
+  ],
+  "growth_30|complex64": [
+   0.1313152313232422,
+   0.13156700134277344
+  ],
+  "growth_30|real_float": [
+   0.1312847137451172,
+   0.13153648376464844
+  ],
+  "growth_30|with_zero_columns": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|scaled_columns": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|read_only": [
+   0.4974040985107422,
+   0.49762535095214844
+  ],
+  "growth_30|two_blocks-1_(8737)": [
+   20.333860397338867,
+   20.12567710876465
+  ],
+  "growth_30|two_blocks-1_(8737)_fortran": [
+   20.396345138549805,
+   20.12567710876465
+  ],
+  "growth_30|two_blocks+0_(8738)": [
+   20.3361873626709,
+   20.127965927124023
+  ],
+  "growth_30|two_blocks+0_(8738)_fortran": [
+   20.398672103881836,
+   20.127965927124023
+  ],
+  "growth_30|two_blocks+1_(8739)": [
+   20.33851432800293,
+   20.1302547454834
+  ],
+  "growth_30|two_blocks+1_(8739)_fortran": [
+   20.400999069213867,
+   20.1302547454834
+  ],
+  "growth_30|two_blocks+2_(8740)": [
+   20.34084129333496,
+   20.132566452026367
+  ],
+  "growth_30|two_blocks+2_(8740)_fortran": [
+   20.4033260345459,
+   20.132566452026367
+  ],
+  "growth_40|c_180": [
+   0.6620922088623047,
+   0.6623439788818359
+  ],
+  "growth_40|f_180": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|every_second_of_400": [
+   0.7354412078857422,
+   0.7356624603271484
+  ],
+  "growth_40|reversed_columns": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|reversed_rows": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|one_column": [
+   0.0059795379638671875,
+   0.006773948669433594
+  ],
+  "growth_40|two_columns": [
+   0.010343551635742188,
+   0.010839462280273438
+  ],
+  "growth_40|three_columns": [
+   0.014005661010742188,
+   0.014234542846679688
+  ],
+  "growth_40|vector": [
+   0.0060863494873046875,
+   0.006911277770996094
+  ],
+  "growth_40|complex64": [
+   0.1740398406982422,
+   0.17429161071777344
+  ],
+  "growth_40|real_float": [
+   0.1740093231201172,
+   0.17426109313964844
+  ],
+  "growth_40|with_zero_columns": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|scaled_columns": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|read_only": [
+   0.6621990203857422,
+   0.6624202728271484
+  ],
+  "growth_40|two_blocks-1_(6551)": [
+   20.257314682006836,
+   20.1198787689209
+  ],
+  "growth_40|two_blocks-1_(6551)_fortran": [
+   20.30738639831543,
+   20.1198787689209
+  ],
+  "growth_40|two_blocks+0_(6552)": [
+   20.26039695739746,
+   20.1229305267334
+  ],
+  "growth_40|two_blocks+0_(6552)_fortran": [
+   20.310476303100586,
+   20.1229305267334
+  ],
+  "growth_40|two_blocks+1_(6553)": [
+   20.263479232788086,
+   20.1259822845459
+  ],
+  "growth_40|two_blocks+1_(6553)_fortran": [
+   20.313566207885742,
+   20.1259822845459
+  ],
+  "growth_40|two_blocks+2_(6554)": [
+   20.26656150817871,
+   20.1290340423584
+  ],
+  "growth_40|two_blocks+2_(6554)_fortran": [
+   20.3166561126709,
+   20.1290340423584
+  ],
+  "growth_46|c_180": [
+   0.7595653533935547,
+   0.7598171234130859
+  ],
+  "growth_46|f_180": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|every_second_of_400": [
+   0.8298625946044922,
+   0.8300838470458984
+  ],
+  "growth_46|reversed_columns": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|reversed_rows": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|one_column": [
+   0.0064373016357421875,
+   0.007140159606933594
+  ],
+  "growth_46|two_columns": [
+   0.011442184448242188,
+   0.011846542358398438
+  ],
+  "growth_46|three_columns": [
+   0.015653610229492188,
+   0.015874862670898438
+  ],
+  "growth_46|vector": [
+   0.0065441131591796875,
+   0.007277488708496094
+  ],
+  "growth_46|complex64": [
+   0.1996746063232422,
+   0.19992637634277344
+  ],
+  "growth_46|real_float": [
+   0.1996440887451172,
+   0.19989585876464844
+  ],
+  "growth_46|with_zero_columns": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|scaled_columns": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|read_only": [
+   0.7596721649169922,
+   0.7598934173583984
+  ],
+  "growth_46|two_blocks-1_(5697)": [
+   20.233144760131836,
+   20.121984481811523
+  ],
+  "growth_46|two_blocks-1_(5697)_fortran": [
+   20.276700973510742,
+   20.121984481811523
+  ],
+  "growth_46|two_blocks+0_(5698)": [
+   20.236684799194336,
+   20.1254940032959
+  ],
+  "growth_46|two_blocks+0_(5698)_fortran": [
+   20.280248641967773,
+   20.1254940032959
+  ],
+  "growth_46|two_blocks+1_(5699)": [
+   20.240224838256836,
+   20.129003524780273
+  ],
+  "growth_46|two_blocks+1_(5699)_fortran": [
+   20.283796310424805,
+   20.129003524780273
+  ],
+  "growth_46|two_blocks+2_(5700)": [
+   20.243764877319336,
+   20.132535934448242
+  ],
+  "growth_46|two_blocks+2_(5700)_fortran": [
+   20.287343978881836,
+   20.132535934448242
+  ],
+  "growth_50|c_180": [
+   0.8139171600341797,
+   0.8141689300537109
+  ],
+  "growth_50|f_180": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|every_second_of_400": [
+   0.8903179168701172,
+   0.8905391693115234
+  ],
+  "growth_50|reversed_columns": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|reversed_rows": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|one_column": [
+   0.0067424774169921875,
+   0.007384300231933594
+  ],
+  "growth_50|two_columns": [
+   0.012174606323242188,
+   0.012517929077148438
+  ],
+  "growth_50|three_columns": [
+   0.016752243041992188,
+   0.016973495483398438
+  ],
+  "growth_50|vector": [
+   0.0068492889404296875,
+   0.007521629333496094
+  ],
+  "growth_50|complex64": [
+   0.2167644500732422,
+   0.21701622009277344
+  ],
+  "growth_50|real_float": [
+   0.2167339324951172,
+   0.21698570251464844
+  ],
+  "growth_50|with_zero_columns": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|scaled_columns": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|read_only": [
+   0.8140239715576172,
+   0.8142452239990234
+  ],
+  "growth_50|two_blocks-1_(5241)": [
+   20.2180233001709,
+   20.1204891204834
+  ],
+  "growth_50|two_blocks-1_(5241)_fortran": [
+   20.258100509643555,
+   20.1204891204834
+  ],
+  "growth_50|two_blocks+0_(5242)": [
+   20.22186851501465,
+   20.124303817749023
+  ],
+  "growth_50|two_blocks+0_(5242)_fortran": [
+   20.261953353881836,
+   20.124303817749023
+  ],
+  "growth_50|two_blocks+1_(5243)": [
+   20.2257137298584,
+   20.12811851501465
+  ],
+  "growth_50|two_blocks+1_(5243)_fortran": [
+   20.265806198120117,
+   20.12811851501465
+  ],
+  "growth_50|two_blocks+2_(5244)": [
+   20.22955894470215,
+   20.131933212280273
+  ],
+  "growth_50|two_blocks+2_(5244)_fortran": [
+   20.2696590423584,
+   20.131933212280273
+  ],
+  "growth_52|c_180": [
+   0.8415966033935547,
+   0.8418483734130859
+  ],
+  "growth_52|f_180": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|every_second_of_400": [
+   0.9210491180419922,
+   0.9212703704833984
+  ],
+  "growth_52|reversed_columns": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|reversed_rows": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|one_column": [
+   0.0068950653076171875,
+   0.007506370544433594
+  ],
+  "growth_52|two_columns": [
+   0.012540817260742188,
+   0.012853622436523438
+  ],
+  "growth_52|three_columns": [
+   0.017301559448242188,
+   0.017522811889648438
+  ],
+  "growth_52|vector": [
+   0.0070018768310546875,
+   0.007643699645996094
+  ],
+  "growth_52|complex64": [
+   0.2253093719482422,
+   0.22556114196777344
+  ],
+  "growth_52|real_float": [
+   0.2252788543701172,
+   0.22553062438964844
+  ],
+  "growth_52|with_zero_columns": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|scaled_columns": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|read_only": [
+   0.8417034149169922,
+   0.8419246673583984
+  ],
+  "growth_52|two_blocks-1_(5039)": [
+   20.21028709411621,
+   20.1190242767334
+  ],
+  "growth_52|two_blocks-1_(5039)_fortran": [
+   20.248823165893555,
+   20.1190242767334
+  ],
+  "growth_52|two_blocks+0_(5040)": [
+   20.214284896850586,
+   20.12299156188965
+  ],
+  "growth_52|two_blocks+0_(5040)_fortran": [
+   20.25282859802246,
+   20.12299156188965
+  ],
+  "growth_52|two_blocks+1_(5041)": [
+   20.21828269958496,
+   20.1269588470459
+  ],
+  "growth_52|two_blocks+1_(5041)_fortran": [
+   20.256834030151367,
+   20.1269588470459
+  ],
+  "growth_52|two_blocks+2_(5042)": [
+   20.222280502319336,
+   20.130971908569336
+  ],
+  "growth_52|two_blocks+2_(5042)_fortran": [
+   20.260839462280273,
+   20.130971908569336
+  ],
+  "growth_54|c_180": [
+   0.8689098358154297,
+   0.8691616058349609
+  ],
+  "growth_54|f_180": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|every_second_of_400": [
+   0.9514141082763672,
+   0.9516353607177734
+  ],
+  "growth_54|reversed_columns": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|reversed_rows": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|one_column": [
+   0.0070476531982421875,
+   0.007628440856933594
+  ],
+  "growth_54|two_columns": [
+   0.012907028198242188,
+   0.013189315795898438
+  ],
+  "growth_54|three_columns": [
+   0.017850875854492188,
+   0.018072128295898438
+  ],
+  "growth_54|vector": [
+   0.0071544647216796875,
+   0.007765769958496094
+  ],
+  "growth_54|complex64": [
+   0.2338542938232422,
+   0.23410606384277344
+  ],
+  "growth_54|real_float": [
+   0.2338237762451172,
+   0.23407554626464844
+  ],
+  "growth_54|with_zero_columns": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|scaled_columns": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|read_only": [
+   0.8690166473388672,
+   0.8692378997802734
+  ],
+  "growth_54|two_blocks-1_(4853)": [
+   20.207128524780273,
+   20.1214656829834
+  ],
+  "growth_54|two_blocks-1_(4853)_fortran": [
+   20.244245529174805,
+   20.1214656829834
+  ],
+  "growth_54|two_blocks+0_(4854)": [
+   20.211278915405273,
+   20.125585556030273
+  ],
+  "growth_54|two_blocks+0_(4854)_fortran": [
+   20.248403549194336,
+   20.125585556030273
+  ],
+  "growth_54|two_blocks+1_(4855)": [
+   20.215429306030273,
+   20.12970542907715
+  ],
+  "growth_54|two_blocks+1_(4855)_fortran": [
+   20.252561569213867,
+   20.12970542907715
+  ],
+  "growth_54|two_blocks+2_(4856)": [
+   20.219579696655273,
+   20.133825302124023
+  ],
+  "growth_54|two_blocks+2_(4856)_fortran": [
+   20.2567195892334,
+   20.133825302124023
+  ],
+  "growth_56|c_180": [
+   0.8967113494873047,
+   0.8969631195068359
+  ],
+  "growth_56|f_180": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|every_second_of_400": [
+   0.9822673797607422,
+   0.9824886322021484
+  ],
+  "growth_56|reversed_columns": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|reversed_rows": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|one_column": [
+   0.0072002410888671875,
+   0.007750511169433594
+  ],
+  "growth_56|two_columns": [
+   0.013273239135742188,
+   0.013525009155273438
+  ],
+  "growth_56|three_columns": [
+   0.018400192260742188,
+   0.018621444702148438
+  ],
+  "growth_56|vector": [
+   0.0073070526123046875,
+   0.007887840270996094
+  ],
+  "growth_56|complex64": [
+   0.2423992156982422,
+   0.24265098571777344
+  ],
+  "growth_56|real_float": [
+   0.2423686981201172,
+   0.24262046813964844
+  ],
+  "growth_56|with_zero_columns": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|scaled_columns": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|read_only": [
+   0.8968181610107422,
+   0.8970394134521484
+  ],
+  "growth_56|two_blocks-1_(4679)": [
+   20.199087142944336,
+   20.1189022064209
+  ],
+  "growth_56|two_blocks-1_(4679)_fortran": [
+   20.23487663269043,
+   20.1189022064209
+  ],
+  "growth_56|two_blocks+0_(4680)": [
+   20.20339012145996,
+   20.1231746673584
+  ],
+  "growth_56|two_blocks+0_(4680)_fortran": [
+   20.239187240600586,
+   20.1231746673584
+  ],
+  "growth_56|two_blocks+1_(4681)": [
+   20.207693099975586,
+   20.1274471282959
+  ],
+  "growth_56|two_blocks+1_(4681)_fortran": [
+   20.243497848510742,
+   20.1274471282959
+  ],
+  "growth_56|two_blocks+2_(4682)": [
+   20.21199607849121,
+   20.131742477416992
+  ],
+  "growth_56|two_blocks+2_(4682)_fortran": [
+   20.2478084564209,
+   20.1317195892334
+  ],
+  "growth_58|c_180": [
+   0.9242076873779297,
+   0.9244594573974609
+  ],
+  "growth_58|f_180": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|every_second_of_400": [
+   1.0128154754638672,
+   1.0130367279052734
+  ],
+  "growth_58|reversed_columns": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|reversed_rows": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|one_column": [
+   0.0073528289794921875,
+   0.007872581481933594
+  ],
+  "growth_58|two_columns": [
+   0.013639450073242188,
+   0.013860702514648438
+  ],
+  "growth_58|three_columns": [
+   0.018949508666992188,
+   0.019170761108398438
+  ],
+  "growth_58|vector": [
+   0.0074596405029296875,
+   0.008009910583496094
+  ],
+  "growth_58|complex64": [
+   0.2509441375732422,
+   0.25119590759277344
+  ],
+  "growth_58|real_float": [
+   0.2509136199951172,
+   0.25116539001464844
+  ],
+  "growth_58|with_zero_columns": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|scaled_columns": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|read_only": [
+   0.9243144989013672,
+   0.9245357513427734
+  ],
+  "growth_58|two_blocks-1_(4517)": [
+   20.191259384155273,
+   20.11603355407715
+  ],
+  "growth_58|two_blocks-1_(4517)_fortran": [
+   20.225812911987305,
+   20.11603355407715
+  ],
+  "growth_58|two_blocks+0_(4518)": [
+   20.195714950561523,
+   20.120458602905273
+  ],
+  "growth_58|two_blocks+0_(4518)_fortran": [
+   20.230276107788086,
+   20.120458602905273
+  ],
+  "growth_58|two_blocks+1_(4519)": [
+   20.200170516967773,
+   20.1248836517334
+  ],
+  "growth_58|two_blocks+1_(4519)_fortran": [
+   20.234739303588867,
+   20.1248836517334
+  ],
+  "growth_58|two_blocks+2_(4520)": [
+   20.204626083374023,
+   20.129331588745117
+  ],
+  "growth_58|two_blocks+2_(4520)_fortran": [
+   20.23920249938965,
+   20.129331588745117
+  ],
+  "growth_60|c_180": [
+   0.9513988494873047,
+   0.9516506195068359
+  ],
+  "growth_60|f_180": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|every_second_of_400": [
+   1.0430583953857422,
+   1.0432796478271484
+  ],
+  "growth_60|reversed_columns": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|reversed_rows": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|one_column": [
+   0.0075054168701171875,
+   0.007994651794433594
+  ],
+  "growth_60|two_columns": [
+   0.014005661010742188,
+   0.014226913452148438
+  ],
+  "growth_60|three_columns": [
+   0.019498825073242188,
+   0.019720077514648438
+  ],
+  "growth_60|vector": [
+   0.0076122283935546875,
+   0.008131980895996094
+  ],
+  "growth_60|complex64": [
+   0.2594890594482422,
+   0.25974082946777344
+  ],
+  "growth_60|real_float": [
+   0.2594585418701172,
+   0.25971031188964844
+  ],
+  "growth_60|with_zero_columns": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|scaled_columns": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|read_only": [
+   0.9515056610107422,
+   0.9517269134521484
+  ],
+  "growth_60|two_blocks-1_(4367)": [
+   20.189138412475586,
+   20.11835289001465
+  ],
+  "growth_60|two_blocks-1_(4367)_fortran": [
+   20.22254753112793,
+   20.11835289001465
+  ],
+  "growth_60|two_blocks+0_(4368)": [
+   20.19374656677246,
+   20.1229305267334
+  ],
+  "growth_60|two_blocks+0_(4368)_fortran": [
+   20.227163314819336,
+   20.1229305267334
+  ],
+  "growth_60|two_blocks+1_(4369)": [
+   20.198354721069336,
+   20.12750816345215
+  ],
+  "growth_60|two_blocks+1_(4369)_fortran": [
+   20.231779098510742,
+   20.12750816345215
+  ],
+  "growth_60|two_blocks+2_(4370)": [
+   20.20296287536621,
+   20.132108688354492
+  ],
+  "growth_60|two_blocks+2_(4370)_fortran": [
+   20.23639488220215,
+   20.1320858001709
+  ],
+  "growth_64|c_180": [
+   1.0068187713623047,
+   1.007070541381836
+  ],
+  "growth_64|f_180": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|every_second_of_400": [
+   1.1045818328857422,
+   1.1048030853271484
+  ],
+  "growth_64|reversed_columns": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|reversed_rows": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|one_column": [
+   0.0078105926513671875,
+   0.008238792419433594
+  ],
+  "growth_64|two_columns": [
+   0.014738082885742188,
+   0.014959335327148438
+  ],
+  "growth_64|three_columns": [
+   0.020597457885742188,
+   0.020818710327148438
+  ],
+  "growth_64|vector": [
+   0.007917404174804688,
+   0.008376121520996094
+  ],
+  "growth_64|complex64": [
+   0.2765789031982422,
+   0.27683067321777344
+  ],
+  "growth_64|real_float": [
+   0.2765483856201172,
+   0.27680015563964844
+  ],
+  "growth_64|with_zero_columns": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|scaled_columns": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|read_only": [
+   1.0069255828857422,
+   1.0071468353271484
+  ],
+  "growth_64|two_blocks-1_(4095)": [
+   20.216978073120117,
+   20.1234188079834
+  ],
+  "growth_64|two_blocks-1_(4095)_fortran": [
+   20.21699333190918,
+   20.1234188079834
+  ],
+  "growth_64|two_blocks+0_(4096)": [
+   20.221914291381836,
+   20.1283016204834
+  ],
+  "growth_64|two_blocks+0_(4096)_fortran": [
+   20.221914291381836,
+   20.1283016204834
+  ],
+  "growth_64|two_blocks+1_(4097)": [
+   20.195486068725586,
+   20.1331844329834
+  ],
+  "growth_64|two_blocks+1_(4097)_fortran": [
+   20.226835250854492,
+   20.1331844329834
+  ],
+  "growth_64|two_blocks+2_(4098)": [
+   20.20039939880371,
+   20.138090133666992
+  ],
+  "growth_64|two_blocks+2_(4098)_fortran": [
+   20.23175621032715,
+   20.138090133666992
+  ],
+  "growth_70|c_180": [
+   1.1564922332763672,
+   1.1587200164794922
+  ],
+  "growth_70|f_180": [
+   1.1566600799560547,
+   1.1589183807373047
+  ],
+  "growth_70|every_second_of_400": [
+   1.2849864959716797,
+   1.2873973846435547
+  ],
+  "growth_70|reversed_columns": [
+   1.2798442840576172,
+   1.2821025848388672
+  ],
+  "growth_70|reversed_rows": [
+   1.2798442840576172,
+   1.2821025848388672
+  ],
+  "growth_70|one_column": [
+   0.008428573608398438,
+   0.008756637573242188
+  ],
+  "growth_70|two_columns": [
+   0.015996932983398438,
+   0.016279220581054688
+  ],
+  "growth_70|three_columns": [
+   0.022405624389648438,
+   0.022687911987304688
+  ],
+  "growth_70|vector": [
+   0.008520126342773438,
+   0.008878707885742188
+  ],
+  "growth_70|complex64": [
+   0.30237388610839844,
+   0.3026866912841797
+  ],
+  "growth_70|real_float": [
+   0.30234336853027344,
+   0.3026561737060547
+  ],
+  "growth_70|with_zero_columns": [
+   1.1566295623779297,
+   1.1589183807373047
+  ],
+  "growth_70|scaled_columns": [
+   1.0894527435302734,
+   1.0897655487060547
+  ],
+  "growth_70|read_only": [
+   1.1566600799560547,
+   1.1589183807373047
+  ],
+  "growth_70|two_blocks-1_(3743)": [
+   20.19294548034668,
+   20.118268966674805
+  ],
+  "growth_70|two_blocks-1_(3743)_fortran": [
+   20.19831657409668,
+   20.118268966674805
+  ],
+  "growth_70|two_blocks+0_(3744)": [
+   20.198339462280273,
+   20.12360954284668
+  ],
+  "growth_70|two_blocks+0_(3744)_fortran": [
+   20.20369529724121,
+   20.12360954284668
+  ],
+  "growth_70|two_blocks+1_(3745)": [
+   20.203733444213867,
+   20.128950119018555
+  ],
+  "growth_70|two_blocks+1_(3745)_fortran": [
+   20.209074020385742,
+   20.128950119018555
+  ],
+  "growth_70|two_blocks+2_(3746)": [
+   20.20912742614746,
+   20.134252548217773
+  ],
+  "growth_70|two_blocks+2_(3746)_fortran": [
+   20.214452743530273,
+   20.134252548217773
+  ],
+  "growth_100|c_180": [
+   1.499898910522461,
+   1.5001811981201172
+  ],
+  "growth_100|f_180": [
+   1.5000362396240234,
+   1.5003490447998047
+  ],
+  "growth_100|every_second_of_400": [
+   1.6526241302490234,
+   1.6529674530029297
+  ],
+  "growth_100|reversed_columns": [
+   1.5000362396240234,
+   1.5003490447998047
+  ],
+  "growth_100|reversed_rows": [
+   1.5000362396240234,
+   1.5003795623779297
+  ],
+  "growth_100|one_column": [
+   0.010686874389648438,
+   0.011030197143554688
+  ],
+  "growth_100|two_columns": [
+   0.021459579467773438,
+   0.021772384643554688
+  ],
+  "growth_100|three_columns": [
+   0.030614852905273438,
+   0.030927658081054688
+  ],
+  "growth_100|vector": [
+   0.010808944702148438,
+   0.011121749877929688
+  ],
+  "growth_100|complex64": [
+   0.43054771423339844,
+   0.4308605194091797
+  ],
+  "growth_100|real_float": [
+   0.43051719665527344,
+   0.4308605194091797
+  ],
+  "growth_100|with_zero_columns": [
+   1.5000362396240234,
+   1.5003490447998047
+  ],
+  "growth_100|scaled_columns": [
+   1.5000362396240234,
+   1.5004100799560547
+  ],
+  "growth_100|read_only": [
+   1.5000362396240234,
+   1.5003490447998047
+  ],
+  "growth_100|two_blocks-1_(2619)": [
+   20.14447593688965,
+   20.108442306518555
+  ],
+  "growth_100|two_blocks-1_(2619)_fortran": [
+   20.146329879760742,
+   20.108442306518555
+  ],
+  "growth_100|two_blocks+0_(2620)": [
+   20.15216636657715,
+   20.11610221862793
+  ],
+  "growth_100|two_blocks+0_(2620)_fortran": [
+   20.15399742126465,
+   20.11610221862793
+  ],
+  "growth_100|two_blocks+1_(2621)": [
+   20.15985679626465,
+   20.12373161315918
+  ],
+  "growth_100|two_blocks+1_(2621)_fortran": [
+   20.161664962768555,
+   20.12373161315918
+  ],
+  "growth_100|two_blocks+2_(2622)": [
+   20.16754722595215,
+   20.1313533782959
+  ],
+  "growth_100|two_blocks+2_(2622)_fortran": [
+   20.16933250427246,
+   20.1313533782959
+  ],
+  "growth_200|c_180": [
+   2.871664047241211,
+   2.871976852416992
+  ],
+  "growth_200|f_180": [
+   2.8718013763427734,
+   2.8721752166748047
+  ],
+  "growth_200|every_second_of_400": [
+   3.1769771575927734,
+   3.1772899627685547
+  ],
+  "growth_200|reversed_columns": [
+   2.8718013763427734,
+   2.8721752166748047
+  ],
+  "growth_200|reversed_rows": [
+   2.871671676635742,
+   2.8718929290771484
+  ],
+  "growth_200|one_column": [
+   0.018186569213867188,
+   0.018407821655273438
+  ],
+  "growth_200|two_columns": [
+   0.03964042663574219,
+   0.03986167907714844
+  ],
+  "growth_200|three_columns": [
+   0.05808067321777344,
+   0.05839347839355469
+  ],
+  "growth_200|vector": [
+   0.018278121948242188,
+   0.018529891967773438
+  ],
+  "growth_200|complex64": [
+   0.8577938079833984,
+   0.8581066131591797
+  ],
+  "growth_200|real_float": [
+   0.8576030731201172,
+   0.8578548431396484
+  ],
+  "growth_200|with_zero_columns": [
+   2.8718013763427734,
+   2.8721752166748047
+  ],
+  "growth_200|scaled_columns": [
+   2.871671676635742,
+   2.8718929290771484
+  ],
+  "growth_200|read_only": [
+   2.8718013763427734,
+   2.8721752166748047
+  ],
+  "growth_200|two_blocks-1_(1309)": [
+   20.098974227905273,
+   20.099348068237305
+  ],
+  "growth_200|two_blocks-1_(1309)_fortran": [
+   20.098974227905273,
+   20.099348068237305
+  ],
+  "growth_200|two_blocks+0_(1310)": [
+   20.114233016967773,
+   20.11457633972168
+  ],
+  "growth_200|two_blocks+0_(1310)_fortran": [
+   20.114233016967773,
+   20.11457633972168
+  ],
+  "growth_200|two_blocks+1_(1311)": [
+   20.129491806030273,
+   20.129865646362305
+  ],
+  "growth_200|two_blocks+1_(1311)_fortran": [
+   20.129491806030273,
+   20.129865646362305
+  ],
+  "growth_200|two_blocks+2_(1312)": [
+   20.144750595092773,
+   20.1451473236084
+  ],
+  "growth_200|two_blocks+2_(1312)_fortran": [
+   20.144750595092773,
+   20.1451473236084
+  ],
+  "growth_1100|c_180": [
+   15.226591110229492,
+   15.226858139038086
+  ],
+  "growth_1100|f_180": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|every_second_of_400": [
+   16.905179977416992,
+   16.90546226501465
+  ],
+  "growth_1100|reversed_columns": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|reversed_rows": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|one_column": [
+   0.08685111999511719,
+   0.08707237243652344
+  ],
+  "growth_1100|two_columns": [
+   0.2044353485107422,
+   0.20465660095214844
+  ],
+  "growth_1100|three_columns": [
+   0.3051433563232422,
+   0.30536460876464844
+  ],
+  "growth_1100|vector": [
+   0.08694267272949219,
+   0.08719444274902344
+  ],
+  "growth_1100|complex64": [
+   4.148954391479492,
+   4.149206161499023
+  ],
+  "growth_1100|real_float": [
+   4.148923873901367,
+   4.149175643920898
+  ],
+  "growth_1100|with_zero_columns": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|scaled_columns": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|read_only": [
+   15.226713180541992,
+   15.226995468139648
+  ],
+  "growth_1100|two_blocks-1_(237)": [
+   20.010343551635742,
+   20.0106258392334
+  ],
+  "growth_1100|two_blocks-1_(237)_fortran": [
+   20.010343551635742,
+   20.0106258392334
+  ],
+  "growth_1100|two_blocks+0_(238)": [
+   20.094266891479492,
+   20.09454917907715
+  ],
+  "growth_1100|two_blocks+0_(238)_fortran": [
+   20.094266891479492,
+   20.09454917907715
+  ],
+  "growth_1100|two_blocks+1_(239)": [
+   20.178190231323242,
+   20.1784725189209
+  ],
+  "growth_1100|two_blocks+1_(239)_fortran": [
+   20.178190231323242,
+   20.1784725189209
+  ],
+  "growth_1100|two_blocks+2_(240)": [
+   20.262113571166992,
+   20.262441635131836
+  ],
+  "growth_1100|two_blocks+2_(240)_fortran": [
+   20.262113571166992,
+   20.262441635131836
+  ],
+  "singular_600|c_180": [
+   5.015218734741211,
+   5.016134262084961
+  ],
+  "singular_600|f_180": [
+   5.012975692749023,
+   5.013799667358398
+  ],
+  "singular_600|every_second_of_400": [
+   5.564580917358398,
+   5.565404891967773
+  ],
+  "singular_600|reversed_columns": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "singular_600|reversed_rows": [
+   5.069631576538086,
+   5.071737289428711
+  ],
+  "singular_600|one_column": [
+   0.03890037536621094,
+   0.03964042663574219
+  ],
+  "singular_600|two_columns": [
+   0.09383201599121094,
+   0.09457969665527344
+  ],
+  "singular_600|three_columns": [
+   0.13960838317871094,
+   0.1403636932373047
+  ],
+  "singular_600|vector": [
+   0.03805351257324219,
+   0.03882408142089844
+  ],
+  "singular_600|complex64": [
+   1.5314998626708984,
+   1.5323543548583984
+  ],
+  "singular_600|real_float": [
+   1.5314693450927734,
+   1.5323238372802734
+  ],
+  "singular_600|with_zero_columns": [
+   5.015233993530273,
+   5.016088485717773
+  ],
+  "singular_600|scaled_columns": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "singular_600|read_only": [
+   5.015264511108398,
+   5.016088485717773
+  ],
+  "singular_600|two_blocks-1_(435)": [
+   12.026716232299805,
+   10.092077255249023
+  ],
+  "singular_600|two_blocks-1_(435)_fortran": [
+   12.026487350463867,
+   10.092077255249023
+  ],
+  "singular_600|two_blocks+0_(436)": [
+   12.054357528686523,
+   10.11042594909668
+  ],
+  "singular_600|two_blocks+0_(436)_fortran": [
+   12.053991317749023,
+   10.11042594909668
+  ],
+  "singular_600|two_blocks+1_(437)": [
+   12.081998825073242,
+   10.13844108581543
+  ],
+  "singular_600|two_blocks+1_(437)_fortran": [
+   12.08149528503418,
+   10.13844108581543
+  ],
+  "singular_600|two_blocks+2_(438)": [
+   12.109640121459961,
+   10.147062301635742
+  ],
+  "singular_600|two_blocks+2_(438)_fortran": [
+   12.108999252319336,
+   10.147062301635742
+  ]
+ }
+}
