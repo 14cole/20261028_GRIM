@@ -1,0 +1,27 @@
+{
+  "NORM_RELEASE_CHECKS.zip": {
+    "bytes": 107275,
+    "files_verified": 25,
+    "sha256": "0d5c1af712c506ba3c14eeea2cc874ab89578dda3e4bed06a88c14591a61f55d"
+  },
+  "NUMERICAL_REVIEW.zip": {
+    "bytes": 449289,
+    "files_verified": 64,
+    "sha256": "2df7fff05261c9752a023bc760b3d12ef73595dabcb414682698fb7e62c36b5c"
+  },
+  "PUBLIC_RAM_AND_AIRFOIL.zip": {
+    "bytes": 1010285,
+    "files_verified": 62,
+    "sha256": "e32cf6f07e62440914bb68982665f174265bf5f919d7ce61f5667a01d4beac79"
+  },
+  "SOLVER_CROSS_CHECKS.zip": {
+    "bytes": 1104360,
+    "files_verified": 98,
+    "sha256": "78b2f2e543449e09ab45a70b50c729cf68da548027297aea4733cbeeb630e7c7"
+  },
+  "WINDOWS_RAM_REPLAY.zip": {
+    "bytes": 290797,
+    "files_verified": 63,
+    "sha256": "5225e20562edbfce939738750edb56ea0db38e59e017e1d3da3904164a9108d8"
+  }
+}
