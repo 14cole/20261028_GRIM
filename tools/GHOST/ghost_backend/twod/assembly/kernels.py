@@ -172,12 +172,6 @@ def farfield(mesh,density,k_air,observation_angles_deg,potential,order=8,
         raise ValueError("Unsupported projection/potential")
     if projection=="matched" and rho.shape[1] not in (1,len(dirs)):
         raise ValueError("Matched projection needs one or angle-count columns")
-    plan = prepared_projection if projection == 'grid' else None
-    if plan is None:
-        arrays = geometry_arrays(mesh,element_mask)
-    else:
-        key, arrays = plan.arrays(mesh, k_air, dirs, element_mask)
-    ids,centers,edges,lengths,normals=arrays
     if projection == "matched":
         # A monostatic batch observes along its incidence directions, where the
         # far-field weights (plane-wave moments, times j k n.d for a DLP) are
@@ -188,8 +182,18 @@ def farfield(mesh,density,k_air,observation_angles_deg,potential,order=8,
         weights = None if loads is None else loads.get('u' if potential == 'SLP' else 'dn')
         if weights is not None:
             if rho.shape[1] == 1:
-                return rho[:, 0] @ weights
-            return np.einsum('na,na->a', rho, weights)
+                field = rho[:, 0] @ weights
+            else:
+                field = np.einsum('na,na->a', rho, weights)
+            if potential == 'SLP' and loads.get('u_negated', False):
+                return -field
+            return field
+    plan = prepared_projection if projection == 'grid' else None
+    if plan is None:
+        arrays = geometry_arrays(mesh,element_mask)
+    else:
+        key, arrays = plan.arrays(mesh, k_air, dirs, element_mask)
+    ids,centers,edges,lengths,normals=arrays
     result = np.zeros((rho.shape[1],len(dirs)) if projection=="grid" else len(dirs),dtype=complex)
 
     block=max(1,min(len(ids),250000//max(1,len(dirs))))
@@ -222,7 +226,7 @@ def farfield(mesh,density,k_air,observation_angles_deg,potential,order=8,
 
 @timed_stage("excitation")
 def incident_loads(mesh,k,angles,bu=None,bdn=None, want_u=True, want_dn=True,
-                   element_mask=None, observation_coefficients=None):
+                   element_mask=None, observation_coefficients=None, *, retain_projection=True):
     """Exact straight-element moments, optionally with an element-weighted trace.
 
     The weighted trace is added to the derivative load, preserving Robin's
@@ -246,6 +250,9 @@ def incident_loads(mesh,k,angles,bu=None,bdn=None, want_u=True, want_dn=True,
             coefficients = coefficients[np.asarray(element_mask, bool)]
     polynomial = ids.shape[1] > 2
     cache = _load_cache()
+    if cache is not None and not retain_projection:
+        cache.pop('latest', None)
+        cache = None
     keep_u = keep_dn = False
     plain_dn = None
     if cache is not None:
@@ -293,6 +300,17 @@ def incident_loads(mesh,k,angles,bu=None,bdn=None, want_u=True, want_dn=True,
             loads['dn'] = plain_dn if plain_dn is not None else bdn.copy()
         cache['latest'] = (mesh, _load_key(mesh, k, dirs, element_mask), loads)
     return bu,bdn
+
+
+def freeze_dielectric_rhs(mesh, k, angles, rhs):
+    """Share the finished [-u, dn] system RHS with this batch's projection."""
+    rhs.flags.writeable = False
+    cache = _load_cache()
+    if cache is not None:
+        n = len(mesh.nodes)
+        # Form both views after freezing the owner, so neither permits writes.
+        loads = {'u': rhs[:n], 'dn': rhs[n:], 'u_negated': True}
+        cache['latest'] = (mesh, _load_key(mesh, k, directions(angles), None), loads)
 
 
 def mesh_key(mesh):

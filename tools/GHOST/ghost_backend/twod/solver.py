@@ -1850,7 +1850,7 @@ def _solve_dielectric_indirect(mesh, infos, pol, k0, elevations_deg, obs_order=8
     from ghost_backend.twod.formulations.dielectric import assemble_system, rhs_many
     matrix = assemble_system(mesh, infos, pol, k0, obs_order, src_order)
     return _solve_fields(mesh, matrix, k0, elevations_deg,
-        lambda angles: rhs_many(mesh, k0, angles), condition_diagnostics,
+        lambda angles: rhs_many(mesh, k0, angles, readonly=True), condition_diagnostics,
         'dielectric combined-potential system', potential='DLP', order=obs_order,
         second_potential='SLP',
         second_density_builder=lambda solution: 1j*k0*solution[:len(mesh.nodes)])[:3]
