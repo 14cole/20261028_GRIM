@@ -1,0 +1,38 @@
+--- a/tools/GHOST/ghost_backend/linalg/sweep.py
++++ b/tools/GHOST/ghost_backend/linalg/sweep.py
+@@ -313,12 +313,19 @@
+         scaled = None
+         return factor.solve(rhs)
+     existing = state.q.shape[1]
+-    recovery = state.q.conj().T @ scaled
+-    remainder = scaled - state.q @ recovery
+-
+-    correction = state.q.conj().T @ remainder
+-    recovery += correction
+-    remainder -= state.q @ correction
++    if existing:
++        recovery = state.q.conj().T @ scaled
++        remainder = scaled - state.q @ recovery
++        correction = state.q.conj().T @ remainder
++        recovery += correction
++        remainder -= state.q @ correction
++        del correction
++    else:
++        recovery = np.empty((0, count), complex)
++        remainder = scaled
++    # The remainder owns its working data whenever a nonempty basis was projected out.
++    # With an empty basis it can own the already-private scaled RHS instead.
++    del scaled
+     try:
+         if existing and _frobenius_norm(remainder) <= 2e-15*norm:
+             q, extension = np.empty((n, 0), complex), np.empty((0, count), complex)
+@@ -341,7 +348,8 @@
+                 norm = max(_frobenius_norm(scaled), 1e-300)
+                 existing = 0
+                 recovery = np.empty((0, count), complex)
+-                remainder = scaled.copy()
++                remainder = scaled
++                del scaled
+                 q, extension = _sweep_qr(remainder, 2e-15*norm,
+                     min(state.capacity, int(np.ceil(rank_fraction*count))-1), evidence, factor.checkpoint)
+     except (la.LinAlgError, ValueError):
