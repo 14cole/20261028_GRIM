@@ -10,6 +10,27 @@ from ghost_backend.linalg.refined_lu import requested_precision
 from ghost_backend.linalg.sweep import LU_DIRECT_MIN_UNKNOWNS_DENSE_2D
 
 
+# Both the scaled checks and NumPy's complex L2 norm can hold multiple
+# full-size temporaries. Budget two complex arrays per block.
+_RESIDUAL_CHECK_BYTES = 4 * 1024**2
+
+
+def _residual_column_blocks(rhs):
+    """Keep each column's reduction order while bounding temporary workspace."""
+    rows, columns = rhs.shape
+    bytes_per_column = 2 * rhs.itemsize * max(rows, 1)
+    width = max(2, _RESIDUAL_CHECK_BYTES // bytes_per_column)
+    start = 0
+    while start < columns:
+        stop = min(start + width, columns)
+        # A singleton tail can switch a row-major sum to a contiguous,
+        # pairwise reduction. Include it in the preceding block.
+        if stop == columns - 1:
+            stop = columns
+        yield slice(start, stop)
+        start = stop
+
+
 def _timed_factor_work(function):
     @wraps(function)
     def call(self,*args,**kwargs):
@@ -315,11 +336,9 @@ class DenseFactor:
         scaling = self._condition_scaling
         # Reuse the bounded equilibration pass and its 1-norm. The physical
         # infinity-norm gate remains authoritative alongside this scaled gate.
-        def metrics(candidate, residual=None):
-            if residual is None:
-                residual = self.a @ candidate - b
+        def block_errors(candidate, residual, rhs_block):
             ri = np.max(np.abs(residual), axis=0)
-            den = self.matrix_inf * np.max(np.abs(candidate), axis=0) + np.max(np.abs(b), axis=0)
+            den = self.matrix_inf * np.max(np.abs(candidate), axis=0) + np.max(np.abs(rhs_block), axis=0)
             errors = np.divide(ri, den, out=np.zeros_like(ri), where=den > 0)
             errors[(den <= 0) & (ri > 0)] = np.inf
             # A nonfinite candidate makes ri and den NaN: neither comparison
@@ -332,12 +351,23 @@ class DenseFactor:
                 rows, columns, norm_a = scaling
                 numerator = np.sum(abs(residual)/rows[:, None], axis=0)
                 denominator = (norm_a*np.sum(abs(candidate)*columns[:, None], axis=0)
-                               + np.sum(abs(b)/rows[:, None], axis=0))
+                               + np.sum(abs(rhs_block)/rows[:, None], axis=0))
                 values = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
                 values[(denominator <= 0) & (numerator > 0)] = np.inf
                 values[~(np.isfinite(numerator) & np.isfinite(denominator))] = np.inf
                 scaled = float(np.max(values))
+            return physical, scaled
+
+        def metrics(candidate, residual=None):
+            if residual is None:
+                residual = self.a @ candidate - b
+            physical = scaled = 0.
+            for block in _residual_column_blocks(b):
+                block_physical, block_scaled = block_errors(candidate[:, block], residual[:, block], b[:, block])
+                physical = max(physical, block_physical)
+                scaled = max(scaled, block_scaled)
             return residual, physical, scaled
+
         residual, error, scaled_error = metrics(x, inner_residual)
         inner_residual = None
         steps = 0
@@ -360,8 +390,11 @@ class DenseFactor:
             raise RuntimeError('{} equilibrated backward error {} exceeds the release limit {}.'.format(
                 self.label, scaled_error, rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX))
         self.event['max_equilibrated_backward_error'] = max(self.event.get('max_equilibrated_backward_error', 0.), scaled_error)
-        norm = np.linalg.norm(b, axis=0)
-        self.relative_residual = np.linalg.norm(residual, axis=0) / np.where(norm <= rcs.EPS, 1., norm)
+        relative = np.empty(b.shape[1], dtype=float)
+        for block in _residual_column_blocks(b):
+            norm = np.linalg.norm(b[:, block], axis=0)
+            relative[block] = np.linalg.norm(residual[:, block], axis=0) / np.where(norm <= rcs.EPS, 1., norm)
+        self.relative_residual = relative
         self.event['rhs_batches'] += 1
         self.event['max_rhs_columns'] = max(self.event['max_rhs_columns'], b.shape[1])
         self.event['max_backward_error'] = max(self.event['max_backward_error'], error)
