@@ -1,0 +1,42 @@
+{
+  "ADMISSION.zip": {
+    "bytes": 182295,
+    "files_verified": 46,
+    "sha256": "292f03069fb6e9a2483b8b931a81723fe1ec3060aa75219f3d469386e020b36d"
+  },
+  "AUTOMATIC_24K.zip": {
+    "bytes": 869330,
+    "files_verified": 30,
+    "sha256": "dfad4d9623fe8f724dc216fd0daf741b14a8d796ae1d7ed0e12eb127c1bcb737"
+  },
+  "DENSE_NORMS.zip": {
+    "bytes": 335330,
+    "files_verified": 75,
+    "sha256": "b70aee303fa30bc8e78cb5f907950a486e953fb03cb2dcda4d6379a024b69486"
+  },
+  "DENSE_PRESSURE.zip": {
+    "bytes": 802616,
+    "files_verified": 72,
+    "sha256": "f9de62e55f9bc9161d01e0f88cfad01fe8b6f873c4af7e6aee83bb71d7fc9c73"
+  },
+  "DIELECTRIC_RHS.zip": {
+    "bytes": 743527,
+    "files_verified": 104,
+    "sha256": "693962cedb3496b72a770778b3fae42dd7a49ca282fb988d3b41848b4a3f5cdc"
+  },
+  "DISK_RESIDUALS.zip": {
+    "bytes": 280904,
+    "files_verified": 40,
+    "sha256": "9a65afce70474513902f59fd2c0d01466081d21318530e6309d61812d0bcebb8"
+  },
+  "NORM_WIDTH_CHECKS.zip": {
+    "bytes": 433937,
+    "files_verified": 64,
+    "sha256": "35ff24517576dc53e1e103c886744151c8fcdc38aaf7b6d1961794877c4496b9"
+  },
+  "WINDOWS_QUALIFICATION.zip": {
+    "bytes": 498670,
+    "files_verified": 88,
+    "sha256": "8e7e6333f56d00c09386adc2e377cd6d4e7e158ef5f2d2c67e8a09a1d1355dfc"
+  }
+}
