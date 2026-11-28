@@ -200,6 +200,23 @@ class HMatrixFactor(CompressedFactor):
         scaled = np.max(abs(residual)*rows[sample_rows, None], axis=0)/scaled_denominator
         return np.maximum(physical, scaled)
 
+    def reconstruction_errors(self, x, b, residual):
+        """Check physical, scaled and exact-row errors on every reconstructed column."""
+        # Exact sample products gather x in tree order. Limit that gather to
+        # 4 MiB or a single column for systems larger than that.
+        width = max(1, (4 * 1024**2) // (x.dtype.itemsize * len(x)))
+        errors = np.empty(x.shape[1], dtype=float)
+        sampled = np.empty_like(errors)
+        for first in range(0, len(errors), width):
+            self.checkpoint()
+            cols = slice(first, first + width)
+            x_block, b_block, residual_block = x[:, cols], b[:, cols], residual[:, cols]
+            physical = self.physical_errors(x_block, b_block, residual_block)
+            scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
+            sampled[cols] = self.sampled_errors(x_block, b_block)
+            errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
+        return errors, sampled
+
     @factor_blas_threads
     def inverse(self, rhs, trans=0, return_residual=False, limit=SOLVE_BACKWARD_ERROR_LIMIT):
         b = np.asarray(rhs, complex); vector = b.ndim == 1

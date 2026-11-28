@@ -398,8 +398,14 @@ gate on the exact sample rows (measured 1e-14 to 3e-13). A failure rebuilds the
 operator at a tenth of its tolerance once, then rejects the solve. Refinement
 also checks the dimensionless normwise backward error using `y=C^-1 x` and
 `R b`; transpose/adjoint solves exchange R and C. Exact sample-row solve gates
-check both unit systems. The original physical gates are retained. Merely
-normalizing compression was insufficient on the scale test: the physical-only
+check both unit systems. For an angular sweep reconstructed from a smaller
+basis, these checks cover every requested angle. GHOST checks the retained
+operator in physical and scaled units and uses the independently evaluated
+sample rows. If a reconstructed column fails, GHOST discards the angular
+basis and solves that batch directly. The direct solve can rebuild the
+operator once as described above.
+
+Merely normalizing compression was insufficient on the scale test: the physical-only
 refinement criterion could still stop early. Six equal-electrical-size dielectric
 controls (radius 100 to 0.01 metres, 4,000 unknowns) now differ from Dense by
 4.7e-12 to 8.5e-12, compared with up to 2.1e-5 before this change. These are

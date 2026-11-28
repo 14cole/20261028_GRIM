@@ -165,11 +165,13 @@ class SweepBasis:
         self.capacity = max(1, min(256, int(capacity)))
         self.scale = self.q = self.x = None
         self.owner = None
+        self.operator_version = None
 
     def bind(self, factor):
-
-        if self.owner is None or self.owner() is not factor:
+        version = getattr(factor.a, 'tolerance', None)
+        if self.owner is None or self.owner() is not factor or self.operator_version != version:
             self.owner = weakref.ref(factor)
+            self.operator_version = version
             self.scale = self.q = self.x = None
 
     def reset(self, rhs):
@@ -235,6 +237,13 @@ def _direct(factor, rhs, evidence, count, key=None):
     return factor.solve(rhs)
 
 
+def _physical_errors(factor, x, rhs, residual):
+    if hasattr(factor, 'physical_errors'):
+        return factor.physical_errors(x, rhs, residual)
+    denominator = factor.matrix_inf*np.max(abs(x), axis=0) + np.max(abs(rhs), axis=0)
+    return np.max(abs(residual), axis=0)/np.maximum(denominator, 1e-300)
+
+
 @timed_stage('rhs_compression')
 @factor_blas_threads
 def solve(factor, rhs, basis_state=None, setting=None, hint=None):
@@ -248,8 +257,9 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
     too small for the QR cost), and only a rank below half the batch is
     reconstructed.  ``hint`` (optional :class:`CompressionHint`, shared by
     the caller across the factors of one sweep) carries that outcome to later
-    factors.  Every reconstructed column passes the original-matrix
-    backward-error check, and a failed column is solved directly.
+    factors. Every reconstructed column must pass the backward-error check.
+    A failed column is solved directly. H-matrix factors retry the whole batch
+    because their direct solver can tighten the operator in place.
     """
     setting = mode() if setting is None else setting
     if setting not in ('off', 'auto', 'on'):
@@ -369,24 +379,47 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
     zero = np.all(rhs == 0, axis=0)
     result[:, zero] = 0
     residual = factor.a @ result - rhs
-    den = factor.matrix_inf*np.max(abs(result), axis=0) + np.max(abs(rhs), axis=0)
-    errors = (factor.physical_errors(result,rhs,residual) if hasattr(factor,'physical_errors') else
-              np.max(abs(residual), axis=0)/np.maximum(den, 1e-300))
+    sampled = None
+    if hasattr(factor, 'reconstruction_errors'):
+        errors, sampled = factor.reconstruction_errors(result, rhs, residual)
+    else:
+        errors = _physical_errors(factor, result, rhs, residual)
     from ghost_backend.twod.constants import DENSE_LINEAR_BACKWARD_ERROR_MAX, EPS
-    failed = ~np.isfinite(errors) | (errors > DENSE_LINEAR_BACKWARD_ERROR_MAX)
-    backward = float(np.max(errors))
+    finite = np.isfinite(errors)
+    failed = ~finite | (errors > DENSE_LINEAR_BACKWARD_ERROR_MAX)
+    if not np.all(finite):
+        key = 'nonfinite_reconstructed_columns'
+        evidence[key] = evidence.get(key, 0) + int(np.count_nonzero(~finite))
+    backward = float(np.max(errors, where=finite, initial=0.))
     evidence['max_reconstructed_backward_error'] = max(evidence['max_reconstructed_backward_error'], backward)
 
-    if np.any(failed):
+    if sampled is not None:
+        version = getattr(factor.a, 'tolerance', None)
+        if np.any(failed) or (existing and state.operator_version != version):
+            # A direct solve can rebuild the operator in place. Retry the
+            # whole batch on one operator, releasing its old angular basis.
+            state.scale = state.q = state.x = None
+            evidence['retained_basis_columns'] = 0
+            evidence['fallback_batches'] += 1
+            evidence['fallback_columns'] += count
+            if auto:
+                _auto_outcome(evidence, hint, False)
+            del result, new_solution, residual, q, extension, recovery
+            return _direct(factor, rhs, evidence, count)
+        state.operator_version = version
+        factor.event['max_sampled_backward_error'] = max(
+            factor.event.get('max_sampled_backward_error', 0.), float(np.max(sampled)))
+    elif np.any(failed):
         evidence['fallback_batches'] += 1
         evidence['fallback_columns'] += int(np.sum(failed))
         evidence['solved_columns'] += int(np.sum(failed))
-        result[:, failed] = factor.solve(rhs[:, failed])
-        residual[:, failed] = factor.a @ result[:, failed] - rhs[:, failed]
-        den = factor.matrix_inf*np.max(abs(result[:, failed]), axis=0)+np.max(abs(rhs[:, failed]), axis=0)
-        errors[failed] = (factor.physical_errors(result[:,failed],rhs[:,failed],residual[:,failed])
-                          if hasattr(factor,'physical_errors') else
-                          np.max(abs(residual[:, failed]), axis=0)/np.maximum(den, 1e-300))
+        failed_rhs = rhs[:, failed]
+        failed_solution = factor.solve(failed_rhs)
+        failed_residual = factor.a @ failed_solution - failed_rhs
+        result[:, failed] = failed_solution
+        residual[:, failed] = failed_residual
+        errors[failed] = _physical_errors(factor, failed_solution, failed_rhs, failed_residual)
+        del failed_rhs, failed_solution, failed_residual
     if not np.all(np.isfinite(errors)) or np.max(errors) > DENSE_LINEAR_BACKWARD_ERROR_MAX:
         raise RuntimeError('Recovered sweep failed the original-matrix backward-error check.')
     if not np.any(failed):
@@ -400,9 +433,11 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
     elif auto:
         _auto_outcome(evidence, hint, False)
     evidence['retained_basis_columns'] = state.q.shape[1]
-    rhs_norm = np.linalg.norm(rhs, axis=0)
-    factor.relative_residual = (factor.relative_errors(result,rhs,residual) if hasattr(factor,'relative_errors') else
-        np.linalg.norm(residual, axis=0)/np.where(rhs_norm <= EPS, 1., rhs_norm))
+    if hasattr(factor, 'relative_errors'):
+        factor.relative_residual = factor.relative_errors(result, rhs, residual)
+    else:
+        rhs_norm = np.linalg.norm(rhs, axis=0)
+        factor.relative_residual = np.linalg.norm(residual, axis=0)/np.where(rhs_norm <= EPS, 1., rhs_norm)
     factor.event['max_backward_error'] = max(factor.event['max_backward_error'], float(np.max(errors)))
     factor.event['max_relative_residual'] = max(factor.event['max_relative_residual'], float(np.max(factor.relative_residual)))
     if factor.diagnostics is not None:
