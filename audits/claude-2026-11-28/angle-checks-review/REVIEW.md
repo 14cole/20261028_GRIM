@@ -89,4 +89,4 @@ GRIM_ROOT=/path/cand python controlled.py cand uncorrectable results/ctl.json  #
 GRIM_ROOT=/path/cand python metadata_keys.py results/keys.json
 ```
 
-`results/` holds every run's JSON record, all numeric sample columns and the per-column error arrays; `results/host.txt` the host (Xeon, 4 cores, cgroup v1, 16 GiB limit).
+`results/` holds every run's JSON record, all numeric sample columns and the per-column error arrays; `results/host.txt` the host (Xeon 2.30 GHz, 4 cores, cgroup v1).
