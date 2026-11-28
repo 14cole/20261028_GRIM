@@ -183,8 +183,6 @@ from ghost_backend.twod.operators import (
     _integrate_linear_self_duffy,
     _integrate_linear_touching_duffy,
     _integrate_linear_touching_duffy_sk_vectorized,
-    _linear_coupled_interface_signature,
-    _linear_coupled_node_report,
     _linear_element_incident_dn_load_many,
     _linear_element_incident_load_many,
     _linear_interval_length,
@@ -433,24 +431,8 @@ def _build_linear_coupled_infos(
     pol: 'str',
     k0: 'float',
 ) -> 'List[PanelCoupledInfo]':
-    pseudo_panels = [
-        Panel(
-            name=e.name,
-            seg_type=e.seg_type,
-            ibc_flag=e.ibc_flag,
-            pos_mat=e.pos_mat,
-            neg_mat=e.neg_mat,
-            p0=e.p0,
-            p1=e.p1,
-            center=e.center,
-            tangent=e.tangent,
-            normal=e.normal,
-            length=e.length,
-            arc_s_center=float(e.arc_s_center),
-        )
-        for e in mesh.elements
-    ]
-    return _build_coupled_panel_info(pseudo_panels, materials, freq_ghz, pol, k0)
+    return _build_coupled_panel_info(mesh.elements, materials, freq_ghz, pol, k0)
+
 
 def _summarize_residuals(values: 'List[float]') -> 'Tuple[float, float, int]':
     """Return finite max/mean and the number of non-finite residuals."""
@@ -1168,8 +1150,8 @@ def _is_all_robin(infos: 'List[PanelCoupledInfo]') -> 'bool':
 from ghost_backend.twod.quadrature_quality import CALIBRATED_PANEL_KL_MAX, panel_qualification
 
 
-def _note_electrically_long_panels(mesh: 'LinearMesh', infos: 'List[PanelCoupledInfo]', notices) -> 'float':
-    """Warn when a panel is longer than the operators' calibrated range.
+def _qualify_panel_lengths(mesh: 'LinearMesh', infos: 'List[PanelCoupledInfo]', notices) -> 'Dict[str, Any]':
+    """Record electrical-length qualification and warn on panels outside the calibrated range.
 
     Adaptive meshes cap graded panels at |k|L = 3. A mesh built with
     the density floor switched off can exceed 3, where the 8-point far rule of
@@ -1186,7 +1168,7 @@ def _note_electrically_long_panels(mesh: 'LinearMesh', infos: 'List[PanelCoupled
             'The boundary-integral quadrature is calibrated up to that length, so operator '
             'accuracy is not qualified for this mesh and a small linear residual does not '
             'certify it. Increase the panel density.'.format(count, CALIBRATED_PANEL_KL_MAX, worst))
-    return worst
+    return qualification
 
 
 def _has_closed_contour(mesh: 'LinearMesh') -> 'bool':
@@ -2321,7 +2303,6 @@ def solve_monostatic_rcs_2d_single_polarization(
     done_steps = 0
 
     residual_values: 'List[float]' = []
-    constraint_residual_values: 'List[float]' = []
     cond_values: 'List[float]' = []
     cond_scaled_values: 'List[float]' = []
     mesh_reference_values: 'List[float]' = []
@@ -2360,7 +2341,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 }
             )
             residual_values.append(residual_local)
-            constraint_residual_values.append(0.0)
             done_steps += 1
             emit_progress(f"{tag} solved {freq_ghz:g} GHz at {elev_deg:g} deg")
 
@@ -2369,7 +2349,6 @@ def solve_monostatic_rcs_2d_single_polarization(
     thin_layer_evidence = []
     junction_treatment = "none"
     junction_constraints_applied = False
-    junction_constraint_residual_applicable = False
     junction_stats = {
         "junction_nodes": 0,
         "junction_constraints": 0,
@@ -2442,13 +2421,6 @@ def solve_monostatic_rcs_2d_single_polarization(
         cached_mesh, cached_mesh_stats = _build_linear_mesh_interface_aware(
             cached_panels, ref_infos, polarization=pol,
         )
-        cached_mesh_stats = dict(cached_mesh_stats)
-        cached_mesh_stats.update(_linear_coupled_node_report(
-            cached_mesh,
-            _build_linear_coupled_infos(cached_mesh, materials, mesh_ref_ghz, pol, ref_k0),
-        ))
-
-
         ref_coupled = _build_linear_coupled_infos(cached_mesh, materials, mesh_ref_ghz, pol, ref_k0)
         cached_junction_constraints, cached_junction_stats = _build_linear_junction_constraints(
             cached_mesh, ref_coupled, materialize=False,
@@ -2492,7 +2464,7 @@ def solve_monostatic_rcs_2d_single_polarization(
         if cached_panels is not None and cached_mesh is not None:
             panels = cached_panels
             mesh = cached_mesh
-            linear_mesh_stats_local = dict(cached_mesh_stats or {})
+            linear_mesh_stats_local = cached_mesh_stats or {}
             lambda_min = float(cached_mesh_wavelength)
             mesh_max_index = float(cached_mesh_max_index)
             mesh_material_flags = list(cached_mesh_material_flags)
@@ -2518,7 +2490,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                     mesh_max_index,
                     mesh_material_flags,
                 ) = frequency_mesh_record
-                linear_mesh_stats_local = dict(linear_mesh_stats_local)
             else:
                 (
                     lambda_min,
@@ -2540,7 +2511,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 mesh, linear_mesh_stats_local = (
                     _build_linear_mesh_interface_aware(panels, preview_infos, polarization=pol)
                 )
-                linear_mesh_stats_local = dict(linear_mesh_stats_local)
                 if shared_frequency_meshes is not None:
                     shared_frequency_meshes.clear()
                     shared_frequency_meshes[mesh_cache_key] = (
@@ -2574,9 +2544,9 @@ def solve_monostatic_rcs_2d_single_polarization(
         _assert_no_type1_sheet_for_mixed(coupled_infos)
         _assert_air_exterior(coupled_infos)
         _assert_supported_te_type2_contours(mesh, coupled_infos, pol, geometry_snapshot, unit_scale)
-        _note_electrically_long_panels(mesh, coupled_infos, notices)
-        quadrature_qualification.append(dict(panel_qualification(mesh, coupled_infos),
-            frequency_ghz=float(freq_ghz), polarization=pol))
+        qualification = _qualify_panel_lengths(mesh, coupled_infos, notices)
+        qualification.update(frequency_ghz=float(freq_ghz), polarization=pol)
+        quadrature_qualification.append(qualification)
         _note_unprotected_closed_conductor(mesh, coupled_infos, pol, notices)
         acute_corners = _note_acute_corners(mesh, k0, notices, acute_corners)
 
@@ -2687,7 +2657,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                     condition_diagnostics=condition_diagnostics)
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
             residual_vec = np.full(len(elevations), sheet_residual, dtype=float)
-            constraint_residual_vec = np.zeros(len(elevations), dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=1.0,
@@ -2726,7 +2695,6 @@ def solve_monostatic_rcs_2d_single_polarization(
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
             residual_vec = np.full(len(elevations), mixed_residual, dtype=float)
-            constraint_residual_vec = np.zeros(len(elevations), dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale if protected else 1.0,
@@ -2736,8 +2704,6 @@ def solve_monostatic_rcs_2d_single_polarization(
             record_samples(rcs_lin_vec, rcs_db_vec, amp_vec, residual_vec, "Mixed sheet+PEC BIE")
             continue
 
-        if cached_panels is None:
-            linear_mesh_stats_local.update(_linear_coupled_node_report(mesh, coupled_infos))
         done_steps += 1
         emit_progress(f"Assembled linear/Galerkin coupled operators at {freq_ghz:g} GHz")
 
@@ -2748,7 +2714,6 @@ def solve_monostatic_rcs_2d_single_polarization(
             linear_junction_constraints, linear_junction_stats = _build_linear_junction_constraints(
                 mesh, coupled_infos, materialize=False,
             )
-        junction_stats.update(linear_mesh_stats_local)
         junction_stats.update(linear_junction_stats)
         if int(linear_junction_stats.get("junction_constraints", 0)) > 0:
             candidate_count = int(linear_junction_stats.get("junction_constraints", 0))
@@ -2799,7 +2764,6 @@ def solve_monostatic_rcs_2d_single_polarization(
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
             residual_vec = np.full(len(elevations), multi_residual, dtype=float)
-            constraint_residual_vec = np.zeros(len(elevations), dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale,
@@ -2825,7 +2789,6 @@ def solve_monostatic_rcs_2d_single_polarization(
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
             residual_vec = np.full(len(elevations), diel_residual, dtype=float)
-            constraint_residual_vec = np.zeros(len(elevations), dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale,
@@ -2839,13 +2802,13 @@ def solve_monostatic_rcs_2d_single_polarization(
         use_robin_bie = _is_all_robin(coupled_infos)
 
         if use_robin_bie:
-            from ghost_backend.twod.formulations.robin import combined_layout
+            combined_robin = resources['formulation'] == 'multi_region'
             formulation_label = (
                 "2D Robin-BIE (SLP representation; element-weighted IBC, TM-PEC EFIE override)"
                 if pol == 'TM'
                 else "2D MFIE TE Robin (SLP representation)"
             )
-            if combined_layout(mesh, coupled_infos, pol) is not None:
+            if combined_robin:
                 formulation_label = "2D closed Robin combined-potential formulation"
             condition_diagnostics = {} if compute_condition_number else None
             rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(
@@ -2859,10 +2822,9 @@ def solve_monostatic_rcs_2d_single_polarization(
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
             residual_vec = np.full(len(elevations), robin_residual, dtype=float)
-            constraint_residual_vec = np.zeros(len(elevations), dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
-                scaled_values=cond_scaled_values, scale=low_frequency_scale if combined_layout(mesh, coupled_infos, pol) is not None else 1.0,
+                scaled_values=cond_scaled_values, scale=low_frequency_scale if combined_robin else 1.0,
             )
             reused_matrix_solve_count += len(elevations)
 
@@ -2914,9 +2876,9 @@ def solve_monostatic_rcs_2d_single_polarization(
         "residual_norm_max": residual_norm_max,
         "residual_norm_mean": residual_norm_mean,
         "residual_nonfinite_count": residual_nonfinite_count,
-        "constraint_residual_norm_max": float(np.max(constraint_residual_values)) if constraint_residual_values else 0.0,
-        "constraint_residual_norm_mean": float(np.mean(constraint_residual_values)) if constraint_residual_values else 0.0,
-        "constraint_residual_applicable": bool(junction_constraint_residual_applicable),
+        "constraint_residual_norm_max": 0.0,
+        "constraint_residual_norm_mean": 0.0,
+        "constraint_residual_applicable": False,
         "condition_est_max": float(np.max(cond_values)) if cond_values else float("nan"),
         "condition_est_mean": float(np.mean(cond_values)) if cond_values else float("nan"),
         "condition_est_frequency_scaled_max": (
@@ -3730,9 +3692,9 @@ def solve_bistatic_rcs_2d_single_polarization(
         _assert_no_type1_sheet_for_mixed(coupled_infos)
         _assert_air_exterior(coupled_infos)
         _assert_supported_te_type2_contours(mesh, coupled_infos, pol, geometry_snapshot, unit_scale)
-        _note_electrically_long_panels(mesh, coupled_infos, notices)
-        quadrature_qualification.append(dict(panel_qualification(mesh, coupled_infos),
-            frequency_ghz=float(freq_ghz), polarization=pol))
+        qualification = _qualify_panel_lengths(mesh, coupled_infos, notices)
+        qualification.update(frequency_ghz=float(freq_ghz), polarization=pol)
+        quadrature_qualification.append(qualification)
         _note_unprotected_closed_conductor(mesh, coupled_infos, pol, notices)
         acute_corners = _note_acute_corners(mesh, k0, notices, acute_corners)
         nnodes = len(mesh.nodes)
