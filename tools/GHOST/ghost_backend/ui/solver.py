@@ -636,16 +636,13 @@ class _SolveWorker(QObject):
     def _execute_profiled_run(self):
         try:
             if self.preflight_setup is not None:
-                from ghost_backend.runs.setup import RunSetupMixin
                 self.progress.emit(0, 'Checking geometry, dimensions, and material coverage\u2026')
                 def checkpoint():
                     if self.abort_event is not None and self.abort_event.is_set():
                         raise InterruptedError('Setup check canceled.')
-                planning = {'output_frequency_count':1} if self.recovery is not None and self.solver_kind=='bor' else {}
-                RunSetupMixin._run_setup_summary(None, self.snapshot, self.base_dir,
-                    self.preflight_setup, checkpoint, **planning)
-                if self.abort_event is not None and self.abort_event.is_set():
-                    raise InterruptedError('Setup check canceled.')
+                check_run_setup(self.snapshot, self.base_dir, self.preflight_setup, checkpoint,
+                                output_frequency_count=1 if self.recovery is not None else None)
+                checkpoint()
             if self.solver_kind == "bor":
                 result = self._run_bor()
             else:
@@ -741,7 +738,7 @@ class _BoundaryDensityWorker(QObject):
         self.finished.emit(self.run_id, result)
 
 
-from ghost_backend.runs.setup import DEFAULT_QUALITY, RunSetupMixin
+from ghost_backend.runs.setup import DEFAULT_QUALITY, RunSetupMixin, check_run_setup
 
 
 class SolverTab(RunSetupMixin, QWidget):
@@ -1297,15 +1294,16 @@ class SolverTab(RunSetupMixin, QWidget):
         base = Path(documents).expanduser() if documents else Path.home() / "Documents"
         return base / "GRIM Outputs"
 
+    def _default_output_dir(self, source_path):
+        if str(source_path or "").strip():
+            return Path(source_path).expanduser().resolve().parent
+        return self._documents_output_dir()
+
     def _resolve_output_path(self, requested: 'str', source_path: 'str') -> 'str':
         """Resolve an explicit path or create a collision-free desktop default."""
 
         source = Path(str(source_path or "")).expanduser()
-        default_dir = (
-            source.resolve().parent
-            if str(source_path or "").strip()
-            else self._documents_output_dir()
-        )
+        default_dir = self._default_output_dir(source_path)
         text = str(requested or "").strip()
         if text:
             candidate = Path(text).expanduser()
@@ -2164,35 +2162,14 @@ class SolverTab(RunSetupMixin, QWidget):
             return
         self._sweep_notes = []
         try:
-            frequencies = self._collect_frequency_values()
-            elevations = self._collect_elevation_values()
-            snapshot, source_path, base_dir = self._load_geometry_for_solver()
-            units = self.cmb_units.currentText()
-            mesh_certification = bool(self._mesh_check_enabled())
-            solver_kind = str(self.cmb_solver_kind.currentData() or "2d")
-            quality_thresholds = dict(DEFAULT_QUALITY) if solver_kind == "2d" else {}
-            cfie_text = self.edit_cfie_alpha.text().strip()
-            cfie_alpha = (
-                float(cfie_text) if solver_kind == "bor" and cfie_text
-                else 0.0
-            )
-            if solver_kind == "bor" and (
-                not math.isfinite(cfie_alpha) or not (0.0 < cfie_alpha < 1.0)
-            ):
-                raise ValueError("BoR CFIE alpha must satisfy 0 < alpha < 1.")
-
-
-            scatter_mode = str(self.cmb_scatter_mode.currentData() or "monostatic")
-            obs_angles_list: 'Optional[List[float]]' = None
-            if scatter_mode == "bistatic":
-                obs_angles_list = self._parse_list(self.edit_obs_angles.text(), "Observation angles")
-                if not obs_angles_list:
-                    raise ValueError("Bistatic mode requires at least one observation angle.")
             preflight_setup = self._capture_run_setup()
-            if solver_kind == "bor":
-                elevations = list(preflight_setup["aspects_deg"])
-            if preflight_setup is not None:
-                self._update_run_output_note()
+            snapshot, source_path, base_dir = self._load_geometry_for_solver()
+            solver_kind = str(self.cmb_solver_kind.currentData() or "2d")
+            elevations = preflight_setup["aspects_deg" if solver_kind == "bor" else "angles_deg"]
+            units = preflight_setup["units"]
+            mesh_certification = preflight_setup["mesh_certification"]
+            output_dir = self._default_output_dir(source_path)
+            self._update_run_output_note(output_dir)
         except Exception as exc:
             self._stop_solver_progress(0, 'Failed')
             QMessageBox.critical(self, "Solver Error", str(exc))
@@ -2225,23 +2202,23 @@ class SolverTab(RunSetupMixin, QWidget):
             snapshot=snapshot,
             source_path=source_path,
             base_dir=base_dir,
-            frequencies=frequencies,
+            frequencies=preflight_setup["frequencies_ghz"],
             elevations=elevations,
             units=units,
-            quality_thresholds=quality_thresholds,
+            quality_thresholds=DEFAULT_QUALITY if solver_kind == "2d" else {},
             mesh_certification=mesh_certification,
-            cfie_alpha=cfie_alpha,
+            cfie_alpha=preflight_setup.get("cfie_alpha", 0.0),
             abort_event=abort_event,
-            scattering_mode=scatter_mode,
-            observation_angles=obs_angles_list,
+            scattering_mode=preflight_setup.get("scattering", "monostatic"),
+            observation_angles=preflight_setup.get("observation_angles_deg") or None,
             solver_kind=solver_kind,
-            accuracy_target=str(self.cmb_accuracy_target.currentData()),
+            accuracy_target=preflight_setup["accuracy"],
             lu_precision=preflight_setup.get("lu_precision", "double"),
             solver_method=preflight_setup.get("solver_method", "direct"),
             execution_options=preflight_setup.get("execution_options"),
             preflight_setup=preflight_setup,
-            bor_options=self.bor_options_widget.value(),
-            recovery_root=str((Path(source_path).resolve().parent if source_path else self._documents_output_dir()) / 'Run_Recovery'),
+            bor_options=preflight_setup.get("bor_options"),
+            recovery_root=str(output_dir / 'Run_Recovery'),
             recovery_context=copy.deepcopy(self._pending_solve_context),
         )
         worker.moveToThread(thread)

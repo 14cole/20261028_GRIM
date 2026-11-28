@@ -2150,61 +2150,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         except ValueError:
             return default
 
-    def _point_key(self, x: 'float', y: 'float', tol: 'float') -> 'Tuple[int, int]':
-        inv = 1.0 / max(tol, 1e-12)
-        return int(round(float(x) * inv)), int(round(float(y) * inv))
-
-    def _segments_intersect(
-        self,
-        a1: 'Tuple[float, float]',
-        a2: 'Tuple[float, float]',
-        b1: 'Tuple[float, float]',
-        b2: 'Tuple[float, float]',
-        tol: 'float',
-    ) -> 'bool':
-        ax1, ay1 = a1
-        ax2, ay2 = a2
-        bx1, by1 = b1
-        bx2, by2 = b2
-
-        min_ax, max_ax = min(ax1, ax2), max(ax1, ax2)
-        min_ay, max_ay = min(ay1, ay2), max(ay1, ay2)
-        min_bx, max_bx = min(bx1, bx2), max(bx1, bx2)
-        min_by, max_by = min(by1, by2), max(by1, by2)
-        if max_ax < min_bx - tol or max_bx < min_ax - tol:
-            return False
-        if max_ay < min_by - tol or max_by < min_ay - tol:
-            return False
-
-        def orient(px: 'float', py: 'float', qx: 'float', qy: 'float', rx: 'float', ry: 'float') -> 'float':
-            return (qx - px) * (ry - py) - (qy - py) * (rx - px)
-
-        def on_seg(px: 'float', py: 'float', qx: 'float', qy: 'float', rx: 'float', ry: 'float') -> 'bool':
-            return (
-                min(px, qx) - tol <= rx <= max(px, qx) + tol
-                and min(py, qy) - tol <= ry <= max(py, qy) + tol
-            )
-
-        o1 = orient(ax1, ay1, ax2, ay2, bx1, by1)
-        o2 = orient(ax1, ay1, ax2, ay2, bx2, by2)
-        o3 = orient(bx1, by1, bx2, by2, ax1, ay1)
-        o4 = orient(bx1, by1, bx2, by2, ax2, ay2)
-
-        if (o1 > tol and o2 < -tol or o1 < -tol and o2 > tol) and (
-            o3 > tol and o4 < -tol or o3 < -tol and o4 > tol
-        ):
-            return True
-
-        if abs(o1) <= tol and on_seg(ax1, ay1, ax2, ay2, bx1, by1):
-            return True
-        if abs(o2) <= tol and on_seg(ax1, ay1, ax2, ay2, bx2, by2):
-            return True
-        if abs(o3) <= tol and on_seg(bx1, by1, bx2, by2, ax1, ay1):
-            return True
-        if abs(o4) <= tol and on_seg(bx1, by1, bx2, by2, ax2, ay2):
-            return True
-        return False
-
     def _cancel_validation(self, *_):
         self._validation_version += 1
         self.issue_rows.clear()
