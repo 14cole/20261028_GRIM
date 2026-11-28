@@ -65,12 +65,32 @@ def validate_material_coverage(snapshot, library, frequencies, checkpoint=None):
             library.get_medium(flag, freq)
 
 
+def check_run_setup(snapshot, base_dir, value, checkpoint=None, output_frequency_count=None):
+    if value['schema'] == 'grim.bor-run-setup':
+        from ghost_backend.runs.bor_setup import resource_summary
+        resource_summary(snapshot, base_dir, value, checkpoint,
+                         output_frequency_count=output_frequency_count)
+        return
+    from ghost_backend.twod.preparation import prepare_geometry
+    _, _, library, _ = prepare_geometry(snapshot, base_dir, value['units'])
+    validate_material_coverage(snapshot, library, value['frequencies_ghz'], checkpoint)
+    if value['execution_options']['factorization'] in ('adaptive', 'automatic'):
+        from ghost_backend.execution.selection import select_backend
+        from ghost_backend.runs.quality import accuracy_target_policy
+        arguments = dict(geometry_snapshot=snapshot, material_base_dir=base_dir,
+            geometry_units=value['units'], elevations_deg=value['angles_deg'],
+            solver_method=value['solver_method'], max_panels=100000,
+            mesh_convergence_policy=accuracy_target_policy(value['accuracy']))
+        # Prime the run-scoped forecasts with the same frequency requests as the solve.
+        for frequency in value['frequencies_ghz']:
+            select_backend(dict(arguments, frequencies_ghz=[frequency]),
+                           value['execution_options'], value['mesh_certification'], checkpoint)
+
+
 class RunSetupMixin:
     def _capture_run_setup(self):
-        solver = self.cmb_solver_kind
-        is_bor = solver.currentData() == 'bor'
-        freq, angles = self._collect_frequency_values(), self._collect_elevation_values()
-        if is_bor:
+        freq = self._collect_frequency_values()
+        if self.cmb_solver_kind.currentData() == 'bor':
             from ghost_backend.runs.bor_setup import validate_bor_setup
             from ghost_backend.assembly.fields import radar_grid_aspects
             grid = self._collect_bor_radar_grid()
@@ -81,9 +101,9 @@ class RunSetupMixin:
                 units=self.cmb_units.currentText(),
                 mesh_certification=self._mesh_check_enabled(),
                 accuracy=self.cmb_accuracy_target.currentData(),
-                cfie_alpha=float(self.edit_cfie_alpha.text()), bor_options=self.bor_options_widget.value()))
+                cfie_alpha=float(self.edit_cfie_alpha.text().strip() or 0), bor_options=self.bor_options_widget.value()))
         scattering = self.cmb_scatter_mode.currentData()
-        return two_d_request(freq, angles, self.cmb_units.currentText(),
+        return two_d_request(freq, self._collect_elevation_values(), self.cmb_units.currentText(),
             self._mesh_check_enabled(), self.cmb_accuracy_target.currentData(), scattering,
             [] if scattering == 'monostatic' else self._parse_list(self.edit_obs_angles.text(), 'Observation angles'),
             controls=self.twod_options_widget.value() if scattering == 'monostatic' else None)
@@ -95,50 +115,7 @@ class RunSetupMixin:
         except Exception as exc:
             self.lbl_run_dimensions.setText(str(exc))
 
-    def _run_setup_summary(self, snapshot, base_dir, value, checkpoint=None,
-                           forecast_frequencies=None, output_frequency_count=None):
-        if value['schema'] == 'grim.bor-run-setup':
-            from ghost_backend.runs.bor_setup import resource_summary
-            return resource_summary(snapshot, base_dir, value, checkpoint, forecast_frequencies,
-                                    output_frequency_count=output_frequency_count)
-        from ghost_backend.twod.preparation import prepare_geometry
-        _, result, library, _ = prepare_geometry(snapshot, base_dir, value['units'])
-        validate_material_coverage(snapshot, library, value['frequencies_ghz'], checkpoint)
-        forecast_frequencies = (value['frequencies_ghz'] if forecast_frequencies is None
-                                else list(forecast_frequencies))
-        selection_note = ''
-        if not forecast_frequencies:
-            selection_note = 'Matching checkpoints found for every frequency; no new solve forecast needed.\n'
-        elif value['execution_options']['factorization'] in ('adaptive', 'automatic'):
-            from ghost_backend.execution.selection import select_backend
-            from ghost_backend.runs.quality import accuracy_target_policy
-            arguments = dict(geometry_snapshot=snapshot, material_base_dir=base_dir,
-                geometry_units=value['units'], frequencies_ghz=value['frequencies_ghz'],
-                elevations_deg=value['angles_deg'], solver_method=value['solver_method'], max_panels=100000,
-                mesh_convergence_policy=accuracy_target_policy(value['accuracy']))
-            # Execution finishes both channels per frequency. Forecast those
-            # same requests so its run-scoped cache can serve the actual solve.
-            selections = [select_backend(dict(arguments, frequencies_ghz=[frequency]),
-                value['execution_options'], value['mesh_certification'], checkpoint)
-                for frequency in forecast_frequencies]
-            selection = dict(selected='/'.join(sorted({s['selected'] for s in selections})),
-                dense_peak_gib=max(s['dense_peak_gib'] for s in selections),
-                admission_budget_gib=min(s['admission_budget_gib'] for s in selections))
-            selection_note = 'Planned backend: {}. Dense peak forecast {:.2f} GiB; admission budget {:.2f} GiB.\n'.format(
-                selection['selected'], selection['dense_peak_gib'], selection['admission_budget_gib'])
-        warnings = list(result['warnings']) + list(library.warnings)
-        count = len(value['frequencies_ghz'])*len(value['angles_deg'])
-        if value['scattering']=='bistatic': count *= len(value['observation_angles_deg'])
-        return (f"{result['segment_count']} segments; {result['primitive_count']} primitives. "
-                + geometry_dimensions(snapshot,value['units']) + '\n'
-                + f"{len(value['frequencies_ghz'])} frequencies \u00d7 {len(value['angles_deg'])} incident angles; {count} samples per channel, VV + HH. "
-                + ('Base/fine mesh comparison' if value['mesh_certification'] else 'Survey \u2014 mesh convergence not checked')
-                + f"; {value['accuracy']} target.\n"
-                + selection_note
-                + ('Warnings: ' + '; '.join(warnings) if warnings else 'Geometry and material checks passed.')
-                + '\nSolver quality and convergence are evaluated during the run.')
-
-    def _update_run_output_note(self):
+    def _update_run_output_note(self, folder):
         if not self.chk_export_after_solve.isChecked():
             self.run_output_notice.setText('Output: retained in GHOST; use Export Last Result when ready.')
             return
@@ -146,15 +123,12 @@ class RunSetupMixin:
         if raw:
             path=Path(raw).expanduser()
             if not path.is_absolute():
-                _,source,base=self._load_geometry_for_solver()
-                path=(Path(base) if source else self._documents_output_dir())/path
+                path=folder/path
             if path.suffix.lower()!='.grim': path=Path(str(path)+'.grim')
             details=str(path.resolve())
             note=f'Output: {path.name} in {path.parent.name}.'
             if path.exists(): note+=' Existing output: replacement will require review at export.'
         else:
-            _,source,base=self._load_geometry_for_solver()
-            folder=Path(base) if source else self._documents_output_dir()
             details=str(folder)
             note=f'Output: a unique timestamped GRIM file in {folder.name}. Hover here for the full folder path.'
         if self.cmb_scatter_mode.currentData()=='bistatic':

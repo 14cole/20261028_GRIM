@@ -2728,10 +2728,6 @@ def _build_linear_mesh_interface_aware(
     This hardens the linear/Galerkin path for ordinary corners where distinct interface types
     touch at the same geometric coordinate. Those cases should not be forced to share a single
     nodal DOF, because that incorrectly imposes trace continuity across different interfaces.
-
-    True branching nodes where more than two elements of the same interface signature meet are
-    still reported separately by `_linear_coupled_node_report` for diagnostics.
-    solver in production runs.
     """
 
     if len(panels) != len(infos):
@@ -3088,7 +3084,7 @@ def _q_plus_beta(
 
 
 def _build_coupled_panel_info(
-    panels: 'List[Panel]',
+    panels: 'Sequence[Union[Panel, LinearElement]]',
     materials: 'MaterialLibrary',
     freq_ghz: 'float',
     pol: 'str',
@@ -3139,7 +3135,7 @@ def _build_coupled_panel_info(
     impedance_cache = {}  # type: Dict[int, complex]
 
     def panel_impedance(panel):
-        # type: (Panel) -> complex
+        # type: (Union[Panel, LinearElement]) -> complex
         flag = int(panel.ibc_flag)
         if flag <= 0:
             return 0.0 + 0.0j

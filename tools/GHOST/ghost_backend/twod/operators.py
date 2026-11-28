@@ -3882,58 +3882,6 @@ def _linear_mass_block(elem: 'LinearElement') -> 'np.ndarray':
     l = float(elem.length)
     return l * np.asarray([[1.0 / 3.0, 1.0 / 6.0], [1.0 / 6.0, 1.0 / 3.0]], dtype=np.complex128)
 
-def _linear_coupled_interface_signature(elem: 'LinearElement', info: 'PanelCoupledInfo') -> 'Tuple[Any, ...]':
-    return (
-        int(elem.seg_type),
-        int(elem.ibc_flag),
-        int(elem.pos_mat),
-        int(elem.neg_mat),
-        int(info.minus_region),
-        int(info.plus_region),
-        str(info.bc_kind),
-    )
-
-def _linear_coupled_node_report(
-    mesh: 'LinearMesh',
-    infos: 'List[PanelCoupledInfo]',
-) -> 'Dict[str, int]':
-    """
-    Summarize node configurations for the nodal coupled solve.
-
-    The linear/Galerkin path handles shared geometric junctions by
-    augmenting the nodal system with trace-continuity and region-wise flux-balance rows.
-    Branching and mixed-interface node counts are reported for diagnostics; they are
-    not automatic blockers by themselves.
-    """
-
-    incident: 'Dict[int, List[int]]' = {}
-    for eidx, elem in enumerate(mesh.elements):
-        for nid in elem.node_ids:
-            incident.setdefault(int(nid), []).append(int(eidx))
-
-    branching_nodes = 0
-    mixed_interface_nodes = 0
-    for nid, elem_ids in incident.items():
-        unique = sorted(set(int(v) for v in elem_ids))
-        if len(unique) <= 1:
-            continue
-        sigs = {
-            _linear_coupled_interface_signature(mesh.elements[eidx], infos[eidx])
-            for eidx in unique
-        }
-        if len(unique) > 2:
-            branching_nodes += 1
-        if len(sigs) > 1:
-            mixed_interface_nodes += 1
-
-    return {
-        "linear_node_count": int(len(mesh.nodes)),
-        "linear_element_count": int(len(mesh.elements)),
-        "linear_branching_nodes": int(branching_nodes),
-        "linear_mixed_interface_nodes": int(mixed_interface_nodes),
-        "linear_unsupported_nodes": 0,
-    }
-
 def _build_linear_junction_constraints(
     mesh: 'LinearMesh',
     infos: 'List[PanelCoupledInfo]',

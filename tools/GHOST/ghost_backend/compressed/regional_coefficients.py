@@ -84,6 +84,18 @@ def _selected_route(plan, rd, cd, row_span, column_span, node_count, selected_ma
     return (r, c, weight), ri, ci
 
 
+def _interface_mass(mesh, interface, coefficient=None):
+    """Accumulate attenuation bounds on this interface in mesh element order."""
+    mass = np.zeros(len(mesh.nodes))
+    for index in interface['eids']:
+        element = mesh.elements[index]
+        bounds = integral_bounds(element)
+        if coefficient is not None:
+            bounds = abs(coefficient[index]) * bounds
+        np.add.at(mass, np.asarray(element.node_ids), bounds)
+    return mass
+
+
 class PreparedOracle:
     # Plain arrays and templates: tile queries may run in worker processes.
     process_tiles=True
@@ -111,18 +123,26 @@ class PreparedOracle:
                 self.normal_mass[node]+=bound*np.linalg.norm(e.normal)
         self.groups=[]
         route_maps = {}
+        source_masses = {}
+        # An ordinary observer uses the mass already summed over all elements.
+        observer_masses = {None: self.mass}
+        interfaces = self.layout['ifaces']
         for k,requests in mr.operator_plan(self.layout):
             templates=ss.multi_outputs(None,mesh,self.layout,k,requests)
             prepared=[]
+            use_attenuation = cut is not None and k.imag < 0 and k.real > 0
             for request,template in zip(requests,templates):
-                source=self.layout['ifaces'][request['source']]['mask']
-                coefficient=(None if request['observer'] is None else
-                    self.layout['ifaces'][request['observer']]['robin_alpha_elements'])
-                source_mass=np.zeros(nn);weighted_mass=np.zeros(nn)
-                for j,e in enumerate(mesh.elements):
-                    if source[j]:np.add.at(source_mass,np.asarray(e.node_ids),integral_bounds(e))
-                    weight=1 if coefficient is None else abs(coefficient[j])
-                    np.add.at(weighted_mass,np.asarray(e.node_ids),weight*integral_bounds(e))
+                source_id, observer_id = request['source'], request['observer']
+                source = interfaces[source_id]['mask']
+                coefficient = None if observer_id is None else interfaces[observer_id]['robin_alpha_elements']
+                source_mass = weighted_mass = None
+                if use_attenuation:
+                    if source_id not in source_masses:
+                        source_masses[source_id] = _interface_mass(mesh, interfaces[source_id])
+                    if observer_id not in observer_masses:
+                        observer_masses[observer_id] = _interface_mass(mesh, interfaces[observer_id], coefficient)
+                    source_mass = source_masses[source_id]
+                    weighted_mass = observer_masses[observer_id]
                 # Nodes that each route can reach, so tile queries skip whole-mesh maps.
                 reach=[]
                 for output in template:
@@ -185,7 +205,7 @@ class PreparedOracle:
                         if selected is None:continue
                         (r,c,weight),ri,ci=selected
                         dropped=False
-                        if self.cut is not None and complex(k).imag<0:
+                        if source_mass is not None and self.cut is not None:
                             dx=self.xy[ri,0][:,None]-self.xy[ci,0][None,:]
                             dy=self.xy[ri,1][:,None]-self.xy[ci,1][None,:]
                             np.multiply(dx,dx,out=dx);np.multiply(dy,dy,out=dy)
@@ -196,11 +216,10 @@ class PreparedOracle:
                             attenuation=-complex(k).imag*lower
                             # cut > 1, so passing pairs satisfy hankel_envelopes' own domain checks.
                             if np.all(attenuation>=self.cut):
-                                if complex(k).real>0:
-                                    obs=weighted_mass[ri] if kind==0 else self.normal_mass[ri]
-                                    bound=hankel_envelope(k,attenuation,kind)*obs[:,None]*source_mass[None,ci]*abs(weight[ri,None])
-                                    np.add.at(error.reshape(-1),(r[ri,None]*error.shape[1]+c[None,ci]).ravel(),bound.ravel())
-                                    self.dropped_routes+=1;dropped=True
+                                obs=weighted_mass[ri] if kind==0 else self.normal_mass[ri]
+                                bound=hankel_envelope(k,attenuation,kind)*obs[:,None]*source_mass[None,ci]*abs(weight[ri,None])
+                                np.add.at(error.reshape(-1),(r[ri,None]*error.shape[1]+c[None,ci]).ravel(),bound.ravel())
+                                self.dropped_routes+=1;dropped=True
                         if not dropped:
                             routes.append((r,c,weight));reached_rows.append(ri);reached_columns.append(ci)
                     # Sorted unions of the kept routes' nodes, as a scan of their maps would give.
