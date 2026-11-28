@@ -127,22 +127,32 @@ def operator_plan(layout):
     for rid, mis in region_ifaces.items():
         k = regions[rid]['k']
         slot = by_k.setdefault(k, {})
-        rows = {n for mi in mis for n in ifaces[mi]['nodes']}
+        rows = frozenset(node for mi in mis for node in ifaces[mi]['nodes'])
+        s_rows, k_rows = set(), set()
+        for observer in mis:
+            target = ifaces[observer]
+            if target['r_m'] >= 0 and target['r_p'] >= 0:
+                s_rows.update(target['nodes'])
+                k_rows.update(target['nodes'])
+            else:
+                pec = np.abs(target['robin_alpha']) <= EPS if layout['polarization'] == 'TM' else np.zeros(target['n'], bool)
+                s_rows.update(n for n, keep in zip(target['nodes'], pec) if keep)
+                k_rows.update(n for n, keep in zip(target['nodes'], pec) if not keep)
+        # Requests for the same physical medium share read-only memberships.
+        s_rows = rows if s_rows == rows else frozenset(s_rows)
+        k_rows = rows if k_rows == rows else frozenset(k_rows)
         for mi in mis:
-
-
-            request = slot.setdefault(('plain', mi), dict(kind='plain', source=mi, observer=None,
-                                                         rows=set(), s_rows=set(), k_rows=set()))
-            request['rows'].update(rows)
-            for observer in mis:
-                target = ifaces[observer]
-                if target['r_m'] >= 0 and target['r_p'] >= 0:
-                    request['s_rows'].update(target['nodes'])
-                    request['k_rows'].update(target['nodes'])
-                else:
-                    pec = np.abs(target['robin_alpha']) <= EPS if layout['polarization'] == 'TM' else np.zeros(target['n'], bool)
-                    request['s_rows'].update(n for n, keep in zip(target['nodes'], pec) if keep)
-                    request['k_rows'].update(n for n, keep in zip(target['nodes'], pec) if not keep)
+            key = ('plain', mi)
+            if key not in slot:
+                slot[key] = dict(kind='plain', source=mi, observer=None,
+                                 rows=rows, s_rows=s_rows, k_rows=k_rows)
+                continue
+            # An interface can connect media with equal wavenumbers.
+            request = slot[key]
+            for name, addition in (('rows', rows), ('s_rows', s_rows), ('k_rows', k_rows)):
+                current = request[name]
+                if not addition.issubset(current):
+                    request[name] = addition if current.issubset(addition) else current.union(addition)
     for mi, ifc in enumerate(ifaces):
         if not (ifc['pec_minus'] or ifc['pec_plus']):
             continue
