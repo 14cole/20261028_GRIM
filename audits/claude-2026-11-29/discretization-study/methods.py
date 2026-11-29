@@ -61,7 +61,21 @@ def split_edges(vertices, max_length):
     return np.array(out)
 
 
-def nystrom(name, ghz, angles, order=6, depth=2, panel_wavelengths=1.0, sides=1440, heldout=False, **kw):
+def split_graded(vertices, max_length, depth):
+    """Collinear vertices so that no piece exceeds max_length and only the two pieces touching each ORIGINAL
+    vertex are halved `depth` times toward it.  Used with make_mesh(depth=0): the prototype's own make_mesh
+    grades toward every vertex it is given, including collinear ones, which multiplies the unknowns by about
+    2*depth on electrically long edges (27,000 unknowns and an 11 GiB matrix for my wedge at 15 GHz)."""
+    v = np.asarray(vertices, float); out = []
+    for a, b in zip(v, np.roll(v, -1, axis=0)):
+        n = max(1, int(np.ceil(np.linalg.norm(b - a) / max_length)))
+        end = (1.0 / n) * 0.5 ** np.arange(1, depth + 1)
+        t = np.unique(np.r_[np.arange(n) / n, end, 1 - end])
+        out.extend(a + (b - a) * x for x in t[t < 1])
+    return np.array(out)
+
+
+def nystrom(name, ghz, angles, order=6, depth=2, panel_wavelengths=1.0, sides=1440, heldout=False, mesh="corner", **kw):
     """Codex's direct-trace prototype (vendor/codex_coated.py, unmodified) on one of my fixtures.
 
     Long edges are pre-split into collinear pieces of at most panel_wavelengths (in the coating medium).
@@ -69,12 +83,16 @@ def nystrom(name, ghz, angles, order=6, depth=2, panel_wavelengths=1.0, sides=14
     import codex_coated
     outer, core, eps, mu = fixtures.get(name, sides)
     lam = fixtures.C0 / (ghz * 1e9) / np.sqrt(abs(eps * mu))
-    o, c = split_edges(outer, panel_wavelengths * lam), split_edges(core, panel_wavelengths * lam)
     t = time.perf_counter()
-    res = codex_coated.solve(o, c, ghz, eps, mu, np.asarray(angles, float), order=order, depth=depth, heldout=heldout, **kw)
+    if mesh == "corner":   # my meshing: grade only toward true corners
+        o, c = split_graded(outer, panel_wavelengths * lam, depth), split_graded(core, panel_wavelengths * lam, depth)
+        res = codex_coated.solve(o, c, ghz, eps, mu, np.asarray(angles, float), order=order, depth=0, heldout=heldout, **kw)
+    else:                  # "every": the prototype's make_mesh grading toward every (also collinear) vertex
+        o, c = split_edges(outer, panel_wavelengths * lam), split_edges(core, panel_wavelengths * lam)
+        res = codex_coated.solve(o, c, ghz, eps, mu, np.asarray(angles, float), order=order, depth=depth, heldout=heldout, **kw)
     out = dict(TE=res["fields"]["TE"], TM=res["fields"]["TM"])
     d = res["diagnostics"]
-    out["info"] = dict(wall_s=time.perf_counter() - t, unknowns=d["TM"]["system_size"], order=order, depth=depth,
+    out["info"] = dict(wall_s=time.perf_counter() - t, unknowns=d["TM"]["system_size"], order=order, depth=depth, mesh=mesh,
                        condition=dict(TE=d["TE"]["condition_estimate"], TM=d["TM"]["condition_estimate"]),
                        residual=max(d["TE"]["max_relative_residual"], d["TM"]["max_relative_residual"]),
                        heldout={p: d[p].get("max_heldout_abs_residual_by_equation") for p in ("TE", "TM")} if heldout else None)
