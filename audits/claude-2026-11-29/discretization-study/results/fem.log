@@ -1,0 +1,37 @@
+cylinder cylinder360_2.5 {'ppw': 8} dofs 12212 3.5s {'TE': '8.7e-03', 'TM': '4.2e-03'}
+cylinder cylinder360_2.5 {'ppw': 12} dofs 15468 4.5s {'TE': '3.3e-03', 'TM': '2.9e-03'}
+cylinder cylinder360_2.5 {'ppw': 18} dofs 22788 6.1s {'TE': '2.3e-03', 'TM': '1.7e-03'}
+cylinder cylinder360_2.5 {'ppw': 27} dofs 40252 11.2s {'TE': '9.8e-04', 'TM': '6.1e-04'}
+cylinder cylinder360_2.5 {'ppw': 40} dofs 79604 28.0s {'TE': '4.2e-04', 'TM': '3.3e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.6, 'pml_decay': 1e-07} dofs 40252 11.9s {'TE': '9.8e-04', 'TM': '6.1e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.2, 'pml': 0.6, 'pml_decay': 1e-07} dofs 33308 10.5s {'TE': '1.3e-03', 'TM': '8.2e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.6, 'pml': 0.6, 'pml_decay': 1e-07} dofs 53816 20.3s {'TE': '3.8e-04', 'TM': '2.9e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.3, 'pml_decay': 1e-07} dofs 26936 7.8s {'TE': '7.8e-04', 'TM': '7.0e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 1.0, 'pml_decay': 1e-07} dofs 63192 17.4s {'TE': '1.1e-03', 'TM': '7.3e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.6, 'pml_decay': 0.001} dofs 40252 11.6s {'TE': '2.7e-03', 'TM': '1.7e-03'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.6, 'pml_decay': 1e-05} dofs 40252 12.4s {'TE': '9.9e-04', 'TM': '6.0e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.6, 'pml_decay': 1e-10} dofs 40252 12.9s {'TE': '9.8e-04', 'TM': '6.1e-04'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.15, 'pml_decay': 1e-07} dofs 21628 8.2s {'TE': '4.0e-03', 'TM': '2.0e-03'}
+truncation cylinder360_2.5 {'ppw': 27, 'air': 0.35, 'pml': 0.6, 'pml_decay': 0.1} dofs 40252 11.6s {'TE': '1.8e-01', 'TM': '1.2e-01'}
+wedge wedge_2.5 {'ppw': 8} dofs 3843 1.5s {'TE': '1.2e-02', 'TM': '1.2e-02'}
+wedge wedge_2.5 {'ppw': 12} dofs 8343 4.1s {'TE': '7.0e-03', 'TM': '7.9e-03'}
+wedge wedge_2.5 {'ppw': 18} dofs 18790 10.4s {'TE': '3.8e-03', 'TM': '4.8e-03'}
+wedge wedge_2.5 {'ppw': 27} dofs 42004 22.8s {'TE': '2.6e-03', 'TM': '2.8e-03'}
+wedge_graded wedge_2.5 {'ppw': 8, 'corner_ratio': 0.3} dofs 24110 15.2s {'TE': '2.7e-03', 'TM': '2.0e-03'}
+wedge_graded wedge_2.5 {'ppw': 12, 'corner_ratio': 0.3} dofs 29713 19.2s {'TE': '8.2e-04', 'TM': '7.9e-04'}
+wedge_graded wedge_2.5 {'ppw': 18, 'corner_ratio': 0.3} dofs 40641 24.8s {'TE': '5.6e-04', 'TM': '4.6e-04'}
+wedge_graded wedge_2.5 {'ppw': 27, 'corner_ratio': 0.3} dofs 64681 33.4s {'TE': '3.6e-04', 'TM': '3.3e-04'}
+wedge_graded wedge_2.5 {'ppw': 40, 'corner_ratio': 0.2} dofs 138234 72.5s {'TE': '1.1e-04', 'TM': '9.8e-05'}
+wedge_magnetic_graded wedge_magnetic_2.5 {'ppw': 12, 'corner_ratio': 0.3} dofs 30062 9.5s {'TE': '6.7e-04', 'TM': '9.5e-04'}
+wedge_magnetic_graded wedge_magnetic_2.5 {'ppw': 18, 'corner_ratio': 0.3} dofs 41317 13.4s {'TE': '5.4e-04', 'TM': '5.9e-04'}
+shell bare_core_2.5 {'ppw': 12, 'corner_ratio': 0.3} dofs 26598 9.6s {'TE': '1.5e-03', 'TM': '1.5e-03'}
+bare bare_core_2.5 {'ppw': 12, 'corner_ratio': 0.3} dofs 14952 6.5s {'TE': '1.3e-03', 'TM': '1.0e-03'}
+shell bare_core_2.5 {'ppw': 18, 'corner_ratio': 0.3} dofs 36615 11.5s {'TE': '6.1e-04', 'TM': '6.9e-04'}
+bare bare_core_2.5 {'ppw': 18, 'corner_ratio': 0.3} dofs 22898 8.3s {'TE': '4.8e-04', 'TM': '4.6e-04'}
+shell bare_core_2.5 {'ppw': 27, 'corner_ratio': 0.3} dofs 58700 15.0s {'TE': '2.2e-04', 'TM': '2.4e-04'}
+bare bare_core_2.5 {'ppw': 27, 'corner_ratio': 0.3} dofs 42323 12.6s {'TE': '2.5e-04', 'TM': '3.1e-04'}
+gap gap_2.5 {'ppw': 12, 'corner_ratio': 0.3} dofs 30849 11.0s {'TE': '1.0e-03', 'TM': '7.2e-04'}
+gap gap_2.5 {'ppw': 18, 'corner_ratio': 0.3} dofs 41380 13.2s {'TE': '2.9e-04', 'TM': '4.4e-04'}
+gap gap_2.5 {'ppw': 27, 'corner_ratio': 0.3} dofs 63416 18.0s {'TE': '2.5e-04', 'TM': '2.5e-04'}
+wedge15 wedge_15 {'ppw': 8, 'corner_ratio': 0.3} dofs 51778 17.3s {'TE': '2.4e-03', 'TM': '2.1e-03'}
+wedge15 wedge_15 {'ppw': 12, 'corner_ratio': 0.3} dofs 87849 30.4s {'TE': '5.9e-04', 'TM': '5.9e-04'}
