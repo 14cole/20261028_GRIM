@@ -95,10 +95,13 @@ def assemble_system(mesh, infos, pol, k0, obs_order=8, src_order=8):
     return matrix
 
 
-def rhs_many(mesh, k0, angles):
-    from ghost_backend.twod.assembly.kernels import incident_loads
+def rhs_many(mesh, k0, angles, *, readonly=False):
+    """Build [-u, dn]. The monostatic field solver can share its read-only RHS."""
+    from ghost_backend.twod.assembly.kernels import freeze_dielectric_rhs, incident_loads
     n = len(mesh.nodes)
     rhs = np.zeros((2*n, len(angles)), complex)
-    incident_loads(mesh, k0, angles, rhs[:n], rhs[n:])
+    incident_loads(mesh, k0, angles, rhs[:n], rhs[n:], retain_projection=not readonly)
     rhs[:n] *= -1
+    if readonly:
+        freeze_dielectric_rhs(mesh, k0, angles, rhs)
     return rhs
