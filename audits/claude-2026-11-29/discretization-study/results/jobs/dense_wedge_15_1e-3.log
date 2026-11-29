@@ -1,0 +1,1 @@
+{"method": "dense", "fixture": "wedge", "ghz": 15.0, "target": 0.001, "wall_s": 2.25, "peak_rss_mib": 278.4, "converged": true} [1386]

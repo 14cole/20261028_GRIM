@@ -50,6 +50,7 @@ elif method == "hp_ladder":
     ladder(level, [dict(layers=L) for L in (0, 2, 4, 8)])
 elif method in ("nystrom", "nystrom_repair"):
     import nystrom_tools as nt
+    nt.Problem.DIAGNOSTICS = False
     probes = nt.random_probes(outer, core, 2026) if method == "nystrom_repair" else None
     def level(s):
         prob = nt.Problem(outer, core, ghz, eps, mu, order=s["order"], depth=s["depth"])

@@ -1,0 +1,26 @@
+{
+ "method": "automatic",
+ "fixture": "wedge",
+ "ghz": 15.0,
+ "target": 0.001,
+ "wall_s": 2.42,
+ "peak_rss_mib": 279.8,
+ "converged": true,
+ "levels": [
+  {
+   "settings": "certified Standard",
+   "seconds": 2.3701647439993394,
+   "unknowns": 1386
+  }
+ ],
+ "info": {
+  "wall_s": 2.1982317860001785,
+  "backend": "cpu",
+  "panels": 300,
+  "unknowns": 1386,
+  "degree": 3,
+  "certified": true,
+  "residual": 1.9770517698394783e-11,
+  "quality_passed": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "method": "fem",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.001,
+ "wall_s": 37.18,
+ "peak_rss_mib": 2857.4,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "ppw": 8
+   },
+   "seconds": 11.246883137999248,
+   "change_from_previous": null,
+   "unknowns": 24110
+  },
+  {
+   "settings": {
+    "ppw": 12
+   },
+   "seconds": 12.368362789000457,
+   "change_from_previous": 0.0030839666853560354,
+   "unknowns": 29713
+  },
+  {
+   "settings": {
+    "ppw": 18
+   },
+   "seconds": 13.337322454999594,
+   "change_from_previous": 0.0009794076259530048,
+   "unknowns": 40641
+  }
+ ],
+ "info": {
+  "dofs": 40641,
+  "triangles": 20069,
+  "mesh_s": 0.09785476400065818,
+  "k0": 52.39612554879204,
+  "wall_s": 13.328952014000606
+ }
+}

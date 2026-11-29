@@ -1,0 +1,32 @@
+{
+ "method": "nystrom",
+ "fixture": "wedge",
+ "ghz": 15.0,
+ "target": 0.001,
+ "wall_s": 11.43,
+ "peak_rss_mib": 479.2,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "order": 6,
+    "depth": 2
+   },
+   "seconds": 2.859332293999614,
+   "change_from_previous": null,
+   "unknowns": 1212
+  },
+  {
+   "settings": {
+    "order": 8,
+    "depth": 3
+   },
+   "seconds": 8.340232140000808,
+   "change_from_previous": 0.0002970792897398879,
+   "unknowns": 1888
+  }
+ ],
+ "info": {
+  "unknowns": 1888
+ }
+}

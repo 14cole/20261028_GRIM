@@ -1,0 +1,45 @@
+{
+ "method": "hp_ladder",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.0001,
+ "wall_s": 2.4,
+ "peak_rss_mib": 189.7,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "layers": 0
+   },
+   "seconds": 0.7884706139993796,
+   "change_from_previous": null,
+   "unknowns": 450
+  },
+  {
+   "settings": {
+    "layers": 2
+   },
+   "seconds": 0.6333381459990051,
+   "change_from_previous": 0.0003573992810065247,
+   "unknowns": 654
+  },
+  {
+   "settings": {
+    "layers": 4
+   },
+   "seconds": 0.9245615090003412,
+   "change_from_previous": 5.187605419857809e-05,
+   "unknowns": 891
+  }
+ ],
+ "info": {
+  "wall_s": 0.9226144469994324,
+  "backend": "cpu",
+  "panels": 197,
+  "unknowns": 891,
+  "degree": 3,
+  "certified": false,
+  "residual": 4.0015400052175346e-13,
+  "quality_passed": true
+ }
+}

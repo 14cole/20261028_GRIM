@@ -1,0 +1,53 @@
+{
+ "method": "ghost_ladder",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.0001,
+ "wall_s": 5.81,
+ "peak_rss_mib": 556.7,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "ppw": 5
+   },
+   "seconds": 0.778029917000822,
+   "change_from_previous": null,
+   "unknowns": 450
+  },
+  {
+   "settings": {
+    "ppw": 10
+   },
+   "seconds": 0.720690383001056,
+   "change_from_previous": 0.0002489429474888585,
+   "unknowns": 765
+  },
+  {
+   "settings": {
+    "ppw": 20
+   },
+   "seconds": 1.1957012650000252,
+   "change_from_previous": 0.00010289449532943893,
+   "unknowns": 1404
+  },
+  {
+   "settings": {
+    "ppw": 40
+   },
+   "seconds": 3.0362999360004324,
+   "change_from_previous": 3.8916069698448515e-05,
+   "unknowns": 2676
+  }
+ ],
+ "info": {
+  "wall_s": 3.0355429419996653,
+  "backend": "cpu",
+  "panels": 584,
+  "unknowns": 2676,
+  "degree": 3,
+  "certified": false,
+  "residual": 2.1840290786779716e-12,
+  "quality_passed": true
+ }
+}

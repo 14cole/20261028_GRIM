@@ -1,0 +1,26 @@
+{
+ "method": "dense",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.001,
+ "wall_s": 1.43,
+ "peak_rss_mib": 164.9,
+ "converged": true,
+ "levels": [
+  {
+   "settings": "certified Standard",
+   "seconds": 1.3798717059999035,
+   "unknowns": 684
+  }
+ ],
+ "info": {
+  "wall_s": 1.1874160249990382,
+  "backend": "cpu",
+  "panels": 448,
+  "unknowns": 684,
+  "degree": 1,
+  "certified": true,
+  "residual": 4.971355589049623e-13,
+  "quality_passed": true
+ }
+}

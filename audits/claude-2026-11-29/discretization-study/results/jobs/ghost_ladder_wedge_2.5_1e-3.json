@@ -1,0 +1,37 @@
+{
+ "method": "ghost_ladder",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.001,
+ "wall_s": 1.76,
+ "peak_rss_mib": 185.8,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "ppw": 5
+   },
+   "seconds": 0.8894509700003255,
+   "change_from_previous": null,
+   "unknowns": 450
+  },
+  {
+   "settings": {
+    "ppw": 10
+   },
+   "seconds": 0.8104442389994801,
+   "change_from_previous": 0.0002489429474888585,
+   "unknowns": 765
+  }
+ ],
+ "info": {
+  "wall_s": 0.8097021880003012,
+  "backend": "cpu",
+  "panels": 170,
+  "unknowns": 765,
+  "degree": 3,
+  "certified": false,
+  "residual": 7.457733506588975e-13,
+  "quality_passed": true
+ }
+}

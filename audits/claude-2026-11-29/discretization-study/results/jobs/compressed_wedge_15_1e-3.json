@@ -1,0 +1,26 @@
+{
+ "method": "compressed",
+ "fixture": "wedge",
+ "ghz": 15.0,
+ "target": 0.001,
+ "wall_s": 5.72,
+ "peak_rss_mib": 265.2,
+ "converged": true,
+ "levels": [
+  {
+   "settings": "certified Standard",
+   "seconds": 5.669323908001388,
+   "unknowns": 1386
+  }
+ ],
+ "info": {
+  "wall_s": 5.483831601000929,
+  "backend": "cpu_hmatrix",
+  "panels": 300,
+  "unknowns": 1386,
+  "degree": 3,
+  "certified": true,
+  "residual": 5.279180283946102e-13,
+  "quality_passed": true
+ }
+}

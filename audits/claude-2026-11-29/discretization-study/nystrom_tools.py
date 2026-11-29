@@ -51,6 +51,8 @@ def potentials(mesh, k, x, nq=48):
 
 
 class Problem:
+    DIAGNOSTICS = True   # study-only held-out operators and singular values; job.py switches them off so they are not charged
+
     def __init__(self, outer, core, ghz, eps, mu, order=8, depth=4, panel_wavelengths=1.0, near_order=32):
         self.eps, self.mu = complex(eps), complex(mu)
         self.k0 = 2 * np.pi * ghz * 1e9 / cc.C0; self.k1 = self.k0 * np.sqrt(self.eps * self.mu)
@@ -61,7 +63,8 @@ class Problem:
         self.n, self.m = len(self.o.z), len(self.c.z)
         t = time.perf_counter()
         self.blocks, _ = cc._operators(self.o, self.c, self.k0, self.k1, near_order, False)
-        self.held, self.hx = cc._operators(self.o, self.c, self.k0, self.k1, near_order + 8, True)
+        if self.DIAGNOSTICS:
+            self.held, self.hx = cc._operators(self.o, self.c, self.k0, self.k1, near_order + 8, True)
         self.assembly_s = time.perf_counter() - t
 
     def beta(self, pol):
@@ -116,10 +119,11 @@ class Problem:
             x = linalg.lstsq(E / scale, F, cond=None, lapack_driver="gelsy", check_finite=False)[0] / scale[:, None]
             extra = dict(rows=len(E), fitted_probe_residual=float(np.max(abs(C @ x - G))))
         elapsed = time.perf_counter() - t
-        s = linalg.svdvals(A / np.linalg.norm(A, axis=0), check_finite=False)
         info = dict(solve_s=elapsed, relative_residual=float(np.max(np.linalg.norm(A @ x - B, axis=0) / np.linalg.norm(B, axis=0))),
-                    smallest_relative_singular_value=float(s[-1] / s[0]), heldout_collocation_residual=self.heldout_residual(pol, x, d),
                     core_trace_peak=float(np.max(abs(x[2 * self.n:]))), **extra)
+        if self.DIAGNOSTICS:
+            s = linalg.svdvals(A / np.linalg.norm(A, axis=0), check_finite=False)
+            info.update(smallest_relative_singular_value=float(s[-1] / s[0]), heldout_collocation_residual=self.heldout_residual(pol, x, d))
         return x, self.far_field(x, d), info, d
 
     def validation(self, pol, x, d, points):

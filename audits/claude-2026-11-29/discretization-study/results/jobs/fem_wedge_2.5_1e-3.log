@@ -1,0 +1,1 @@
+{"method": "fem", "fixture": "wedge", "ghz": 2.5, "target": 0.001, "wall_s": 37.18, "peak_rss_mib": 2857.4, "converged": true} [24110, 29713, 40641]

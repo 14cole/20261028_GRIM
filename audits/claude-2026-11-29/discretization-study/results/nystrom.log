@@ -1,0 +1,25 @@
+wedge_2.5 6 2 564 0.4 s {'TE': '1.1e-03', 'TM': '1.1e-03'} change None {} None
+wedge_2.5 8 3 1024 1.6 s {'TE': '2.8e-04', 'TM': '2.9e-04'} change 8.6e-04 {'stops_standard': True} {'total_s': 2.193843459999698, 'far_field_change': {'TE': 5.5196152425984015e-08, 'TM': 2.126133896023127e-08}, 'trace_change': {'TE': 1.7122548673261043e-06, 'TM': 1.239052821305318e-07}}
+wedge_2.5 10 4 1620 4.6 s {'TE': '7.7e-05', 'TM': '8.4e-05'} change 2.1e-04 {} None
+wedge_2.5 12 6 2760 19.9 s {'TE': '1.1e-05', 'TM': '1.2e-05'} change 7.2e-05 {'stops_tight': True} None
+wedge_15 6 2 1212 1.8 s {'TE': '1.7e-04', 'TM': '3.9e-04'} change None {} None
+wedge_15 8 3 1888 6.3 s {'TE': '4.3e-05', 'TM': '9.8e-05'} change 3.0e-04 {'stops_standard': True} {'total_s': 7.49633396200079, 'far_field_change': {'TE': 8.04850877114918e-08, 'TM': 5.562939217939111e-08}, 'trace_change': {'TE': 1.808138504144117e-07, 'TM': 3.6086907991278474e-08}}
+wedge_15 10 4 2700 17.4 s {'TE': '1.2e-05', 'TM': '2.8e-05'} change 7.0e-05 {'stops_tight': True} None
+wedge_magnetic_2.5 6 2 582 0.3 s {'TE': '5.5e-04', 'TM': '6.9e-04'} change None {} None
+wedge_magnetic_2.5 8 3 1048 1.1 s {'TE': '1.3e-04', 'TM': '1.7e-04'} change 5.1e-04 {'stops_standard': True} {'total_s': 2.055153635001261, 'far_field_change': {'TE': 5.161460668827444e-08, 'TM': 1.1843364054539112e-08}, 'trace_change': {'TE': 6.153123222938618e-07, 'TM': 6.32814616164508e-08}}
+wedge_magnetic_2.5 10 4 1650 4.1 s {'TE': '3.7e-05', 'TM': '5.0e-05'} change 1.2e-04 {} None
+wedge_magnetic_2.5 12 6 2796 17.1 s {'TE': '5.2e-06', 'TM': '7.2e-06'} change 4.3e-05 {'stops_tight': True} None
+gap_2.5 6 2 540 0.2 s {'TE': '8.3e-04', 'TM': '1.2e-03'} change None {} None
+gap_2.5 8 3 992 1.0 s {'TE': '2.0e-04', 'TM': '2.9e-04'} change 8.6e-04 {'stops_standard': True} {'total_s': 1.5279990769995493, 'far_field_change': {'TE': 8.676301652555652e-08, 'TM': 2.7133925191226396e-08}, 'trace_change': {'TE': 1.7166707175834784e-06, 'TM': 1.606359095500928e-07}}
+gap_2.5 10 4 1580 3.6 s {'TE': '5.5e-05', 'TM': '8.4e-05'} change 2.1e-04 {} None
+gap_2.5 12 6 2712 19.7 s {'TE': '7.4e-06', 'TM': '1.2e-05'} change 7.2e-05 {'stops_tight': True} None
+gap_2.5_quarter 6 2 960 1.3 s {'TE': '1.9e-04', 'TM': '3.3e-04'} change None {} None
+gap_2.5_quarter 8 3 1552 4.1 s {'TE': '4.6e-05', 'TM': '8.4e-05'} change 2.5e-04 {'stops_standard': True} {'total_s': 5.828723024000283, 'far_field_change': {'TE': 7.730109645238991e-08, 'TM': 2.513633326082877e-07}, 'trace_change': {'TE': 1.037354003913889e-06, 'TM': 9.875761544842917e-07}}
+gap_2.5_quarter 10 4 2280 11.3 s {'TE': '1.3e-05', 'TM': '2.4e-05'} change 6.0e-05 {'stops_tight': True} None
+shell_2.5 6 2 480 0.2 s {'TE': '8.2e-04', 'TM': '8.8e-04'} change None {} None
+shell_2.5 8 3 912 0.8 s {'TE': '2.0e-04', 'TM': '2.2e-04'} change 6.6e-04 {'stops_standard': True} {'total_s': 1.3012675249992753, 'far_field_change': {'TE': 5.616994332642811e-10, 'TM': 7.227090152890038e-09}, 'trace_change': {'TE': 4.028396115012745e-09, 'TM': 7.221797725860572e-08}}
+shell_2.5 10 4 1480 3.4 s {'TE': '5.9e-05', 'TM': '6.4e-05'} change 1.6e-04 {} None
+shell_2.5 12 6 2592 19.0 s {'TE': '8.9e-06', 'TM': '9.1e-06'} change 5.5e-05 {'stops_tight': True} None
+shell_15 6 2 864 0.9 s {'TE': '4.4e-04', 'TM': '3.3e-04'} change None {} None
+shell_15 8 3 1424 2.5 s {'TE': '1.1e-04', 'TM': '8.0e-05'} change 3.4e-04 {'stops_standard': True} {'total_s': 3.801071484998829, 'far_field_change': {'TE': 9.250074724224408e-08, 'TM': 4.3241605009022305e-08}, 'trace_change': {'TE': 1.2006724055248758e-06, 'TM': 2.836065899714353e-07}}
+shell_15 10 4 2120 8.5 s {'TE': '3.0e-05', 'TM': '2.3e-05'} change 7.5e-05 {'stops_tight': True} None
