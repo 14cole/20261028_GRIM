@@ -56,8 +56,12 @@ def cavity_frequency_ghz(m, n, eps):
     return float(C0 * k / (2 * np.pi * np.sqrt(np.real(eps))) / 1e9)
 
 
+EXTRA = {}   # further (outer, core, eps, mu) entries registered by a script, e.g. Codex's controls
+
+
 def get(name, sides=1440):
     """(outer, core, eps, mu). core is None for a bare conductor (outer is then the conductor)."""
+    if name in EXTRA:              return EXTRA[name]
     if name == "wedge":            return OUTER, CORE, 3.2 - 0.15j, 1.0
     if name == "wedge_magnetic":   return OUTER, CORE, 2.4 - 0.10j, 1.5 - 0.2j
     if name == "gap":              return _gap_outer(), CORE, 3.2 - 0.15j, 1.0
