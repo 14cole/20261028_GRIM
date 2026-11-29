@@ -21,7 +21,7 @@ CASES = {  # name: (fixture, GHz, angles, nystrom levels [(order, depth, panel w
     "shell_15":           ("shell", 15.0, A2, [(12, 8, 1.0), (14, 12, 1.0)], [(3, 20, "compressed"), (3, 40, "compressed")]),
     "bare_core_2.5":      ("bare_core", 2.5, A2, [], [(3, 80, "dense"), (3, 160, "dense"), (3, 320, "dense")]),
     "bare_core_15":       ("bare_core", 15.0, A2, [], [(3, 40, "dense"), (3, 80, "dense")]),
-    "cylinder360_2.5":    ("cylinder", 2.5, A2, [(8, 1, 1.0), (10, 2, 1.0)], [(3, 40, "dense"), (3, 80, "dense")]),
+    "cylinder360_2.5":    ("cylinder", 2.5, A2, [(4, 0, 1.0), (6, 0, 1.0)], [(3, 40, "dense"), (3, 80, "dense")]),
 }
 SIDES = {"cylinder360_2.5": 360}
 import os

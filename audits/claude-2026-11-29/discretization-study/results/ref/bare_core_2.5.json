@@ -1,0 +1,56 @@
+{
+ "case": "bare_core_2.5",
+ "fixture": "bare_core",
+ "ghz": 2.5,
+ "angles": 180,
+ "nystrom": [],
+ "ghost": [
+  {
+   "ppw": 80,
+   "wall_s": 0.9330156519999946,
+   "backend": "cpu",
+   "panels": 308,
+   "unknowns": 924,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.6024136235447917e-14,
+   "quality_passed": true
+  },
+  {
+   "ppw": 160,
+   "wall_s": 1.8795402289997583,
+   "backend": "cpu",
+   "panels": 593,
+   "unknowns": 1779,
+   "degree": 3,
+   "certified": false,
+   "residual": 3.0129845186102205e-14,
+   "quality_passed": true
+  },
+  {
+   "ppw": 320,
+   "wall_s": 4.924554833999537,
+   "backend": "cpu",
+   "panels": 1157,
+   "unknowns": 3471,
+   "degree": 3,
+   "certified": false,
+   "residual": 6.410576312776787e-14,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": {
+   "last_refinement": 4.912704995046127e-07,
+   "independent_cross_check": null,
+   "ghost_last_refinement": 4.912704995046127e-07,
+   "uncertainty": 4.912704995046127e-07
+  },
+  "TM": {
+   "last_refinement": 2.433746216623457e-07,
+   "independent_cross_check": null,
+   "ghost_last_refinement": 2.433746216623457e-07,
+   "uncertainty": 2.433746216623457e-07
+  }
+ }
+}

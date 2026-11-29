@@ -1,0 +1,8 @@
+wedge_2.5 {'TE': '1.1e-06', 'TM': '5.2e-07'} None
+wedge_15 {'TE': '2.6e-05', 'TM': '1.3e-05'} None
+wedge_magnetic_2.5 {'TE': '2.7e-06', 'TM': '2.7e-06'} None
+gap_2.5 {'TE': '1.9e-06', 'TM': '3.8e-06'} None
+shell_2.5 {'TE': '5.5e-06', 'TM': '8.2e-06'} None
+shell_15 {'TE': '3.9e-05', 'TM': '4.3e-05'} None
+bare_core_2.5 {'TE': '4.9e-07', 'TM': '2.4e-07'} None
+bare_core_15 {'TE': '3.3e-06', 'TM': '1.7e-06'} None

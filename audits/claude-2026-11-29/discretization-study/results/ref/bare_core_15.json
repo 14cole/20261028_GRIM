@@ -1,0 +1,45 @@
+{
+ "case": "bare_core_15",
+ "fixture": "bare_core",
+ "ghz": 15.0,
+ "angles": 180,
+ "nystrom": [],
+ "ghost": [
+  {
+   "ppw": 40,
+   "wall_s": 3.394961887000136,
+   "backend": "cpu",
+   "panels": 868,
+   "unknowns": 2604,
+   "degree": 3,
+   "certified": false,
+   "residual": 2.3378732113923393e-14,
+   "quality_passed": true
+  },
+  {
+   "ppw": 80,
+   "wall_s": 9.590093381999395,
+   "backend": "cpu",
+   "panels": 1714,
+   "unknowns": 5142,
+   "degree": 3,
+   "certified": false,
+   "residual": 4.675226928624263e-13,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": {
+   "last_refinement": 3.3049322313755465e-06,
+   "independent_cross_check": null,
+   "ghost_last_refinement": 3.3049322313755465e-06,
+   "uncertainty": 3.3049322313755465e-06
+  },
+  "TM": {
+   "last_refinement": 1.6571635514954935e-06,
+   "independent_cross_check": null,
+   "ghost_last_refinement": 1.6571635514954935e-06,
+   "uncertainty": 1.6571635514954935e-06
+  }
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "case": "gap_2.5",
+ "fixture": "gap",
+ "ghz": 2.5,
+ "angles": 180,
+ "nystrom": [
+  {
+   "panel_wavelengths": 0.25,
+   "wall_s": 17.842566919999626,
+   "unknowns": 5184,
+   "order": 12,
+   "depth": 10,
+   "mesh": "corner",
+   "condition": {
+    "TE": 16148037.186724488,
+    "TM": 18753982.158133693
+   },
+   "residual": 1.8702446874943085e-15,
+   "heldout": null
+  },
+  {
+   "panel_wavelengths": 0.25,
+   "wall_s": 29.862808832000155,
+   "unknowns": 6816,
+   "order": 12,
+   "depth": 14,
+   "mesh": "corner",
+   "condition": {
+    "TE": 500172729.6060972,
+    "TM": 419201225.68351376
+   },
+   "residual": 1.8376699668892376e-15,
+   "heldout": null
+  }
+ ],
+ "ghost": [
+  {
+   "ppw": 80,
+   "wall_s": 9.630416514000899,
+   "backend": "cpu",
+   "panels": 1130,
+   "unknowns": 5190,
+   "degree": 3,
+   "certified": false,
+   "residual": 4.256379393168415e-12,
+   "quality_passed": true
+  },
+  {
+   "ppw": 160,
+   "wall_s": 38.064833333000024,
+   "backend": "cpu",
+   "panels": 2218,
+   "unknowns": 10200,
+   "degree": 3,
+   "certified": false,
+   "residual": 6.425339672003487e-12,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": {
+   "last_refinement": 8.142322136950802e-08,
+   "independent_cross_check": 1.900406678453077e-06,
+   "ghost_last_refinement": 2.304157610136924e-06,
+   "uncertainty": 1.900406678453077e-06
+  },
+  "TM": {
+   "last_refinement": 1.51572619201183e-07,
+   "independent_cross_check": 3.807712190621607e-06,
+   "ghost_last_refinement": 1.6352875676483361e-06,
+   "uncertainty": 3.807712190621607e-06
+  }
+ }
+}
