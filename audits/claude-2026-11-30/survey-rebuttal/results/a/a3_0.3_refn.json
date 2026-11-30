@@ -1,0 +1,11 @@
+{
+ "job": "a3_0.3_refn",
+ "placement": {
+  "projections": 2,
+  "facing_bisections": 118
+ },
+ "unknowns": 4100,
+ "extinction": 6.886010346034769e-13,
+ "ok": true,
+ "inner_wall_s": 115.4629968779991
+}

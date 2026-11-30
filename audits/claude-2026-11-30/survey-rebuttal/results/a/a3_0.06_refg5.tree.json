@@ -1,0 +1,11 @@
+{
+ "command": [
+  "python3",
+  "parta.py",
+  "a3_0.06_refg5",
+  "results/a/a3_0.06_refg5"
+ ],
+ "wall_s": 6.262660270000197,
+ "tree_peak_mib": 591.8515625,
+ "exit": 0
+}

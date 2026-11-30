@@ -44,7 +44,7 @@ Codex's figures (0.01030%, 0.30697%, 0.29856%, 0.05616%, >0.24%) match mine to t
 | (8,8) | 6.3e-2 | 8.1e-12 | 1.6e-14 (all 32 nodal) |
 | (10,10) | 5.4e-2 | 4.6e-14 | 1.6e-14 |
 
-The (8,8) → (10,10) change was 9.6e-3, so a 1% pair check passes on a 5% error. My default points sit at 0.325 and 0.15 of the side, where sin(40πx/a) vanishes exactly. A2_DETUNED
+The (8,8) → (10,10) change was 9.6e-3, so a 1% pair check passes on a 5% error. My default points sit at 0.325 and 0.15 of the side, where sin(40πx/a) vanishes exactly. Detuned control at f(1+1e-3) = 14.146484 GHz with the same nodal points: errors 2.9e-08 and 2.3e-09, so the failure is specific to the mode.
 
 On Codex's U body, my own point-in-polygon test finds 50 of my 64 default points outside the conductor, as they report.
 
@@ -52,7 +52,23 @@ Random interior points did repair this square. That is one body; it does not mak
 
 ### A3. Close quadrature against breakpoints
 
-A3_SECTION
+Confirmed. My twin at 15 GHz, original 0.30 mm gap and 0.060 mm. Reference: Nyström (10,14) on my geometry-rule breakpoints, cross-checked by shipping third order on the rule mesh (agreement 3.0e-08 TE at 0.30 mm, 2.4e-08 at 0.060 mm; the two shipping meshes agree to 4.7e-07 and 4.9e-07). Candidates are my Nyström at (8,10); Codex used (8,8), so absolute figures differ slightly.
+
+| Gap | Candidate | Unknowns | TE error | TM error |
+|---|---|---|---|---|
+| 0.300 mm | (8,10), close quadrature 32 | 1,616 | 7.04e-05 | 8.9e-08 |
+| 0.300 mm | (8,10), close quadrature 64 | 1,616 | 7.04e-05 | 8.9e-08 |
+| 0.300 mm | plus two projected-tip breakpoints | 1,632 | 2.17e-07 | 5.0e-08 |
+| 0.300 mm | plus graded breakpoints at the projections | 2,016 | 5.02e-08 | 4.4e-08 |
+| 0.060 mm | (8,10), close quadrature 32 | 1,616 | 4.70e-04 | 1.3e-07 |
+| 0.060 mm | (8,10), close quadrature 64 | 1,616 | 4.70e-04 | 1.3e-07 |
+| 0.060 mm | plus two projected-tip breakpoints | 1,632 | 2.05e-06 | 5.0e-08 |
+| 0.060 mm | plus graded breakpoints at the projections | 2,016 | 6.48e-08 | 4.4e-08 |
+
+- **Doubling the close quadrature changes nothing.** The TE field moved 3.5e-11 at 0.30 mm and 2.5e-08 at 0.060 mm, against errors of 7.0e-05 and 4.7e-04.
+- **Two breakpoints opposite the neighbouring tips remove the error.** 16 extra unknowns cut the TE error 324× at 0.30 mm and 229× at 0.060 mm. With grading the error is 5.0e-08 and 6.5e-08.
+- Codex's figures (7.06e-5 → 3.17e-7; 4.70e-4 → 3.38e-7 with grading; quadrature change 2.99e-11) agree with mine in size and direction; the residual differences are consistent with their depth 8 against my depth 10 and different references.
+- **Against the plan's criterion** (quadrature change below 1e-8, breakpoints at least 10× better): met at 0.30 mm. At 0.060 mm the breakpoint half is met (229×) but the quadrature change was 2.5e-8, above my 1e-8 line. It is still 19,000× smaller than the error it would have to explain, so I count the finding as confirmed and record the miss. The 0.44 ratio in my survey measured missing breakpoints, not a property of the method, and should not be quoted as general.
 
 ## Part B: probe-free transmission with a geometry-only placement rule
 
@@ -81,7 +97,14 @@ One fix after the first run: breakpoints closer than 1 nm are merged. The projec
 
 Reference: shipping fixed third order on the rule mesh (8 panels per wavelength, 12 layers). "Same family" is its difference from the 5-panel, 8-layer mesh; "cross family" is its difference from `multi.py` at (10,14), or (12,16) for `tri`.
 
-B_TABLE
+| Case | Same family (TE / TM) | Cross family | Automatic 1e-3 | Automatic 1e-4 | `multi.py` ladder (both targets) | Reference cost |
+|---|---|---|---|---|---|---|
+| held_3 | 5-panel mesh refused | 1.9e-08 / 4.1e-08 | 2.6e-04 / 7.3e-05, 2.4 s / 159 MiB | refused, 2.4 s / 156 MiB | 8.2e-08 / 1.7e-07, 65.8 s / 2125 MiB | 6.3 s / 612 MiB |
+| oblique_3 | 1.1e-07 / 4.6e-07 | 3.8e-08 / 3.1e-08 | 6.3e-04 / 6.2e-04, 1.6 s / 148 MiB | refused, 1.6 s / 151 MiB | 1.9e-07 / 2.9e-07, 37.5 s / 1391 MiB | 14.1 s / 794 MiB |
+| oblique_star | 3.0e-07 / 7.3e-08 | — | 9.7e-04 / 6.3e-04, 1.8 s / 158 MiB | refused, 1.9 s / 159 MiB | refused, 1.2 s / 109 MiB | 4.6 s / 409 MiB |
+| oblique_near | 3.1e-07 / 7.3e-08 | — | 9.8e-04 / 6.3e-04, 1.9 s / 159 MiB | refused, 1.9 s / 160 MiB | refused, 1.1 s / 109 MiB | 4.5 s / 418 MiB |
+| oblique_off | 3.9e-07 / 7.9e-08 | 1.7e-08 / 2.4e-08 | 9.0e-04 / 5.8e-04, 1.9 s / 161 MiB | refused, 2.0 s / 161 MiB | 1.6e-07 / 1.3e-07, 31.4 s / 1258 MiB | 4.2 s / 426 MiB |
+| tri_3 | 3.1e-08 / 8.8e-08 | 6.3e-09 / 1.3e-08 | 3.2e-05 / 2.0e-05, 1.8 s / 146 MiB | 3.2e-05 / 2.0e-05, 1.7 s / 146 MiB | 6.5e-09 / 1.3e-08, 23.5 s / 1093 MiB | 3.9 s / 335 MiB |
 
 - **No wrong publication** by either solver.
 - **The ladder published level (8,10) every time**, with a change of about 1e-5 and an error of about 1e-7. The change overstated the error by 50–100×.
@@ -144,7 +167,7 @@ Nowhere in these tests. `multi.py` used 23–66 s and 1.1–2.1 GiB where shippi
 - `multi.py` shares Codex's layer quadrature, so the two families are independent in formulation and discretization but not in that routine.
 - The resonance weakness is guarded, not removed. A combined-field air equation would remove it and is not implemented.
 - I saw the `tri` control values from a coarse trial before the scored runs; thresholds were already in the plan.
-- A3's Nyström reference used (10,14) instead of the planned (12,16) to bound run time. The top `multi.py` level for `held` and `oblique` was (10,14) instead of (12,16) for memory.
+- A3's references differ from the plan: Nyström (10,14) instead of (12,16) to bound run time, and shipping third order on the rule meshes instead of 16× and 32× face refinement. The top `multi.py` level for `held` and `oblique` was (10,14) instead of (12,16) for memory.
 - Some Part A jobs overlapped Part B jobs on a 4-core host; Part A timings are not reported for that reason.
 - Linux only, 15 GiB. Windows and a 32 GB desktop are untested.
 
