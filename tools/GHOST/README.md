@@ -33,7 +33,7 @@ configurations keep their selected destinations.
 Use the [backend folder map](#ghost-solver-and-feature-workflows) to find solvers, data I/O,
 geometry operations, feature assembly, and run management.
 
-2D monostatic runs default to compressed factorization, corner grading, and
+The 2D monostatic GUI defaults to the **Automatic** linear solver, corner grading, and
 **Find converged mesh automatically**. Threads and memory admission remain
 automatic; completed frequencies are saved for recovery and export. Each
 new run computes fresh results. Geometry and material checks run automatically
@@ -50,10 +50,10 @@ Choose **Mesh workflow** on the main Solver screen:
 - **Find converged mesh automatically** explicitly enables the existing
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
-The linear solver is shown below the workflow. Advanced contains its independent
-Compressed/Dense choice, specified-mesh settings, the accuracy/performance report,
-and boundary-density tools. Switching workflows preserves the backend, grading,
-and manual mesh settings. The comparison target is shown only for checked runs.
+The linear solver is shown below the workflow. In Advanced, choose **Automatic**,
+**Dense**, or **Compressed**. Advanced also contains specified-mesh settings, the
+accuracy/performance report, and boundary-density tools. Switching workflows preserves
+the backend, grading, and manual mesh settings. The comparison target is shown only for checked runs.
 A mesh comparison measures numerical agreement, not physical-model validity.
 See [run profiles](RUN_PROFILES.md) for setup details and speed tradeoffs.
 
@@ -71,7 +71,7 @@ Both monostatic scripts expose the same choices in their CONFIG blocks:
 
 | Setting | Recommended default | Alternatives and behavior |
 | --- | --- | --- |
-| `FACTORIZATION` | `"automatic"` | Chooses dense LU below 10,000 forecast unknowns and compressed above, subject to RAM admission. Explicit `"dense"` / `"compressed"` remain fixed. Legacy `"adaptive"` retains timing-based selection; `"auto"` maps to dense. |
+| `FACTORIZATION` | `"automatic"` | Prefers Dense below 10,000 forecast unknowns and Compressed at or above 10,000, subject to RAM admission. Explicit `"dense"` / `"compressed"` remain fixed. Legacy `"adaptive"` retains timing-based selection; `"auto"` maps to dense. |
 | `MESH_STRATEGY` | `"adaptive"` | Adaptive certification selects polynomial meshes. `"local"` and `"global"` use the manual order. |
 | `BASIS_ORDER` | `1` | Choose 1, 2, or 3 for local/global meshes. Ignored for adaptive meshes; the GUI displays **Automatic**. |
 | `MESH_GRADING` | `True` | Grades corners, open ends, and material junctions. |

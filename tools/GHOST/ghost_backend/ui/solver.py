@@ -1702,8 +1702,9 @@ class SolverTab(RunSetupMixin, QWidget):
             backend = self.twod_options_widget.factorization.currentText()
         self.lbl_linear_solver.setText('Linear solver: ' + backend)
         self.lbl_linear_solver.setToolTip(
-            'Mesh checking changes the discretizations evaluated, not the selected linear solver. '
-            'The default for 2D monostatic is Compressed. Choose Dense in Advanced when appropriate.')
+            'Mesh checking preserves the selected linear-solver policy. For 2D monostatic runs, '
+            'Automatic is the default and chooses Dense or Compressed using system size and '
+            'available memory. Advanced also offers fixed Dense and Compressed choices.')
 
     def _on_scatter_mode_changed(self, _index: 'int' = 0) -> 'None':
         is_bistatic = (self.cmb_scatter_mode.currentData() == "bistatic")
