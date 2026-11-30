@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "ghost",
+  "B",
+  "notch",
+  "3",
+  "1e-4",
+  "results/jobs/ghost_B_notch_3_1e-4"
+ ],
+ "published": true,
+ "degree": 3,
+ "unknowns": 375,
+ "change": {
+  "TE": 8.6687635038203e-05,
+  "TM": 4.6906897755140005e-05
+ },
+ "wall_s": 1.2322549609998532,
+ "peak_rss_mib": 163.3515625
+}

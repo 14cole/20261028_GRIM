@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "nystrom",
+  "8",
+  "12",
+  "notch",
+  "15",
+  "results/jobs/nystrom_notch_15_8_12"
+ ],
+ "published": true,
+ "unknowns": 1376,
+ "extinction_TE": 2.228768944131767e-07,
+ "wall_s": 6.345906626999977,
+ "peak_rss_mib": 244.171875
+}

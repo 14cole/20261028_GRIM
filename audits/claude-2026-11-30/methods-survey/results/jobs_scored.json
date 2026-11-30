@@ -1,0 +1,482 @@
+[
+ {
+  "job": "ghost_B_notch_3_1e-3",
+  "case": "notch_3",
+  "wall_s": 1.3068646750000426,
+  "peak_rss_mib": 153.78125,
+  "published": true,
+  "unknowns": 375,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 7.172720430860924e-05,
+   "TM": 4.769523908336178e-05
+  }
+ },
+ {
+  "job": "ghost_B_notch_3_1e-4",
+  "case": "notch_3",
+  "wall_s": 1.2322549609998532,
+  "peak_rss_mib": 163.3515625,
+  "published": true,
+  "unknowns": 375,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 7.172720430860924e-05,
+   "TM": 4.769523908336178e-05
+  }
+ },
+ {
+  "job": "ghost_S_notch_3_1e-3",
+  "case": "notch_3",
+  "wall_s": 0.9148365539999759,
+  "peak_rss_mib": 147.890625,
+  "published": true,
+  "unknowns": 174,
+  "degree": 1,
+  "refusal": null,
+  "error": {
+   "TE": 0.0003985601362190016,
+   "TM": 0.00016803902476080678
+  }
+ },
+ {
+  "job": "ghost_S_notch_3_1e-4",
+  "case": "notch_3",
+  "wall_s": 0.9407554379999965,
+  "peak_rss_mib": 149.06640625,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00267232 exceeds limit 0.002; RMS normalized complex-field delta 0.000130171 exceeds limit 5e-05; Max normalized complex-field delta 0.000297359 e"
+ },
+ {
+  "job": "nystrom_notch_3_12_16",
+  "case": "notch_3",
+  "wall_s": 16.868126929000027,
+  "peak_rss_mib": 440.03125,
+  "published": true,
+  "unknowns": 2076,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 6.556024517135204e-09,
+   "TM": 7.627727459318172e-09
+  }
+ },
+ {
+  "job": "nystrom_notch_3_16_20",
+  "case": "notch_3",
+  "wall_s": 65.51036689,
+  "peak_rss_mib": 1030.640625,
+  "published": true,
+  "unknowns": 3408,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ {
+  "job": "nystrom_notch_3_6_6",
+  "case": "notch_3",
+  "wall_s": 0.9203442470000027,
+  "peak_rss_mib": 87.203125,
+  "published": true,
+  "unknowns": 438,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 5.302547931528105e-05,
+   "TM": 6.353659360755203e-05
+  }
+ },
+ {
+  "job": "nystrom_notch_3_8_12",
+  "case": "notch_3",
+  "wall_s": 3.982117940999956,
+  "peak_rss_mib": 176.03125,
+  "published": true,
+  "unknowns": 1064,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 3.184304201290766e-07,
+   "TM": 3.749340352951866e-07
+  }
+ },
+ {
+  "job": "nystrom_notch_3_8_8",
+  "case": "notch_3",
+  "wall_s": 2.155183172999955,
+  "peak_rss_mib": 122.09765625,
+  "published": true,
+  "unknowns": 744,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 6.4939044876656125e-06,
+   "TM": 7.736074231959636e-06
+  }
+ },
+ {
+  "job": "ghost_B_twin_4.4_1e-3",
+  "case": "twin_4.4",
+  "wall_s": 1.7048522320001211,
+  "peak_rss_mib": 158.60546875,
+  "published": true,
+  "unknowns": 438,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 0.0012734638849101639,
+   "TM": 2.075055784221983e-05
+  }
+ },
+ {
+  "job": "ghost_B_twin_4.4_1e-4",
+  "case": "twin_4.4",
+  "wall_s": 1.648895216000028,
+  "peak_rss_mib": 160.19921875,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0135595 exceeds limit 0.002; Max |dB| delta 0.0619488 exceeds limit 0.01; RMS normalized complex-field delta 0.000363952 exceeds limit 5e-05; Max "
+ },
+ {
+  "job": "ghost_S_twin_4.4_1e-3",
+  "case": "twin_4.4",
+  "wall_s": 0.9383463610001854,
+  "peak_rss_mib": 147.46484375,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.02; Max |dB| delta 3.31533 exceeds limit 0.1; RMS normalized complex-field delta 0.0151032 exceeds limit 0.0005; Max normal"
+ },
+ {
+  "job": "ghost_S_twin_4.4_1e-4",
+  "case": "twin_4.4",
+  "wall_s": 1.0071923949999473,
+  "peak_rss_mib": 151.1875,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.002; Max |dB| delta 3.31533 exceeds limit 0.01; RMS normalized complex-field delta 0.0151032 exceeds limit 5e-05; Max norma"
+ },
+ {
+  "job": "nystrom_twin_4.4_12_16",
+  "case": "twin_4.4",
+  "wall_s": 59.580918021,
+  "peak_rss_mib": 954.45703125,
+  "published": true,
+  "unknowns": 3264,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 2.0380418651835643e-07,
+   "TM": 8.187925958192058e-11
+  }
+ },
+ {
+  "job": "nystrom_twin_4.4_16_20",
+  "case": "twin_4.4",
+  "wall_s": 294.21266110199997,
+  "peak_rss_mib": 2395.25390625,
+  "published": true,
+  "unknowns": 5376,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ {
+  "job": "nystrom_twin_4.4_6_6",
+  "case": "twin_4.4",
+  "wall_s": 1.6239902379999194,
+  "peak_rss_mib": 114.55859375,
+  "published": true,
+  "unknowns": 672,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 5.750551962959271e-05,
+   "TM": 5.056135557853267e-06
+  }
+ },
+ {
+  "job": "nystrom_twin_4.4_8_12",
+  "case": "twin_4.4",
+  "wall_s": 10.149643590999972,
+  "peak_rss_mib": 318.1875,
+  "published": true,
+  "unknowns": 1664,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 3.3511289630441737e-06,
+   "TM": 9.587737492788911e-09
+  }
+ },
+ {
+  "job": "nystrom_twin_4.4_8_8",
+  "case": "twin_4.4",
+  "wall_s": 4.573280174000047,
+  "peak_rss_mib": 194.45703125,
+  "published": true,
+  "unknowns": 1152,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 4.921930471425934e-06,
+   "TM": 3.8460375873911636e-07
+  }
+ },
+ {
+  "job": "ghost_B_notch_15_1e-3",
+  "case": "notch_15",
+  "wall_s": 4.323444155000061,
+  "peak_rss_mib": 309.84765625,
+  "published": true,
+  "unknowns": 1554,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 1.368234379417153e-05,
+   "TM": 1.1658432447133124e-05
+  }
+ },
+ {
+  "job": "ghost_B_notch_15_1e-4",
+  "case": "notch_15",
+  "wall_s": 4.071649231000038,
+  "peak_rss_mib": 310.8203125,
+  "published": true,
+  "unknowns": 1554,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 1.368234379417153e-05,
+   "TM": 1.1658432447133124e-05
+  }
+ },
+ {
+  "job": "ghost_S_notch_15_1e-3",
+  "case": "notch_15",
+  "wall_s": 2.248452213000064,
+  "peak_rss_mib": 169.71484375,
+  "published": true,
+  "unknowns": 764,
+  "degree": 1,
+  "refusal": null,
+  "error": {
+   "TE": 9.15114197547696e-05,
+   "TM": 4.1406919068608446e-05
+  }
+ },
+ {
+  "job": "ghost_S_notch_15_1e-4",
+  "case": "notch_15",
+  "wall_s": 2.170799626999951,
+  "peak_rss_mib": 169.4296875,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00247203 exceeds limit 0.002; Max |dB| delta 0.0105501 exceeds limit 0.01; RMS phase delta 0.0234739 deg exceeds limit 0.02 deg; Max phase delta 0"
+ },
+ {
+  "job": "nystrom_notch_15_12_16",
+  "case": "notch_15",
+  "wall_s": 26.24681734899991,
+  "peak_rss_mib": 612.60546875,
+  "published": true,
+  "unknowns": 2544,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 2.007780147123313e-09,
+   "TM": 2.289076740114823e-09
+  }
+ },
+ {
+  "job": "nystrom_notch_15_16_20",
+  "case": "notch_15",
+  "wall_s": 110.01587081799994,
+  "peak_rss_mib": 1396.484375,
+  "published": true,
+  "unknowns": 4032,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ {
+  "job": "nystrom_notch_15_6_6",
+  "case": "notch_15",
+  "wall_s": 1.5059021770000527,
+  "peak_rss_mib": 113.15234375,
+  "published": true,
+  "unknowns": 672,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 1.536061496555609e-05,
+   "TM": 1.9387363124007093e-05
+  }
+ },
+ {
+  "job": "nystrom_notch_15_8_12",
+  "case": "notch_15",
+  "wall_s": 6.345906626999977,
+  "peak_rss_mib": 244.171875,
+  "published": true,
+  "unknowns": 1376,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 9.625016113271883e-08,
+   "TM": 1.1456784698633303e-07
+  }
+ },
+ {
+  "job": "nystrom_notch_15_8_8",
+  "case": "notch_15",
+  "wall_s": 3.492047642999978,
+  "peak_rss_mib": 173.265625,
+  "published": true,
+  "unknowns": 1056,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 2.013776627267237e-06,
+   "TM": 2.3614215024010568e-06
+  }
+ },
+ {
+  "job": "ghost_B_twin_15_1e-3",
+  "case": "twin_15",
+  "wall_s": 2.98910877000003,
+  "peak_rss_mib": 239.421875,
+  "published": true,
+  "unknowns": 1236,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 3.080937984177513e-05,
+   "TM": 1.3002283411910338e-05
+  }
+ },
+ {
+  "job": "ghost_B_twin_15_1e-4",
+  "case": "twin_15",
+  "wall_s": 3.011665747999814,
+  "peak_rss_mib": 240.75,
+  "published": true,
+  "unknowns": 1236,
+  "degree": 3,
+  "refusal": null,
+  "error": {
+   "TE": 3.080937984177513e-05,
+   "TM": 1.3002283411910338e-05
+  }
+ },
+ {
+  "job": "ghost_S_twin_15_1e-3",
+  "case": "twin_15",
+  "wall_s": 1.8040372969999225,
+  "peak_rss_mib": 160.30078125,
+  "published": true,
+  "unknowns": 602,
+  "degree": 1,
+  "refusal": null,
+  "error": {
+   "TE": 0.00035920507124699623,
+   "TM": 5.843595573166832e-05
+  }
+ },
+ {
+  "job": "ghost_S_twin_15_1e-4",
+  "case": "twin_15",
+  "wall_s": 1.8174598789998981,
+  "peak_rss_mib": 159.0078125,
+  "published": false,
+  "unknowns": null,
+  "degree": null,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00508186 exceeds limit 0.002; Max |dB| delta 0.0202694 exceeds limit 0.01; RMS normalized complex-field delta 0.000169429 exceeds limit 5e-05; Max"
+ },
+ {
+  "job": "nystrom_twin_15_12_16",
+  "case": "twin_15",
+  "wall_s": 76.90871156799994,
+  "peak_rss_mib": 1123.94921875,
+  "published": true,
+  "unknowns": 3576,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 2.2929082064155243e-06,
+   "TM": 5.593220857401132e-09
+  }
+ },
+ {
+  "job": "nystrom_twin_15_16_20",
+  "case": "twin_15",
+  "wall_s": 363.84826474099987,
+  "peak_rss_mib": 2759.31640625,
+  "published": true,
+  "unknowns": 5792,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ {
+  "job": "nystrom_twin_15_6_6",
+  "case": "twin_15",
+  "wall_s": 2.2211400429998776,
+  "peak_rss_mib": 134.953125,
+  "published": true,
+  "unknowns": 828,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 9.402520639623258e-05,
+   "TM": 4.3443161345947776e-06
+  }
+ },
+ {
+  "job": "nystrom_twin_15_8_12",
+  "case": "twin_15",
+  "wall_s": 12.20199680099995,
+  "peak_rss_mib": 383.4765625,
+  "published": true,
+  "unknowns": 1872,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 7.204881197301627e-05,
+   "TM": 5.1153871143487684e-08
+  }
+ },
+ {
+  "job": "nystrom_twin_15_8_8",
+  "case": "twin_15",
+  "wall_s": 5.884090539999988,
+  "peak_rss_mib": 242.20703125,
+  "published": true,
+  "unknowns": 1360,
+  "degree": null,
+  "refusal": null,
+  "error": {
+   "TE": 7.224188348834624e-05,
+   "TM": 3.509598369275122e-07
+  }
+ }
+]

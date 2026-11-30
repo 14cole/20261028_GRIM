@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "nystrom",
+  "16",
+  "20",
+  "twin",
+  "4.4",
+  "results/jobs/nystrom_twin_4.4_16_20"
+ ],
+ "published": true,
+ "unknowns": 5376,
+ "extinction_TE": 1.2778303818558469e-09,
+ "wall_s": 294.21266110199997,
+ "peak_rss_mib": 2395.25390625
+}

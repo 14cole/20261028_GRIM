@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "ghost",
+  "S",
+  "notch",
+  "3",
+  "1e-4",
+  "results/jobs/ghost_S_notch_3_1e-4"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00267232 exceeds limit 0.002; RMS normalized complex-field delta 0.000130171 exceeds limit 5e-05; Max normalized complex-field delta 0.000297359 e",
+ "wall_s": 0.9407554379999965,
+ "peak_rss_mib": 149.06640625
+}

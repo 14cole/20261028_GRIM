@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "ghost",
+  "S",
+  "twin",
+  "4.4",
+  "1e-4",
+  "results/jobs/ghost_S_twin_4.4_1e-4"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.002; Max |dB| delta 3.31533 exceeds limit 0.01; RMS normalized complex-field delta 0.0151032 exceeds limit 5e-05; Max norma",
+ "wall_s": 1.0071923949999473,
+ "peak_rss_mib": 151.1875
+}

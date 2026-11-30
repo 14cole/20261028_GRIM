@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "ghost",
+  "S",
+  "twin",
+  "15",
+  "1e-3",
+  "results/jobs/ghost_S_twin_15_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 602,
+ "change": {
+  "TE": 0.00041341760360102974,
+  "TM": 4.1335116761189865e-05
+ },
+ "wall_s": 1.8040372969999225,
+ "peak_rss_mib": 160.30078125
+}
