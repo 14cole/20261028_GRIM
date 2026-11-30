@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.5386942189998081,
+ "backend": "cpu",
+ "panels": 125,
+ "unknowns": 125,
+ "degree": 1,
+ "certified": false,
+ "residual": 2.0347960915311232e-14,
+ "quality_passed": true,
+ "case": "plain_notch_w20",
+ "solve_s": 0.4848152590002428
+}

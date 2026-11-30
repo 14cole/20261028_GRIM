@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.5880136119994859,
+ "backend": "cpu",
+ "panels": 126,
+ "unknowns": 126,
+ "degree": 1,
+ "certified": false,
+ "residual": 2.592697336492594e-14,
+ "quality_passed": true,
+ "case": "plain_twin_w18",
+ "solve_s": 0.5388481270001648
+}

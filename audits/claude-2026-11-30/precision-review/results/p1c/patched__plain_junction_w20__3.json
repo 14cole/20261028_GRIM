@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.8245435660010116,
+ "backend": "cpu",
+ "panels": 248,
+ "unknowns": 386,
+ "degree": 1,
+ "certified": false,
+ "residual": 1.1978067322599163e-13,
+ "quality_passed": true,
+ "case": "plain_junction_w20",
+ "solve_s": 0.7756658099988272
+}

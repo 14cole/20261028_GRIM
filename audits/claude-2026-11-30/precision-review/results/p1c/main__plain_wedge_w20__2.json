@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.799310565000269,
+ "backend": "cpu",
+ "panels": 308,
+ "unknowns": 468,
+ "degree": 1,
+ "certified": false,
+ "residual": 9.464197976699736e-13,
+ "quality_passed": true,
+ "case": "plain_wedge_w20",
+ "solve_s": 0.7385792490003951
+}

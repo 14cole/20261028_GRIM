@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.7697943700004544,
+ "backend": "cpu",
+ "panels": 306,
+ "unknowns": 483,
+ "degree": 1,
+ "certified": false,
+ "residual": 5.878975075493695e-13,
+ "quality_passed": true,
+ "case": "plain_coated_tri_w20",
+ "solve_s": 0.70854036199853
+}

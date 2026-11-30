@@ -1,0 +1,12 @@
+{
+ "wall_s": 0.7234660150006675,
+ "backend": "cpu",
+ "panels": 173,
+ "unknowns": 346,
+ "degree": 1,
+ "certified": false,
+ "residual": 1.1306059245714339e-13,
+ "quality_passed": true,
+ "case": "plain_diel_pent_w20",
+ "solve_s": 0.669083614999181
+}
