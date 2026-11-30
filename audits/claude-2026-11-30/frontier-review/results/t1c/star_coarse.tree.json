@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "4.347601665727379",
+  "5",
+  "4",
+  "1",
+  "1",
+  "results/t1c/star_coarse"
+ ],
+ "wall_s": 2.3715845990009257,
+ "tree_peak_mib": 218.53125,
+ "exit": 0
+}

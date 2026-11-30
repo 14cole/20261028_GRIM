@@ -1,0 +1,18 @@
+{
+  "global_dofs_per_channel": 192,
+  "reconstructed_nodes": 1728,
+  "corner_count": 8,
+  "corrected_target_panel_pairs": 456,
+  "cross_order": 24,
+  "face_sub": 0,
+  "diagnostics": {},
+  "largest_local_solve": 32,
+  "case": "twin",
+  "method": "rcip",
+  "sub": 3,
+  "depth": 12,
+  "order": 8,
+  "ghz": 5.0,
+  "compute_output_s": 0.14514511300149024,
+  "process_peak_mib": 108.96484375
+}

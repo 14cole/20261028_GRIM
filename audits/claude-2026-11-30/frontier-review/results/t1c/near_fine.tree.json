@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "4.351949267393106",
+  "8",
+  "8",
+  "2",
+  "2",
+  "results/t1c/near_fine"
+ ],
+ "wall_s": 4.2199212340001395,
+ "tree_peak_mib": 413.6484375,
+ "exit": 0
+}

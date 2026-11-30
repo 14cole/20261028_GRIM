@@ -1,0 +1,342 @@
+{
+ "square5p2996320000096-ghost-s50-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 7.184516227769578e-06,
+   "TM": 2.599003370740737e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "square5p2996320000096-ghost-s85-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 3.541122955802398e-06,
+   "TM": 1.2808595745190059e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "square5p2996320000096-rcip-s4-d18-q9": {
+  "archived_vs_my_reference": {
+   "TE": 0.5413511888173074,
+   "TM": 0.7958904886069156
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0018338469120392513,
+   "TM": 4.7281215632157986e-09
+  }
+ },
+ "square5p2996320000096-rcip-s4-d9-q9": {
+  "archived_vs_my_reference": {
+   "TE": 0.5416797663775602,
+   "TM": 0.7958945964120138
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0009453273597600295,
+   "TM": 5.338372514547875e-11
+  }
+ },
+ "square5p3001619632096-ghost-s50-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 7.185140553977898e-06,
+   "TM": 2.5991504302201265e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "square5p3001619632096-rcip-s4-d18-q9": {
+  "archived_vs_my_reference": {
+   "TE": 8.594501272706688e-09,
+   "TM": 0.0006407428619165667
+  },
+  "archived_vs_my_rerun": {
+   "TE": 1.1908160843700394e-12,
+   "TM": 2.8075871019097295e-12
+  }
+ },
+ "square5p3001619632096-rcip-s4-d9-q9": {
+  "archived_vs_my_reference": {
+   "TE": 1.9342832259537827e-07,
+   "TM": 0.04153415604568056
+  },
+  "archived_vs_my_rerun": {
+   "TE": 1.0255652271346693e-12,
+   "TM": 3.3272828548964047e-12
+  }
+ },
+ "square5p3526283200097-ghost-s50-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 7.242660556617618e-06,
+   "TM": 2.6136631631088996e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "square5p3526283200097-rcip-s4-d18-q9": {
+  "archived_vs_my_reference": {
+   "TE": 8.831385812807362e-09,
+   "TM": 6.280799056614243e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 6.876950569518755e-15,
+   "TM": 1.0746997572072878e-14
+  }
+ },
+ "square5p3526283200097-rcip-s4-d9-q9": {
+  "archived_vs_my_reference": {
+   "TE": 1.949314681689975e-07,
+   "TM": 0.0004189141256083051
+  },
+  "archived_vs_my_rerun": {
+   "TE": 8.637527777589634e-15,
+   "TM": 1.1474177206468519e-14
+  }
+ },
+ "twin5-full-s12-d8-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 0.00019404600646295972,
+   "TM": 4.832656575475621e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.466037292800112e-15,
+   "TM": 1.2691741388158197e-15
+  }
+ },
+ "twin5-full-s3-d8-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 0.006164539247895547,
+   "TM": 0.0006404529382882748
+  },
+  "archived_vs_my_rerun": {
+   "TE": 2.6558526407186557e-15,
+   "TM": 1.6953577149363707e-15
+  }
+ },
+ "twin5-full-s3-d8-q8": {
+  "archived_vs_my_reference": {
+   "TE": 0.34540131772904337,
+   "TM": 0.0007715722300301267
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s112-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 4.735450447335874e-06,
+   "TM": 4.562427038996437e-07
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s160-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 2.156252400994432e-06,
+   "TM": 2.8672787362796073e-07
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s3-d0-q0-close0-face32": {
+  "archived_vs_my_reference": {
+   "TE": 0.002570634163941167,
+   "TM": 0.0002682653653703597
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s3-d0-q0-close0-face48": {
+  "archived_vs_my_reference": {
+   "TE": 0.0021522676297793717,
+   "TM": 0.00026879770157207244
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s32-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 9.708809441055503e-05,
+   "TM": 6.019342297177186e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-ghost-s64-d0-q0": {
+  "archived_vs_my_reference": {
+   "TE": 3.472623950300053e-05,
+   "TM": 2.4055118025981115e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 0.0,
+   "TM": 0.0
+  }
+ },
+ "twin5-rcip-s12-d12-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 0.00013824738475053938,
+   "TM": 7.597387285010177e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 2.691618685190534e-15,
+   "TM": 1.5692277632023791e-15
+  }
+ },
+ "twin5-rcip-s12-d12-q8": {
+  "archived_vs_my_reference": {
+   "TE": 0.011712931820322538,
+   "TM": 3.8308555524957564e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 2.5152262793702e-15,
+   "TM": 2.3263666597376724e-15
+  }
+ },
+ "twin5-rcip-s3-d12-q8-close0-face32": {
+  "archived_vs_my_reference": {
+   "TE": 3.0664716214050086e-05,
+   "TM": 7.208520533084137e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.0789356159810664e-15,
+   "TM": 3.90254151888834e-15
+  }
+ },
+ "twin5-rcip-s3-d12-q8-close12": {
+  "archived_vs_my_reference": {
+   "TE": 0.029506137848685766,
+   "TM": 8.616674670658686e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.808644482920667e-15,
+   "TM": 2.102791908461184e-15
+  }
+ },
+ "twin5-rcip-s3-d12-q8-close24-face32": {
+  "archived_vs_my_reference": {
+   "TE": 3.087521368953345e-05,
+   "TM": 7.20949733464853e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.794262825067126e-15,
+   "TM": 4.002111929804028e-15
+  }
+ },
+ "twin5-rcip-s3-d12-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 0.031077846667717193,
+   "TM": 8.626450308377142e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 5.295857980560695e-15,
+   "TM": 2.400105661665556e-15
+  }
+ },
+ "twin5-rcip-s3-d12-q8": {
+  "archived_vs_my_reference": {
+   "TE": 0.28758874704811066,
+   "TM": 0.018685501137028465
+  },
+  "archived_vs_my_rerun": {
+   "TE": 6.136898676249224e-16,
+   "TM": 4.137221852255708e-14
+  }
+ },
+ "twin5-rcip-s3-d15-q8-close24-face48": {
+  "archived_vs_my_reference": {
+   "TE": 6.196243287771703e-05,
+   "TM": 4.170771063673029e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.900261052063755e-15,
+   "TM": 3.588651286282837e-15
+  }
+ },
+ "twin5-rcip-s3-d18-q8-close24-face32": {
+  "archived_vs_my_reference": {
+   "TE": 7.661656973861765e-06,
+   "TM": 8.007792434575462e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.1711120770345768e-15,
+   "TM": 2.9109752627306585e-15
+  }
+ },
+ "twin5-rcip-s3-d18-q8": {
+  "archived_vs_my_reference": {
+   "TE": 0.2876459300883281,
+   "TM": 0.018739060141772783
+  },
+  "archived_vs_my_rerun": {
+   "TE": 6.85297105117297e-16,
+   "TM": 3.043246754258918e-14
+  }
+ },
+ "twin5-rcip-s3-d24-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 0.031064367289303504,
+   "TM": 1.6128598874582678e-05
+  },
+  "archived_vs_my_rerun": {
+   "TE": 2.7848236783668346e-15,
+   "TM": 2.1597251679376137e-15
+  }
+ },
+ "twin5-rcip-s32-d12-q8-close24": {
+  "archived_vs_my_reference": {
+   "TE": 2.6958821803904407e-06,
+   "TM": 4.168030154765058e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.564614005525378e-15,
+   "TM": 1.568577141603219e-15
+  }
+ },
+ "twin5-rcip-s32-d12-q8": {
+  "archived_vs_my_reference": {
+   "TE": 4.826485619693142e-06,
+   "TM": 4.184124976996425e-06
+  },
+  "archived_vs_my_rerun": {
+   "TE": 2.2009624427385564e-15,
+   "TM": 1.8107360419992897e-15
+  }
+ },
+ "twin5-rcip-s40-d15-q10-close24": {
+  "archived_vs_my_reference": {
+   "TE": 2.1913155906595063e-06,
+   "TM": 7.416089033473442e-07
+  },
+  "archived_vs_my_rerun": {
+   "TE": 5.269889686694342e-15,
+   "TM": 1.4058343953725551e-15
+  }
+ },
+ "twin5-rcip-s40-d15-q10": {
+  "archived_vs_my_reference": {
+   "TE": 3.6419813257605517e-06,
+   "TM": 7.415988649153048e-07
+  },
+  "archived_vs_my_rerun": {
+   "TE": 3.076093516570203e-15,
+   "TM": 1.1782932819983997e-15
+  }
+ }
+}

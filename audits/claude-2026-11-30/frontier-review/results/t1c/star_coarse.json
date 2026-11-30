@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "fixed",
+  "4.347601665727379",
+  "5",
+  "4",
+  "1",
+  "1",
+  "results/t1c/star_coarse"
+ ],
+ "wall_s": 1.9286219109999365,
+ "backend": "cpu",
+ "panels": 252,
+ "unknowns": 1201,
+ "degree": 3,
+ "certified": false,
+ "residual": 1.4588978081725824e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 2.2388465280000673
+}

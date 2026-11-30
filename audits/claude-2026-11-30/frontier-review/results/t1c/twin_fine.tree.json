@@ -1,0 +1,13 @@
+{
+ "command": [
+  "python3",
+  "cx_ref_ghost.py",
+  "8",
+  "8",
+  "2",
+  "results/t1c/twin_fine"
+ ],
+ "wall_s": 2.336847985001441,
+ "tree_peak_mib": 173.95703125,
+ "exit": 0
+}

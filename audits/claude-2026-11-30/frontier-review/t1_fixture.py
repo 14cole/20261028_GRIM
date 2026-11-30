@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "claude-2026-11-29/
 import mixed
 
 C = np.array([(-0.030, -0.012), (0.028, -0.016), (0.034, 0.010), (-0.022, 0.018)])
-GAP = 0.0004
+GAP = float(__import__("os").environ.get("HELD_GAP", 0.0004))    # 0.4 mm; HELD_GAP overrides for the held-out controller variant
 
 
 def on(a, b, x):

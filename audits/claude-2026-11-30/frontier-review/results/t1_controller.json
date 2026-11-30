@@ -1,0 +1,82 @@
+{
+ "star": {
+  "change": {
+   "TE": 4.46e-06,
+   "TM": 1.82e-06
+  },
+  "fine_error": {
+   "TE": 4.32e-09,
+   "TM": 1.57e-09
+  },
+  "coarse_error": {
+   "TE": 4.47e-06,
+   "TM": 1.82e-06
+  },
+  "wall_s": 6.64,
+  "peak_mib": 403
+ },
+ "near": {
+  "change": {
+   "TE": 4.47e-06,
+   "TM": 1.82e-06
+  },
+  "fine_error": {
+   "TE": 4.31e-09,
+   "TM": 1.57e-09
+  },
+  "coarse_error": {
+   "TE": 4.47e-06,
+   "TM": 1.82e-06
+  },
+  "wall_s": 6.46,
+  "peak_mib": 414
+ },
+ "gap01": {
+  "change": {
+   "TE": 4.14e-06,
+   "TM": 2.34e-06
+  },
+  "fine_error": {
+   "TE": 1.43e-08,
+   "TM": 8.27e-08
+  },
+  "coarse_error": {
+   "TE": 4.15e-06,
+   "TM": 2.38e-06
+  },
+  "wall_s": 5.83,
+  "peak_mib": 360
+ },
+ "gap002": {
+  "change": {
+   "TE": 4.14e-06,
+   "TM": 2.33e-06
+  },
+  "fine_error": {
+   "TE": 3.01e-08,
+   "TM": 1.42e-07
+  },
+  "coarse_error": {
+   "TE": 4.16e-06,
+   "TM": 2.42e-06
+  },
+  "wall_s": 6.11,
+  "peak_mib": 361
+ },
+ "twin": {
+  "change": {
+   "TE": 0.000229,
+   "TM": 2.68e-06
+  },
+  "fine_error": {
+   "TE": 0.00126,
+   "TM": 8.42e-08
+  },
+  "coarse_error": {
+   "TE": 0.00104,
+   "TM": 2.7e-06
+  },
+  "wall_s": 3.86,
+  "peak_mib": 174
+ }
+}

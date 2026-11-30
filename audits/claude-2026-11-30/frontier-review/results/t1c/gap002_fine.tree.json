@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "3.0",
+  "8",
+  "8",
+  "2",
+  "2",
+  "results/t1c/gap002_fine"
+ ],
+ "wall_s": 3.9239684630010743,
+ "tree_peak_mib": 361.4921875,
+ "exit": 0
+}

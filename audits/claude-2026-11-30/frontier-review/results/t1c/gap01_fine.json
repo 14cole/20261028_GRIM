@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "fixed",
+  "3.0",
+  "8",
+  "8",
+  "2",
+  "2",
+  "results/t1c/gap01_fine"
+ ],
+ "wall_s": 3.367978823998783,
+ "backend": "cpu",
+ "panels": 424,
+ "unknowns": 2002,
+ "degree": 3,
+ "certified": false,
+ "residual": 3.1721446537814275e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 3.6599499370004196
+}

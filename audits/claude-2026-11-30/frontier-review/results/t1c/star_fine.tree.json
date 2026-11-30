@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "4.347601665727379",
+  "8",
+  "8",
+  "2",
+  "2",
+  "results/t1c/star_fine"
+ ],
+ "wall_s": 4.26949824499934,
+ "tree_peak_mib": 403.13671875,
+ "exit": 0
+}
