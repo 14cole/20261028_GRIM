@@ -138,6 +138,7 @@ def _integrate_linear_pair_box_sk_vectorized(
     src_order: 'int',
     compute_single_layer: 'bool' = True,
     compute_double_layer: 'bool' = True,
+    geometry=None,
 ) -> 'Tuple[np.ndarray, np.ndarray]':
     """
     Vectorized tensor-Gauss 2x2 S and K block assembly for one element pair.
@@ -168,11 +169,14 @@ def _integrate_linear_pair_box_sk_vectorized(
     phi_obs_all = np.column_stack([1.0 - xi_obs_all, xi_obs_all])
     phi_src_all = np.column_stack([1.0 - xi_src_all, xi_src_all])
 
-    obs_seg = obs_elem.p1 - obs_elem.p0
-    src_seg = src_elem.p1 - src_elem.p0
-    robs_all = obs_elem.p0[None, :] + xi_obs_all[:, None] * obs_seg[None, :]
-    rsrc_all = src_elem.p0[None, :] + xi_src_all[:, None] * src_seg[None, :]
-
+    if geometry is None:
+        obs_origin, obs_seg = obs_elem.p0, obs_elem.p1 - obs_elem.p0
+        src_origin, src_seg = src_elem.p0, src_elem.p1 - src_elem.p0
+        normal = (obs_elem if obs_normal_deriv else src_elem).normal
+    else:
+        obs_origin, obs_seg, _, src_origin, src_seg, _, normal = geometry
+    robs_all = obs_origin[None, :] + xi_obs_all[:, None] * obs_seg[None, :]
+    rsrc_all = src_origin[None, :] + xi_src_all[:, None] * src_seg[None, :]
 
     diff = robs_all[:, None, :] - rsrc_all[None, :, :]
     dist = np.sqrt(np.sum(diff * diff, axis=2))
@@ -192,11 +196,11 @@ def _integrate_linear_pair_box_sk_vectorized(
         h1 = _hankel2_1_array(kr.ravel()).reshape(nobs, nsrc)
         if obs_normal_deriv:
 
-            proj = np.sum(diff * obs_elem.normal[None, None, :], axis=2) / dist_safe
+            proj = np.sum(diff * normal[None, None, :], axis=2) / dist_safe
             dk_vals = (-0.25j * complex(k0)) * h1 * proj
         else:
 
-            proj = np.sum(src_elem.normal[None, None, :] * diff, axis=2) / dist_safe
+            proj = np.sum(normal[None, None, :] * diff, axis=2) / dist_safe
             dk_vals = (0.25j * complex(k0)) * h1 * proj
         dk_vals[dist <= EPS] = 0.0
 
@@ -1489,6 +1493,29 @@ NEAR_PAIR_QUADRATURE_RTOL = 1.0e-9
 NEAR_PAIR_QUADRATURE_MAX_DEPTH = 12
 
 
+def _adaptive_derivative_frame(geometry, obs_normal_deriv):
+    """Evaluate near-pair differences relative to the differentiated straight panel.
+
+    Its normal coordinate is identically zero. Computing this once per pair
+    avoids roundoff from subtracting world-space Gauss points and projecting
+    almost tangential differences onto the normal at every refinement depth.
+    The other panel retains its normal offset and slope, including small gaps.
+    """
+    op, od, ol, sp, sd, sl, normal = geometry
+    direction, length = (od, ol) if obs_normal_deriv else (sd, sl)
+    tangent = direction / np.maximum(length, EPS)[..., None]
+    def project(v):
+        return np.stack((np.sum(v * tangent, axis=-1), np.sum(v * normal, axis=-1)), axis=-1)
+
+    zero = np.zeros_like(length)
+    start = np.zeros_like(direction)
+    axis = np.stack((length, zero), axis=-1)
+    unit_normal = np.stack((zero, np.ones_like(length)), axis=-1)
+    if obs_normal_deriv:
+        return start, axis, ol, project(sp - op), project(sd), sl, unit_normal
+    return project(op - sp), project(od), ol, start, axis, sl, unit_normal
+
+
 def _integrate_linear_pair_adaptive_sk(
     obs_elem: 'LinearElement',
     src_elem: 'LinearElement',
@@ -1519,6 +1546,13 @@ def _integrate_linear_pair_adaptive_sk(
 
     zero = np.zeros((2, 2), dtype=np.complex128)
 
+    geometry = None
+    if compute_double_layer:
+        geometry = _adaptive_derivative_frame(
+            (obs_elem.p0, obs_elem.p1 - obs_elem.p0, obs_elem.length,
+             src_elem.p0, src_elem.p1 - src_elem.p0, src_elem.length,
+             (obs_elem if obs_normal_deriv else src_elem).normal), obs_normal_deriv)
+
     def evaluate(
         obs_interval: 'Tuple[float, float]',
         src_interval: 'Tuple[float, float]',
@@ -1533,7 +1567,7 @@ def _integrate_linear_pair_adaptive_sk(
             obs_order=obs_order,
             src_order=src_order,
             compute_single_layer=compute_single_layer,
-            compute_double_layer=compute_double_layer,
+            compute_double_layer=compute_double_layer, geometry=geometry,
         )
 
     def relative_error(
@@ -1738,6 +1772,8 @@ def _integrate_linear_pairs_adaptive_sk_batched(
                 np.asarray([float(e.length) for e in src_elems], float),
                 np.asarray([(o if obs_normal_deriv else s).normal for o, s in zip(obs_elems, src_elems)],
                            float).reshape(-1, 2))
+    if want_k:
+        geometry = _adaptive_derivative_frame(geometry, obs_normal_deriv)
     floor = np.finfo(float).eps * np.maximum(1.0, geometry[2] * geometry[5])
     per_batch = max(1, _ADAPTIVE_BOX_SAMPLES // (int(order) ** 2))
 
