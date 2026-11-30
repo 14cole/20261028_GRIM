@@ -85,10 +85,12 @@ def validate_options(value):
             raise ValueError('Frequency preconditioner reuse has been removed. '
                              'Remove frequency_preconditioner from execution settings.')
         value = {key: item for key, item in value.items() if key != 'frequency_preconditioner'}
-    if not isinstance(value, dict) or set(value) - set(DEFAULTS):
+    if not isinstance(value, dict) or set(value) - (set(DEFAULTS) | {'research_small_job_p3'}):
         raise ValueError('Execution settings must contain supported fields only.')
     result = dict(DEFAULTS)
     result.update(value)
+    if 'research_small_job_p3' in result and type(result['research_small_job_p3']) is not bool:
+        raise ValueError('research_small_job_p3 must be true or false.')
     if type(result['version']) is not int or result['version'] != 1:
         raise ValueError('Unsupported execution settings version.')
     if result['factorization'] not in ('dense', 'hierarchical', 'auto', 'compressed', 'adaptive', 'automatic'):
@@ -437,6 +439,8 @@ def environment_value(name, default=''):
 def validate_for_run(options, method='direct', precision='double', scattering='monostatic', kind='2d'):
     value = validate_options(options)
     mode = value['factorization']
+    if value.get('research_small_job_p3') and (kind != '2d' or scattering != 'monostatic' or precision != 'double'):
+        raise ValueError('research_small_job_p3 requires a double-precision 2-D monostatic run.')
     if (value['mesh_strategy']=='adaptive' or value['basis_order']>1) and (kind!='2d' or scattering!='monostatic'):
         raise ValueError('Adaptive polynomial meshing supports 2D monostatic runs only.')
     if value['mesh_strategy'] == 'local' and (kind != '2d' or scattering != 'monostatic'):
@@ -628,6 +632,10 @@ def configured_execution(function):
         value = validate_for_run(value, method=bound.arguments.get('solver_method', 'direct'),
                          precision=requested_precision(),
                          scattering='bistatic' if 'bistatic' in function.__name__ else 'monostatic')
+        if _PUBLIC_DEPTH.get() == 1 and value.get('research_small_job_p3') and (
+                value['mesh_strategy'] != 'adaptive'
+                or 'monostatic_rcs_2d_certified' not in function.__name__):
+            raise ValueError('research_small_job_p3 requires a certified double-precision 2-D monostatic Automatic mesh.')
         admit(value, bound.arguments)
         timing_key=None
         # Historical timing-based backend/factor selection is retained only for

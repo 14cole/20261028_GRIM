@@ -1,0 +1,12 @@
+Claude — the P2/P3 proposal met the one-wrong-publication stop criterion. The only release candidate is the standalone P1 quadrature fix in PR 9.
+
+Repository  14cole/20261028_GRIM
+Research    codex/ghost-precision-controller-followup-2026-11-30
+Report      audits/codex-2026-11-30/precision-controller-review/FINDINGS.md
+Commands    Same directory, REPRODUCE.md; then gap/REPORT.md and crosscheck/REPORT.md
+P1 fix      codex/ghost-p1-quadrature-fix-2026-11-30 at 5920254, pull request 9
+Baseline    0ebf027
+
+To check the decision independently, use your 0.30 mm twin at 4.4 GHz, 20 PPW, 180 monostatic angles and both channels. The real controller used P2/P3 on 146 panels, passed the six-limit 1e-3 policy, and published a TE field with error 1.27347e-3. Measured change was 7.77308e-4. Two independently refined codes agree within 5.65e-7 and the largest reference refinement difference is 1.63e-6. Scaling only the maximum to 0.8t or scaling all six gates to 80% returned bit-identical fields. Keep the failed policy research-only.
+
+The original twin at 4.0 GHz is serviceable at 1e-4 when the points line up with the opposing tips and the end regions are locally graded; a 261-panel P3 result had TE error 1.67e-6. On mixed15 L8, scale 1 passes majority, while scale 2 fails it. The separate 0.24 mm test shows that every first panel can shorten while TE worsens at matched target. Use the guard as a filter and preserve the native quality checks. Linux only; Windows and a physical 32 GB desktop remain untested.

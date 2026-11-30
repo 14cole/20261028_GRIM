@@ -96,18 +96,20 @@ def panel_parameters(snapshot, segment, a, b, base_count, fixed_count, refinemen
     return key, points
 
 
-def eligible_snapshot(snapshot, materials, frequencies=None, scale=1., mesh_reference=None,
-                      coarsening=None):
+def mesh_route(snapshot, materials, frequencies=None, scale=1., mesh_reference=None,
+               coarsening=None, research_small_job_p3=False):
     from ghost_backend.twod.formulations.thin_layer import ThinLayerDefinition
     from ghost_backend.twod.geometry import ImpedanceTaper
     if any(isinstance(value, ThinLayerDefinition) for value in materials.impedance_models.values()):
-        return False, 'Thin-layer asymptotic formulation retains its qualified linear discretization.'
+        return 'linear', 'Thin-layer asymptotic formulation retains its qualified linear discretization.'
     if any(isinstance(value, ImpedanceTaper) and value.kind != 'constant'
            for value in materials.impedance_models.values()):
-        return False, 'Spatially varying impedance retains h refinement to verify material sampling.'
+        return 'linear', 'Spatially varying impedance retains h refinement to verify material sampling.'
     properties = [list(segment.get('properties', [])) for segment in snapshot.get('segments', [])]
-    if all(len(row) > 1 and float(row[1] or 0) > 0 for row in properties):
-        return False, 'Explicit fixed panel counts retain their requested discretization.'
+    fixed_counts = all(len(row) > 1 and float(row[1] or 0) > 0 for row in properties)
+    fixed_reason = 'Explicit fixed panel counts retain their requested discretization.'
+    if fixed_counts and not research_small_job_p3:
+        return 'linear', fixed_reason
     if frequencies is not None:
         # Count reference panels without allocating them, with the counts the
         # P1 mesh would use. Small cases cannot repay polynomial near-quadrature
@@ -126,12 +128,24 @@ def eligible_snapshot(snapshot, materials, frequencies=None, scale=1., mesh_refe
                 initial_coarsening(snapshot) if coarsening is None else coarsening))
         reference, elements = max(sizes, default=(0, 0))
         if reference < MIN_AUTOMATIC_REFERENCE_PANELS:
-            return False, 'Small reference mesh retains linear basis to avoid polynomial quadrature overhead.'
+            if research_small_job_p3:
+                return 'submitted_p2_p3', 'Small reference mesh selected for the submitted-mesh order comparison.'
+            return 'linear', 'Small reference mesh retains linear basis to avoid polynomial quadrature overhead.'
+        if fixed_counts:
+            return 'linear', fixed_reason
         if HP_CHECK_DEGREE * elements > HP_MAX_DOF_FRACTION * reference:
-            return False, ('Drawn primitives limit coarsening: the degree-{} candidate would have {} '
+            return 'linear', ('Drawn primitives limit coarsening: the degree-{} candidate would have {} '
                            'unknowns against {} linear reference panels.'.format(
                                HP_CHECK_DEGREE, HP_CHECK_DEGREE * elements, reference))
-    return True, ''
+    if fixed_counts:
+        return 'linear', fixed_reason
+    return 'hp', ''
+
+
+def eligible_snapshot(snapshot, materials, frequencies=None, scale=1., mesh_reference=None,
+                      coarsening=None):
+    route, reason = mesh_route(snapshot, materials, frequencies, scale, mesh_reference, coarsening)
+    return route == 'hp', reason
 
 
 # The hp candidate coarsens wavelength-sized counts by this factor, but never
@@ -177,7 +191,8 @@ def predicted_hp_size(counts, coarsening=None):
     return reference, elements
 
 
-def candidate_meshes(snapshot, materials, factor, adaptive, frequencies=None, scale=1., mesh_reference=None):
+def candidate_meshes(snapshot, materials, factor, adaptive, frequencies=None, scale=1.,
+                     mesh_reference=None, research_small_job_p3=False):
     """The initial solve/check meshes shared by desktop and HPC forecasting.
 
     Later error-driven candidates are admitted again on the executing node;
@@ -185,7 +200,15 @@ def candidate_meshes(snapshot, materials, factor, adaptive, frequencies=None, sc
     """
     import copy
     from ghost_backend.runs.quality import scale_snapshot_panel_density
-    if factor > 1 and adaptive and eligible_snapshot(snapshot, materials, frequencies, scale, mesh_reference)[0]:
+    route = 'linear'
+    if factor > 1 and adaptive:
+        route, reason = mesh_route(snapshot, materials, frequencies, scale, mesh_reference,
+                                   research_small_job_p3=research_small_job_p3)
+        if research_small_job_p3 and route == 'linear':
+            raise ValueError('Research P2/P3 route unavailable: ' + reason)
+    if route == 'submitted_p2_p3':
+        return [('base', snapshot, 2), ('fine', snapshot, 3)]
+    if route == 'hp':
         candidate = copy.deepcopy(snapshot)
         candidate['_2d_hp_coarsening'] = initial_coarsening(snapshot)
         candidate['_2d_hp_refinements'] = {}

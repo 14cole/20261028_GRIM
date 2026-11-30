@@ -88,6 +88,37 @@ def _request_forecast_covering(forecast, degree, frequencies):
     return forecast if wanted and wanted <= priced else None
 
 
+def _submitted_order_pair(low_level_solver, snapshot, solver_kwargs, policy, progress, options):
+    """Research small-job comparison on ordinary global panels. Publish qualified P3 or raise."""
+    from ghost_backend.twod import solver
+    from ghost_backend.execution.metrics import solve_phase
+
+    started = time.perf_counter()
+    steps, fields = [], []
+    for degree in (2, 3):
+        label = f'Submitted mesh P{degree}'
+        if progress is not None:
+            progress(0, 1, label)
+        before = time.perf_counter()
+        with execution_scope(dict(options, mesh_strategy='global', basis_order=degree)), solve_phase(label):
+            result = low_level_solver(**dict(solver_kwargs, geometry_snapshot=snapshot,
+                strict_quality_gate=True, compute_condition_number=True, progress_callback=progress))
+        solver._require_quadrature_qualification(result, label)
+        solver._require_surface_wave_sampling(result, label)
+        fields.append(result)
+        meta = result['metadata']
+        steps.append(dict(polynomial_degree=degree, panels=meta.get('panel_count'),
+                          nodes=meta.get('linear_node_count'), seconds=time.perf_counter()-before,
+                          backend=options['factorization']))
+    result = solver._finish_certified_2d_pair(fields[0], fields[1], policy)
+    result['metadata']['adaptive_mesh'] = dict(used=True, strategy='submitted_p2_p3',
+        steps=steps, accepted_degree=3, final_backend=options['factorization'],
+        angle_batch_size=min(options['angle_batch_size'], angle_batch_limit()),
+        acceptance_policy=policy, elapsed_seconds=time.perf_counter()-started,
+        geometry_preserved=True, fallback=False)
+    return result
+
+
 def run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                   mesh_convergence_policy, progress_callback, shared_discretization_caches=None):
     # Quadratic and cubic candidates share panels, so near-pair kernel moments
@@ -103,7 +134,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                    initial_coarsening=None):
     from ghost_backend.twod import solver as s
     from ghost_backend.twod.preparation import prepare_geometry, mesh_frequencies
-    from ghost_backend.twod.adaptive_geometry import (eligible_snapshot, HP_COARSENING,
+    from ghost_backend.twod.adaptive_geometry import (mesh_route, HP_COARSENING,
         initial_coarsening as choose_initial_coarsening)
     from ghost_backend.execution.errors import BackendNumericalError
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
@@ -115,11 +146,15 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     forced_initial_coarsening = initial_coarsening is not None
     initial_coarsening = (choose_initial_coarsening(geometry_snapshot) if initial_coarsening is None
                           else float(initial_coarsening))
-    eligible, reason = eligible_snapshot(geometry_snapshot, materials, frequencies,
-        scale, solver_kwargs.get('mesh_reference_ghz'), coarsening=initial_coarsening)
+    research = options.get('research_small_job_p3', False)
+    route, reason = mesh_route(geometry_snapshot, materials, frequencies,
+        scale, solver_kwargs.get('mesh_reference_ghz'), coarsening=initial_coarsening,
+        research_small_job_p3=research)
     policy = validate_mesh_convergence_policy(mesh_convergence_policy)
 
     def reference_solve(reselect):
+        if research:
+            raise ValueError('Research precision run cannot publish a linear fallback: ' + reason)
         fallback_options = dict(options, mesh_strategy='global', basis_order=1)
         if reselect and automatic_backend_requested():
             from ghost_backend.execution.selection import select_backend
@@ -138,7 +173,10 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             fallback_options['angle_batch_size'] = configured_batch_size()
         return result, fallback_options
 
-    if not eligible:
+    if route == 'submitted_p2_p3':
+        return _submitted_order_pair(low_level_solver, geometry_snapshot, solver_kwargs,
+                                     policy, progress_callback, options)
+    if route == 'linear':
         # The initial request was planned on this reference path already. A
         # conservative retry can instead arrive from an admitted HP8 mesh;
         # admit the larger P1 pair again if HP4 cannot repay its own cost.

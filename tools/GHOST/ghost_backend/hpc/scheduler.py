@@ -661,7 +661,8 @@ def predict_2d_resources_many(
     planned = {}
     for freq_ghz in frequencies:
         candidates = candidate_meshes(original_snapshot, materials, float(fine_factor),
-            settings is not None and settings['mesh_strategy']=='adaptive', [freq_ghz], unit_scale)
+            settings is not None and settings['mesh_strategy']=='adaptive', [freq_ghz], unit_scale,
+            research_small_job_p3=bool(settings and settings.get('research_small_job_p3')))
         base_snapshot, fine_snapshot = candidates[0][1], candidates[-1][1]
         base_degree, fine_degree = candidates[0][2], candidates[-1][2]
         if settings is not None and settings['mesh_strategy']!='adaptive':

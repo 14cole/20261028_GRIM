@@ -278,7 +278,8 @@ def _forecast_backend(arguments, options, certified=False, checkpoint=None, reso
             mesh_frequencies = (sizing_frequencies(frequencies) if arguments.get('mesh_reference_ghz') is not None
                                 else frequencies if 'polarization' in arguments else [freq])
             geometries = candidate_meshes(snapshot, materials, factor, options['mesh_strategy']=='adaptive',
-                                         mesh_frequencies, scale, arguments.get('mesh_reference_ghz'))
+                                         mesh_frequencies, scale, arguments.get('mesh_reference_ghz'),
+                                         research_small_job_p3=options.get('research_small_job_p3', False))
             if options['mesh_strategy']!='adaptive':
                 geometries = [(phase, geometry, options['basis_order']) for phase, geometry, _ in geometries]
             for phase, geometry, degree in geometries:
