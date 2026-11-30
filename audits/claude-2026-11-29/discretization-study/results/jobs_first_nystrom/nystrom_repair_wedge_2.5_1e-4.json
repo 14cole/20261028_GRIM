@@ -1,0 +1,50 @@
+{
+ "method": "nystrom_repair",
+ "fixture": "wedge",
+ "ghz": 2.5,
+ "target": 0.0001,
+ "wall_s": 39.91,
+ "peak_rss_mib": 947.1,
+ "converged": true,
+ "levels": [
+  {
+   "settings": {
+    "order": 6,
+    "depth": 2
+   },
+   "seconds": 1.0530269780010713,
+   "change_from_previous": null,
+   "unknowns": 564
+  },
+  {
+   "settings": {
+    "order": 8,
+    "depth": 3
+   },
+   "seconds": 3.235024995999993,
+   "change_from_previous": 0.0008586900323455832,
+   "unknowns": 1024
+  },
+  {
+   "settings": {
+    "order": 10,
+    "depth": 4
+   },
+   "seconds": 8.708112246000383,
+   "change_from_previous": 0.00020721887675810647,
+   "unknowns": 1620
+  },
+  {
+   "settings": {
+    "order": 12,
+    "depth": 6
+   },
+   "seconds": 26.69080883300012,
+   "change_from_previous": 7.163798401249606e-05,
+   "unknowns": 2760
+  }
+ ],
+ "info": {
+  "unknowns": 2760
+ }
+}

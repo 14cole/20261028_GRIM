@@ -1,1 +1,1 @@
-{"method": "nystrom", "fixture": "wedge", "ghz": 2.5, "target": 0.001, "wall_s": 3.78, "peak_rss_mib": 185.7, "converged": true} [564, 1024]
+{"method": "nystrom", "fixture": "wedge", "ghz": 2.5, "target": 0.001, "wall_s": 1.3, "peak_rss_mib": 137.2, "converged": true} [564, 1024]

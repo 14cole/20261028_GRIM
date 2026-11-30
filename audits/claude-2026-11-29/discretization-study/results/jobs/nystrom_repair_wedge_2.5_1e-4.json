@@ -3,8 +3,8 @@
  "fixture": "wedge",
  "ghz": 2.5,
  "target": 0.0001,
- "wall_s": 39.91,
- "peak_rss_mib": 947.1,
+ "wall_s": 16.96,
+ "peak_rss_mib": 805.0,
  "converged": true,
  "levels": [
   {
@@ -12,7 +12,7 @@
     "order": 6,
     "depth": 2
    },
-   "seconds": 1.0530269780010713,
+   "seconds": 0.48770023200086143,
    "change_from_previous": null,
    "unknowns": 564
   },
@@ -21,7 +21,7 @@
     "order": 8,
     "depth": 3
    },
-   "seconds": 3.235024995999993,
+   "seconds": 1.2367400839993934,
    "change_from_previous": 0.0008586900323455832,
    "unknowns": 1024
   },
@@ -30,7 +30,7 @@
     "order": 10,
     "depth": 4
    },
-   "seconds": 8.708112246000383,
+   "seconds": 3.073050462999163,
    "change_from_previous": 0.00020721887675810647,
    "unknowns": 1620
   },
@@ -39,7 +39,7 @@
     "order": 12,
     "depth": 6
    },
-   "seconds": 26.69080883300012,
+   "seconds": 11.985382439001114,
    "change_from_previous": 7.163798401249606e-05,
    "unknowns": 2760
   }

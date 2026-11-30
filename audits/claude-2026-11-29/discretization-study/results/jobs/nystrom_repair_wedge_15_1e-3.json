@@ -3,8 +3,8 @@
  "fixture": "wedge",
  "ghz": 15.0,
  "target": 0.001,
- "wall_s": 12.8,
- "peak_rss_mib": 477.0,
+ "wall_s": 6.43,
+ "peak_rss_mib": 412.8,
  "converged": true,
  "levels": [
   {
@@ -12,7 +12,7 @@
     "order": 6,
     "depth": 2
    },
-   "seconds": 3.564510357000472,
+   "seconds": 1.7023690450005233,
    "change_from_previous": null,
    "unknowns": 1212
   },
@@ -21,7 +21,7 @@
     "order": 8,
     "depth": 3
    },
-   "seconds": 9.05697537299966,
+   "seconds": 4.550906966000184,
    "change_from_previous": 0.0002971701259819322,
    "unknowns": 1888
   }

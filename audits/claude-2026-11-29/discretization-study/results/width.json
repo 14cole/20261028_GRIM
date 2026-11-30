@@ -1,0 +1,198 @@
+[
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 0.0,
+  "TE": 6.65476403796001,
+  "TM": 2.1621860477955095
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-09,
+  "TE": 0.05984273103340647,
+  "TM": 0.06690798381033813
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-08,
+  "TE": 0.006000755436343221,
+  "TM": 0.006816946505057075
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-07,
+  "TE": 0.0006002307610116738,
+  "TM": 0.0006829635257197113
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-06,
+  "TE": 6.0016052588810635e-05,
+  "TM": 6.830744396924998e-05
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-05,
+  "TE": 5.9929933235901e-06,
+  "TM": 6.82922346830314e-06
+ },
+ {
+  "material": "cavity",
+  "mode": "outer O11 (air)",
+  "relative_offset": 0.0001,
+  "TE": 5.907161067111014e-07,
+  "TM": 6.812704139782516e-07
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 0.0,
+  "TE": 2.9092108176782085,
+  "TM": 5.234172672609161e-09
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-09,
+  "TE": 3.185376828490986,
+  "TM": 2.0852161456437447e-08
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-08,
+  "TE": 0.1762093912524921,
+  "TM": 2.086958389949997e-08
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-07,
+  "TE": 0.016784987401185385,
+  "TM": 2.087132633838808e-08
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-06,
+  "TE": 0.001670527435899482,
+  "TM": 2.087148951701759e-08
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-05,
+  "TE": 0.00016696803505941924,
+  "TM": 2.087139058641947e-08
+ },
+ {
+  "material": "cavity",
+  "mode": "core D11 (coating)",
+  "relative_offset": 0.0001,
+  "TE": 1.6690580448938824e-05,
+  "TM": 2.0870220441845597e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 0.0,
+  "TE": 11.577424887709157,
+  "TM": 2.432026509441359
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-09,
+  "TE": 0.06483127124629445,
+  "TM": 0.06888424977487916
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-08,
+  "TE": 0.006499287649744627,
+  "TM": 0.007009570543406901
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-07,
+  "TE": 0.000650079099159403,
+  "TM": 0.000702176163661749
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-06,
+  "TE": 6.499902909350443e-05,
+  "TM": 7.02282290747485e-05
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 1e-05,
+  "TE": 6.489408446769431e-06,
+  "TM": 7.021327373470748e-06
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "outer O11 (air)",
+  "relative_offset": 0.0001,
+  "TE": 6.384083290484921e-07,
+  "TM": 7.00515146745656e-07
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 0.0,
+  "TE": 7.242748277512535e-08,
+  "TM": 1.8825973821099334e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-09,
+  "TE": 7.242748296300348e-08,
+  "TM": 1.882597294555789e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-08,
+  "TE": 7.242748313125072e-08,
+  "TM": 1.882597322496807e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-07,
+  "TE": 7.242748666995816e-08,
+  "TM": 1.88259720234304e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-06,
+  "TE": 7.242752296587337e-08,
+  "TM": 1.8825972521721156e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 1e-05,
+  "TE": 7.242788829823155e-08,
+  "TM": 1.8825968038812422e-08
+ },
+ {
+  "material": "cavity_lossy",
+  "mode": "core D11 (coating)",
+  "relative_offset": 0.0001,
+  "TE": 7.243102652689202e-08,
+  "TM": 1.8825907304570518e-08
+ }
+]

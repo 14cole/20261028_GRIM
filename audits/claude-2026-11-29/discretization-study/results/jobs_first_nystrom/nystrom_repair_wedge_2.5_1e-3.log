@@ -1,0 +1,1 @@
+{"method": "nystrom_repair", "fixture": "wedge", "ghz": 2.5, "target": 0.001, "wall_s": 4.92, "peak_rss_mib": 189.2, "converged": true} [564, 1024]

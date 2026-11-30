@@ -1,0 +1,1334 @@
+[
+ {
+  "case": "A_square_eps1.0_x0.9999",
+  "ghz": 4.239281629447664,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003722454642438845,
+   "validation": {
+    "air_identity": 1.3102113926942358e-06,
+    "coating_identity_in_core": 0.0003764160478722121,
+    "coating_identity_in_air": 3.180627548281607e-06
+   },
+   "solve_s": 0.009446400001252186,
+   "relative_residual": 1.7124296593626171e-15,
+   "core_trace_peak": 2.505486440352693,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.8144195305003663e-05,
+   "heldout_collocation_residual": 0.0014575795003771365
+  },
+  "repaired": {
+   "error": 0.00026328861210677686,
+   "validation": {
+    "air_identity": 1.1385603565883416e-06,
+    "coating_identity_in_core": 2.6774893277929936e-07,
+    "coating_identity_in_air": 3.177307764935552e-06
+   },
+   "solve_s": 0.08809262800059514,
+   "relative_residual": 6.540266311768329e-08,
+   "core_trace_peak": 2.505283734412518,
+   "rows": 508,
+   "fitted_probe_residual": 7.548383427562809e-07,
+   "smallest_relative_singular_value": 2.8144195305003663e-05,
+   "heldout_collocation_residual": 0.0014575832032895693
+  }
+ },
+ {
+  "case": "A_square_eps1.0_x0.9999",
+  "ghz": 4.239281629447664,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0002323117717166277,
+   "validation": {
+    "air_identity": 1.0643088603118215e-06,
+    "coating_identity_in_core": 0.00027502053241077986,
+    "coating_identity_in_air": 2.8485071843879556e-06
+   },
+   "solve_s": 0.008865648000210058,
+   "relative_residual": 1.7343752982967064e-15,
+   "core_trace_peak": 5.960716151375425,
+   "rows": 480,
+   "smallest_relative_singular_value": 5.225741728157873e-05,
+   "heldout_collocation_residual": 0.003956034613120244
+  },
+  "repaired": {
+   "error": 0.00023231144270946874,
+   "validation": {
+    "air_identity": 8.861876122976276e-07,
+    "coating_identity_in_core": 2.0238681553210826e-07,
+    "coating_identity_in_air": 2.85047884960002e-06
+   },
+   "solve_s": 0.09038973399947281,
+   "relative_residual": 4.092340955212238e-08,
+   "core_trace_peak": 5.960716760949732,
+   "rows": 508,
+   "fitted_probe_residual": 4.847054207996013e-07,
+   "smallest_relative_singular_value": 5.225741728157873e-05,
+   "heldout_collocation_residual": 0.003956034530741121
+  }
+ },
+ {
+  "case": "A_square_eps1.0_x1.0",
+  "ghz": 4.239705600007665,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 1.9704934045471685,
+   "validation": {
+    "air_identity": 1.395210380532866e-06,
+    "coating_identity_in_core": 4.684653363204608,
+    "coating_identity_in_air": 4.954979869711548e-06
+   },
+   "solve_s": 0.00998131200140051,
+   "relative_residual": 2.4572930020870917e-15,
+   "core_trace_peak": 5.37503963616747,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.2627763421336948e-09,
+   "heldout_collocation_residual": 0.001614075513408915
+  },
+  "repaired": {
+   "error": 0.00026331148699216704,
+   "validation": {
+    "air_identity": 1.13903302950278e-06,
+    "coating_identity_in_core": 2.6781875024553573e-07,
+    "coating_identity_in_air": 3.1781337917505317e-06
+   },
+   "solve_s": 0.08963088900054572,
+   "relative_residual": 6.548595405516069e-08,
+   "core_trace_peak": 2.5053076921737745,
+   "rows": 508,
+   "fitted_probe_residual": 7.551436969119671e-07,
+   "smallest_relative_singular_value": 2.2627763421336948e-09,
+   "heldout_collocation_residual": 0.00145768188971737
+  }
+ },
+ {
+  "case": "A_square_eps1.0_x1.0",
+  "ghz": 4.239705600007665,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00023232742565072284,
+   "validation": {
+    "air_identity": 1.0659248676639823e-06,
+    "coating_identity_in_core": 505.78735935336,
+    "coating_identity_in_air": 2.8414743395906005e-06
+   },
+   "solve_s": 0.008898453999790945,
+   "relative_residual": 1.2046386796913992e-13,
+   "core_trace_peak": 369.6182246642171,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.842296414594341e-11,
+   "heldout_collocation_residual": 0.0039563148939672195
+  },
+  "repaired": {
+   "error": 0.00023232463419894627,
+   "validation": {
+    "air_identity": 8.866200751493276e-07,
+    "coating_identity_in_core": 2.0245131026001403e-07,
+    "coating_identity_in_air": 2.850915592372954e-06
+   },
+   "solve_s": 0.08679876300084288,
+   "relative_residual": 4.093653949198865e-08,
+   "core_trace_peak": 5.960528346109299,
+   "rows": 508,
+   "fitted_probe_residual": 4.850594320091629e-07,
+   "smallest_relative_singular_value": 2.842296414594341e-11,
+   "heldout_collocation_residual": 0.003956305547187121
+  }
+ },
+ {
+  "case": "A_square_eps1.0_x1.0001",
+  "ghz": 4.240129570567666,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00025122765671318776,
+   "validation": {
+    "air_identity": 1.3126877295380468e-06,
+    "coating_identity_in_core": 0.00037695920147558514,
+    "coating_identity_in_air": 3.1823646586881843e-06
+   },
+   "solve_s": 0.013391893999141757,
+   "relative_residual": 1.8222811374702074e-15,
+   "core_trace_peak": 2.5052411630468785,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.813758311615781e-05,
+   "heldout_collocation_residual": 0.001457790093158838
+  },
+  "repaired": {
+   "error": 0.0002633343298381124,
+   "validation": {
+    "air_identity": 1.1395057582256383e-06,
+    "coating_identity_in_core": 2.678885838241149e-07,
+    "coating_identity_in_air": 3.17896013596018e-06
+   },
+   "solve_s": 0.1066219859985722,
+   "relative_residual": 6.556936158936131e-08,
+   "core_trace_peak": 2.5053316494420605,
+   "rows": 508,
+   "fitted_probe_residual": 7.554489991991828e-07,
+   "smallest_relative_singular_value": 2.813758311615781e-05,
+   "heldout_collocation_residual": 0.0014577805226170344
+  }
+ },
+ {
+  "case": "A_square_eps1.0_x1.0001",
+  "ghz": 4.240129570567666,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 5.2e-06)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00023233810721564094,
+   "validation": {
+    "air_identity": 1.0662554704124456e-06,
+    "coating_identity_in_core": 0.00027539580116324,
+    "coating_identity_in_air": 2.8493751075731273e-06
+   },
+   "solve_s": 0.009260282000468578,
+   "relative_residual": 1.6844041488597364e-15,
+   "core_trace_peak": 5.9603407752384046,
+   "rows": 480,
+   "smallest_relative_singular_value": 5.2216031225753926e-05,
+   "heldout_collocation_residual": 0.0039565766491594925
+  },
+  "repaired": {
+   "error": 0.00023233782502943737,
+   "validation": {
+    "air_identity": 8.870525065661324e-07,
+    "coating_identity_in_core": 2.0251584058082303e-07,
+    "coating_identity_in_air": 2.851352437811067e-06
+   },
+   "solve_s": 0.09502491099920007,
+   "relative_residual": 4.0949684092598957e-08,
+   "core_trace_peak": 5.96033997279804,
+   "rows": 508,
+   "fitted_probe_residual": 4.854135953085353e-07,
+   "smallest_relative_singular_value": 5.2216031225753926e-05,
+   "heldout_collocation_residual": 0.00395657656658634
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x0.9999",
+  "ghz": 2.8261877529651094,
+  "eps": "2.25",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003041568647376974,
+   "validation": {
+    "air_identity": 4.741508650088146e-07,
+    "coating_identity_in_core": 0.0002827322965111187,
+    "coating_identity_in_air": 5.329770166517674e-06
+   },
+   "solve_s": 0.008799172001090483,
+   "relative_residual": 2.344323125626803e-15,
+   "core_trace_peak": 4.0034222101709895,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.4024286721180905e-05,
+   "heldout_collocation_residual": 0.0022904123849046684
+  },
+  "repaired": {
+   "error": 0.00025073606453378223,
+   "validation": {
+    "air_identity": 4.640386276768353e-07,
+    "coating_identity_in_core": 1.941618620106445e-07,
+    "coating_identity_in_air": 5.200452821116193e-06
+   },
+   "solve_s": 0.09374758400008432,
+   "relative_residual": 1.5263637376791046e-07,
+   "core_trace_peak": 4.003439004212724,
+   "rows": 508,
+   "fitted_probe_residual": 7.563050132868165e-06,
+   "smallest_relative_singular_value": 2.4024286721180905e-05,
+   "heldout_collocation_residual": 0.0022904063455788846
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x0.9999",
+  "ghz": 2.8261877529651094,
+  "eps": "2.25",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00033976967869088964,
+   "validation": {
+    "air_identity": 2.578692055279417e-07,
+    "coating_identity_in_core": 0.00020592531599153644,
+    "coating_identity_in_air": 2.7145834512368414e-06
+   },
+   "solve_s": 0.009343826000986155,
+   "relative_residual": 1.6112844343083824e-15,
+   "core_trace_peak": 10.177277477199523,
+   "rows": 480,
+   "smallest_relative_singular_value": 5.225195988455185e-05,
+   "heldout_collocation_residual": 0.004485397155284417
+  },
+  "repaired": {
+   "error": 0.0003397783312686489,
+   "validation": {
+    "air_identity": 2.42988726083396e-07,
+    "coating_identity_in_core": 1.4217934868867745e-07,
+    "coating_identity_in_air": 2.7167335682224037e-06
+   },
+   "solve_s": 0.09671621900088212,
+   "relative_residual": 2.7122602349260877e-08,
+   "core_trace_peak": 10.17727919165586,
+   "rows": 508,
+   "fitted_probe_residual": 2.2865886302453504e-07,
+   "smallest_relative_singular_value": 5.225195988455185e-05,
+   "heldout_collocation_residual": 0.00448539688494169
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x1.0",
+  "ghz": 2.82647040000511,
+  "eps": "2.25",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 1.6743689818902991,
+   "validation": {
+    "air_identity": 7.866317223259803e-07,
+    "coating_identity_in_core": 5.074537163809031,
+    "coating_identity_in_air": 7.921839307847698e-06
+   },
+   "solve_s": 0.01163533299950359,
+   "relative_residual": 3.5318347088318307e-15,
+   "core_trace_peak": 7.549900941864988,
+   "rows": 480,
+   "smallest_relative_singular_value": 1.3390860961592393e-09,
+   "heldout_collocation_residual": 0.002918522458799843
+  },
+  "repaired": {
+   "error": 0.0002507484881669759,
+   "validation": {
+    "air_identity": 4.6427229937009357e-07,
+    "coating_identity_in_core": 1.9420010144707635e-07,
+    "coating_identity_in_air": 5.200689561645725e-06
+   },
+   "solve_s": 0.11358274800113577,
+   "relative_residual": 1.526467565377868e-07,
+   "core_trace_peak": 4.003553684662653,
+   "rows": 508,
+   "fitted_probe_residual": 7.563253653496598e-06,
+   "smallest_relative_singular_value": 1.3390860961592393e-09,
+   "heldout_collocation_residual": 0.0022906295486762045
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x1.0",
+  "ghz": 2.82647040000511,
+  "eps": "2.25",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00033974993745937914,
+   "validation": {
+    "air_identity": 2.579249903436869e-07,
+    "coating_identity_in_core": 378.5603711319623,
+    "coating_identity_in_air": 2.7119124958156884e-06
+   },
+   "solve_s": 0.011249184999542194,
+   "relative_residual": 8.995948731978638e-14,
+   "core_trace_peak": 415.4337594847369,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.8420567197949046e-11,
+   "heldout_collocation_residual": 0.004485669828235859
+  },
+  "repaired": {
+   "error": 0.0003397699959596137,
+   "validation": {
+    "air_identity": 2.430300502225607e-07,
+    "coating_identity_in_core": 1.4220929977190372e-07,
+    "coating_identity_in_air": 2.7170170246692495e-06
+   },
+   "solve_s": 0.122538515000997,
+   "relative_residual": 2.7123797529667394e-08,
+   "core_trace_peak": 10.176868981967164,
+   "rows": 508,
+   "fitted_probe_residual": 2.287634410897949e-07,
+   "smallest_relative_singular_value": 2.8420567197949046e-11,
+   "heldout_collocation_residual": 0.004485655237788825
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x1.0001",
+  "ghz": 2.8267530470451105,
+  "eps": "2.25",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00021055321214075485,
+   "validation": {
+    "air_identity": 4.7459289306026076e-07,
+    "coating_identity_in_core": 0.00028301260362507887,
+    "coating_identity_in_air": 5.330487308687652e-06
+   },
+   "solve_s": 0.00968470399857324,
+   "relative_residual": 2.376682151726231e-15,
+   "core_trace_peak": 4.003684315706906,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.4020279034669814e-05,
+   "heldout_collocation_residual": 0.002290845965439856
+  },
+  "repaired": {
+   "error": 0.00025076083951609547,
+   "validation": {
+    "air_identity": 4.645060250868891e-07,
+    "coating_identity_in_core": 1.942383436944522e-07,
+    "coating_identity_in_air": 5.200925080240956e-06
+   },
+   "solve_s": 0.10298743600105809,
+   "relative_residual": 1.5265712409958825e-07,
+   "core_trace_peak": 4.003667469683017,
+   "rows": 508,
+   "fitted_probe_residual": 7.563455609126672e-06,
+   "smallest_relative_singular_value": 2.4020279034669814e-05,
+   "heldout_collocation_residual": 0.0022908521204742815
+  }
+ },
+ {
+  "case": "A_square_eps2.25_x1.0001",
+  "ghz": 2.8267530470451105,
+  "eps": "2.25",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003397528758678723,
+   "validation": {
+    "air_identity": 2.5794102114581274e-07,
+    "coating_identity_in_core": 0.00020603610423340635,
+    "coating_identity_in_air": 2.7151467774073418e-06
+   },
+   "solve_s": 0.009481966000748798,
+   "relative_residual": 1.6355487459455298e-15,
+   "core_trace_peak": 10.176460401081991,
+   "rows": 480,
+   "smallest_relative_singular_value": 5.221311750302006e-05,
+   "heldout_collocation_residual": 0.004485913665316925
+  },
+  "repaired": {
+   "error": 0.00033976159519970913,
+   "validation": {
+    "air_identity": 2.430713635998169e-07,
+    "coating_identity_in_core": 1.4223926026393295e-07,
+    "coating_identity_in_air": 2.717300604228559e-06
+   },
+   "solve_s": 0.09309257999848342,
+   "relative_residual": 2.7124998781938226e-08,
+   "core_trace_peak": 10.176458411501633,
+   "rows": 508,
+   "fitted_probe_residual": 2.2886804559023054e-07,
+   "smallest_relative_singular_value": 5.221311750302006e-05,
+   "heldout_collocation_residual": 0.004485913394743686
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x0.9999",
+  "ghz": 2.8261877529651094,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00024372388905186872,
+   "validation": {
+    "air_identity": 4.6824709925859004e-07,
+    "coating_identity_in_core": 5.588575441552564e-06,
+    "coating_identity_in_air": 5.168865088584986e-06
+   },
+   "solve_s": 0.00973088499995356,
+   "relative_residual": 2.2099456579716634e-15,
+   "core_trace_peak": 3.92143486768305,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.0012305242303082072,
+   "heldout_collocation_residual": 0.0022352480883770414
+  },
+  "repaired": {
+   "error": 0.00024401063303890243,
+   "validation": {
+    "air_identity": 4.578702886204002e-07,
+    "coating_identity_in_core": 1.8826572463066855e-07,
+    "coating_identity_in_air": 5.047546102751045e-06
+   },
+   "solve_s": 0.11808671200014942,
+   "relative_residual": 1.4682752028763378e-07,
+   "core_trace_peak": 3.9214353748785094,
+   "rows": 508,
+   "fitted_probe_residual": 7.388967228255066e-06,
+   "smallest_relative_singular_value": 0.0012305242303082072,
+   "heldout_collocation_residual": 0.0022352488052824466
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x0.9999",
+  "ghz": 2.8261877529651094,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003363087392540582,
+   "validation": {
+    "air_identity": 2.550749628169468e-07,
+    "coating_identity_in_core": 4.0737820516049925e-06,
+    "coating_identity_in_air": 2.682843315891768e-06
+   },
+   "solve_s": 0.009177517000352964,
+   "relative_residual": 1.6180770743425181e-15,
+   "core_trace_peak": 10.050559816139858,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.002645852405018816,
+   "heldout_collocation_residual": 0.00442960644952272
+  },
+  "repaired": {
+   "error": 0.0003363177304622839,
+   "validation": {
+    "air_identity": 2.4034429181810364e-07,
+    "coating_identity_in_core": 1.4086419626868386e-07,
+    "coating_identity_in_air": 2.6849535022936077e-06
+   },
+   "solve_s": 0.09503037500144274,
+   "relative_residual": 2.6869012587939265e-08,
+   "core_trace_peak": 10.050559665349889,
+   "rows": 508,
+   "fitted_probe_residual": 2.237318010707936e-07,
+   "smallest_relative_singular_value": 0.002645852405018816,
+   "heldout_collocation_residual": 0.004429606183736568
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x1.0",
+  "ghz": 2.82647040000511,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00024371177187828638,
+   "validation": {
+    "air_identity": 4.684834030527455e-07,
+    "coating_identity_in_core": 5.591475443155952e-06,
+    "coating_identity_in_air": 5.169079173801378e-06
+   },
+   "solve_s": 0.00980555100068159,
+   "relative_residual": 2.1546045646210927e-15,
+   "core_trace_peak": 3.921403898645718,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.0012303838194157274,
+   "heldout_collocation_residual": 0.0022354528466720556
+  },
+  "repaired": {
+   "error": 0.00024401824364912763,
+   "validation": {
+    "air_identity": 4.58098390858951e-07,
+    "coating_identity_in_core": 1.8830183804066558e-07,
+    "coating_identity_in_air": 5.047755720191809e-06
+   },
+   "solve_s": 0.09851731699927768,
+   "relative_residual": 1.4683707678345787e-07,
+   "core_trace_peak": 3.9214044018746748,
+   "rows": 508,
+   "fitted_probe_residual": 7.389149456995432e-06,
+   "smallest_relative_singular_value": 0.0012303838194157274,
+   "heldout_collocation_residual": 0.0022354535662377434
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x1.0",
+  "ghz": 2.82647040000511,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003362999425112063,
+   "validation": {
+    "air_identity": 2.551109106761198e-07,
+    "coating_identity_in_core": 4.075062808538587e-06,
+    "coating_identity_in_air": 2.683122023760959e-06
+   },
+   "solve_s": 0.009071902999494341,
+   "relative_residual": 1.6157346063661133e-15,
+   "core_trace_peak": 10.050120461976695,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.0026447521620677357,
+   "heldout_collocation_residual": 0.0044298468600022884
+  },
+  "repaired": {
+   "error": 0.00033630896649969484,
+   "validation": {
+    "air_identity": 2.403855301704311e-07,
+    "coating_identity_in_core": 1.408938038563746e-07,
+    "coating_identity_in_air": 2.685233989333186e-06
+   },
+   "solve_s": 0.09981197200067982,
+   "relative_residual": 2.6870209778287322e-08,
+   "core_trace_peak": 10.050120310338157,
+   "rows": 508,
+   "fitted_probe_residual": 2.2383312914084743e-07,
+   "smallest_relative_singular_value": 0.0026447521620677357,
+   "heldout_collocation_residual": 0.004429846594098675
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x1.0001",
+  "ghz": 2.8267530470451105,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.00024369984980508768,
+   "validation": {
+    "air_identity": 4.6871982938943197e-07,
+    "coating_identity_in_core": 5.592140092163518e-06,
+    "coating_identity_in_air": 5.1692920540171185e-06
+   },
+   "solve_s": 0.009812348998821108,
+   "relative_residual": 2.359746740409113e-15,
+   "core_trace_peak": 3.9213721538967983,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.0012307351466005455,
+   "heldout_collocation_residual": 0.0022356570179855265
+  },
+  "repaired": {
+   "error": 0.00024402578988012838,
+   "validation": {
+    "air_identity": 4.583265456987385e-07,
+    "coating_identity_in_core": 1.8833795552948948e-07,
+    "coating_identity_in_air": 5.04796417181003e-06
+   },
+   "solve_s": 0.1018996849998075,
+   "relative_residual": 1.468466213576082e-07,
+   "core_trace_peak": 3.921372652753284,
+   "rows": 508,
+   "fitted_probe_residual": 7.389330174685307e-06,
+   "smallest_relative_singular_value": 0.0012307351466005455,
+   "heldout_collocation_residual": 0.002235657739683631
+  }
+ },
+ {
+  "case": "A_square_eps(2.25-0.0225j)_x1.0001",
+  "ghz": 2.8267530470451105,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.4e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.0003362910878368861,
+   "validation": {
+    "air_identity": 2.5514688691595844e-07,
+    "coating_identity_in_core": 4.074714481569371e-06,
+    "coating_identity_in_air": 2.683400843461903e-06
+   },
+   "solve_s": 0.009655187999669579,
+   "relative_residual": 1.5573364694509773e-15,
+   "core_trace_peak": 10.049680732172913,
+   "rows": 480,
+   "smallest_relative_singular_value": 0.0026447068479074167,
+   "heldout_collocation_residual": 0.004430087066257924
+  },
+  "repaired": {
+   "error": 0.00033630014458819254,
+   "validation": {
+    "air_identity": 2.404267588704371e-07,
+    "coating_identity_in_core": 1.4092341979556048e-07,
+    "coating_identity_in_air": 2.6855145877986513e-06
+   },
+   "solve_s": 0.09602139299931878,
+   "relative_residual": 2.687141284624882e-08,
+   "core_trace_peak": 10.049680579699999,
+   "rows": 508,
+   "fitted_probe_residual": 2.239344823666591e-07,
+   "smallest_relative_singular_value": 0.0026447068479074167,
+   "heldout_collocation_residual": 0.004430086800235946
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x0.98",
+  "ghz": 2.1955858257598013,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 0.0006893061650230333,
+   "validation": {
+    "air_identity": 3.295067880683502e-07,
+    "coating_identity_in_core": 5.5828404142715336e-08,
+    "coating_identity_in_air": 1.778723987571172e-07
+   },
+   "solve_s": 1.8508535910004866,
+   "relative_residual": 8.245408595752835e-15,
+   "core_trace_peak": 1.687751777201272,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.0008485813890746858,
+   "heldout_collocation_residual": 7.31504301447474e-05
+  },
+  "repaired": {
+   "error": 0.0006891295545732263,
+   "validation": {
+    "air_identity": 7.610437434907926e-08,
+    "coating_identity_in_core": 5.573306019697853e-08,
+    "coating_identity_in_air": 1.7747495065648671e-07
+   },
+   "solve_s": 21.043813115999,
+   "relative_residual": 5.41318346933506e-09,
+   "core_trace_peak": 1.6877517335578986,
+   "rows": 4188,
+   "fitted_probe_residual": 5.576718567602283e-08,
+   "smallest_relative_singular_value": 0.0008485813890746858,
+   "heldout_collocation_residual": 7.315046995732344e-05
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x0.98",
+  "ghz": 2.1955858257598013,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 0.0008531420193310221,
+   "validation": {
+    "air_identity": 3.858857694209577e-07,
+    "coating_identity_in_core": 4.446302221913332e-08,
+    "coating_identity_in_air": 2.289347961410496e-07
+   },
+   "solve_s": 1.8170435629999702,
+   "relative_residual": 6.833251660483919e-15,
+   "core_trace_peak": 2.5030743333565826,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.00032830259033211884,
+   "heldout_collocation_residual": 8.267464050776445e-05
+  },
+  "repaired": {
+   "error": 0.000852909098950937,
+   "validation": {
+    "air_identity": 8.820990536534281e-08,
+    "coating_identity_in_core": 4.436559307632223e-08,
+    "coating_identity_in_air": 2.2841319233961614e-07
+   },
+   "solve_s": 18.720382280000194,
+   "relative_residual": 6.217010501808993e-09,
+   "core_trace_peak": 2.503074404056232,
+   "rows": 4188,
+   "fitted_probe_residual": 4.352513078025202e-08,
+   "smallest_relative_singular_value": 0.00032830259033211884,
+   "heldout_collocation_residual": 8.267410025955329e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x0.98",
+  "ghz": 2.1955858257598013,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 5.1e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 2.775460197761912e-07,
+   "validation": {
+    "air_identity": 3.295067880683502e-07,
+    "coating_identity_in_core": 5.5828404142715336e-08,
+    "coating_identity_in_air": 1.778723987571172e-07
+   },
+   "solve_s": 1.7400976049993915,
+   "relative_residual": 8.245408595752835e-15,
+   "core_trace_peak": 1.687751777201272,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.0008485813890746858,
+   "heldout_collocation_residual": 7.31504301447474e-05
+  },
+  "repaired": {
+   "error": 9.800950946424606e-08,
+   "validation": {
+    "air_identity": 7.610437434907926e-08,
+    "coating_identity_in_core": 5.573306019697853e-08,
+    "coating_identity_in_air": 1.7747495065648671e-07
+   },
+   "solve_s": 19.929825813000207,
+   "relative_residual": 5.41318346933506e-09,
+   "core_trace_peak": 1.6877517335578986,
+   "rows": 4188,
+   "fitted_probe_residual": 5.576718567602283e-08,
+   "smallest_relative_singular_value": 0.0008485813890746858,
+   "heldout_collocation_residual": 7.315046995732344e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x0.98",
+  "ghz": 2.1955858257598013,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 5.1e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 4.831664114074528e-07,
+   "validation": {
+    "air_identity": 3.858857694209577e-07,
+    "coating_identity_in_core": 4.446302221913332e-08,
+    "coating_identity_in_air": 2.289347961410496e-07
+   },
+   "solve_s": 1.9088308320006036,
+   "relative_residual": 6.833251660483919e-15,
+   "core_trace_peak": 2.5030743333565826,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.00032830259033211884,
+   "heldout_collocation_residual": 8.267464050776445e-05
+  },
+  "repaired": {
+   "error": 1.1591018968124705e-07,
+   "validation": {
+    "air_identity": 8.820990536534281e-08,
+    "coating_identity_in_core": 4.436559307632223e-08,
+    "coating_identity_in_air": 2.2841319233961614e-07
+   },
+   "solve_s": 17.59236652400068,
+   "relative_residual": 6.217010501808993e-09,
+   "core_trace_peak": 2.503074404056232,
+   "rows": 4188,
+   "fitted_probe_residual": 4.352513078025202e-08,
+   "smallest_relative_singular_value": 0.00032830259033211884,
+   "heldout_collocation_residual": 8.267410025955329e-05
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x1.0",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 6.6742752833363825,
+   "validation": {
+    "air_identity": 7.954270500383379,
+    "coating_identity_in_core": 9.771418590577891e-08,
+    "coating_identity_in_air": 4.1333242336210225e-07
+   },
+   "solve_s": 1.7509900590011966,
+   "relative_residual": 2.2167623382000312e-14,
+   "core_trace_peak": 8.662923910541602,
+   "rows": 4160,
+   "smallest_relative_singular_value": 3.6051640550596455e-11,
+   "heldout_collocation_residual": 0.00016955377281189265
+  },
+  "repaired": {
+   "error": 0.0007628356131446479,
+   "validation": {
+    "air_identity": 7.912350055003843e-08,
+    "coating_identity_in_core": 5.7815345576028706e-08,
+    "coating_identity_in_air": 1.8763261011839674e-07
+   },
+   "solve_s": 19.09795296899938,
+   "relative_residual": 5.558898737485641e-09,
+   "core_trace_peak": 1.6869012296251147,
+   "rows": 4188,
+   "fitted_probe_residual": 5.963695814217443e-08,
+   "smallest_relative_singular_value": 3.6051640550596455e-11,
+   "heldout_collocation_residual": 7.62468155780233e-05
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x1.0",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 10.475371275636146,
+   "validation": {
+    "air_identity": 9.772704643333622,
+    "coating_identity_in_core": 1.3232304168219216e-07,
+    "coating_identity_in_air": 4.785898779669768e-07
+   },
+   "solve_s": 1.7381889589996717,
+   "relative_residual": 1.8046473966088877e-14,
+   "core_trace_peak": 9.791002052333349,
+   "rows": 4160,
+   "smallest_relative_singular_value": 2.4635629758188107e-11,
+   "heldout_collocation_residual": 0.0001937626442279392
+  },
+  "repaired": {
+   "error": 0.0008688005024512924,
+   "validation": {
+    "air_identity": 9.226399450906989e-08,
+    "coating_identity_in_core": 4.641019957244884e-08,
+    "coating_identity_in_air": 2.3762667611039185e-07
+   },
+   "solve_s": 16.722078604998387,
+   "relative_residual": 6.3926523785595536e-09,
+   "core_trace_peak": 2.495524864296851,
+   "rows": 4188,
+   "fitted_probe_residual": 4.568585817291579e-08,
+   "smallest_relative_singular_value": 2.4635629758188107e-11,
+   "heldout_collocation_residual": 8.53980479417183e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x1.0",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 4.4e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 6.671827439083374,
+   "validation": {
+    "air_identity": 7.954270500383379,
+    "coating_identity_in_core": 9.771418590577891e-08,
+    "coating_identity_in_air": 4.1333242336210225e-07
+   },
+   "solve_s": 1.6687719940000534,
+   "relative_residual": 2.2167623382000312e-14,
+   "core_trace_peak": 8.662923910541602,
+   "rows": 4160,
+   "smallest_relative_singular_value": 3.6051640550596455e-11,
+   "heldout_collocation_residual": 0.00016955377281189265
+  },
+  "repaired": {
+   "error": 9.262900219262135e-08,
+   "validation": {
+    "air_identity": 7.912350055003843e-08,
+    "coating_identity_in_core": 5.7815345576028706e-08,
+    "coating_identity_in_air": 1.8763261011839674e-07
+   },
+   "solve_s": 19.694779598999958,
+   "relative_residual": 5.558898737485641e-09,
+   "core_trace_peak": 1.6869012296251147,
+   "rows": 4188,
+   "fitted_probe_residual": 5.963695814217443e-08,
+   "smallest_relative_singular_value": 3.6051640550596455e-11,
+   "heldout_collocation_residual": 7.62468155780233e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x1.0",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 4.4e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 10.477729586471789,
+   "validation": {
+    "air_identity": 9.772704643333622,
+    "coating_identity_in_core": 1.3232304168219216e-07,
+    "coating_identity_in_air": 4.785898779669768e-07
+   },
+   "solve_s": 1.7052368109998497,
+   "relative_residual": 1.8046473966088877e-14,
+   "core_trace_peak": 9.791002052333349,
+   "rows": 4160,
+   "smallest_relative_singular_value": 2.4635629758188107e-11,
+   "heldout_collocation_residual": 0.0001937626442279392
+  },
+  "repaired": {
+   "error": 1.2149303436269636e-07,
+   "validation": {
+    "air_identity": 9.226399450906989e-08,
+    "coating_identity_in_core": 4.641019957244884e-08,
+    "coating_identity_in_air": 2.3762667611039185e-07
+   },
+   "solve_s": 14.713720421999824,
+   "relative_residual": 6.3926523785595536e-09,
+   "core_trace_peak": 2.495524864296851,
+   "rows": 4188,
+   "fitted_probe_residual": 4.568585817291579e-08,
+   "smallest_relative_singular_value": 2.4635629758188107e-11,
+   "heldout_collocation_residual": 8.53980479417183e-05
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x1.02",
+  "ghz": 2.2852015737499976,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 0.0008396012027279498,
+   "validation": {
+    "air_identity": 3.4146750472227807e-07,
+    "coating_identity_in_core": 6.003964475107578e-08,
+    "coating_identity_in_air": 1.9870867494699116e-07
+   },
+   "solve_s": 1.7986934970012953,
+   "relative_residual": 5.1469484259468966e-15,
+   "core_trace_peak": 1.687001048920891,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.000859304443603622,
+   "heldout_collocation_residual": 7.993162527974082e-05
+  },
+  "repaired": {
+   "error": 0.0008393413768725619,
+   "validation": {
+    "air_identity": 8.436291484567725e-08,
+    "coating_identity_in_core": 5.992892851302715e-08,
+    "coating_identity_in_air": 1.9828635950320725e-07
+   },
+   "solve_s": 19.297676214000603,
+   "relative_residual": 5.656157347079789e-09,
+   "core_trace_peak": 1.6870010393432004,
+   "rows": 4188,
+   "fitted_probe_residual": 6.371462645232283e-08,
+   "smallest_relative_singular_value": 0.000859304443603622,
+   "heldout_collocation_residual": 7.99314632791467e-05
+  }
+ },
+ {
+  "case": "B_gon96_exactcircle_x1.02",
+  "ghz": 2.2852015737499976,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "exact circular PEC cylinder (radius 25 mm)",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 0.000885349351183929,
+   "validation": {
+    "air_identity": 3.954636180130526e-07,
+    "coating_identity_in_core": 4.8663057920927604e-08,
+    "coating_identity_in_air": 2.478319310794125e-07
+   },
+   "solve_s": 1.8915900970005168,
+   "relative_residual": 4.78603230600265e-15,
+   "core_trace_peak": 2.4882402800104835,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.00034571217704208,
+   "heldout_collocation_residual": 8.818688851687337e-05
+  },
+  "repaired": {
+   "error": 0.0008850323454991035,
+   "validation": {
+    "air_identity": 9.641264212289154e-08,
+    "coating_identity_in_core": 4.854594242026886e-08,
+    "coating_identity_in_air": 2.472818283925494e-07
+   },
+   "solve_s": 20.073492964000252,
+   "relative_residual": 6.506485246668857e-09,
+   "core_trace_peak": 2.4882401208864606,
+   "rows": 4188,
+   "fitted_probe_residual": 4.791939878612922e-08,
+   "smallest_relative_singular_value": 0.00034571217704208,
+   "heldout_collocation_residual": 8.818627033129024e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x1.02",
+  "ghz": 2.2852015737499976,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 3.7e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 3.3844381852223105e-07,
+   "validation": {
+    "air_identity": 3.4146750472227807e-07,
+    "coating_identity_in_core": 6.003964475107578e-08,
+    "coating_identity_in_air": 1.9870867494699116e-07
+   },
+   "solve_s": 1.650754809999853,
+   "relative_residual": 5.1469484259468966e-15,
+   "core_trace_peak": 1.687001048920891,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.000859304443603622,
+   "heldout_collocation_residual": 7.993162527974082e-05
+  },
+  "repaired": {
+   "error": 8.671701877593108e-08,
+   "validation": {
+    "air_identity": 8.436291484567725e-08,
+    "coating_identity_in_core": 5.992892851302715e-08,
+    "coating_identity_in_air": 1.9828635950320725e-07
+   },
+   "solve_s": 20.520094805000554,
+   "relative_residual": 5.656157347079789e-09,
+   "core_trace_peak": 1.6870010393432004,
+   "rows": 4188,
+   "fitted_probe_residual": 6.371462645232283e-08,
+   "smallest_relative_singular_value": 0.000859304443603622,
+   "heldout_collocation_residual": 7.99314632791467e-05
+  }
+ },
+ {
+  "case": "B_gon96_ghost_x1.02",
+  "ghz": 2.2852015737499976,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 3.7e-08) on the bare 96-gon",
+  "unknowns": 4160,
+  "ordinary": {
+   "error": 3.651577813211546e-07,
+   "validation": {
+    "air_identity": 3.954636180130526e-07,
+    "coating_identity_in_core": 4.8663057920927604e-08,
+    "coating_identity_in_air": 2.478319310794125e-07
+   },
+   "solve_s": 1.815780397000708,
+   "relative_residual": 4.78603230600265e-15,
+   "core_trace_peak": 2.4882402800104835,
+   "rows": 4160,
+   "smallest_relative_singular_value": 0.00034571217704208,
+   "heldout_collocation_residual": 8.818688851687337e-05
+  },
+  "repaired": {
+   "error": 1.2728098093652184e-07,
+   "validation": {
+    "air_identity": 9.641264212289154e-08,
+    "coating_identity_in_core": 4.854594242026886e-08,
+    "coating_identity_in_air": 2.472818283925494e-07
+   },
+   "solve_s": 17.500129803000164,
+   "relative_residual": 6.506485246668857e-09,
+   "core_trace_peak": 2.4882401208864606,
+   "rows": 4188,
+   "fitted_probe_residual": 4.791939878612922e-08,
+   "smallest_relative_singular_value": 0.00034571217704208,
+   "heldout_collocation_residual": 8.818627033129024e-05
+  }
+ },
+ {
+  "case": "B_square_eps1.0_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 2.3096510610587315,
+   "validation": {
+    "air_identity": 3.253262512849183,
+    "coating_identity_in_core": 7.705368685741737e-08,
+    "coating_identity_in_air": 5.475015679036639e-07
+   },
+   "solve_s": 0.011096480000560405,
+   "relative_residual": 2.7862745833639153e-15,
+   "core_trace_peak": 3.708615157720993,
+   "rows": 480,
+   "smallest_relative_singular_value": 1.4354565461846514e-09,
+   "heldout_collocation_residual": 0.000830735892630362
+  },
+  "repaired": {
+   "error": 0.00024284277407224313,
+   "validation": {
+    "air_identity": 1.291476599549322e-07,
+    "coating_identity_in_core": 6.369384848302806e-08,
+    "coating_identity_in_air": 8.075471239140881e-07
+   },
+   "solve_s": 0.10059023500070907,
+   "relative_residual": 1.5520044514709235e-08,
+   "core_trace_peak": 2.131710431444558,
+   "rows": 508,
+   "fitted_probe_residual": 8.661349441262813e-08,
+   "smallest_relative_singular_value": 1.4354565461846514e-09,
+   "heldout_collocation_residual": 0.0007949187635362614
+  }
+ },
+ {
+  "case": "B_square_eps1.0_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "1.0",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 2.7244552740454715,
+   "validation": {
+    "air_identity": 3.2975212979425654,
+    "coating_identity_in_core": 6.640177278996441e-08,
+    "coating_identity_in_air": 5.073003091696023e-07
+   },
+   "solve_s": 0.009537907999401796,
+   "relative_residual": 2.022443254753397e-15,
+   "core_trace_peak": 9.477354378914587,
+   "rows": 480,
+   "smallest_relative_singular_value": 1.701811707336883e-09,
+   "heldout_collocation_residual": 0.0033126741681634843
+  },
+  "repaired": {
+   "error": 0.00017447627321815179,
+   "validation": {
+    "air_identity": 9.385369011724133e-08,
+    "coating_identity_in_core": 6.01440860407167e-08,
+    "coating_identity_in_air": 1.4128248879029096e-06
+   },
+   "solve_s": 0.1085028270008479,
+   "relative_residual": 1.7426066284245322e-08,
+   "core_trace_peak": 7.494186140418318,
+   "rows": 508,
+   "fitted_probe_residual": 5.0670618377285457e-08,
+   "smallest_relative_singular_value": 1.701811707336883e-09,
+   "heldout_collocation_residual": 0.002631437012713115
+  }
+ },
+ {
+  "case": "B_square_eps2.25_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "2.25",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.9798665772346091,
+   "validation": {
+    "air_identity": 2.4095216351691193,
+    "coating_identity_in_core": 1.2158118381464456e-07,
+    "coating_identity_in_air": 4.866398514473574e-06
+   },
+   "solve_s": 0.012109674000384985,
+   "relative_residual": 5.637387713465216e-15,
+   "core_trace_peak": 5.06355629433671,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.1413016252832417e-09,
+   "heldout_collocation_residual": 0.0016089287564165426
+  },
+  "repaired": {
+   "error": 0.00019267238705063063,
+   "validation": {
+    "air_identity": 1.6725624798447253e-07,
+    "coating_identity_in_core": 1.1480072651787495e-07,
+    "coating_identity_in_air": 3.930393337633793e-06
+   },
+   "solve_s": 0.1193924170001992,
+   "relative_residual": 1.2187139235785494e-07,
+   "core_trace_peak": 4.0837446593138935,
+   "rows": 508,
+   "fitted_probe_residual": 5.686032613577037e-06,
+   "smallest_relative_singular_value": 2.1413016252832417e-09,
+   "heldout_collocation_residual": 0.0015895387963418615
+  }
+ },
+ {
+  "case": "B_square_eps2.25_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "2.25",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 2.770614127444074,
+   "validation": {
+    "air_identity": 5.395943539824299,
+    "coating_identity_in_core": 2.054329885716803e-07,
+    "coating_identity_in_air": 1.1266526655976623e-06
+   },
+   "solve_s": 0.01082314899940684,
+   "relative_residual": 2.670347302564608e-15,
+   "core_trace_peak": 21.689035089122086,
+   "rows": 480,
+   "smallest_relative_singular_value": 1.6219334581293779e-09,
+   "heldout_collocation_residual": 0.007578638534937539
+  },
+  "repaired": {
+   "error": 0.0002574390410842166,
+   "validation": {
+    "air_identity": 1.473958364041129e-07,
+    "coating_identity_in_core": 9.315898461274266e-08,
+    "coating_identity_in_air": 2.2725864155818274e-06
+   },
+   "solve_s": 0.12041038299867068,
+   "relative_residual": 2.903162639813981e-08,
+   "core_trace_peak": 11.462673986845477,
+   "rows": 508,
+   "fitted_probe_residual": 1.1755510433635721e-07,
+   "smallest_relative_singular_value": 1.6219334581293779e-09,
+   "heldout_collocation_residual": 0.004013137944281403
+  }
+ },
+ {
+  "case": "B_square_eps(2.25-0.0225j)_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TE",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 0.9983159020452119,
+   "validation": {
+    "air_identity": 2.398321006784504,
+    "coating_identity_in_core": 1.206699694466042e-07,
+    "coating_identity_in_air": 4.768935459832897e-06
+   },
+   "solve_s": 0.01054746900081227,
+   "relative_residual": 5.414557976548894e-15,
+   "core_trace_peak": 5.007356500194873,
+   "rows": 480,
+   "smallest_relative_singular_value": 2.153974858850731e-09,
+   "heldout_collocation_residual": 0.0015819780048665034
+  },
+  "repaired": {
+   "error": 0.00018968807894553512,
+   "validation": {
+    "air_identity": 1.6410768971452612e-07,
+    "coating_identity_in_core": 1.1383669549194654e-07,
+    "coating_identity_in_air": 3.860645267442713e-06
+   },
+   "solve_s": 0.11722540499977185,
+   "relative_residual": 1.1930595562416965e-07,
+   "core_trace_peak": 4.02113255322744,
+   "rows": 508,
+   "fitted_probe_residual": 5.6207570377951746e-06,
+   "smallest_relative_singular_value": 2.153974858850731e-09,
+   "heldout_collocation_residual": 0.0015645693884970583
+  }
+ },
+ {
+  "case": "B_square_eps(2.25-0.0225j)_outer_mode",
+  "ghz": 2.2403936997548994,
+  "eps": "(2.25-0.0225j)",
+  "pol": "TM",
+  "reference": "GHOST P3 120 ppw (last change 1.1e-05)",
+  "unknowns": 480,
+  "ordinary": {
+   "error": 2.780660133377899,
+   "validation": {
+    "air_identity": 5.369928893206896,
+    "coating_identity_in_core": 2.0288174373451153e-07,
+    "coating_identity_in_air": 1.118634798091351e-06
+   },
+   "solve_s": 0.010482013000000734,
+   "relative_residual": 2.7392825119958482e-15,
+   "core_trace_peak": 21.310790631465462,
+   "rows": 480,
+   "smallest_relative_singular_value": 1.6415553275318022e-09,
+   "heldout_collocation_residual": 0.007445145699691785
+  },
+  "repaired": {
+   "error": 0.00025628918109746606,
+   "validation": {
+    "air_identity": 1.454733232378796e-07,
+    "coating_identity_in_core": 9.236727548451756e-08,
+    "coating_identity_in_air": 2.2430112924151447e-06
+   },
+   "solve_s": 0.11001744399982272,
+   "relative_residual": 2.869853851107988e-08,
+   "core_trace_peak": 11.327647961398684,
+   "rows": 508,
+   "fitted_probe_residual": 1.1373721853567284e-07,
+   "smallest_relative_singular_value": 1.6415553275318022e-09,
+   "heldout_collocation_residual": 0.00396594682790951
+  }
+ }
+]
