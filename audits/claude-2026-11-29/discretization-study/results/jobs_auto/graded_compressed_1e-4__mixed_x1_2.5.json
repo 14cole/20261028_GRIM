@@ -1,0 +1,47 @@
+{
+ "method": "graded_compressed_1e-4",
+ "case": "mixed_x1_2.5",
+ "wall_s": 7.1,
+ "peak_rss_mib": 276.7,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "settings": {
+    "layers": 0
+   },
+   "seconds": 1.4045033619997866,
+   "change_from_previous": null,
+   "nodes": 667,
+   "backend": "cpu_compressed"
+  },
+  {
+   "settings": {
+    "layers": 2
+   },
+   "seconds": 2.308746807999796,
+   "change_from_previous": 0.00018303180684138022,
+   "nodes": 1051,
+   "backend": "cpu_hmatrix"
+  },
+  {
+   "settings": {
+    "layers": 4
+   },
+   "seconds": 3.318408777999821,
+   "change_from_previous": 3.913350645212724e-05,
+   "nodes": 1486,
+   "backend": "cpu_hmatrix"
+  }
+ ],
+ "info": {
+  "wall_s": 3.317233897999813,
+  "backend": "cpu_hmatrix",
+  "panels": 307,
+  "unknowns": 1486,
+  "degree": 3,
+  "certified": false,
+  "residual": 4.484062043626095e-14,
+  "quality_passed": true
+ }
+}

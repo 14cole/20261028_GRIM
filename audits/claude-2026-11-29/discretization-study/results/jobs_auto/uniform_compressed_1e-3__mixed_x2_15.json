@@ -1,0 +1,38 @@
+{
+ "method": "uniform_compressed_1e-3",
+ "case": "mixed_x2_15",
+ "wall_s": 71.27,
+ "peak_rss_mib": 1590.1,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "settings": {
+    "ppw": 5
+   },
+   "seconds": 22.286775386999807,
+   "change_from_previous": null,
+   "nodes": 5785,
+   "backend": "cpu_hmatrix"
+  },
+  {
+   "settings": {
+    "ppw": 10
+   },
+   "seconds": 48.92076415800011,
+   "change_from_previous": 0.00010788407521982876,
+   "nodes": 11356,
+   "backend": "cpu_hmatrix"
+  }
+ ],
+ "info": {
+  "wall_s": 48.92022923399986,
+  "backend": "cpu_hmatrix",
+  "panels": 2375,
+  "unknowns": 11356,
+  "degree": 3,
+  "certified": false,
+  "residual": 1.329387025342694e-13,
+  "quality_passed": true
+ }
+}

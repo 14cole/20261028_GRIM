@@ -1,0 +1,26 @@
+{
+ "method": "auto_tight_L8",
+ "case": "mixed_x1_2.5",
+ "wall_s": 3.53,
+ "peak_rss_mib": 300.6,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "degree": 1,
+   "nodes": 1545,
+   "seconds": 3.301693220000061
+  }
+ ],
+ "info": {
+  "wall_s": 3.301693220000061,
+  "backend": "cpu",
+  "panels": 949,
+  "unknowns": 1545,
+  "degree": 1,
+  "certified": true,
+  "hp_used": false,
+  "hp_reason": "Drawn primitives limit coarsening: the degree-3 candidate would have 972 unknowns against 596 linear reference panels.",
+  "final_backend": null
+ }
+}

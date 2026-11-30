@@ -1,0 +1,10 @@
+{
+ "method": "auto_tight_L12",
+ "case": "mixed_x1_2.5",
+ "wall_s": 2.17,
+ "peak_rss_mib": 232.6,
+ "converged": null,
+ "failure": "ValueError: Quality gate failed: condition_est_max=1.53745e+06 exceeds limit 1e+06",
+ "levels": [],
+ "info": null
+}

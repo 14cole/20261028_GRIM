@@ -1,0 +1,38 @@
+{
+ "method": "graded_dense_1e-3",
+ "case": "mixed_x1_2.5",
+ "wall_s": 2.13,
+ "peak_rss_mib": 198.4,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "settings": {
+    "layers": 0
+   },
+   "seconds": 1.0565077230000952,
+   "change_from_previous": null,
+   "nodes": 667,
+   "backend": "cpu"
+  },
+  {
+   "settings": {
+    "layers": 2
+   },
+   "seconds": 1.0168460820000291,
+   "change_from_previous": 0.0001830318069151697,
+   "nodes": 1051,
+   "backend": "cpu"
+  }
+ ],
+ "info": {
+  "wall_s": 1.016085258999965,
+  "backend": "cpu",
+  "panels": 218,
+  "unknowns": 1051,
+  "degree": 3,
+  "certified": false,
+  "residual": 2.6475081528093777e-13,
+  "quality_passed": true
+ }
+}

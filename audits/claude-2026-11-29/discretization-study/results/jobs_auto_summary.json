@@ -1,0 +1,1826 @@
+[
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_std_L0",
+  "wall_s": 3.63,
+  "peak_rss_mib": 409.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2026,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    848,
+    1.6
+   ],
+   [
+    3,
+    1269,
+    1.6
+   ]
+  ],
+  "error": {
+   "TE": 0.0004854919838383662,
+   "TM": 0.00020371300177394127
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_std_L0",
+  "wall_s": 2.06,
+  "peak_rss_mib": 202.5,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1015,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1015,
+    1.8
+   ]
+  ],
+  "error": {
+   "TE": 0.00015875646775588057,
+   "TM": 6.666086846430556e-05
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_std_L0",
+  "wall_s": 12.18,
+  "peak_rss_mib": 1052.3,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 4072,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1706,
+    4.3
+   ],
+   [
+    3,
+    2556,
+    7.3
+   ]
+  ],
+  "error": {
+   "TE": 0.00018292310448583642,
+   "TM": 8.953836232055176e-05
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_std_L0",
+  "wall_s": 2.37,
+  "peak_rss_mib": 278.4,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1386,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    600,
+    1.0
+   ],
+   [
+    3,
+    900,
+    1.0
+   ]
+  ],
+  "error": {
+   "TE": 0.0002579869644927314,
+   "TM": 0.00023766116770033004
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_std_L0",
+  "wall_s": 1.4,
+  "peak_rss_mib": 166.2,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 684,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    684,
+    1.2
+   ]
+  ],
+  "error": {
+   "TE": 0.00030778345312731654,
+   "TM": 0.00028630717796393343
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_std_L4",
+  "wall_s": 6.89,
+  "peak_rss_mib": 538.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2560,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    738,
+    1.5
+   ],
+   [
+    3,
+    1104,
+    1.7
+   ],
+   [
+    3,
+    1608,
+    3.2
+   ]
+  ],
+  "error": {
+   "TE": 0.0013158655858445144,
+   "TM": 0.0006116377831477136
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_std_L4",
+  "wall_s": 2.63,
+  "peak_rss_mib": 219.2,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1185,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1185,
+    2.4
+   ]
+  ],
+  "error": {
+   "TE": 0.0001261955187508607,
+   "TM": 7.43125747390628e-05
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_std_L4",
+  "wall_s": 18.21,
+  "peak_rss_mib": 1299.8,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 4618,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1350,
+    3.1
+   ],
+   [
+    3,
+    2022,
+    4.1
+   ],
+   [
+    3,
+    2907,
+    10.5
+   ]
+  ],
+  "error": {
+   "TE": 0.0006456946960904079,
+   "TM": 0.00040959454254570654
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_std_L4",
+  "wall_s": 4.16,
+  "peak_rss_mib": 379.9,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1914,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    496,
+    0.9
+   ],
+   [
+    3,
+    744,
+    0.8
+   ],
+   [
+    3,
+    1260,
+    2.0
+   ]
+  ],
+  "error": {
+   "TE": 0.0005479650389091989,
+   "TM": 0.00039872329291890346
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_std_L4",
+  "wall_s": 1.61,
+  "peak_rss_mib": 172.0,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 784,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    784,
+    1.3
+   ]
+  ],
+  "error": {
+   "TE": 0.00021225853969742827,
+   "TM": 0.00014739599970189332
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_std_L8",
+  "wall_s": 5.16,
+  "peak_rss_mib": 503.6,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2494,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1026,
+    2.1
+   ],
+   [
+    3,
+    1536,
+    2.5
+   ]
+  ],
+  "error": {
+   "TE": 5.56569128715003e-05,
+   "TM": 2.7328202087051127e-05
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_std_L8",
+  "wall_s": 3.78,
+  "peak_rss_mib": 301.5,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1545,
+  "hp_used": false,
+  "hp_reason": "Drawn primitives limit coarsening: the degree-3 candidate would have 972 unknowns against 596 linear reference panels.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1545,
+    3.5
+   ]
+  ],
+  "error": {
+   "TE": 4.4486375021175995e-06,
+   "TM": 2.7916552749195483e-06
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_std_L8",
+  "wall_s": 9.86,
+  "peak_rss_mib": 925.9,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3784,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1566,
+    3.8
+   ],
+   [
+    3,
+    2346,
+    5.5
+   ]
+  ],
+  "error": {
+   "TE": 9.20225360308219e-05,
+   "TM": 4.263612060662809e-05
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_std_L8",
+  "wall_s": 2.65,
+  "peak_rss_mib": 297.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1500,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    644,
+    1.2
+   ],
+   [
+    3,
+    966,
+    1.0
+   ]
+  ],
+  "error": {
+   "TE": 0.00010152761798047104,
+   "TM": 6.02238122732729e-05
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_std_L8",
+  "wall_s": 1.94,
+  "peak_rss_mib": 183.0,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 954,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    954,
+    1.7
+   ]
+  ],
+  "error": {
+   "TE": 1.4686315503612835e-05,
+   "TM": 6.717972396994622e-06
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_tight_L0",
+  "wall_s": 29.41,
+  "peak_rss_mib": 1273.2,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 4462,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    848,
+    1.7
+   ],
+   [
+    3,
+    1269,
+    1.7
+   ],
+   [
+    3,
+    1500,
+    3.0
+   ],
+   [
+    3,
+    2733,
+    7.6
+   ],
+   [
+    2,
+    1190,
+    2.5
+   ],
+   [
+    3,
+    1782,
+    3.3
+   ],
+   [
+    3,
+    2853,
+    9.1
+   ]
+  ],
+  "error": {
+   "TE": 2.8102804894642493e-05,
+   "TM": 7.229798489504896e-06
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_tight_L0",
+  "wall_s": 2.25,
+  "peak_rss_mib": 202.8,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1015,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1015,
+    2.0
+   ]
+  ],
+  "error": {
+   "TE": 0.00015875646775588057,
+   "TM": 6.666086846430556e-05
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_tight_L0",
+  "wall_s": 51.51,
+  "peak_rss_mib": 3125.5,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 7687,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1706,
+    4.4
+   ],
+   [
+    3,
+    2556,
+    7.1
+   ],
+   [
+    3,
+    3024,
+    9.6
+   ],
+   [
+    3,
+    4905,
+    30.1
+   ]
+  ],
+  "error": {
+   "TE": 6.961624768178299e-06,
+   "TM": 2.2183840019032684e-06
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_tight_L0",
+  "wall_s": 8.55,
+  "peak_rss_mib": 706.8,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3069,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    600,
+    1.0
+   ],
+   [
+    3,
+    900,
+    0.9
+   ],
+   [
+    3,
+    1176,
+    1.9
+   ],
+   [
+    3,
+    2001,
+    4.2
+   ]
+  ],
+  "error": {
+   "TE": 2.4396938909292306e-05,
+   "TM": 1.7167522447408723e-05
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_tight_L0",
+  "wall_s": 1.4,
+  "peak_rss_mib": 166.7,
+  "converged": null,
+  "failure": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000107209 exceeds limit 5e-05; Max normalized complex-field delta 0.000236658 exceeds limit 0.0001; RMS phase delta 0.0217867 deg exceeds limit 0.02 deg; Max phase delta 0.100575 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": null,
+  "levels": []
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_tight_L12",
+  "wall_s": 14.83,
+  "peak_rss_mib": 1038.3,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 4084,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1346,
+    3.4
+   ],
+   [
+    3,
+    2016,
+    4.0
+   ],
+   [
+    3,
+    2511,
+    6.8
+   ]
+  ],
+  "error": {
+   "TE": 1.9770380479823714e-06,
+   "TM": 1.1268922588148277e-06
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_tight_L12",
+  "wall_s": 2.17,
+  "peak_rss_mib": 232.6,
+  "converged": null,
+  "failure": "ValueError: Quality gate failed: condition_est_max=1.53745e+06 exceeds limit 1e+06",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": null,
+  "levels": []
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_tight_L12",
+  "wall_s": 34.08,
+  "peak_rss_mib": 2118.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 6184,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1886,
+    5.5
+   ],
+   [
+    3,
+    2826,
+    8.5
+   ],
+   [
+    3,
+    3816,
+    19.5
+   ]
+  ],
+  "error": {
+   "TE": 2.1183535499596776e-06,
+   "TM": 7.189284355953799e-07
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_tight_L12",
+  "wall_s": 7.04,
+  "peak_rss_mib": 553.6,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2646,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    820,
+    1.8
+   ],
+   [
+    3,
+    1230,
+    1.6
+   ],
+   [
+    3,
+    1731,
+    3.1
+   ]
+  ],
+  "error": {
+   "TE": 2.459809708367168e-06,
+   "TM": 2.070052773248347e-06
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_tight_L12",
+  "wall_s": 2.45,
+  "peak_rss_mib": 237.7,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1176,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1176,
+    2.2
+   ]
+  ],
+  "error": {
+   "TE": 7.460248656645401e-06,
+   "TM": 4.634839693247117e-06
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "auto_tight_L8",
+  "wall_s": 9.61,
+  "peak_rss_mib": 717.5,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3214,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1026,
+    2.2
+   ],
+   [
+    3,
+    1536,
+    2.5
+   ],
+   [
+    3,
+    1992,
+    4.4
+   ]
+  ],
+  "error": {
+   "TE": 5.6127159555592974e-05,
+   "TM": 2.6290549699941728e-05
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "auto_tight_L8",
+  "wall_s": 3.53,
+  "peak_rss_mib": 300.6,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 1545,
+  "hp_used": false,
+  "hp_reason": "Drawn primitives limit coarsening: the degree-3 candidate would have 972 unknowns against 596 linear reference panels.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    1545,
+    3.3
+   ]
+  ],
+  "error": {
+   "TE": 4.4486375021175995e-06,
+   "TM": 2.7916552749195483e-06
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "auto_tight_L8",
+  "wall_s": 23.43,
+  "peak_rss_mib": 1554.4,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 5176,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    1566,
+    3.8
+   ],
+   [
+    3,
+    2346,
+    5.5
+   ],
+   [
+    3,
+    3228,
+    13.6
+   ]
+  ],
+  "error": {
+   "TE": 9.195735695449897e-05,
+   "TM": 4.3331792985318756e-05
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "auto_tight_L8",
+  "wall_s": 5.04,
+  "peak_rss_mib": 451.9,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2238,
+  "hp_used": true,
+  "hp_reason": null,
+  "backend": "dense",
+  "levels": [
+   [
+    2,
+    644,
+    1.2
+   ],
+   [
+    3,
+    966,
+    1.0
+   ],
+   [
+    3,
+    1467,
+    2.5
+   ]
+  ],
+  "error": {
+   "TE": 9.9270733857128e-05,
+   "TM": 6.15164242061257e-05
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "auto_tight_L8",
+  "wall_s": 1.91,
+  "peak_rss_mib": 183.7,
+  "converged": true,
+  "failure": null,
+  "degree": 1,
+  "unknowns": 954,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "backend": "cpu",
+  "levels": [
+   [
+    1,
+    954,
+    1.7
+   ]
+  ],
+  "error": {
+   "TE": 1.4686315503612835e-05,
+   "TM": 6.717972396994622e-06
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "graded_compressed_1e-4",
+  "wall_s": 34.73,
+  "peak_rss_mib": 597.3,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3838,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    3010,
+    8.5
+   ],
+   [
+    {
+     "layers": 2
+    },
+    3406,
+    10.7
+   ],
+   [
+    {
+     "layers": 4
+    },
+    3838,
+    15.4
+   ]
+  ],
+  "error": {
+   "TE": 4.638124930258181e-06,
+   "TM": 8.675191829886422e-07
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "graded_compressed_1e-4",
+  "wall_s": 7.1,
+  "peak_rss_mib": 276.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1486,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    667,
+    1.4
+   ],
+   [
+    {
+     "layers": 2
+    },
+    1051,
+    2.3
+   ],
+   [
+    {
+     "layers": 4
+    },
+    1486,
+    3.3
+   ]
+  ],
+  "error": {
+   "TE": 3.97890828099799e-06,
+   "TM": 1.661470766941327e-06
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "graded_compressed_1e-4",
+  "wall_s": 74.96,
+  "peak_rss_mib": 959.0,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 6628,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    5800,
+    22.4
+   ],
+   [
+    {
+     "layers": 2
+    },
+    6196,
+    22.6
+   ],
+   [
+    {
+     "layers": 4
+    },
+    6628,
+    29.9
+   ]
+  ],
+  "error": {
+   "TE": 4.099819959021572e-06,
+   "TM": 1.0925450429112885e-06
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "graded_compressed_1e-4",
+  "wall_s": 21.04,
+  "peak_rss_mib": 374.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2487,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    2031,
+    6.6
+   ],
+   [
+    {
+     "layers": 2
+    },
+    2235,
+    6.5
+   ],
+   [
+    {
+     "layers": 4
+    },
+    2487,
+    7.8
+   ]
+  ],
+  "error": {
+   "TE": 3.1203932669673452e-06,
+   "TM": 1.4921130628544674e-06
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "graded_compressed_1e-4",
+  "wall_s": 3.44,
+  "peak_rss_mib": 191.0,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 891,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_compressed",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    450,
+    0.9
+   ],
+   [
+    {
+     "layers": 2
+    },
+    654,
+    1.0
+   ],
+   [
+    {
+     "layers": 4
+    },
+    891,
+    1.4
+   ]
+  ],
+  "error": {
+   "TE": 4.269880116761667e-06,
+   "TM": 1.9102460876053117e-06
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "graded_dense_1e-3",
+  "wall_s": 8.62,
+  "peak_rss_mib": 743.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3406,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    3010,
+    4.0
+   ],
+   [
+    {
+     "layers": 2
+    },
+    3406,
+    4.5
+   ]
+  ],
+  "error": {
+   "TE": 3.1263980050128334e-05,
+   "TM": 8.051390287663222e-06
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "graded_dense_1e-3",
+  "wall_s": 2.13,
+  "peak_rss_mib": 198.4,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1051,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    667,
+    1.1
+   ],
+   [
+    {
+     "layers": 2
+    },
+    1051,
+    1.0
+   ]
+  ],
+  "error": {
+   "TE": 4.305411901801189e-05,
+   "TM": 1.868053798779934e-05
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "graded_dense_1e-3",
+  "wall_s": 31.44,
+  "peak_rss_mib": 2056.8,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 6196,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    5800,
+    14.4
+   ],
+   [
+    {
+     "layers": 2
+    },
+    6196,
+    16.9
+   ]
+  ],
+  "error": {
+   "TE": 2.7041030083597242e-05,
+   "TM": 9.986724457612278e-06
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "graded_dense_1e-3",
+  "wall_s": 5.31,
+  "peak_rss_mib": 413.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2235,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    2031,
+    2.7
+   ],
+   [
+    {
+     "layers": 2
+    },
+    2235,
+    2.5
+   ]
+  ],
+  "error": {
+   "TE": 7.404747863102905e-05,
+   "TM": 4.181278615145362e-05
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "graded_dense_1e-3",
+  "wall_s": 1.43,
+  "peak_rss_mib": 176.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 654,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    450,
+    0.7
+   ],
+   [
+    {
+     "layers": 2
+    },
+    654,
+    0.6
+   ]
+  ],
+  "error": {
+   "TE": 5.614370036017099e-05,
+   "TM": 3.6030100507917356e-05
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "graded_dense_1e-4",
+  "wall_s": 14.37,
+  "peak_rss_mib": 886.8,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3838,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    3010,
+    4.0
+   ],
+   [
+    {
+     "layers": 2
+    },
+    3406,
+    4.3
+   ],
+   [
+    {
+     "layers": 4
+    },
+    3838,
+    5.9
+   ]
+  ],
+  "error": {
+   "TE": 4.63812517057329e-06,
+   "TM": 8.675189468496411e-07
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "graded_dense_1e-4",
+  "wall_s": 3.61,
+  "peak_rss_mib": 303.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1486,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    667,
+    1.1
+   ],
+   [
+    {
+     "layers": 2
+    },
+    1051,
+    1.1
+   ],
+   [
+    {
+     "layers": 4
+    },
+    1486,
+    1.4
+   ]
+  ],
+  "error": {
+   "TE": 3.9789082167646356e-06,
+   "TM": 1.6614706772604907e-06
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "graded_dense_1e-4",
+  "wall_s": 48.66,
+  "peak_rss_mib": 2334.4,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 6628,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    5800,
+    14.1
+   ],
+   [
+    {
+     "layers": 2
+    },
+    6196,
+    15.9
+   ],
+   [
+    {
+     "layers": 4
+    },
+    6628,
+    18.6
+   ]
+  ],
+  "error": {
+   "TE": 4.099819731468532e-06,
+   "TM": 1.092544823512489e-06
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "graded_dense_1e-4",
+  "wall_s": 8.45,
+  "peak_rss_mib": 462.4,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2487,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    2031,
+    2.7
+   ],
+   [
+    {
+     "layers": 2
+    },
+    2235,
+    2.5
+   ],
+   [
+    {
+     "layers": 4
+    },
+    2487,
+    3.2
+   ]
+  ],
+  "error": {
+   "TE": 3.120577187257299e-06,
+   "TM": 1.4922489079284224e-06
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "graded_dense_1e-4",
+  "wall_s": 2.25,
+  "peak_rss_mib": 191.3,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 891,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "layers": 0
+    },
+    450,
+    0.8
+   ],
+   [
+    {
+     "layers": 2
+    },
+    654,
+    0.6
+   ],
+   [
+    {
+     "layers": 4
+    },
+    891,
+    0.8
+   ]
+  ],
+  "error": {
+   "TE": 4.269880092474423e-06,
+   "TM": 1.910246081997297e-06
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "uniform_compressed_1e-3",
+  "wall_s": 71.27,
+  "peak_rss_mib": 1590.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 11356,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    5785,
+    22.3
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    11356,
+    48.9
+   ]
+  ],
+  "error": {
+   "TE": 7.08300906714903e-05,
+   "TM": 3.0781303105209825e-05
+  }
+ },
+ {
+  "case": "mixed_x2_15",
+  "method": "uniform_compressed_1e-4",
+  "wall_s": 191.79,
+  "peak_rss_mib": 3128.5,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 22480,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu_hmatrix",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    5785,
+    20.4
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    11356,
+    49.3
+   ],
+   [
+    {
+     "ppw": 20
+    },
+    22480,
+    122.0
+   ]
+  ],
+  "error": {
+   "TE": 2.7696820967408137e-05,
+   "TM": 1.0278245895274598e-05
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "uniform_dense_1e-3",
+  "wall_s": 18.51,
+  "peak_rss_mib": 1811.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 5785,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    2989,
+    4.0
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    5785,
+    14.4
+   ]
+  ],
+  "error": {
+   "TE": 8.249646240156078e-05,
+   "TM": 2.466852428675858e-05
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "uniform_dense_1e-3",
+  "wall_s": 2.01,
+  "peak_rss_mib": 226.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 1138,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    667,
+    0.9
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    1138,
+    1.0
+   ]
+  ],
+  "error": {
+   "TE": 9.892646195317392e-05,
+   "TM": 4.7437634792768074e-05
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "uniform_dense_1e-3",
+  "wall_s": 9.15,
+  "peak_rss_mib": 944.7,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 3936,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    2031,
+    2.7
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    3936,
+    6.4
+   ]
+  ],
+  "error": {
+   "TE": 0.00021007183044441429,
+   "TM": 0.00013297389609336915
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "uniform_dense_1e-3",
+  "wall_s": 1.43,
+  "peak_rss_mib": 193.3,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 765,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    450,
+    0.7
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    765,
+    0.6
+   ]
+  ],
+  "error": {
+   "TE": 0.00016461556548952633,
+   "TM": 0.00013484403934879474
+  }
+ },
+ {
+  "case": "mixed_x1_15",
+  "method": "uniform_dense_1e-4",
+  "wall_s": 88.64,
+  "peak_rss_mib": 6355.9,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 11356,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    2989,
+    4.1
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    5785,
+    13.9
+   ],
+   [
+    {
+     "ppw": 20
+    },
+    11356,
+    70.6
+   ]
+  ],
+  "error": {
+   "TE": 3.258965669661683e-05,
+   "TM": 8.443203939465654e-06
+  }
+ },
+ {
+  "case": "mixed_x1_2.5",
+  "method": "uniform_dense_1e-4",
+  "wall_s": 4.0,
+  "peak_rss_mib": 403.1,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2071,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    667,
+    1.0
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    1138,
+    1.0
+   ],
+   [
+    {
+     "ppw": 20
+    },
+    2071,
+    1.9
+   ]
+  ],
+  "error": {
+   "TE": 4.505957048468835e-05,
+   "TM": 1.846443020218741e-05
+  }
+ },
+ {
+  "case": "wedge_15",
+  "method": "uniform_dense_1e-4",
+  "wall_s": 235.95,
+  "peak_rss_mib": 11377.8,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 15354,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    2031,
+    2.7
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    3936,
+    6.3
+   ],
+   [
+    {
+     "ppw": 20
+    },
+    7737,
+    35.1
+   ],
+   [
+    {
+     "ppw": 40
+    },
+    15354,
+    191.7
+   ]
+  ],
+  "error": {
+   "TE": 2.6465731594373988e-05,
+   "TM": 1.339440363939162e-05
+  }
+ },
+ {
+  "case": "wedge_2.5",
+  "method": "uniform_dense_1e-4",
+  "wall_s": 5.24,
+  "peak_rss_mib": 557.9,
+  "converged": true,
+  "failure": null,
+  "degree": 3,
+  "unknowns": 2676,
+  "hp_used": null,
+  "hp_reason": null,
+  "backend": "cpu",
+  "levels": [
+   [
+    {
+     "ppw": 5
+    },
+    450,
+    0.7
+   ],
+   [
+    {
+     "ppw": 10
+    },
+    765,
+    0.6
+   ],
+   [
+    {
+     "ppw": 20
+    },
+    1404,
+    1.0
+   ],
+   [
+    {
+     "ppw": 40
+    },
+    2676,
+    2.8
+   ]
+  ],
+  "error": {
+   "TE": 2.2834662689243136e-05,
+   "TM": 1.3224285333306762e-05
+  }
+ }
+]

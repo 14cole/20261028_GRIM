@@ -1,0 +1,1 @@
+{"method": "graded_dense_1e-4", "case": "wedge_2.5", "wall_s": 2.25, "peak_rss_mib": 191.3, "converged": true, "failure": null}

@@ -1,0 +1,10 @@
+{
+ "method": "auto_tight_L0",
+ "case": "wedge_2.5",
+ "wall_s": 1.4,
+ "peak_rss_mib": 166.7,
+ "converged": null,
+ "failure": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000107209 exceeds limit 5e-05; Max normalized complex-field delta 0.000236658 exceeds limit 0.0001; RMS phase delta 0.0217867 deg exceeds limit 0.02 deg; Max phase delta 0.100575 deg exceeds limit 0.1 deg",
+ "levels": [],
+ "info": null
+}

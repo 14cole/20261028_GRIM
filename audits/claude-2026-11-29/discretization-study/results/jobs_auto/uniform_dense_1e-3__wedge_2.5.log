@@ -1,0 +1,1 @@
+{"method": "uniform_dense_1e-3", "case": "wedge_2.5", "wall_s": 1.43, "peak_rss_mib": 193.3, "converged": true, "failure": null}

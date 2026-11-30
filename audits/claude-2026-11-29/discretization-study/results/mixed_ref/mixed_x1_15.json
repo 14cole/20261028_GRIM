@@ -1,0 +1,69 @@
+{
+ "case": "mixed_x1_15",
+ "scale": 1.0,
+ "ghz": 15.0,
+ "graded": [
+  {
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 7.421809825999958,
+   "backend": "cpu",
+   "panels": 978,
+   "unknowns": 4714,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.8568964113614424e-11,
+   "quality_passed": true
+  },
+  {
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 15.546121826999979,
+   "backend": "cpu",
+   "panels": 1441,
+   "unknowns": 6985,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.2039993858306158e-11,
+   "quality_passed": true
+  }
+ ],
+ "uniform": [
+  {
+   "ppw": 20,
+   "backend_requested": "compressed",
+   "wall_s": 44.45364927999998,
+   "backend": "cpu_hmatrix",
+   "panels": 2375,
+   "unknowns": 11356,
+   "degree": 3,
+   "certified": false,
+   "residual": 8.025566597234876e-14,
+   "quality_passed": true
+  },
+  {
+   "ppw": 40,
+   "backend_requested": "compressed",
+   "wall_s": 122.65130604000001,
+   "backend": "cpu_hmatrix",
+   "panels": 4703,
+   "unknowns": 22486,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.703443997876821e-13,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": {
+   "graded_pair": 3.6535887714713216e-08,
+   "finest_uniform": 1.2665481832549774e-05,
+   "uncertainty": 1.2665481832549774e-05
+  },
+  "TM": {
+   "graded_pair": 3.0871268296959936e-08,
+   "finest_uniform": 2.845403932086241e-06,
+   "uncertainty": 2.845403932086241e-06
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "method": "auto_std_L0",
+ "case": "wedge_15",
+ "wall_s": 2.37,
+ "peak_rss_mib": 278.4,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "degree": 2,
+   "nodes": 600,
+   "panels": 300,
+   "coarsening": 8.0,
+   "seconds": 0.9660617170000023,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 900,
+   "panels": 300,
+   "coarsening": 8.0,
+   "seconds": 1.0011113719999685,
+   "backend": "dense",
+   "status": "ok"
+  }
+ ],
+ "info": {
+  "wall_s": 2.147044070999982,
+  "backend": "cpu",
+  "panels": 300,
+  "unknowns": 1386,
+  "degree": 3,
+  "certified": true,
+  "hp_used": true,
+  "hp_reason": null,
+  "final_backend": "dense"
+ }
+}

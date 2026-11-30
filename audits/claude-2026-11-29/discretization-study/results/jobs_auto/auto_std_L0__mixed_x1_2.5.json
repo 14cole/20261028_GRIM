@@ -1,0 +1,26 @@
+{
+ "method": "auto_std_L0",
+ "case": "mixed_x1_2.5",
+ "wall_s": 2.06,
+ "peak_rss_mib": 202.5,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "degree": 1,
+   "nodes": 1015,
+   "seconds": 1.829079535000119
+  }
+ ],
+ "info": {
+  "wall_s": 1.829079535000119,
+  "backend": "cpu",
+  "panels": 632,
+  "unknowns": 1015,
+  "degree": 1,
+  "certified": true,
+  "hp_used": false,
+  "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "final_backend": null
+ }
+}

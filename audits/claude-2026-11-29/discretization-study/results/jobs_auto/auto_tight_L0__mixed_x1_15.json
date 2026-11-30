@@ -1,0 +1,84 @@
+{
+ "method": "auto_tight_L0",
+ "case": "mixed_x1_15",
+ "wall_s": 29.41,
+ "peak_rss_mib": 1273.2,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "degree": 2,
+   "nodes": 848,
+   "panels": 421,
+   "coarsening": 8.0,
+   "seconds": 1.7407371730000705,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 1269,
+   "panels": 421,
+   "coarsening": 8.0,
+   "seconds": 1.6911537389999012,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 1500,
+   "panels": 498,
+   "coarsening": 5.333333333333333,
+   "seconds": 2.9696934999999485,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 2733,
+   "panels": 909,
+   "coarsening": 3.5555555555555554,
+   "seconds": 7.5768789440001,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 2,
+   "nodes": 1190,
+   "panels": 592,
+   "coarsening": 4.0,
+   "seconds": 2.4838506440000856,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 1782,
+   "panels": 592,
+   "coarsening": 4.0,
+   "seconds": 3.2690337430001364,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 2853,
+   "panels": 949,
+   "coarsening": 2.6666666666666665,
+   "seconds": 9.128530499000135,
+   "backend": "dense",
+   "status": "ok"
+  }
+ ],
+ "info": {
+  "wall_s": 29.152174582000043,
+  "backend": "cpu",
+  "panels": 949,
+  "unknowns": 4462,
+  "degree": 3,
+  "certified": true,
+  "hp_used": true,
+  "hp_reason": null,
+  "final_backend": "dense"
+ }
+}

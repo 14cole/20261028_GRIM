@@ -1,0 +1,1 @@
+{"method": "uniform_dense_1e-4", "case": "mixed_x1_2.5", "wall_s": 4.0, "peak_rss_mib": 403.1, "converged": true, "failure": null}

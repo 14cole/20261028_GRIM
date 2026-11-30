@@ -1,0 +1,15 @@
+mixed_x1_2.5 graded 5 8 2383 3.2 s
+mixed_x1_2.5 graded 8 12 3454 5.1 s
+mixed_x1_2.5 uniform 40 3931 5.3 s {'TE': '1.8e-05', 'TM': '8.3e-06'}
+mixed_x1_2.5 uniform 80 7675 17.2 s {'TE': '4.4e-06', 'TM': '1.9e-06'}
+mixed_x1_2.5 {'TE': {'graded_pair': 4.779630631322689e-08, 'finest_uniform': 4.363204857117046e-06, 'uncertainty': 4.363204857117046e-06}, 'TM': {'graded_pair': 1.760044861366771e-07, 'finest_uniform': 1.8589243191098436e-06, 'uncertainty': 1.8589243191098436e-06}}
+mixed_x1_15 graded 5 8 4714 7.4 s
+mixed_x1_15 graded 8 12 6985 15.5 s
+mixed_x1_15 uniform 20 11356 44.5 s {'TE': '3.3e-05', 'TM': '8.4e-06'}
+mixed_x1_15 uniform 40 22486 122.7 s {'TE': '1.3e-05', 'TM': '2.8e-06'}
+mixed_x1_15 {'TE': {'graded_pair': 3.6535887714713216e-08, 'finest_uniform': 1.2665481832549774e-05, 'uncertainty': 1.2665481832549774e-05}, 'TM': {'graded_pair': 3.0871268296959936e-08, 'finest_uniform': 2.845403932086241e-06, 'uncertainty': 2.845403932086241e-06}}
+mixed_x2_15 graded 5 8 7504 18.8 s
+mixed_x2_15 graded 8 12 11422 48.3 s
+mixed_x2_15 uniform 10 11356 52.7 s {'TE': '7.1e-05', 'TM': '3.1e-05'}
+mixed_x2_15 uniform 20 22480 117.3 s {'TE': '2.8e-05', 'TM': '1.0e-05'}
+mixed_x2_15 {'TE': {'graded_pair': 3.2941877505266305e-08, 'finest_uniform': 2.7696820967408137e-05, 'uncertainty': 2.7696820967408137e-05}, 'TM': {'graded_pair': 1.723503235664856e-08, 'finest_uniform': 1.0278245895274598e-05, 'uncertainty': 1.0278245895274598e-05}}

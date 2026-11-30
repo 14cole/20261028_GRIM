@@ -1,0 +1,48 @@
+{
+ "method": "auto_tight_L12",
+ "case": "wedge_15",
+ "wall_s": 7.04,
+ "peak_rss_mib": 553.6,
+ "converged": true,
+ "failure": null,
+ "levels": [
+  {
+   "degree": 2,
+   "nodes": 820,
+   "panels": 410,
+   "coarsening": 8.0,
+   "seconds": 1.8290010099999563,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 1230,
+   "panels": 410,
+   "coarsening": 8.0,
+   "seconds": 1.6001619939999046,
+   "backend": "dense",
+   "status": "ok"
+  },
+  {
+   "degree": 3,
+   "nodes": 1731,
+   "panels": 577,
+   "coarsening": 5.333333333333333,
+   "seconds": 3.1393091280000363,
+   "backend": "dense",
+   "status": "ok"
+  }
+ ],
+ "info": {
+  "wall_s": 6.817701052000075,
+  "backend": "cpu",
+  "panels": 577,
+  "unknowns": 2646,
+  "degree": 3,
+  "certified": true,
+  "hp_used": true,
+  "hp_reason": null,
+  "final_backend": "dense"
+ }
+}

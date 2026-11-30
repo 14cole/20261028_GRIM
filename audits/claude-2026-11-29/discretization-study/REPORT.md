@@ -7,20 +7,27 @@ Production code is untouched; everything here lives in this directory.
 ## Decision
 
 **No method offers a trustworthy improvement over shipping Dense and Compressed at the Standard accuracy target.**
-One method offers a large, repeatable improvement at tighter accuracy and is worth pursuing.
+At tighter accuracy the largest available gain is already in shipping code: GHOST's Automatic search, given a
+1e-4 policy, comes within a factor of 1.0–2.0 in time of my hand-graded ladder. Corner grading adds a further,
+smaller gain on top of that, with two failure modes (section 5, added after the first version of this report).
 
 | Method | Decision | Why |
 |---|---|---|
-| Corner-graded meshes in GHOST's existing third-order Galerkin code | **Pursue** | At a 1e-4 field target on my wedge at 15 GHz: 9.4 s and 0.48 GiB against 245 s and 11.4 GiB for the uniform ladder, and ten times more accurate. No new formulation, no resonance hazard. No gain at the Standard target. |
+| Shipping Automatic search with a tighter policy than it exposes today | **Pursue first** | No new discretization. At 15 GHz with a 1e-4 policy: 8.6 s / 0.7 GiB on the wedge, where a uniform third-order ladder takes 236 s / 11.4 GiB. It cannot reach 1e-4 on small jobs that stay on the first-order path. |
+| Corner-graded input on top of that search | **Pursue, restricted** to electrically large bodies with corners (the third-order path), behind a grading rule still to be found | With 12 layers at 15 GHz: 18–50% less time, 18–32% less memory and 3–14 times smaller error than ungraded Automatic at the same policy. Four layers made the Standard result worse; twelve layers at first order tripped the conditioning gate. |
 | Nyström direct-trace prototype, plain solve | **Stop** as a production route | Accurate and fast on ordinary cases, but returns far fields wrong by 1–12 times peak at exact artificial resonances with a residual near 1e-14, in both polarizations, including with a lossy coating. Wall-time gain over Automatic is under 0.6 s and changes sign with frequency. |
 | Nyström with off-boundary equations (the repair) | **Restrict** to research on one closed homogeneous coating around one conductor | Repairs every resonance I tested when the probes are generic. Fails silently when the fitted probes sit on a nodal line. Enabled always, it is slower than shipping Automatic on both frequencies. |
 | Finite elements with a perfectly matched layer | **Stop** for this class of geometry | Correct, and immune to the artificial resonances, but 20–45 times slower and 17–33 times more memory than Automatic at the Standard target. |
 
-**The single experiment most likely to change this recommendation:** build corner grading into GHOST's own
-Automatic mesh search (rather than my hand-split geometry files) and rerun the complete-job comparison on a
-mixed-material geometry at the size where uniform Dense no longer fits. If Automatic with grading certifies the
-Standard target on a coarser smooth-part mesh than it does today, the gain would extend to ordinary jobs; if GHOST's
-existing corner panels already capture it, the benefit stays confined to tight-accuracy work.
+**Correction to the first version of this report.** It compared corner grading with a uniform third-order ladder
+and reported 9.4 s / 0.48 GiB against 245 s / 11.4 GiB. Those measurements stand, but the uniform ladder is not
+what shipping GHOST would do: its Automatic search already refines locally. Against that search the gain from
+grading is the smaller one in the table above.
+
+**The single experiment most likely to change this recommendation** (the one named in the first version is done,
+section 5): a grading rule applied inside Automatic's own refinement step, tested on corners at material
+junctions, reentrant corners and thin layers, with the conditioning gate in the loop. If one rule is never worse
+than no grading, the restriction can be lifted; if no such rule exists, grading should stay a manual option.
 
 ## What was tested
 
@@ -264,6 +271,68 @@ body about 1.7 times larger than my wedge at 15 GHz would not fit Dense. The cor
 grows with perimeter in wavelengths (about 2,500 here), which projects to a body roughly ten times larger before
 Dense reaches the same limit. Neither projection was run, and neither accounts for Windows commit behaviour.
 
+## 5. Follow-up: grading in front of Automatic, and a mixed-material body
+
+`mixed.py`, `study_mixed_reference.py`, `job_auto.py`, `run_jobs_auto.sh`, `score_jobs_auto.py`;
+`results/mixed_ref/`, `results/jobs_auto/`, `results/jobs_auto_summary.json`. Production code is unchanged: the
+"wrapper" only rewrites the input edges as collinear primitives graded toward every corner and junction, each
+keeping GHOST's wavelength-based density, and calls the shipping certified entry point.
+
+**Mixed-material fixture.** The wedge conductor in the same outer contour, with the coating cut at x = 0 into
+ε 3.2 − 0.15j on the left and ε 2.4 − 0.1j, μ 1.5 − 0.2j on the right (four junctions where three media meet),
+plus a separate triangular rod of ε 5 − 0.3j. Run at scale 1 (2.5 and 15 GHz) and scale 2 (15 GHz).
+
+**Reference.** No second code here handles three media. The reference is GHOST at third order on two graded
+meshes (element size and depth both changed; they agree to 2e-7 or better), cross-checked against GHOST's
+uniform meshes, which sets the stated uncertainty: 4.4e-6 / 1.9e-6 (scale 1, 2.5 GHz), 1.3e-5 / 2.8e-6 (scale 1,
+15 GHz), 2.8e-5 / 1.0e-5 (scale 2, 15 GHz), TE / TM. With the same medium on both sides of the cut the fixture
+reproduces the Nyström-backed wedge reference to 2.3e-7 / 4.0e-8, which checks the junction conventions.
+This is weaker than the two-code references of sections 1–4.
+
+**What Automatic does today.** Small jobs (both 2.5 GHz cases) stay on a first-order mesh pair because GHOST
+judges them too small to repay higher-order quadrature. Larger jobs (all 15 GHz cases) use a second-order
+candidate checked by a third-order solve, with local refinement of marked primitives.
+
+Standard target, shipping Automatic, input graded with 0 / 4 / 8 layers (wall s, peak RSS MiB, worst-polarization error):
+
+| Case | 0 layers (as shipped) | 4 layers | 8 layers |
+|---|---|---|---|
+| wedge 2.5 GHz | 1.4 s, 166, 3.1e-4 | 1.6 s, 172, 2.1e-4 | 1.9 s, 183, 1.5e-5 |
+| wedge 15 GHz | 2.4 s, 278, 2.6e-4 | 4.2 s, 380, 5.5e-4 | 2.7 s, 297, 1.0e-4 |
+| mixed, scale 1, 2.5 GHz | 2.1 s, 203, 1.6e-4 | 2.6 s, 219, 1.3e-4 | 3.8 s, 302, 4.4e-6 |
+| mixed, scale 1, 15 GHz | 3.6 s, 409, 4.9e-4 | 6.9 s, 539, **1.3e-3** | 5.2 s, 504, 5.6e-5 |
+| mixed, scale 2, 15 GHz | 12.2 s, 1,052, 1.8e-4 | 18.2 s, 1,300, 6.5e-4 | 9.9 s, 926, 9.2e-5 |
+
+Grading is not monotonic through Automatic: four layers were slower and less accurate than none in every 15 GHz
+case, once past 1e-3. Eight layers were 2–40 times more accurate at between 19% less and 84% more time.
+At the Standard target the as-shipped run is fastest in four of five cases.
+
+1e-4 target (`methods.TIGHT_POLICY`; shipping exposes nothing tighter than 1%):
+
+| Case | Automatic, 0 layers | Automatic, 12 layers | My graded Dense ladder | Uniform third-order ladder |
+|---|---|---|---|---|
+| wedge 2.5 GHz | **refused**: first-order pair cannot certify | 2.5 s, 238, 7.5e-6 | 2.3 s, 191, 4.3e-6 | 5.2 s, 558, 2.3e-5 |
+| wedge 15 GHz | 8.6 s, 707, 2.4e-5 | 7.0 s, 554, 2.5e-6 | 8.5 s, 462, 3.1e-6 | 236 s, 11,378, 2.6e-5 |
+| mixed, scale 1, 2.5 GHz | 2.3 s, 203, **1.6e-4, certified** | **refused**: condition estimate 1.5e6 over the 1e6 gate | 3.6 s, 304, 4.0e-6 | 4.0 s, 403, 4.5e-5 |
+| mixed, scale 1, 15 GHz | 29.4 s, 1,273, 2.8e-5 | 14.8 s, 1,038, 2.0e-6 | 14.4 s, 887, 4.6e-6 | 88.6 s, 6,356, 3.3e-5 |
+| mixed, scale 2, 15 GHz | 51.5 s, 3,126, 7.0e-6 | 34.1 s, 2,118, 2.1e-6 | 48.7 s, 2,334, 4.1e-6 | 192 s, 3,129, 2.8e-5 (Compressed) |
+
+Findings:
+
+- **Shipping Automatic at a 1e-4 policy already removes most of the cost of the uniform ladder** on the larger
+  jobs: 28 times faster and 16 times less memory on the wedge at 15 GHz.
+- **Grading on top helps the larger jobs.** Twelve layers: 18%, 50% and 34% less time; 22%, 18% and 32% less
+  memory; errors 3–14 times smaller. Eight layers certified but with errors of 5.6e-5 to 9.9e-5, barely inside
+  the target.
+- **Small jobs are the weak spot, with or without grading.** On the first-order path Automatic refused the wedge
+  at 2.5 GHz, certified the mixed body at 1.6e-4 against a 1e-4 policy (its 1.5-fold refinement comparison
+  under-reads the error there), and with twelve layers was stopped by its own conditioning gate.
+- **Where uniform Dense no longer fits.** The uniform ladder on the scale-2 body ends at 22,480 unknowns. Dense
+  at that size was not run: at three matrices' worth it projects to about 24 GiB, over this host's 15 GiB limit.
+  Compressed did it in 192 s and 3.1 GiB. Graded Dense reached a seven times smaller error in 49 s and 2.3 GiB;
+  graded Compressed in 75 s and 0.96 GiB; Automatic with twelve layers in 34 s and 2.1 GiB.
+- Every job ran once, with two threads. Differences under about 20% between single runs are not established.
+
 ## Deviations from the plan
 
 - The plan says the coating is 4–14 mm thick; the fixture's minimum gap is 7.1 mm.
@@ -291,6 +360,8 @@ python study_fem.py results/fem && python study_fem_resonance.py
 python study_nystrom.py results/nystrom
 python reproduce_codex.py results/codex_controls
 bash run_jobs.sh && python score_jobs.py   # one job at a time; the 15 GHz uniform ladder needs 12 GiB
+python study_mixed_reference.py            # results/mixed_ref
+bash run_jobs_auto.sh && python score_jobs_auto.py
 ```
 
 Raw complex fields are in the `.npz` files beside each `rows.json`; per-run timings are in `rows.json`,
