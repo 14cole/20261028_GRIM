@@ -97,3 +97,37 @@ def nystrom(name, ghz, angles, order=6, depth=2, panel_wavelengths=1.0, sides=14
                        residual=max(d["TE"]["max_relative_residual"], d["TM"]["max_relative_residual"]),
                        heldout={p: d[p].get("max_heldout_abs_residual_by_equation") for p in ("TE", "TM")} if heldout else None)
     return out
+
+
+TIGHT_POLICY = dict(rms_limit_db=0.002, max_abs_limit_db=0.01, complex_rms_limit=5e-5, complex_max_limit=1e-4,
+                    phase_rms_limit_deg=0.02, phase_max_limit_deg=0.1)
+
+
+def automatic(text, ghz, angles, threads=2, policy=None, **options):
+    """Shipping Automatic (certified entry, efficient defaults) on any geometry text.
+
+    policy None: the Standard target.  Otherwise mesh-convergence limits, e.g. TIGHT_POLICY (1e-4 complex change).
+    Returns the fields plus what the search did: whether the hp path was used, why not, and every step.
+    """
+    from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
+    from ghost_backend.execution.options import cpu_allocation_scope, efficient_defaults
+    from ghost_backend.runs.quality import accuracy_target_policy
+    import ghost_backend.twod.solver as solver
+    snap = build_geometry_snapshot(*parse_geometry(text))
+    opts = dict(efficient_defaults(), assembly_threads=threads, blas_threads=threads); opts.update(options)
+    t = time.perf_counter()
+    with cpu_allocation_scope(threads):
+        result = solver.solve_monostatic_rcs_2d_certified(geometry_snapshot=snap, frequencies_ghz=[float(ghz)],
+            elevations_deg=[float(a) for a in angles], geometry_units="meters",
+            mesh_convergence_policy=accuracy_target_policy("standard") if policy is None else dict(policy), execution_options=opts)
+    wall = time.perf_counter() - t
+    meta = result["metadata"]; am = meta.get("adaptive_mesh") or {}
+    out = {pol: np.array([complex(r["rcs_amp_real"], r["rcs_amp_imag"]) for r in result["co_solved_samples"][label]])
+           for label, pol in (("VV", "TE"), ("HH", "TM"))}
+    out["info"] = dict(wall_s=wall, backend=meta.get("linear_backend"), panels=meta.get("panel_count"),
+                       unknowns=meta.get("dense_largest_system") or meta.get("linear_node_count"), degree=meta.get("polynomial_degree"),
+                       certified=meta.get("mesh_convergence_certified"), hp_used=am.get("used"), hp_reason=am.get("reason"),
+                       final_backend=am.get("final_backend"),
+                       steps=[dict(degree=s.get("polynomial_degree"), nodes=s.get("nodes"), panels=s.get("panels"), coarsening=s.get("coarsening"),
+                                   seconds=s.get("seconds"), backend=s.get("backend"), status=s.get("status", "ok")) for s in am.get("steps", [])])
+    return out
