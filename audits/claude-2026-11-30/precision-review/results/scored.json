@@ -1,0 +1,4296 @@
+[
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 3.114,
+  "peak_rss_mib": 288.2,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1412,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0002600560854325892,
+     "TM": 0.00020287212064934383
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     306,
+     445
+    ],
+    "condition": [
+     37580.827619966156,
+     56645.08368296555
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00033061776281002327,
+   "TM": 0.00023597243538223995
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0002600560854325892,
+  "last_change": {
+   "TE": 0.0002600560854325892,
+   "TM": 0.00020287212064934383
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.986,
+  "peak_rss_mib": 288.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00230343 exceeds limit 0.002; Max |dB| delta 0.0191935 exceeds limit 0.01; RMS normalized complex-field delta 0.000117792 exceeds limit 5e-05; Max normalized complex-field delta 0.000260056 exceeds limit 0.0001; RMS phase delta 0.0211625 deg exceeds limit 0.02 deg; Max phase delta 0.167053 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.209,
+  "peak_rss_mib": 179.0,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1020,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 7.69875719340031e-06,
+     "TM": 2.398312351832812e-06
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     173,
+     255
+    ],
+    "condition": [
+     2275.6436690337705,
+     3669.321629793547
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.510454318216081e-06,
+   "TM": 1.4779910617373745e-06
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 7.69875719340031e-06,
+  "last_change": {
+   "TE": 7.69875719340031e-06,
+   "TM": 2.398312351832812e-06
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.069,
+  "peak_rss_mib": 177.6,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1020,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 7.69875719340031e-06,
+     "TM": 2.398312351832812e-06
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     173,
+     255
+    ],
+    "condition": [
+     2275.6436690337705,
+     3669.321629793547
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.510454318216081e-06,
+   "TM": 1.4779910617373745e-06
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 7.69875719340031e-06,
+  "last_change": {
+   "TE": 7.69875719340031e-06,
+   "TM": 2.398312351832812e-06
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.245,
+  "peak_rss_mib": 205.1,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1110,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 4.528007837381232e-05,
+     "TM": 1.161630110423045e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     248,
+     360
+    ],
+    "condition": [
+     3934.648445795942,
+     6344.422512961602
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 7.534632156710741e-05,
+   "TM": 1.8422631438193244e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 4.528007837381232e-05,
+  "last_change": {
+   "TE": 4.528007837381232e-05,
+   "TM": 1.161630110423045e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.702,
+  "peak_rss_mib": 224.5,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1110,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 4.528007837381232e-05,
+     "TM": 1.161630110423045e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     248,
+     360
+    ],
+    "condition": [
+     3934.648445795942,
+     6344.422512961602
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 7.534632156710741e-05,
+   "TM": 1.8422631438193244e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 4.528007837381232e-05,
+  "last_change": {
+   "TE": 4.528007837381232e-05,
+   "TM": 1.161630110423045e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 4.846,
+  "peak_rss_mib": 410.5,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 2020,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.405087322919156e-05,
+     "TM": 1.5177426760878476e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     433,
+     632
+    ],
+    "condition": [
+     6698.194772383867,
+     13173.040168443951
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.8084424500864895e-05,
+   "TM": 2.237978918089581e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 3.405087322919156e-05,
+  "last_change": {
+   "TE": 3.405087322919156e-05,
+   "TM": 1.5177426760878476e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 7.191,
+  "peak_rss_mib": 409.3,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 2020,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.405087322919156e-05,
+     "TM": 1.5177426760878476e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     433,
+     632
+    ],
+    "condition": [
+     6698.194772383867,
+     13173.040168443951
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.8084424500864895e-05,
+   "TM": 2.237978918089581e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 3.405087322919156e-05,
+  "last_change": {
+   "TE": 3.405087322919156e-05,
+   "TM": 1.5177426760878476e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.729,
+  "peak_rss_mib": 144.6,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 170,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00044380318125255083,
+     "TM": 0.0002166121720363851
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     61,
+     85
+    ],
+    "condition": [
+     198.33297884382466,
+     161.4268597617497
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00027497763356147003,
+   "TM": 0.00016537710672199666
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00044380318125255083,
+  "last_change": {
+   "TE": 0.00044380318125255083,
+   "TM": 0.0002166121720363851
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.82,
+  "peak_rss_mib": 142.1,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00465625 exceeds limit 0.002; Max |dB| delta 0.0209028 exceeds limit 0.01; RMS normalized complex-field delta 0.00019301 exceeds limit 5e-05; Max normalized complex-field delta 0.000443803 exceeds limit 0.0001; RMS phase delta 0.0490245 deg exceeds limit 0.02 deg; Max phase delta 0.276611 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.038,
+  "peak_rss_mib": 151.0,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 348,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 5.953859785198207e-05,
+     "TM": 3.355027360699528e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     125,
+     174
+    ],
+    "condition": [
+     171.29495673602122,
+     244.7430022051219
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 9.884622954995689e-05,
+   "TM": 6.102610292913156e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 5.953859785198207e-05,
+  "last_change": {
+   "TE": 5.953859785198207e-05,
+   "TM": 3.355027360699528e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.054,
+  "peak_rss_mib": 161.1,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 348,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 5.953859785198207e-05,
+     "TM": 3.355027360699528e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     125,
+     174
+    ],
+    "condition": [
+     171.29495673602122,
+     244.7430022051219
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 9.884622954995689e-05,
+   "TM": 6.102610292913156e-05
+  },
+  "by_polarization": {
+   "TE": "undecided",
+   "TM": "correct"
+  },
+  "outcome": "undecided",
+  "reported_change": 5.953859785198207e-05,
+  "last_change": {
+   "TE": 5.953859785198207e-05,
+   "TM": 3.355027360699528e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.782,
+  "peak_rss_mib": 150.3,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 174,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00017419031986561792,
+     "TM": 8.771768779601777e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     67,
+     87
+    ],
+    "condition": [
+     171.97822890921287,
+     163.7441206496928
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0002689700558012299,
+   "TM": 0.00015812844210713744
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00017419031986561792,
+  "last_change": {
+   "TE": 0.00017419031986561792,
+   "TM": 8.771768779601777e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.757,
+  "peak_rss_mib": 145.6,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 7.14743e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.00017419 exceeds limit 0.0001; Max phase delta 0.108507 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.261,
+  "peak_rss_mib": 150.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.30534 exceeds limit 0.02; Max |dB| delta 1.10899 exceeds limit 0.1; RMS normalized complex-field delta 0.012677 exceeds limit 0.0005; Max normalized complex-field delta 0.0266463 exceeds limit 0.001; RMS phase delta 3.12311 deg exceeds limit 0.2 deg; Max phase delta 16.3317 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.366,
+  "peak_rss_mib": 163.0,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.30534 exceeds limit 0.002; Max |dB| delta 1.10899 exceeds limit 0.01; RMS normalized complex-field delta 0.012677 exceeds limit 5e-05; Max normalized complex-field delta 0.0266463 exceeds limit 0.0001; RMS phase delta 3.12311 deg exceeds limit 0.02 deg; Max phase delta 16.3317 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.347,
+  "peak_rss_mib": 157.7,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.315832 exceeds limit 0.02; Max |dB| delta 1.12235 exceeds limit 0.1; RMS normalized complex-field delta 0.0135359 exceeds limit 0.0005; Max normalized complex-field delta 0.0284448 exceeds limit 0.001; RMS phase delta 3.30703 deg exceeds limit 0.2 deg; Max phase delta 16.833 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.382,
+  "peak_rss_mib": 159.0,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.315832 exceeds limit 0.002; Max |dB| delta 1.12235 exceeds limit 0.01; RMS normalized complex-field delta 0.0135359 exceeds limit 5e-05; Max normalized complex-field delta 0.0284448 exceeds limit 0.0001; RMS phase delta 3.30703 deg exceeds limit 0.02 deg; Max phase delta 16.833 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.902,
+  "peak_rss_mib": 278.4,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1368,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 6.443941767425687e-05,
+     "TM": 5.827823637695356e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     308,
+     448
+    ],
+    "condition": [
+     16752.54155571102,
+     24998.38010245423
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 8.392365672624004e-05,
+   "TM": 6.134234666001383e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.443941767425687e-05,
+  "last_change": {
+   "TE": 6.443941767425687e-05,
+   "TM": 5.827823637695356e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "A",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.741,
+  "peak_rss_mib": 278.4,
+  "published": true,
+  "refusal": null,
+  "degree": 2,
+  "unknowns": 1368,
+  "hp_used": null,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 6.443941767425687e-05,
+     "TM": 5.827823637695356e-05
+    },
+    "degrees": [
+     2,
+     2
+    ],
+    "panels": [
+     308,
+     448
+    ],
+    "condition": [
+     16752.54155571102,
+     24998.38010245423
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 8.392365672624004e-05,
+   "TM": 6.134234666001383e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.443941767425687e-05,
+  "last_change": {
+   "TE": 6.443941767425687e-05,
+   "TM": 5.827823637695356e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 3.155,
+  "peak_rss_mib": 290.2,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1449,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00032335994563637975,
+     "TM": 0.0002627783017776759
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     306,
+     306
+    ],
+    "condition": [
+     37580.827619966156,
+     61907.59676690368
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0002671050943058566,
+   "TM": 0.0001760670543859577
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00032335994563637975,
+  "last_change": {
+   "TE": 0.00032335994563637975,
+   "TM": 0.0002627783017776759
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.633,
+  "peak_rss_mib": 288.7,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00293602 exceeds limit 0.002; Max |dB| delta 0.024635 exceeds limit 0.01; RMS normalized complex-field delta 0.000149634 exceeds limit 5e-05; Max normalized complex-field delta 0.00032336 exceeds limit 0.0001; RMS phase delta 0.0271663 deg exceeds limit 0.02 deg; Max phase delta 0.213936 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.003,
+  "peak_rss_mib": 185.5,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1038,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.297472457666897e-06,
+     "TM": 2.92870610319101e-06
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     173,
+     173
+    ],
+    "condition": [
+     2275.6436690337705,
+     4798.304021360103
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.122954209745594e-06,
+   "TM": 9.472985046539325e-07
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.297472457666897e-06,
+  "last_change": {
+   "TE": 8.297472457666897e-06,
+   "TM": 2.92870610319101e-06
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.128,
+  "peak_rss_mib": 179.3,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1038,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.297472457666897e-06,
+     "TM": 2.92870610319101e-06
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     173,
+     173
+    ],
+    "condition": [
+     2275.6436690337705,
+     4798.304021360103
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.122954209745594e-06,
+   "TM": 9.472985046539325e-07
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.297472457666897e-06,
+  "last_change": {
+   "TE": 8.297472457666897e-06,
+   "TM": 2.92870610319101e-06
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.408,
+  "peak_rss_mib": 207.9,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1138,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 6.166344983890741e-05,
+     "TM": 1.4099115405999734e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     248,
+     248
+    ],
+    "condition": [
+     3934.648445795942,
+     7399.714602840473
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.9024713802736546e-05,
+   "TM": 1.575256820668217e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.166344983890741e-05,
+  "last_change": {
+   "TE": 6.166344983890741e-05,
+   "TM": 1.4099115405999734e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.319,
+  "peak_rss_mib": 216.1,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1138,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 6.166344983890741e-05,
+     "TM": 1.4099115405999734e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     248,
+     248
+    ],
+    "condition": [
+     3934.648445795942,
+     7399.714602840473
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.9024713802736546e-05,
+   "TM": 1.575256820668217e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.166344983890741e-05,
+  "last_change": {
+   "TE": 6.166344983890741e-05,
+   "TM": 1.4099115405999734e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 4.846,
+  "peak_rss_mib": 418.9,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2071,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 4.707573540818106e-05,
+     "TM": 1.921552408854232e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     433,
+     433
+    ],
+    "condition": [
+     6698.194772383867,
+     13254.645841726986
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 4.5059570482347245e-05,
+   "TM": 1.846443019715794e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 4.707573540818106e-05,
+  "last_change": {
+   "TE": 4.707573540818106e-05,
+   "TM": 1.921552408854232e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 6.127,
+  "peak_rss_mib": 417.2,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2071,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 4.707573540818106e-05,
+     "TM": 1.921552408854232e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     433,
+     433
+    ],
+    "condition": [
+     6698.194772383867,
+     13254.645841726986
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 4.5059570482347245e-05,
+   "TM": 1.846443019715794e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 4.707573540818106e-05,
+  "last_change": {
+   "TE": 4.707573540818106e-05,
+   "TM": 1.921552408854232e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.758,
+  "peak_rss_mib": 139.8,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 183,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0004138535727303415,
+     "TM": 0.0001884255975945449
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     61,
+     61
+    ],
+    "condition": [
+     198.33297884382466,
+     229.34680429266942
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0003051743570548272,
+   "TM": 0.0001935812475149686
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0004138535727303415,
+  "last_change": {
+   "TE": 0.0004138535727303415,
+   "TM": 0.0001884255975945449
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.683,
+  "peak_rss_mib": 138.7,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00437974 exceeds limit 0.002; Max |dB| delta 0.0193072 exceeds limit 0.01; RMS normalized complex-field delta 0.000181859 exceeds limit 5e-05; Max normalized complex-field delta 0.000413854 exceeds limit 0.0001; RMS phase delta 0.0459894 deg exceeds limit 0.02 deg; Max phase delta 0.268402 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.078,
+  "peak_rss_mib": 162.9,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 375,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.6687635038203e-05,
+     "TM": 4.6906897755140005e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     125,
+     125
+    ],
+    "condition": [
+     171.29495673602122,
+     278.79206244175066
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 7.17055431200575e-05,
+   "TM": 4.767075211990661e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.6687635038203e-05,
+  "last_change": {
+   "TE": 8.6687635038203e-05,
+   "TM": 4.6906897755140005e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.078,
+  "peak_rss_mib": 162.8,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 375,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.6687635038203e-05,
+     "TM": 4.6906897755140005e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     125,
+     125
+    ],
+    "condition": [
+     171.29495673602122,
+     278.79206244175066
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 7.17055431200575e-05,
+   "TM": 4.767075211990661e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.6687635038203e-05,
+  "last_change": {
+   "TE": 8.6687635038203e-05,
+   "TM": 4.6906897755140005e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.767,
+  "peak_rss_mib": 150.9,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 201,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0002466691434037815,
+     "TM": 0.00012152624871925739
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     67,
+     67
+    ],
+    "condition": [
+     171.97822890921287,
+     213.51262389916283
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0001966056831573114,
+   "TM": 0.00012433011891381832
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0002466691434037815,
+  "last_change": {
+   "TE": 0.0002466691434037815,
+   "TM": 0.00012152624871925739
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.776,
+  "peak_rss_mib": 142.7,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00266599 exceeds limit 0.002; Max |dB| delta 0.0121769 exceeds limit 0.01; RMS normalized complex-field delta 0.000107512 exceeds limit 5e-05; Max normalized complex-field delta 0.000246669 exceeds limit 0.0001; RMS phase delta 0.0263273 deg exceeds limit 0.02 deg; Max phase delta 0.147478 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.359,
+  "peak_rss_mib": 164.0,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.384512 exceeds limit 0.02; Max |dB| delta 1.38277 exceeds limit 0.1; RMS normalized complex-field delta 0.0161011 exceeds limit 0.0005; Max normalized complex-field delta 0.0338254 exceeds limit 0.001; RMS phase delta 3.94872 deg exceeds limit 0.2 deg; Max phase delta 20.409 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.166,
+  "peak_rss_mib": 164.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.384512 exceeds limit 0.002; Max |dB| delta 1.38277 exceeds limit 0.01; RMS normalized complex-field delta 0.0161011 exceeds limit 5e-05; Max normalized complex-field delta 0.0338254 exceeds limit 0.0001; RMS phase delta 3.94872 deg exceeds limit 0.02 deg; Max phase delta 20.409 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.454,
+  "peak_rss_mib": 164.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.296462 exceeds limit 0.02; Max |dB| delta 1.05479 exceeds limit 0.1; RMS normalized complex-field delta 0.0126617 exceeds limit 0.0005; Max normalized complex-field delta 0.0266081 exceeds limit 0.001; RMS phase delta 3.09277 deg exceeds limit 0.2 deg; Max phase delta 15.7395 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.281,
+  "peak_rss_mib": 165.6,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.296462 exceeds limit 0.002; Max |dB| delta 1.05479 exceeds limit 0.01; RMS normalized complex-field delta 0.0126617 exceeds limit 5e-05; Max normalized complex-field delta 0.0266081 exceeds limit 0.0001; RMS phase delta 3.09277 deg exceeds limit 0.02 deg; Max phase delta 15.7395 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.78,
+  "peak_rss_mib": 279.9,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1404,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.662864580594156e-05,
+     "TM": 7.838800092058186e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     308,
+     308
+    ],
+    "condition": [
+     16752.54155571102,
+     27261.56088878985
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.173121825021858e-05,
+   "TM": 4.129958789552975e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.662864580594156e-05,
+  "last_change": {
+   "TE": 8.662864580594156e-05,
+   "TM": 7.838800092058186e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "B",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.664,
+  "peak_rss_mib": 282.7,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 1404,
+  "hp_used": null,
+  "solves": 2,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.662864580594156e-05,
+     "TM": 7.838800092058186e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     308,
+     308
+    ],
+    "condition": [
+     16752.54155571102,
+     27261.56088878985
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 6.173121825021858e-05,
+   "TM": 4.129958789552975e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.662864580594156e-05,
+  "last_change": {
+   "TE": 8.662864580594156e-05,
+   "TM": 7.838800092058186e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.578,
+  "peak_rss_mib": 168.6,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 706,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.000775722979605749,
+     "TM": 0.0007746635548563566
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     306,
+     445
+    ],
+    "condition": [
+     11630.085468786672,
+     17540.800224424933
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0010031318611536729,
+   "TM": 0.0008968110377643568
+  },
+  "by_polarization": {
+   "TE": "undecided",
+   "TM": "correct"
+  },
+  "outcome": "undecided",
+  "reported_change": 0.000775722979605749,
+  "last_change": {
+   "TE": 0.000775722979605749,
+   "TM": 0.0007746635548563566
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "coated_tri",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.452,
+  "peak_rss_mib": 167.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00728475 exceeds limit 0.002; Max |dB| delta 0.0629251 exceeds limit 0.01; RMS normalized complex-field delta 0.000356016 exceeds limit 5e-05; Max normalized complex-field delta 0.000775723 exceeds limit 0.0001; RMS phase delta 0.0683421 deg exceeds limit 0.02 deg; Max phase delta 0.555154 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 5.2754952168820325e-06,
+   "TM": 6.989908945763151e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.046,
+  "peak_rss_mib": 150.8,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 510,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 7.809056199452929e-05,
+     "TM": 8.426246957563214e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     173,
+     255
+    ],
+    "condition": [
+     623.9251063605088,
+     1027.6330384318965
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 3.041313797050796e-05,
+   "TM": 3.669646526703356e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.426246957563214e-05,
+  "last_change": {
+   "TE": 7.809056199452929e-05,
+   "TM": 8.426246957563214e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "diel_pent",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.065,
+  "peak_rss_mib": 152.2,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 510,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 7.809056199452929e-05,
+     "TM": 8.426246957563214e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     173,
+     255
+    ],
+    "condition": [
+     623.9251063605088,
+     1027.6330384318965
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 3.5348950756626665e-07,
+   "TM": 5.079922473658235e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 3.041313797050796e-05,
+   "TM": 3.669646526703356e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.426246957563214e-05,
+  "last_change": {
+   "TE": 7.809056199452929e-05,
+   "TM": 8.426246957563214e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.354,
+  "peak_rss_mib": 158.6,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 560,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0001410372336347339,
+     "TM": 3.2840666013022534e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     248,
+     360
+    ],
+    "condition": [
+     1794.4808601224759,
+     3429.6409812425745
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00021534672908856724,
+   "TM": 4.571431780943715e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0001410372336347339,
+  "last_change": {
+   "TE": 0.0001410372336347339,
+   "TM": 3.2840666013022534e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.396,
+  "peak_rss_mib": 158.4,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 6.26401e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000141029 exceeds limit 0.0001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.218,
+  "peak_rss_mib": 201.7,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1015,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.951302739261345e-05,
+     "TM": 6.126751966295464e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     433,
+     632
+    ],
+    "condition": [
+     3080.602428407513,
+     6251.032467123077
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00015875646775588057,
+   "TM": 6.666086846430556e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 8.951302739261345e-05,
+  "last_change": {
+   "TE": 8.951302739261345e-05,
+   "TM": 6.126751966295464e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "mixed25",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 2.795,
+  "peak_rss_mib": 200.4,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1015,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 8.951302739261345e-05,
+     "TM": 6.126751966295464e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     433,
+     632
+    ],
+    "condition": [
+     3080.602428407513,
+     6251.032467123077
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 4.4e-06,
+   "TM": 1.9e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00015875646775588057,
+   "TM": 6.666086846430556e-05
+  },
+  "by_polarization": {
+   "TE": "wrong",
+   "TM": "correct"
+  },
+  "outcome": "wrong",
+  "reported_change": 8.951302739261345e-05,
+  "last_change": {
+   "TE": 8.951302739261345e-05,
+   "TM": 6.126751966295464e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.577,
+  "peak_rss_mib": 128.3,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0267502 exceeds limit 0.02; RMS normalized complex-field delta 0.00163196 exceeds limit 0.0005; Max normalized complex-field delta 0.00400258 exceeds limit 0.001; RMS phase delta 0.303755 deg exceeds limit 0.2 deg; Max phase delta 1.203 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "c8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.661,
+  "peak_rss_mib": 128.3,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0267502 exceeds limit 0.002; Max |dB| delta 0.0880208 exceeds limit 0.01; RMS normalized complex-field delta 0.00163196 exceeds limit 5e-05; Max normalized complex-field delta 0.00400258 exceeds limit 0.0001; RMS phase delta 0.303755 deg exceeds limit 0.02 deg; Max phase delta 1.203 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.732,
+  "peak_rss_mib": 145.6,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 174,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00029735908609242336,
+     "TM": 8.679574711105551e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     125,
+     174
+    ],
+    "condition": [
+     79.53623952499426,
+     98.60503727605605
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00039853855926012534,
+   "TM": 0.0001680141902227103
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00029735908609242336,
+  "last_change": {
+   "TE": 0.00029735908609242336,
+   "TM": 8.679574711105551e-05
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.698,
+  "peak_rss_mib": 144.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00267232 exceeds limit 0.002; RMS normalized complex-field delta 0.000130171 exceeds limit 5e-05; Max normalized complex-field delta 0.000297359 exceeds limit 0.0001; RMS phase delta 0.0282102 deg exceeds limit 0.02 deg; Max phase delta 0.143258 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.562,
+  "peak_rss_mib": 129.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000763564 exceeds limit 0.0005; Max normalized complex-field delta 0.00168323 exceeds limit 0.001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "notch",
+  "encoding": "w8",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.603,
+  "peak_rss_mib": 129.3,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0151933 exceeds limit 0.002; Max |dB| delta 0.0496254 exceeds limit 0.01; RMS normalized complex-field delta 0.000763564 exceeds limit 5e-05; Max normalized complex-field delta 0.00168323 exceeds limit 0.0001; RMS phase delta 0.138939 deg exceeds limit 0.02 deg; Max phase delta 0.407833 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.594066892329291e-06,
+   "TM": 9.376382006717627e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.814,
+  "peak_rss_mib": 145.8,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.682774 exceeds limit 0.02; Max |dB| delta 2.87717 exceeds limit 0.1; RMS normalized complex-field delta 0.0218332 exceeds limit 0.0005; Max normalized complex-field delta 0.0458954 exceeds limit 0.001; RMS phase delta 5.87517 deg exceeds limit 0.2 deg; Max phase delta 33.8284 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w18",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.871,
+  "peak_rss_mib": 142.0,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.682774 exceeds limit 0.002; Max |dB| delta 2.87717 exceeds limit 0.01; RMS normalized complex-field delta 0.0218332 exceeds limit 5e-05; Max normalized complex-field delta 0.0458954 exceeds limit 0.0001; RMS phase delta 5.87517 deg exceeds limit 0.02 deg; Max phase delta 33.8284 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.801,
+  "peak_rss_mib": 144.6,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 0.02; Max |dB| delta 6.29854 exceeds limit 0.1; RMS normalized complex-field delta 0.0499705 exceeds limit 0.0005; Max normalized complex-field delta 0.105037 exceeds limit 0.001; RMS phase delta 13.3469 deg exceeds limit 0.2 deg; Max phase delta 70.4024 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.889,
+  "peak_rss_mib": 141.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 0.002; Max |dB| delta 6.29854 exceeds limit 0.01; RMS normalized complex-field delta 0.0499705 exceeds limit 5e-05; Max normalized complex-field delta 0.105037 exceeds limit 0.0001; RMS phase delta 13.3469 deg exceeds limit 0.02 deg; Max phase delta 70.4024 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.605,
+  "peak_rss_mib": 163.0,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 684,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0002366577265366906,
+     "TM": 0.0002635701002484041
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     308,
+     448
+    ],
+    "condition": [
+     5272.540888932515,
+     7867.033603076365
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00030778345312731654,
+   "TM": 0.00028630717796393343
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0002635701002484041,
+  "last_change": {
+   "TE": 0.0002366577265366906,
+   "TM": 0.0002635701002484041
+  }
+ },
+ {
+  "study": "policy",
+  "route": "S",
+  "fixture": "wedge",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.436,
+  "peak_rss_mib": 164.6,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000107209 exceeds limit 5e-05; Max normalized complex-field delta 0.000236658 exceeds limit 0.0001; RMS phase delta 0.0217867 deg exceeds limit 0.02 deg; Max phase delta 0.100575 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 1.1e-06,
+   "TM": 5.2e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 2.02,
+  "peak_rss_mib": 163.6,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 676,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00022440422619090088,
+     "TM": 0.00026065740971354263
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     305,
+     444
+    ],
+    "condition": [
+     5941.396142449235,
+     7858.750396817151
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00026791283500851874,
+   "TM": 0.00028235272873190445
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00026065740971354263,
+  "last_change": {
+   "TE": 0.00022440422619090088,
+   "TM": 0.00026065740971354263
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 12,
+  "wall_s": 3.359,
+  "peak_rss_mib": 215.1,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1160,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.381050846725449e-05,
+     "TM": 6.0499471732370646e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     524,
+     762
+    ],
+    "condition": [
+     12317.33363029909,
+     15089.514848755156
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 1.3971582669867923e-05,
+   "TM": 1.1127990879900856e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.0499471732370646e-05,
+  "last_change": {
+   "TE": 3.381050846725449e-05,
+   "TM": 6.0499471732370646e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 2,
+  "wall_s": 2.045,
+  "peak_rss_mib": 166.6,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 707,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00024355949905713404,
+     "TM": 0.000190903723920632
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     314,
+     463
+    ],
+    "condition": [
+     5572.492588385858,
+     8523.82477113592
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0002473398748853542,
+   "TM": 0.0002547783563946996
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00024355949905713404,
+  "last_change": {
+   "TE": 0.00024355949905713404,
+   "TM": 0.000190903723920632
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 4,
+  "wall_s": 2.12,
+  "peak_rss_mib": 174.1,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 758,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0001768618638979221,
+     "TM": 0.0002747991458736298
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     339,
+     499
+    ],
+    "condition": [
+     6065.238624912977,
+     9305.236536525395
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00018242593961415173,
+   "TM": 0.00012665957012388993
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0002747991458736298,
+  "last_change": {
+   "TE": 0.0001768618638979221,
+   "TM": 0.0002747991458736298
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 8,
+  "wall_s": 2.678,
+  "peak_rss_mib": 184.9,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 936,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.282320499608824e-05,
+     "TM": 6.0428682275390974e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     418,
+     614
+    ],
+    "condition": [
+     8386.237089697308,
+     10873.945784836988
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 1.1054948643818975e-05,
+   "TM": 1.1602030511480617e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.0428682275390974e-05,
+  "last_change": {
+   "TE": 3.282320499608824e-05,
+   "TM": 6.0428682275390974e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.944,
+  "peak_rss_mib": 167.5,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00213675 exceeds limit 0.002; RMS normalized complex-field delta 8.90128e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000224395 exceeds limit 0.0001; Max phase delta 0.100621 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 12,
+  "wall_s": 3.26,
+  "peak_rss_mib": 216.9,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1160,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.381050846725449e-05,
+     "TM": 6.0499471732370646e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     524,
+     762
+    ],
+    "condition": [
+     12317.33363029909,
+     15089.514848755156
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 1.3971582669867923e-05,
+   "TM": 1.1127990879900856e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.0499471732370646e-05,
+  "last_change": {
+   "TE": 3.381050846725449e-05,
+   "TM": 6.0499471732370646e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 2,
+  "wall_s": 1.903,
+  "peak_rss_mib": 172.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00231002 exceeds limit 0.002; RMS normalized complex-field delta 9.24535e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000243546 exceeds limit 0.0001; Max phase delta 0.100199 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 4,
+  "wall_s": 2.101,
+  "peak_rss_mib": 172.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 8.26932e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.00017686 exceeds limit 0.0001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "gap",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 8,
+  "wall_s": 2.572,
+  "peak_rss_mib": 185.7,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 936,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 3.282320499608824e-05,
+     "TM": 6.0428682275390974e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     418,
+     614
+    ],
+    "condition": [
+     8386.237089697308,
+     10873.945784836988
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.9e-06,
+   "TM": 3.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 1.1054948643818975e-05,
+   "TM": 1.1602030511480617e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 6.0428682275390974e-05,
+  "last_change": {
+   "TE": 3.282320499608824e-05,
+   "TM": 6.0428682275390974e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 1.54,
+  "peak_rss_mib": 158.7,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 560,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0001410372336347339,
+     "TM": 3.2840666013022534e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     248,
+     360
+    ],
+    "condition": [
+     1794.4808601224759,
+     3429.6409812425745
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00021534672908856724,
+   "TM": 4.571431780943715e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0001410372336347339,
+  "last_change": {
+   "TE": 0.0001410372336347339,
+   "TM": 3.2840666013022534e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 12,
+  "wall_s": 1.563,
+  "peak_rss_mib": 180.1,
+  "published": false,
+  "refusal": "ValueError: Quality gate failed: condition_est_max=1.67467e+06 exceeds limit 1e+06",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 2,
+  "wall_s": 1.59,
+  "peak_rss_mib": 160.8,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 621,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00013062544675215883,
+     "TM": 2.6938433122632125e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     269,
+     397
+    ],
+    "condition": [
+     2212.603511215391,
+     3784.93642223643
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.00020079749942640752,
+   "TM": 4.315213187632718e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00013062544675215883,
+  "last_change": {
+   "TE": 0.00013062544675215883,
+   "TM": 2.6938433122632125e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 4,
+  "wall_s": 1.754,
+  "peak_rss_mib": 171.5,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 706,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00017084559685379987,
+     "TM": 4.2871463324456855e-05
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     302,
+     449
+    ],
+    "condition": [
+     4455.081328337056,
+     5732.351134302614
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0001631973535853508,
+   "TM": 3.454076765160832e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00017084559685379987,
+  "last_change": {
+   "TE": 0.00017084559685379987,
+   "TM": 4.2871463324456855e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 8,
+  "wall_s": 2.422,
+  "peak_rss_mib": 187.5,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1012,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 1.7881860195133504e-05,
+     "TM": 4.5019621653117515e-06
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     442,
+     646
+    ],
+    "condition": [
+     73404.99047620209,
+     38966.71658797954
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 4.201378023627363e-06,
+   "TM": 9.97361832444993e-07
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 1.7881860195133504e-05,
+  "last_change": {
+   "TE": 1.7881860195133504e-05,
+   "TM": 4.5019621653117515e-06
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 1.352,
+  "peak_rss_mib": 159.1,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 6.26401e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000141029 exceeds limit 0.0001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 12,
+  "wall_s": 1.582,
+  "peak_rss_mib": 177.4,
+  "published": false,
+  "refusal": "ValueError: Quality gate failed: condition_est_max=1.67467e+06 exceeds limit 1e+06",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 2,
+  "wall_s": 1.406,
+  "peak_rss_mib": 162.7,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 5.39013e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000130622 exceeds limit 0.0001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 4,
+  "wall_s": 1.76,
+  "peak_rss_mib": 169.5,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 6.61493e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000170846 exceeds limit 0.0001",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "junction",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 8,
+  "wall_s": 2.446,
+  "peak_rss_mib": 198.2,
+  "published": true,
+  "refusal": null,
+  "degree": 1,
+  "unknowns": 1012,
+  "hp_used": false,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 1.7881860195133504e-05,
+     "TM": 4.5019621653117515e-06
+    },
+    "degrees": [
+     1,
+     1
+    ],
+    "panels": [
+     442,
+     646
+    ],
+    "condition": [
+     73404.99047620209,
+     38966.71658797954
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 8.889717837689558e-08,
+   "TM": 6.178078252975058e-08
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 4.201378023627363e-06,
+   "TM": 9.97361832444993e-07
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 1.7881860195133504e-05,
+  "last_change": {
+   "TE": 1.7881860195133504e-05,
+   "TM": 4.5019621653117515e-06
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 3.967,
+  "peak_rss_mib": 403.5,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2026,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0007121804936358781,
+     "TM": 0.0005517187311840861
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     421,
+     421
+    ],
+    "condition": [
+     5390.03308469818,
+     5682.868430570745
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0004854919838383662,
+   "TM": 0.00020371300177394127
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0007121804936358781,
+  "last_change": {
+   "TE": 0.0007121804936358781,
+   "TM": 0.0005517187311840861
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 12,
+  "wall_s": 8.357,
+  "peak_rss_mib": 737.0,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 3286,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00011248290705595117,
+     "TM": 0.00021866568182697056
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     670,
+     670
+    ],
+    "condition": [
+     521484.16983820405,
+     999426.7307170219
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 2.4427649178325383e-06,
+   "TM": 3.727691132099315e-06
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00021866568182697056,
+  "last_change": {
+   "TE": 0.00011248290705595117,
+   "TM": 0.00021866568182697056
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 2,
+  "wall_s": 6.608,
+  "peak_rss_mib": 482.8,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2344,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0017729267814391716,
+     "TM": 0.0013870963803217988
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     368,
+     368
+    ],
+    "condition": [
+     4753.490694287126,
+     5647.908892038146
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.0007709800446489623,
+     "TM": 0.0004788038193332694
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     368,
+     492
+    ],
+    "condition": [
+     5647.908892038146,
+     6454.016218763104
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0004885745281338757,
+   "TM": 0.00023824893173128467
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0017729267814391716,
+  "last_change": {
+   "TE": 0.0007709800446489623,
+   "TM": 0.0004788038193332694
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 4,
+  "wall_s": 7.211,
+  "peak_rss_mib": 539.6,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2560,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0024349393916719368,
+     "TM": 0.0017190493448938392
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     366,
+     366
+    ],
+    "condition": [
+     5284.950035887577,
+     5799.160123695367
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00063875132650371,
+     "TM": 0.00034981766676366705
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     366,
+     534
+    ],
+    "condition": [
+     5799.160123695367,
+     7700.476113452581
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 0.0013158655858445144,
+   "TM": 0.0006116377831477136
+  },
+  "by_polarization": {
+   "TE": "wrong",
+   "TM": "correct"
+  },
+  "outcome": "wrong",
+  "reported_change": 0.0024349393916719368,
+  "last_change": {
+   "TE": 0.00063875132650371,
+   "TM": 0.00034981766676366705
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 8,
+  "wall_s": 5.586,
+  "peak_rss_mib": 502.0,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 2494,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00012010501698746545,
+     "TM": 0.00021519674438195337
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     510,
+     510
+    ],
+    "condition": [
+     31110.144468304334,
+     46004.96008726362
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.56569128715003e-05,
+   "TM": 2.7328202087051127e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00021519674438195337,
+  "last_change": {
+   "TE": 0.00012010501698746545,
+   "TM": 0.00021519674438195337
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 30.219,
+  "peak_rss_mib": 1278.7,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 4462,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0007121804936358781,
+     "TM": 0.0005517187311840861
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     421,
+     421
+    ],
+    "condition": [
+     5390.03308469818,
+     5682.868430570745
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00031175771009825045,
+     "TM": 0.0001450113497247604
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     421,
+     498
+    ],
+    "condition": [
+     5682.868430570745,
+     12042.794923231271
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00012753121028458056,
+     "TM": 4.699574390774721e-05
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     498,
+     909
+    ],
+    "condition": [
+     12042.794923231271,
+     72939.3541219771
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00011987548259943157,
+     "TM": 8.451876996182651e-05
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     592,
+     592
+    ],
+    "condition": [
+     7232.897086485,
+     13517.09976794034
+    ]
+   },
+   {
+    "change": {
+     "TE": 5.6237479639882076e-05,
+     "TM": 2.0151933787948445e-05
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     592,
+     949
+    ],
+    "condition": [
+     13517.09976794034,
+     44061.511687993756
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 2.8102804894642493e-05,
+   "TM": 7.229798489504896e-06
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0007121804936358781,
+  "last_change": {
+   "TE": 5.6237479639882076e-05,
+   "TM": 2.0151933787948445e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 12,
+  "wall_s": 15.297,
+  "peak_rss_mib": 1036.2,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 4084,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00011248290705595117,
+     "TM": 0.00021866568182697056
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     670,
+     670
+    ],
+    "condition": [
+     521484.16983820405,
+     999426.7307170219
+    ]
+   },
+   {
+    "change": {
+     "TE": 2.112093681708346e-06,
+     "TM": 3.0037530236099797e-06
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     670,
+     835
+    ],
+    "condition": [
+     999426.7307170219,
+     986638.811717823
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 1.9770380479823714e-06,
+   "TM": 1.1268922588148277e-06
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00021866568182697056,
+  "last_change": {
+   "TE": 2.112093681708346e-06,
+   "TM": 3.0037530236099797e-06
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 2,
+  "wall_s": 57.526,
+  "peak_rss_mib": 2621.3,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 6916,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.0017729267814391716,
+     "TM": 0.0013870963803217988
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     368,
+     368
+    ],
+    "condition": [
+     4753.490694287126,
+     5647.908892038146
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.0007709800446489623,
+     "TM": 0.0004788038193332694
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     368,
+     492
+    ],
+    "condition": [
+     5647.908892038146,
+     6454.016218763104
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.0003096156515342016,
+     "TM": 0.00016970701800247308
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     492,
+     768
+    ],
+    "condition": [
+     6454.016218763104,
+     21053.466160831344
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00039626989890798194,
+     "TM": 0.00021785649566956634
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     616,
+     616
+    ],
+    "condition": [
+     6431.361008614491,
+     12418.076565547502
+    ]
+   },
+   {
+    "change": {
+     "TE": 0.00018370055198052478,
+     "TM": 8.518991881026421e-05
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     616,
+     942
+    ],
+    "condition": [
+     12418.076565547502,
+     25580.075362253396
+    ]
+   },
+   {
+    "change": {
+     "TE": 7.662813713644232e-05,
+     "TM": 2.7938721572192075e-05
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     942,
+     1482
+    ],
+    "condition": [
+     25580.075362253396,
+     85489.00693425488
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 4.417092450799947e-05,
+   "TM": 1.3372731277033069e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.0017729267814391716,
+  "last_change": {
+   "TE": 7.662813713644232e-05,
+   "TM": 2.7938721572192075e-05
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 4,
+  "wall_s": 90.713,
+  "peak_rss_mib": 2610.8,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00011925 exceeds limit 0.0001 Earlier adaptive attempt (coarsening 4): Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.000174496 exceeds limit 0.0001; RMS phase delta 0.0208781 deg exceeds limit 0.02 deg. Earlier adaptive attempt (coarsening 8): Certified 2-D mesh convergence failed: RMS dB delta 0.0104183 exceeds limit 0.002; Max |dB| delta 0.0517368 exceeds limit 0.01; RMS normalized complex",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "mixed15",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 8,
+  "wall_s": 10.809,
+  "peak_rss_mib": 716.6,
+  "published": true,
+  "refusal": null,
+  "degree": 3,
+  "unknowns": 3214,
+  "hp_used": true,
+  "solves": 1,
+  "pairs": [
+   {
+    "change": {
+     "TE": 0.00012010501698746545,
+     "TM": 0.00021519674438195337
+    },
+    "degrees": [
+     2,
+     3
+    ],
+    "panels": [
+     510,
+     510
+    ],
+    "condition": [
+     31110.144468304334,
+     46004.96008726362
+    ]
+   },
+   {
+    "change": {
+     "TE": 2.099920067846799e-06,
+     "TM": 2.9875749953124815e-06
+    },
+    "degrees": [
+     3,
+     3
+    ],
+    "panels": [
+     510,
+     662
+    ],
+    "condition": [
+     46004.96008726362,
+     42839.206891193215
+    ]
+   }
+  ],
+  "reference_uncertainty": {
+   "TE": 1.3e-05,
+   "TM": 2.8e-06
+  },
+  "reference_admissible": true,
+  "error": {
+   "TE": 5.6127159555592974e-05,
+   "TM": 2.6290549699941728e-05
+  },
+  "by_polarization": {
+   "TE": "correct",
+   "TM": "correct"
+  },
+  "outcome": "correct",
+  "reported_change": 0.00021519674438195337,
+  "last_change": {
+   "TE": 2.099920067846799e-06,
+   "TM": 2.9875749953124815e-06
+  }
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 0,
+  "wall_s": 0.879,
+  "peak_rss_mib": 142.3,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 0.02; Max |dB| delta 6.29854 exceeds limit 0.1; RMS normalized complex-field delta 0.0499705 exceeds limit 0.0005; Max normalized complex-field delta 0.105037 exceeds limit 0.001; RMS phase delta 13.3469 deg exceeds limit 0.2 deg; Max phase delta 70.4024 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 12,
+  "wall_s": 1.787,
+  "peak_rss_mib": 157.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.541687 exceeds limit 0.02; Max |dB| delta 2.2193 exceeds limit 0.1; RMS normalized complex-field delta 0.0189604 exceeds limit 0.0005; Max normalized complex-field delta 0.0398839 exceeds limit 0.001; RMS phase delta 4.43893 deg exceeds limit 0.2 deg; Max phase delta 25.0644 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 2,
+  "wall_s": 0.922,
+  "peak_rss_mib": 148.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.03942 exceeds limit 0.02; Max |dB| delta 4.62662 exceeds limit 0.1; RMS normalized complex-field delta 0.0325681 exceeds limit 0.0005; Max normalized complex-field delta 0.0685258 exceeds limit 0.001; RMS phase delta 8.75609 deg exceeds limit 0.2 deg; Max phase delta 49.9329 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 4,
+  "wall_s": 0.879,
+  "peak_rss_mib": 147.8,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.396503 exceeds limit 0.02; Max |dB| delta 1.59195 exceeds limit 0.1; RMS normalized complex-field delta 0.013792 exceeds limit 0.0005; Max normalized complex-field delta 0.0291393 exceeds limit 0.001; RMS phase delta 3.36533 deg exceeds limit 0.2 deg; Max phase delta 18.8068 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.001,
+  "layers": 8,
+  "wall_s": 1.129,
+  "peak_rss_mib": 153.6,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.543609 exceeds limit 0.02; Max |dB| delta 2.23005 exceeds limit 0.1; RMS normalized complex-field delta 0.0189914 exceeds limit 0.0005; Max normalized complex-field delta 0.0399409 exceeds limit 0.001; RMS phase delta 4.4317 deg exceeds limit 0.2 deg; Max phase delta 25.0134 deg exceeds limit 1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": true,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 0,
+  "wall_s": 0.908,
+  "peak_rss_mib": 149.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 0.002; Max |dB| delta 6.29854 exceeds limit 0.01; RMS normalized complex-field delta 0.0499705 exceeds limit 5e-05; Max normalized complex-field delta 0.105037 exceeds limit 0.0001; RMS phase delta 13.3469 deg exceeds limit 0.02 deg; Max phase delta 70.4024 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 12,
+  "wall_s": 1.68,
+  "peak_rss_mib": 156.2,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.541687 exceeds limit 0.002; Max |dB| delta 2.2193 exceeds limit 0.01; RMS normalized complex-field delta 0.0189604 exceeds limit 5e-05; Max normalized complex-field delta 0.0398839 exceeds limit 0.0001; RMS phase delta 4.43893 deg exceeds limit 0.02 deg; Max phase delta 25.0644 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 2,
+  "wall_s": 0.828,
+  "peak_rss_mib": 149.9,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.03942 exceeds limit 0.002; Max |dB| delta 4.62662 exceeds limit 0.01; RMS normalized complex-field delta 0.0325681 exceeds limit 5e-05; Max normalized complex-field delta 0.0685258 exceeds limit 0.0001; RMS phase delta 8.75609 deg exceeds limit 0.02 deg; Max phase delta 49.9329 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 4,
+  "wall_s": 0.896,
+  "peak_rss_mib": 148.8,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.396503 exceeds limit 0.002; Max |dB| delta 1.59195 exceeds limit 0.01; RMS normalized complex-field delta 0.013792 exceeds limit 5e-05; Max normalized complex-field delta 0.0291393 exceeds limit 0.0001; RMS phase delta 3.36533 deg exceeds limit 0.02 deg; Max phase delta 18.8068 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ },
+ {
+  "study": "grading",
+  "route": "S",
+  "fixture": "twin",
+  "encoding": "w20",
+  "target": 0.0001,
+  "layers": 8,
+  "wall_s": 1.21,
+  "peak_rss_mib": 153.4,
+  "published": false,
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.543609 exceeds limit 0.002; Max |dB| delta 2.23005 exceeds limit 0.01; RMS normalized complex-field delta 0.0189914 exceeds limit 5e-05; Max normalized complex-field delta 0.0399409 exceeds limit 0.0001; RMS phase delta 4.4317 deg exceeds limit 0.02 deg; Max phase delta 25.0134 deg exceeds limit 0.1 deg",
+  "degree": null,
+  "unknowns": null,
+  "hp_used": null,
+  "solves": 0,
+  "pairs": null,
+  "reference_uncertainty": {
+   "TE": 3.9616170804708635e-05,
+   "TM": 1.3595776593238735e-07
+  },
+  "reference_admissible": false,
+  "outcome": "refused"
+ }
+]

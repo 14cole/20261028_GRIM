@@ -1,0 +1,576 @@
+notch 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0255
+notch 6 0.001 A correct 2 {'TE': '3.7e-04', 'TM': '2.1e-04'} 
+notch 6 0.001 B correct 3 {'TE': '2.6e-04', 'TM': '1.6e-04'} 
+notch 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0255
+notch 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0024
+notch 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0036
+notch 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 8 0.001 A correct 2 {'TE': '2.7e-04', 'TM': '1.6e-04'} 
+notch 8 0.001 B correct 3 {'TE': '2.0e-04', 'TM': '1.2e-04'} 
+notch 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0151
+notch 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0026
+notch 10 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 10 0.001 A correct 2 {'TE': '2.2e-04', 'TM': '1.3e-04'} 
+notch 10 0.001 B correct 3 {'TE': '1.6e-04', 'TM': '1.0e-04'} 
+notch 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0099
+notch 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0021
+notch 12 0.001 S correct 1 {'TE': '7.7e-04', 'TM': '2.8e-04'} 
+notch 12 0.001 A correct 2 {'TE': '1.7e-04', 'TM': '1.0e-04'} 
+notch 12 0.001 B correct 3 {'TE': '1.2e-04', 'TM': '8.1e-05'} 
+notch 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0059
+notch 12 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+notch 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 14 0.001 S correct 1 {'TE': '6.4e-04', 'TM': '2.4e-04'} 
+notch 14 0.001 A correct 2 {'TE': '1.5e-04', 'TM': '8.9e-05'} 
+notch 14 0.001 B correct 3 {'TE': '1.1e-04', 'TM': '7.0e-05'} 
+notch 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0049
+notch 14 0.0001 A wrong 2 {'TE': '1.5e-04', 'TM': '8.9e-05'} 
+notch 14 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 16 0.001 S correct 1 {'TE': '5.3e-04', 'TM': '2.1e-04'} 
+notch 16 0.001 A correct 2 {'TE': '1.3e-04', 'TM': '7.7e-05'} 
+notch 16 0.001 B correct 3 {'TE': '9.0e-05', 'TM': '6.0e-05'} 
+notch 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0036
+notch 16 0.0001 A wrong 2 {'TE': '1.3e-04', 'TM': '7.7e-05'} 
+notch 16 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+notch 18 0.001 S correct 1 {'TE': '4.5e-04', 'TM': '1.9e-04'} 
+notch 18 0.001 A correct 2 {'TE': '1.1e-04', 'TM': '6.8e-05'} 
+notch 18 0.001 B correct 3 {'TE': '8.0e-05', 'TM': '5.3e-05'} 
+notch 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0030
+notch 18 0.0001 A wrong 2 {'TE': '1.1e-04', 'TM': '6.8e-05'} 
+notch 18 0.0001 B correct 3 {'TE': '8.0e-05', 'TM': '5.3e-05'} 
+notch 20 0.001 S correct 1 {'TE': '4.0e-04', 'TM': '1.7e-04'} 
+notch 20 0.001 A correct 2 {'TE': '9.9e-05', 'TM': '6.1e-05'} 
+notch 20 0.001 B correct 3 {'TE': '7.2e-05', 'TM': '4.8e-05'} 
+notch 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0026
+notch 20 0.0001 A undecided 2 {'TE': '9.9e-05', 'TM': '6.1e-05'} 
+notch 20 0.0001 B correct 3 {'TE': '7.2e-05', 'TM': '4.8e-05'} 
+notch 24 0.001 S correct 1 {'TE': '3.1e-04', 'TM': '1.4e-04'} 
+notch 24 0.001 A correct 2 {'TE': '7.9e-05', 'TM': '5.0e-05'} 
+notch 24 0.001 B correct 3 {'TE': '5.8e-05', 'TM': '3.9e-05'} 
+notch 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0021
+notch 24 0.0001 A correct 2 {'TE': '7.9e-05', 'TM': '5.0e-05'} 
+notch 24 0.0001 B correct 3 {'TE': '5.8e-05', 'TM': '3.9e-05'} 
+notch 28 0.001 S correct 1 {'TE': '2.6e-04', 'TM': '1.2e-04'} 
+notch 28 0.001 A correct 2 {'TE': '6.7e-05', 'TM': '4.2e-05'} 
+notch 28 0.001 B correct 3 {'TE': '4.8e-05', 'TM': '3.3e-05'} 
+notch 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 28 0.0001 A correct 2 {'TE': '6.7e-05', 'TM': '4.2e-05'} 
+notch 28 0.0001 B correct 3 {'TE': '4.8e-05', 'TM': '3.3e-05'} 
+notch 32 0.001 S correct 1 {'TE': '1.9e-04', 'TM': '1.0e-04'} 
+notch 32 0.001 A correct 2 {'TE': '5.2e-05', 'TM': '3.6e-05'} 
+notch 32 0.001 B correct 3 {'TE': '4.1e-05', 'TM': '2.9e-05'} 
+notch 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+notch 32 0.0001 A correct 2 {'TE': '5.2e-05', 'TM': '3.6e-05'} 
+notch 32 0.0001 B correct 3 {'TE': '4.1e-05', 'TM': '2.9e-05'} 
+notch 40 0.001 S correct 1 {'TE': '8.5e-05', 'TM': '4.2e-05'} 
+notch 40 0.001 A correct 2 {'TE': '2.0e-05', 'TM': '1.3e-05'} 
+notch 40 0.001 B correct 3 {'TE': '3.2e-05', 'TM': '2.2e-05'} 
+notch 40 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0020
+notch 40 0.0001 A correct 2 {'TE': '2.0e-05', 'TM': '1.3e-05'} 
+notch 40 0.0001 B correct 3 {'TE': '3.2e-05', 'TM': '2.2e-05'} 
+coated_tri 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0541
+coated_tri 6 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.11
+coated_tri 6 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.14
+coated_tri 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0541
+coated_tri 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0127
+coated_tri 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0164
+coated_tri 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0344
+coated_tri 8 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+coated_tri 8 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+coated_tri 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0344
+coated_tri 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0092
+coated_tri 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0113
+coated_tri 10 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0256
+coated_tri 10 0.001 A correct 2 {'TE': '8.3e-04', 'TM': '6.8e-04'} 
+coated_tri 10 0.001 B correct 3 {'TE': '8.0e-04', 'TM': '6.0e-04'} 
+coated_tri 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0256
+coated_tri 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0072
+coated_tri 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0081
+coated_tri 12 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.13
+coated_tri 12 0.001 A correct 2 {'TE': '6.9e-04', 'TM': '5.2e-04'} 
+coated_tri 12 0.001 B correct 3 {'TE': '5.5e-04', 'TM': '3.8e-04'} 
+coated_tri 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0156
+coated_tri 12 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0047
+coated_tri 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0059
+coated_tri 14 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.10
+coated_tri 14 0.001 A correct 2 {'TE': '5.4e-04', 'TM': '4.0e-04'} 
+coated_tri 14 0.001 B correct 3 {'TE': '4.3e-04', 'TM': '3.0e-04'} 
+coated_tri 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0121
+coated_tri 14 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0037
+coated_tri 14 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0047
+coated_tri 16 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+coated_tri 16 0.001 A correct 2 {'TE': '5.5e-04', 'TM': '4.0e-04'} 
+coated_tri 16 0.001 B correct 3 {'TE': '4.3e-04', 'TM': '2.9e-04'} 
+coated_tri 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0113
+coated_tri 16 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0034
+coated_tri 16 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0043
+coated_tri 18 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+coated_tri 18 0.001 A correct 2 {'TE': '4.6e-04', 'TM': '3.3e-04'} 
+coated_tri 18 0.001 B correct 3 {'TE': '3.1e-04', 'TM': '2.1e-04'} 
+coated_tri 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0080
+coated_tri 18 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0025
+coated_tri 18 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0033
+coated_tri 20 0.001 S undecided 1 {'TE': '1.0e-03', 'TM': '9.0e-04'} 
+coated_tri 20 0.001 A correct 2 {'TE': '3.3e-04', 'TM': '2.4e-04'} 
+coated_tri 20 0.001 B correct 3 {'TE': '2.7e-04', 'TM': '1.8e-04'} 
+coated_tri 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0072
+coated_tri 20 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0023
+coated_tri 20 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0029
+coated_tri 24 0.001 S correct 1 {'TE': '7.8e-04', 'TM': '6.9e-04'} 
+coated_tri 24 0.001 A correct 2 {'TE': '2.6e-04', 'TM': '1.8e-04'} 
+coated_tri 24 0.001 B correct 3 {'TE': '2.1e-04', 'TM': '1.3e-04'} 
+coated_tri 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0055
+coated_tri 24 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.01
+coated_tri 24 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0022
+coated_tri 28 0.001 S correct 1 {'TE': '2.9e-04', 'TM': '2.8e-04'} 
+coated_tri 28 0.001 A correct 2 {'TE': '9.6e-05', 'TM': '7.4e-05'} 
+coated_tri 28 0.001 B correct 3 {'TE': '1.7e-04', 'TM': '1.1e-04'} 
+coated_tri 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0079
+coated_tri 28 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0025
+coated_tri 28 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.01
+coated_tri 32 0.001 S correct 1 {'TE': '2.4e-04', 'TM': '2.3e-04'} 
+coated_tri 32 0.001 A correct 2 {'TE': '8.0e-05', 'TM': '6.1e-05'} 
+coated_tri 32 0.001 B correct 3 {'TE': '1.4e-04', 'TM': '8.7e-05'} 
+coated_tri 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0066
+coated_tri 32 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0021
+coated_tri 32 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.01
+coated_tri 40 0.001 S correct 3 {'TE': '1.5e-04', 'TM': '1.5e-04'} 
+coated_tri 40 0.001 A correct 2 {'TE': '5.9e-05', 'TM': '4.4e-05'} 
+coated_tri 40 0.001 B correct 3 {'TE': '4.6e-05', 'TM': '3.7e-05'} 
+coated_tri 40 0.0001 S correct 3 {'TE': '9.9e-06', 'TM': '1.0e-05'} 
+coated_tri 40 0.0001 A correct 2 {'TE': '5.9e-05', 'TM': '4.4e-05'} 
+coated_tri 40 0.0001 B correct 3 {'TE': '4.6e-05', 'TM': '3.7e-05'} 
+junction 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+junction 6 0.001 A correct 2 {'TE': '2.5e-04', 'TM': '7.3e-05'} 
+junction 6 0.001 B correct 3 {'TE': '2.1e-04', 'TM': '6.5e-05'} 
+junction 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0166
+junction 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+junction 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0024
+junction 8 0.001 S correct 1 {'TE': '6.6e-04', 'TM': '1.3e-04'} 
+junction 8 0.001 A correct 2 {'TE': '2.0e-04', 'TM': '5.5e-05'} 
+junction 8 0.001 B correct 3 {'TE': '1.6e-04', 'TM': '4.6e-05'} 
+junction 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0134
+junction 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+junction 10 0.001 S correct 1 {'TE': '4.6e-04', 'TM': '9.3e-05'} 
+junction 10 0.001 A correct 2 {'TE': '1.5e-04', 'TM': '3.9e-05'} 
+junction 10 0.001 B correct 3 {'TE': '1.2e-04', 'TM': '3.4e-05'} 
+junction 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0072
+junction 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+junction 12 0.001 S correct 1 {'TE': '3.9e-04', 'TM': '8.7e-05'} 
+junction 12 0.001 A correct 2 {'TE': '1.3e-04', 'TM': '3.3e-05'} 
+junction 12 0.001 B correct 3 {'TE': '1.0e-04', 'TM': '2.9e-05'} 
+junction 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0036
+junction 12 0.0001 A wrong 2 {'TE': '1.3e-04', 'TM': '3.3e-05'} 
+junction 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 14 0.001 S correct 1 {'TE': '3.4e-04', 'TM': '7.4e-05'} 
+junction 14 0.001 A correct 2 {'TE': '1.1e-04', 'TM': '2.8e-05'} 
+junction 14 0.001 B correct 3 {'TE': '8.7e-05', 'TM': '2.3e-05'} 
+junction 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0034
+junction 14 0.0001 A wrong 2 {'TE': '1.1e-04', 'TM': '2.8e-05'} 
+junction 14 0.0001 B correct 3 {'TE': '8.7e-05', 'TM': '2.3e-05'} 
+junction 16 0.001 S correct 1 {'TE': '2.8e-04', 'TM': '6.1e-05'} 
+junction 16 0.001 A correct 2 {'TE': '9.5e-05', 'TM': '2.3e-05'} 
+junction 16 0.001 B correct 3 {'TE': '7.6e-05', 'TM': '2.0e-05'} 
+junction 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0026
+junction 16 0.0001 A correct 2 {'TE': '9.5e-05', 'TM': '2.3e-05'} 
+junction 16 0.0001 B correct 3 {'TE': '7.6e-05', 'TM': '2.0e-05'} 
+junction 18 0.001 S correct 1 {'TE': '2.4e-04', 'TM': '5.2e-05'} 
+junction 18 0.001 A correct 2 {'TE': '8.4e-05', 'TM': '2.1e-05'} 
+junction 18 0.001 B correct 3 {'TE': '6.6e-05', 'TM': '1.8e-05'} 
+junction 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0022
+junction 18 0.0001 A correct 2 {'TE': '8.4e-05', 'TM': '2.1e-05'} 
+junction 18 0.0001 B correct 3 {'TE': '6.6e-05', 'TM': '1.8e-05'} 
+junction 20 0.001 S correct 1 {'TE': '2.2e-04', 'TM': '4.6e-05'} 
+junction 20 0.001 A correct 2 {'TE': '7.5e-05', 'TM': '1.8e-05'} 
+junction 20 0.001 B correct 3 {'TE': '5.9e-05', 'TM': '1.6e-05'} 
+junction 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+junction 20 0.0001 A correct 2 {'TE': '7.5e-05', 'TM': '1.8e-05'} 
+junction 20 0.0001 B correct 3 {'TE': '5.9e-05', 'TM': '1.6e-05'} 
+junction 24 0.001 S correct 1 {'TE': '1.8e-04', 'TM': '3.8e-05'} 
+junction 24 0.001 A correct 2 {'TE': '6.3e-05', 'TM': '1.5e-05'} 
+junction 24 0.001 B correct 3 {'TE': '4.9e-05', 'TM': '1.3e-05'} 
+junction 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 24 0.0001 A correct 2 {'TE': '6.3e-05', 'TM': '1.5e-05'} 
+junction 24 0.0001 B correct 3 {'TE': '4.9e-05', 'TM': '1.3e-05'} 
+junction 28 0.001 S correct 1 {'TE': '1.4e-04', 'TM': '2.9e-05'} 
+junction 28 0.001 A correct 2 {'TE': '4.8e-05', 'TM': '1.2e-05'} 
+junction 28 0.001 B correct 3 {'TE': '4.1e-05', 'TM': '1.1e-05'} 
+junction 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 28 0.0001 A correct 2 {'TE': '4.8e-05', 'TM': '1.2e-05'} 
+junction 28 0.0001 B correct 3 {'TE': '4.1e-05', 'TM': '1.1e-05'} 
+junction 32 0.001 S correct 1 {'TE': '1.2e-04', 'TM': '2.5e-05'} 
+junction 32 0.001 A correct 2 {'TE': '4.1e-05', 'TM': '1.1e-05'} 
+junction 32 0.001 B correct 3 {'TE': '3.5e-05', 'TM': '9.2e-06'} 
+junction 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+junction 32 0.0001 A correct 2 {'TE': '4.1e-05', 'TM': '1.1e-05'} 
+junction 32 0.0001 B correct 3 {'TE': '3.5e-05', 'TM': '9.2e-06'} 
+junction 40 0.001 S correct 1 {'TE': '9.0e-05', 'TM': '2.0e-05'} 
+junction 40 0.001 A correct 2 {'TE': '3.2e-05', 'TM': '8.2e-06'} 
+junction 40 0.001 B correct 3 {'TE': '2.5e-05', 'TM': '7.0e-06'} 
+junction 40 0.0001 S correct 1 {'TE': '9.0e-05', 'TM': '2.0e-05'} 
+junction 40 0.0001 A correct 2 {'TE': '3.2e-05', 'TM': '8.2e-06'} 
+junction 40 0.0001 B correct 3 {'TE': '2.5e-05', 'TM': '7.0e-06'} 
+diel_pent 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+diel_pent 6 0.001 A correct 2 {'TE': '6.3e-05', 'TM': '2.2e-05'} 
+diel_pent 6 0.001 B correct 3 {'TE': '5.4e-05', 'TM': '1.6e-05'} 
+diel_pent 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0197
+diel_pent 6 0.0001 A correct 2 {'TE': '6.3e-05', 'TM': '2.2e-05'} 
+diel_pent 6 0.0001 B correct 3 {'TE': '5.4e-05', 'TM': '1.6e-05'} 
+diel_pent 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+diel_pent 8 0.001 A correct 2 {'TE': '3.7e-05', 'TM': '1.2e-05'} 
+diel_pent 8 0.001 B correct 3 {'TE': '3.3e-05', 'TM': '9.5e-06'} 
+diel_pent 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0088
+diel_pent 8 0.0001 A correct 2 {'TE': '3.7e-05', 'TM': '1.2e-05'} 
+diel_pent 8 0.0001 B correct 3 {'TE': '3.3e-05', 'TM': '9.5e-06'} 
+diel_pent 10 0.001 S correct 1 {'TE': '2.5e-04', 'TM': '2.8e-04'} 
+diel_pent 10 0.001 A correct 2 {'TE': '2.4e-05', 'TM': '7.7e-06'} 
+diel_pent 10 0.001 B correct 3 {'TE': '2.1e-05', 'TM': '5.2e-06'} 
+diel_pent 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0041
+diel_pent 10 0.0001 A correct 2 {'TE': '2.4e-05', 'TM': '7.7e-06'} 
+diel_pent 10 0.0001 B correct 3 {'TE': '2.1e-05', 'TM': '5.2e-06'} 
+diel_pent 12 0.001 S correct 1 {'TE': '1.5e-04', 'TM': '1.7e-04'} 
+diel_pent 12 0.001 A correct 2 {'TE': '1.8e-05', 'TM': '5.1e-06'} 
+diel_pent 12 0.001 B correct 3 {'TE': '1.5e-05', 'TM': '3.3e-06'} 
+diel_pent 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0024
+diel_pent 12 0.0001 A correct 2 {'TE': '1.8e-05', 'TM': '5.1e-06'} 
+diel_pent 12 0.0001 B correct 3 {'TE': '1.5e-05', 'TM': '3.3e-06'} 
+diel_pent 14 0.001 S correct 1 {'TE': '9.3e-05', 'TM': '1.1e-04'} 
+diel_pent 14 0.001 A correct 2 {'TE': '1.3e-05', 'TM': '3.6e-06'} 
+diel_pent 14 0.001 B correct 3 {'TE': '1.1e-05', 'TM': '2.2e-06'} 
+diel_pent 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+diel_pent 14 0.0001 A correct 2 {'TE': '1.3e-05', 'TM': '3.6e-06'} 
+diel_pent 14 0.0001 B correct 3 {'TE': '1.1e-05', 'TM': '2.2e-06'} 
+diel_pent 16 0.001 S correct 1 {'TE': '5.9e-05', 'TM': '7.1e-05'} 
+diel_pent 16 0.001 A correct 2 {'TE': '9.7e-06', 'TM': '2.5e-06'} 
+diel_pent 16 0.001 B correct 3 {'TE': '9.1e-06', 'TM': '1.7e-06'} 
+diel_pent 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+diel_pent 16 0.0001 A correct 2 {'TE': '9.7e-06', 'TM': '2.5e-06'} 
+diel_pent 16 0.0001 B correct 3 {'TE': '9.1e-06', 'TM': '1.7e-06'} 
+diel_pent 18 0.001 S correct 1 {'TE': '4.3e-05', 'TM': '5.1e-05'} 
+diel_pent 18 0.001 A correct 2 {'TE': '7.9e-06', 'TM': '1.9e-06'} 
+diel_pent 18 0.001 B correct 3 {'TE': '7.5e-06', 'TM': '1.3e-06'} 
+diel_pent 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+diel_pent 18 0.0001 A correct 2 {'TE': '7.9e-06', 'TM': '1.9e-06'} 
+diel_pent 18 0.0001 B correct 3 {'TE': '7.5e-06', 'TM': '1.3e-06'} 
+diel_pent 20 0.001 S correct 1 {'TE': '3.0e-05', 'TM': '3.7e-05'} 
+diel_pent 20 0.001 A correct 2 {'TE': '6.5e-06', 'TM': '1.5e-06'} 
+diel_pent 20 0.001 B correct 3 {'TE': '6.1e-06', 'TM': '9.5e-07'} 
+diel_pent 20 0.0001 S correct 1 {'TE': '3.0e-05', 'TM': '3.7e-05'} 
+diel_pent 20 0.0001 A correct 2 {'TE': '6.5e-06', 'TM': '1.5e-06'} 
+diel_pent 20 0.0001 B correct 3 {'TE': '6.1e-06', 'TM': '9.5e-07'} 
+diel_pent 24 0.001 S correct 1 {'TE': '1.8e-05', 'TM': '2.2e-05'} 
+diel_pent 24 0.001 A correct 2 {'TE': '4.8e-06', 'TM': '9.7e-07'} 
+diel_pent 24 0.001 B correct 3 {'TE': '4.5e-06', 'TM': '6.4e-07'} 
+diel_pent 24 0.0001 S correct 1 {'TE': '1.8e-05', 'TM': '2.2e-05'} 
+diel_pent 24 0.0001 A correct 2 {'TE': '4.8e-06', 'TM': '9.7e-07'} 
+diel_pent 24 0.0001 B correct 3 {'TE': '4.5e-06', 'TM': '6.4e-07'} 
+diel_pent 28 0.001 S correct 1 {'TE': '1.1e-05', 'TM': '1.4e-05'} 
+diel_pent 28 0.001 A correct 2 {'TE': '3.5e-06', 'TM': '6.5e-07'} 
+diel_pent 28 0.001 B correct 3 {'TE': '3.3e-06', 'TM': '4.3e-07'} 
+diel_pent 28 0.0001 S correct 1 {'TE': '1.1e-05', 'TM': '1.4e-05'} 
+diel_pent 28 0.0001 A correct 2 {'TE': '3.5e-06', 'TM': '6.5e-07'} 
+diel_pent 28 0.0001 B correct 3 {'TE': '3.3e-06', 'TM': '4.3e-07'} 
+diel_pent 32 0.001 S correct 1 {'TE': '7.3e-06', 'TM': '9.3e-06'} 
+diel_pent 32 0.001 A correct 2 {'TE': '2.8e-06', 'TM': '4.8e-07'} 
+diel_pent 32 0.001 B correct 3 {'TE': '2.7e-06', 'TM': '3.3e-07'} 
+diel_pent 32 0.0001 S correct 1 {'TE': '7.3e-06', 'TM': '9.3e-06'} 
+diel_pent 32 0.0001 A correct 2 {'TE': '2.8e-06', 'TM': '4.8e-07'} 
+diel_pent 32 0.0001 B correct 3 {'TE': '2.7e-06', 'TM': '3.3e-07'} 
+diel_pent 40 0.001 S correct 1 {'TE': '3.9e-06', 'TM': '4.8e-06'} 
+diel_pent 40 0.001 A correct 2 {'TE': '1.9e-06', 'TM': '2.9e-07'} 
+diel_pent 40 0.001 B correct 3 {'TE': '1.8e-06', 'TM': '2.0e-07'} 
+diel_pent 40 0.0001 S correct 1 {'TE': '3.9e-06', 'TM': '4.8e-06'} 
+diel_pent 40 0.0001 A correct 2 {'TE': '1.9e-06', 'TM': '2.9e-07'} 
+diel_pent 40 0.0001 B correct 3 {'TE': '1.8e-06', 'TM': '2.0e-07'} 
+wedge 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 6 0.001 A correct 2 {'TE': '4.6e-04', 'TM': '4.3e-04'} 
+wedge 6 0.001 B correct 3 {'TE': '3.5e-04', 'TM': '3.1e-04'} 
+wedge 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0189
+wedge 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0030
+wedge 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0038
+wedge 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+wedge 8 0.001 A correct 2 {'TE': '3.0e-04', 'TM': '2.6e-04'} 
+wedge 8 0.001 B correct 3 {'TE': '2.4e-04', 'TM': '2.1e-04'} 
+wedge 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0102
+wedge 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0024
+wedge 10 0.001 S correct 1 {'TE': '8.2e-04', 'TM': '9.1e-04'} 
+wedge 10 0.001 A correct 2 {'TE': '2.2e-04', 'TM': '2.0e-04'} 
+wedge 10 0.001 B correct 3 {'TE': '1.6e-04', 'TM': '1.3e-04'} 
+wedge 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0064
+wedge 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 12 0.001 S correct 1 {'TE': '6.4e-04', 'TM': '6.8e-04'} 
+wedge 12 0.001 A correct 2 {'TE': '1.8e-04', 'TM': '1.5e-04'} 
+wedge 12 0.001 B correct 3 {'TE': '1.3e-04', 'TM': '9.9e-05'} 
+wedge 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0047
+wedge 12 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 14 0.001 S correct 1 {'TE': '5.1e-04', 'TM': '5.1e-04'} 
+wedge 14 0.001 A correct 2 {'TE': '1.4e-04', 'TM': '1.1e-04'} 
+wedge 14 0.001 B correct 3 {'TE': '1.0e-04', 'TM': '7.7e-05'} 
+wedge 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0035
+wedge 14 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+wedge 14 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 16 0.001 S correct 1 {'TE': '4.2e-04', 'TM': '4.1e-04'} 
+wedge 16 0.001 A correct 2 {'TE': '1.1e-04', 'TM': '8.8e-05'} 
+wedge 16 0.001 B correct 3 {'TE': '8.3e-05', 'TM': '5.9e-05'} 
+wedge 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0027
+wedge 16 0.0001 A wrong 2 {'TE': '1.1e-04', 'TM': '8.8e-05'} 
+wedge 16 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 18 0.001 S correct 1 {'TE': '3.6e-04', 'TM': '3.5e-04'} 
+wedge 18 0.001 A correct 2 {'TE': '9.9e-05', 'TM': '7.6e-05'} 
+wedge 18 0.001 B correct 3 {'TE': '7.4e-05', 'TM': '5.2e-05'} 
+wedge 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0023
+wedge 18 0.0001 A correct 2 {'TE': '9.9e-05', 'TM': '7.6e-05'} 
+wedge 18 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+wedge 20 0.001 S correct 1 {'TE': '3.1e-04', 'TM': '2.9e-04'} 
+wedge 20 0.001 A correct 2 {'TE': '8.4e-05', 'TM': '6.1e-05'} 
+wedge 20 0.001 B correct 3 {'TE': '6.2e-05', 'TM': '4.1e-05'} 
+wedge 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 20 0.0001 A correct 2 {'TE': '8.4e-05', 'TM': '6.1e-05'} 
+wedge 20 0.0001 B correct 3 {'TE': '6.2e-05', 'TM': '4.1e-05'} 
+wedge 24 0.001 S correct 1 {'TE': '2.4e-04', 'TM': '2.1e-04'} 
+wedge 24 0.001 A correct 2 {'TE': '6.5e-05', 'TM': '4.5e-05'} 
+wedge 24 0.001 B correct 3 {'TE': '4.9e-05', 'TM': '3.1e-05'} 
+wedge 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 24 0.0001 A correct 2 {'TE': '6.5e-05', 'TM': '4.5e-05'} 
+wedge 24 0.0001 B correct 3 {'TE': '4.9e-05', 'TM': '3.1e-05'} 
+wedge 28 0.001 S correct 1 {'TE': '1.8e-04', 'TM': '1.7e-04'} 
+wedge 28 0.001 A correct 2 {'TE': '5.1e-05', 'TM': '3.5e-05'} 
+wedge 28 0.001 B correct 3 {'TE': '3.9e-05', 'TM': '2.4e-05'} 
+wedge 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 28 0.0001 A correct 2 {'TE': '5.1e-05', 'TM': '3.5e-05'} 
+wedge 28 0.0001 B correct 3 {'TE': '3.9e-05', 'TM': '2.4e-05'} 
+wedge 32 0.001 S correct 1 {'TE': '1.5e-04', 'TM': '1.3e-04'} 
+wedge 32 0.001 A correct 2 {'TE': '4.2e-05', 'TM': '2.7e-05'} 
+wedge 32 0.001 B correct 3 {'TE': '3.2e-05', 'TM': '1.9e-05'} 
+wedge 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+wedge 32 0.0001 A correct 2 {'TE': '4.2e-05', 'TM': '2.7e-05'} 
+wedge 32 0.0001 B correct 3 {'TE': '3.2e-05', 'TM': '1.9e-05'} 
+wedge 40 0.001 S correct 3 {'TE': '2.1e-04', 'TM': '1.5e-04'} 
+wedge 40 0.001 A correct 2 {'TE': '2.3e-05', 'TM': '1.6e-05'} 
+wedge 40 0.001 B correct 3 {'TE': '2.3e-05', 'TM': '1.3e-05'} 
+wedge 40 0.0001 S correct 3 {'TE': '8.3e-06', 'TM': '5.5e-06'} 
+wedge 40 0.0001 A correct 2 {'TE': '2.3e-05', 'TM': '1.6e-05'} 
+wedge 40 0.0001 B correct 3 {'TE': '2.3e-05', 'TM': '1.3e-05'} 
+gap 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0208
+gap 6 0.001 A correct 2 {'TE': '4.2e-04', 'TM': '4.3e-04'} 
+gap 6 0.001 B correct 3 {'TE': '2.9e-04', 'TM': '2.8e-04'} 
+gap 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0208
+gap 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0025
+gap 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0034
+gap 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+gap 8 0.001 A correct 2 {'TE': '2.7e-04', 'TM': '2.6e-04'} 
+gap 8 0.001 B correct 3 {'TE': '2.2e-04', 'TM': '2.1e-04'} 
+gap 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0102
+gap 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0045
+gap 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0042
+gap 10 0.001 S correct 1 {'TE': '7.6e-04', 'TM': '8.9e-04'} 
+gap 10 0.001 A correct 2 {'TE': '2.0e-04', 'TM': '2.0e-04'} 
+gap 10 0.001 B correct 3 {'TE': '1.5e-04', 'TM': '1.3e-04'} 
+gap 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0108
+gap 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 12 0.001 S correct 1 {'TE': '5.5e-04', 'TM': '6.6e-04'} 
+gap 12 0.001 A correct 2 {'TE': '1.5e-04', 'TM': '1.4e-04'} 
+gap 12 0.001 B correct 3 {'TE': '1.1e-04', 'TM': '9.6e-05'} 
+gap 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0042
+gap 12 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 14 0.001 S correct 1 {'TE': '4.6e-04', 'TM': '5.0e-04'} 
+gap 14 0.001 A correct 2 {'TE': '1.2e-04', 'TM': '1.1e-04'} 
+gap 14 0.001 B correct 3 {'TE': '9.1e-05', 'TM': '7.5e-05'} 
+gap 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0031
+gap 14 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+gap 14 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 16 0.001 S correct 1 {'TE': '3.7e-04', 'TM': '4.1e-04'} 
+gap 16 0.001 A correct 2 {'TE': '1.0e-04', 'TM': '8.7e-05'} 
+gap 16 0.001 B correct 3 {'TE': '7.5e-05', 'TM': '5.9e-05'} 
+gap 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0048
+gap 16 0.0001 A undecided 2 {'TE': '1.0e-04', 'TM': '8.7e-05'} 
+gap 16 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+gap 18 0.001 S correct 1 {'TE': '3.2e-04', 'TM': '3.5e-04'} 
+gap 18 0.001 A correct 2 {'TE': '8.7e-05', 'TM': '7.5e-05'} 
+gap 18 0.001 B correct 3 {'TE': '6.4e-05', 'TM': '5.0e-05'} 
+gap 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0021
+gap 18 0.0001 A correct 2 {'TE': '8.7e-05', 'TM': '7.5e-05'} 
+gap 18 0.0001 B correct 3 {'TE': '6.4e-05', 'TM': '5.0e-05'} 
+gap 20 0.001 S correct 1 {'TE': '2.7e-04', 'TM': '2.8e-04'} 
+gap 20 0.001 A correct 2 {'TE': '7.3e-05', 'TM': '6.0e-05'} 
+gap 20 0.001 B correct 3 {'TE': '5.4e-05', 'TM': '4.0e-05'} 
+gap 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0021
+gap 20 0.0001 A correct 2 {'TE': '7.3e-05', 'TM': '6.0e-05'} 
+gap 20 0.0001 B correct 3 {'TE': '5.4e-05', 'TM': '4.0e-05'} 
+gap 24 0.001 S correct 1 {'TE': '2.1e-04', 'TM': '2.1e-04'} 
+gap 24 0.001 A correct 2 {'TE': '5.6e-05', 'TM': '4.4e-05'} 
+gap 24 0.001 B correct 3 {'TE': '4.2e-05', 'TM': '3.0e-05'} 
+gap 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 24 0.0001 A correct 2 {'TE': '5.6e-05', 'TM': '4.4e-05'} 
+gap 24 0.0001 B correct 3 {'TE': '4.2e-05', 'TM': '3.0e-05'} 
+gap 28 0.001 S correct 1 {'TE': '1.6e-04', 'TM': '1.6e-04'} 
+gap 28 0.001 A correct 2 {'TE': '4.6e-05', 'TM': '3.4e-05'} 
+gap 28 0.001 B correct 3 {'TE': '3.4e-05', 'TM': '2.3e-05'} 
+gap 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+gap 28 0.0001 A correct 2 {'TE': '4.6e-05', 'TM': '3.4e-05'} 
+gap 28 0.0001 B correct 3 {'TE': '3.4e-05', 'TM': '2.3e-05'} 
+gap 32 0.001 S correct 1 {'TE': '1.3e-04', 'TM': '1.3e-04'} 
+gap 32 0.001 A correct 2 {'TE': '3.7e-05', 'TM': '2.7e-05'} 
+gap 32 0.001 B correct 3 {'TE': '2.8e-05', 'TM': '1.8e-05'} 
+gap 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: Max normalized comp
+gap 32 0.0001 A correct 2 {'TE': '3.7e-05', 'TM': '2.7e-05'} 
+gap 32 0.0001 B correct 3 {'TE': '2.8e-05', 'TM': '1.8e-05'} 
+gap 40 0.001 S correct 3 {'TE': '2.2e-04', 'TM': '3.1e-04'} 
+gap 40 0.001 A correct 2 {'TE': '2.5e-05', 'TM': '1.3e-05'} 
+gap 40 0.001 B correct 3 {'TE': '2.0e-05', 'TM': '1.3e-05'} 
+gap 40 0.0001 S correct 3 {'TE': '1.3e-05', 'TM': '1.4e-05'} 
+gap 40 0.0001 A correct 2 {'TE': '2.5e-05', 'TM': '1.3e-05'} 
+gap 40 0.0001 B correct 3 {'TE': '2.0e-05', 'TM': '1.3e-05'} 
+mixed25 6 0.001 S correct 1 {'TE': '5.1e-04', 'TM': '5.1e-04'} 
+mixed25 6 0.001 A correct 2 {'TE': '2.1e-04', 'TM': '1.1e-04'} 
+mixed25 6 0.001 B correct 3 {'TE': '1.6e-04', 'TM': '8.3e-05'} 
+mixed25 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0127
+mixed25 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 8 0.001 S correct 1 {'TE': '5.2e-04', 'TM': '3.4e-04'} 
+mixed25 8 0.001 A correct 2 {'TE': '1.7e-04', 'TM': '8.5e-05'} 
+mixed25 8 0.001 B correct 3 {'TE': '1.2e-04', 'TM': '7.2e-05'} 
+mixed25 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0042
+mixed25 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 10 0.001 S correct 1 {'TE': '3.2e-04', 'TM': '2.2e-04'} 
+mixed25 10 0.001 A correct 2 {'TE': '1.2e-04', 'TM': '5.9e-05'} 
+mixed25 10 0.001 B correct 3 {'TE': '9.9e-05', 'TM': '4.7e-05'} 
+mixed25 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0030
+mixed25 10 0.0001 A wrong 2 {'TE': '1.2e-04', 'TM': '5.9e-05'} 
+mixed25 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 12 0.001 S correct 1 {'TE': '2.5e-04', 'TM': '1.3e-04'} 
+mixed25 12 0.001 A correct 2 {'TE': '9.9e-05', 'TM': '3.9e-05'} 
+mixed25 12 0.001 B correct 3 {'TE': '7.9e-05', 'TM': '3.2e-05'} 
+mixed25 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0020
+mixed25 12 0.0001 A undecided 2 {'TE': '9.9e-05', 'TM': '3.9e-05'} 
+mixed25 12 0.0001 B correct 3 {'TE': '7.9e-05', 'TM': '3.2e-05'} 
+mixed25 14 0.001 S correct 1 {'TE': '2.3e-04', 'TM': '1.1e-04'} 
+mixed25 14 0.001 A correct 2 {'TE': '8.6e-05', 'TM': '3.4e-05'} 
+mixed25 14 0.001 B correct 3 {'TE': '6.8e-05', 'TM': '2.8e-05'} 
+mixed25 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 14 0.0001 A correct 2 {'TE': '8.6e-05', 'TM': '3.4e-05'} 
+mixed25 14 0.0001 B correct 3 {'TE': '6.8e-05', 'TM': '2.8e-05'} 
+mixed25 16 0.001 S correct 1 {'TE': '2.0e-04', 'TM': '9.1e-05'} 
+mixed25 16 0.001 A correct 2 {'TE': '7.3e-05', 'TM': '2.8e-05'} 
+mixed25 16 0.001 B correct 3 {'TE': '5.7e-05', 'TM': '2.3e-05'} 
+mixed25 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 16 0.0001 A correct 2 {'TE': '7.3e-05', 'TM': '2.8e-05'} 
+mixed25 16 0.0001 B correct 3 {'TE': '5.7e-05', 'TM': '2.3e-05'} 
+mixed25 18 0.001 S correct 1 {'TE': '1.8e-04', 'TM': '7.8e-05'} 
+mixed25 18 0.001 A correct 2 {'TE': '6.5e-05', 'TM': '2.5e-05'} 
+mixed25 18 0.001 B correct 3 {'TE': '5.0e-05', 'TM': '2.1e-05'} 
+mixed25 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+mixed25 18 0.0001 A correct 2 {'TE': '6.5e-05', 'TM': '2.5e-05'} 
+mixed25 18 0.0001 B correct 3 {'TE': '5.0e-05', 'TM': '2.1e-05'} 
+mixed25 20 0.001 S correct 1 {'TE': '1.6e-04', 'TM': '6.7e-05'} 
+mixed25 20 0.001 A correct 2 {'TE': '5.8e-05', 'TM': '2.2e-05'} 
+mixed25 20 0.001 B correct 3 {'TE': '4.5e-05', 'TM': '1.8e-05'} 
+mixed25 20 0.0001 S wrong 1 {'TE': '1.6e-04', 'TM': '6.7e-05'} 
+mixed25 20 0.0001 A correct 2 {'TE': '5.8e-05', 'TM': '2.2e-05'} 
+mixed25 20 0.0001 B correct 3 {'TE': '4.5e-05', 'TM': '1.8e-05'} 
+mixed25 24 0.001 S correct 1 {'TE': '1.3e-04', 'TM': '5.1e-05'} 
+mixed25 24 0.001 A correct 2 {'TE': '4.7e-05', 'TM': '1.8e-05'} 
+mixed25 24 0.001 B correct 3 {'TE': '3.6e-05', 'TM': '1.5e-05'} 
+mixed25 24 0.0001 S wrong 1 {'TE': '1.3e-04', 'TM': '5.1e-05'} 
+mixed25 24 0.0001 A correct 2 {'TE': '4.7e-05', 'TM': '1.8e-05'} 
+mixed25 24 0.0001 B correct 3 {'TE': '3.6e-05', 'TM': '1.5e-05'} 
+mixed25 28 0.001 S correct 3 {'TE': '1.5e-04', 'TM': '8.0e-05'} 
+mixed25 28 0.001 A correct 2 {'TE': '3.4e-05', 'TM': '1.5e-05'} 
+mixed25 28 0.001 B correct 3 {'TE': '3.0e-05', 'TM': '1.2e-05'} 
+mixed25 28 0.0001 S correct 3 {'TE': '3.1e-05', 'TM': '1.2e-05'} 
+mixed25 28 0.0001 A correct 2 {'TE': '3.4e-05', 'TM': '1.5e-05'} 
+mixed25 28 0.0001 B correct 3 {'TE': '3.0e-05', 'TM': '1.2e-05'} 
+mixed25 32 0.001 S correct 3 {'TE': '1.0e-04', 'TM': '4.9e-05'} 
+mixed25 32 0.001 A correct 2 {'TE': '3.0e-05', 'TM': '1.3e-05'} 
+mixed25 32 0.001 B correct 3 {'TE': '2.6e-05', 'TM': '1.1e-05'} 
+mixed25 32 0.0001 S correct 3 {'TE': '2.6e-05', 'TM': '1.3e-05'} 
+mixed25 32 0.0001 A correct 2 {'TE': '3.0e-05', 'TM': '1.3e-05'} 
+mixed25 32 0.0001 B correct 3 {'TE': '2.6e-05', 'TM': '1.1e-05'} 
+mixed25 40 0.001 S correct 3 {'TE': '7.5e-05', 'TM': '3.1e-05'} 
+mixed25 40 0.001 A correct 2 {'TE': '2.3e-05', 'TM': '9.8e-06'} 
+mixed25 40 0.001 B correct 3 {'TE': '1.8e-05', 'TM': '8.3e-06'} 
+mixed25 40 0.0001 S correct 3 {'TE': '1.6e-05', 'TM': '8.2e-06'} 
+mixed25 40 0.0001 A correct 2 {'TE': '2.3e-05', 'TM': '9.8e-06'} 
+mixed25 40 0.0001 B correct 3 {'TE': '1.8e-05', 'TM': '8.3e-06'} 
+twin 6 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4904
+twin 6 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1925
+twin 6 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1393
+twin 6 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4904
+twin 6 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1925
+twin 6 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1393
+twin 8 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.0789
+twin 8 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3937
+twin 8 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4355
+twin 8 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.0789
+twin 8 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3937
+twin 8 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4355
+twin 10 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.5783
+twin 10 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS normalized comp
+twin 10 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1226
+twin 10 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.5783
+twin 10 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0165
+twin 10 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1226
+twin 12 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1463
+twin 12 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1810
+twin 12 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1854
+twin 12 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1463
+twin 12 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1810
+twin 12 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1854
+twin 14 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.0595
+twin 14 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1014
+twin 14 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0836
+twin 14 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.0595
+twin 14 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1014
+twin 14 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0836
+twin 16 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.7002
+twin 16 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1507
+twin 16 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1874
+twin 16 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.7002
+twin 16 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1507
+twin 16 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1874
+twin 18 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.6827
+twin 18 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3053
+twin 18 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3845
+twin 18 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.6827
+twin 18 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3053
+twin 18 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3845
+twin 20 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.4857
+twin 20 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3158
+twin 20 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.2964
+twin 20 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.4857
+twin 20 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.3158
+twin 20 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.2964
+twin 24 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.9131
+twin 24 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1109
+twin 24 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0458
+twin 24 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.9131
+twin 24 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1109
+twin 24 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0458
+twin 28 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4463
+twin 28 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1412
+twin 28 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1592
+twin 28 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.4463
+twin 28 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1412
+twin 28 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1592
+twin 32 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1763
+twin 32 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0763
+twin 32 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0936
+twin 32 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.1763
+twin 32 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0763
+twin 32 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0936
+twin 40 0.001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.5269
+twin 40 0.001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0310
+twin 40 0.001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0327
+twin 40 0.0001 S refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.5269
+twin 40 0.0001 A refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0310
+twin 40 0.0001 B refused None {} ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0327

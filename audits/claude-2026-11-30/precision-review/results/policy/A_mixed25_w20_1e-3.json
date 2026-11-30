@@ -1,0 +1,48 @@
+{
+ "route": "A",
+ "fixture": "mixed25",
+ "encoding": "w20",
+ "target": 0.001,
+ "layers": 0,
+ "published": true,
+ "published_degree": 2,
+ "published_panels": 632,
+ "published_unknowns": 2020,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": null,
+ "hp_reason": null,
+ "hp_steps": [],
+ "solves": [
+  {
+   "degree": 2,
+   "panels": 632,
+   "unknowns": 2020,
+   "condition": 13173.040168443951,
+   "seconds": 4.614291455999819,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 3.405087322919156e-05,
+    "TM": 1.5177426760878476e-05
+   },
+   "degrees": [
+    2,
+    2
+   ],
+   "panels": [
+    433,
+    632
+   ],
+   "condition": [
+    6698.194772383867,
+    13173.040168443951
+   ]
+  }
+ ],
+ "wall_s": 4.846,
+ "peak_rss_mib": 410.5
+}
