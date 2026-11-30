@@ -1,0 +1,744 @@
+[
+ {
+  "ghz": 4.2,
+  "ppw": 16,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.05905 exceeds limit 0.02; Max |dB| delta 4.64365 exceeds limit 0.1; RMS normalized com"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 16,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.107066 exceeds limit 0.02; Max |dB| delta 0.753774 exceeds limit 0.1; RMS normalized c"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.170857 exceeds limit 0.02; Max |dB| delta 1.19556 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.170857 exceeds limit 0.016; Max |dB| delta 1.19556 exceeds limit 0.08; RMS normalized "
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 20,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 2.89577 exceeds limit 0.02; Max |dB| delta 14.2168 exceeds limit 0.1; RMS normalized com"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 20,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.119614 exceeds limit 0.02; Max |dB| delta 0.832268 exceeds limit 0.1; RMS normalized c"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.079356 exceeds limit 0.02; Max |dB| delta 0.557609 exceeds limit 0.1; RMS normalized c"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.079356 exceeds limit 0.016; Max |dB| delta 0.557609 exceeds limit 0.08; RMS normalized"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 24,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.39666 exceeds limit 0.02; Max |dB| delta 7.66921 exceeds limit 0.1; RMS normalized com"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 24,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.14415 exceeds limit 0.02; Max |dB| delta 0.980091 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.131203 exceeds limit 0.02; Max |dB| delta 0.89443 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.2,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 7.812278052744778e-06,
+   "TM": 1.3104546412082145e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.131203 exceeds limit 0.016; Max |dB| delta 0.89443 exceeds limit 0.08; RMS normalized "
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 16,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.648872 exceeds limit 0.02; Max |dB| delta 3.28737 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 16,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.112153 exceeds limit 0.02; Max |dB| delta 0.52728 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.137086 exceeds limit 0.02; Max |dB| delta 0.647748 exceeds limit 0.1; RMS normalized c"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.137086 exceeds limit 0.016; Max |dB| delta 0.647748 exceeds limit 0.08; RMS normalized"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 20,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 1.41845 exceeds limit 0.02; Max |dB| delta 8.30185 exceeds limit 0.1; RMS normalized com"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 20,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0337431 exceeds limit 0.02; Max |dB| delta 0.161611 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0273433 exceeds limit 0.02; Max |dB| delta 0.129806 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0273433 exceeds limit 0.016; Max |dB| delta 0.129806 exceeds limit 0.08; RMS normalize"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 24,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.43451 exceeds limit 0.02; Max |dB| delta 2.032 exceeds limit 0.1; RMS normalized compl"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 24,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0516611 exceeds limit 0.02; Max |dB| delta 0.251397 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0469157 exceeds limit 0.02; Max |dB| delta 0.22853 exceeds limit 0.1; RMS normalized c"
+ },
+ {
+  "ghz": 4.3,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 2.6142206277438333e-06,
+   "TM": 1.2829054803607137e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0469157 exceeds limit 0.016; Max |dB| delta 0.22853 exceeds limit 0.08; RMS normalized"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 16,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.288794 exceeds limit 0.02; Max |dB| delta 1.54958 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 16,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0554299 exceeds limit 0.02; Max |dB| delta 0.249668 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0677015 exceeds limit 0.02; Max |dB| delta 0.303285 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0677015 exceeds limit 0.016; Max |dB| delta 0.303285 exceeds limit 0.08; RMS normalize"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 20,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.02; Max |dB| delta 3.31533 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 20,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0010866791590322285,
+   "TM": 2.7436569957327502e-05
+  },
+  "change": {
+   "TE": 0.0009615378320395152,
+   "TM": 2.0107789489535195e-05
+  },
+  "degree": 2,
+  "panels": 204,
+  "unknowns": 408,
+  "outcome": "wrong"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0012726735940647449,
+   "TM": 2.0667453666910317e-05
+  },
+  "change": {
+   "TE": 0.0007773082098962743,
+   "TM": 2.687754793430925e-05
+  },
+  "degree": 3,
+  "panels": 146,
+  "unknowns": 438,
+  "outcome": "wrong"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0012726735940647449,
+   "TM": 2.0667453666910317e-05
+  },
+  "change": {
+   "TE": 0.0007773082098962743,
+   "TM": 2.687754793430925e-05
+  },
+  "degree": 3,
+  "panels": 146,
+  "unknowns": 438,
+  "outcome": "wrong"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 24,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0822882 exceeds limit 0.02; Max |dB| delta 0.418309 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 24,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0221936 exceeds limit 0.02; RMS normalized complex-field delta 0.000589326 exceeds lim"
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0242931 exceeds limit 0.02; Max |dB| delta 0.105722 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.4,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 1.2884021932480846e-06,
+   "TM": 1.2591294716728042e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0242931 exceeds limit 0.016; Max |dB| delta 0.105722 exceeds limit 0.08; RMS normalize"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 16,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.187558 exceeds limit 0.02; Max |dB| delta 1.16464 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 16,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0327222 exceeds limit 0.02; Max |dB| delta 0.174589 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0400098 exceeds limit 0.02; Max |dB| delta 0.215536 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 16,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0400098 exceeds limit 0.016; Max |dB| delta 0.215536 exceeds limit 0.08; RMS normalize"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 20,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.373181 exceeds limit 0.02; Max |dB| delta 2.34288 exceeds limit 0.1; RMS normalized co"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 20,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0006653134115573786,
+   "TM": 2.7753398166289416e-05
+  },
+  "change": {
+   "TE": 0.0005848053468449899,
+   "TM": 2.0339682986011025e-05
+  },
+  "degree": 2,
+  "panels": 204,
+  "unknowns": 408,
+  "outcome": "correct"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0007767688008741601,
+   "TM": 2.0907731094636966e-05
+  },
+  "change": {
+   "TE": 0.00047457608984588463,
+   "TM": 2.7186011983636604e-05
+  },
+  "degree": 3,
+  "panels": 146,
+  "unknowns": 438,
+  "outcome": "correct"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 20,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0007767688008741601,
+   "TM": 2.0907731094636966e-05
+  },
+  "change": {
+   "TE": 0.00047457608984588463,
+   "TM": 2.7186011983636604e-05
+  },
+  "degree": 3,
+  "panels": 146,
+  "unknowns": 438,
+  "outcome": "correct"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 24,
+  "route": "S",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0512682 exceeds limit 0.02; Max |dB| delta 0.261199 exceeds limit 0.1; RMS normalized "
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 24,
+  "route": "A",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.00023371385054869983,
+   "TM": 8.33683960770271e-06
+  },
+  "change": {
+   "TE": 0.0007710391749764327,
+   "TM": 2.8170311927381937e-05
+  },
+  "degree": 2,
+  "panels": 260,
+  "unknowns": 520,
+  "outcome": "correct"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 1.0,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: Max phase delta 1.00367 deg exceeds limit 1 deg"
+ },
+ {
+  "ghz": 4.5,
+  "ppw": 24,
+  "route": "B",
+  "gate_scale": 0.8,
+  "target": 0.001,
+  "reference_uncertainty": {
+   "TE": 8.228466147144507e-07,
+   "TM": 1.2308573598987038e-07
+  },
+  "published": false,
+  "outcome": "refused",
+  "refusal": "ValueError: Certified 2-D mesh convergence failed: Max |dB| delta 0.0811925 exceeds limit 0.08; Max normalized complex-field delta 0.000846703 exceeds l"
+ }
+]
