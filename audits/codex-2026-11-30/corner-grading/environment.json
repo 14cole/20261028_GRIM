@@ -1,0 +1,24 @@
+{
+  "baseline": "0ebf02758a37f65237cc5fbadea7dda5f31b1892",
+  "tree": "fff5836f6842abf026a34c1cb499814ef186d1ce",
+  "os": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cgroup_cpu_max": "400000 100000",
+  "cgroup_memory_max": "17179869184",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "mpmath": "1.3.0",
+  "native_library_sha256": {
+    "libghost_far.so": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709",
+    "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+    "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+  }
+}
