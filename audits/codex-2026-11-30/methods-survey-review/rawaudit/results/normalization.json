@@ -1,0 +1,38 @@
+[
+  {
+    "ghz": 2.0,
+    "pol": "TM",
+    "heldout_boundary_error": 1.5876577437262774e-14,
+    "field_error": 1.6032080351657922e-14
+  },
+  {
+    "ghz": 2.0,
+    "pol": "TE",
+    "heldout_boundary_error": 4.3074523770366726e-13,
+    "field_error": 8.688535766058833e-15
+  },
+  {
+    "ghz": 9.0,
+    "pol": "TM",
+    "heldout_boundary_error": 6.315061381081988e-14,
+    "field_error": 1.6005394451689327e-14
+  },
+  {
+    "ghz": 9.0,
+    "pol": "TE",
+    "heldout_boundary_error": 1.327463558157749e-12,
+    "field_error": 1.1410084183604751e-14
+  },
+  {
+    "ghz": 15.0,
+    "pol": "TM",
+    "heldout_boundary_error": 3.7783204188902783e-13,
+    "field_error": 4.9899824853936503e-14
+  },
+  {
+    "ghz": 15.0,
+    "pol": "TE",
+    "heldout_boundary_error": 3.514496188319546e-12,
+    "field_error": 4.852476962671206e-15
+  }
+]

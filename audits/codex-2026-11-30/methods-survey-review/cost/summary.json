@@ -1,0 +1,184 @@
+[
+  {
+    "job": "run-1",
+    "launch_to_exit_seconds": 11.377714635000302,
+    "order": 6,
+    "depth": 6,
+    "mode": "original",
+    "peak_MiB": 131.0,
+    "profile_s": {
+      "assembly": 2.1881132070002423,
+      "square_solve": 0.20048019899968494,
+      "unaugmented_condition_svd": 2.9385204560012426,
+      "least_squares": 3.9920957889999045
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-2",
+    "launch_to_exit_seconds": 8.999106227000084,
+    "order": 6,
+    "depth": 6,
+    "mode": "no-cond",
+    "peak_MiB": 130.93359375,
+    "profile_s": {
+      "assembly": 3.0193991480000477,
+      "square_solve": 0.365295700000388,
+      "unaugmented_condition_svd": 2.1891000869800337e-05,
+      "least_squares": 2.8795822250003766
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-3",
+    "launch_to_exit_seconds": 7.185176707999744,
+    "order": 6,
+    "depth": 6,
+    "mode": "qr",
+    "peak_MiB": 126.875,
+    "profile_s": {
+      "assembly": 2.9036254809998354,
+      "square_solve": 0.2318074439999691,
+      "unaugmented_condition_svd": 2.4309000764333177e-05,
+      "least_squares": 1.0058009160002257
+    },
+    "difference_from_original": {
+      "TE": 2.676532071027238e-15,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-4",
+    "launch_to_exit_seconds": 61.07177018799939,
+    "order": 8,
+    "depth": 12,
+    "mode": "original",
+    "peak_MiB": 378.40625,
+    "profile_s": {
+      "assembly": 12.24198505700042,
+      "square_solve": 1.9500219920000745,
+      "unaugmented_condition_svd": 25.737482018001174,
+      "least_squares": 17.975525294999898
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-5",
+    "launch_to_exit_seconds": 32.48761011799979,
+    "order": 8,
+    "depth": 12,
+    "mode": "no-cond",
+    "peak_MiB": 378.73828125,
+    "profile_s": {
+      "assembly": 8.572250852999787,
+      "assembly_cpu": 3.403268088,
+      "square_solve": 1.651229279999825,
+      "square_solve_cpu": 0.561908667,
+      "unaugmented_condition_svd": 0.005152757001269492,
+      "unaugmented_condition_svd_cpu": 4.55809999992951e-05,
+      "least_squares": 19.804276120001305,
+      "least_squares_cpu": 6.853631880000001
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-6",
+    "launch_to_exit_seconds": 37.572295612000744,
+    "order": 8,
+    "depth": 12,
+    "mode": "qr",
+    "peak_MiB": 375.77734375,
+    "profile_s": {
+      "assembly": 17.172152429000562,
+      "assembly_cpu": 4.614497962,
+      "square_solve": 2.7251267720002943,
+      "square_solve_cpu": 0.7450366019999999,
+      "unaugmented_condition_svd": 0.005214115999478963,
+      "unaugmented_condition_svd_cpu": 8.809900000184001e-05,
+      "least_squares": 12.834115125000608,
+      "least_squares_cpu": 3.5519635229999995
+    },
+    "difference_from_original": {
+      "TE": 8.365325487532073e-15,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-7",
+    "launch_to_exit_seconds": 10.087514150000061,
+    "order": 6,
+    "depth": 6,
+    "mode": "qr",
+    "peak_MiB": 127.1171875,
+    "profile_s": {
+      "assembly": 4.633098664999125,
+      "assembly_cpu": 1.111691967,
+      "square_solve": 0.3158509740005684,
+      "square_solve_cpu": 0.08622719099999987,
+      "unaugmented_condition_svd": 0.009250113002053695,
+      "unaugmented_condition_svd_cpu": 5.489299999994479e-05,
+      "least_squares": 1.1587061300015193,
+      "least_squares_cpu": 0.3070275330000003
+    },
+    "difference_from_original": {
+      "TE": 2.676532071027238e-15,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-8",
+    "launch_to_exit_seconds": 11.387041965001117,
+    "order": 6,
+    "depth": 6,
+    "mode": "no-cond",
+    "peak_MiB": 131.09375,
+    "profile_s": {
+      "assembly": 4.326712491998478,
+      "assembly_cpu": 1.235355871,
+      "square_solve": 0.35401822600033483,
+      "square_solve_cpu": 0.09637527000000023,
+      "unaugmented_condition_svd": 0.011495496999486932,
+      "unaugmented_condition_svd_cpu": 6.302400000013364e-05,
+      "least_squares": 3.4724080930009222,
+      "least_squares_cpu": 1.154500064
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  {
+    "job": "run-9",
+    "launch_to_exit_seconds": 12.175683657000263,
+    "order": 6,
+    "depth": 6,
+    "mode": "original",
+    "peak_MiB": 131.3125,
+    "profile_s": {
+      "assembly": 3.7640147220008657,
+      "assembly_cpu": 1.157506242,
+      "square_solve": 0.39686279200032004,
+      "square_solve_cpu": 0.10370563999999982,
+      "unaugmented_condition_svd": 2.8692977700011397,
+      "unaugmented_condition_svd_cpu": 0.954602312,
+      "least_squares": 2.6591416299997945,
+      "least_squares_cpu": 1.0725051149999998
+    },
+    "difference_from_original": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  }
+]

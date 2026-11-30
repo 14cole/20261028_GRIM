@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "nystrom",
+  "6",
+  "6",
+  "notch",
+  "15",
+  "/workspace/methods-review-0914/rawaudit/results/nystrom_notch_15_6_6"
+ ],
+ "published": true,
+ "unknowns": 672,
+ "extinction_TE": 3.797008138434815e-05,
+ "wall_s": 7.700006754000242,
+ "peak_rss_mib": 107.1484375
+}

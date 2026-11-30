@@ -1,0 +1,1134 @@
+{
+  "jobs": [
+    {
+      "job": "ghost_B_notch_3_1e-3",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 375,
+      "wall_s": 1.3068646750000426,
+      "peak_rss_mib": 153.78125,
+      "refusal": null,
+      "error": {
+        "TE": 7.172720430860924e-05,
+        "TM": 4.769523908336178e-05
+      }
+    },
+    {
+      "job": "ghost_B_notch_3_1e-4",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 375,
+      "wall_s": 1.2322549609998532,
+      "peak_rss_mib": 163.3515625,
+      "refusal": null,
+      "error": {
+        "TE": 7.172720430860924e-05,
+        "TM": 4.769523908336178e-05
+      }
+    },
+    {
+      "job": "ghost_S_notch_3_1e-3",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 174,
+      "wall_s": 0.9148365539999759,
+      "peak_rss_mib": 147.890625,
+      "refusal": null,
+      "error": {
+        "TE": 0.0003985601362190016,
+        "TM": 0.00016803902476080678
+      }
+    },
+    {
+      "job": "ghost_S_notch_3_1e-4",
+      "case": "notch_3",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 0.9407554379999965,
+      "peak_rss_mib": 149.06640625,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00267232 exceeds limit 0.002; RMS normalized complex-field delta 0.000130171 exceeds limit 5e-05; Max normalized complex-field delta 0.000297359 e"
+    },
+    {
+      "job": "nystrom_notch_3_12_16",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 2076,
+      "wall_s": 16.868126929000027,
+      "peak_rss_mib": 440.03125,
+      "refusal": null,
+      "error": {
+        "TE": 6.556024517135204e-09,
+        "TM": 7.627727459318172e-09
+      }
+    },
+    {
+      "job": "nystrom_notch_3_16_20",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 3408,
+      "wall_s": 65.51036689,
+      "peak_rss_mib": 1030.640625,
+      "refusal": null,
+      "error": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    {
+      "job": "nystrom_notch_3_6_6",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 438,
+      "wall_s": 0.9203442470000027,
+      "peak_rss_mib": 87.203125,
+      "refusal": null,
+      "error": {
+        "TE": 5.302547931528105e-05,
+        "TM": 6.353659360755203e-05
+      }
+    },
+    {
+      "job": "nystrom_notch_3_8_12",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 1064,
+      "wall_s": 3.982117940999956,
+      "peak_rss_mib": 176.03125,
+      "refusal": null,
+      "error": {
+        "TE": 3.184304201290766e-07,
+        "TM": 3.749340352951866e-07
+      }
+    },
+    {
+      "job": "nystrom_notch_3_8_8",
+      "case": "notch_3",
+      "published": true,
+      "unknowns": 744,
+      "wall_s": 2.155183172999955,
+      "peak_rss_mib": 122.09765625,
+      "refusal": null,
+      "error": {
+        "TE": 6.4939044876656125e-06,
+        "TM": 7.736074231959636e-06
+      }
+    },
+    {
+      "job": "ghost_B_notch_15_1e-3",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 1554,
+      "wall_s": 4.323444155000061,
+      "peak_rss_mib": 309.84765625,
+      "refusal": null,
+      "error": {
+        "TE": 1.368234379417153e-05,
+        "TM": 1.1658432447133124e-05
+      }
+    },
+    {
+      "job": "ghost_B_notch_15_1e-4",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 1554,
+      "wall_s": 4.071649231000038,
+      "peak_rss_mib": 310.8203125,
+      "refusal": null,
+      "error": {
+        "TE": 1.368234379417153e-05,
+        "TM": 1.1658432447133124e-05
+      }
+    },
+    {
+      "job": "ghost_S_notch_15_1e-3",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 764,
+      "wall_s": 2.248452213000064,
+      "peak_rss_mib": 169.71484375,
+      "refusal": null,
+      "error": {
+        "TE": 9.15114197547696e-05,
+        "TM": 4.1406919068608446e-05
+      }
+    },
+    {
+      "job": "ghost_S_notch_15_1e-4",
+      "case": "notch_15",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 2.170799626999951,
+      "peak_rss_mib": 169.4296875,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00247203 exceeds limit 0.002; Max |dB| delta 0.0105501 exceeds limit 0.01; RMS phase delta 0.0234739 deg exceeds limit 0.02 deg; Max phase delta 0"
+    },
+    {
+      "job": "nystrom_notch_15_12_16",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 2544,
+      "wall_s": 26.24681734899991,
+      "peak_rss_mib": 612.60546875,
+      "refusal": null,
+      "error": {
+        "TE": 2.007780147123313e-09,
+        "TM": 2.289076740114823e-09
+      }
+    },
+    {
+      "job": "nystrom_notch_15_16_20",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 4032,
+      "wall_s": 110.01587081799994,
+      "peak_rss_mib": 1396.484375,
+      "refusal": null,
+      "error": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    {
+      "job": "nystrom_notch_15_6_6",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 672,
+      "wall_s": 1.5059021770000527,
+      "peak_rss_mib": 113.15234375,
+      "refusal": null,
+      "error": {
+        "TE": 1.536061496555609e-05,
+        "TM": 1.9387363124007093e-05
+      }
+    },
+    {
+      "job": "nystrom_notch_15_8_12",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 1376,
+      "wall_s": 6.345906626999977,
+      "peak_rss_mib": 244.171875,
+      "refusal": null,
+      "error": {
+        "TE": 9.625016113271883e-08,
+        "TM": 1.1456784698633303e-07
+      }
+    },
+    {
+      "job": "nystrom_notch_15_8_8",
+      "case": "notch_15",
+      "published": true,
+      "unknowns": 1056,
+      "wall_s": 3.492047642999978,
+      "peak_rss_mib": 173.265625,
+      "refusal": null,
+      "error": {
+        "TE": 2.013776627267237e-06,
+        "TM": 2.3614215024010568e-06
+      }
+    },
+    {
+      "job": "ghost_B_twin_4.4_1e-3",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 438,
+      "wall_s": 1.7048522320001211,
+      "peak_rss_mib": 158.60546875,
+      "refusal": null,
+      "error": {
+        "TE": 0.0012734638849101639,
+        "TM": 2.075055784221983e-05
+      }
+    },
+    {
+      "job": "ghost_B_twin_4.4_1e-4",
+      "case": "twin_4.4",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 1.648895216000028,
+      "peak_rss_mib": 160.19921875,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0135595 exceeds limit 0.002; Max |dB| delta 0.0619488 exceeds limit 0.01; RMS normalized complex-field delta 0.000363952 exceeds limit 5e-05; Max "
+    },
+    {
+      "job": "ghost_S_twin_4.4_1e-3",
+      "case": "twin_4.4",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 0.9383463610001854,
+      "peak_rss_mib": 147.46484375,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.02; Max |dB| delta 3.31533 exceeds limit 0.1; RMS normalized complex-field delta 0.0151032 exceeds limit 0.0005; Max normal"
+    },
+    {
+      "job": "ghost_S_twin_4.4_1e-4",
+      "case": "twin_4.4",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 1.0071923949999473,
+      "peak_rss_mib": 151.1875,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.614637 exceeds limit 0.002; Max |dB| delta 3.31533 exceeds limit 0.01; RMS normalized complex-field delta 0.0151032 exceeds limit 5e-05; Max norma"
+    },
+    {
+      "job": "nystrom_twin_4.4_12_16",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 3264,
+      "wall_s": 59.580918021,
+      "peak_rss_mib": 954.45703125,
+      "refusal": null,
+      "error": {
+        "TE": 2.0380418651835643e-07,
+        "TM": 8.187925958192058e-11
+      }
+    },
+    {
+      "job": "nystrom_twin_4.4_16_20",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 5376,
+      "wall_s": 294.21266110199997,
+      "peak_rss_mib": 2395.25390625,
+      "refusal": null,
+      "error": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    {
+      "job": "nystrom_twin_4.4_6_6",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 672,
+      "wall_s": 1.6239902379999194,
+      "peak_rss_mib": 114.55859375,
+      "refusal": null,
+      "error": {
+        "TE": 5.750551962959271e-05,
+        "TM": 5.056135557853267e-06
+      }
+    },
+    {
+      "job": "nystrom_twin_4.4_8_12",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 1664,
+      "wall_s": 10.149643590999972,
+      "peak_rss_mib": 318.1875,
+      "refusal": null,
+      "error": {
+        "TE": 3.3511289630441737e-06,
+        "TM": 9.587737492788911e-09
+      }
+    },
+    {
+      "job": "nystrom_twin_4.4_8_8",
+      "case": "twin_4.4",
+      "published": true,
+      "unknowns": 1152,
+      "wall_s": 4.573280174000047,
+      "peak_rss_mib": 194.45703125,
+      "refusal": null,
+      "error": {
+        "TE": 4.921930471425934e-06,
+        "TM": 3.8460375873911636e-07
+      }
+    },
+    {
+      "job": "ghost_B_twin_15_1e-3",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 1236,
+      "wall_s": 2.98910877000003,
+      "peak_rss_mib": 239.421875,
+      "refusal": null,
+      "error": {
+        "TE": 3.080937984177513e-05,
+        "TM": 1.3002283411910338e-05
+      }
+    },
+    {
+      "job": "ghost_B_twin_15_1e-4",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 1236,
+      "wall_s": 3.011665747999814,
+      "peak_rss_mib": 240.75,
+      "refusal": null,
+      "error": {
+        "TE": 3.080937984177513e-05,
+        "TM": 1.3002283411910338e-05
+      }
+    },
+    {
+      "job": "ghost_S_twin_15_1e-3",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 602,
+      "wall_s": 1.8040372969999225,
+      "peak_rss_mib": 160.30078125,
+      "refusal": null,
+      "error": {
+        "TE": 0.00035920507124699623,
+        "TM": 5.843595573166832e-05
+      }
+    },
+    {
+      "job": "ghost_S_twin_15_1e-4",
+      "case": "twin_15",
+      "published": false,
+      "unknowns": null,
+      "wall_s": 1.8174598789998981,
+      "peak_rss_mib": 159.0078125,
+      "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00508186 exceeds limit 0.002; Max |dB| delta 0.0202694 exceeds limit 0.01; RMS normalized complex-field delta 0.000169429 exceeds limit 5e-05; Max"
+    },
+    {
+      "job": "nystrom_twin_15_12_16",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 3576,
+      "wall_s": 76.90871156799994,
+      "peak_rss_mib": 1123.94921875,
+      "refusal": null,
+      "error": {
+        "TE": 2.2929082064155243e-06,
+        "TM": 5.593220857401132e-09
+      }
+    },
+    {
+      "job": "nystrom_twin_15_16_20",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 5792,
+      "wall_s": 363.84826474099987,
+      "peak_rss_mib": 2759.31640625,
+      "refusal": null,
+      "error": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    {
+      "job": "nystrom_twin_15_6_6",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 828,
+      "wall_s": 2.2211400429998776,
+      "peak_rss_mib": 134.953125,
+      "refusal": null,
+      "error": {
+        "TE": 9.402520639623258e-05,
+        "TM": 4.3443161345947776e-06
+      }
+    },
+    {
+      "job": "nystrom_twin_15_8_12",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 1872,
+      "wall_s": 12.20199680099995,
+      "peak_rss_mib": 383.4765625,
+      "refusal": null,
+      "error": {
+        "TE": 7.204881197301627e-05,
+        "TM": 5.1153871143487684e-08
+      }
+    },
+    {
+      "job": "nystrom_twin_15_8_8",
+      "case": "twin_15",
+      "published": true,
+      "unknowns": 1360,
+      "wall_s": 5.884090539999988,
+      "peak_rss_mib": 242.20703125,
+      "refusal": null,
+      "error": {
+        "TE": 7.224188348834624e-05,
+        "TM": 3.509598369275122e-07
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "case": "notch_3",
+      "pair": "6_6->8_8",
+      "pol": "TE",
+      "change": 4.653200360592681e-05,
+      "error_of_finer": 6.4939044876656125e-06,
+      "ratio": 0.13955780934475986
+    },
+    {
+      "case": "notch_3",
+      "pair": "6_6->8_8",
+      "pol": "TM",
+      "change": 5.5800635976166994e-05,
+      "error_of_finer": 7.736074231959636e-06,
+      "ratio": 0.13863774304048776
+    },
+    {
+      "case": "notch_3",
+      "pair": "8_8->8_12",
+      "pol": "TE",
+      "change": 6.175486623443136e-06,
+      "error_of_finer": 3.184304201290766e-07,
+      "ratio": 0.0515636158809354
+    },
+    {
+      "case": "notch_3",
+      "pair": "8_8->8_12",
+      "pol": "TM",
+      "change": 7.3611409379562336e-06,
+      "error_of_finer": 3.749340352951866e-07,
+      "ratio": 0.05093422860061205
+    },
+    {
+      "case": "notch_3",
+      "pair": "8_12->12_16",
+      "pol": "TE",
+      "change": 3.1188907188240974e-07,
+      "error_of_finer": 6.556024517135204e-09,
+      "ratio": 0.021020372652258222
+    },
+    {
+      "case": "notch_3",
+      "pair": "8_12->12_16",
+      "pol": "TM",
+      "change": 3.6730647577215883e-07,
+      "error_of_finer": 7.627727459318172e-09,
+      "ratio": 0.020766656627229384
+    },
+    {
+      "case": "notch_15",
+      "pair": "6_6->8_8",
+      "pol": "TE",
+      "change": 1.368598553291862e-05,
+      "error_of_finer": 2.013776627267237e-06,
+      "ratio": 0.14714151366180692
+    },
+    {
+      "case": "notch_15",
+      "pair": "6_6->8_8",
+      "pol": "TM",
+      "change": 1.702596449483024e-05,
+      "error_of_finer": 2.3614215024010568e-06,
+      "ratio": 0.13869531462479426
+    },
+    {
+      "case": "notch_15",
+      "pair": "8_8->8_12",
+      "pol": "TE",
+      "change": 1.917722841925561e-06,
+      "error_of_finer": 9.625016113271883e-08,
+      "ratio": 0.050189818376504956
+    },
+    {
+      "case": "notch_15",
+      "pair": "8_8->8_12",
+      "pol": "TM",
+      "change": 2.246854534366397e-06,
+      "error_of_finer": 1.1456784698633303e-07,
+      "ratio": 0.0509903268030837
+    },
+    {
+      "case": "notch_15",
+      "pair": "8_12->12_16",
+      "pol": "TE",
+      "change": 9.424408257368293e-08,
+      "error_of_finer": 2.007780147123313e-09,
+      "ratio": 0.021304044692180737
+    },
+    {
+      "case": "notch_15",
+      "pair": "8_12->12_16",
+      "pol": "TM",
+      "change": 1.1227945103276333e-07,
+      "error_of_finer": 2.289076740114823e-09,
+      "ratio": 0.02038731681585143
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "6_6->8_8",
+      "pol": "TE",
+      "change": 5.258554762176387e-05,
+      "error_of_finer": 4.921930471425934e-06,
+      "ratio": 0.09359853978945476
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "6_6->8_8",
+      "pol": "TM",
+      "change": 4.671533002773936e-06,
+      "error_of_finer": 3.8460375873911636e-07,
+      "ratio": 0.08232923935477719
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "8_8->8_12",
+      "pol": "TE",
+      "change": 1.6097755732103177e-06,
+      "error_of_finer": 3.3511289630441737e-06,
+      "ratio": 2.0817367456763787
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "8_8->8_12",
+      "pol": "TM",
+      "change": 3.750161096204528e-07,
+      "error_of_finer": 9.587737492788911e-09,
+      "ratio": 0.025566201682622358
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "8_12->12_16",
+      "pol": "TE",
+      "change": 3.5549185627018827e-06,
+      "error_of_finer": 2.0380418651835643e-07,
+      "ratio": 0.05733019840641777
+    },
+    {
+      "case": "twin_4.4",
+      "pair": "8_12->12_16",
+      "pol": "TM",
+      "change": 9.505858234114007e-09,
+      "error_of_finer": 8.187925958192058e-11,
+      "ratio": 0.00861355782564457
+    },
+    {
+      "case": "twin_15",
+      "pair": "6_6->8_8",
+      "pol": "TE",
+      "change": 0.00016582648349516805,
+      "error_of_finer": 7.224188348834624e-05,
+      "ratio": 0.4356474428311161
+    },
+    {
+      "case": "twin_15",
+      "pair": "6_6->8_8",
+      "pol": "TM",
+      "change": 3.994237946383643e-06,
+      "error_of_finer": 3.509598369275122e-07,
+      "ratio": 0.08786653214920982
+    },
+    {
+      "case": "twin_15",
+      "pair": "8_8->8_12",
+      "pol": "TE",
+      "change": 3.414311669607116e-07,
+      "error_of_finer": 7.204881197301627e-05,
+      "ratio": 211.0200208562299
+    },
+    {
+      "case": "twin_15",
+      "pair": "8_8->8_12",
+      "pol": "TM",
+      "change": 3.142567080519412e-07,
+      "error_of_finer": 5.1153871143487684e-08,
+      "ratio": 0.16277734041251662
+    },
+    {
+      "case": "twin_15",
+      "pair": "8_12->12_16",
+      "pol": "TE",
+      "change": 7.433622546637967e-05,
+      "error_of_finer": 2.2929082064155243e-06,
+      "ratio": 0.030845098631656333
+    },
+    {
+      "case": "twin_15",
+      "pair": "8_12->12_16",
+      "pol": "TM",
+      "change": 4.563520832378908e-08,
+      "error_of_finer": 5.593220857401132e-09,
+      "ratio": 0.12256371917306343
+    }
+  ],
+  "cross_method": {
+    "A1.0_4.4_20": {
+      "G_vs_N6": {
+        "TE": 0.0011448000227708233,
+        "TM": 2.2663099048548338e-05
+      },
+      "G_vs_N16": {
+        "TE": 0.0010874701562062564,
+        "TM": 2.751967219532365e-05
+      },
+      "N6_vs_N16": {
+        "TE": 5.750551962959271e-05,
+        "TM": 5.056135557853267e-06
+      }
+    },
+    "B1.0_4.4_20": {
+      "G_vs_N6": {
+        "TE": 0.001330774475692206,
+        "TM": 1.5894760589647064e-05
+      },
+      "G_vs_N16": {
+        "TE": 0.0012734638849101639,
+        "TM": 2.075055784221983e-05
+      },
+      "N6_vs_N16": {
+        "TE": 5.750551962959271e-05,
+        "TM": 5.056135557853267e-06
+      }
+    }
+  },
+  "lower_frequency_reference_spread": {
+    "notch_3": {
+      "TE": 2.4444281156579937e-08,
+      "TM": 2.5564901132549684e-08
+    },
+    "twin_4.4": {
+      "TE": 8.109270777546198e-07,
+      "TM": 8.310521470339692e-08
+    }
+  },
+  "first_non_reference_N_at_worst_channel_target": {
+    "notch_3": {
+      "0.0001": "nystrom_notch_3_6_6",
+      "1e-05": "nystrom_notch_3_8_8",
+      "1e-06": "nystrom_notch_3_8_12",
+      "1e-07": "nystrom_notch_3_12_16"
+    },
+    "notch_15": {
+      "0.0001": "nystrom_notch_15_6_6",
+      "1e-05": "nystrom_notch_15_8_8",
+      "1e-06": "nystrom_notch_15_8_12",
+      "1e-07": "nystrom_notch_15_12_16"
+    },
+    "twin_4.4": {
+      "0.0001": "nystrom_twin_4.4_6_6",
+      "1e-05": "nystrom_twin_4.4_8_8",
+      "1e-06": "nystrom_twin_4.4_12_16",
+      "1e-07": null
+    },
+    "twin_15": {
+      "0.0001": "nystrom_twin_15_6_6",
+      "1e-05": "nystrom_twin_15_12_16",
+      "1e-06": null,
+      "1e-07": null
+    }
+  },
+  "diagnostics": {
+    "certificates": {
+      "energy": {
+        "twin/TE": [
+          1.335270973015669,
+          9.425165332680736
+        ],
+        "all": [
+          0.771801364634626,
+          568.6967537392442
+        ],
+        "twin/TM": [
+          34.17818017048658,
+          568.6967537392442
+        ],
+        "notch/TE": [
+          0.771801364634626,
+          7.4956058363353115
+        ],
+        "notch/TM": [
+          7.6980861201106325,
+          18.267249133760377
+        ],
+        "diel_pent/TE": [
+          2.6125477279087366,
+          4.4926220732615665
+        ],
+        "diel_pent/TM": [
+          2.440389414538997,
+          2.8008705111078
+        ]
+      },
+      "reciprocity": {
+        "twin/TE": [
+          17.546377499340768,
+          79.97040631724249
+        ],
+        "all": [
+          2.9120628048721655,
+          308.73342685559743
+        ],
+        "twin/TM": [
+          21.518801361755617,
+          308.73342685559743
+        ],
+        "notch/TE": [
+          2.9120628048721655,
+          25.336218306880916
+        ],
+        "notch/TM": [
+          18.175232441229983,
+          280.2560960177904
+        ],
+        "diel_pent/TE": [
+          5.781346109379878,
+          9.100850216698896
+        ],
+        "diel_pent/TM": [
+          11.828379176582533,
+          15.182716387956143
+        ]
+      }
+    },
+    "nystrom_pec": {
+      "extinction": {
+        "TE": [
+          0.15290329794571383,
+          10855.558326891123
+        ],
+        "all": [
+          0.15290329794571383,
+          10855.558326891123
+        ],
+        "TM": [
+          1.3800721837916847,
+          10795.825573395108
+        ]
+      }
+    },
+    "trefftz": {
+      "heldovererr": {
+        "TM": [
+          11.980777183727598,
+          53.623578023298556
+        ],
+        "all": [
+          0.2343258579721865,
+          53.623578023298556
+        ],
+        "TE": [
+          0.2343258579721865,
+          13.371063830855228
+        ]
+      }
+    }
+  },
+  "archived_cross_combinations": [
+    {
+      "G": "ghost_B_notch_3_1e-3",
+      "N": "nystrom_notch_3_12_16",
+      "difference": 7.173425832394551e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 7.627727459318172e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-3",
+      "N": "nystrom_notch_3_6_6",
+      "difference": 0.00012369793801739299,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 6.353659360755203e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-3",
+      "N": "nystrom_notch_3_8_12",
+      "difference": 7.202600448337213e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 3.749340352951866e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-3",
+      "N": "nystrom_notch_3_8_8",
+      "difference": 7.785448571101891e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 7.736074231959636e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-4",
+      "N": "nystrom_notch_3_12_16",
+      "difference": 7.173425832394551e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 7.627727459318172e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-4",
+      "N": "nystrom_notch_3_6_6",
+      "difference": 0.00012369793801739299,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 6.353659360755203e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-4",
+      "N": "nystrom_notch_3_8_12",
+      "difference": 7.202600448337213e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 3.749340352951866e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_3_1e-4",
+      "N": "nystrom_notch_3_8_8",
+      "difference": 7.785448571101891e-05,
+      "G_error": 7.172720430860924e-05,
+      "N_error": 7.736074231959636e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_3_1e-3",
+      "N": "nystrom_notch_3_12_16",
+      "difference": 0.0003985993479982058,
+      "G_error": 0.0003985601362190016,
+      "N_error": 7.627727459318172e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_3_1e-3",
+      "N": "nystrom_notch_3_6_6",
+      "difference": 0.000448844739210516,
+      "G_error": 0.0003985601362190016,
+      "N_error": 6.353659360755203e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_3_1e-3",
+      "N": "nystrom_notch_3_8_12",
+      "difference": 0.00039888961129692186,
+      "G_error": 0.0003985601362190016,
+      "N_error": 3.749340352951866e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_3_1e-3",
+      "N": "nystrom_notch_3_8_8",
+      "difference": 0.0004046875989032185,
+      "G_error": 0.0003985601362190016,
+      "N_error": 7.736074231959636e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-3",
+      "N": "nystrom_notch_15_12_16",
+      "difference": 1.3683997045938886e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 2.289076740114823e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-3",
+      "N": "nystrom_notch_15_6_6",
+      "difference": 2.8314057519110447e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 1.9387363124007093e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-3",
+      "N": "nystrom_notch_15_8_12",
+      "difference": 1.375989998010065e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 1.1456784698633303e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-3",
+      "N": "nystrom_notch_15_8_8",
+      "difference": 1.5354210505486647e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 2.3614215024010568e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-4",
+      "N": "nystrom_notch_15_12_16",
+      "difference": 1.3683997045938886e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 2.289076740114823e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-4",
+      "N": "nystrom_notch_15_6_6",
+      "difference": 2.8314057519110447e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 1.9387363124007093e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-4",
+      "N": "nystrom_notch_15_8_12",
+      "difference": 1.375989998010065e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 1.1456784698633303e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_notch_15_1e-4",
+      "N": "nystrom_notch_15_8_8",
+      "difference": 1.5354210505486647e-05,
+      "G_error": 1.368234379417153e-05,
+      "N_error": 2.3614215024010568e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_15_1e-3",
+      "N": "nystrom_notch_15_12_16",
+      "difference": 9.151553608918229e-05,
+      "G_error": 9.15114197547696e-05,
+      "N_error": 2.289076740114823e-09,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_15_1e-3",
+      "N": "nystrom_notch_15_6_6",
+      "difference": 0.00010412696708906698,
+      "G_error": 9.15114197547696e-05,
+      "N_error": 1.9387363124007093e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_15_1e-3",
+      "N": "nystrom_notch_15_8_12",
+      "difference": 9.159249382536667e-05,
+      "G_error": 9.15114197547696e-05,
+      "N_error": 1.1456784698633303e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_notch_15_1e-3",
+      "N": "nystrom_notch_15_8_8",
+      "difference": 9.314235127344254e-05,
+      "G_error": 9.15114197547696e-05,
+      "N_error": 2.3614215024010568e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_4.4_1e-3",
+      "N": "nystrom_twin_4.4_12_16",
+      "difference": 0.0012732836057672379,
+      "G_error": 0.0012734638849101639,
+      "N_error": 2.0380418651835643e-07,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_4.4_1e-3",
+      "N": "nystrom_twin_4.4_6_6",
+      "difference": 0.0013308004535031487,
+      "G_error": 0.0012734638849101639,
+      "N_error": 5.750551962959271e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_4.4_1e-3",
+      "N": "nystrom_twin_4.4_8_12",
+      "difference": 0.001276838199246164,
+      "G_error": 0.0012734638849101639,
+      "N_error": 3.3511289630441737e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_4.4_1e-3",
+      "N": "nystrom_twin_4.4_8_8",
+      "difference": 0.0012784093110305775,
+      "G_error": 0.0012734638849101639,
+      "N_error": 4.921930471425934e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-3",
+      "N": "nystrom_twin_15_12_16",
+      "difference": 3.0410020549400874e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 2.2929082064155243e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-3",
+      "N": "nystrom_twin_15_6_6",
+      "difference": 9.003934745240684e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 9.402520639623258e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-3",
+      "N": "nystrom_twin_15_8_12",
+      "difference": 9.630347557241243e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 7.204881197301627e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-3",
+      "N": "nystrom_twin_15_8_8",
+      "difference": 9.659174052293392e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 7.224188348834624e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-4",
+      "N": "nystrom_twin_15_12_16",
+      "difference": 3.0410020549400874e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 2.2929082064155243e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-4",
+      "N": "nystrom_twin_15_6_6",
+      "difference": 9.003934745240684e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 9.402520639623258e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-4",
+      "N": "nystrom_twin_15_8_12",
+      "difference": 9.630347557241243e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 7.204881197301627e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_B_twin_15_1e-4",
+      "N": "nystrom_twin_15_8_8",
+      "difference": 9.659174052293392e-05,
+      "G_error": 3.080937984177513e-05,
+      "N_error": 7.224188348834624e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_twin_15_1e-3",
+      "N": "nystrom_twin_15_12_16",
+      "difference": 0.00035761791954389346,
+      "G_error": 0.00035920507124699623,
+      "N_error": 2.2929082064155243e-06,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_twin_15_1e-3",
+      "N": "nystrom_twin_15_6_6",
+      "difference": 0.00028541872007362953,
+      "G_error": 0.00035920507124699623,
+      "N_error": 9.402520639623258e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_twin_15_1e-3",
+      "N": "nystrom_twin_15_8_12",
+      "difference": 0.00042164422159382856,
+      "G_error": 0.00035920507124699623,
+      "N_error": 7.204881197301627e-05,
+      "threshold_exists": false
+    },
+    {
+      "G": "ghost_S_twin_15_1e-3",
+      "N": "nystrom_twin_15_8_8",
+      "difference": 0.0004219377939326423,
+      "G_error": 0.00035920507124699623,
+      "N_error": 7.224188348834624e-05,
+      "threshold_exists": false
+    }
+  ],
+  "verification": {
+    "max_job_error_delta": 0.0,
+    "max_pair_absolute_deltas": {
+      "change": 0.0,
+      "error_of_finer": 0.0,
+      "ratio": 0.0
+    }
+  }
+}

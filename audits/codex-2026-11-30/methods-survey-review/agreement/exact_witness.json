@@ -1,0 +1,790 @@
+{
+  "reference_spreads": {
+    "p3_28": {
+      "TE": 0.0,
+      "TM": 0.0
+    },
+    "p3_18": {
+      "TE": 4.215871450883011e-06,
+      "TM": 3.550286260455981e-08
+    },
+    "p2_34": {
+      "TE": 9.200763215866622e-06,
+      "TM": 6.553093540668426e-08
+    },
+    "trace_nystrom": {
+      "TE": 8.363116008064684e-07,
+      "TM": 8.75443174404723e-09
+    }
+  },
+  "n_error": {
+    "TE": 0.0029855650222452117,
+    "TM": 4.846714277284569e-06
+  },
+  "comparison": {
+    "g-3-100": {
+      "g_error": {
+        "TE": 0.0018338603261879715,
+        "TM": 1.6283292785999926e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0011615391921912677,
+        "TM": 1.1611820895643024e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0011615730962612702,
+        "TM": 1.161174819533843e-05
+      }
+    },
+    "g-3-12": {
+      "g_error": {
+        "TE": 0.059511173557360304,
+        "TM": 0.00025888426975697503
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.056698088323553386,
+        "TM": 0.0002541687202374507
+      },
+      "pair_on_n": {
+        "TE": 0.05653893107460604,
+        "TM": 0.000254131558411658
+      }
+    },
+    "g-3-24": {
+      "g_error": {
+        "TE": 0.028622314345330753,
+        "TM": 0.00010492934600163466
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.025672375623190687,
+        "TM": 0.00010026218897547174
+      },
+      "pair_on_n": {
+        "TE": 0.025641861444605347,
+        "TM": 0.0001002566181179536
+      }
+    },
+    "g-3-40": {
+      "g_error": {
+        "TE": 0.009211495833654482,
+        "TM": 5.360753735419526e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.006228111955194178,
+        "TM": 4.8936521749424176e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0062265887844158326,
+        "TM": 4.893521257730551e-05
+      }
+    },
+    "g-3-52": {
+      "g_error": {
+        "TE": 0.004504505856835567,
+        "TM": 3.879941174257819e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.001521214462579519,
+        "TM": 3.412799357667896e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0015211200341716834,
+        "TM": 3.41273599733139e-05
+      }
+    },
+    "g-3-55": {
+      "g_error": {
+        "TE": 0.004859327085499463,
+        "TM": 3.588105224217728e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0018750673858804153,
+        "TM": 3.120949885743359e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0018749228024117941,
+        "TM": 3.120896914433498e-05
+      }
+    },
+    "g-3-60": {
+      "g_error": {
+        "TE": 0.003440863253784607,
+        "TM": 3.1682810426037117e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0004607746090299249,
+        "TM": 2.7011032865710458e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00046076275643523685,
+        "TM": 2.7010636048932948e-05
+      }
+    },
+    "g-3-64": {
+      "g_error": {
+        "TE": 0.003296538478359407,
+        "TM": 2.9201401691080264e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0003176081323070554,
+        "TM": 2.4529500400799622e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00031760145792532666,
+        "TM": 2.452917313285371e-05
+      }
+    },
+    "g-3-67": {
+      "g_error": {
+        "TE": 0.0030904523837644504,
+        "TM": 2.7290539556844957e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00012072519674503508,
+        "TM": 2.261874616435971e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00012072348154257805,
+        "TM": 2.2618468397068754e-05
+      }
+    },
+    "g-3-68": {
+      "g_error": {
+        "TE": 0.0030696870391706266,
+        "TM": 2.7179269346332183e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00010297099702320503,
+        "TM": 2.25076718600873e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00010296960413944786,
+        "TM": 2.2507397269971195e-05
+      }
+    },
+    "g-3-69": {
+      "g_error": {
+        "TE": 0.0030090577382173474,
+        "TM": 2.6363917612363828e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00010234269741169705,
+        "TM": 2.169228324764001e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00010234151269872442,
+        "TM": 2.1692028203510272e-05
+      }
+    },
+    "g-3-70": {
+      "g_error": {
+        "TE": 0.0029850213783852333,
+        "TM": 2.6128173030825966e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00010688535927954964,
+        "TM": 2.1456313823079125e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00010688420599597885,
+        "TM": 2.1456063847856322e-05
+      }
+    },
+    "g-3-71": {
+      "g_error": {
+        "TE": 0.0031743571016751115,
+        "TM": 2.5592021353407813e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00019578558919775956,
+        "TM": 2.0920350956118238e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00019578210628347963,
+        "TM": 2.0920113746496732e-05
+      }
+    },
+    "g-3-72": {
+      "g_error": {
+        "TE": 0.003132508682793924,
+        "TM": 2.5267097676871823e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00015554876623555939,
+        "TM": 2.0595388808003732e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00015554621470384176,
+        "TM": 2.059515886566006e-05
+      }
+    },
+    "g-3-73": {
+      "g_error": {
+        "TE": 0.003078150042026132,
+        "TM": 2.454675057977916e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00010432420176985985,
+        "TM": 1.9875008458815325e-05
+      },
+      "pair_on_n": {
+        "TE": 0.00010432265568524934,
+        "TM": 1.9874794322389923e-05
+      }
+    },
+    "g-3-80": {
+      "g_error": {
+        "TE": 0.002456425249669805,
+        "TM": 2.1675113010236563e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0005576961870933479,
+        "TM": 1.7003406482701668e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0005577003923996272,
+        "TM": 1.7003249974122534e-05
+      }
+    },
+    "g-3-9": {
+      "g_error": {
+        "TE": 0.4561143416786775,
+        "TM": 0.00037046014688851624
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.5069516770227908,
+        "TM": 0.0003658864754574136
+      },
+      "pair_on_n": {
+        "TE": 0.4563303438397175,
+        "TM": 0.0003658035738044664
+      }
+    },
+    "g-3-90": {
+      "g_error": {
+        "TE": 0.002233475918566041,
+        "TM": 1.8703350746287246e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0007725356402471365,
+        "TM": 1.4031649739219345e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0007725472087831443,
+        "TM": 1.4031543286312146e-05
+      }
+    },
+    "g-3-96": {
+      "g_error": {
+        "TE": 0.001936834538757614,
+        "TM": 1.7041318318781912e-05
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.001061444522312248,
+        "TM": 1.2369708805799083e-05
+      },
+      "pair_on_n": {
+        "TE": 0.0010614716961355637,
+        "TM": 1.2369626192387507e-05
+      }
+    }
+  },
+  "automatic": {
+    "s-100-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 4.7843434030000935,
+      "peak_mib": 156.21484375,
+      "panel_count": 222,
+      "polynomial_degree": 3,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.0003083627549759409,
+        "TM": 2.735203217871072e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0026772456369541556,
+        "TM": 2.3623220292451364e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0026774718445912397,
+        "TM": 2.362324190694437e-06
+      }
+    },
+    "s-105-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 7.142329226000584,
+      "peak_mib": 215.03515625,
+      "panel_count": 400,
+      "polynomial_degree": 3,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 3.678479152721666e-05,
+        "TM": 7.645723548767754e-07
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0029487858104953984,
+        "TM": 4.122208480503265e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0029490649682791855,
+        "TM": 4.122217129907986e-06
+      }
+    },
+    "s-110-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 2.831537518000914,
+      "peak_mib": 138.2890625,
+      "panel_count": 210,
+      "polynomial_degree": 3,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.0005224839935981195,
+        "TM": 4.209822155279557e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0024631331874289193,
+        "TM": 1.2727760016958856e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0024633194315850757,
+        "TM": 1.272776056550771e-06
+      }
+    },
+    "s-20-standard": {
+      "ok": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS dB delta 3.67957 exceeds limit 1; Max |dB| delta 15.5511 exceeds limit 3; RMS normalized complex-field delta 0.155837 exceeds limit 0.02; Max normalized complex-field delta 0.325417 exceeds limit 0.05; RMS phase delta 54.5461 deg exceeds limit 5 deg; Max phase delta 169.549 deg exceeds limit 15 deg",
+      "wall": 2.8941965179983526,
+      "peak_mib": 113.5,
+      "panel_count": null,
+      "polynomial_degree": null,
+      "mesh_convergence_certified": null,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    },
+    "s-68-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 6.186964485999852,
+      "peak_mib": 131.03515625,
+      "panel_count": 590,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.006592304744898168,
+        "TM": 8.105141047422546e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0036294069303565188,
+        "TM": 3.436489011174848e-06
+      },
+      "pair_on_n": {
+        "TE": 0.003628434342486395,
+        "TM": 3.436482864834095e-06
+      }
+    },
+    "s-68-strict": {
+      "ok": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS dB delta 0.0835721 exceeds limit 0.02; Max |dB| delta 0.640677 exceeds limit 0.1; RMS normalized complex-field delta 0.00216422 exceeds limit 0.0005; Max normalized complex-field delta 0.00452489 exceeds limit 0.001; RMS phase delta 0.719141 deg exceeds limit 0.2 deg; Max phase delta 3.56072 deg exceeds limit 1 deg",
+      "wall": 6.134037842000907,
+      "peak_mib": 130.13671875,
+      "panel_count": null,
+      "polynomial_degree": null,
+      "mesh_convergence_certified": null,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 0.02,
+        "max_abs_limit_db": 0.1,
+        "complex_rms_limit": 0.0005,
+        "complex_max_limit": 0.001,
+        "phase_rms_limit_deg": 0.2,
+        "phase_max_limit_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    },
+    "s-88-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.3284706759986875,
+      "peak_mib": 140.05078125,
+      "panel_count": 760,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.0018789285573964226,
+        "TM": 2.59519521446047e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.001137941762718,
+        "TM": 2.2863691709799447e-06
+      },
+      "pair_on_n": {
+        "TE": 0.001137922076856739,
+        "TM": 2.28637184053576e-06
+      }
+    },
+    "s-90-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.2965080499998294,
+      "peak_mib": 141.47265625,
+      "panel_count": 780,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.003119140483945282,
+        "TM": 2.4987218093244053e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.00024800229755431614,
+        "TM": 2.3767993904854583e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0002479870517015587,
+        "TM": 2.3768022877118933e-06
+      }
+    },
+    "s-92-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.701062842999818,
+      "peak_mib": 142.046875,
+      "panel_count": 794,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.003745428764672481,
+        "TM": 2.4358080999717186e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0007852798437100146,
+        "TM": 2.444429623614272e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0007852132874863633,
+        "TM": 2.444432685517827e-06
+      }
+    },
+    "s-95-current-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.5280180430017936,
+      "peak_mib": 143.14453125,
+      "panel_count": 818,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.0024657706756441413,
+        "TM": 2.3274520205266374e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0005615947131941939,
+        "TM": 2.5460372586550242e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0005615778931511478,
+        "TM": 2.5460405874700044e-06
+      }
+    },
+    "s-95-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.7794331509994663,
+      "peak_mib": 143.0859375,
+      "panel_count": 818,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.002465770675671496,
+        "TM": 2.3274520242637493e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0005615947131688917,
+        "TM": 2.5460372586380654e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0005615778931258452,
+        "TM": 2.5460405874530447e-06
+      }
+    },
+    "s-95-strict": {
+      "ok": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS dB delta 0.0733809 exceeds limit 0.02; Max |dB| delta 0.455073 exceeds limit 0.1; RMS normalized complex-field delta 0.00202138 exceeds limit 0.0005; Max normalized complex-field delta 0.00422841 exceeds limit 0.001; RMS phase delta 0.664123 deg exceeds limit 0.2 deg; Max phase delta 3.40776 deg exceeds limit 1 deg",
+      "wall": 4.084726952998608,
+      "peak_mib": 143.8203125,
+      "panel_count": null,
+      "polynomial_degree": null,
+      "mesh_convergence_certified": null,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 0.02,
+        "max_abs_limit_db": 0.1,
+        "complex_rms_limit": 0.0005,
+        "complex_max_limit": 0.001,
+        "phase_rms_limit_deg": 0.2,
+        "phase_max_limit_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    },
+    "s-96-standard": {
+      "ok": true,
+      "reason": null,
+      "wall": 3.6113043040004413,
+      "peak_mib": 144.2890625,
+      "panel_count": 830,
+      "polynomial_degree": 1,
+      "mesh_convergence_certified": true,
+      "policy": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "g_error": {
+        "TE": 0.0015087423349446642,
+        "TM": 2.277751020631975e-06
+      },
+      "n_error": {
+        "TE": 0.0029855650222452117,
+        "TM": 4.846714277284569e-06
+      },
+      "pair_on_g": {
+        "TE": 0.0014914961077068987,
+        "TM": 2.596437414037588e-06
+      },
+      "pair_on_n": {
+        "TE": 0.0014915103005790512,
+        "TM": 2.596440879014176e-06
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "notch-p2-h24-d12-r0.53-g1": {
+    "max_distance_from_original_edge_m": 2.841188977517478e-17,
+    "panels": 709
+  },
+  "notch-p2-h45-d16-r0.5-g1": {
+    "max_distance_from_original_edge_m": 2.841188977517478e-17,
+    "panels": 1222
+  },
+  "notch-p3-h14-d10-r0.5-g1": {
+    "max_distance_from_original_edge_m": 2.943923360032078e-17,
+    "panels": 445
+  },
+  "notch-p3-h20-d13-r0.5-g1": {
+    "max_distance_from_original_edge_m": 4.1777673608052095e-17,
+    "panels": 622
+  },
+  "notch-p3-h27-d16-r0.5-g1": {
+    "max_distance_from_original_edge_m": 2.943923360032078e-17,
+    "panels": 791
+  },
+  "notch-p3-h33-d18-r0.56-g1": {
+    "max_distance_from_original_edge_m": 2.823925224926892e-17,
+    "panels": 958
+  },
+  "notch-p3-h33-d20-r0.5-g1-floor1e-08": {
+    "max_distance_from_original_edge_m": 2.823925224926892e-17,
+    "panels": 958
+  },
+  "notch-p3-h35-d20-r0.53-g1-floor1.2e-08": {
+    "max_distance_from_original_edge_m": 5.561946577567963e-17,
+    "panels": 1017
+  },
+  "notch-p3-h37-d20-r0.56-g1-floor8e-09": {
+    "max_distance_from_original_edge_m": 2.943923360032078e-17,
+    "panels": 1095
+  },
+  "notch-p3-h9-d7-r0.5-g1": {
+    "max_distance_from_original_edge_m": 2.943923360032078e-17,
+    "panels": 293
+  },
+  "twin-p2-h22-d11-r0.55-g1.4": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 928
+  },
+  "twin-p2-h40-d13-r0.5-g2": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 1382
+  },
+  "twin-p3-h12-d8-r0.55-g0.75": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 544
+  },
+  "twin-p3-h18-d10-r0.55-g1.1": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 768
+  },
+  "twin-p3-h24-d13-r0.53-g1.6": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 1042
+  },
+  "twin-p3-h30-d15-r0.57-g2": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 1272
+  },
+  "twin-p3-h32-d17-r0.54-g2-floor1e-08": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 1342
+  },
+  "twin-p3-h8-d6-r0.55-g0.45": {
+    "max_distance_from_original_edge_m": 6.938893903907228e-18,
+    "panels": 364
+  }
+}

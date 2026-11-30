@@ -1,0 +1,134 @@
+[
+  {
+    "source": "baseline",
+    "GHz": 4.0,
+    "input_ppw": 20,
+    "route": "default",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 1; Max |dB| delta 6.29854 exceeds limit 3; RMS normalized complex-field delta 0.0499705 exceeds limit 0.02; Max normalized complex-field delta 0.105037 exceeds limit 0.05; RMS phase delta 13.3469 deg exceeds limit 5 deg; Max phase delta 70.4024 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.0,
+    "input_ppw": 40,
+    "route": "specified",
+    "returned": true,
+    "field_error": {
+      "TE": 0.06990946700309886,
+      "TM": 0.0004226899618378459
+    }
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.0,
+    "input_ppw": 20,
+    "route": "standard20",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 1; Max |dB| delta 6.29854 exceeds limit 3; RMS normalized complex-field delta 0.0499705 exceeds limit 0.02; Max normalized complex-field delta 0.105037 exceeds limit 0.05; RMS phase delta 13.3469 deg exceeds limit 5 deg; Max phase delta 70.4024 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.0,
+    "input_ppw": 40,
+    "route": "standard40",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.0214555 exceeds limit 0.02; RMS phase delta 5.31173 deg exceeds limit 5 deg; Max phase delta 27.9125 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.4,
+    "input_ppw": 20,
+    "route": "default",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: Max |dB| delta 3.31533 exceeds limit 3; Max phase delta 24.5317 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.4,
+    "input_ppw": 20,
+    "route": "standard20",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: Max |dB| delta 3.31533 exceeds limit 3; Max phase delta 24.5317 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "baseline",
+    "GHz": 4.4,
+    "input_ppw": 40,
+    "route": "standard40",
+    "returned": true,
+    "field_error": {
+      "TE": 0.0015314852911697064,
+      "TM": 1.5476285959899374e-05
+    }
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.0,
+    "input_ppw": 20,
+    "route": "default",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 1; Max |dB| delta 6.29854 exceeds limit 3; RMS normalized complex-field delta 0.0499705 exceeds limit 0.02; Max normalized complex-field delta 0.105037 exceeds limit 0.05; RMS phase delta 13.3469 deg exceeds limit 5 deg; Max phase delta 70.4024 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.0,
+    "input_ppw": 40,
+    "route": "specified",
+    "returned": true,
+    "field_error": {
+      "TE": 0.06990946700311697,
+      "TM": 0.0004226899618458555
+    },
+    "baseline_max_difference": {
+      "TE": 2.5460150643447755e-14,
+      "TM": 1.1636283972548292e-14
+    }
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.0,
+    "input_ppw": 20,
+    "route": "standard20",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 1; Max |dB| delta 6.29854 exceeds limit 3; RMS normalized complex-field delta 0.0499705 exceeds limit 0.02; Max normalized complex-field delta 0.105037 exceeds limit 0.05; RMS phase delta 13.3469 deg exceeds limit 5 deg; Max phase delta 70.4024 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.0,
+    "input_ppw": 40,
+    "route": "standard40",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.0214555 exceeds limit 0.02; RMS phase delta 5.31173 deg exceeds limit 5 deg; Max phase delta 27.9125 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.4,
+    "input_ppw": 20,
+    "route": "default",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: Max |dB| delta 3.31533 exceeds limit 3; Max phase delta 24.5317 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.4,
+    "input_ppw": 20,
+    "route": "standard20",
+    "returned": false,
+    "message": "Certified 2-D mesh convergence failed: Max |dB| delta 3.31533 exceeds limit 3; Max phase delta 24.5317 deg exceeds limit 15 deg"
+  },
+  {
+    "source": "current_src",
+    "GHz": 4.4,
+    "input_ppw": 40,
+    "route": "standard40",
+    "returned": true,
+    "field_error": {
+      "TE": 0.00153148529117531,
+      "TM": 1.5476285964270037e-05
+    },
+    "baseline_max_difference": {
+      "TE": 3.941854999405978e-14,
+      "TM": 9.896160882487139e-15
+    }
+  }
+]

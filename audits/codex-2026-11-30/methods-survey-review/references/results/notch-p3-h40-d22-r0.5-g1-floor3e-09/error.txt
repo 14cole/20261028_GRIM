@@ -1,0 +1,91 @@
+Traceback (most recent call last):
+  File "/workspace/methods-review-0914/references/ref.py", line 87, in <module>
+    main()
+  File "/workspace/methods-review-0914/references/ref.py", line 70, in main
+    r=solve_monostatic_rcs_2d(snap,[FREQ],ANGLES.tolist(),geometry_units='meters',strict_quality_gate=True,
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 787, in call
+    return invoke_configured(args,kwargs,admission)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+             ^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/assembly/session.py", line 106, in call
+    result = function(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/solver.py", line 3504, in solve_monostatic_rcs_2d
+    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 780, in call
+    return invoke_configured(args,kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+             ^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/metrics.py", line 241, in measured
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/cpu.py", line 224, in call
+    return invoke_with_failure_evidence(function, args, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/solver.py", line 2814, in solve_monostatic_rcs_2d_single_polarization
+    rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(
+                                           ^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/solver.py", line 2012, in _solve_robin_bie
+    return _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/solver.py", line 2170, in _solve_multi_region_indirect
+    matrix, layout = assemble_system(mesh, infos, pol, obs_order, src_order)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/formulations/regions.py", line 449, in assemble_system
+    (matrix, layout), partner = assemble_pair(mesh, infos, obs_order, src_order, te_layout)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/assembly/scatter.py", line 299, in assemble_pair
+    _traverse(mesh, systems, obs_order, src_order)
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/assembly/scatter.py", line 364, in _traverse
+    rcs._assemble_linear_operator_matrices_multi(mesh, k, True, masks,
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/metrics.py", line 231, in measured
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/execution/cpu.py", line 296, in call
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/operators.py", line 2664, in _assemble_linear_operator_matrices_multi
+    return _assemble_multi(
+           ^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/operators.py", line 3379, in _assemble_multi
+    sb, kb = _near_pair_blocks(elements, obs_idx[start:stop], src_idx[start:stop],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/assembly/profiling.py", line 56, in measured
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/operators.py", line 2833, in _near_pair_blocks
+    blocks = near_blocks([(elements[int(obs_idx[pos])], elements[int(src_idx[pos])]) for pos in remaining],
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/methods-review-0914/baseline/tools/GHOST/ghost_backend/twod/polynomial_quadrature.py", line 1058, in near_blocks
+    raise ValueError('Polynomial near quadrature did not converge; refine the mesh. '
+ValueError: Polynomial near quadrature did not converge; refine the mesh. Panels 834 / 833, k=(314.37675329275226+0j), intervals=((0.018798828125, 0.01904296875), (0.99609375, 0.996337890625)), relative change=5.19e-09.

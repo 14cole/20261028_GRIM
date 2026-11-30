@@ -1,0 +1,83 @@
+{
+  "g_error": {
+    "TE": 0.06990946700311738,
+    "TM": 0.00042268996184641227
+  },
+  "n_error": {
+    "TE": 0.07339586218547539,
+    "TM": 0.0005009872483298207
+  },
+  "pair_normalized_by_ghost": {
+    "TE": 0.004217882806204097,
+    "TM": 9.871530125879819e-05
+  },
+  "pair_normalized_by_nystrom": {
+    "TE": 0.004208826989478751,
+    "TM": 9.871654174764828e-05
+  },
+  "reference_spreads": {
+    "R": {
+      "TE": 0.0,
+      "TM": 0.0
+    },
+    "Rgal": {
+      "TE": 2.747933713196649e-06,
+      "TM": 2.4826245655010425e-08
+    },
+    "Rny": {
+      "TE": 4.770111824271233e-06,
+      "TM": 3.4659884848637516e-08
+    },
+    "Rny_coarse": {
+      "TE": 7.48157166476674e-06,
+      "TM": 2.08087482505832e-08
+    }
+  },
+  "automatic": {
+    "twin-0.3-4-s-20-standard": {
+      "returned_field": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS dB delta 1.48578 exceeds limit 1; Max |dB| delta 6.29854 exceeds limit 3; RMS normalized complex-field delta 0.0499705 exceeds limit 0.02; Max normalized complex-field delta 0.105037 exceeds limit 0.05; RMS phase delta 13.3469 deg exceeds limit 5 deg; Max phase delta 70.4024 deg exceeds limit 15 deg",
+      "limits": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    },
+    "twin-0.3-4-s-40-standard": {
+      "returned_field": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.0214555 exceeds limit 0.02; RMS phase delta 5.31173 deg exceeds limit 5 deg; Max phase delta 27.9125 deg exceeds limit 15 deg",
+      "limits": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 1.0,
+        "max_abs_limit_db": 3.0,
+        "complex_rms_limit": 0.02,
+        "complex_max_limit": 0.05,
+        "phase_rms_limit_deg": 5.0,
+        "phase_max_limit_deg": 15.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    },
+    "twin-0.3-4-s-40-strict": {
+      "returned_field": false,
+      "reason": "Certified 2-D mesh convergence failed: RMS dB delta 0.526991 exceeds limit 0.02; Max |dB| delta 1.89413 exceeds limit 0.1; RMS normalized complex-field delta 0.0214555 exceeds limit 0.0005; Max normalized complex-field delta 0.0450976 exceeds limit 0.001; RMS phase delta 5.31173 deg exceeds limit 0.2 deg; Max phase delta 27.9125 deg exceeds limit 1 deg",
+      "limits": {
+        "fine_factor": 1.5,
+        "rms_limit_db": 0.02,
+        "max_abs_limit_db": 0.1,
+        "complex_rms_limit": 0.0005,
+        "complex_max_limit": 0.001,
+        "phase_rms_limit_deg": 0.2,
+        "phase_max_limit_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      }
+    }
+  }
+}

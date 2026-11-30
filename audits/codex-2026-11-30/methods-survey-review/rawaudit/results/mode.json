@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "ghz": 2.9134590017257165,
+      "reference_spread": {
+        "TE": 2.1979499558252755e-08,
+        "TM": 1.6875072110275112e-09
+      },
+      "plain_TE": {
+        "error_fine": 1.7101308758098799,
+        "error_original": 1.7101308545513627,
+        "condition": 601436792779750.4,
+        "max_interior": 2.485614390188305,
+        "solve_s": 1.024542813998778
+      },
+      "chief_TE": {
+        "error_fine": 1.0496087551580243e-07,
+        "error_original": 1.0481769684546336e-07,
+        "condition": 601436792779750.4,
+        "max_interior": 3.2075953972984563e-11,
+        "solve_s": 2.179200454000238
+      },
+      "plain_TM": {
+        "error_fine": 8.916758145696173e-08,
+        "error_original": 8.764759857417881e-08,
+        "condition": 1292127509813.9788,
+        "max_interior": 3.28526775061025,
+        "solve_s": 1.0188100860013947
+      },
+      "cfie_TM": {
+        "error_fine": 8.65928077942735e-08,
+        "error_original": 8.507277293806193e-08,
+        "condition": 21.338364256469877,
+        "max_interior": 1.762717979284686,
+        "solve_s": 1.4979192789996887
+      },
+      "rectified_chief_condition": 7.129597566463386,
+      "plain_TE_plus1ulp": {
+        "ghz": 2.913459001725717,
+        "error": 1.8941337016449915
+      }
+    }
+  ],
+  "wall_after_imports_s": 21.27741534300003,
+  "peak_RSS_MiB": 155.1328125
+}

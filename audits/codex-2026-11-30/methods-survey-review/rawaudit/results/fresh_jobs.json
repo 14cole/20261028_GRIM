@@ -1,0 +1,42 @@
+[
+  {
+    "job": "nystrom_notch_3_6_6",
+    "external_wall_s": 9.299591183000302,
+    "reported_wall_s": 8.88444951800011,
+    "peak_rss_mib": 81.41796875,
+    "difference": {
+      "TE": 1.781913794123642e-15,
+      "TM": 1.1718645517737137e-14
+    }
+  },
+  {
+    "job": "nystrom_notch_15_6_6",
+    "external_wall_s": 8.049936063999667,
+    "reported_wall_s": 7.700006754000242,
+    "peak_rss_mib": 107.1484375,
+    "difference": {
+      "TE": 1.512426286416251e-15,
+      "TM": 2.0714157919098493e-14
+    }
+  },
+  {
+    "job": "nystrom_twin_4.4_6_6",
+    "external_wall_s": 12.40426866800044,
+    "reported_wall_s": 12.112266021000323,
+    "peak_rss_mib": 109.3203125,
+    "difference": {
+      "TE": 2.1607464596674372e-15,
+      "TM": 1.606725061212152e-14
+    }
+  },
+  {
+    "job": "nystrom_twin_15_6_6",
+    "external_wall_s": 13.621457632999409,
+    "reported_wall_s": 13.357295965999583,
+    "peak_rss_mib": 129.71875,
+    "difference": {
+      "TE": 1.9264605916224156e-15,
+      "TM": 3.0323282336858796e-14
+    }
+  }
+]

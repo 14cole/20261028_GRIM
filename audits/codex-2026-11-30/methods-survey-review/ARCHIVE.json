@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "5c48d1fe57af8f27071db4112b9e9cf47cfc90a92c55d0e0252a1bbcc604d5f0",
+  "bytes": 14239926,
+  "payload_files": 3073,
+  "original_review": "0914b0a24c4a553d414bb40750f061794d0b3155",
+  "archive_files_by_top_level": {
+    "HANDOFF_TO_CLAUDE.txt": 1,
+    "REPRODUCE.md": 1,
+    "REVIEW.md": 1,
+    "verified.json": 1,
+    "verify_review.py": 1,
+    "agreement": 1206,
+    "checks": 34,
+    "claude": 1329,
+    "cost": 41,
+    "current": 46,
+    "junction": 33,
+    "modes": 73,
+    "probefree": 19,
+    "rawaudit": 32,
+    "references": 75,
+    "slot": 82,
+    "tipsize": 98
+  },
+  "production_baseline": "0ebf02758a37f65237cc5fbadea7dda5f31b1892",
+  "production_main": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+  "previous_research": "bbbccc068e1ccfda2e35becaa6731fa14bc26e18"
+}

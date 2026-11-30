@@ -1,0 +1,47 @@
+{
+  "standard95": {
+    "current_error": {
+      "TE": 0.0024657706756441413,
+      "TM": 2.3274520205266374e-06
+    },
+    "nystrom_error": {
+      "TE": 0.0029855650222452117,
+      "TM": 4.846714277284569e-06
+    },
+    "normalized_on_current": {
+      "TE": 0.0005615947131941939,
+      "TM": 2.5460372586550242e-06
+    },
+    "normalized_on_nystrom": {
+      "TE": 0.0005615778931511478,
+      "TM": 2.5460405874700044e-06
+    },
+    "baseline_vs_current": {
+      "TE": 4.885058309443749e-14,
+      "TM": 1.173032901880636e-14
+    }
+  },
+  "specified68": {
+    "current_error": {
+      "TE": 0.0030696870391706266,
+      "TM": 2.7179269346332183e-05
+    },
+    "nystrom_error": {
+      "TE": 0.0029855650222452117,
+      "TM": 4.846714277284569e-06
+    },
+    "normalized_on_current": {
+      "TE": 0.00010297099702320503,
+      "TM": 2.25076718600873e-05
+    },
+    "normalized_on_nystrom": {
+      "TE": 0.00010296960413944786,
+      "TM": 2.2507397269971195e-05
+    },
+    "baseline_vs_current": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  "scaled_strict95": "Certified 2-D mesh convergence failed: RMS dB delta 0.0733809 exceeds limit 0.02; Max |dB| delta 0.455073 exceeds limit 0.1; RMS normalized complex-field delta 0.00202138 exceeds limit 0.0005; Max normalized complex-field delta 0.00422841 exceeds limit 0.001; RMS phase delta 0.664123 deg exceeds limit 0.2 deg; Max phase delta 3.40776 deg exceeds limit 1 deg"
+}

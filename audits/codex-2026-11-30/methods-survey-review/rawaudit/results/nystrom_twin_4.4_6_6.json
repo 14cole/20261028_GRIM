@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "nystrom",
+  "6",
+  "6",
+  "twin",
+  "4.4",
+  "/workspace/methods-review-0914/rawaudit/results/nystrom_twin_4.4_6_6"
+ ],
+ "published": true,
+ "unknowns": 672,
+ "extinction_TE": 5.427774911160506e-06,
+ "wall_s": 12.112266021000323,
+ "peak_rss_mib": 109.3203125
+}
