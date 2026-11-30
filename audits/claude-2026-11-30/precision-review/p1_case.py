@@ -12,6 +12,7 @@ from fx import methods, fixtures
 case, prefix = sys.argv[1], sys.argv[2]
 A = np.arange(0.0, 360.0, 2.0)
 kind, a, b = case.split("_", 2)
+if kind == "plain": a, b = case[6:].rsplit("_", 1)
 if kind in ("steep", "mild"):
     ghz = float(a); lam1 = fixtures.C0 / (ghz * 1e9) / np.sqrt(3.2)
     br = fixtures.graded_breaks(lam1 / 5, int(b), 0.17 if kind == "steep" else 0.5)
