@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "mono",
+  "rep3",
+  "5",
+  "8",
+  "12",
+  "results/t2/mono_rep3_5_8_12"
+ ],
+ "unknowns": 2400,
+ "assembly_s": 6.175142354000002,
+ "published": true,
+ "inner_wall_s": 27.862109879000002
+}

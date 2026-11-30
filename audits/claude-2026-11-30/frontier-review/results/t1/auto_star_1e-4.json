@@ -1,0 +1,11 @@
+{
+ "argv": [
+  "auto",
+  "4.347601665727379",
+  "1e-4",
+  "results/t1/auto_star_1e-4"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 6.2973e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000213235 exceeds limit 0.0001",
+ "inner_wall_s": 2.8416541400001734
+}

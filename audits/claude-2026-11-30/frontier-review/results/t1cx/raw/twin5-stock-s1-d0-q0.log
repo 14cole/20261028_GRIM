@@ -1,0 +1,48 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/localcorner/experiment.py", line 326, in <module>
+    angles,fields,record=ghost(args) if args.method in ('ghost','stock') else solve(args)
+                         ~~~~~^^^^^^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/localcorner/experiment.py", line 294, in ghost
+    ans=solve_monostatic_rcs_2d_certified(snap,[args.ghz],angles.tolist(),geometry_units='meters',material_base_dir=folder,
+        mesh_convergence_policy=accuracy_target_policy('standard'),quality_thresholds=DEFAULT_QUALITY,
+        solver_method=req['solver_method'],execution_options=dict(req['execution_options'],assembly_threads=1,blas_threads=1))
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/options.py", line 787, in call
+    return invoke_configured(args,kwargs,admission)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/solver.py", line 4351, in solve_monostatic_rcs_2d_certified
+    return _run_certified_2d_pair(solve_phase, geometry_snapshot, kwargs,
+                                 mesh_convergence_policy, progress_callback)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/solver.py", line 3964, in _run_certified_2d_pair
+    return run_certified(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/adaptivity.py", line 97, in run_certified
+    return _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
+                          mesh_convergence_policy, progress_callback, shared_discretization_caches)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/adaptivity.py", line 146, in _run_certified
+    result, fallback_options = reference_solve(forced_initial_coarsening)
+                               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/adaptivity.py", line 135, in reference_solve
+    result = s._run_certified_2d_pair_impl(low_level_solver, geometry_snapshot, solver_kwargs,
+        policy, progress_callback, shared_discretization_caches)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/solver.py", line 4069, in _run_certified_2d_pair_impl
+    return _finish_certified_2d_pair(base_result, fine_result, policy)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/solver.py", line 4082, in _finish_certified_2d_pair
+    channels[export_pol] = _certify_2d_results(channel(base_result), channel(fine_result), policy)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/execution/metrics.py", line 231, in measured
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39/tools/GHOST/ghost_backend/twod/solver.py", line 4200, in _certify_2d_results
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.0295975 exceeds limit 0.02; Max normalized complex-field delta 0.0544397 exceeds limit 0.05

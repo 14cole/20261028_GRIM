@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "ghost",
+  "uniq3",
+  "5",
+  "1e-3",
+  "results/t2/ghost_uniq3_5_1e-3"
+ ],
+ "wall_s": 1.1867288529999769,
+ "tree_peak_mib": 136.296875,
+ "exit": 0
+}

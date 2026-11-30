@@ -1,0 +1,1026 @@
+{
+ "rep3_5": {
+  "spread": {
+   "TE": 1.769577145996042e-08,
+   "TM": 2.3391805717724642e-08
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "rep3",
+    "5",
+    "12",
+    "16",
+    "results/t2/mono_rep3_5_12_16"
+   ],
+   "wall_s": 225.604917361,
+   "tree_peak_mib": 1906.1484375,
+   "exit": 0
+  },
+  "ref_level": "12_16",
+  "ghost_rep3_5_1e-3": {
+   "err": {
+    "TE": 0.00047543684720750205,
+    "TM": 0.0001821573854900087
+   },
+   "wall": 1.7052457749999803,
+   "mib": 143.94140625,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": null,
+   "levels": null
+  },
+  "ghost_rep3_5_1e-4": {
+   "err": {},
+   "wall": 1.062818354000001,
+   "mib": 141.66015625,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00742222 exceeds limit 0.002; Max |dB| delta 0.0270479 exceeds limit 0.01; RMS normalized complex-field delta 0.000215791 exceeds limit 5e-05; Max",
+   "levels": null
+  },
+  "tmap_rep3_5_1e-3": {
+   "err": {
+    "L0_TE": 1.4200807433475938e-05,
+    "L0_TM": 2.6806458043357197e-05,
+    "L1_TE": 7.254364761628212e-07,
+    "L1_TM": 8.589087214862418e-07,
+    "TE": 7.254364761628212e-07,
+    "TM": 8.589087214862418e-07
+   },
+   "wall": 1.0326516810000612,
+   "mib": 92.12890625,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 1,
+     "local_unknowns": [
+      312
+     ],
+     "local_s": 0.2149588180000137,
+     "translations": 6,
+     "coupled_s": 0.0037050390000104017,
+     "coupled_size": 51,
+     "condition": {
+      "TE": 3.976333371776032,
+      "TM": 5.681035224481333
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.21868025199989916
+    },
+    {
+     "distinct_maps": 1,
+     "local_unknowns": [
+      544
+     ],
+     "local_s": 0.4931756360000463,
+     "translations": 6,
+     "coupled_s": 0.00713333299995611,
+     "coupled_size": 75,
+     "condition": {
+      "TE": 3.977207313334249,
+      "TM": 5.682053204207973
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 0.5003265080000574,
+     "change": {
+      "TE": 1.3883270698559269e-05,
+      "TM": 2.597971077027129e-05
+     }
+    }
+   ]
+  },
+  "tmap_rep3_5_1e-4": {
+   "err": {
+    "L0_TE": 1.4200807433475938e-05,
+    "L0_TM": 2.6806458043357197e-05,
+    "L1_TE": 7.254364761628212e-07,
+    "L1_TM": 8.589087214862418e-07,
+    "TE": 7.254364761628212e-07,
+    "TM": 8.589087214862418e-07
+   },
+   "wall": 1.1834320589999834,
+   "mib": 92.53515625,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 1,
+     "local_unknowns": [
+      312
+     ],
+     "local_s": 0.18959840599995914,
+     "translations": 6,
+     "coupled_s": 0.003824919000066984,
+     "coupled_size": 51,
+     "condition": {
+      "TE": 3.976333371776032,
+      "TM": 5.681035224481333
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.19343802399998822
+    },
+    {
+     "distinct_maps": 1,
+     "local_unknowns": [
+      544
+     ],
+     "local_s": 0.5911476160000575,
+     "translations": 6,
+     "coupled_s": 0.009383093999986158,
+     "coupled_size": 75,
+     "condition": {
+      "TE": 3.977207313334249,
+      "TM": 5.682053204207973
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 0.600554787999954,
+     "change": {
+      "TE": 1.3883270698559269e-05,
+      "TM": 2.597971077027129e-05
+     }
+    }
+   ]
+  }
+ },
+ "uniq3_5": {
+  "spread": {
+   "TE": 1.4647880378654534e-07,
+   "TM": 1.2574153781193236e-07
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "uniq3",
+    "5",
+    "12",
+    "16",
+    "results/t2/mono_uniq3_5_12_16"
+   ],
+   "wall_s": 204.337808763,
+   "tree_peak_mib": 1866.24609375,
+   "exit": 0
+  },
+  "ref_level": "12_16",
+  "ghost_uniq3_5_1e-3": {
+   "err": {
+    "TE": 0.0008887653432850318,
+    "TM": 0.0002774284690954963
+   },
+   "wall": 1.1867288529999769,
+   "mib": 136.296875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": null,
+   "levels": null
+  },
+  "ghost_uniq3_5_1e-4": {
+   "err": {},
+   "wall": 1.270531159999905,
+   "mib": 144.48828125,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0041901 exceeds limit 0.002; Max |dB| delta 0.0271109 exceeds limit 0.01; RMS normalized complex-field delta 0.000287943 exceeds limit 5e-05; Max ",
+   "levels": null
+  },
+  "tmap_uniq3_5_1e-3": {
+   "err": {
+    "L0_TE": 7.02880414511543e-05,
+    "L0_TM": 6.53442135216733e-05,
+    "L1_TE": 3.86974091148509e-06,
+    "L1_TM": 3.444214031666488e-06,
+    "TE": 3.86974091148509e-06,
+    "TM": 3.444214031666488e-06
+   },
+   "wall": 2.3721965899999304,
+   "mib": 103.9609375,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      312,
+      240,
+      360
+     ],
+     "local_s": 0.5065117919999693,
+     "translations": 6,
+     "coupled_s": 0.0032626510000000053,
+     "coupled_size": 51,
+     "condition": {
+      "TE": 4.5152962814676245,
+      "TM": 5.165811123995263
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.5097895630000266
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      544,
+      416,
+      640
+     ],
+     "local_s": 1.5121339419999913,
+     "translations": 6,
+     "coupled_s": 0.008277603999999883,
+     "coupled_size": 75,
+     "condition": {
+      "TE": 4.516416336809513,
+      "TM": 5.166416651825372
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 1.520472926000025,
+     "change": {
+      "TE": 6.644111033331265e-05,
+      "TM": 6.283989604337779e-05
+     }
+    }
+   ]
+  },
+  "tmap_uniq3_5_1e-4": {
+   "err": {
+    "L0_TE": 7.02880414511543e-05,
+    "L0_TM": 6.53442135216733e-05,
+    "L1_TE": 3.86974091148509e-06,
+    "L1_TM": 3.444214031666488e-06,
+    "L2_TE": 1.5276228960787133e-07,
+    "L2_TM": 1.2418546070266052e-07,
+    "TE": 1.5276228960787133e-07,
+    "TM": 1.2418546070266052e-07
+   },
+   "wall": 5.980925082999988,
+   "mib": 153.4921875,
+   "exit": 0,
+   "published_level": 2,
+   "retries": 1,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      312,
+      240,
+      360
+     ],
+     "local_s": 0.6287117719999742,
+     "translations": 6,
+     "coupled_s": 0.0036130419999835794,
+     "coupled_size": 51,
+     "condition": {
+      "TE": 4.5152962814676245,
+      "TM": 5.165811123995263
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.6323425479999969
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      544,
+      416,
+      640
+     ],
+     "local_s": 1.6235713249999435,
+     "translations": 6,
+     "coupled_s": 0.0066334599999891,
+     "coupled_size": 75,
+     "condition": {
+      "TE": 4.516416336809513,
+      "TM": 5.166416651825372
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 1.6302480990000277,
+     "change": {
+      "TE": 6.644111033331265e-05,
+      "TM": 6.283989604337779e-05
+     }
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      800,
+      608,
+      960
+     ],
+     "local_s": 3.3864191110000093,
+     "translations": 6,
+     "coupled_s": 0.012292039000044497,
+     "coupled_size": 99,
+     "condition": {
+      "TE": 4.516763417511956,
+      "TM": 5.166578617409045
+     },
+     "level": [
+      16,
+      8,
+      12
+     ],
+     "seconds": 3.398729763999995,
+     "change": {
+      "TE": 3.7180412212785766e-06,
+      "TM": 3.3200369778830913e-06
+     }
+    }
+   ]
+  }
+ },
+ "mix5_5": {
+  "spread": {
+   "TE": 1.1262480498803938e-07,
+   "TM": 1.5204363257037507e-07
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "mix5",
+    "5",
+    "12",
+    "16",
+    "results/t2/mono_mix5_5_12_16"
+   ],
+   "wall_s": 965.753377887,
+   "tree_peak_mib": 5021.89453125,
+   "exit": 0
+  },
+  "ref_level": "12_16",
+  "ghost_mix5_5_1e-3": {
+   "err": {
+    "TE": 0.0005711325022503271,
+    "TM": 0.00040874114355602596
+   },
+   "wall": 1.5355696209999223,
+   "mib": 146.4609375,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": null,
+   "levels": null
+  },
+  "ghost_mix5_5_1e-4": {
+   "err": {},
+   "wall": 1.3984588280000025,
+   "mib": 140.26171875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00733191 exceeds limit 0.002; Max |dB| delta 0.0302032 exceeds limit 0.01; RMS normalized complex-field delta 0.00022243 exceeds limit 5e-05; Max ",
+   "levels": null
+  },
+  "tmap_mix5_5_1e-3": {
+   "err": {
+    "L0_TE": 3.337092447075378e-05,
+    "L0_TM": 0.00013032053600592965,
+    "L1_TE": 3.57762482087443e-06,
+    "L1_TM": 4.6552951948293065e-06,
+    "TE": 3.57762482087443e-06,
+    "TM": 4.6552951948293065e-06
+   },
+   "wall": 2.7036351760000343,
+   "mib": 109.515625,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      312,
+      240,
+      360
+     ],
+     "local_s": 0.6562246259998119,
+     "translations": 20,
+     "coupled_s": 0.009841577000088364,
+     "coupled_size": 85,
+     "condition": {
+      "TE": 8.300625639635319,
+      "TM": 21.348848466664247
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.6660885510000298
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      544,
+      416,
+      640
+     ],
+     "local_s": 1.6616795259999435,
+     "translations": 20,
+     "coupled_s": 0.016563875000201733,
+     "coupled_size": 125,
+     "condition": {
+      "TE": 8.303817972525858,
+      "TM": 21.358563306555244
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 1.678287457000124,
+     "change": {
+      "TE": 3.281853867718784e-05,
+      "TM": 0.0001278450733671672
+     }
+    }
+   ]
+  },
+  "tmap_mix5_5_1e-4": {
+   "err": {
+    "L0_TE": 3.337092447075378e-05,
+    "L0_TM": 0.00013032053600592965,
+    "L1_TE": 3.57762482087443e-06,
+    "L1_TM": 4.6552951948293065e-06,
+    "L2_TE": 1.2090366285673018e-07,
+    "L2_TM": 2.779579366991938e-07,
+    "TE": 1.2090366285673018e-07,
+    "TM": 2.779579366991938e-07
+   },
+   "wall": 6.104649575999929,
+   "mib": 153.15625,
+   "exit": 0,
+   "published_level": 2,
+   "retries": 1,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      312,
+      240,
+      360
+     ],
+     "local_s": 0.5722900629998549,
+     "translations": 20,
+     "coupled_s": 0.016124713999943197,
+     "coupled_size": 85,
+     "condition": {
+      "TE": 8.300625639635319,
+      "TM": 21.348848466664247
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.5884346620000542
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      544,
+      416,
+      640
+     ],
+     "local_s": 1.5688654359998964,
+     "translations": 20,
+     "coupled_s": 0.017847222999989754,
+     "coupled_size": 125,
+     "condition": {
+      "TE": 8.303817972525858,
+      "TM": 21.358563306555244
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 1.5867679150001095,
+     "change": {
+      "TE": 3.281853867718784e-05,
+      "TM": 0.0001278450733671672
+     }
+    },
+    {
+     "distinct_maps": 3,
+     "local_unknowns": [
+      800,
+      608,
+      960
+     ],
+     "local_s": 3.5578065249999327,
+     "translations": 20,
+     "coupled_s": 0.0332695380000132,
+     "coupled_size": 165,
+     "condition": {
+      "TE": 8.304932209276995,
+      "TM": 21.361072835753507
+     },
+     "level": [
+      16,
+      8,
+      12
+     ],
+     "seconds": 3.591149774000087,
+     "change": {
+      "TE": 3.4594172679426904e-06,
+      "TM": 4.767843993946063e-06
+     }
+    }
+   ]
+  }
+ },
+ "near_5": {
+  "spread": {
+   "TE": 1.8042382324931046e-08,
+   "TM": 1.2823853849210066e-08
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "near",
+    "5",
+    "12",
+    "16",
+    "results/t2/mono_near_5_12_16"
+   ],
+   "wall_s": 54.462883620999946,
+   "tree_peak_mib": 904.00390625,
+   "exit": 0
+  },
+  "ref_level": "12_16",
+  "ghost_near_5_1e-3": {
+   "err": {
+    "TE": 0.0006263527267688796,
+    "TM": 0.0001293509431762102
+   },
+   "wall": 0.9892389639999237,
+   "mib": 132.359375,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": null,
+   "levels": null
+  },
+  "ghost_near_5_1e-4": {
+   "err": {},
+   "wall": 0.9056534080000347,
+   "mib": 141.921875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00678112 exceeds limit 0.002; Max |dB| delta 0.0209085 exceeds limit 0.01; RMS normalized complex-field delta 0.000267225 exceeds limit 5e-05; Max",
+   "levels": null
+  },
+  "group_near_5_1e-3": {
+   "err": {
+    "L0_TM": 6.842431651171028e-06,
+    "L0_TE": 9.615336334037993e-06,
+    "L1_TM": 5.21176944086013e-07,
+    "L1_TE": 7.323875265545221e-07,
+    "TM": 5.21176944086013e-07,
+    "TE": 7.323875265545221e-07
+   },
+   "wall": 5.077055437999661,
+   "mib": 181.9296875,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "unknowns": 624,
+     "assembly_s": 0.49187348800023756,
+     "level": [
+      6,
+      6
+     ],
+     "seconds": 1.1882969950002007
+    },
+    {
+     "unknowns": 1088,
+     "assembly_s": 1.1242493800000375,
+     "level": [
+      8,
+      8
+     ],
+     "seconds": 3.6083129359994928,
+     "change": {
+      "TM": 6.321255738717755e-06,
+      "TE": 8.882948319106216e-06
+     }
+    }
+   ]
+  },
+  "group_near_5_1e-4": {
+   "err": {
+    "L0_TM": 6.842431651171028e-06,
+    "L0_TE": 9.615336334037993e-06,
+    "L1_TM": 5.21176944086013e-07,
+    "L1_TE": 7.323875265545221e-07,
+    "TM": 5.21176944086013e-07,
+    "TE": 7.323875265545221e-07
+   },
+   "wall": 5.388609655000437,
+   "mib": 181.921875,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "unknowns": 624,
+     "assembly_s": 0.4874096390003615,
+     "level": [
+      6,
+      6
+     ],
+     "seconds": 1.2569786789999853
+    },
+    {
+     "unknowns": 1088,
+     "assembly_s": 1.1841906429999653,
+     "level": [
+      8,
+      8
+     ],
+     "seconds": 3.8083212880001156,
+     "change": {
+      "TM": 6.321255738717755e-06,
+      "TE": 8.882948319106216e-06
+     }
+    }
+   ]
+  },
+  "tmap_near_5_1e-3": {
+   "err": {
+    "L0_TE": 0.003577559307381018,
+    "L0_TM": 0.0029650050281859056,
+    "L1_TE": 0.0011856441205256984,
+    "L1_TM": 0.00029545391429186665,
+    "L2_TE": 0.0005021886787817075,
+    "L2_TM": 0.0001417730792078698
+   },
+   "wall": 3.418395509999982,
+   "mib": 126.07421875,
+   "exit": 0,
+   "published_level": null,
+   "retries": 1,
+   "refusal": "ladder exhausted without meeting the change limit",
+   "levels": [
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      312,
+      312
+     ],
+     "local_s": 0.3622153789999629,
+     "translations": 2,
+     "coupled_s": 0.002401868000106333,
+     "coupled_size": 34,
+     "condition": {
+      "TE": 3.246090940282451,
+      "TM": 3.5355113018612885
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.36463225299985424
+    },
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      544,
+      544
+     ],
+     "local_s": 0.8685310289999961,
+     "translations": 2,
+     "coupled_s": 0.0034355909999703726,
+     "coupled_size": 50,
+     "condition": {
+      "TE": 3.290260468494569,
+      "TM": 3.583625241470767
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 0.8719861969998419,
+     "change": {
+      "TE": 0.004626212606819789,
+      "TM": 0.002929167847307143
+     }
+    },
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      800,
+      800
+     ],
+     "local_s": 1.8625529119999555,
+     "translations": 2,
+     "coupled_s": 0.005373447000010856,
+     "coupled_size": 66,
+     "condition": {
+      "TE": 3.310555964559759,
+      "TM": 3.5993968186397733
+     },
+     "level": [
+      16,
+      8,
+      12
+     ],
+     "seconds": 1.8685490940001728,
+     "change": {
+      "TE": 0.0013068312788768626,
+      "TM": 0.00032536481135456055
+     }
+    }
+   ]
+  },
+  "tmap_near_5_1e-4": {
+   "err": {
+    "L0_TE": 0.003577559307381018,
+    "L0_TM": 0.0029650050281859056,
+    "L1_TE": 0.0011856441205256984,
+    "L1_TM": 0.00029545391429186665,
+    "L2_TE": 0.0005021886787817075,
+    "L2_TM": 0.0001417730792078698
+   },
+   "wall": 3.554470987000059,
+   "mib": 125.8984375,
+   "exit": 0,
+   "published_level": null,
+   "retries": 1,
+   "refusal": "ladder exhausted without meeting the change limit",
+   "levels": [
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      312,
+      312
+     ],
+     "local_s": 0.3727389040000162,
+     "translations": 2,
+     "coupled_s": 0.002388449999898512,
+     "coupled_size": 34,
+     "condition": {
+      "TE": 3.246090940282451,
+      "TM": 3.5355113018612885
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 0.37514027700012775
+    },
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      544,
+      544
+     ],
+     "local_s": 0.8942626329999257,
+     "translations": 2,
+     "coupled_s": 0.003414719999909721,
+     "coupled_size": 50,
+     "condition": {
+      "TE": 3.290260468494569,
+      "TM": 3.583625241470767
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 0.8976929489999748,
+     "change": {
+      "TE": 0.004626212606819789,
+      "TM": 0.002929167847307143
+     }
+    },
+    {
+     "distinct_maps": 2,
+     "local_unknowns": [
+      800,
+      800
+     ],
+     "local_s": 1.9795050130001073,
+     "translations": 2,
+     "coupled_s": 0.005190423000158262,
+     "coupled_size": 66,
+     "condition": {
+      "TE": 3.310555964559759,
+      "TM": 3.5993968186397733
+     },
+     "level": [
+      16,
+      8,
+      12
+     ],
+     "seconds": 1.9855962730000556,
+     "change": {
+      "TE": 0.0013068312788768626,
+      "TM": 0.00032536481135456055
+     }
+    }
+   ]
+  }
+ },
+ "overlap_5": {
+  "spread": {
+   "TE": 4.4221612271350677e-08,
+   "TM": 2.013908135722178e-08
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "overlap",
+    "5",
+    "12",
+    "16",
+    "results/t2/mono_overlap_5_12_16"
+   ],
+   "wall_s": 53.665832835000174,
+   "tree_peak_mib": 905.75390625,
+   "exit": 0
+  },
+  "ref_level": "12_16",
+  "ghost_overlap_5_1e-3": {
+   "err": {},
+   "wall": 0.9448620549999305,
+   "mib": 137.5546875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000749529 exceeds limit 0.0005; Max normalized complex-field delta 0.00146569 exceeds limit 0.001",
+   "levels": null
+  },
+  "ghost_overlap_5_1e-4": {
+   "err": {},
+   "wall": 1.0087866190001478,
+   "mib": 140.45703125,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00841104 exceeds limit 0.002; Max |dB| delta 0.0280939 exceeds limit 0.01; RMS normalized complex-field delta 0.000749529 exceeds limit 5e-05; Max",
+   "levels": null
+  },
+  "group_overlap_5_1e-3": {
+   "err": {
+    "L0_TM": 1.071508485785785e-05,
+    "L0_TE": 2.247872150928437e-05,
+    "L1_TM": 8.178180902461514e-07,
+    "L1_TE": 1.713973882514401e-06,
+    "TM": 8.178180902461514e-07,
+    "TE": 1.713973882514401e-06
+   },
+   "wall": 5.290970150000248,
+   "mib": 181.8671875,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "unknowns": 624,
+     "assembly_s": 0.5059772860004159,
+     "level": [
+      6,
+      6
+     ],
+     "seconds": 1.2197130900003685
+    },
+    {
+     "unknowns": 1088,
+     "assembly_s": 1.372122501999911,
+     "level": [
+      8,
+      8
+     ],
+     "seconds": 3.7776019120001365,
+     "change": {
+      "TM": 9.897271147425403e-06,
+      "TE": 2.0764743498638815e-05
+     }
+    }
+   ]
+  },
+  "group_overlap_5_1e-4": {
+   "err": {
+    "L0_TM": 1.071508485785785e-05,
+    "L0_TE": 2.247872150928437e-05,
+    "L1_TM": 8.178180902461514e-07,
+    "L1_TE": 1.713973882514401e-06,
+    "TM": 8.178180902461514e-07,
+    "TE": 1.713973882514401e-06
+   },
+   "wall": 5.384581829000126,
+   "mib": 181.9296875,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "unknowns": 624,
+     "assembly_s": 0.5165182730006563,
+     "level": [
+      6,
+      6
+     ],
+     "seconds": 1.2573060790000454
+    },
+    {
+     "unknowns": 1088,
+     "assembly_s": 1.3595289999993838,
+     "level": [
+      8,
+      8
+     ],
+     "seconds": 3.8039458679995732,
+     "change": {
+      "TM": 9.897271147425403e-06,
+      "TE": 2.0764743498638815e-05
+     }
+    }
+   ]
+  },
+  "tmap_overlap_5_1e-3": {
+   "err": {},
+   "wall": 0.40632833399990886,
+   "mib": 58.171875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "Refusal: enclosing disks intersect",
+   "levels": []
+  },
+  "tmap_overlap_5_1e-4": {
+   "err": {},
+   "wall": 0.32186360299988337,
+   "mib": 58.25,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "Refusal: enclosing disks intersect",
+   "levels": []
+  }
+ }
+}

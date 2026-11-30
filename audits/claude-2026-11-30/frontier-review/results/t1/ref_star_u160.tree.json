@@ -1,0 +1,13 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "uniform",
+  "4.347601665727379",
+  "160",
+  "results/t1/ref_star_u160"
+ ],
+ "wall_s": 136.6261006779996,
+ "tree_peak_mib": 7246.4375,
+ "exit": 0
+}

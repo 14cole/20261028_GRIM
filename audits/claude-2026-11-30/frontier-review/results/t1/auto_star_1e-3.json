@@ -1,0 +1,27 @@
+{
+ "argv": [
+  "auto",
+  "4.347601665727379",
+  "1e-3",
+  "results/t1/auto_star_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 825,
+ "hp_used": false,
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 511,
+   "unknowns": 825,
+   "condition": 4107.083133744137,
+   "seconds": 2.4337665850007397,
+   "backend": "cpu"
+  }
+ ],
+ "change": {
+  "TE": 0.00021323502986848823,
+  "TM": 5.146987312618842e-05
+ },
+ "inner_wall_s": 2.753418139000132
+}

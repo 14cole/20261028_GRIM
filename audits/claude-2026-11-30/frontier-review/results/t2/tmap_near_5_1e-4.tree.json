@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "tmap",
+  "near",
+  "5",
+  "1e-4",
+  "results/t2/tmap_near_5_1e-4"
+ ],
+ "wall_s": 3.554470987000059,
+ "tree_peak_mib": 125.8984375,
+ "exit": 0
+}

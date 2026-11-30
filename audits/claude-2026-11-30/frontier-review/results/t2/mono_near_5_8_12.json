@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "mono",
+  "near",
+  "5",
+  "8",
+  "12",
+  "results/t2/mono_near_5_8_12"
+ ],
+ "unknowns": 1600,
+ "assembly_s": 2.340223822000098,
+ "published": true,
+ "inner_wall_s": 9.24179828399997
+}

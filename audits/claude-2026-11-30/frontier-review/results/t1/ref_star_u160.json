@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "uniform",
+  "4.347601665727379",
+  "160",
+  "results/t1/ref_star_u160"
+ ],
+ "wall_s": 136.18097743899943,
+ "backend": "cpu",
+ "panels": 2534,
+ "unknowns": 12211,
+ "degree": 3,
+ "certified": false,
+ "residual": 8.377177518885487e-12,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 136.4723124659995
+}

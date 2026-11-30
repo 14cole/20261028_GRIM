@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "mono",
+  "cluster7",
+  "5",
+  "8",
+  "12",
+  "results/t2/mono_cluster7_5_8_12"
+ ],
+ "unknowns": 6720,
+ "assembly_s": 42.310707912,
+ "published": true,
+ "inner_wall_s": 609.2915186099999
+}

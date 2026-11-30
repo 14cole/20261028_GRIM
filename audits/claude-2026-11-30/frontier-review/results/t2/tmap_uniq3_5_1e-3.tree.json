@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "tmap",
+  "uniq3",
+  "5",
+  "1e-3",
+  "results/t2/tmap_uniq3_5_1e-3"
+ ],
+ "wall_s": 2.3721965899999304,
+ "tree_peak_mib": 103.9609375,
+ "exit": 0
+}

@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "tmap",
+  "overlap",
+  "5",
+  "1e-3",
+  "results/t2/tmap_overlap_5_1e-3"
+ ],
+ "wall_s": 0.40632833399990886,
+ "tree_peak_mib": 58.171875,
+ "exit": 0
+}

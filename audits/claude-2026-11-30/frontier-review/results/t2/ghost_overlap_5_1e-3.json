@@ -1,0 +1,12 @@
+{
+ "argv": [
+  "ghost",
+  "overlap",
+  "5",
+  "1e-3",
+  "results/t2/ghost_overlap_5_1e-3"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000749529 exceeds limit 0.0005; Max normalized complex-field delta 0.00146569 exceeds limit 0.001",
+ "inner_wall_s": 0.8160449659999358
+}

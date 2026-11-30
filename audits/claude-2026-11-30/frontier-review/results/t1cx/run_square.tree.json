@@ -1,0 +1,12 @@
+{
+ "command": [
+  "python3",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/localcorner/run.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39",
+  "--subset",
+  "square"
+ ],
+ "wall_s": 10.203295836001416,
+ "tree_peak_mib": 197.80078125,
+ "exit": 0
+}

@@ -1,0 +1,13 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "auto",
+  "4.351949267393106",
+  "1e-3",
+  "results/t1/auto_near_1e-3"
+ ],
+ "wall_s": 2.9979490869991423,
+ "tree_peak_mib": 171.55078125,
+ "exit": 0
+}

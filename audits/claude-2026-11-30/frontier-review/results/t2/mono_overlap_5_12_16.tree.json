@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "mono",
+  "overlap",
+  "5",
+  "12",
+  "16",
+  "results/t2/mono_overlap_5_12_16"
+ ],
+ "wall_s": 53.665832835000174,
+ "tree_peak_mib": 905.75390625,
+ "exit": 0
+}

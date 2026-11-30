@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "group",
+  "near",
+  "5",
+  "1e-4",
+  "results/t2/group_near_5_1e-4"
+ ],
+ "wall_s": 5.388609655000437,
+ "tree_peak_mib": 181.921875,
+ "exit": 0
+}

@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "mono",
+  "uniq3",
+  "5",
+  "8",
+  "12",
+  "results/t2/mono_uniq3_5_8_12"
+ ],
+ "wall_s": 25.568104783999956,
+ "tree_peak_mib": 555.3515625,
+ "exit": 0
+}

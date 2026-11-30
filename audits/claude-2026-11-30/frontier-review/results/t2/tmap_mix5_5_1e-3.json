@@ -1,0 +1,63 @@
+{
+ "argv": [
+  "tmap",
+  "mix5",
+  "5",
+  "1e-3",
+  "results/t2/tmap_mix5_5_1e-3"
+ ],
+ "levels": [
+  {
+   "distinct_maps": 3,
+   "local_unknowns": [
+    312,
+    240,
+    360
+   ],
+   "local_s": 0.6562246259998119,
+   "translations": 20,
+   "coupled_s": 0.009841577000088364,
+   "coupled_size": 85,
+   "condition": {
+    "TE": 8.300625639635319,
+    "TM": 21.348848466664247
+   },
+   "level": [
+    8,
+    6,
+    6
+   ],
+   "seconds": 0.6660885510000298
+  },
+  {
+   "distinct_maps": 3,
+   "local_unknowns": [
+    544,
+    416,
+    640
+   ],
+   "local_s": 1.6616795259999435,
+   "translations": 20,
+   "coupled_s": 0.016563875000201733,
+   "coupled_size": 125,
+   "condition": {
+    "TE": 8.303817972525858,
+    "TM": 21.358563306555244
+   },
+   "level": [
+    12,
+    8,
+    8
+   ],
+   "seconds": 1.678287457000124,
+   "change": {
+    "TE": 3.281853867718784e-05,
+    "TM": 0.0001278450733671672
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "retries": 0,
+ "inner_wall_s": 2.6065919919999487
+}

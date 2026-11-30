@@ -1,0 +1,13 @@
+{
+ "argv": [
+  "tmap",
+  "overlap",
+  "5",
+  "1e-3",
+  "results/t2/tmap_overlap_5_1e-3"
+ ],
+ "levels": [],
+ "published": false,
+ "refusal": "Refusal: enclosing disks intersect",
+ "inner_wall_s": 0.308298971999875
+}

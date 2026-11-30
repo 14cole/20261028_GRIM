@@ -1,0 +1,12 @@
+{
+ "argv": [
+  "ghost",
+  "cluster7",
+  "5",
+  "1e-4",
+  "results/t2/ghost_cluster7_5_1e-4"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00694487 exceeds limit 0.002; Max |dB| delta 0.0432601 exceeds limit 0.01; RMS normalized complex-field delta 0.000363398 exceeds limit 5e-05; Max",
+ "inner_wall_s": 1.4618274899994503
+}

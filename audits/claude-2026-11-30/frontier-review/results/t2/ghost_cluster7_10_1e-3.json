@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "ghost",
+  "cluster7",
+  "10",
+  "1e-3",
+  "results/t2/ghost_cluster7_10_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 574,
+ "hp_used": false,
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 574,
+   "unknowns": 574,
+   "condition": 252.1737730901863,
+   "seconds": 1.7625166230000104,
+   "backend": "cpu"
+  }
+ ],
+ "inner_wall_s": 2.318183524000233
+}

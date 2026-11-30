@@ -1,0 +1,38 @@
+{
+ "argv": [
+  "group",
+  "overlap",
+  "5",
+  "1e-4",
+  "results/t2/group_overlap_5_1e-4"
+ ],
+ "levels": [
+  {
+   "unknowns": 624,
+   "assembly_s": 0.5165182730006563,
+   "level": [
+    6,
+    6
+   ],
+   "seconds": 1.2573060790000454
+  },
+  {
+   "unknowns": 1088,
+   "assembly_s": 1.3595289999993838,
+   "level": [
+    8,
+    8
+   ],
+   "seconds": 3.8039458679995732,
+   "change": {
+    "TM": 9.897271147425403e-06,
+    "TE": 2.0764743498638815e-05
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "retries": 0,
+ "grouping": "all bodies in one group",
+ "inner_wall_s": 5.281305993000387
+}

@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "mono",
+  "overlap",
+  "5",
+  "12",
+  "16",
+  "results/t2/mono_overlap_5_12_16"
+ ],
+ "unknowns": 3168,
+ "assembly_s": 10.057032210999978,
+ "published": true,
+ "inner_wall_s": 53.58537796199994
+}

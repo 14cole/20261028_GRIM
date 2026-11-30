@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "tmap",
+  "mix5",
+  "5",
+  "1e-3",
+  "results/t2/tmap_mix5_5_1e-3"
+ ],
+ "wall_s": 2.7036351760000343,
+ "tree_peak_mib": 109.515625,
+ "exit": 0
+}

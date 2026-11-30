@@ -1,0 +1,101 @@
+{
+ "argv": [
+  "tmap",
+  "cluster7",
+  "10",
+  "1e-4",
+  "results/t2/tmap_cluster7_10_1e-4"
+ ],
+ "levels": [
+  {
+   "distinct_maps": 7,
+   "local_unknowns": [
+    456,
+    396,
+    312,
+    468,
+    384,
+    372,
+    312
+   ],
+   "local_s": 1.9463736509997034,
+   "translations": 42,
+   "coupled_s": 0.018721159000051557,
+   "coupled_size": 119,
+   "condition": {
+    "TE": 8.29755213512666,
+    "TM": 11.687049569672608
+   },
+   "level": [
+    8,
+    6,
+    6
+   ],
+   "seconds": 1.9651689639995311
+  },
+  {
+   "distinct_maps": 7,
+   "local_unknowns": [
+    800,
+    688,
+    544,
+    816,
+    672,
+    656,
+    544
+   ],
+   "local_s": 5.623289445999944,
+   "translations": 42,
+   "coupled_s": 0.02866059600000881,
+   "coupled_size": 175,
+   "condition": {
+    "TE": 8.30305810632731,
+    "TM": 11.693798514172832
+   },
+   "level": [
+    12,
+    8,
+    8
+   ],
+   "seconds": 5.6520475389997955,
+   "change": {
+    "TE": 7.00671615198654e-05,
+    "TM": 5.637912545039605e-05
+   }
+  },
+  {
+   "distinct_maps": 7,
+   "local_unknowns": [
+    1184,
+    1008,
+    800,
+    1200,
+    992,
+    976,
+    800
+   ],
+   "local_s": 11.943486995000058,
+   "translations": 42,
+   "coupled_s": 0.04478234399994108,
+   "coupled_size": 231,
+   "condition": {
+    "TE": 8.304867784466696,
+    "TM": 11.696056694044362
+   },
+   "level": [
+    16,
+    8,
+    12
+   ],
+   "seconds": 11.989902891000384,
+   "change": {
+    "TE": 6.3311848659350194e-06,
+    "TM": 7.188204486581544e-06
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 2,
+ "retries": 1,
+ "inner_wall_s": 19.909142331000112
+}

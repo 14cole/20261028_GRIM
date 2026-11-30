@@ -1,0 +1,86 @@
+{
+ "argv": [
+  "tmap",
+  "near",
+  "5",
+  "1e-4",
+  "results/t2/tmap_near_5_1e-4"
+ ],
+ "levels": [
+  {
+   "distinct_maps": 2,
+   "local_unknowns": [
+    312,
+    312
+   ],
+   "local_s": 0.3727389040000162,
+   "translations": 2,
+   "coupled_s": 0.002388449999898512,
+   "coupled_size": 34,
+   "condition": {
+    "TE": 3.246090940282451,
+    "TM": 3.5355113018612885
+   },
+   "level": [
+    8,
+    6,
+    6
+   ],
+   "seconds": 0.37514027700012775
+  },
+  {
+   "distinct_maps": 2,
+   "local_unknowns": [
+    544,
+    544
+   ],
+   "local_s": 0.8942626329999257,
+   "translations": 2,
+   "coupled_s": 0.003414719999909721,
+   "coupled_size": 50,
+   "condition": {
+    "TE": 3.290260468494569,
+    "TM": 3.583625241470767
+   },
+   "level": [
+    12,
+    8,
+    8
+   ],
+   "seconds": 0.8976929489999748,
+   "change": {
+    "TE": 0.004626212606819789,
+    "TM": 0.002929167847307143
+   }
+  },
+  {
+   "distinct_maps": 2,
+   "local_unknowns": [
+    800,
+    800
+   ],
+   "local_s": 1.9795050130001073,
+   "translations": 2,
+   "coupled_s": 0.005190423000158262,
+   "coupled_size": 66,
+   "condition": {
+    "TE": 3.310555964559759,
+    "TM": 3.5993968186397733
+   },
+   "level": [
+    16,
+    8,
+    12
+   ],
+   "seconds": 1.9855962730000556,
+   "change": {
+    "TE": 0.0013068312788768626,
+    "TM": 0.00032536481135456055
+   }
+  }
+ ],
+ "published": false,
+ "refusal": "ladder exhausted without meeting the change limit",
+ "retries": 1,
+ "inner_wall_s": 3.4810604399999647
+}

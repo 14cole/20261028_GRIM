@@ -1,0 +1,613 @@
+{
+ "rows": {
+  "square5p2996320000096-ghost-s50-d0-q0": {
+   "wall_s": 1.6211371429999417,
+   "returncode": 0,
+   "ref": "square_0",
+   "err": {
+    "TE": 7.184516227769578e-06,
+    "TM": 2.599003370740737e-06
+   },
+   "scale": {
+    "TE": 0.9999987917362423,
+    "TM": 0.9999994721859309
+   },
+   "peak_mib": 139.40234375,
+   "method": "ghost",
+   "case": "square",
+   "sub": 50,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.299632000009582,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 672,
+   "panels": 224,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "square5p2996320000096-ghost-s85-d0-q0": {
+   "wall_s": 2.3832755829989765,
+   "returncode": 0,
+   "ref": "square_0",
+   "err": {
+    "TE": 3.541122955802398e-06,
+    "TM": 1.2808595745190059e-06
+   },
+   "scale": {
+    "TE": 0.9999994038712342,
+    "TM": 0.9999997400484043
+   },
+   "peak_mib": 185.96484375,
+   "method": "ghost",
+   "case": "square",
+   "sub": 85,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.299632000009582,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 1092,
+   "panels": 364,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "square5p2996320000096-rcip-s4-d18-q9": {
+   "wall_s": 0.49991230399973574,
+   "returncode": 0,
+   "ref": "square_0",
+   "err": {
+    "TE": 0.541516859312996,
+    "TM": 0.7958904865755085
+   },
+   "scale": {
+    "TE": 1.1654492025272218,
+    "TM": 1.0447104234534854
+   },
+   "peak_mib": 102.98828125,
+   "method": "rcip",
+   "case": "square",
+   "sub": 4,
+   "depth": 18,
+   "order": 9,
+   "ghz": 5.299632000009582,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 144,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {
+    "TM": {
+     "condition_1_estimate": 35867279.77783803,
+     "relative_rhs_residual": 6.597601621584725e-10
+    },
+    "TE": {
+     "condition_1_estimate": 18285052638371.254,
+     "relative_rhs_residual": 0.00047979551084459464
+    }
+   }
+  },
+  "square5p2996320000096-rcip-s4-d9-q9": {
+   "wall_s": 0.48621548899973277,
+   "returncode": 0,
+   "ref": "square_0",
+   "err": {
+    "TE": 0.5415679091505006,
+    "TM": 0.7958945964404458
+   },
+   "scale": {
+    "TE": 1.1168204988611174,
+    "TM": 1.044712003656714
+   },
+   "peak_mib": 93.8984375,
+   "method": "rcip",
+   "case": "square",
+   "sub": 4,
+   "depth": 9,
+   "order": 9,
+   "ghz": 5.299632000009582,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 144,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {
+    "TM": {
+     "condition_1_estimate": 538421.6199134393,
+     "relative_rhs_residual": 9.899958139811228e-12
+    },
+    "TE": {
+     "condition_1_estimate": 18743695933806.965,
+     "relative_rhs_residual": 0.0005078217566711091
+    }
+   }
+  },
+  "square5p3001619632096-ghost-s50-d0-q0": {
+   "wall_s": 1.555279097001403,
+   "returncode": 0,
+   "ref": "square_0.0001",
+   "err": {
+    "TE": 7.185140553977898e-06,
+    "TM": 2.5991504302201265e-06
+   },
+   "scale": {
+    "TE": 0.9999987902180763,
+    "TM": 0.999999472158088
+   },
+   "peak_mib": 139.37890625,
+   "method": "ghost",
+   "case": "square",
+   "sub": 50,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.300161963209582,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 672,
+   "panels": 224,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "square5p3001619632096-rcip-s4-d18-q9": {
+   "wall_s": 0.5719823130002624,
+   "returncode": 0,
+   "ref": "square_0.0001",
+   "err": {
+    "TE": 8.594507833283143e-09,
+    "TM": 0.0006407428615561325
+   },
+   "scale": {
+    "TE": 0.9999999984369813,
+    "TM": 1.0002300048199708
+   },
+   "peak_mib": 102.8671875,
+   "method": "rcip",
+   "case": "square",
+   "sub": 4,
+   "depth": 18,
+   "order": 9,
+   "ghz": 5.300161963209582,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 144,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {
+    "TM": {
+     "condition_1_estimate": 28882.417276679298,
+     "relative_rhs_residual": 5.367839821697588e-13
+    },
+    "TE": {
+     "condition_1_estimate": 21539.166192092307,
+     "relative_rhs_residual": 5.70100883866216e-13
+    }
+   }
+  },
+  "square5p3001619632096-rcip-s4-d9-q9": {
+   "wall_s": 0.5274393959989538,
+   "returncode": 0,
+   "ref": "square_0.0001",
+   "err": {
+    "TE": 1.9342815784443535e-07,
+    "TM": 0.04153415604510022
+   },
+   "scale": {
+    "TE": 1.0000000326959264,
+    "TM": 1.0145235555254426
+   },
+   "peak_mib": 93.96875,
+   "method": "rcip",
+   "case": "square",
+   "sub": 4,
+   "depth": 9,
+   "order": 9,
+   "ghz": 5.300161963209582,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 144,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {
+    "TM": {
+     "condition_1_estimate": 28104.20917164849,
+     "relative_rhs_residual": 5.2265898048224e-13
+    },
+    "TE": {
+     "condition_1_estimate": 21539.166113057774,
+     "relative_rhs_residual": 5.774906532972385e-13
+    }
+   }
+  },
+  "square5p3526283200097-rcip-s4-d9-q9": {
+   "wall_s": 0.48671506800019415,
+   "returncode": 0,
+   "ref": "square_0.01",
+   "err": {
+    "TE": 1.949314682114815e-07,
+    "TM": 0.00041891412560959856
+   },
+   "scale": {
+    "TE": 1.0000000364577084,
+    "TM": 1.000150027275684
+   },
+   "peak_mib": 93.90625,
+   "method": "rcip",
+   "case": "square",
+   "sub": 4,
+   "depth": 9,
+   "order": 9,
+   "ghz": 5.352628320009678,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 144,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {
+    "TM": {
+     "condition_1_estimate": 296.24932694322086,
+     "relative_rhs_residual": 5.555394599985551e-15
+    },
+    "TE": {
+     "condition_1_estimate": 218.35874175776746,
+     "relative_rhs_residual": 5.657310013991423e-15
+    }
+   }
+  },
+  "twin5-full-s3-d8-q8": {
+   "wall_s": 1.6600254829991172,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 0.34540131772904337,
+    "TM": 0.0007715722300301267
+   },
+   "scale": {
+    "TE": 1.0116087089227463,
+    "TM": 1.000069425413753
+   },
+   "peak_mib": 215.22265625,
+   "method": "full",
+   "case": "twin",
+   "sub": 3,
+   "depth": 8,
+   "order": 8,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 1216,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-ghost-s112-d0-q0": {
+   "wall_s": 5.502322582000488,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 4.735450447335874e-06,
+    "TM": 4.562427038996437e-07
+   },
+   "scale": {
+    "TE": 0.9999989410834619,
+    "TM": 0.9999999283448797
+   },
+   "peak_mib": 322.19140625,
+   "method": "ghost",
+   "case": "twin",
+   "sub": 112,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.0,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 1878,
+   "panels": 626,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "twin5-ghost-s160-d0-q0": {
+   "wall_s": 9.401736144000097,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 2.156252400994432e-06,
+    "TM": 2.8672787362796073e-07
+   },
+   "scale": {
+    "TE": 0.9999995009596823,
+    "TM": 0.999999955003237
+   },
+   "peak_mib": 486.4921875,
+   "method": "ghost",
+   "case": "twin",
+   "sub": 160,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.0,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 2586,
+   "panels": 862,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "twin5-ghost-s32-d0-q0": {
+   "wall_s": 1.6889897960008966,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 9.708809441055503e-05,
+    "TM": 6.019342297177186e-06
+   },
+   "scale": {
+    "TE": 0.9999792789556061,
+    "TM": 0.9999990465613423
+   },
+   "peak_mib": 136.1484375,
+   "method": "ghost",
+   "case": "twin",
+   "sub": 32,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.0,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 630,
+   "panels": 210,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "twin5-ghost-s64-d0-q0": {
+   "wall_s": 2.8492149859994242,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 3.472623950300053e-05,
+    "TM": 2.4055118025981115e-06
+   },
+   "scale": {
+    "TE": 0.9999924528160465,
+    "TM": 0.9999996203115762
+   },
+   "peak_mib": 192.29296875,
+   "method": "ghost",
+   "case": "twin",
+   "sub": 64,
+   "depth": 0,
+   "order": 0,
+   "ghz": 5.0,
+   "cross_order": null,
+   "face_sub": null,
+   "global_dofs_per_channel": 1110,
+   "panels": 370,
+   "galerkin_degree": 3,
+   "diagnostics": null
+  },
+  "twin5-rcip-s12-d12-q8": {
+   "wall_s": 0.8233185629997024,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 0.01171293182032224,
+    "TM": 3.830855552493646e-05
+   },
+   "scale": {
+    "TE": 1.001601320069325,
+    "TM": 0.999996675310405
+   },
+   "peak_mib": 122.12109375,
+   "method": "rcip",
+   "case": "twin",
+   "sub": 12,
+   "depth": 12,
+   "order": 8,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 512,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-rcip-s3-d12-q8": {
+   "wall_s": 0.6798336480005673,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 0.2875887470481107,
+    "TM": 0.018685501137032597
+   },
+   "scale": {
+    "TE": 1.0237342856766205,
+    "TM": 0.9980745001302193
+   },
+   "peak_mib": 108.59765625,
+   "method": "rcip",
+   "case": "twin",
+   "sub": 3,
+   "depth": 12,
+   "order": 8,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 192,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-rcip-s3-d18-q8": {
+   "wall_s": 0.6293396950004535,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 0.28764593008832817,
+    "TM": 0.018739060141777595
+   },
+   "scale": {
+    "TE": 1.0237455455483684,
+    "TM": 0.9981145991426132
+   },
+   "peak_mib": 119.36328125,
+   "method": "rcip",
+   "case": "twin",
+   "sub": 3,
+   "depth": 18,
+   "order": 8,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 192,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-rcip-s32-d12-q8": {
+   "wall_s": 1.9144252040005085,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 4.826485620760593e-06,
+    "TM": 4.184124976813206e-06
+   },
+   "scale": {
+    "TE": 1.0000008424625748,
+    "TM": 1.0000001581196827
+   },
+   "peak_mib": 236.99609375,
+   "method": "rcip",
+   "case": "twin",
+   "sub": 32,
+   "depth": 12,
+   "order": 8,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 1296,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-rcip-s40-d15-q10": {
+   "wall_s": 4.019433519999438,
+   "returncode": 0,
+   "ref": "twin5",
+   "err": {
+    "TE": 3.641981324489713e-06,
+    "TM": 7.41598865260438e-07
+   },
+   "scale": {
+    "TE": 1.000000632886184,
+    "TM": 1.0000000288849218
+   },
+   "peak_mib": 421.99609375,
+   "method": "rcip",
+   "case": "twin",
+   "sub": 40,
+   "depth": 15,
+   "order": 10,
+   "ghz": 5.0,
+   "cross_order": 0,
+   "face_sub": 0,
+   "global_dofs_per_channel": 2000,
+   "panels": null,
+   "galerkin_degree": null,
+   "diagnostics": {}
+  },
+  "twin5-stock-s1-d0-q0": {
+   "wall_s": 1.0888671150005393,
+   "returncode": 1,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.0295975 exceeds limit 0.02; Max normalized complex-field delta 0.0544397 exceeds limit 0.05"
+  }
+ },
+ "pairs": [
+  {
+   "coarse": "twin5-rcip-s12-d12-q8",
+   "fine": "twin5-rcip-s32-d12-q8",
+   "dimension": "sub",
+   "change": {
+    "TE": 0.011708111016497642,
+    "TM": 3.45306185224058e-05
+   },
+   "fine_error": {
+    "TE": 4.826485620760593e-06,
+    "TM": 4.184124976813206e-06
+   },
+   "ratio": {
+    "TE": 0.0004122343573578776,
+    "TM": 0.12117144597622144
+   },
+   "disguised": {
+    "0.001": [],
+    "0.0001": []
+   }
+  },
+  {
+   "coarse": "twin5-rcip-s3-d12-q8",
+   "fine": "twin5-rcip-s12-d12-q8",
+   "dimension": "sub",
+   "change": {
+    "TE": 0.27659869173672164,
+    "TM": 0.01868420232554878
+   },
+   "fine_error": {
+    "TE": 0.01171293182032224,
+    "TM": 3.830855552493646e-05
+   },
+   "ratio": {
+    "TE": 0.04234630231538154,
+    "TM": 0.0020503179561780563
+   },
+   "disguised": {
+    "0.001": [],
+    "0.0001": []
+   }
+  },
+  {
+   "coarse": "twin5-rcip-s3-d12-q8",
+   "fine": "twin5-rcip-s3-d18-q8",
+   "dimension": "depth",
+   "change": {
+    "TE": 6.385809101055448e-05,
+    "TM": 0.00040503616776809364
+   },
+   "fine_error": {
+    "TE": 0.28764593008832817,
+    "TM": 0.018739060141777595
+   },
+   "ratio": {
+    "TE": 4504.455512783587,
+    "TM": 46.26515267769069
+   },
+   "disguised": {
+    "0.001": [
+     "TE",
+     "TM"
+    ],
+    "0.0001": [
+     "TE"
+    ]
+   }
+  },
+  {
+   "coarse": "twin5-rcip-s3-d12-q8",
+   "fine": "twin5-rcip-s32-d12-q8",
+   "dimension": "sub",
+   "change": {
+    "TE": 0.28758416647130136,
+    "TM": 0.01868426317370686
+   },
+   "fine_error": {
+    "TE": 4.826485620760593e-06,
+    "TM": 4.184124976813206e-06
+   },
+   "ratio": {
+    "TE": 1.6782862839711443e-05,
+    "TM": 0.0002239384522640021
+   },
+   "disguised": {
+    "0.001": [],
+    "0.0001": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+  "file_to_field_s": 6.1940009299996746,
+  "local_s": 2.717132933999892,
+  "cpu_s": 13.134273075,
+  "peak_MiB": 121.66796875,
+  "cond": {
+    "TE": 8.293718872148048,
+    "TM": 11.68766403768624
+  },
+  "local_diagnostics": [
+    {
+      "TE": [
+        3.894487660538403e-15,
+        91,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        2.8506498837342852e-15,
+        91,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        2.53795152743666e-15,
+        74,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        2.047517752278735e-15,
+        74,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        2.7545936724855108e-15,
+        65,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        3.1360290222071776e-15,
+        65,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        3.0076298297114733e-15,
+        91,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        3.800473781217905e-15,
+        91,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        3.644319814685434e-15,
+        77,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        2.9252361901223816e-15,
+        77,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        2.269137833242767e-15,
+        75,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        1.5245108198714011e-15,
+        75,
+        "multi-region indirect system"
+      ]
+    },
+    {
+      "TE": [
+        3.232790777953189e-15,
+        66,
+        "multi-region indirect system"
+      ],
+      "TM": [
+        1.6710623159422945e-15,
+        66,
+        "multi-region indirect system"
+      ]
+    }
+  ]
+}

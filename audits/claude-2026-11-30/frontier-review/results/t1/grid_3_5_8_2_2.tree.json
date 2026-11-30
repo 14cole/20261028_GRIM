@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "3.0",
+  "5",
+  "8",
+  "2",
+  "2",
+  "results/t1/grid_3_5_8_2_2"
+ ],
+ "wall_s": 4.164323843999227,
+ "tree_peak_mib": 333.0,
+ "exit": 0
+}

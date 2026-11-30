@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "mono",
+  "cluster7",
+  "10",
+  "12",
+  "16",
+  "results/t2/mono_cluster7_10_12_16"
+ ],
+ "wall_s": 1804.4610930049994,
+ "tree_peak_mib": 13638.2734375,
+ "exit": -9
+}

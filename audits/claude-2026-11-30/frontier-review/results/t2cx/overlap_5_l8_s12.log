@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/multipole/proxy/direct_moments.py", line 96, in <module>
+    bodies=decompose(snap);local={};k=2*np.pi*a.freq*1e9/299792458.
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/multipole/local/shapes.py", line 21, in decompose
+    raise ValueError('circumscribing disks intersect')
+ValueError: circumscribing disks intersect
+tree: 0.66 s, 86 MiB, exit 1

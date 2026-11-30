@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "mono",
+  "mix5",
+  "5",
+  "8",
+  "12",
+  "results/t2/mono_mix5_5_8_12"
+ ],
+ "unknowns": 3968,
+ "assembly_s": 15.132798330000014,
+ "published": true,
+ "inner_wall_s": 119.442534389
+}

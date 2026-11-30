@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "ghost",
+  "mix5",
+  "5",
+  "1e-3",
+  "results/t2/ghost_mix5_5_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 366,
+ "hp_used": false,
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 366,
+   "unknowns": 366,
+   "condition": 330.45641802461705,
+   "seconds": 1.1170070229998146,
+   "backend": "cpu"
+  }
+ ],
+ "inner_wall_s": 1.3890842660000544
+}

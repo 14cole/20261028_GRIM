@@ -1,0 +1,4 @@
+{
+ "experiment.read_literal_pec": "refused: ValueError: only literal closed PEC lines supported",
+ "transmission.read_material": "refused: ValueError: properties: 3 -20 0 1 0"
+}

@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "t1_job.py",
+  "fixed",
+  "3.0",
+  "5",
+  "8",
+  "1",
+  "1",
+  "results/t1/ref_3_5_8"
+ ],
+ "wall_s": 4.824037604000296,
+ "tree_peak_mib": 340.51953125,
+ "exit": 0
+}

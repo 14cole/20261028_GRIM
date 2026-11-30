@@ -1,0 +1,14 @@
+{
+  "panels": 364,
+  "galerkin_degree": 3,
+  "global_dofs_per_channel": 1092,
+  "quality": true,
+  "case": "square",
+  "method": "ghost",
+  "sub": 85,
+  "depth": 0,
+  "order": 0,
+  "ghz": 5.299632000009582,
+  "compute_output_s": 1.9218208299989783,
+  "process_peak_mib": 185.96484375
+}

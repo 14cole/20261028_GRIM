@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "tmap",
+  "cluster7",
+  "10",
+  "1e-3",
+  "results/t2/tmap_cluster7_10_1e-3"
+ ],
+ "wall_s": 8.423296308999852,
+ "tree_peak_mib": 134.5390625,
+ "exit": 0
+}

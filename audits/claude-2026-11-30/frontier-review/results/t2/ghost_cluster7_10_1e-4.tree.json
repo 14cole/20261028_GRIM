@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "ghost",
+  "cluster7",
+  "10",
+  "1e-4",
+  "results/t2/ghost_cluster7_10_1e-4"
+ ],
+ "wall_s": 1.9260458420003488,
+ "tree_peak_mib": 151.921875,
+ "exit": 0
+}

@@ -1,0 +1,27 @@
+{
+  "global_dofs_per_channel": 144,
+  "reconstructed_nodes": 1440,
+  "corner_count": 4,
+  "corrected_target_panel_pairs": 0,
+  "cross_order": 0,
+  "face_sub": 0,
+  "diagnostics": {
+    "TM": {
+      "condition_1_estimate": 28882.417276679298,
+      "relative_rhs_residual": 5.367839821697588e-13
+    },
+    "TE": {
+      "condition_1_estimate": 21539.166192092307,
+      "relative_rhs_residual": 5.70100883866216e-13
+    }
+  },
+  "largest_local_solve": 36,
+  "case": "square",
+  "method": "rcip",
+  "sub": 4,
+  "depth": 18,
+  "order": 9,
+  "ghz": 5.300161963209582,
+  "compute_output_s": 0.10314464300063264,
+  "process_peak_mib": 102.8671875
+}

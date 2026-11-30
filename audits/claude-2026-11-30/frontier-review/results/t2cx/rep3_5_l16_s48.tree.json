@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/cxrun/multipole/proxy/direct_moments.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39",
+  "rep3",
+  "16",
+  "48",
+  "5"
+ ],
+ "wall_s": 6.47695141999975,
+ "tree_peak_mib": 123.31640625,
+ "exit": 0
+}

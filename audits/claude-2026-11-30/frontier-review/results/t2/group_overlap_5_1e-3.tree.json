@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python3",
+  "t2_job.py",
+  "group",
+  "overlap",
+  "5",
+  "1e-3",
+  "results/t2/group_overlap_5_1e-3"
+ ],
+ "wall_s": 5.290970150000248,
+ "tree_peak_mib": 181.8671875,
+ "exit": 0
+}

@@ -1,0 +1,24 @@
+{
+ "argv": [
+  "ghost",
+  "rep3",
+  "5",
+  "1e-3",
+  "results/t2/ghost_rep3_5_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 219,
+ "hp_used": false,
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 219,
+   "unknowns": 219,
+   "condition": 117.96007494773967,
+   "seconds": 1.0510894890001055,
+   "backend": "cpu"
+  }
+ ],
+ "inner_wall_s": 1.5613796129999855
+}

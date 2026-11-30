@@ -1,0 +1,38 @@
+{
+ "argv": [
+  "group",
+  "near",
+  "5",
+  "1e-4",
+  "results/t2/group_near_5_1e-4"
+ ],
+ "levels": [
+  {
+   "unknowns": 624,
+   "assembly_s": 0.4874096390003615,
+   "level": [
+    6,
+    6
+   ],
+   "seconds": 1.2569786789999853
+  },
+  {
+   "unknowns": 1088,
+   "assembly_s": 1.1841906429999653,
+   "level": [
+    8,
+    8
+   ],
+   "seconds": 3.8083212880001156,
+   "change": {
+    "TM": 6.321255738717755e-06,
+    "TE": 8.882948319106216e-06
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "retries": 0,
+ "grouping": "all bodies in one group",
+ "inner_wall_s": 5.285382320000281
+}

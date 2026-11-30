@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "fixed",
+  "3.0",
+  "5",
+  "8",
+  "4",
+  "1",
+  "results/t1/grid_3_5_8_4_1"
+ ],
+ "wall_s": 3.601952077000533,
+ "backend": "cpu",
+ "panels": 387,
+ "unknowns": 1855,
+ "degree": 3,
+ "certified": false,
+ "residual": 4.840860910244074e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 3.9084327239997947
+}

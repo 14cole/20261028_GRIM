@@ -1,0 +1,2 @@
+{'file_to_field_s': 0.6339602620000733, 'local_s': 0.6187462210000376, 'cpu_s': 1.375982734, 'peak_MiB': 113.0859375, 'cond': {'TE': 3.242650185782871, 'TM': 3.5349644901645796}, 'local_diagnostics': [{'TE': (np.float64(4.191464624404707e-15), 56, 'multi-region indirect system'), 'TM': (np.float64(2.080304655925145e-15), 56, 'multi-region indirect system')}, {'TE': (np.float64(4.693483621988615e-15), 56, 'multi-region indirect system'), 'TM': (np.float64(1.4844561583543846e-15), 56, 'multi-region indirect system')}]}
+tree: 1.30 s, 111 MiB, exit 0
