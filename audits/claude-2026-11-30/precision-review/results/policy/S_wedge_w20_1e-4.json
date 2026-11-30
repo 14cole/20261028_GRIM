@@ -1,0 +1,11 @@
+{
+ "route": "S",
+ "fixture": "wedge",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 0,
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000107209 exceeds limit 5e-05; Max normalized complex-field delta 0.000236658 exceeds limit 0.0001; RMS phase delta 0.0217867 deg exceeds limit 0.02 deg; Max phase delta 0.100575 deg exceeds limit 0.1 deg",
+ "wall_s": 1.436,
+ "peak_rss_mib": 164.6
+}

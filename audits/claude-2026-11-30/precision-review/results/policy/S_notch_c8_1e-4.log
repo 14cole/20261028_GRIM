@@ -1,0 +1,1 @@
+S notch c8 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0267502 exceeds limit 0.002; Max |dB| delta 0.0880208  0.661 128.3

@@ -1,0 +1,11 @@
+{
+ "route": "S",
+ "fixture": "junction",
+ "encoding": "w20",
+ "target": 0.001,
+ "layers": 12,
+ "published": false,
+ "refusal": "ValueError: Quality gate failed: condition_est_max=1.67467e+06 exceeds limit 1e+06",
+ "wall_s": 1.563,
+ "peak_rss_mib": 180.1
+}

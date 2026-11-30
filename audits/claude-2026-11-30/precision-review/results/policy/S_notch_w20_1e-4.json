@@ -1,0 +1,11 @@
+{
+ "route": "S",
+ "fixture": "notch",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 0,
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00267232 exceeds limit 0.002; RMS normalized complex-field delta 0.000130171 exceeds limit 5e-05; Max normalized complex-field delta 0.000297359 exceeds limit 0.0001; RMS phase delta 0.0282102 deg exceeds limit 0.02 deg; Max phase delta 0.143258 deg exceeds limit 0.1 deg",
+ "wall_s": 0.698,
+ "peak_rss_mib": 144.9
+}

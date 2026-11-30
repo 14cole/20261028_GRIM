@@ -1,0 +1,1 @@
+S wedge w20 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000107209 exceeds limit 5e-05; M 1.436 164.6

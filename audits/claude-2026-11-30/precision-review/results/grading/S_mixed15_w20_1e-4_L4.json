@@ -1,0 +1,11 @@
+{
+ "route": "S",
+ "fixture": "mixed15",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 4,
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00011925 exceeds limit 0.0001 Earlier adaptive attempt (coarsening 4): Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.000174496 exceeds limit 0.0001; RMS phase delta 0.0208781 deg exceeds limit 0.02 deg. Earlier adaptive attempt (coarsening 8): Certified 2-D mesh convergence failed: RMS dB delta 0.0104183 exceeds limit 0.002; Max |dB| delta 0.0517368 exceeds limit 0.01; RMS normalized complex",
+ "wall_s": 90.713,
+ "peak_rss_mib": 2610.8
+}

@@ -1,0 +1,56 @@
+{
+ "route": "B",
+ "fixture": "junction",
+ "encoding": "w20",
+ "target": 0.001,
+ "layers": 0,
+ "published": true,
+ "published_degree": 3,
+ "published_panels": 248,
+ "published_unknowns": 1138,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": null,
+ "hp_reason": null,
+ "hp_steps": [],
+ "solves": [
+  {
+   "degree": 2,
+   "panels": 248,
+   "unknowns": 762,
+   "condition": 3934.648445795942,
+   "seconds": 1.0331966260000058,
+   "backend": "cpu"
+  },
+  {
+   "degree": 3,
+   "panels": 248,
+   "unknowns": 1138,
+   "condition": 7399.714602840473,
+   "seconds": 1.123568081999963,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 6.166344983890741e-05,
+    "TM": 1.4099115405999734e-05
+   },
+   "degrees": [
+    2,
+    3
+   ],
+   "panels": [
+    248,
+    248
+   ],
+   "condition": [
+    3934.648445795942,
+    7399.714602840473
+   ]
+  }
+ ],
+ "wall_s": 2.408,
+ "peak_rss_mib": 207.9
+}

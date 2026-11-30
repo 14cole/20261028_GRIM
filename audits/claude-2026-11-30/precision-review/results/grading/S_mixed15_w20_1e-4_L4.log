@@ -1,0 +1,1 @@
+S mixed15 w20 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00011925 exceeds limit 0.0001 Ea 90.713 2610.8

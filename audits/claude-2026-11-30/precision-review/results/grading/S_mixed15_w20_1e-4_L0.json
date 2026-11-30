@@ -1,0 +1,156 @@
+{
+ "route": "S",
+ "fixture": "mixed15",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 0,
+ "published": true,
+ "published_degree": 3,
+ "published_panels": 949,
+ "published_unknowns": 4462,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": true,
+ "hp_reason": null,
+ "hp_steps": [
+  {
+   "degree": 2,
+   "nodes": 848,
+   "seconds": 1.6302113670000153
+  },
+  {
+   "degree": 3,
+   "nodes": 1269,
+   "seconds": 1.750392780000027
+  },
+  {
+   "degree": 3,
+   "nodes": 1500,
+   "seconds": 3.1155464770000094
+  },
+  {
+   "degree": 3,
+   "nodes": 2733,
+   "seconds": 7.973915887999965
+  },
+  {
+   "degree": 2,
+   "nodes": 1190,
+   "seconds": 2.475385693000021
+  },
+  {
+   "degree": 3,
+   "nodes": 1782,
+   "seconds": 3.5106580450000138
+  },
+  {
+   "degree": 3,
+   "nodes": 2853,
+   "seconds": 9.302009048000002
+  }
+ ],
+ "solves": [
+  {
+   "degree": 3,
+   "panels": 949,
+   "unknowns": 4462,
+   "condition": 44061.511687993756,
+   "seconds": 29.987810615,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 0.0007121804936358781,
+    "TM": 0.0005517187311840861
+   },
+   "degrees": [
+    2,
+    3
+   ],
+   "panels": [
+    421,
+    421
+   ],
+   "condition": [
+    5390.03308469818,
+    5682.868430570745
+   ]
+  },
+  {
+   "change": {
+    "TE": 0.00031175771009825045,
+    "TM": 0.0001450113497247604
+   },
+   "degrees": [
+    3,
+    3
+   ],
+   "panels": [
+    421,
+    498
+   ],
+   "condition": [
+    5682.868430570745,
+    12042.794923231271
+   ]
+  },
+  {
+   "change": {
+    "TE": 0.00012753121028458056,
+    "TM": 4.699574390774721e-05
+   },
+   "degrees": [
+    3,
+    3
+   ],
+   "panels": [
+    498,
+    909
+   ],
+   "condition": [
+    12042.794923231271,
+    72939.3541219771
+   ]
+  },
+  {
+   "change": {
+    "TE": 0.00011987548259943157,
+    "TM": 8.451876996182651e-05
+   },
+   "degrees": [
+    2,
+    3
+   ],
+   "panels": [
+    592,
+    592
+   ],
+   "condition": [
+    7232.897086485,
+    13517.09976794034
+   ]
+  },
+  {
+   "change": {
+    "TE": 5.6237479639882076e-05,
+    "TM": 2.0151933787948445e-05
+   },
+   "degrees": [
+    3,
+    3
+   ],
+   "panels": [
+    592,
+    949
+   ],
+   "condition": [
+    13517.09976794034,
+    44061.511687993756
+   ]
+  }
+ ],
+ "wall_s": 30.219,
+ "peak_rss_mib": 1278.7
+}

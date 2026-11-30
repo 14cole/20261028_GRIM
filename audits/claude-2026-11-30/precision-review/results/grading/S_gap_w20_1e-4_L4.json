@@ -1,0 +1,11 @@
+{
+ "route": "S",
+ "fixture": "gap",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 4,
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 8.26932e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.00017686 exceeds limit 0.0001",
+ "wall_s": 2.101,
+ "peak_rss_mib": 172.9
+}

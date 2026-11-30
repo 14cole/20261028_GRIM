@@ -1,0 +1,1 @@
+S gap w20 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00213675 exceeds limit 0.002; RMS normalized complex-f 1.944 167.5

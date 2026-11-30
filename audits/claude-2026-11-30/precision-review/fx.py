@@ -31,6 +31,7 @@ FIXTURES = {
     # bodies for the corner-spacing check only
     "gap": (2.5, [("coating", 3, 1, 0, loop(fixtures.get("gap")[0])), ("core", 4, 1, 0, loop(fixtures.CORE))], {1: (3.2 - 0.15j, 1.0)}, 1.0),
     "mixed15": (15.0, mixed.CHAINS, mixed.MEDIA, 1.0),
+    "mixed25": (2.5, mixed.CHAINS, mixed.MEDIA, 1.0),      # from the earlier study: shipping certified 1.6e-4 at a 1e-4 policy
 }
 
 
@@ -40,11 +41,11 @@ def shortest_wavelength(name):
     return fixtures.C0 / (ghz * 1e9) / n
 
 
-def text(name, density=20, layers=0, fixed=None, count=None):
+def text(name, density=20, layers=0, fixed=None, count=None, ratio=0.5):
     """density: points per wavelength.  layers: corner grading of the input.  fixed: element length for a fixed
     mesh (references).  count: fixed number of elements on every submitted edge (coarse fixed-count encoding)."""
     ghz, chains, media, scale = FIXTURES[name]
-    t = mixed.text(media=media, scale=scale, density=density, layers=layers, fixed=fixed, chains=chains)
+    t = mixed.text(media=media, scale=scale, density=density, layers=layers, ratio=ratio, fixed=fixed, chains=chains)
     if count:
         t = "\n".join((" ".join(l.split()[:2] + [str(count)] + l.split()[3:]) if l.startswith("properties:") else l) for l in t.splitlines()) + "\n"
     return t

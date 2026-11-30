@@ -1,0 +1,59 @@
+{
+ "route": "S",
+ "fixture": "mixed15",
+ "encoding": "w20",
+ "target": 0.001,
+ "layers": 8,
+ "published": true,
+ "published_degree": 3,
+ "published_panels": 510,
+ "published_unknowns": 2494,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": true,
+ "hp_reason": null,
+ "hp_steps": [
+  {
+   "degree": 2,
+   "nodes": 1026,
+   "seconds": 2.394040705000009
+  },
+  {
+   "degree": 3,
+   "nodes": 1536,
+   "seconds": 2.63110664200002
+  }
+ ],
+ "solves": [
+  {
+   "degree": 3,
+   "panels": 510,
+   "unknowns": 2494,
+   "condition": 46004.96008726362,
+   "seconds": 5.330121998999971,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 0.00012010501698746545,
+    "TM": 0.00021519674438195337
+   },
+   "degrees": [
+    2,
+    3
+   ],
+   "panels": [
+    510,
+    510
+   ],
+   "condition": [
+    31110.144468304334,
+    46004.96008726362
+   ]
+  }
+ ],
+ "wall_s": 5.586,
+ "peak_rss_mib": 502.0
+}

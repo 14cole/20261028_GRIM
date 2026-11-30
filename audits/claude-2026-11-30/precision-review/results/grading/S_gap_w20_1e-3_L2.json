@@ -1,0 +1,48 @@
+{
+ "route": "S",
+ "fixture": "gap",
+ "encoding": "w20",
+ "target": 0.001,
+ "layers": 2,
+ "published": true,
+ "published_degree": 1,
+ "published_panels": 463,
+ "published_unknowns": 707,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": false,
+ "hp_reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+ "hp_steps": [],
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 463,
+   "unknowns": 707,
+   "condition": 8523.82477113592,
+   "seconds": 1.8024042159999567,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 0.00024355949905713404,
+    "TM": 0.000190903723920632
+   },
+   "degrees": [
+    1,
+    1
+   ],
+   "panels": [
+    314,
+    463
+   ],
+   "condition": [
+    5572.492588385858,
+    8523.82477113592
+   ]
+  }
+ ],
+ "wall_s": 2.045,
+ "peak_rss_mib": 166.6
+}

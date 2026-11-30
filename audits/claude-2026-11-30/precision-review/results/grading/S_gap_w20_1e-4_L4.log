@@ -1,0 +1,1 @@
+S gap w20 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 8.26932e-05 exceeds limit 5e-05; M 2.101 172.9

@@ -1,0 +1,1 @@
+S twin w20 0.001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.541687 exceeds limit 0.02; Max |dB| delta 2.2193 excee 1.787 157.9

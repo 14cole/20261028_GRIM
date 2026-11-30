@@ -1,0 +1,82 @@
+{
+ "route": "S",
+ "fixture": "mixed15",
+ "encoding": "w20",
+ "target": 0.0001,
+ "layers": 8,
+ "published": true,
+ "published_degree": 3,
+ "published_panels": 662,
+ "published_unknowns": 3214,
+ "certified": true,
+ "quality_passed": true,
+ "hp_used": true,
+ "hp_reason": null,
+ "hp_steps": [
+  {
+   "degree": 2,
+   "nodes": 1026,
+   "seconds": 2.4517449299999043
+  },
+  {
+   "degree": 3,
+   "nodes": 1536,
+   "seconds": 2.706906418000017
+  },
+  {
+   "degree": 3,
+   "nodes": 1992,
+   "seconds": 5.040032809000081
+  }
+ ],
+ "solves": [
+  {
+   "degree": 3,
+   "panels": 662,
+   "unknowns": 3214,
+   "condition": 42839.206891193215,
+   "seconds": 10.505183260999956,
+   "backend": "cpu"
+  }
+ ],
+ "pairs": [
+  {
+   "change": {
+    "TE": 0.00012010501698746545,
+    "TM": 0.00021519674438195337
+   },
+   "degrees": [
+    2,
+    3
+   ],
+   "panels": [
+    510,
+    510
+   ],
+   "condition": [
+    31110.144468304334,
+    46004.96008726362
+   ]
+  },
+  {
+   "change": {
+    "TE": 2.099920067846799e-06,
+    "TM": 2.9875749953124815e-06
+   },
+   "degrees": [
+    3,
+    3
+   ],
+   "panels": [
+    510,
+    662
+   ],
+   "condition": [
+    46004.96008726362,
+    42839.206891193215
+   ]
+  }
+ ],
+ "wall_s": 10.809,
+ "peak_rss_mib": 716.6
+}

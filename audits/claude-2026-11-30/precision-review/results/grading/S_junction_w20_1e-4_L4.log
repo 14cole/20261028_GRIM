@@ -1,0 +1,1 @@
+S junction w20 0.0001 REFUSED: ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 6.61493e-05 exceeds limit 5e-05; M 1.76 169.5
