@@ -8,7 +8,7 @@ permissions:
 jobs:
   notch:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,12 +31,25 @@ jobs:
       - name: Exercise the Qt solver and compare the complex export against Linux
         shell: pwsh
         env:
-          QT_QPA_PLATFORM: offscreen
+          QT_QPA_PLATFORM: windows
         run: .\.venv\Scripts\python.exe audits/codex-2026-11-30/release-validation/windows/check_notch.py --repo . --output validation
+      - name: Launch the integrated GRIM window through its Windows batch file
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe audits/codex-2026-11-30/release-validation/windows/check_launcher.py --repo . --output validation/launcher.json
+      - name: Run the two representative airfoil solves in fresh processes
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          $base = "audits/codex-2026-11-30/release-validation/bench"
+          .\.venv\Scripts\python.exe "$base/run_airfoil.py" . 5 validation/airfoil5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe "$base/run_airfoil.py" . 15 validation/airfoil15
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe "$base/compare_airfoil.py" validation | Tee-Object -FilePath validation/compare.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ghost-windows-notch
+          name: ghost-windows-release
           path: validation/
           if-no-files-found: ignore
           retention-days: 7
