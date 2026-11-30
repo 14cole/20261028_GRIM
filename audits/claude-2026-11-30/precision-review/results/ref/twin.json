@@ -1,0 +1,46 @@
+{
+ "name": "twin",
+ "ghz": 4.0,
+ "levels": [
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 0.8166585339999983,
+   "backend": "cpu",
+   "panels": 236,
+   "unknowns": 708,
+   "degree": 3,
+   "certified": false,
+   "residual": 4.219893171581921e-14,
+   "quality_passed": true
+  },
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 1.1908775240000011,
+   "backend": "cpu",
+   "panels": 302,
+   "unknowns": 906,
+   "degree": 3,
+   "certified": false,
+   "residual": 3.238309354634227e-13,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": 0.004042471271577927,
+  "TM": 7.000686481676341e-08
+ },
+ "pairs": {
+  "TE": [
+   0.004042471271577927,
+   0.0
+  ],
+  "TM": [
+   7.000686481676341e-08,
+   0.0
+  ]
+ }
+}

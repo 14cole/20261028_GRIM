@@ -1,0 +1,46 @@
+{
+ "name": "junction",
+ "ghz": 3.0,
+ "levels": [
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 2.0595069290000083,
+   "backend": "cpu",
+   "panels": 382,
+   "unknowns": 1765,
+   "degree": 3,
+   "certified": false,
+   "residual": 4.235290622658894e-13,
+   "quality_passed": true
+  },
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 3.381325898,
+   "backend": "cpu",
+   "panels": 539,
+   "unknowns": 2548,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.1216902417821638e-12,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": 8.889717837689558e-08,
+  "TM": 6.178078252975058e-08
+ },
+ "pairs": {
+  "TE": [
+   8.889717837689558e-08,
+   0.0
+  ],
+  "TM": [
+   6.178078252975058e-08,
+   0.0
+  ]
+ }
+}

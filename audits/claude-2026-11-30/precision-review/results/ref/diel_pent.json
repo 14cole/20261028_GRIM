@@ -1,0 +1,46 @@
+{
+ "name": "diel_pent",
+ "ghz": 5.0,
+ "levels": [
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 0.9735585100000037,
+   "backend": "cpu",
+   "panels": 142,
+   "unknowns": 852,
+   "degree": 3,
+   "certified": false,
+   "residual": 6.287326479233625e-14,
+   "quality_passed": true
+  },
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 1.3834699760000149,
+   "backend": "cpu",
+   "panels": 215,
+   "unknowns": 1290,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.1777166042213372e-13,
+   "quality_passed": true
+  }
+ ],
+ "uncertainty": {
+  "TE": 3.5348950756626665e-07,
+  "TM": 5.079922473658235e-07
+ },
+ "pairs": {
+  "TE": [
+   3.5348950756626665e-07,
+   0.0
+  ],
+  "TM": [
+   5.079922473658235e-07,
+   0.0
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "name": "coated_tri",
+ "ghz": 3.5,
+ "levels": [
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 2.972553703999978,
+   "backend": "cpu",
+   "panels": 227,
+   "unknowns": 1008,
+   "degree": 3,
+   "certified": false,
+   "residual": 2.099413379669137e-12,
+   "quality_passed": true
+  },
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 1.5241982049999763,
+   "backend": "cpu",
+   "panels": 291,
+   "unknowns": 1344,
+   "degree": 3,
+   "certified": false,
+   "residual": 2.2725280068237585e-12,
+   "quality_passed": true
+  },
+  {
+   "kind": "nystrom",
+   "order": 10,
+   "depth": 8,
+   "unknowns": 1710
+  },
+  {
+   "kind": "nystrom",
+   "order": 12,
+   "depth": 12,
+   "unknowns": 2916
+  }
+ ],
+ "uncertainty": {
+  "TE": 5.2754952168820325e-06,
+  "TM": 6.989908945763151e-06
+ },
+ "pairs": {
+  "TE": [
+   2.7791890871716903e-07,
+   0.0,
+   5.2754952168820325e-06,
+   1.7670985487848698e-07
+  ],
+  "TM": [
+   2.7731376478219256e-07,
+   0.0,
+   6.989908945763151e-06,
+   1.8006041656578785e-07
+  ]
+ }
+}

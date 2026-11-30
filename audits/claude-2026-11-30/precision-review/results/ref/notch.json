@@ -1,0 +1,62 @@
+{
+ "name": "notch",
+ "ghz": 3.0,
+ "levels": [
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 5,
+   "layers": 8,
+   "wall_s": 0.8669230970000115,
+   "backend": "cpu",
+   "panels": 160,
+   "unknowns": 480,
+   "degree": 3,
+   "certified": false,
+   "residual": 7.945122606878856e-15,
+   "quality_passed": true
+  },
+  {
+   "kind": "ghost P3 graded",
+   "elements_per_wavelength": 8,
+   "layers": 12,
+   "wall_s": 0.8368021299999953,
+   "backend": "cpu",
+   "panels": 194,
+   "unknowns": 582,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.5212140477387667e-14,
+   "quality_passed": true
+  },
+  {
+   "kind": "nystrom",
+   "order": 10,
+   "depth": 8,
+   "unknowns": 2280
+  },
+  {
+   "kind": "nystrom",
+   "order": 12,
+   "depth": 12,
+   "unknowns": 3984
+  }
+ ],
+ "uncertainty": {
+  "TE": 8.594066892329291e-06,
+  "TM": 9.376382006717627e-06
+ },
+ "pairs": {
+  "TE": [
+   4.042249216357474e-07,
+   0.0,
+   8.594066892329291e-06,
+   3.128247419934546e-07
+  ],
+  "TM": [
+   1.9434312463879583e-08,
+   0.0,
+   9.376382006717627e-06,
+   2.875370082421526e-07
+  ]
+ }
+}
