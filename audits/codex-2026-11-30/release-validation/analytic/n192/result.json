@@ -1,0 +1,37 @@
+{
+  "sides": 192,
+  "radius_m": 0.0325,
+  "center_m": [
+    0.011,
+    -0.007
+  ],
+  "frequency_GHz": 5.0,
+  "seconds": 1.0128354710000167,
+  "backend": "dense",
+  "panels": 288,
+  "order": 1,
+  "conditions": 61.139759298546466,
+  "mesh_certified": true,
+  "quality_pass": true,
+  "peak_process_MiB": 171.17578125,
+  "reference_max_relative_field_truncation_25_vs_40": {
+    "VV": 0.0,
+    "HH": 0.0
+  },
+  "channels": {
+    "VV": {
+      "max_complex_error_relative_peak": 0.0005237885505725305,
+      "max_phase_diff_deg": 0.029933334892103883,
+      "mean_analytic_width_m": 0.10576556061164158,
+      "max_relative_width_error": 7.49848324301805e-05,
+      "max_abs_width_difference_dB": 0.0003256427805265866
+    },
+    "HH": {
+      "max_complex_error_relative_peak": 0.0006145801862948776,
+      "max_phase_diff_deg": 0.03513010898734291,
+      "mean_analytic_width_m": 0.106153735736932,
+      "max_relative_width_error": 8.45884950427811e-05,
+      "max_abs_width_difference_dB": 0.00036737870452073246
+    }
+  }
+}

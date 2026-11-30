@@ -1,0 +1,6 @@
+{
+  "passed": false,
+  "launcher": "Launch_GRIM.bat",
+  "qt_platform": "windows",
+  "error": "TypeError('None is not a valid string in this context')"
+}

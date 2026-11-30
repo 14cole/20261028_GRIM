@@ -1,0 +1,3687 @@
+[
+  [
+    0.07830790000002708,
+    0,
+    "Recovery folder: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\tmpyi2xni2t\\run_20261130_172540_c081b5b4bb1041c1bb9f08fe9606318d"
+  ],
+  [
+    0.07836280000003626,
+    0,
+    "Checking geometry, dimensions, and material coverage\u2026"
+  ],
+  [
+    3.612264800000048,
+    0,
+    "Adaptive mesh: quadratic candidate"
+  ],
+  [
+    3.628024700000026,
+    0,
+    "VV: Initializing solver"
+  ],
+  [
+    4.117764700000009,
+    0,
+    "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+    57.293240200000014,
+    50,
+    "VV: Experimental CPU: solved 180 of 180 angles at 15.0 GHz"
+  ],
+  [
+    57.3151532,
+    50,
+    "VV: Multi-region solved 15 GHz at -90 deg"
+  ],
+  [
+    57.315177000000006,
+    50,
+    "VV: Multi-region solved 15 GHz at -89 deg"
+  ],
+  [
+    57.31519270000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -88 deg"
+  ],
+  [
+    57.31521040000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -87 deg"
+  ],
+  [
+    57.31522590000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -86 deg"
+  ],
+  [
+    57.31523930000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -85 deg"
+  ],
+  [
+    57.315251200000034,
+    50,
+    "VV: Multi-region solved 15 GHz at -84 deg"
+  ],
+  [
+    57.31526960000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -83 deg"
+  ],
+  [
+    57.315282800000034,
+    50,
+    "VV: Multi-region solved 15 GHz at -82 deg"
+  ],
+  [
+    57.31529450000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -81 deg"
+  ],
+  [
+    57.31530500000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -80 deg"
+  ],
+  [
+    57.31531580000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -79 deg"
+  ],
+  [
+    57.315325900000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -78 deg"
+  ],
+  [
+    57.315335900000036,
+    50,
+    "VV: Multi-region solved 15 GHz at -77 deg"
+  ],
+  [
+    57.315345800000046,
+    50,
+    "VV: Multi-region solved 15 GHz at -76 deg"
+  ],
+  [
+    57.31535550000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -75 deg"
+  ],
+  [
+    57.31536570000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -74 deg"
+  ],
+  [
+    57.315375700000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -73 deg"
+  ],
+  [
+    57.31538550000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -72 deg"
+  ],
+  [
+    57.31539520000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -71 deg"
+  ],
+  [
+    57.3154045,
+    50,
+    "VV: Multi-region solved 15 GHz at -70 deg"
+  ],
+  [
+    57.31541400000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -69 deg"
+  ],
+  [
+    57.31542330000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -68 deg"
+  ],
+  [
+    57.31543260000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -67 deg"
+  ],
+  [
+    57.31544280000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -66 deg"
+  ],
+  [
+    57.31545160000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -65 deg"
+  ],
+  [
+    57.31546130000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -64 deg"
+  ],
+  [
+    57.31547090000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -63 deg"
+  ],
+  [
+    57.315479900000014,
+    50,
+    "VV: Multi-region solved 15 GHz at -62 deg"
+  ],
+  [
+    57.315489100000036,
+    50,
+    "VV: Multi-region solved 15 GHz at -61 deg"
+  ],
+  [
+    57.31549920000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -60 deg"
+  ],
+  [
+    57.31551250000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -59 deg"
+  ],
+  [
+    57.31552300000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -58 deg"
+  ],
+  [
+    57.31553330000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -57 deg"
+  ],
+  [
+    57.3155433,
+    50,
+    "VV: Multi-region solved 15 GHz at -56 deg"
+  ],
+  [
+    57.31555370000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -55 deg"
+  ],
+  [
+    57.31556360000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -54 deg"
+  ],
+  [
+    57.31557310000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -53 deg"
+  ],
+  [
+    57.31558240000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -52 deg"
+  ],
+  [
+    57.31559280000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -51 deg"
+  ],
+  [
+    57.3156027,
+    50,
+    "VV: Multi-region solved 15 GHz at -50 deg"
+  ],
+  [
+    57.31561210000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -49 deg"
+  ],
+  [
+    57.31562150000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -48 deg"
+  ],
+  [
+    57.31563070000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -47 deg"
+  ],
+  [
+    57.31564110000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -46 deg"
+  ],
+  [
+    57.315650500000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -45 deg"
+  ],
+  [
+    57.31565980000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -44 deg"
+  ],
+  [
+    57.31566940000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -43 deg"
+  ],
+  [
+    57.31567860000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -42 deg"
+  ],
+  [
+    57.3156879,
+    50,
+    "VV: Multi-region solved 15 GHz at -41 deg"
+  ],
+  [
+    57.31569740000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -40 deg"
+  ],
+  [
+    57.31570670000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -39 deg"
+  ],
+  [
+    57.31571700000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -38 deg"
+  ],
+  [
+    57.315727100000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -37 deg"
+  ],
+  [
+    57.3157367,
+    50,
+    "VV: Multi-region solved 15 GHz at -36 deg"
+  ],
+  [
+    57.315746200000035,
+    50,
+    "VV: Multi-region solved 15 GHz at -35 deg"
+  ],
+  [
+    57.31575570000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -34 deg"
+  ],
+  [
+    57.31576490000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -33 deg"
+  ],
+  [
+    57.31577420000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -32 deg"
+  ],
+  [
+    57.315785000000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -31 deg"
+  ],
+  [
+    57.315795500000036,
+    50,
+    "VV: Multi-region solved 15 GHz at -30 deg"
+  ],
+  [
+    57.31580550000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -29 deg"
+  ],
+  [
+    57.315815799999996,
+    50,
+    "VV: Multi-region solved 15 GHz at -28 deg"
+  ],
+  [
+    57.31582590000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -27 deg"
+  ],
+  [
+    57.31583710000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -26 deg"
+  ],
+  [
+    57.31584730000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -25 deg"
+  ],
+  [
+    57.31585700000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -24 deg"
+  ],
+  [
+    57.31586660000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -23 deg"
+  ],
+  [
+    57.31587590000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -22 deg"
+  ],
+  [
+    57.31588540000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -21 deg"
+  ],
+  [
+    57.31589500000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -20 deg"
+  ],
+  [
+    57.315906600000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -19 deg"
+  ],
+  [
+    57.315916500000014,
+    50,
+    "VV: Multi-region solved 15 GHz at -18 deg"
+  ],
+  [
+    57.315925900000025,
+    50,
+    "VV: Multi-region solved 15 GHz at -17 deg"
+  ],
+  [
+    57.31593520000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -16 deg"
+  ],
+  [
+    57.31594460000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -15 deg"
+  ],
+  [
+    57.31595480000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -14 deg"
+  ],
+  [
+    57.31596430000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -13 deg"
+  ],
+  [
+    57.31597400000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -12 deg"
+  ],
+  [
+    57.31598340000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -11 deg"
+  ],
+  [
+    57.3159933,
+    50,
+    "VV: Multi-region solved 15 GHz at -10 deg"
+  ],
+  [
+    57.31600300000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -9 deg"
+  ],
+  [
+    57.3160125,
+    50,
+    "VV: Multi-region solved 15 GHz at -8 deg"
+  ],
+  [
+    57.31602200000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -7 deg"
+  ],
+  [
+    57.31603180000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -6 deg"
+  ],
+  [
+    57.31604130000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -5 deg"
+  ],
+  [
+    57.316050700000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -4 deg"
+  ],
+  [
+    57.3160608,
+    50,
+    "VV: Multi-region solved 15 GHz at -3 deg"
+  ],
+  [
+    57.31607290000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -2 deg"
+  ],
+  [
+    57.316082600000016,
+    50,
+    "VV: Multi-region solved 15 GHz at -1 deg"
+  ],
+  [
+    57.31609270000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 0 deg"
+  ],
+  [
+    57.31610280000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 1 deg"
+  ],
+  [
+    57.316113900000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 2 deg"
+  ],
+  [
+    57.316124900000034,
+    50,
+    "VV: Multi-region solved 15 GHz at 3 deg"
+  ],
+  [
+    57.3161351,
+    50,
+    "VV: Multi-region solved 15 GHz at 4 deg"
+  ],
+  [
+    57.31614480000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 5 deg"
+  ],
+  [
+    57.316154400000016,
+    50,
+    "VV: Multi-region solved 15 GHz at 6 deg"
+  ],
+  [
+    57.316163700000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 7 deg"
+  ],
+  [
+    57.31617320000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 8 deg"
+  ],
+  [
+    57.31618260000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 9 deg"
+  ],
+  [
+    57.31619210000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 10 deg"
+  ],
+  [
+    57.31620200000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 11 deg"
+  ],
+  [
+    57.31621130000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 12 deg"
+  ],
+  [
+    57.31622180000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 13 deg"
+  ],
+  [
+    57.316232100000036,
+    50,
+    "VV: Multi-region solved 15 GHz at 14 deg"
+  ],
+  [
+    57.3162413,
+    50,
+    "VV: Multi-region solved 15 GHz at 15 deg"
+  ],
+  [
+    57.316250600000046,
+    50,
+    "VV: Multi-region solved 15 GHz at 16 deg"
+  ],
+  [
+    57.31626030000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 17 deg"
+  ],
+  [
+    57.31627050000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 18 deg"
+  ],
+  [
+    57.31628020000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 19 deg"
+  ],
+  [
+    57.31628970000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 20 deg"
+  ],
+  [
+    57.3162997,
+    50,
+    "VV: Multi-region solved 15 GHz at 21 deg"
+  ],
+  [
+    57.31630970000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 22 deg"
+  ],
+  [
+    57.31631960000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 23 deg"
+  ],
+  [
+    57.31632960000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 24 deg"
+  ],
+  [
+    57.31633930000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 25 deg"
+  ],
+  [
+    57.31634890000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 26 deg"
+  ],
+  [
+    57.316358500000035,
+    50,
+    "VV: Multi-region solved 15 GHz at 27 deg"
+  ],
+  [
+    57.316367900000046,
+    50,
+    "VV: Multi-region solved 15 GHz at 28 deg"
+  ],
+  [
+    57.316377200000034,
+    50,
+    "VV: Multi-region solved 15 GHz at 29 deg"
+  ],
+  [
+    57.31638670000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 30 deg"
+  ],
+  [
+    57.31639640000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 31 deg"
+  ],
+  [
+    57.31640610000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 32 deg"
+  ],
+  [
+    57.316417200000046,
+    50,
+    "VV: Multi-region solved 15 GHz at 33 deg"
+  ],
+  [
+    57.31642780000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 34 deg"
+  ],
+  [
+    57.31643810000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 35 deg"
+  ],
+  [
+    57.316448200000025,
+    50,
+    "VV: Multi-region solved 15 GHz at 36 deg"
+  ],
+  [
+    57.31645910000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 37 deg"
+  ],
+  [
+    57.31646950000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 38 deg"
+  ],
+  [
+    57.3164792,
+    50,
+    "VV: Multi-region solved 15 GHz at 39 deg"
+  ],
+  [
+    57.31648940000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 40 deg"
+  ],
+  [
+    57.316499100000044,
+    50,
+    "VV: Multi-region solved 15 GHz at 41 deg"
+  ],
+  [
+    57.31650860000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 42 deg"
+  ],
+  [
+    57.31651830000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 43 deg"
+  ],
+  [
+    57.31652750000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 44 deg"
+  ],
+  [
+    57.31653700000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 45 deg"
+  ],
+  [
+    57.316546500000015,
+    50,
+    "VV: Multi-region solved 15 GHz at 46 deg"
+  ],
+  [
+    57.316555900000026,
+    50,
+    "VV: Multi-region solved 15 GHz at 47 deg"
+  ],
+  [
+    57.316565300000036,
+    50,
+    "VV: Multi-region solved 15 GHz at 48 deg"
+  ],
+  [
+    57.316574600000024,
+    50,
+    "VV: Multi-region solved 15 GHz at 49 deg"
+  ],
+  [
+    57.31658390000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 50 deg"
+  ],
+  [
+    57.31659330000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 51 deg"
+  ],
+  [
+    57.31660290000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 52 deg"
+  ],
+  [
+    57.31661300000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 53 deg"
+  ],
+  [
+    57.31662240000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 54 deg"
+  ],
+  [
+    57.316632200000015,
+    50,
+    "VV: Multi-region solved 15 GHz at 55 deg"
+  ],
+  [
+    57.31664180000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 56 deg"
+  ],
+  [
+    57.3166511,
+    50,
+    "VV: Multi-region solved 15 GHz at 57 deg"
+  ],
+  [
+    57.316660900000045,
+    50,
+    "VV: Multi-region solved 15 GHz at 58 deg"
+  ],
+  [
+    57.31667010000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 59 deg"
+  ],
+  [
+    57.31667930000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 60 deg"
+  ],
+  [
+    57.316688,
+    50,
+    "VV: Multi-region solved 15 GHz at 61 deg"
+  ],
+  [
+    57.3166966,
+    50,
+    "VV: Multi-region solved 15 GHz at 62 deg"
+  ],
+  [
+    57.316705600000034,
+    50,
+    "VV: Multi-region solved 15 GHz at 63 deg"
+  ],
+  [
+    57.31671440000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 64 deg"
+  ],
+  [
+    57.31672320000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 65 deg"
+  ],
+  [
+    57.316732100000024,
+    50,
+    "VV: Multi-region solved 15 GHz at 66 deg"
+  ],
+  [
+    57.31674140000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 67 deg"
+  ],
+  [
+    57.316750300000024,
+    50,
+    "VV: Multi-region solved 15 GHz at 68 deg"
+  ],
+  [
+    57.316759400000024,
+    50,
+    "VV: Multi-region solved 15 GHz at 69 deg"
+  ],
+  [
+    57.316768300000035,
+    50,
+    "VV: Multi-region solved 15 GHz at 70 deg"
+  ],
+  [
+    57.31677730000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 71 deg"
+  ],
+  [
+    57.3167861,
+    50,
+    "VV: Multi-region solved 15 GHz at 72 deg"
+  ],
+  [
+    57.31679500000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 73 deg"
+  ],
+  [
+    57.31680400000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 74 deg"
+  ],
+  [
+    57.31681280000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 75 deg"
+  ],
+  [
+    57.3168215,
+    50,
+    "VV: Multi-region solved 15 GHz at 76 deg"
+  ],
+  [
+    57.316830900000014,
+    50,
+    "VV: Multi-region solved 15 GHz at 77 deg"
+  ],
+  [
+    57.31683990000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 78 deg"
+  ],
+  [
+    57.316848600000014,
+    50,
+    "VV: Multi-region solved 15 GHz at 79 deg"
+  ],
+  [
+    57.31685760000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 80 deg"
+  ],
+  [
+    57.31686620000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 81 deg"
+  ],
+  [
+    57.31687530000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 82 deg"
+  ],
+  [
+    57.316884800000025,
+    50,
+    "VV: Multi-region solved 15 GHz at 83 deg"
+  ],
+  [
+    57.316894200000036,
+    50,
+    "VV: Multi-region solved 15 GHz at 84 deg"
+  ],
+  [
+    57.31690350000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 85 deg"
+  ],
+  [
+    57.31691310000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 86 deg"
+  ],
+  [
+    57.316922300000044,
+    50,
+    "VV: Multi-region solved 15 GHz at 87 deg"
+  ],
+  [
+    57.31693130000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 88 deg"
+  ],
+  [
+    57.31694100000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 89 deg"
+  ],
+  [
+    57.31994850000001,
+    50,
+    "HH: Initializing solver"
+  ],
+  [
+    57.4430782,
+    50,
+    "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+    67.03307700000005,
+    100,
+    "HH: Experimental CPU: solved 180 of 180 angles at 15.0 GHz"
+  ],
+  [
+    67.0561619,
+    100,
+    "HH: Multi-region solved 15 GHz at -90 deg"
+  ],
+  [
+    67.05618480000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -89 deg"
+  ],
+  [
+    67.05620090000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -88 deg"
+  ],
+  [
+    67.05621480000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -87 deg"
+  ],
+  [
+    67.0562329,
+    100,
+    "HH: Multi-region solved 15 GHz at -86 deg"
+  ],
+  [
+    67.0562468,
+    100,
+    "HH: Multi-region solved 15 GHz at -85 deg"
+  ],
+  [
+    67.0562602,
+    100,
+    "HH: Multi-region solved 15 GHz at -84 deg"
+  ],
+  [
+    67.05627330000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -83 deg"
+  ],
+  [
+    67.05628670000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -82 deg"
+  ],
+  [
+    67.0563009,
+    100,
+    "HH: Multi-region solved 15 GHz at -81 deg"
+  ],
+  [
+    67.05631410000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -80 deg"
+  ],
+  [
+    67.05632740000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -79 deg"
+  ],
+  [
+    67.05634410000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -78 deg"
+  ],
+  [
+    67.05635720000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -77 deg"
+  ],
+  [
+    67.05637050000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -76 deg"
+  ],
+  [
+    67.05638400000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -75 deg"
+  ],
+  [
+    67.05639720000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -74 deg"
+  ],
+  [
+    67.05641010000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -73 deg"
+  ],
+  [
+    67.05642300000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -72 deg"
+  ],
+  [
+    67.05643570000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -71 deg"
+  ],
+  [
+    67.05644860000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -70 deg"
+  ],
+  [
+    67.0564612,
+    100,
+    "HH: Multi-region solved 15 GHz at -69 deg"
+  ],
+  [
+    67.05647380000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -68 deg"
+  ],
+  [
+    67.05648630000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -67 deg"
+  ],
+  [
+    67.05649950000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -66 deg"
+  ],
+  [
+    67.05651220000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -65 deg"
+  ],
+  [
+    67.05652510000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -64 deg"
+  ],
+  [
+    67.05653770000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -63 deg"
+  ],
+  [
+    67.05655090000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -62 deg"
+  ],
+  [
+    67.05656370000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -61 deg"
+  ],
+  [
+    67.05657620000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -60 deg"
+  ],
+  [
+    67.05658870000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -59 deg"
+  ],
+  [
+    67.05660160000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -58 deg"
+  ],
+  [
+    67.05661430000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -57 deg"
+  ],
+  [
+    67.05662700000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -56 deg"
+  ],
+  [
+    67.0566397,
+    100,
+    "HH: Multi-region solved 15 GHz at -55 deg"
+  ],
+  [
+    67.05665250000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -54 deg"
+  ],
+  [
+    67.05666510000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -53 deg"
+  ],
+  [
+    67.05667770000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -52 deg"
+  ],
+  [
+    67.05669060000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -51 deg"
+  ],
+  [
+    67.05670380000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -50 deg"
+  ],
+  [
+    67.05671650000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -49 deg"
+  ],
+  [
+    67.05672930000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -48 deg"
+  ],
+  [
+    67.05674190000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -47 deg"
+  ],
+  [
+    67.05675550000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -46 deg"
+  ],
+  [
+    67.0567681,
+    100,
+    "HH: Multi-region solved 15 GHz at -45 deg"
+  ],
+  [
+    67.05678070000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -44 deg"
+  ],
+  [
+    67.0567934,
+    100,
+    "HH: Multi-region solved 15 GHz at -43 deg"
+  ],
+  [
+    67.0568063,
+    100,
+    "HH: Multi-region solved 15 GHz at -42 deg"
+  ],
+  [
+    67.05681900000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -41 deg"
+  ],
+  [
+    67.0568326,
+    100,
+    "HH: Multi-region solved 15 GHz at -40 deg"
+  ],
+  [
+    67.05684720000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -39 deg"
+  ],
+  [
+    67.05685920000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -38 deg"
+  ],
+  [
+    67.05687010000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -37 deg"
+  ],
+  [
+    67.05688050000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -36 deg"
+  ],
+  [
+    67.0568907,
+    100,
+    "HH: Multi-region solved 15 GHz at -35 deg"
+  ],
+  [
+    67.05690070000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -34 deg"
+  ],
+  [
+    67.0569107,
+    100,
+    "HH: Multi-region solved 15 GHz at -33 deg"
+  ],
+  [
+    67.0569208,
+    100,
+    "HH: Multi-region solved 15 GHz at -32 deg"
+  ],
+  [
+    67.05693080000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -31 deg"
+  ],
+  [
+    67.05694110000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -30 deg"
+  ],
+  [
+    67.0569534,
+    100,
+    "HH: Multi-region solved 15 GHz at -29 deg"
+  ],
+  [
+    67.05696360000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -28 deg"
+  ],
+  [
+    67.05697370000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -27 deg"
+  ],
+  [
+    67.05698470000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -26 deg"
+  ],
+  [
+    67.0569949,
+    100,
+    "HH: Multi-region solved 15 GHz at -25 deg"
+  ],
+  [
+    67.057005,
+    100,
+    "HH: Multi-region solved 15 GHz at -24 deg"
+  ],
+  [
+    67.05701570000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -23 deg"
+  ],
+  [
+    67.0570262,
+    100,
+    "HH: Multi-region solved 15 GHz at -22 deg"
+  ],
+  [
+    67.0570366,
+    100,
+    "HH: Multi-region solved 15 GHz at -21 deg"
+  ],
+  [
+    67.05704680000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -20 deg"
+  ],
+  [
+    67.05705690000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -19 deg"
+  ],
+  [
+    67.05706690000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -18 deg"
+  ],
+  [
+    67.05707720000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -17 deg"
+  ],
+  [
+    67.05708920000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -16 deg"
+  ],
+  [
+    67.05709990000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -15 deg"
+  ],
+  [
+    67.05711110000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -14 deg"
+  ],
+  [
+    67.05712120000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -13 deg"
+  ],
+  [
+    67.05713150000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -12 deg"
+  ],
+  [
+    67.05714160000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -11 deg"
+  ],
+  [
+    67.05715330000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -10 deg"
+  ],
+  [
+    67.0571635,
+    100,
+    "HH: Multi-region solved 15 GHz at -9 deg"
+  ],
+  [
+    67.05717390000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -8 deg"
+  ],
+  [
+    67.05718420000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -7 deg"
+  ],
+  [
+    67.05719440000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -6 deg"
+  ],
+  [
+    67.05720460000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -5 deg"
+  ],
+  [
+    67.05721490000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -4 deg"
+  ],
+  [
+    67.05722500000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -3 deg"
+  ],
+  [
+    67.05723500000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -2 deg"
+  ],
+  [
+    67.05724520000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -1 deg"
+  ],
+  [
+    67.0572555,
+    100,
+    "HH: Multi-region solved 15 GHz at 0 deg"
+  ],
+  [
+    67.05726570000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 1 deg"
+  ],
+  [
+    67.05727660000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 2 deg"
+  ],
+  [
+    67.05728700000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 3 deg"
+  ],
+  [
+    67.05729710000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 4 deg"
+  ],
+  [
+    67.05730730000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 5 deg"
+  ],
+  [
+    67.05731740000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 6 deg"
+  ],
+  [
+    67.05732750000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 7 deg"
+  ],
+  [
+    67.05733760000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 8 deg"
+  ],
+  [
+    67.05734750000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 9 deg"
+  ],
+  [
+    67.05735760000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 10 deg"
+  ],
+  [
+    67.05736770000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 11 deg"
+  ],
+  [
+    67.05737770000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 12 deg"
+  ],
+  [
+    67.05738790000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 13 deg"
+  ],
+  [
+    67.0573981,
+    100,
+    "HH: Multi-region solved 15 GHz at 14 deg"
+  ],
+  [
+    67.05740840000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 15 deg"
+  ],
+  [
+    67.05741840000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 16 deg"
+  ],
+  [
+    67.05742860000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 17 deg"
+  ],
+  [
+    67.05743940000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 18 deg"
+  ],
+  [
+    67.05744960000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 19 deg"
+  ],
+  [
+    67.05745960000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 20 deg"
+  ],
+  [
+    67.05746960000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 21 deg"
+  ],
+  [
+    67.05747980000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 22 deg"
+  ],
+  [
+    67.05748980000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 23 deg"
+  ],
+  [
+    67.05750010000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 24 deg"
+  ],
+  [
+    67.05751020000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 25 deg"
+  ],
+  [
+    67.05752030000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 26 deg"
+  ],
+  [
+    67.05753040000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 27 deg"
+  ],
+  [
+    67.05754230000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 28 deg"
+  ],
+  [
+    67.05755260000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 29 deg"
+  ],
+  [
+    67.0575637,
+    100,
+    "HH: Multi-region solved 15 GHz at 30 deg"
+  ],
+  [
+    67.05757390000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 31 deg"
+  ],
+  [
+    67.05758400000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 32 deg"
+  ],
+  [
+    67.05759410000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 33 deg"
+  ],
+  [
+    67.05760410000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 34 deg"
+  ],
+  [
+    67.057614,
+    100,
+    "HH: Multi-region solved 15 GHz at 35 deg"
+  ],
+  [
+    67.05762400000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 36 deg"
+  ],
+  [
+    67.05763400000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 37 deg"
+  ],
+  [
+    67.05764440000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 38 deg"
+  ],
+  [
+    67.05765440000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 39 deg"
+  ],
+  [
+    67.05766440000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 40 deg"
+  ],
+  [
+    67.05767450000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 41 deg"
+  ],
+  [
+    67.05768460000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 42 deg"
+  ],
+  [
+    67.05769460000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 43 deg"
+  ],
+  [
+    67.057705,
+    100,
+    "HH: Multi-region solved 15 GHz at 44 deg"
+  ],
+  [
+    67.05771580000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 45 deg"
+  ],
+  [
+    67.05772630000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 46 deg"
+  ],
+  [
+    67.05773680000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 47 deg"
+  ],
+  [
+    67.057747,
+    100,
+    "HH: Multi-region solved 15 GHz at 48 deg"
+  ],
+  [
+    67.0577571,
+    100,
+    "HH: Multi-region solved 15 GHz at 49 deg"
+  ],
+  [
+    67.05776700000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 50 deg"
+  ],
+  [
+    67.05777700000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 51 deg"
+  ],
+  [
+    67.0577869,
+    100,
+    "HH: Multi-region solved 15 GHz at 52 deg"
+  ],
+  [
+    67.05779690000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 53 deg"
+  ],
+  [
+    67.05780680000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 54 deg"
+  ],
+  [
+    67.05781680000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 55 deg"
+  ],
+  [
+    67.05782680000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 56 deg"
+  ],
+  [
+    67.05783680000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 57 deg"
+  ],
+  [
+    67.0578481,
+    100,
+    "HH: Multi-region solved 15 GHz at 58 deg"
+  ],
+  [
+    67.05785850000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 59 deg"
+  ],
+  [
+    67.0578686,
+    100,
+    "HH: Multi-region solved 15 GHz at 60 deg"
+  ],
+  [
+    67.05787880000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 61 deg"
+  ],
+  [
+    67.0578888,
+    100,
+    "HH: Multi-region solved 15 GHz at 62 deg"
+  ],
+  [
+    67.0578979,
+    100,
+    "HH: Multi-region solved 15 GHz at 63 deg"
+  ],
+  [
+    67.05790620000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 64 deg"
+  ],
+  [
+    67.05791470000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 65 deg"
+  ],
+  [
+    67.05792310000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 66 deg"
+  ],
+  [
+    67.0579313,
+    100,
+    "HH: Multi-region solved 15 GHz at 67 deg"
+  ],
+  [
+    67.05793950000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 68 deg"
+  ],
+  [
+    67.0579477,
+    100,
+    "HH: Multi-region solved 15 GHz at 69 deg"
+  ],
+  [
+    67.05795600000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 70 deg"
+  ],
+  [
+    67.05796470000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 71 deg"
+  ],
+  [
+    67.05797310000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 72 deg"
+  ],
+  [
+    67.05798140000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 73 deg"
+  ],
+  [
+    67.05799080000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 74 deg"
+  ],
+  [
+    67.0579993,
+    100,
+    "HH: Multi-region solved 15 GHz at 75 deg"
+  ],
+  [
+    67.0580076,
+    100,
+    "HH: Multi-region solved 15 GHz at 76 deg"
+  ],
+  [
+    67.058017,
+    100,
+    "HH: Multi-region solved 15 GHz at 77 deg"
+  ],
+  [
+    67.05802620000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 78 deg"
+  ],
+  [
+    67.05803510000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 79 deg"
+  ],
+  [
+    67.05804370000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 80 deg"
+  ],
+  [
+    67.05805230000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 81 deg"
+  ],
+  [
+    67.05806160000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 82 deg"
+  ],
+  [
+    67.05807050000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 83 deg"
+  ],
+  [
+    67.05807930000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 84 deg"
+  ],
+  [
+    67.05808770000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 85 deg"
+  ],
+  [
+    67.05809620000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 86 deg"
+  ],
+  [
+    67.05810450000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 87 deg"
+  ],
+  [
+    67.0581128,
+    100,
+    "HH: Multi-region solved 15 GHz at 88 deg"
+  ],
+  [
+    67.05812120000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 89 deg"
+  ],
+  [
+    67.0691132,
+    0,
+    "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+    67.07548500000001,
+    0,
+    "VV: Initializing solver"
+  ],
+  [
+    67.62432690000003,
+    0,
+    "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+    150.63564640000004,
+    50,
+    "VV: Experimental CPU: solved 180 of 180 angles at 15.0 GHz"
+  ],
+  [
+    150.66898030000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -90 deg"
+  ],
+  [
+    150.6690236,
+    50,
+    "VV: Multi-region solved 15 GHz at -89 deg"
+  ],
+  [
+    150.66904870000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -88 deg"
+  ],
+  [
+    150.66907080000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -87 deg"
+  ],
+  [
+    150.66909200000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -86 deg"
+  ],
+  [
+    150.66911290000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -85 deg"
+  ],
+  [
+    150.6691333,
+    50,
+    "VV: Multi-region solved 15 GHz at -84 deg"
+  ],
+  [
+    150.66915390000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -83 deg"
+  ],
+  [
+    150.66917420000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -82 deg"
+  ],
+  [
+    150.66919440000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -81 deg"
+  ],
+  [
+    150.66921340000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -80 deg"
+  ],
+  [
+    150.6692334,
+    50,
+    "VV: Multi-region solved 15 GHz at -79 deg"
+  ],
+  [
+    150.6692524,
+    50,
+    "VV: Multi-region solved 15 GHz at -78 deg"
+  ],
+  [
+    150.6692711,
+    50,
+    "VV: Multi-region solved 15 GHz at -77 deg"
+  ],
+  [
+    150.6692898,
+    50,
+    "VV: Multi-region solved 15 GHz at -76 deg"
+  ],
+  [
+    150.6693141,
+    50,
+    "VV: Multi-region solved 15 GHz at -75 deg"
+  ],
+  [
+    150.66933350000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -74 deg"
+  ],
+  [
+    150.66935240000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -73 deg"
+  ],
+  [
+    150.66937080000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -72 deg"
+  ],
+  [
+    150.6693887,
+    50,
+    "VV: Multi-region solved 15 GHz at -71 deg"
+  ],
+  [
+    150.66940670000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -70 deg"
+  ],
+  [
+    150.66942500000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -69 deg"
+  ],
+  [
+    150.66944340000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -68 deg"
+  ],
+  [
+    150.66946180000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -67 deg"
+  ],
+  [
+    150.66948130000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -66 deg"
+  ],
+  [
+    150.66950020000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -65 deg"
+  ],
+  [
+    150.6695189,
+    50,
+    "VV: Multi-region solved 15 GHz at -64 deg"
+  ],
+  [
+    150.6695373,
+    50,
+    "VV: Multi-region solved 15 GHz at -63 deg"
+  ],
+  [
+    150.66955920000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -62 deg"
+  ],
+  [
+    150.66957760000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -61 deg"
+  ],
+  [
+    150.669596,
+    50,
+    "VV: Multi-region solved 15 GHz at -60 deg"
+  ],
+  [
+    150.66961450000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -59 deg"
+  ],
+  [
+    150.6696334,
+    50,
+    "VV: Multi-region solved 15 GHz at -58 deg"
+  ],
+  [
+    150.66965220000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -57 deg"
+  ],
+  [
+    150.66967060000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -56 deg"
+  ],
+  [
+    150.66968930000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -55 deg"
+  ],
+  [
+    150.6697082,
+    50,
+    "VV: Multi-region solved 15 GHz at -54 deg"
+  ],
+  [
+    150.66972660000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -53 deg"
+  ],
+  [
+    150.66974480000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -52 deg"
+  ],
+  [
+    150.6697633,
+    50,
+    "VV: Multi-region solved 15 GHz at -51 deg"
+  ],
+  [
+    150.669782,
+    50,
+    "VV: Multi-region solved 15 GHz at -50 deg"
+  ],
+  [
+    150.669801,
+    50,
+    "VV: Multi-region solved 15 GHz at -49 deg"
+  ],
+  [
+    150.66982010000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -48 deg"
+  ],
+  [
+    150.66983820000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -47 deg"
+  ],
+  [
+    150.66985640000001,
+    50,
+    "VV: Multi-region solved 15 GHz at -46 deg"
+  ],
+  [
+    150.66987370000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -45 deg"
+  ],
+  [
+    150.66989170000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -44 deg"
+  ],
+  [
+    150.6699097,
+    50,
+    "VV: Multi-region solved 15 GHz at -43 deg"
+  ],
+  [
+    150.66992750000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -42 deg"
+  ],
+  [
+    150.66994520000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -41 deg"
+  ],
+  [
+    150.66996320000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -40 deg"
+  ],
+  [
+    150.66998110000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -39 deg"
+  ],
+  [
+    150.66999950000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -38 deg"
+  ],
+  [
+    150.6700179,
+    50,
+    "VV: Multi-region solved 15 GHz at -37 deg"
+  ],
+  [
+    150.67003570000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -36 deg"
+  ],
+  [
+    150.67005370000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -35 deg"
+  ],
+  [
+    150.67007170000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -34 deg"
+  ],
+  [
+    150.67009010000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -33 deg"
+  ],
+  [
+    150.67010830000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -32 deg"
+  ],
+  [
+    150.6701261,
+    50,
+    "VV: Multi-region solved 15 GHz at -31 deg"
+  ],
+  [
+    150.67014420000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -30 deg"
+  ],
+  [
+    150.67016180000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -29 deg"
+  ],
+  [
+    150.67017950000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -28 deg"
+  ],
+  [
+    150.6701971,
+    50,
+    "VV: Multi-region solved 15 GHz at -27 deg"
+  ],
+  [
+    150.67021600000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -26 deg"
+  ],
+  [
+    150.67023440000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -25 deg"
+  ],
+  [
+    150.67025230000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -24 deg"
+  ],
+  [
+    150.6702697,
+    50,
+    "VV: Multi-region solved 15 GHz at -23 deg"
+  ],
+  [
+    150.6702871,
+    50,
+    "VV: Multi-region solved 15 GHz at -22 deg"
+  ],
+  [
+    150.67030450000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -21 deg"
+  ],
+  [
+    150.67032190000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -20 deg"
+  ],
+  [
+    150.67033930000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -19 deg"
+  ],
+  [
+    150.6703607,
+    50,
+    "VV: Multi-region solved 15 GHz at -18 deg"
+  ],
+  [
+    150.67037960000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -17 deg"
+  ],
+  [
+    150.67039870000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -16 deg"
+  ],
+  [
+    150.6704176,
+    50,
+    "VV: Multi-region solved 15 GHz at -15 deg"
+  ],
+  [
+    150.6704376,
+    50,
+    "VV: Multi-region solved 15 GHz at -14 deg"
+  ],
+  [
+    150.67045610000002,
+    50,
+    "VV: Multi-region solved 15 GHz at -13 deg"
+  ],
+  [
+    150.67047460000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -12 deg"
+  ],
+  [
+    150.67049260000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -11 deg"
+  ],
+  [
+    150.67051130000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -10 deg"
+  ],
+  [
+    150.67052970000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -9 deg"
+  ],
+  [
+    150.67054790000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -8 deg"
+  ],
+  [
+    150.67056560000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -7 deg"
+  ],
+  [
+    150.67058530000003,
+    50,
+    "VV: Multi-region solved 15 GHz at -6 deg"
+  ],
+  [
+    150.67060330000004,
+    50,
+    "VV: Multi-region solved 15 GHz at -5 deg"
+  ],
+  [
+    150.6706211,
+    50,
+    "VV: Multi-region solved 15 GHz at -4 deg"
+  ],
+  [
+    150.67063950000005,
+    50,
+    "VV: Multi-region solved 15 GHz at -3 deg"
+  ],
+  [
+    150.670658,
+    50,
+    "VV: Multi-region solved 15 GHz at -2 deg"
+  ],
+  [
+    150.6706767,
+    50,
+    "VV: Multi-region solved 15 GHz at -1 deg"
+  ],
+  [
+    150.67069650000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 0 deg"
+  ],
+  [
+    150.67071580000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 1 deg"
+  ],
+  [
+    150.6707359,
+    50,
+    "VV: Multi-region solved 15 GHz at 2 deg"
+  ],
+  [
+    150.6707543,
+    50,
+    "VV: Multi-region solved 15 GHz at 3 deg"
+  ],
+  [
+    150.67077270000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 4 deg"
+  ],
+  [
+    150.67079080000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 5 deg"
+  ],
+  [
+    150.67080900000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 6 deg"
+  ],
+  [
+    150.6708276,
+    50,
+    "VV: Multi-region solved 15 GHz at 7 deg"
+  ],
+  [
+    150.67084580000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 8 deg"
+  ],
+  [
+    150.6708638,
+    50,
+    "VV: Multi-region solved 15 GHz at 9 deg"
+  ],
+  [
+    150.67088190000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 10 deg"
+  ],
+  [
+    150.67089960000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 11 deg"
+  ],
+  [
+    150.6709176,
+    50,
+    "VV: Multi-region solved 15 GHz at 12 deg"
+  ],
+  [
+    150.6709356,
+    50,
+    "VV: Multi-region solved 15 GHz at 13 deg"
+  ],
+  [
+    150.67095370000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 14 deg"
+  ],
+  [
+    150.67097190000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 15 deg"
+  ],
+  [
+    150.67099000000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 16 deg"
+  ],
+  [
+    150.67100810000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 17 deg"
+  ],
+  [
+    150.67102720000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 18 deg"
+  ],
+  [
+    150.67104540000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 19 deg"
+  ],
+  [
+    150.67106290000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 20 deg"
+  ],
+  [
+    150.67108100000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 21 deg"
+  ],
+  [
+    150.6710989,
+    50,
+    "VV: Multi-region solved 15 GHz at 22 deg"
+  ],
+  [
+    150.67111680000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 23 deg"
+  ],
+  [
+    150.67113450000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 24 deg"
+  ],
+  [
+    150.6711525,
+    50,
+    "VV: Multi-region solved 15 GHz at 25 deg"
+  ],
+  [
+    150.67116990000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 26 deg"
+  ],
+  [
+    150.6711874,
+    50,
+    "VV: Multi-region solved 15 GHz at 27 deg"
+  ],
+  [
+    150.67120470000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 28 deg"
+  ],
+  [
+    150.67122240000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 29 deg"
+  ],
+  [
+    150.6712402,
+    50,
+    "VV: Multi-region solved 15 GHz at 30 deg"
+  ],
+  [
+    150.67125830000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 31 deg"
+  ],
+  [
+    150.6712761,
+    50,
+    "VV: Multi-region solved 15 GHz at 32 deg"
+  ],
+  [
+    150.6712933,
+    50,
+    "VV: Multi-region solved 15 GHz at 33 deg"
+  ],
+  [
+    150.67131110000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 34 deg"
+  ],
+  [
+    150.67132850000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 35 deg"
+  ],
+  [
+    150.67134610000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 36 deg"
+  ],
+  [
+    150.6713636,
+    50,
+    "VV: Multi-region solved 15 GHz at 37 deg"
+  ],
+  [
+    150.6713823,
+    50,
+    "VV: Multi-region solved 15 GHz at 38 deg"
+  ],
+  [
+    150.6714005,
+    50,
+    "VV: Multi-region solved 15 GHz at 39 deg"
+  ],
+  [
+    150.67141800000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 40 deg"
+  ],
+  [
+    150.67143560000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 41 deg"
+  ],
+  [
+    150.67145340000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 42 deg"
+  ],
+  [
+    150.6714708,
+    50,
+    "VV: Multi-region solved 15 GHz at 43 deg"
+  ],
+  [
+    150.67148840000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 44 deg"
+  ],
+  [
+    150.67150600000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 45 deg"
+  ],
+  [
+    150.67152350000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 46 deg"
+  ],
+  [
+    150.67154150000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 47 deg"
+  ],
+  [
+    150.6715603,
+    50,
+    "VV: Multi-region solved 15 GHz at 48 deg"
+  ],
+  [
+    150.6715792,
+    50,
+    "VV: Multi-region solved 15 GHz at 49 deg"
+  ],
+  [
+    150.67159730000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 50 deg"
+  ],
+  [
+    150.67161530000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 51 deg"
+  ],
+  [
+    150.67163300000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 52 deg"
+  ],
+  [
+    150.67165070000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 53 deg"
+  ],
+  [
+    150.6716687,
+    50,
+    "VV: Multi-region solved 15 GHz at 54 deg"
+  ],
+  [
+    150.6716862,
+    50,
+    "VV: Multi-region solved 15 GHz at 55 deg"
+  ],
+  [
+    150.6717044,
+    50,
+    "VV: Multi-region solved 15 GHz at 56 deg"
+  ],
+  [
+    150.67172200000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 57 deg"
+  ],
+  [
+    150.67174260000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 58 deg"
+  ],
+  [
+    150.67176310000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 59 deg"
+  ],
+  [
+    150.67178190000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 60 deg"
+  ],
+  [
+    150.6718002,
+    50,
+    "VV: Multi-region solved 15 GHz at 61 deg"
+  ],
+  [
+    150.6718179,
+    50,
+    "VV: Multi-region solved 15 GHz at 62 deg"
+  ],
+  [
+    150.6718356,
+    50,
+    "VV: Multi-region solved 15 GHz at 63 deg"
+  ],
+  [
+    150.6718533,
+    50,
+    "VV: Multi-region solved 15 GHz at 64 deg"
+  ],
+  [
+    150.671871,
+    50,
+    "VV: Multi-region solved 15 GHz at 65 deg"
+  ],
+  [
+    150.67188860000005,
+    50,
+    "VV: Multi-region solved 15 GHz at 66 deg"
+  ],
+  [
+    150.67190650000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 67 deg"
+  ],
+  [
+    150.67192490000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 68 deg"
+  ],
+  [
+    150.67194260000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 69 deg"
+  ],
+  [
+    150.67196030000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 70 deg"
+  ],
+  [
+    150.6719779,
+    50,
+    "VV: Multi-region solved 15 GHz at 71 deg"
+  ],
+  [
+    150.67199540000001,
+    50,
+    "VV: Multi-region solved 15 GHz at 72 deg"
+  ],
+  [
+    150.67201270000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 73 deg"
+  ],
+  [
+    150.6720305,
+    50,
+    "VV: Multi-region solved 15 GHz at 74 deg"
+  ],
+  [
+    150.6720479,
+    50,
+    "VV: Multi-region solved 15 GHz at 75 deg"
+  ],
+  [
+    150.6720656,
+    50,
+    "VV: Multi-region solved 15 GHz at 76 deg"
+  ],
+  [
+    150.6720831,
+    50,
+    "VV: Multi-region solved 15 GHz at 77 deg"
+  ],
+  [
+    150.67210090000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 78 deg"
+  ],
+  [
+    150.6721185,
+    50,
+    "VV: Multi-region solved 15 GHz at 79 deg"
+  ],
+  [
+    150.67213630000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 80 deg"
+  ],
+  [
+    150.6721544,
+    50,
+    "VV: Multi-region solved 15 GHz at 81 deg"
+  ],
+  [
+    150.67217420000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 82 deg"
+  ],
+  [
+    150.67219320000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 83 deg"
+  ],
+  [
+    150.67221240000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 84 deg"
+  ],
+  [
+    150.6722312,
+    50,
+    "VV: Multi-region solved 15 GHz at 85 deg"
+  ],
+  [
+    150.67224930000003,
+    50,
+    "VV: Multi-region solved 15 GHz at 86 deg"
+  ],
+  [
+    150.6722674,
+    50,
+    "VV: Multi-region solved 15 GHz at 87 deg"
+  ],
+  [
+    150.67228540000002,
+    50,
+    "VV: Multi-region solved 15 GHz at 88 deg"
+  ],
+  [
+    150.67230320000004,
+    50,
+    "VV: Multi-region solved 15 GHz at 89 deg"
+  ],
+  [
+    150.67533110000005,
+    50,
+    "HH: Initializing solver"
+  ],
+  [
+    150.83840450000002,
+    50,
+    "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+    169.94530460000004,
+    100,
+    "HH: Experimental CPU: solved 180 of 180 angles at 15.0 GHz"
+  ],
+  [
+    169.984146,
+    100,
+    "HH: Multi-region solved 15 GHz at -90 deg"
+  ],
+  [
+    169.98418850000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -89 deg"
+  ],
+  [
+    169.98421310000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -88 deg"
+  ],
+  [
+    169.984236,
+    100,
+    "HH: Multi-region solved 15 GHz at -87 deg"
+  ],
+  [
+    169.984257,
+    100,
+    "HH: Multi-region solved 15 GHz at -86 deg"
+  ],
+  [
+    169.98427710000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -85 deg"
+  ],
+  [
+    169.9842969,
+    100,
+    "HH: Multi-region solved 15 GHz at -84 deg"
+  ],
+  [
+    169.98431630000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -83 deg"
+  ],
+  [
+    169.9843361,
+    100,
+    "HH: Multi-region solved 15 GHz at -82 deg"
+  ],
+  [
+    169.98435560000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -81 deg"
+  ],
+  [
+    169.98437520000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -80 deg"
+  ],
+  [
+    169.984395,
+    100,
+    "HH: Multi-region solved 15 GHz at -79 deg"
+  ],
+  [
+    169.98441390000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -78 deg"
+  ],
+  [
+    169.98443330000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -77 deg"
+  ],
+  [
+    169.9844514,
+    100,
+    "HH: Multi-region solved 15 GHz at -76 deg"
+  ],
+  [
+    169.9844708,
+    100,
+    "HH: Multi-region solved 15 GHz at -75 deg"
+  ],
+  [
+    169.98449010000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -74 deg"
+  ],
+  [
+    169.98450870000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -73 deg"
+  ],
+  [
+    169.98452730000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -72 deg"
+  ],
+  [
+    169.9845457,
+    100,
+    "HH: Multi-region solved 15 GHz at -71 deg"
+  ],
+  [
+    169.98456420000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -70 deg"
+  ],
+  [
+    169.98458300000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -69 deg"
+  ],
+  [
+    169.98460620000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -68 deg"
+  ],
+  [
+    169.9846261,
+    100,
+    "HH: Multi-region solved 15 GHz at -67 deg"
+  ],
+  [
+    169.9846453,
+    100,
+    "HH: Multi-region solved 15 GHz at -66 deg"
+  ],
+  [
+    169.98466440000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -65 deg"
+  ],
+  [
+    169.98468330000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -64 deg"
+  ],
+  [
+    169.98470260000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -63 deg"
+  ],
+  [
+    169.98472180000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -62 deg"
+  ],
+  [
+    169.98474020000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -61 deg"
+  ],
+  [
+    169.98475920000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -60 deg"
+  ],
+  [
+    169.98477760000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -59 deg"
+  ],
+  [
+    169.9847967,
+    100,
+    "HH: Multi-region solved 15 GHz at -58 deg"
+  ],
+  [
+    169.9848149,
+    100,
+    "HH: Multi-region solved 15 GHz at -57 deg"
+  ],
+  [
+    169.98483350000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -56 deg"
+  ],
+  [
+    169.9848518,
+    100,
+    "HH: Multi-region solved 15 GHz at -55 deg"
+  ],
+  [
+    169.9848695,
+    100,
+    "HH: Multi-region solved 15 GHz at -54 deg"
+  ],
+  [
+    169.98489160000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -53 deg"
+  ],
+  [
+    169.98491090000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -52 deg"
+  ],
+  [
+    169.98492960000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -51 deg"
+  ],
+  [
+    169.9849486,
+    100,
+    "HH: Multi-region solved 15 GHz at -50 deg"
+  ],
+  [
+    169.98496730000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -49 deg"
+  ],
+  [
+    169.98498560000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -48 deg"
+  ],
+  [
+    169.98500340000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -47 deg"
+  ],
+  [
+    169.98502140000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -46 deg"
+  ],
+  [
+    169.98503930000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -45 deg"
+  ],
+  [
+    169.9850576,
+    100,
+    "HH: Multi-region solved 15 GHz at -44 deg"
+  ],
+  [
+    169.98507610000001,
+    100,
+    "HH: Multi-region solved 15 GHz at -43 deg"
+  ],
+  [
+    169.98509460000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -42 deg"
+  ],
+  [
+    169.98511310000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -41 deg"
+  ],
+  [
+    169.9851312,
+    100,
+    "HH: Multi-region solved 15 GHz at -40 deg"
+  ],
+  [
+    169.9851489,
+    100,
+    "HH: Multi-region solved 15 GHz at -39 deg"
+  ],
+  [
+    169.9851671,
+    100,
+    "HH: Multi-region solved 15 GHz at -38 deg"
+  ],
+  [
+    169.985185,
+    100,
+    "HH: Multi-region solved 15 GHz at -37 deg"
+  ],
+  [
+    169.98520290000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -36 deg"
+  ],
+  [
+    169.9852209,
+    100,
+    "HH: Multi-region solved 15 GHz at -35 deg"
+  ],
+  [
+    169.98524430000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -34 deg"
+  ],
+  [
+    169.9852634,
+    100,
+    "HH: Multi-region solved 15 GHz at -33 deg"
+  ],
+  [
+    169.98528290000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -32 deg"
+  ],
+  [
+    169.9853021,
+    100,
+    "HH: Multi-region solved 15 GHz at -31 deg"
+  ],
+  [
+    169.9853203,
+    100,
+    "HH: Multi-region solved 15 GHz at -30 deg"
+  ],
+  [
+    169.98533860000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -29 deg"
+  ],
+  [
+    169.9853574,
+    100,
+    "HH: Multi-region solved 15 GHz at -28 deg"
+  ],
+  [
+    169.98537600000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -27 deg"
+  ],
+  [
+    169.98539540000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -26 deg"
+  ],
+  [
+    169.98541360000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -25 deg"
+  ],
+  [
+    169.98543190000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -24 deg"
+  ],
+  [
+    169.9854502,
+    100,
+    "HH: Multi-region solved 15 GHz at -23 deg"
+  ],
+  [
+    169.98546800000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -22 deg"
+  ],
+  [
+    169.9854861,
+    100,
+    "HH: Multi-region solved 15 GHz at -21 deg"
+  ],
+  [
+    169.9855046,
+    100,
+    "HH: Multi-region solved 15 GHz at -20 deg"
+  ],
+  [
+    169.98552310000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -19 deg"
+  ],
+  [
+    169.98554110000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -18 deg"
+  ],
+  [
+    169.98555910000005,
+    100,
+    "HH: Multi-region solved 15 GHz at -17 deg"
+  ],
+  [
+    169.98557770000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -16 deg"
+  ],
+  [
+    169.9855961,
+    100,
+    "HH: Multi-region solved 15 GHz at -15 deg"
+  ],
+  [
+    169.9856158,
+    100,
+    "HH: Multi-region solved 15 GHz at -14 deg"
+  ],
+  [
+    169.98563410000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -13 deg"
+  ],
+  [
+    169.98565260000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -12 deg"
+  ],
+  [
+    169.9856704,
+    100,
+    "HH: Multi-region solved 15 GHz at -11 deg"
+  ],
+  [
+    169.9856889,
+    100,
+    "HH: Multi-region solved 15 GHz at -10 deg"
+  ],
+  [
+    169.9857073,
+    100,
+    "HH: Multi-region solved 15 GHz at -9 deg"
+  ],
+  [
+    169.985726,
+    100,
+    "HH: Multi-region solved 15 GHz at -8 deg"
+  ],
+  [
+    169.98574430000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -7 deg"
+  ],
+  [
+    169.98576300000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -6 deg"
+  ],
+  [
+    169.9857814,
+    100,
+    "HH: Multi-region solved 15 GHz at -5 deg"
+  ],
+  [
+    169.98579990000002,
+    100,
+    "HH: Multi-region solved 15 GHz at -4 deg"
+  ],
+  [
+    169.98581790000003,
+    100,
+    "HH: Multi-region solved 15 GHz at -3 deg"
+  ],
+  [
+    169.9858357,
+    100,
+    "HH: Multi-region solved 15 GHz at -2 deg"
+  ],
+  [
+    169.98585360000004,
+    100,
+    "HH: Multi-region solved 15 GHz at -1 deg"
+  ],
+  [
+    169.98587200000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 0 deg"
+  ],
+  [
+    169.9858901,
+    100,
+    "HH: Multi-region solved 15 GHz at 1 deg"
+  ],
+  [
+    169.98590910000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 2 deg"
+  ],
+  [
+    169.98592740000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 3 deg"
+  ],
+  [
+    169.9859452,
+    100,
+    "HH: Multi-region solved 15 GHz at 4 deg"
+  ],
+  [
+    169.98596320000001,
+    100,
+    "HH: Multi-region solved 15 GHz at 5 deg"
+  ],
+  [
+    169.98598120000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 6 deg"
+  ],
+  [
+    169.98599910000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 7 deg"
+  ],
+  [
+    169.9860175,
+    100,
+    "HH: Multi-region solved 15 GHz at 8 deg"
+  ],
+  [
+    169.98603540000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 9 deg"
+  ],
+  [
+    169.98605350000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 10 deg"
+  ],
+  [
+    169.9860716,
+    100,
+    "HH: Multi-region solved 15 GHz at 11 deg"
+  ],
+  [
+    169.9860898,
+    100,
+    "HH: Multi-region solved 15 GHz at 12 deg"
+  ],
+  [
+    169.9861075,
+    100,
+    "HH: Multi-region solved 15 GHz at 13 deg"
+  ],
+  [
+    169.9861252,
+    100,
+    "HH: Multi-region solved 15 GHz at 14 deg"
+  ],
+  [
+    169.98614310000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 15 deg"
+  ],
+  [
+    169.98616070000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 16 deg"
+  ],
+  [
+    169.98617920000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 17 deg"
+  ],
+  [
+    169.9861988,
+    100,
+    "HH: Multi-region solved 15 GHz at 18 deg"
+  ],
+  [
+    169.98621740000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 19 deg"
+  ],
+  [
+    169.98623550000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 20 deg"
+  ],
+  [
+    169.9862534,
+    100,
+    "HH: Multi-region solved 15 GHz at 21 deg"
+  ],
+  [
+    169.98627120000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 22 deg"
+  ],
+  [
+    169.98629250000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 23 deg"
+  ],
+  [
+    169.9863113,
+    100,
+    "HH: Multi-region solved 15 GHz at 24 deg"
+  ],
+  [
+    169.98633030000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 25 deg"
+  ],
+  [
+    169.98634880000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 26 deg"
+  ],
+  [
+    169.9863704,
+    100,
+    "HH: Multi-region solved 15 GHz at 27 deg"
+  ],
+  [
+    169.9863894,
+    100,
+    "HH: Multi-region solved 15 GHz at 28 deg"
+  ],
+  [
+    169.98640700000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 29 deg"
+  ],
+  [
+    169.986425,
+    100,
+    "HH: Multi-region solved 15 GHz at 30 deg"
+  ],
+  [
+    169.986443,
+    100,
+    "HH: Multi-region solved 15 GHz at 31 deg"
+  ],
+  [
+    169.9864609,
+    100,
+    "HH: Multi-region solved 15 GHz at 32 deg"
+  ],
+  [
+    169.9864786,
+    100,
+    "HH: Multi-region solved 15 GHz at 33 deg"
+  ],
+  [
+    169.9864963,
+    100,
+    "HH: Multi-region solved 15 GHz at 34 deg"
+  ],
+  [
+    169.98651440000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 35 deg"
+  ],
+  [
+    169.9865325,
+    100,
+    "HH: Multi-region solved 15 GHz at 36 deg"
+  ],
+  [
+    169.98655080000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 37 deg"
+  ],
+  [
+    169.9865699,
+    100,
+    "HH: Multi-region solved 15 GHz at 38 deg"
+  ],
+  [
+    169.9865881,
+    100,
+    "HH: Multi-region solved 15 GHz at 39 deg"
+  ],
+  [
+    169.98660560000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 40 deg"
+  ],
+  [
+    169.98662310000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 41 deg"
+  ],
+  [
+    169.98664160000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 42 deg"
+  ],
+  [
+    169.98666010000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 43 deg"
+  ],
+  [
+    169.9866786,
+    100,
+    "HH: Multi-region solved 15 GHz at 44 deg"
+  ],
+  [
+    169.98669690000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 45 deg"
+  ],
+  [
+    169.986715,
+    100,
+    "HH: Multi-region solved 15 GHz at 46 deg"
+  ],
+  [
+    169.9867332,
+    100,
+    "HH: Multi-region solved 15 GHz at 47 deg"
+  ],
+  [
+    169.98675160000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 48 deg"
+  ],
+  [
+    169.98677000000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 49 deg"
+  ],
+  [
+    169.98678800000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 50 deg"
+  ],
+  [
+    169.9868058,
+    100,
+    "HH: Multi-region solved 15 GHz at 51 deg"
+  ],
+  [
+    169.9868242,
+    100,
+    "HH: Multi-region solved 15 GHz at 52 deg"
+  ],
+  [
+    169.98684250000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 53 deg"
+  ],
+  [
+    169.98686100000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 54 deg"
+  ],
+  [
+    169.98687890000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 55 deg"
+  ],
+  [
+    169.98689690000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 56 deg"
+  ],
+  [
+    169.98691610000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 57 deg"
+  ],
+  [
+    169.9869357,
+    100,
+    "HH: Multi-region solved 15 GHz at 58 deg"
+  ],
+  [
+    169.9869539,
+    100,
+    "HH: Multi-region solved 15 GHz at 59 deg"
+  ],
+  [
+    169.9869729,
+    100,
+    "HH: Multi-region solved 15 GHz at 60 deg"
+  ],
+  [
+    169.98699100000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 61 deg"
+  ],
+  [
+    169.98700890000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 62 deg"
+  ],
+  [
+    169.9870267,
+    100,
+    "HH: Multi-region solved 15 GHz at 63 deg"
+  ],
+  [
+    169.98704480000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 64 deg"
+  ],
+  [
+    169.98706270000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 65 deg"
+  ],
+  [
+    169.9870808,
+    100,
+    "HH: Multi-region solved 15 GHz at 66 deg"
+  ],
+  [
+    169.9870995,
+    100,
+    "HH: Multi-region solved 15 GHz at 67 deg"
+  ],
+  [
+    169.9871172,
+    100,
+    "HH: Multi-region solved 15 GHz at 68 deg"
+  ],
+  [
+    169.9871349,
+    100,
+    "HH: Multi-region solved 15 GHz at 69 deg"
+  ],
+  [
+    169.98715220000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 70 deg"
+  ],
+  [
+    169.98716990000003,
+    100,
+    "HH: Multi-region solved 15 GHz at 71 deg"
+  ],
+  [
+    169.98718770000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 72 deg"
+  ],
+  [
+    169.98720540000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 73 deg"
+  ],
+  [
+    169.98722330000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 74 deg"
+  ],
+  [
+    169.98724080000005,
+    100,
+    "HH: Multi-region solved 15 GHz at 75 deg"
+  ],
+  [
+    169.9872585,
+    100,
+    "HH: Multi-region solved 15 GHz at 76 deg"
+  ],
+  [
+    169.98727630000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 77 deg"
+  ],
+  [
+    169.98729400000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 78 deg"
+  ],
+  [
+    169.9873119,
+    100,
+    "HH: Multi-region solved 15 GHz at 79 deg"
+  ],
+  [
+    169.98732950000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 80 deg"
+  ],
+  [
+    169.98734760000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 81 deg"
+  ],
+  [
+    169.9873665,
+    100,
+    "HH: Multi-region solved 15 GHz at 82 deg"
+  ],
+  [
+    169.9873847,
+    100,
+    "HH: Multi-region solved 15 GHz at 83 deg"
+  ],
+  [
+    169.9874029,
+    100,
+    "HH: Multi-region solved 15 GHz at 84 deg"
+  ],
+  [
+    169.98742040000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 85 deg"
+  ],
+  [
+    169.987438,
+    100,
+    "HH: Multi-region solved 15 GHz at 86 deg"
+  ],
+  [
+    169.987456,
+    100,
+    "HH: Multi-region solved 15 GHz at 87 deg"
+  ],
+  [
+    169.98747450000002,
+    100,
+    "HH: Multi-region solved 15 GHz at 88 deg"
+  ],
+  [
+    169.98749280000004,
+    100,
+    "HH: Multi-region solved 15 GHz at 89 deg"
+  ],
+  [
+    170.11764140000002,
+    100,
+    "Frequency 15 GHz saved for this run; 1 of 1 complete."
+  ]
+]

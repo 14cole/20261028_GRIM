@@ -1,0 +1,38 @@
+{
+  "airfoil-auto5-360": {
+    "ref_npz_sha256": "25bddfa8cdda12230662f819e59ed2c8a55381f7bf079810c1a6bc2cd12cbeb4",
+    "max_abs_error_divided_by_reference_channel_peak": {
+      "VV": 1.437507674028732e-14,
+      "HH": 3.2860740351180894e-13
+    },
+    "worst_azimuth_deg": {
+      "VV": -89.0,
+      "HH": -81.0
+    },
+    "pass_regression_limit_1e-8": true
+  },
+  "matched-5-compressed-1": {
+    "ref_npz_sha256": "fbd96eec10bef4ef588f188e14fdc9332607c39b8e5f8ac650628c48263fe3c8",
+    "max_abs_error_divided_by_reference_channel_peak": {
+      "VV": 2.5911098829341607e-12,
+      "HH": 2.58689676875985e-12
+    },
+    "worst_azimuth_deg": {
+      "VV": -87.0,
+      "HH": -80.0
+    },
+    "pass_regression_limit_1e-8": true
+  },
+  "airfoil-auto15-180": {
+    "ref_npz_sha256": "4eea0e10ef1aa454b892e403eb5da19fd58a9569ab1a7dc6a1e5213f630db42c",
+    "max_abs_error_divided_by_reference_channel_peak": {
+      "VV": 1.5351868486179852e-12,
+      "HH": 8.379080152905935e-13
+    },
+    "worst_azimuth_deg": {
+      "VV": 89.0,
+      "HH": 88.0
+    },
+    "pass_regression_limit_1e-8": true
+  }
+}

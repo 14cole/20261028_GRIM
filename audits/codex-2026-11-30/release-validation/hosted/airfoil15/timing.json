@@ -1,0 +1,1782 @@
+{
+  "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+  "input": "D:\\a\\20261028_GRIM\\20261028_GRIM\\airfoil.geo",
+  "dimensions": "X span 11.8717 in \u00d7 Y span 0.9992 in",
+  "segments": 19,
+  "literal_lines": 350,
+  "request": {
+    "schema": "grim.2d-run-request",
+    "frequencies_ghz": [
+      15.0
+    ],
+    "angles_deg": [
+      -90.0,
+      -89.0,
+      -88.0,
+      -87.0,
+      -86.0,
+      -85.0,
+      -84.0,
+      -83.0,
+      -82.0,
+      -81.0,
+      -80.0,
+      -79.0,
+      -78.0,
+      -77.0,
+      -76.0,
+      -75.0,
+      -74.0,
+      -73.0,
+      -72.0,
+      -71.0,
+      -70.0,
+      -69.0,
+      -68.0,
+      -67.0,
+      -66.0,
+      -65.0,
+      -64.0,
+      -63.0,
+      -62.0,
+      -61.0,
+      -60.0,
+      -59.0,
+      -58.0,
+      -57.0,
+      -56.0,
+      -55.0,
+      -54.0,
+      -53.0,
+      -52.0,
+      -51.0,
+      -50.0,
+      -49.0,
+      -48.0,
+      -47.0,
+      -46.0,
+      -45.0,
+      -44.0,
+      -43.0,
+      -42.0,
+      -41.0,
+      -40.0,
+      -39.0,
+      -38.0,
+      -37.0,
+      -36.0,
+      -35.0,
+      -34.0,
+      -33.0,
+      -32.0,
+      -31.0,
+      -30.0,
+      -29.0,
+      -28.0,
+      -27.0,
+      -26.0,
+      -25.0,
+      -24.0,
+      -23.0,
+      -22.0,
+      -21.0,
+      -20.0,
+      -19.0,
+      -18.0,
+      -17.0,
+      -16.0,
+      -15.0,
+      -14.0,
+      -13.0,
+      -12.0,
+      -11.0,
+      -10.0,
+      -9.0,
+      -8.0,
+      -7.0,
+      -6.0,
+      -5.0,
+      -4.0,
+      -3.0,
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      43.0,
+      44.0,
+      45.0,
+      46.0,
+      47.0,
+      48.0,
+      49.0,
+      50.0,
+      51.0,
+      52.0,
+      53.0,
+      54.0,
+      55.0,
+      56.0,
+      57.0,
+      58.0,
+      59.0,
+      60.0,
+      61.0,
+      62.0,
+      63.0,
+      64.0,
+      65.0,
+      66.0,
+      67.0,
+      68.0,
+      69.0,
+      70.0,
+      71.0,
+      72.0,
+      73.0,
+      74.0,
+      75.0,
+      76.0,
+      77.0,
+      78.0,
+      79.0,
+      80.0,
+      81.0,
+      82.0,
+      83.0,
+      84.0,
+      85.0,
+      86.0,
+      87.0,
+      88.0,
+      89.0
+    ],
+    "units": "inches",
+    "mesh_certification": true,
+    "accuracy": "standard",
+    "scattering": "monostatic",
+    "observation_angles_deg": [],
+    "solver_method": "auto",
+    "lu_precision": "double",
+    "execution_options": {
+      "version": 1,
+      "factorization": "automatic",
+      "mesh_strategy": "adaptive",
+      "basis_order": 1,
+      "mesh_grading": true,
+      "enforce_mesh_density": true,
+      "compressed_storage_mib": 0,
+      "ram_budget_gib": null,
+      "temporary_directory": "",
+      "assembly_threads": "auto",
+      "blas_threads": "auto",
+      "rhs_compression": "auto",
+      "angle_batch_size": 256,
+      "assembly_tile": 0,
+      "far_quadrature_order": 0,
+      "far_grading": true,
+      "dense_residual_storage": "auto",
+      "compressed_far_method": "full"
+    }
+  },
+  "app_startup_and_imports_excluded": true,
+  "geometry_read_s": 0.0011987999999973908,
+  "geometry_read_to_worker_finish_s": 170.1471667,
+  "export_s": 0.19886969999998882,
+  "geometry_read_to_export_s": 170.3493565,
+  "peak_process_mib": 1676.8671875,
+  "final_sha256": "bd56ccabe676a9f0dff77a09072478df426d2487fee6f870fa2a09a866f671b1",
+  "field_shape": [
+    180,
+    1,
+    1,
+    2
+  ],
+  "metadata": {
+    "published_mesh": "fine",
+    "mesh_convergence_certified": true,
+    "polynomial_degree": 3,
+    "panel_count_max": 3744,
+    "dense_largest_system": 17086,
+    "quality_gate": {
+      "channels": {
+        "HH": {
+          "certification_scope": "discrete_linear_system_and_mesh_convergence",
+          "mesh_convergence_certified": true,
+          "passed": true,
+          "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied",
+          "thresholds": {
+            "condition_est_max": 1000000.0,
+            "constraint_residual_norm_max": 1e-08,
+            "residual_norm_max": 1e-06,
+            "warnings_max": 10
+          },
+          "values": {
+            "condition_est_computed": true,
+            "condition_est_gate_value": 24458.62466851381,
+            "condition_est_max": 24458.62466851381,
+            "constraint_residual_norm_max": 0.0,
+            "residual_nonfinite_count": 0,
+            "residual_norm_max": 7.266469384832587e-15,
+            "warnings_count": 1
+          },
+          "violations": []
+        },
+        "VV": {
+          "certification_scope": "discrete_linear_system_and_mesh_convergence",
+          "mesh_convergence_certified": true,
+          "passed": true,
+          "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied",
+          "thresholds": {
+            "condition_est_max": 1000000.0,
+            "constraint_residual_norm_max": 1e-08,
+            "residual_norm_max": 1e-06,
+            "warnings_max": 10
+          },
+          "values": {
+            "condition_est_computed": true,
+            "condition_est_gate_value": 12084.086916667175,
+            "condition_est_max": 12084.086916667175,
+            "constraint_residual_norm_max": 0.0,
+            "residual_nonfinite_count": 0,
+            "residual_norm_max": 2.4773409928778232e-14,
+            "warnings_count": 1
+          },
+          "violations": []
+        }
+      },
+      "passed": true,
+      "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+    },
+    "runtime_profile": {
+      "initial_process_rss_bytes": 198021120,
+      "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+      "process_tree_incomplete_samples": 0,
+      "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM.",
+      "sampled_peak_process_rss_bytes": 1758322688,
+      "sampled_peak_process_tree_private_bytes": 2033061888,
+      "sampled_peak_process_tree_rss_bytes": 1729871872,
+      "stage_calls": {
+        "compressed_assembly": 4,
+        "condition_estimation": 4,
+        "excitation": 4,
+        "factorization": 4,
+        "far_field": 16,
+        "hmatrix_assembly": 2,
+        "hmatrix_norms": 4,
+        "hmatrix_validation": 4,
+        "linear_solve": 4,
+        "mesh_certification": 2,
+        "operators": 4322,
+        "rhs_compression": 4
+      },
+      "stage_seconds": {
+        "compressed_assembly": 107.65698659999993,
+        "condition_estimation": 18.216491099999985,
+        "excitation": 1.278844300000003,
+        "factorization": 15.857533000000103,
+        "far_field": 0.0988887999999406,
+        "hmatrix_assembly": 106.54526230000005,
+        "hmatrix_norms": 6.383705499999962,
+        "hmatrix_validation": 0.46717510000001994,
+        "linear_solve": 19.912099999999953,
+        "mesh_certification": 0.0029169000000024425,
+        "operators": 89.08332340000197,
+        "rhs_compression": 20.528456499999947
+      },
+      "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+      "wall_seconds": 166.42082569999997
+    },
+    "backend_selection": {
+      "admission_budget_gib": 11.954824447631836,
+      "angle_batch_size": 256,
+      "automatic_policy": true,
+      "candidates": {
+        "compressed": {
+          "cost": 816.292388652,
+          "hmatrix": true,
+          "peak_gb": 3.9958361834287643
+        },
+        "dense": {
+          "cost": 457.53786828416,
+          "peak_gb": 5.475742511451244
+        }
+      },
+      "cost_scope": {
+        "kind": "aggregate_forecast_meshes",
+        "polynomial_degrees": [
+          2,
+          3
+        ],
+        "systems": 4
+      },
+      "cost_source": "stage_work_prior",
+      "dense_margin_fraction": 0.2,
+      "dense_peak_gib": 5.475742511451244,
+      "exclusions": {},
+      "mesh_forecast_scope": {
+        "final_size_guaranteed": false,
+        "initial_candidate_unknowns_max": 17086,
+        "initial_candidate_unknowns_min": 11394,
+        "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+      },
+      "meshes": [
+        {
+          "backend_memory_plans": {
+            "compressed": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 139280576,
+              "assembly_workspace_bytes": 239027200,
+              "attenuation_calibrated": false,
+              "coefficients": 57781796,
+              "floor_gb": 0.0,
+              "forecast_is_hard_limit": false,
+              "gmres_workspace_bytes": 84723200,
+              "inverse_ceiling_bytes": 772450704,
+              "inverse_construction_bytes": 1331394768,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "model": "compressed_hmatrix_v2",
+              "moment_cache_bytes": 268435456,
+              "nonstorage_phase_bytes": {
+                "assembly": 927488000,
+                "factorization": 1008377664,
+                "solve": 969876480
+              },
+              "operator_allowance_bytes": 602631920,
+              "operator_bytes": 602631920,
+              "paired_assembly": true,
+              "pairing_fixed": true,
+              "pairing_reason": "Paired operators, inverse and phase workspaces fit.",
+              "peak_bytes": 2986092208,
+              "phase_bytes": {
+                "assembly": 2132751840,
+                "factorization": 2986092208,
+                "solve": 2947591024
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 449433600,
+              "projection_cache_bytes": 8388608,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "resident_operator_bytes": 1205263840,
+              "retained_polynomial_operator_bytes": 0,
+              "retained_worker_allowance_bytes": 0,
+              "rhs_workspace_bytes": 427331072,
+              "safety": 1.0,
+              "sampled": false,
+              "samples": 0,
+              "storage_fits": true,
+              "storage_limit_bytes": 11828017344,
+              "storage_method": "hmatrix_model",
+              "storage_policy": "reservation_minus_phase_workspace",
+              "system_dofs": 11394,
+              "temporary_disk_bytes": 0
+            },
+            "dense": {
+              "allow_optional_partner": true,
+              "angle_batch_size": 180,
+              "assembly_tile": 0,
+              "capacity_bytes": 12836395008,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 2077171776,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 5127671424,
+              "phase_bytes": {
+                "assembly": 2990888952,
+                "factorization": 5127671424,
+                "solve": 5127671424
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504053760,
+              "requested_angle_batch_size": 180,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 10269116006,
+              "submission_planning": false,
+              "system_dofs": 11394,
+              "temporary_disk_bytes": 0
+            }
+          },
+          "backend_peak_gib": {
+            "compressed": 2.781015083193779,
+            "dense": 4.775516152381897
+          },
+          "dense_peak_gib": 4.775516152381897,
+          "formulation": "multi_region",
+          "frequency_ghz": 15.0,
+          "panels": 3744,
+          "phase": "base",
+          "polarization": "TE",
+          "polynomial_degree": 2,
+          "resources": {
+            "assembly_operator_entries": 0,
+            "assembly_workspace_bytes": 398718208,
+            "basis_width": 3,
+            "block_workspace_bytes": 44052480,
+            "formulation": "multi_region",
+            "geometric_near_pairs": 39612,
+            "hmatrix_storage": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 139280576,
+              "assembly_workspace_bytes": 239027200,
+              "attenuation_calibrated": false,
+              "coefficients": 57781796,
+              "density_multiplicity": 1.5220411434678065,
+              "hmatrix": true,
+              "inverse_bytes": 772450704,
+              "inverse_peak_bytes": 1331394768,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "method": "hmatrix_model",
+              "operator_allowance_bytes": 602631920,
+              "operator_bytes": 602631920,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "retained_entries": 36738896,
+              "sampled": false,
+              "samples": 0,
+              "wavenumber": 7019.432079235201
+            },
+            "mass_workspace_bytes": 1407800,
+            "moment_cache_bytes": 268435456,
+            "n_regions": 3,
+            "nodes": 7494,
+            "operator_entries": 134183772,
+            "operator_map_bytes": 9537408,
+            "operator_matrices": 370,
+            "panels": 3744,
+            "system_dofs": 11394
+          },
+          "unknowns": 11394
+        },
+        {
+          "backend_memory_plans": {
+            "compressed": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 139280576,
+              "assembly_workspace_bytes": 239027200,
+              "attenuation_calibrated": false,
+              "coefficients": 57781796,
+              "floor_gb": 0.0,
+              "forecast_is_hard_limit": false,
+              "gmres_workspace_bytes": 84723200,
+              "inverse_ceiling_bytes": 772450704,
+              "inverse_construction_bytes": 1331394768,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "model": "compressed_hmatrix_v2",
+              "moment_cache_bytes": 268435456,
+              "nonstorage_phase_bytes": {
+                "assembly": 927488000,
+                "factorization": 1008377664,
+                "solve": 969876480
+              },
+              "operator_allowance_bytes": 602631920,
+              "operator_bytes": 602631920,
+              "paired_assembly": true,
+              "pairing_fixed": true,
+              "pairing_reason": "Paired operators, inverse and phase workspaces fit.",
+              "peak_bytes": 2986092208,
+              "phase_bytes": {
+                "assembly": 2132751840,
+                "factorization": 2986092208,
+                "solve": 2947591024
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 449433600,
+              "projection_cache_bytes": 8388608,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "resident_operator_bytes": 1205263840,
+              "retained_polynomial_operator_bytes": 0,
+              "retained_worker_allowance_bytes": 0,
+              "rhs_workspace_bytes": 427331072,
+              "safety": 1.0,
+              "sampled": false,
+              "samples": 0,
+              "storage_fits": true,
+              "storage_limit_bytes": 11828017344,
+              "storage_method": "hmatrix_model",
+              "storage_policy": "reservation_minus_phase_workspace",
+              "system_dofs": 11394,
+              "temporary_disk_bytes": 0
+            },
+            "dense": {
+              "allow_optional_partner": true,
+              "angle_batch_size": 180,
+              "assembly_tile": 0,
+              "capacity_bytes": 12827887616,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 2077171776,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 5127671424,
+              "phase_bytes": {
+                "assembly": 2990888952,
+                "factorization": 5127671424,
+                "solve": 5127671424
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504053760,
+              "requested_angle_batch_size": 180,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 10262310092,
+              "submission_planning": false,
+              "system_dofs": 11394,
+              "temporary_disk_bytes": 0
+            }
+          },
+          "backend_peak_gib": {
+            "compressed": 2.781015083193779,
+            "dense": 4.775516152381897
+          },
+          "dense_peak_gib": 4.775516152381897,
+          "formulation": "multi_region",
+          "frequency_ghz": 15.0,
+          "panels": 3744,
+          "phase": "base",
+          "polarization": "TM",
+          "polynomial_degree": 2,
+          "resources": {
+            "assembly_operator_entries": 0,
+            "assembly_workspace_bytes": 398718208,
+            "basis_width": 3,
+            "block_workspace_bytes": 44052480,
+            "formulation": "multi_region",
+            "geometric_near_pairs": 39612,
+            "hmatrix_storage": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 139280576,
+              "assembly_workspace_bytes": 239027200,
+              "attenuation_calibrated": false,
+              "coefficients": 57781796,
+              "density_multiplicity": 1.5220411434678065,
+              "hmatrix": true,
+              "inverse_bytes": 772450704,
+              "inverse_peak_bytes": 1331394768,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "method": "hmatrix_model",
+              "operator_allowance_bytes": 602631920,
+              "operator_bytes": 602631920,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "retained_entries": 36738896,
+              "sampled": false,
+              "samples": 0,
+              "wavenumber": 7019.432079235201
+            },
+            "mass_workspace_bytes": 1407800,
+            "moment_cache_bytes": 268435456,
+            "n_regions": 3,
+            "nodes": 7494,
+            "operator_entries": 134183772,
+            "operator_map_bytes": 9537408,
+            "operator_matrices": 370,
+            "panels": 3744,
+            "system_dofs": 11394
+          },
+          "unknowns": 11394
+        },
+        {
+          "backend_memory_plans": {
+            "compressed": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 208859584,
+              "assembly_workspace_bytes": 359242752,
+              "attenuation_calibrated": false,
+              "coefficients": 91817111,
+              "floor_gb": 0.0,
+              "forecast_is_hard_limit": false,
+              "gmres_workspace_bytes": 126980608,
+              "inverse_ceiling_bytes": 1120100848,
+              "inverse_construction_bytes": 1958271664,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "model": "compressed_hmatrix_v2",
+              "moment_cache_bytes": 268435456,
+              "nonstorage_phase_bytes": {
+                "assembly": 1190922240,
+                "factorization": 1310607552,
+                "solve": 1231852544
+              },
+              "operator_allowance_bytes": 929894016,
+              "operator_bytes": 929894016,
+              "paired_assembly": true,
+              "pairing_fixed": true,
+              "pairing_reason": "Paired operators, inverse and phase workspaces fit.",
+              "peak_bytes": 4290496432,
+              "phase_bytes": {
+                "assembly": 3050710272,
+                "factorization": 4290496432,
+                "solve": 4211741424
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 472436736,
+              "projection_cache_bytes": 8388608,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "resident_operator_bytes": 1859788032,
+              "retained_polynomial_operator_bytes": 0,
+              "retained_worker_allowance_bytes": 0,
+              "rhs_workspace_bytes": 624046592,
+              "safety": 1.0,
+              "sampled": false,
+              "samples": 0,
+              "storage_fits": true,
+              "storage_limit_bytes": 11525787456,
+              "storage_method": "hmatrix_model",
+              "storage_policy": "reservation_minus_phase_workspace",
+              "system_dofs": 17086,
+              "temporary_disk_bytes": 0
+            },
+            "dense": {
+              "allow_optional_partner": false,
+              "angle_batch_size": 180,
+              "assembly_tile": 128,
+              "capacity_bytes": 12836395008,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 4670902336,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 5879533752,
+              "phase_bytes": {
+                "assembly": 5879533752,
+                "factorization": 5875937856,
+                "solve": 5875937856
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504053760,
+              "requested_angle_batch_size": 180,
+              "residual_spool_workspace_bytes": 34992128,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 10269116006,
+              "submission_planning": false,
+              "system_dofs": 17086,
+              "temporary_disk_bytes": 4670902336
+            }
+          },
+          "backend_peak_gib": {
+            "compressed": 3.9958361834287643,
+            "dense": 5.475742511451244
+          },
+          "dense_peak_gib": 5.475742511451244,
+          "formulation": "multi_region",
+          "frequency_ghz": 15.0,
+          "panels": 3744,
+          "phase": "fine",
+          "polarization": "TE",
+          "polynomial_degree": 3,
+          "resources": {
+            "assembly_operator_entries": 0,
+            "assembly_workspace_bytes": 687789312,
+            "basis_width": 4,
+            "block_workspace_bytes": 66072576,
+            "formulation": "multi_region",
+            "geometric_near_pairs": 39612,
+            "hmatrix_storage": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 208859584,
+              "assembly_workspace_bytes": 359242752,
+              "attenuation_calibrated": false,
+              "coefficients": 91817111,
+              "density_multiplicity": 1.521460373998219,
+              "hmatrix": true,
+              "inverse_bytes": 1120100848,
+              "inverse_peak_bytes": 1958271664,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "method": "hmatrix_model",
+              "operator_allowance_bytes": 929894016,
+              "operator_bytes": 929894016,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "retained_entries": 55592211,
+              "sampled": false,
+              "samples": 0,
+              "wavenumber": 7019.432079235201
+            },
+            "mass_workspace_bytes": 2486072,
+            "moment_cache_bytes": 268435456,
+            "n_regions": 3,
+            "nodes": 11238,
+            "operator_entries": 301756604,
+            "operator_map_bytes": 14302272,
+            "operator_matrices": 544,
+            "panels": 3744,
+            "system_dofs": 17086
+          },
+          "unknowns": 17086
+        },
+        {
+          "backend_memory_plans": {
+            "compressed": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 208859584,
+              "assembly_workspace_bytes": 359242752,
+              "attenuation_calibrated": false,
+              "coefficients": 91817111,
+              "floor_gb": 0.0,
+              "forecast_is_hard_limit": false,
+              "gmres_workspace_bytes": 126980608,
+              "inverse_ceiling_bytes": 1120100848,
+              "inverse_construction_bytes": 1958271664,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "model": "compressed_hmatrix_v2",
+              "moment_cache_bytes": 268435456,
+              "nonstorage_phase_bytes": {
+                "assembly": 1190922240,
+                "factorization": 1310607552,
+                "solve": 1231852544
+              },
+              "operator_allowance_bytes": 929894016,
+              "operator_bytes": 929894016,
+              "paired_assembly": true,
+              "pairing_fixed": true,
+              "pairing_reason": "Paired operators, inverse and phase workspaces fit.",
+              "peak_bytes": 4290496432,
+              "phase_bytes": {
+                "assembly": 3050710272,
+                "factorization": 4290496432,
+                "solve": 4211741424
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 472436736,
+              "projection_cache_bytes": 8388608,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "resident_operator_bytes": 1859788032,
+              "retained_polynomial_operator_bytes": 0,
+              "retained_worker_allowance_bytes": 0,
+              "rhs_workspace_bytes": 624046592,
+              "safety": 1.0,
+              "sampled": false,
+              "samples": 0,
+              "storage_fits": true,
+              "storage_limit_bytes": 11525787456,
+              "storage_method": "hmatrix_model",
+              "storage_policy": "reservation_minus_phase_workspace",
+              "system_dofs": 17086,
+              "temporary_disk_bytes": 0
+            },
+            "dense": {
+              "allow_optional_partner": false,
+              "angle_batch_size": 180,
+              "assembly_tile": 128,
+              "capacity_bytes": 12834494464,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 4670902336,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 5879533752,
+              "phase_bytes": {
+                "assembly": 5879533752,
+                "factorization": 5875937856,
+                "solve": 5875937856
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504053760,
+              "requested_angle_batch_size": 180,
+              "residual_spool_workspace_bytes": 34992128,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 10267595571,
+              "submission_planning": false,
+              "system_dofs": 17086,
+              "temporary_disk_bytes": 4670902336
+            }
+          },
+          "backend_peak_gib": {
+            "compressed": 3.9958361834287643,
+            "dense": 5.475742511451244
+          },
+          "dense_peak_gib": 5.475742511451244,
+          "formulation": "multi_region",
+          "frequency_ghz": 15.0,
+          "panels": 3744,
+          "phase": "fine",
+          "polarization": "TM",
+          "polynomial_degree": 3,
+          "resources": {
+            "assembly_operator_entries": 0,
+            "assembly_workspace_bytes": 687789312,
+            "basis_width": 4,
+            "block_workspace_bytes": 66072576,
+            "formulation": "multi_region",
+            "geometric_near_pairs": 39612,
+            "hmatrix_storage": {
+              "adaptive_sample_growth_admitted": true,
+              "assembly_sample_workspace_bytes": 208859584,
+              "assembly_workspace_bytes": 359242752,
+              "attenuation_calibrated": false,
+              "coefficients": 91817111,
+              "density_multiplicity": 1.521460373998219,
+              "hmatrix": true,
+              "inverse_bytes": 1120100848,
+              "inverse_peak_bytes": 1958271664,
+              "inverse_rank": 1022,
+              "medium_count": 3,
+              "medium_list_truncated": false,
+              "medium_wavenumbers": [
+                {
+                  "imag": 0.0,
+                  "magnitude": 314.37675329275226,
+                  "real": 314.37675329275226
+                },
+                {
+                  "imag": -217.8043640492003,
+                  "magnitude": 1244.8755864208624,
+                  "real": 1225.673890016349
+                },
+                {
+                  "imag": -3069.496213924286,
+                  "magnitude": 7019.432079235201,
+                  "real": 6312.734724958802
+                }
+              ],
+              "method": "hmatrix_model",
+              "operator_allowance_bytes": 929894016,
+              "operator_bytes": 929894016,
+              "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+              "retained_entries": 55592211,
+              "sampled": false,
+              "samples": 0,
+              "wavenumber": 7019.432079235201
+            },
+            "mass_workspace_bytes": 2486072,
+            "moment_cache_bytes": 268435456,
+            "n_regions": 3,
+            "nodes": 11238,
+            "operator_entries": 301756604,
+            "operator_map_bytes": 14302272,
+            "operator_matrices": 544,
+            "panels": 3744,
+            "system_dofs": 17086
+          },
+          "unknowns": 17086
+        }
+      ],
+      "model": "stage_work_v6",
+      "objective": "memory_and_size",
+      "optimality_guaranteed": false,
+      "planning_seconds": 1.688590299999987,
+      "ranking": {
+        "admitted": [
+          "dense",
+          "compressed"
+        ],
+        "budget_gib": 11.954824447631836,
+        "cost_winner": "dense",
+        "dense_limit": 10000,
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "excluded": {},
+        "margin_applied": true,
+        "margin_fraction": 0.2,
+        "policy": "memory_and_size_v1",
+        "preference_changed_winner": true,
+        "preferred": "compressed",
+        "selected": "compressed",
+        "unknowns": 17086
+      },
+      "reason": "Automatic memory-and-size policy selected compressed at 17086 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+      "requested": "adaptive",
+      "retry_order": [
+        "dense"
+      ],
+      "selected": "compressed"
+    },
+    "linear_backend": "cpu_hmatrix",
+    "execution_options": {
+      "angle_batch_size": 256,
+      "assembly_threads": "auto",
+      "assembly_tile": 0,
+      "basis_order": 3,
+      "blas_threads": "auto",
+      "compressed_far_method": "full",
+      "compressed_storage_mib": 0,
+      "dense_residual_storage": "auto",
+      "enforce_mesh_density": true,
+      "factorization": "compressed",
+      "far_grading": true,
+      "far_quadrature_order": 0,
+      "mesh_grading": true,
+      "mesh_strategy": "adaptive",
+      "ram_budget_gib": null,
+      "rhs_compression": "auto",
+      "temporary_directory": "",
+      "version": 1
+    },
+    "mesh_convergence": {
+      "base_panel_count": 3744.0,
+      "base_quality_gate": {
+        "channels": {
+          "HH": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 11119.95850778812,
+              "condition_est_max": 11119.95850778812,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 4.0034084612713144e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "VV": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 6035.942972578415,
+              "condition_est_max": 6035.942972578415,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4568236243486552e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          }
+        },
+        "passed": true
+      },
+      "channels": {
+        "HH": {
+          "base_panel_count": 3744,
+          "base_polynomial_degree": 2,
+          "base_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TM",
+              "qualified": true
+            }
+          ],
+          "base_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 11119.95850778812,
+              "condition_est_max": 11119.95850778812,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 4.0034084612713144e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "complex_max_normalized": 9.270382532430776e-06,
+          "complex_reference_peak_amplitude": 53.47174789312696,
+          "complex_reference_peak_amplitude_by_frequency": {
+            "15.0": 53.47174789312696
+          },
+          "complex_rms_normalized": 4.834785261602396e-06,
+          "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+          "db_sample_count_above_floor": 154,
+          "estimated_published_complex_max_normalized": 1.8555621447125067e-05,
+          "estimated_published_complex_rms_normalized": 9.677318576508643e-06,
+          "estimated_published_error": {
+            "assumed_order": 1.0,
+            "available": true,
+            "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+            "complex_max_normalized": 1.8555621447125067e-05,
+            "complex_rms_normalized": 9.677318576508643e-06,
+            "factor": 2.0016025641025643,
+            "max_abs_db": 0.0028830142377385816,
+            "phase_max_deg": 0.020772215679465276,
+            "phase_rms_deg": 0.005684817041366583,
+            "refinement_ratio": 1.499599679743795,
+            "rms_db": 0.0006252432989682516
+          },
+          "estimated_published_max_abs_db": 0.0028830142377385816,
+          "estimated_published_rms_db": 0.0006252432989682516,
+          "fine_factor": 1.5,
+          "fine_panel_count": 3744,
+          "fine_polynomial_degree": 3,
+          "fine_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TM",
+              "qualified": true
+            }
+          ],
+          "fine_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 24458.62466851381,
+              "condition_est_max": 24458.62466851381,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 7.266469384832587e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "geometry_approximation_certified": false,
+          "geometry_model": "piecewise_linear_input",
+          "limits": {
+            "complex_max_normalized": 0.002,
+            "complex_rms_normalized": 0.001,
+            "db_floor_relative": 0.03,
+            "max_abs_db": 0.25,
+            "phase_floor_relative": 0.03,
+            "phase_max_deg": 2.0,
+            "phase_rms_deg": 0.5,
+            "rms_db": 0.05
+          },
+          "max_abs_db": 0.0014403529898709966,
+          "max_abs_db_unfloored": 0.005023415021412347,
+          "mean_db": 8.24211395653338e-05,
+          "median_abs_db": 9.921854071226477e-05,
+          "panel_refinement_ratio": 1.0,
+          "passed": true,
+          "phase_max_deg": 0.010377792301029889,
+          "phase_rms_deg": 0.002840132773268813,
+          "phase_sample_count": 154,
+          "published_mesh": "fine",
+          "quadrature_qualification_checked": true,
+          "reason": "mesh convergence passed",
+          "refinement_kind": "polynomial",
+          "rms_db": 0.0003123713519264923,
+          "rms_db_unfloored": 0.0007373497907540095,
+          "sample_count": 180,
+          "schema": "ghost.solver.mesh-convergence.v1",
+          "surface_wave_sampling_checked": false,
+          "violations": []
+        },
+        "VV": {
+          "base_panel_count": 3744,
+          "base_polynomial_degree": 2,
+          "base_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TE",
+              "qualified": true
+            }
+          ],
+          "base_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 6035.942972578415,
+              "condition_est_max": 6035.942972578415,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4568236243486552e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "complex_max_normalized": 2.0129169441454494e-06,
+          "complex_reference_peak_amplitude": 54.53454630854923,
+          "complex_reference_peak_amplitude_by_frequency": {
+            "15.0": 54.53454630854923
+          },
+          "complex_rms_normalized": 1.2409320504623663e-06,
+          "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+          "db_sample_count_above_floor": 146,
+          "estimated_published_complex_max_normalized": 4.02905971672703e-06,
+          "estimated_published_complex_rms_normalized": 2.483852774082525e-06,
+          "estimated_published_error": {
+            "assumed_order": 1.0,
+            "available": true,
+            "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+            "complex_max_normalized": 4.02905971672703e-06,
+            "complex_rms_normalized": 2.483852774082525e-06,
+            "factor": 2.0016025641025643,
+            "max_abs_db": 0.0007163552173357845,
+            "phase_max_deg": 0.0036604883020585517,
+            "phase_rms_deg": 0.001636833066665334,
+            "refinement_ratio": 1.499599679743795,
+            "rms_db": 0.00019525581710233488
+          },
+          "estimated_published_max_abs_db": 0.0007163552173357845,
+          "estimated_published_rms_db": 0.00019525581710233488,
+          "fine_factor": 1.5,
+          "fine_panel_count": 3744,
+          "fine_polynomial_degree": 3,
+          "fine_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TE",
+              "qualified": true
+            }
+          ],
+          "fine_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 12084.086916667175,
+              "condition_est_max": 12084.086916667175,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4773409928778232e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "geometry_approximation_certified": false,
+          "geometry_model": "piecewise_linear_input",
+          "limits": {
+            "complex_max_normalized": 0.002,
+            "complex_rms_normalized": 0.001,
+            "db_floor_relative": 0.03,
+            "max_abs_db": 0.25,
+            "phase_floor_relative": 0.03,
+            "phase_max_deg": 2.0,
+            "phase_rms_deg": 0.5,
+            "rms_db": 0.05
+          },
+          "max_abs_db": 0.0003578908371637546,
+          "max_abs_db_unfloored": 0.001137987681119057,
+          "mean_db": 9.765869818502261e-06,
+          "median_abs_db": 5.4012177798101746e-05,
+          "panel_refinement_ratio": 1.0,
+          "passed": true,
+          "phase_max_deg": 0.0018287787834143604,
+          "phase_rms_deg": 0.0008177612759000546,
+          "phase_sample_count": 146,
+          "published_mesh": "fine",
+          "quadrature_qualification_checked": true,
+          "reason": "mesh convergence passed",
+          "refinement_kind": "polynomial",
+          "rms_db": 9.754974369243951e-05,
+          "rms_db_unfloored": 0.0002574286714672386,
+          "sample_count": 180,
+          "schema": "ghost.solver.mesh-convergence.v1",
+          "surface_wave_sampling_checked": false,
+          "violations": []
+        }
+      },
+      "complex_max_normalized": 9.270382532430776e-06,
+      "complex_rms_normalized": 4.834785261602396e-06,
+      "estimated_published_complex_max_normalized": 1.8555621447125067e-05,
+      "estimated_published_complex_rms_normalized": 9.677318576508643e-06,
+      "estimated_published_max_abs_db": 0.0028830142377385816,
+      "estimated_published_rms_db": 0.0006252432989682516,
+      "fine_factor": 1.5,
+      "fine_panel_count": 3744.0,
+      "fine_quality_gate": {
+        "channels": {
+          "HH": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 24458.62466851381,
+              "condition_est_max": 24458.62466851381,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 7.266469384832587e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "VV": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 12084.086916667175,
+              "condition_est_max": 12084.086916667175,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4773409928778232e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          }
+        },
+        "passed": true
+      },
+      "max_abs_db": 0.0014403529898709966,
+      "panel_refinement_ratio": 1.0,
+      "passed": true,
+      "phase_max_deg": 0.010377792301029889,
+      "phase_rms_deg": 0.002840132773268813,
+      "polarizations": {
+        "HH": {
+          "base_panel_count": 3744,
+          "base_polynomial_degree": 2,
+          "base_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TM",
+              "qualified": true
+            }
+          ],
+          "base_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 11119.95850778812,
+              "condition_est_max": 11119.95850778812,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 4.0034084612713144e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "complex_max_normalized": 9.270382532430776e-06,
+          "complex_reference_peak_amplitude": 53.47174789312696,
+          "complex_reference_peak_amplitude_by_frequency": {
+            "15.0": 53.47174789312696
+          },
+          "complex_rms_normalized": 4.834785261602396e-06,
+          "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+          "db_sample_count_above_floor": 154,
+          "estimated_published_complex_max_normalized": 1.8555621447125067e-05,
+          "estimated_published_complex_rms_normalized": 9.677318576508643e-06,
+          "estimated_published_error": {
+            "assumed_order": 1.0,
+            "available": true,
+            "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+            "complex_max_normalized": 1.8555621447125067e-05,
+            "complex_rms_normalized": 9.677318576508643e-06,
+            "factor": 2.0016025641025643,
+            "max_abs_db": 0.0028830142377385816,
+            "phase_max_deg": 0.020772215679465276,
+            "phase_rms_deg": 0.005684817041366583,
+            "refinement_ratio": 1.499599679743795,
+            "rms_db": 0.0006252432989682516
+          },
+          "estimated_published_max_abs_db": 0.0028830142377385816,
+          "estimated_published_rms_db": 0.0006252432989682516,
+          "fine_factor": 1.5,
+          "fine_panel_count": 3744,
+          "fine_polynomial_degree": 3,
+          "fine_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TM",
+              "qualified": true
+            }
+          ],
+          "fine_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 24458.62466851381,
+              "condition_est_max": 24458.62466851381,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 7.266469384832587e-15,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "geometry_approximation_certified": false,
+          "geometry_model": "piecewise_linear_input",
+          "limits": {
+            "complex_max_normalized": 0.002,
+            "complex_rms_normalized": 0.001,
+            "db_floor_relative": 0.03,
+            "max_abs_db": 0.25,
+            "phase_floor_relative": 0.03,
+            "phase_max_deg": 2.0,
+            "phase_rms_deg": 0.5,
+            "rms_db": 0.05
+          },
+          "max_abs_db": 0.0014403529898709966,
+          "max_abs_db_unfloored": 0.005023415021412347,
+          "mean_db": 8.24211395653338e-05,
+          "median_abs_db": 9.921854071226477e-05,
+          "panel_refinement_ratio": 1.0,
+          "passed": true,
+          "phase_max_deg": 0.010377792301029889,
+          "phase_rms_deg": 0.002840132773268813,
+          "phase_sample_count": 154,
+          "published_mesh": "fine",
+          "quadrature_qualification_checked": true,
+          "reason": "mesh convergence passed",
+          "refinement_kind": "polynomial",
+          "rms_db": 0.0003123713519264923,
+          "rms_db_unfloored": 0.0007373497907540095,
+          "sample_count": 180,
+          "schema": "ghost.solver.mesh-convergence.v1",
+          "surface_wave_sampling_checked": false,
+          "violations": []
+        },
+        "VV": {
+          "base_panel_count": 3744,
+          "base_polynomial_degree": 2,
+          "base_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TE",
+              "qualified": true
+            }
+          ],
+          "base_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 6035.942972578415,
+              "condition_est_max": 6035.942972578415,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4568236243486552e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "complex_max_normalized": 2.0129169441454494e-06,
+          "complex_reference_peak_amplitude": 54.53454630854923,
+          "complex_reference_peak_amplitude_by_frequency": {
+            "15.0": 54.53454630854923
+          },
+          "complex_rms_normalized": 1.2409320504623663e-06,
+          "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+          "db_sample_count_above_floor": 146,
+          "estimated_published_complex_max_normalized": 4.02905971672703e-06,
+          "estimated_published_complex_rms_normalized": 2.483852774082525e-06,
+          "estimated_published_error": {
+            "assumed_order": 1.0,
+            "available": true,
+            "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+            "complex_max_normalized": 4.02905971672703e-06,
+            "complex_rms_normalized": 2.483852774082525e-06,
+            "factor": 2.0016025641025643,
+            "max_abs_db": 0.0007163552173357845,
+            "phase_max_deg": 0.0036604883020585517,
+            "phase_rms_deg": 0.001636833066665334,
+            "refinement_ratio": 1.499599679743795,
+            "rms_db": 0.00019525581710233488
+          },
+          "estimated_published_max_abs_db": 0.0007163552173357845,
+          "estimated_published_rms_db": 0.00019525581710233488,
+          "fine_factor": 1.5,
+          "fine_panel_count": 3744,
+          "fine_polynomial_degree": 3,
+          "fine_quadrature_qualification": [
+            {
+              "calibrated_panel_kl_max": 3.0,
+              "complete": true,
+              "exceeded_panels": 0,
+              "frequency_ghz": 15.0,
+              "invalid_panels": 0,
+              "maximum_panel_kl": 2.962140100077753,
+              "panel_count": 3744,
+              "polarization": "TE",
+              "qualified": true
+            }
+          ],
+          "fine_quality_gate": {
+            "certification_scope": "discrete_linear_system_residual_and_condition",
+            "mesh_convergence_certified": false,
+            "passed": true,
+            "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+            "thresholds": {
+              "condition_est_max": 1000000.0,
+              "constraint_residual_norm_max": 1e-08,
+              "residual_norm_max": 1e-06,
+              "warnings_max": 10
+            },
+            "values": {
+              "condition_est_computed": true,
+              "condition_est_gate_value": 12084.086916667175,
+              "condition_est_max": 12084.086916667175,
+              "constraint_residual_norm_max": 0.0,
+              "residual_nonfinite_count": 0,
+              "residual_norm_max": 2.4773409928778232e-14,
+              "warnings_count": 1
+            },
+            "violations": []
+          },
+          "geometry_approximation_certified": false,
+          "geometry_model": "piecewise_linear_input",
+          "limits": {
+            "complex_max_normalized": 0.002,
+            "complex_rms_normalized": 0.001,
+            "db_floor_relative": 0.03,
+            "max_abs_db": 0.25,
+            "phase_floor_relative": 0.03,
+            "phase_max_deg": 2.0,
+            "phase_rms_deg": 0.5,
+            "rms_db": 0.05
+          },
+          "max_abs_db": 0.0003578908371637546,
+          "max_abs_db_unfloored": 0.001137987681119057,
+          "mean_db": 9.765869818502261e-06,
+          "median_abs_db": 5.4012177798101746e-05,
+          "panel_refinement_ratio": 1.0,
+          "passed": true,
+          "phase_max_deg": 0.0018287787834143604,
+          "phase_rms_deg": 0.0008177612759000546,
+          "phase_sample_count": 146,
+          "published_mesh": "fine",
+          "quadrature_qualification_checked": true,
+          "reason": "mesh convergence passed",
+          "refinement_kind": "polynomial",
+          "rms_db": 9.754974369243951e-05,
+          "rms_db_unfloored": 0.0002574286714672386,
+          "sample_count": 180,
+          "schema": "ghost.solver.mesh-convergence.v1",
+          "surface_wave_sampling_checked": false,
+          "violations": []
+        }
+      },
+      "published_mesh": "fine",
+      "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+      "rms_db": 0.0003123713519264923,
+      "schema": "ghost.solver.mesh-convergence.co-polarized.v1"
+    }
+  },
+  "channels": {
+    "HH": {
+      "residual_norm_max": 7.266469384832587e-15,
+      "condition_est_max": 24458.62466851381
+    },
+    "VV": {
+      "residual_norm_max": 2.4773409928778232e-14,
+      "condition_est_max": 12084.086916667175
+    }
+  },
+  "versions": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "psutil": "7.2.2",
+    "PySide6": "6.12.0"
+  },
+  "native_mapped": [
+    "bor_stream_kernel.windows-amd64.dll",
+    "ghost_far.dll",
+    "ghost_table.dll"
+  ]
+}

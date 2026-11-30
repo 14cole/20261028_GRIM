@@ -1,0 +1,89 @@
+{
+  "dialogs": [
+    "Open Geometry File",
+    {
+      "title": "Loaded",
+      "message": "Loaded 1 segments(s),0 IBCS/Resistances entry(ies),and 0 dielectric entry(ies)."
+    },
+    {
+      "title": "Unsaved Python Recorder Script",
+      "message": "The Python recorder contains changes that have not been saved. Save the script before closing GRIM?"
+    }
+  ],
+  "timings_s": {
+    "geometry_load_including_dialogs": 0.2416891029999988,
+    "entry_to_click_load": 1.9442970459999742,
+    "load_click_to_export_signal": 1.207734051999978,
+    "load_click_to_grim_import": 1.3811275739999473
+  },
+  "package_versions": {
+    "PySide6": "6.12.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "psutil": "7.2.2"
+  },
+  "settings": {
+    "accuracy": "standard",
+    "units": "meters",
+    "frequencies_ghz": [
+      2.5
+    ],
+    "scattering": "monostatic",
+    "execution_options": {
+      "version": 1,
+      "factorization": "automatic",
+      "mesh_strategy": "adaptive",
+      "basis_order": 1,
+      "mesh_grading": true,
+      "enforce_mesh_density": true,
+      "compressed_storage_mib": 0,
+      "ram_budget_gib": null,
+      "temporary_directory": "",
+      "assembly_threads": "auto",
+      "blas_threads": "auto",
+      "rhs_compression": "auto",
+      "angle_batch_size": 256,
+      "assembly_tile": 0,
+      "far_quadrature_order": 0,
+      "far_grading": true,
+      "dense_residual_storage": "auto",
+      "compressed_far_method": "full"
+    }
+  },
+  "mesh_workflow": "automatic",
+  "gui_backend_directory": "tools/GHOST/ghost_backend",
+  "gui_status": "Solved 2-D monostatic scattering width with 1 frequency(ies) and 180 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.00628 dB, max=0.00832 dB). Exported notch.grim",
+  "native_successful_returns": {
+    "table.evaluate": 1,
+    "far.far_block": 2,
+    "far.scatter_tile": 16,
+    "near.box_arguments": 9,
+    "near.box_blocks": 9
+  },
+  "native_mappings": [
+    "tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so",
+    "tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+    "tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.so",
+    "tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so"
+  ],
+  "max_complex_error_over_channel_peak": {
+    "TE": 8.1301162208600735e-16,
+    "TM": 2.14623536117596e-15
+  },
+  "exact_match_each_channel": {
+    "TE": false,
+    "TM": false
+  },
+  "quality": {
+    "panel_count": 53,
+    "polynomial_degree": 1,
+    "mesh_convergence_certified": true,
+    "passed": true
+  },
+  "choice": "dense",
+  "host_status": "Dataset imports completed. Loaded 1 dataset(s).",
+  "host_dataset_count": 1,
+  "qt_platform": "offscreen",
+  "peak_rss_mib": 313.7109375
+}

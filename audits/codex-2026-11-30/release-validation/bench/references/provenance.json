@@ -1,0 +1,92 @@
+{
+  "code": "95f87190956de9197f0d021b0497772818c6f532",
+  "release_workflow_archive_sha256": "8158b609f0537af4d823155ae64636b26c29af4cd0f0c461e63769dcaa96f260",
+  "references": {
+    "airfoil-auto15-180.npz": {
+      "archived_record_sha256": "a0fccc402f272ccb6b69458b11c52e298f9de3e5e29b1dde4b14c75444ad841f",
+      "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+      "archive_workflow_settings": {
+        "geometry": "/workspace/line-closeout/integrated/airfoil.geo",
+        "prefix": "/workspace/ghost-holistic-study/experiments/runs/airfoil-auto15-180",
+        "frequencies": "15",
+        "angles": 180,
+        "basis": 1,
+        "units": "inches",
+        "workflow": "auto",
+        "backend": "automatic",
+        "trial": false,
+        "junction": false,
+        "trace": true,
+        "cpu_profile": false,
+        "threads": 2
+      },
+      "fine_quality_passed": true,
+      "mesh_certified": true,
+      "selected": "compressed",
+      "published": "fine",
+      "panels": 3744,
+      "unknowns": 17086,
+      "full_field_sha256": "6bada8dcd8a2cb9102177f11130e30876e34a163900205a0c4c4bc0c5123daf4",
+      "recorded_linear_backend": "cpu_hmatrix",
+      "recorded_basis_order": null,
+      "raw_npz_sha256": "4eea0e10ef1aa454b892e403eb5da19fd58a9569ab1a7dc6a1e5213f630db42c"
+    },
+    "airfoil-auto5-360.npz": {
+      "archived_record_sha256": "4aaa90532a500f144f329ca135c32855417f2c98fe51798dee81b9cfe7e47c9e",
+      "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+      "archive_workflow_settings": {
+        "geometry": "/workspace/line-closeout/integrated/airfoil.geo",
+        "prefix": "/workspace/ghost-holistic-study/experiments/runs/airfoil-auto5-360",
+        "frequencies": "5",
+        "angles": 360,
+        "basis": 1,
+        "units": "inches",
+        "workflow": "auto",
+        "backend": "automatic",
+        "trial": false,
+        "trace": true,
+        "cpu_profile": false,
+        "threads": 2
+      },
+      "fine_quality_passed": true,
+      "mesh_certified": true,
+      "selected": "dense",
+      "published": "fine",
+      "panels": 1334,
+      "unknowns": 6100,
+      "full_field_sha256": "3af73806e36eedfd30a04a5ba75d580fd1d4eb88aa1254fb368184c5b33ea107",
+      "recorded_linear_backend": "cpu",
+      "recorded_basis_order": null,
+      "raw_npz_sha256": "25bddfa8cdda12230662f819e59ed2c8a55381f7bf079810c1a6bc2cd12cbeb4"
+    },
+    "matched-5-compressed-1.npz": {
+      "archived_record_sha256": "92f95f606140e1bb000d9eba64086d944c637955e831d5f0407f0f47466184da",
+      "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+      "archive_workflow_settings": {
+        "geometry": "/workspace/line-closeout/integrated/airfoil.geo",
+        "prefix": "/workspace/ghost-holistic-study/experiments/runs/matched-5-compressed-1",
+        "frequencies": "5",
+        "angles": 360,
+        "basis": 1,
+        "units": "inches",
+        "workflow": "auto",
+        "backend": "compressed",
+        "trial": false,
+        "junction": false,
+        "trace": true,
+        "cpu_profile": false,
+        "threads": 2
+      },
+      "fine_quality_passed": true,
+      "mesh_certified": true,
+      "selected": null,
+      "published": "fine",
+      "panels": 1334,
+      "unknowns": 6100,
+      "full_field_sha256": "cd10020501b673a736fc6a1477e3eafa1bbbb70c8e9d61728c3bde721e535062",
+      "recorded_linear_backend": "cpu_hmatrix",
+      "recorded_basis_order": null,
+      "raw_npz_sha256": "fbd96eec10bef4ef588f188e14fdc9332607c39b8e5f8ac650628c48263fe3c8"
+    }
+  }
+}

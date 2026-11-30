@@ -1,0 +1,94 @@
+[
+  {
+    "file": "ghost_backend/twod/assembly/native/ghost_table.dll",
+    "format": "pei-x86-64",
+    "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a",
+    "bytes": 24871,
+    "required_exports": [
+      "ghost_table_eval"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll"
+    ]
+  },
+  {
+    "file": "ghost_backend/twod/assembly/native/ghost_far.dll",
+    "format": "pei-x86-64",
+    "sha256": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+    "bytes": 68536,
+    "required_exports": [
+      "ghost_far_block",
+      "ghost_scatter_columns",
+      "ghost_scatter_tile",
+      "ghost_scatter_has_fused"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll"
+    ]
+  },
+  {
+    "file": "ghost_backend/twod/assembly/native/ghost_near.dll",
+    "format": "pei-x86-64",
+    "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+    "bytes": 68526,
+    "required_exports": [
+      "ghost_near_box_arguments",
+      "ghost_near_box_blocks",
+      "ghost_thin_analytic",
+      "ghost_thin_squares",
+      "ghost_thin_remainder",
+      "ghost_thin_contract",
+      "ghost_near_has_fused"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll"
+    ]
+  },
+  {
+    "file": "ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll",
+    "format": "pei-x86-64",
+    "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b",
+    "bytes": 448835,
+    "required_exports": [
+      "sample_g",
+      "sample_mfie",
+      "sample_ibc",
+      "near_mfie",
+      "near_brackets",
+      "near_brackets_stable",
+      "near_green",
+      "sample_g_pairs",
+      "sample_brackets_pairs",
+      "trig_moments",
+      "parity_moments",
+      "near_green_rule",
+      "near_brackets_rule"
+    ],
+    "imports": [
+      "KERNEL32.dll",
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "api-ms-win-crt-utility-l1-1-0.dll"
+    ]
+  }
+]

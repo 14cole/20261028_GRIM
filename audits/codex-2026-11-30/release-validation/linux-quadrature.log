@@ -1,0 +1,8 @@
+test_native_batch (test_p1_near_quadrature.TestP1NearQuadrature.test_native_batch) ... ok
+test_numpy_batch (test_p1_near_quadrature.TestP1NearQuadrature.test_numpy_batch) ... ok
+test_scalar (test_p1_near_quadrature.TestP1NearQuadrature.test_scalar) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.101s
+
+OK

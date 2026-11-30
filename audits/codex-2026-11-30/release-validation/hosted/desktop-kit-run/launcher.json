@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "launcher": "Launch_GRIM.bat",
+  "qt_platform": "windows",
+  "stage": "done",
+  "launcher_pid": 7548,
+  "launcher_exit_code": 0,
+  "gui_pid": 1752,
+  "gui_command": [
+    "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\pythonw.exe",
+    "D:\\a\\20261028_GRIM\\20261028_GRIM\\distribution\\GRIM_Backend\\run_gui.py"
+  ],
+  "window_title": "GRIM",
+  "window_class": "Qt6120QWindowIcon",
+  "window_rect": [
+    0,
+    0,
+    1008,
+    703
+  ],
+  "time_to_visible_s": 4.968999999999994,
+  "gui_exit_code": 0
+}

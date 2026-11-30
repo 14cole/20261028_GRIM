@@ -1,0 +1,51 @@
+{
+  "peak_relative_difference": {
+    "TE": 6.668771092082347e-16,
+    "TM": 1.5040642683434054e-15
+  },
+  "quality_passed": true,
+  "mesh_certified": true,
+  "panels": 53,
+  "basis_order": 1,
+  "factorization": "dense",
+  "gui_tabs": [
+    "Geometry",
+    "Solver",
+    "Line Expansion"
+  ],
+  "qt_platform": "offscreen",
+  "os": "Windows-10-10.0.20348-SP0",
+  "installed_or_visible_memory_gib": 15.994869232177734,
+  "python": "3.11.9",
+  "pyside": "6.12.0",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "native_libraries": [
+    {
+      "file": "ghost_table.dll",
+      "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a",
+      "checked_exports": 1
+    },
+    {
+      "file": "ghost_far.dll",
+      "sha256": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+      "checked_exports": 4
+    },
+    {
+      "file": "ghost_near.dll",
+      "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+      "checked_exports": 7
+    },
+    {
+      "file": "bor_stream_kernel.windows-amd64.dll",
+      "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b",
+      "checked_exports": 13
+    }
+  ],
+  "native_near_available": true,
+  "geometry_load_to_export_s": 1.3887240000000247,
+  "gui_process_peak_mib": 220.828125,
+  "tolerance": 1e-08,
+  "status": "Solved 2-D monostatic scattering width with 1 frequency(ies) and 180 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.00628 dB, max=0.00832 dB). Exported notch.grim",
+  "passed": true
+}

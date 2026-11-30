@@ -1,0 +1,8 @@
+{
+  "commit": "cfd8b3fd6e89789a05a7672292d9acb982bc5739",
+  "verified_git_blobs": 529,
+  "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cgroup_cpu_quota_period": "400000 100000",
+  "cgroup_memory_limit_bytes": 17179869184,
+  "tar_sha256": "7429972998852da04379be452d1b5896893da9300355ff58402483904149e5bd"
+}
