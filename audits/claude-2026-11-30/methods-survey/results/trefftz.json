@@ -1,0 +1,222 @@
+[
+ {
+  "fixture": "notch",
+  "pol": "TM",
+  "n_pole": 20,
+  "unknowns": 350,
+  "rows": 741,
+  "error": 0.0003607777298258053,
+  "residual_fit": 0.0077714138188980835,
+  "residual_heldout": 0.008569787521175943,
+  "seconds": 1.046953103000078
+ },
+ {
+  "fixture": "notch",
+  "pol": "TE",
+  "n_pole": 20,
+  "unknowns": 350,
+  "rows": 741,
+  "error": 0.29034831975927516,
+  "residual_fit": 0.39439198845975243,
+  "residual_heldout": 0.49159037011376017,
+  "seconds": 1.3382672160000766
+ },
+ {
+  "fixture": "notch",
+  "pol": "TM",
+  "n_pole": 30,
+  "unknowns": 500,
+  "rows": 1041,
+  "error": 0.00013893421533297523,
+  "residual_fit": 0.005038015747735946,
+  "residual_heldout": 0.0053052878058556996,
+  "seconds": 1.9660039390000748
+ },
+ {
+  "fixture": "notch",
+  "pol": "TE",
+  "n_pole": 30,
+  "unknowns": 500,
+  "rows": 1041,
+  "error": 0.2265989263716087,
+  "residual_fit": 0.3757638844255462,
+  "residual_heldout": 0.4190220963905855,
+  "seconds": 2.5655021679999663
+ },
+ {
+  "fixture": "notch",
+  "pol": "TM",
+  "n_pole": 45,
+  "unknowns": 773,
+  "rows": 1589,
+  "error": 3.210391366936362e-05,
+  "residual_fit": 0.0006259594712290697,
+  "residual_heldout": 0.0005281187267134655,
+  "seconds": 4.5732910669999
+ },
+ {
+  "fixture": "notch",
+  "pol": "TE",
+  "n_pole": 45,
+  "unknowns": 773,
+  "rows": 1589,
+  "error": 0.13877982775328362,
+  "residual_fit": 0.2941598854303562,
+  "residual_heldout": 0.3854914966478571,
+  "seconds": 5.955466821999835
+ },
+ {
+  "fixture": "notch",
+  "pol": "TM",
+  "n_pole": 60,
+  "unknowns": 998,
+  "rows": 2039,
+  "error": 9.015998853304672e-06,
+  "residual_fit": 0.0003047618109915458,
+  "residual_heldout": 0.0003371214494830655,
+  "seconds": 7.777207321000105
+ },
+ {
+  "fixture": "notch",
+  "pol": "TE",
+  "n_pole": 60,
+  "unknowns": 998,
+  "rows": 2039,
+  "error": 0.10086411878423032,
+  "residual_fit": 0.2546669912950472,
+  "residual_heldout": 1.0168819681481955,
+  "seconds": 10.427592465000089
+ },
+ {
+  "fixture": "notch",
+  "pol": "TM",
+  "n_pole": 90,
+  "unknowns": 1519,
+  "rows": 2842,
+  "error": 3.498583849842368e-06,
+  "residual_fit": 5.778126009199401e-05,
+  "residual_heldout": 7.333115633043324e-05,
+  "seconds": 17.802674256000046
+ },
+ {
+  "fixture": "notch",
+  "pol": "TE",
+  "n_pole": 90,
+  "unknowns": 1519,
+  "rows": 2842,
+  "error": 0.06188684039158649,
+  "residual_fit": 0.20740148556724275,
+  "residual_heldout": 0.8274928931658525,
+  "seconds": 24.51072630700014
+ },
+ {
+  "fixture": "twin",
+  "pol": "TM",
+  "n_pole": 20,
+  "unknowns": 546,
+  "rows": 1120,
+  "error": 6.798494543894008e-06,
+  "residual_fit": 3.6303248015204295e-05,
+  "residual_heldout": 8.14512483151819e-05,
+  "seconds": 2.476179292999859
+ },
+ {
+  "fixture": "twin",
+  "pol": "TE",
+  "n_pole": 20,
+  "unknowns": 546,
+  "rows": 1120,
+  "error": 0.07223106313116208,
+  "residual_fit": 0.06177865648119939,
+  "residual_heldout": 0.06203541754646924,
+  "seconds": 3.1618358040000203
+ },
+ {
+  "fixture": "twin",
+  "pol": "TM",
+  "n_pole": 30,
+  "unknowns": 786,
+  "rows": 1600,
+  "error": 1.0619001457677531e-06,
+  "residual_fit": 7.099749320444131e-06,
+  "residual_heldout": 2.3186713736487634e-05,
+  "seconds": 5.070872148000035
+ },
+ {
+  "fixture": "twin",
+  "pol": "TE",
+  "n_pole": 30,
+  "unknowns": 786,
+  "rows": 1600,
+  "error": 0.07068528490575032,
+  "residual_fit": 0.031820367154556536,
+  "residual_heldout": 0.03198449331870475,
+  "seconds": 6.493979289000208
+ },
+ {
+  "fixture": "twin",
+  "pol": "TM",
+  "n_pole": 45,
+  "unknowns": 1210,
+  "rows": 2432,
+  "error": 3.9617901926742247e-07,
+  "residual_fit": 4.150126313944149e-06,
+  "residual_heldout": 1.0331694419837703e-05,
+  "seconds": 11.799539117999984
+ },
+ {
+  "fixture": "twin",
+  "pol": "TE",
+  "n_pole": 45,
+  "unknowns": 1210,
+  "rows": 2432,
+  "error": 0.06549918445338254,
+  "residual_fit": 0.01711156661458014,
+  "residual_heldout": 0.01898718095341638,
+  "seconds": 15.696863366000116
+ },
+ {
+  "fixture": "twin",
+  "pol": "TM",
+  "n_pole": 60,
+  "unknowns": 1570,
+  "rows": 3152,
+  "error": 8.900950288465003e-08,
+  "residual_fit": 2.9453058409398923e-06,
+  "residual_heldout": 4.773008022750049e-06,
+  "seconds": 21.4890427979999
+ },
+ {
+  "fixture": "twin",
+  "pol": "TE",
+  "n_pole": 60,
+  "unknowns": 1570,
+  "rows": 3152,
+  "error": 0.0610262222978398,
+  "residual_fit": 0.013698374316464116,
+  "residual_heldout": 0.01430002189874269,
+  "seconds": 28.629972152999926
+ },
+ {
+  "fixture": "twin",
+  "pol": "TM",
+  "n_pole": 90,
+  "unknowns": 2376,
+  "rows": 4396,
+  "error": 1.0557746602225262e-07,
+  "residual_fit": 6.895953633722933e-07,
+  "residual_heldout": 2.185005674381453e-06,
+  "seconds": 49.40327155099999
+ },
+ {
+  "fixture": "twin",
+  "pol": "TE",
+  "n_pole": 90,
+  "unknowns": 2376,
+  "rows": 4396,
+  "error": 0.04184906661195764,
+  "residual_fit": 0.01056702439920593,
+  "residual_heldout": 0.012828992193166886,
+  "seconds": 69.98227088900012
+ }
+]
