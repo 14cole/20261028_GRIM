@@ -1,0 +1,236 @@
+[
+ {
+  "fixture": "junction",
+  "ratio": 0.5,
+  "layers": 3,
+  "target": 0.0001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.00026516177300733564,
+   "TM": 5.574475361573144e-05
+  },
+  "published": true,
+  "error": {
+   "TE": 5.4399725192857966e-05,
+   "TM": 1.468077136207172e-05
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.5,
+  "layers": 3,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0010360818811089305,
+   "TM": 0.0010335724980053628
+  },
+  "published": true,
+  "error": {
+   "TE": 0.000294565702644965,
+   "TM": 0.00018988969823825158
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.3,
+  "layers": 1,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0011025209730406737,
+   "TM": 0.001108914181074586
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0003095584622729561,
+   "TM": 0.00020397149711024815
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.3,
+  "layers": 2,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0010358628508832077,
+   "TM": 0.0009917626622384112
+  },
+  "published": true,
+  "error": {
+   "TE": 0.000292675777166363,
+   "TM": 0.00019684023907421238
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.7,
+  "layers": 1,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0011025209729982443,
+   "TM": 0.0011089141811899052
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0003095584621847018,
+   "TM": 0.00020397149694799274
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.7,
+  "layers": 2,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0010679992561129512,
+   "TM": 0.0010266505496660551
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0003095584603177215,
+   "TM": 0.0002039714945566025
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.7,
+  "layers": 3,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0010746053371672388,
+   "TM": 0.0010653108677981073
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0003095584597975628,
+   "TM": 0.00020397149515699999
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.7,
+  "layers": 4,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.001082372576181955,
+   "TM": 0.0010113359190652585
+  },
+  "published": true,
+  "error": {
+   "TE": 0.00029053081786570273,
+   "TM": 0.00020227044776571605
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "coated_tri",
+  "ratio": 0.7,
+  "layers": 6,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0010544378012668858,
+   "TM": 0.0010172908176292043
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0002835174108304359,
+   "TM": 0.00019508061948307436
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "mixed15",
+  "ratio": 0.5,
+  "layers": 4,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": false,
+  "shipping_error": {
+   "TE": 0.0013158655858445144,
+   "TM": 0.0006116377831477136
+  },
+  "published": true,
+  "error": {
+   "TE": 3.7642515953712354e-05,
+   "TM": 9.87394942247125e-06
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "mixed15",
+  "ratio": 0.7,
+  "layers": 8,
+  "target": 0.001,
+  "all_sides_pass": false,
+  "majority_pass": false,
+  "shipping_error": {
+   "TE": 0.0011560627897695133,
+   "TM": 0.000527915750015214
+  },
+  "published": true,
+  "error": {
+   "TE": 3.388163655463973e-05,
+   "TM": 8.765681941781498e-06
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "gap",
+  "ratio": 0.3,
+  "layers": 3,
+  "target": 0.0001,
+  "all_sides_pass": false,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.0001532623331797132,
+   "TM": 0.0001476374800095193
+  },
+  "published": true,
+  "error": {
+   "TE": 1.955668702006624e-05,
+   "TM": 1.122798474141475e-05
+  },
+  "outcome": "correct"
+ },
+ {
+  "fixture": "junction",
+  "ratio": 0.3,
+  "layers": 3,
+  "target": 0.0001,
+  "all_sides_pass": true,
+  "majority_pass": true,
+  "shipping_error": {
+   "TE": 0.00012454038722158932,
+   "TM": 2.763128188191888e-05
+  },
+  "published": true,
+  "error": {
+   "TE": 2.106744227761844e-05,
+   "TM": 5.69128257959927e-06
+  },
+  "outcome": "correct"
+ }
+]

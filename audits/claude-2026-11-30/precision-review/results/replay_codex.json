@@ -1,0 +1,317 @@
+[
+ {
+  "case": "gap 0.24 mm, 18 ppw",
+  "target": 0.001,
+  "route": "S",
+  "reference_uncertainty": {
+   "TE": 4.519004884572873e-06,
+   "TM": 1.3675155328305485e-06
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0033562507267317957,
+   "TM": 0.00010547748850150182
+  },
+  "degree": 1,
+  "change": {
+   "TE": 0.0006369891041991125,
+   "TM": 7.243768755627557e-05
+  },
+  "outcome": "wrong",
+  "seconds": 0.7648619049996341
+ },
+ {
+  "case": "gap 0.24 mm, 18 ppw",
+  "target": 0.001,
+  "route": "A",
+  "reference_uncertainty": {
+   "TE": 4.519004884572873e-06,
+   "TM": 1.3675155328305485e-06
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0002843241547100946,
+   "TM": 3.033961944947287e-05
+  },
+  "degree": 2,
+  "change": {
+   "TE": 0.0002823125660545369,
+   "TM": 2.1524217529454183e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.8719560130011814
+ },
+ {
+  "case": "gap 0.24 mm, 18 ppw",
+  "target": 0.001,
+  "route": "B",
+  "reference_uncertainty": {
+   "TE": 4.519004884572873e-06,
+   "TM": 1.3675155328305485e-06
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0002183870049405656,
+   "TM": 2.244137455458789e-05
+  },
+  "degree": 3,
+  "change": {
+   "TE": 0.0003463181668528265,
+   "TM": 2.9422631734793445e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.6516832990000694
+ },
+ {
+  "case": "junction, 22 ppw",
+  "target": 0.0001,
+  "route": "S",
+  "reference_uncertainty": {
+   "TE": 6.693250721216292e-07,
+   "TM": 3.25884886708657e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0001271229973415637,
+   "TM": 3.7453662106288736e-05
+  },
+  "degree": 1,
+  "change": {
+   "TE": 9.286865154331876e-05,
+   "TM": 2.8607508729208332e-05
+  },
+  "outcome": "wrong",
+  "seconds": 0.6200500920003833
+ },
+ {
+  "case": "junction, 22 ppw",
+  "target": 0.0001,
+  "route": "A",
+  "reference_uncertainty": {
+   "TE": 6.693250721216292e-07,
+   "TM": 3.25884886708657e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 2.6955913208050932e-05,
+   "TM": 1.2228810571190887e-05
+  },
+  "degree": 2,
+  "change": {
+   "TE": 1.9846318686644154e-05,
+   "TM": 8.053424068649282e-06
+  },
+  "outcome": "correct",
+  "seconds": 1.1293146940006409
+ },
+ {
+  "case": "junction, 22 ppw",
+  "target": 0.0001,
+  "route": "B",
+  "reference_uncertainty": {
+   "TE": 6.693250721216292e-07,
+   "TM": 3.25884886708657e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 1.7762430726366134e-05,
+   "TM": 7.799543935110475e-06
+  },
+  "degree": 3,
+  "change": {
+   "TE": 2.903460357559417e-05,
+   "TM": 1.1142572830860804e-05
+  },
+  "outcome": "correct",
+  "seconds": 1.1103211899990129
+ },
+ {
+  "case": "kite N=33",
+  "target": 0.0001,
+  "route": "S",
+  "reference_uncertainty": {
+   "TE": 6.485534708022986e-07,
+   "TM": 2.2190949161496788e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.00011757232049532885,
+   "TM": 5.17563309676002e-05
+  },
+  "degree": 1,
+  "change": {
+   "TE": 7.512574913585502e-05,
+   "TM": 3.149001583750444e-05
+  },
+  "outcome": "wrong",
+  "seconds": 0.41997228099899075
+ },
+ {
+  "case": "kite N=33",
+  "target": 0.0001,
+  "route": "A",
+  "reference_uncertainty": {
+   "TE": 6.485534708022986e-07,
+   "TM": 2.2190949161496788e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 3.24594713963718e-05,
+   "TM": 1.769335083910247e-05
+  },
+  "degree": 2,
+  "change": {
+   "TE": 1.9506214485980567e-05,
+   "TM": 1.1098813990812328e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.7892669020002359
+ },
+ {
+  "case": "kite N=33",
+  "target": 0.0001,
+  "route": "B",
+  "reference_uncertainty": {
+   "TE": 6.485534708022986e-07,
+   "TM": 2.2190949161496788e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 2.400669664184551e-05,
+   "TM": 1.4181065341476808e-05
+  },
+  "degree": 3,
+  "change": {
+   "TE": 2.7957630632861998e-05,
+   "TM": 1.4602130864065686e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.8641430320003565
+ },
+ {
+  "case": "dielectric 30-gon, 6 ppw",
+  "target": 0.001,
+  "route": "S",
+  "reference_uncertainty": {
+   "TE": 1.108440441783875e-06,
+   "TM": 4.068334335089689e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 0.0009074633838363116,
+   "TM": 0.0010473839156930642
+  },
+  "degree": 1,
+  "change": {
+   "TE": 0.00040232244574967766,
+   "TM": 0.0004535550797518181
+  },
+  "outcome": "wrong",
+  "seconds": 0.1581774430014775
+ },
+ {
+  "case": "dielectric 30-gon, 6 ppw",
+  "target": 0.001,
+  "route": "A",
+  "reference_uncertainty": {
+   "TE": 1.108440441783875e-06,
+   "TM": 4.068334335089689e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 6.042268242716394e-05,
+   "TM": 9.08053713842983e-05
+  },
+  "degree": 2,
+  "change": {
+   "TE": 0.00010598546424244606,
+   "TM": 0.00017773686071773873
+  },
+  "outcome": "correct",
+  "seconds": 0.3341172569998889
+ },
+ {
+  "case": "dielectric 30-gon, 6 ppw",
+  "target": 0.001,
+  "route": "B",
+  "reference_uncertainty": {
+   "TE": 1.108440441783875e-06,
+   "TM": 4.068334335089689e-07
+  },
+  "published": true,
+  "error": {
+   "TE": 1.5888272910187726e-05,
+   "TM": 1.9761508453945803e-05
+  },
+  "degree": 3,
+  "change": {
+   "TE": 0.00014897186724146275,
+   "TM": 0.0002492396490963088
+  },
+  "outcome": "correct",
+  "seconds": 0.28951297699859424
+ },
+ {
+  "case": "dielectric 64-gon, 6 ppw",
+  "target": 0.0001,
+  "route": "S",
+  "reference_uncertainty": {
+   "TE": 1.414008529888358e-07,
+   "TM": 5.95292535081343e-08
+  },
+  "published": true,
+  "error": {
+   "TE": 9.325727255221049e-05,
+   "TM": 0.0001164694856381272
+  },
+  "degree": 1,
+  "change": {
+   "TE": 3.770320837979005e-05,
+   "TM": 4.472234730360579e-05
+  },
+  "outcome": "wrong",
+  "seconds": 0.31731802400099696
+ },
+ {
+  "case": "dielectric 64-gon, 6 ppw",
+  "target": 0.0001,
+  "route": "A",
+  "reference_uncertainty": {
+   "TE": 1.414008529888358e-07,
+   "TM": 5.95292535081343e-08
+  },
+  "published": true,
+  "error": {
+   "TE": 6.577076352903746e-06,
+   "TM": 9.05038557460082e-06
+  },
+  "degree": 2,
+  "change": {
+   "TE": 9.279295411432189e-06,
+   "TM": 1.6457985496856594e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.6414677259999735
+ },
+ {
+  "case": "dielectric 64-gon, 6 ppw",
+  "target": 0.0001,
+  "route": "B",
+  "reference_uncertainty": {
+   "TE": 1.414008529888358e-07,
+   "TM": 5.95292535081343e-08
+  },
+  "published": true,
+  "error": {
+   "TE": 1.6585247010593728e-06,
+   "TM": 2.0265378717053987e-06
+  },
+  "degree": 3,
+  "change": {
+   "TE": 1.4048220513262549e-05,
+   "TM": 2.3488757051571384e-05
+  },
+  "outcome": "correct",
+  "seconds": 0.6219431379995513
+ }
+]

@@ -13,11 +13,11 @@ Host: Linux container, 4 cores at 2.3 GHz, about 15 GiB, Python 3.13, NumPy 2.4.
 | Item | Decision |
 |---|---|
 | First-order quadrature repair (f46096f) | **Integrate.** It is a correctness fix for inputs that never return on main; it leaves ordinary results unchanged to 7e-14. Independent of everything below. |
-| Small jobs at tight targets: publish third order after a second/third-order check (route B) | **Pursue as the replacement for the first-order pair when the target is below about 1e-3.** No wrong publication in 212 attempts. Costs about 1.7x the wall time and 1.2x the RAM of the shipping small-job path. |
-| Small jobs: publish fine second order after a second-order mesh refinement (route A) | **Stop.** Seven wrong publications at 1e-4 on four fixtures. |
-| Shipping first-order pair with the six limits at 1e-4 | **Not supported.** Wrong publications on two fixtures (up to 1.6x the target); at 1e-3 none found, one undecided at the limit. |
+| Small jobs at tight targets: publish third order after a second/third-order check (route B) | **Pursue as the replacement for the first-order pair at 1e-3 and below.** No wrong publication in 240 attempts: 212 of mine, 13 graded inputs that shipping published wrong, and Codex's 5 headline inputs. Costs about 1.7x the wall time and 1.2x the RAM of the shipping small-job path. |
+| Small jobs: publish fine second order after a second-order mesh refinement (route A) | **Stop.** Seven wrong publications at 1e-4 on four of my fixtures, although it is correct on all of Codex's inputs. |
+| Shipping first-order pair with the six limits | **Not supported at 1e-4 or at 1e-3.** At 1e-4: wrong publications on my fixtures (up to 1.6x the target, 2.7x with graded input). At 1e-3: none on my ungraded fixtures, but ten with shallow grading (section 4), and Codex's two cases reproduce in my harness (3.4x the target; Part 2). |
 | Corner-spacing check, all-sides form | **Use it as a filter on user grading, not as an accuracy claim.** It passed no grading that was worse than the ungraded input. It does discard useful grading, and it cannot stand in for the policy: a graded input that passes it was still published wrong by the shipping first-order pair at 1e-4. |
-| Corner-spacing check, majority form | **Stop.** It passes graded inputs that the shipping path then publishes wrong. |
+| Corner-spacing check, majority form | **Only together with route B.** It missed no harmful grading and discards far less useful grading (5 of 58 beneficial inputs against 18), but with the shipping first-order pair it lets through 11 wrong publications against 1 for the all-sides form. Route B published all 13 of those inputs correctly. |
 | Conditioning gate | **Keep.** It is the only thing that stops deep grading on these bodies, and it does so after the solve has been paid for. |
 
 Accuracy, RAM and time, separately:
@@ -161,8 +161,14 @@ Two limits of the check:
 - **It is not a policy.** junction at ratio 0.3 with 3 layers (repaired tree) passes the all-sides check with
   every first panel shorter, is 1.7x more accurate than ungraded, and the shipping first-order pair publishes it
   at the 1e-4 policy with error 1.25e-4: a wrong publication. The check answered its own question correctly.
-- **The majority form is unsafe.** It passes all eight wrong coated_tri publications, the wrong junction
-  publication at 2.7e-4 and the wrong gap publication above.
+- **The majority form lets more of them through.** It passes all eight wrong coated_tri publications, the
+  wrong junction publication at 2.7e-4 and the wrong gap publication above: 11 wrong publications against 1 for
+  the all-sides form. None of these 11 is harmful grading by the plan's definition (each is within 1.25x of the
+  ungraded error, or the ungraded input is refused); they are failures of the first-order pair. The majority
+  form missed no harmful grading either, and it keeps mixed15 with 8 layers.
+- **Route B on those inputs** (`graded_wrong_routeB.py`): all 13 graded inputs that shipping published wrong
+  were published correctly by route B at the same target (coated_tri 2.8e-4 to 3.1e-4 at 1e-3; mixed15 3.8e-5
+  and 3.4e-5 at 1e-3; junction 5.4e-5 and 2.1e-5, gap 2.0e-5 at 1e-4).
 
 Check passes, conditioning gate refuses: junction ratio 0.5 with 12 and 16 layers (condition 1.7e6 and 3.4e7),
 ratio 0.3 with 8 (repaired) and 12 layers (4.1e6, 6.7e8); mixed15 ratio 0.5 with 16 layers (2.2e6) and ratio
@@ -229,8 +235,57 @@ python sweep_policy.py                           # results/sweep_policy.json (+ 
 bash run_sweep_grading.sh                        # results/sweep_grading.jsonl
 GRIM_ROOT=$S/main0e_p1 bash run_sweep_grading_patched.sh
 MAIN=$S/main0e PATCHED=$S/main0e_p1 bash run_p1.sh; MAIN=... PATCHED=... bash run_p1_plain.sh; python score_p1.py
+python graded_wrong_routeB.py                    # results/graded_wrong_routeB.json
+python replay_codex.py <extracted automatic-precision directory>     # results/replay_codex.json
 ```
 
 Raw angle fields: `results/policy/*.npz`, `results/grading/*.npz`, `results/sweep_policy_fields.npz`,
 `results/p1b`, `results/p1c`. Literal inputs: the `.geo` beside each job. Per-process wall time and peak RSS:
 the `.json` beside each job.
+
+# Part 2. Cross-check against Codex's archive
+
+Done after Part 1 was committed (559b2a9). Archive extracted into its own directory and read as data;
+`VERIFY.py` copied out and run with `python -I`.
+
+- `sha256sum -c SHA256SUMS`: all match. `VERIFY.py`: exit 0; 97 `.grim`, 844 `.npz`, 294 `.npy`, 6118 array
+  members read with pickle disabled; its four recomputed cases match its recorded values.
+- Replay (`replay_codex.py`): Codex's five literal headline inputs through my three routes on 0ebf027, scored
+  with my metric against their references.
+
+| Codex input | Target | Codex: published first-order error | Mine, S | Mine, A | Mine, B |
+|---|---|---|---|---|---|
+| Two conductors 0.24 mm apart, 3 GHz, 18 ppw | 1e-3 | 3.356e-3 TE | wrong, 3.356e-3 | correct, 2.8e-4 | correct, 2.2e-4 |
+| Partly coated junction, 3 GHz, 22 ppw | 1e-4 | 1.271e-4 TE | wrong, 1.271e-4 | correct, 2.7e-5 | correct, 1.8e-5 |
+| Kite, 4.2 GHz, 33 panels per edge | 1e-4 | 1.176e-4 TE | wrong, 1.176e-4 | correct, 3.2e-5 | correct, 2.4e-5 |
+| Lossy dielectric 30-gon, 3 GHz, 6 ppw | 1e-3 | 1.0474e-3 TM | wrong, 1.047e-3 | correct, 9.1e-5 | correct, 2.0e-5 |
+| Lossy dielectric 64-gon, 3 GHz, 6 ppw | 1e-4 | 1.165e-4 TM | wrong, 1.165e-4 | correct, 9.1e-6 | correct, 2.0e-6 |
+
+(The 1.5 GHz coarse kite was not replayed.)
+
+Which of Codex's statements survive:
+
+- "Unmodified Automatic can certify a field outside either tight target with factor 1.5 and all six limits":
+  **survives**, reproduced to four digits on five inputs, and independently on my mixed25 (1e-4). It corrects
+  Part 1 on one point: my ungraded fixtures showed no wrong shipping publication at 1e-3; theirs do.
+- "Publish a qualified enriched field for small strict jobs": **survives for the second/third-order check with
+  third order published.** It **does not survive for the fine second-order field after a second-order mesh
+  refinement**: Codex's seven interface runs were all in budget, and so are their five inputs in my replay, but
+  on my fixtures that route published wrong seven times at 1e-4. A 1.5x mesh pair measures the change, and the
+  error of the fine member was up to 1.85x that change.
+- "A preflight on realized corner spacing catches the four-layer regressions and cannot guarantee accuracy":
+  **survives.** On my sweep it also catches the wrong shipping publications caused by shallow grading. Their
+  note that a majority rule discards a beneficial eight-layer case differs from mine in detail: on mixed15 with
+  8 layers the majority rule passes (4 of 40 longer) and the all-sides rule discards.
+- "A geometric preflight alone cannot qualify the system; the condition gate rejected L12 at 1.54e6":
+  **survives**; I see the same on junction (1.67e6) and on five further inputs.
+- "Review the one-file patch for integration; it is separate from the field certificate": **survives**;
+  integrate (section 5).
+- Their reading of the four-layer cause (the planner rounds short submitted pieces to few panels, so the first
+  realized panel gets longer): **consistent** with the realized meshes in section 4 (first panels up to 6.5x
+  longer with 4 layers on mixed15).
+
+Open after both reviews: two conductors with a sub-millimetre gap. Codex's 0.24 mm gap at 3 GHz is published
+correctly by routes A and B; my 0.3 mm `twin` at 4 GHz is refused by every route at every density. Curved
+boundaries and bodies near an interior resonance were not tested by either side under the new policy.
+Windows and a physical 32 GB desktop: untested by both.
