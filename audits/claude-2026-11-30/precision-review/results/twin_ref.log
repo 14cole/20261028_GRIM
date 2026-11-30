@@ -1,0 +1,63 @@
+graded_12_0.009369 906 1.8 s
+graded_16_0.004684 1020 1.7 s
+graded_20_0.002342 1464 2.3 s
+Traceback (most recent call last):
+  File "/home/user/20261028_GRIM/audits/claude-2026-11-30/precision-review/twin_ref.py", line 11, in <module>
+    r = methods.ghost(fx.text("twin", **kw), ghz, A, threads=4, factorization="dense", basis_order=3)
+  File "/home/user/20261028_GRIM/audits/claude-2026-11-29/discretization-study/methods.py", line 40, in ghost
+    result = solver.solve_monostatic_rcs_2d(snap, [float(ghz)], [float(a) for a in angles], geometry_units="meters",
+                                            strict_quality_gate=True, execution_options=opts)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 787, in call
+    return invoke_configured(args,kwargs,admission)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/assembly/session.py", line 106, in call
+    result = function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/solver.py", line 3504, in solve_monostatic_rcs_2d
+    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        geometry_snapshot=geometry_snapshot,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+        _shared_discretization_cache=shared_cache,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 780, in call
+    return invoke_configured(args,kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 727, in invoke_configured
+    result = invoke()
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/options.py", line 697, in invoke
+    result=function(*args,**kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/metrics.py", line 241, in measured
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/cpu.py", line 224, in call
+    return invoke_with_failure_evidence(function, args, kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/execution/failure.py", line 86, in invoke
+    return function(*args, **kwargs)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/solver.py", line 2282, in solve_monostatic_rcs_2d_single_polarization
+    base_dir, preflight_report, materials, _ = prepare_geometry(
+                                               ~~~~~~~~~~~~~~~~^
+        geometry_snapshot, material_base_dir, geometry_units)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/preparation.py", line 180, in prepare_geometry
+    report = solver.validate_geometry_snapshot_for_solver(
+        snapshot, base_dir=base_dir, meters_scale=scale, material_library=library, mode=mode,
+        checkpoint=checkpoint)
+  File "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0e/tools/GHOST/ghost_backend/twod/geometry.py", line 1659, in validate_geometry_snapshot_for_solver
+    raise ValueError(
+    ...<5 lines>...
+    )
+ValueError: Segment 'a' primitive 1 is 6.86e-11 m long, not longer than the 1e-09 m mesh node tolerance, so its two ends would be one mesh node (a degenerate element). Remove it or merge it into a neighboring primitive.

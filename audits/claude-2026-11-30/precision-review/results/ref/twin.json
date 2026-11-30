@@ -3,23 +3,10 @@
  "ghz": 4.0,
  "levels": [
   {
-   "kind": "ghost P3 graded",
-   "elements_per_wavelength": 5,
-   "layers": 8,
-   "wall_s": 0.8166585339999983,
-   "backend": "cpu",
-   "panels": 236,
-   "unknowns": 708,
-   "degree": 3,
-   "certified": false,
-   "residual": 4.219893171581921e-14,
-   "quality_passed": true
-  },
-  {
-   "kind": "ghost P3 graded",
-   "elements_per_wavelength": 8,
-   "layers": 12,
-   "wall_s": 1.1908775240000011,
+   "kind": "graded",
+   "layers": 12.0,
+   "fixed": 0.0093685143125,
+   "wall_s": 4.054041287000018,
    "backend": "cpu",
    "panels": 302,
    "unknowns": 906,
@@ -27,20 +14,106 @@
    "certified": false,
    "residual": 3.238309354634227e-13,
    "quality_passed": true
+  },
+  {
+   "kind": "graded",
+   "layers": 14.0,
+   "fixed": 0.00468425715625,
+   "wall_s": 4.127921338000078,
+   "backend": "cpu",
+   "panels": 324,
+   "unknowns": 972,
+   "degree": 3,
+   "certified": false,
+   "residual": 9.61796188123377e-14,
+   "quality_passed": true
+  },
+  {
+   "kind": "graded",
+   "layers": 16.0,
+   "fixed": 0.002342128578125,
+   "wall_s": 4.90735281100001,
+   "backend": "cpu",
+   "panels": 424,
+   "unknowns": 1272,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.1976881077653938e-13,
+   "quality_passed": true
+  },
+  {
+   "kind": "graded",
+   "layers": 16.0,
+   "fixed": 0.0011710642890625,
+   "wall_s": 5.604739626000082,
+   "backend": "cpu",
+   "panels": 586,
+   "unknowns": 1758,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.5158335883628552e-13,
+   "quality_passed": true
+  },
+  {
+   "kind": "uniform",
+   "density": 80.0,
+   "wall_s": 3.2910289090000333,
+   "backend": "cpu",
+   "panels": 456,
+   "unknowns": 1368,
+   "degree": 3,
+   "certified": false,
+   "residual": 1.7302676701309297e-13,
+   "quality_passed": true
+  },
+  {
+   "kind": "uniform",
+   "density": 160.0,
+   "wall_s": 7.7191267769999286,
+   "backend": "cpu",
+   "panels": 878,
+   "unknowns": 2634,
+   "degree": 3,
+   "certified": false,
+   "residual": 3.306143491477357e-13,
+   "quality_passed": true
+  },
+  {
+   "kind": "uniform",
+   "density": 320.0,
+   "wall_s": 19.25949665799999,
+   "backend": "cpu",
+   "panels": 1686,
+   "unknowns": 5058,
+   "degree": 3,
+   "certified": false,
+   "residual": 6.929861416156011e-13,
+   "quality_passed": true
   }
  ],
- "uncertainty": {
-  "TE": 0.004042471271577927,
-  "TM": 7.000686481676341e-08
- },
  "pairs": {
-  "TE": [
-   0.004042471271577927,
-   0.0
-  ],
-  "TM": [
-   7.000686481676341e-08,
-   0.0
-  ]
- }
+  "TE": {
+   "graded_12_0.009369": 0.007841120783161267,
+   "graded_14_0.004684": 0.009211382326074278,
+   "graded_16_0.002342": 0.0012793640914569803,
+   "graded_16_0.001171": 3.9616170804708635e-05,
+   "uniform_80": 0.00017965480136804642,
+   "uniform_160": 1.8052610743301154e-05,
+   "uniform_320": 0.0
+  },
+  "TM": {
+   "graded_12_0.009369": 6.97342427018697e-08,
+   "graded_14_0.004684": 9.87912878502697e-08,
+   "graded_16_0.002342": 8.815979389280823e-08,
+   "graded_16_0.001171": 8.985609482312731e-08,
+   "uniform_80": 1.3408290785858577e-06,
+   "uniform_160": 1.3595776593238735e-07,
+   "uniform_320": 0.0
+  }
+ },
+ "uncertainty": {
+  "TE": 3.9616170804708635e-05,
+  "TM": 1.3595776593238735e-07
+ },
+ "reference": "uniform_320 (GHOST's own meshing, third order); the corner-graded family converges slowly across the 0.3 mm gap in TE"
 }

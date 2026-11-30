@@ -1,0 +1,188 @@
+[
+  {
+    "offset": 0.0,
+    "derivative_on_observer": true,
+    "mode": "native",
+    "result": "failed",
+    "boxes": 341,
+    "native_calls": 4,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.0,
+    "derivative_on_observer": true,
+    "mode": "python",
+    "result": "failed",
+    "boxes": 341,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.0,
+    "derivative_on_observer": true,
+    "mode": "scalar",
+    "result": "failed",
+    "boxes": 326,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.0,
+    "derivative_on_observer": false,
+    "mode": "native",
+    "result": "failed",
+    "boxes": 341,
+    "native_calls": 4,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.0,
+    "derivative_on_observer": false,
+    "mode": "python",
+    "result": "failed",
+    "boxes": 341,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.0,
+    "derivative_on_observer": false,
+    "mode": "scalar",
+    "result": "failed",
+    "boxes": 326,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": true,
+    "mode": "native",
+    "result": "failed",
+    "boxes": 821,
+    "native_calls": 5,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": true,
+    "mode": "python",
+    "result": "failed",
+    "boxes": 821,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": true,
+    "mode": "scalar",
+    "result": "failed",
+    "boxes": 326,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": false,
+    "mode": "native",
+    "result": "failed",
+    "boxes": 821,
+    "native_calls": 5,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": false,
+    "mode": "python",
+    "result": "failed",
+    "boxes": 821,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 2e-10,
+    "derivative_on_observer": false,
+    "mode": "scalar",
+    "result": "failed",
+    "boxes": 326,
+    "native_calls": 0,
+    "reason": "more than 325 quadrature boxes for a smooth separated pair"
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": true,
+    "mode": "native",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 3,
+    "abs_errors": [
+      3.854058084907785e-22,
+      6.268169562229709e-20
+    ],
+    "ref_K_norm": 1.0216156189741642e-05
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": true,
+    "mode": "python",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 0,
+    "abs_errors": [
+      3.854058084907785e-22,
+      6.268169562229709e-20
+    ],
+    "ref_K_norm": 1.0216156189741642e-05
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": true,
+    "mode": "scalar",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 0,
+    "abs_errors": [
+      4.04043649985792e-22,
+      6.776379899309658e-20
+    ],
+    "ref_K_norm": 1.0216156189741642e-05
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": false,
+    "mode": "native",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 3,
+    "abs_errors": [
+      3.854058084907785e-22,
+      6.437581141319603e-20
+    ],
+    "ref_K_norm": 1.0216156189741848e-05
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": false,
+    "mode": "python",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 0,
+    "abs_errors": [
+      3.854058084907785e-22,
+      6.437581141319603e-20
+    ],
+    "ref_K_norm": 1.0216156189741848e-05
+  },
+  {
+    "offset": 0.00018,
+    "derivative_on_observer": false,
+    "mode": "scalar",
+    "result": "passed",
+    "boxes": 21,
+    "native_calls": 0,
+    "abs_errors": [
+      4.04043649985792e-22,
+      7.115195047704099e-20
+    ],
+    "ref_K_norm": 1.0216156189741848e-05
+  }
+]

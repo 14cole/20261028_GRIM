@@ -22,5 +22,5 @@ else:
 t = time.perf_counter()
 r = methods.ghost(text, ghz, A, threads=2, factorization="dense", basis_order=1)
 np.savez_compressed(prefix + ".npz", TE=r["TE"], TM=r["TM"])
-json.dump(dict(case=case, solve_s=time.perf_counter() - t, wall_s=time.perf_counter() - t0, **r["info"]), open(prefix + ".json", "w"), indent=1, default=str)
+json.dump(dict(r["info"], case=case, solve_s=time.perf_counter() - t, wall_s=time.perf_counter() - t0), open(prefix + ".json", "w"), indent=1, default=str)
 print(case, "%.2f s" % (time.perf_counter() - t), r["info"]["unknowns"], r["info"]["quality_passed"])

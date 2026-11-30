@@ -6,7 +6,7 @@ import fx
 from fx import methods
 A = np.arange(0.0, 360.0, 2.0); lam = fx.shortest_wavelength("twin"); ghz = 4.0
 save, record, sols = dict(angles_deg=A), dict(name="twin", ghz=ghz, levels=[]), []
-plans = [("graded", dict(layers=L, fixed=lam / d)) for d, L in ((8, 12), (16, 16), (32, 20), (64, 24))] + [("uniform", dict(density=n)) for n in (80, 160, 320)]
+plans = [("graded", dict(layers=L, fixed=lam / d)) for d, L in ((8, 12), (16, 14), (32, 16), (64, 16))] + [("uniform", dict(density=n)) for n in (80, 160, 320)]
 for kind, kw in plans:
     r = methods.ghost(fx.text("twin", **kw), ghz, A, threads=4, factorization="dense", basis_order=3)
     tag = kind + "_" + "_".join(str(round(v, 6)) for v in kw.values()); sols.append((tag, r))
