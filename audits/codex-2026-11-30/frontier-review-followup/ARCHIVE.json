@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "d593886d56b7909a60d00f2e6c99c620b7ccf06f8e8422b1c7906c22243f6a7a",
+  "bytes": 12865313,
+  "payload_files": 2739,
+  "original_review": "8cb6a604b8dcf0103d9c0bff31c65b4d801af88c",
+  "original_inputs_git_verified": 1879,
+  "production_main": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+  "earlier_research": "bbbccc068e1ccfda2e35becaa6731fa14bc26e18",
+  "parent": "cb6d6dddb6f22b058a145c33f60636bb415cb2d4",
+  "archive_files_by_top_level": {
+    "HANDOFF_TO_CLAUDE.txt": 1,
+    "REPRODUCE.md": 1,
+    "REVIEW.md": 1,
+    "airfoil_native": 20,
+    "claude": 1879,
+    "connected": 113,
+    "mapladder": 147,
+    "nearref": 64,
+    "repeats": 136,
+    "replay": 101,
+    "twin": 120,
+    "verify_review.py": 1,
+    "volume": 155
+  }
+}

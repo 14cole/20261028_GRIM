@@ -1,0 +1,130 @@
+{
+  "held-0.0": {
+    "closure_defects": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+    },
+    "near_pairs": [
+      {
+        "source": 6,
+        "neighbor": 15,
+        "clearance_range_m": [
+          0.0003990521313691957,
+          0.0003990521313691933
+        ],
+        "overlap_m": 0.028066508407238736,
+        "panels": 11,
+        "max_full_panel_m": 0.009355502802412912,
+        "max_ratio": 23.444312326595316
+      },
+      {
+        "source": 15,
+        "neighbor": 6,
+        "clearance_range_m": [
+          0.00039905213136919547,
+          0.00039905213136919395
+        ],
+        "overlap_m": 0.028066508407238736,
+        "panels": 11,
+        "max_full_panel_m": 0.009355502802412912,
+        "max_ratio": 23.444312326595277
+      }
+    ]
+  },
+  "held-4.0": {
+    "closure_defects": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+    },
+    "near_pairs": [
+      {
+        "source": 6,
+        "neighbor": 15,
+        "clearance_range_m": [
+          0.0003990521313691957,
+          0.0003990521313691933
+        ],
+        "overlap_m": 0.028066508407238736,
+        "panels": 26,
+        "max_full_panel_m": 0.0015592504670688234,
+        "max_ratio": 3.9073853877658977
+      },
+      {
+        "source": 15,
+        "neighbor": 6,
+        "clearance_range_m": [
+          0.00039905213136919547,
+          0.00039905213136919395
+        ],
+        "overlap_m": 0.028066508407238736,
+        "panels": 26,
+        "max_full_panel_m": 0.0015592504670688234,
+        "max_ratio": 3.9073853877658915
+      }
+    ]
+  },
+  "twin-0.0": {
+    "closure_defects": {
+      "0": 0
+    },
+    "near_pairs": [
+      {
+        "source": 0,
+        "neighbor": 6,
+        "clearance_range_m": [
+          0.0003999999999999993,
+          0.0003999999999999993
+        ],
+        "overlap_m": 0.030000000000000002,
+        "panels": 10,
+        "max_full_panel_m": 0.0075000000000002565,
+        "max_ratio": 18.750000000000675
+      },
+      {
+        "source": 6,
+        "neighbor": 0,
+        "clearance_range_m": [
+          0.0003999999999999993,
+          0.0003999999999999993
+        ],
+        "overlap_m": 0.03,
+        "panels": 10,
+        "max_full_panel_m": 0.0075,
+        "max_ratio": 18.750000000000032
+      }
+    ]
+  },
+  "twin-4.0": {
+    "closure_defects": {
+      "0": 0
+    },
+    "near_pairs": [
+      {
+        "source": 0,
+        "neighbor": 6,
+        "clearance_range_m": [
+          0.0003999999999999993,
+          0.0003999999999999993
+        ],
+        "overlap_m": 0.030000000000000002,
+        "panels": 27,
+        "max_full_panel_m": 0.0015789473684211103,
+        "max_ratio": 3.9473684210527824
+      },
+      {
+        "source": 6,
+        "neighbor": 0,
+        "clearance_range_m": [
+          0.0003999999999999993,
+          0.0003999999999999993
+        ],
+        "overlap_m": 0.03,
+        "panels": 27,
+        "max_full_panel_m": 0.0015789473684210548,
+        "max_ratio": 3.947368421052644
+      }
+    ]
+  }
+}

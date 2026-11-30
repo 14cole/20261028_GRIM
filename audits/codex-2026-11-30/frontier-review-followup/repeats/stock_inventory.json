@@ -1,0 +1,867 @@
+{
+  "summary": {
+    "commit": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+    "tracked_paths": 21,
+    "unique_blobs": 20,
+    "bor_blobs": 2,
+    "unique_2d_blobs": 18,
+    "whole_drawing_pec_2d_blobs": 2,
+    "multiple_closed_pecs_2d_blobs": 0,
+    "eligible_repeated_pec_blobs": 0,
+    "eligible_without_endpoint_snapping": 0
+  },
+  "blobs": [
+    {
+      "blob": "dc9e7a5279ef4d8415a400e1630ac4086391df46",
+      "paths": [
+        "airfoil.geo",
+        "tools/GHOST/ghost_backend/airfoil.geo"
+      ],
+      "title": "title: fin_bumper",
+      "exact": {
+        "line_count": 350,
+        "type_counts": {
+          "2": 2,
+          "3": 156,
+          "4": 152,
+          "5": 40
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "3": 4,
+          "2": 344
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 350,
+      "type_counts": {
+        "2": 2,
+        "3": 156,
+        "4": 152,
+        "5": 40
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "3": 4,
+        "2": 344
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1.18717e-10
+    },
+    {
+      "blob": "eb7cc430a1f3d3c9ad7f37ade26568bbd759a1b0",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/BOR/pec_cylinder_r4_h10_in.geo"
+      ],
+      "title": "Title: PEC cylinder, radius 4 inches, axial height 10 inches",
+      "exact": {
+        "line_count": 3,
+        "type_counts": {
+          "2": 3
+        },
+        "is_bor_example": true,
+        "pure_pec": true,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 2
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 3,
+      "type_counts": {
+        "2": 3
+      },
+      "is_bor_example": true,
+      "pure_pec": true,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 2
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 9.999999999999999e-11
+    },
+    {
+      "blob": "5ee8af2cf4ed4c58d072b055c2f90ae5784ba26a",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/body.geo"
+      ],
+      "title": "Title: vehicle body (PEC demo)",
+      "exact": {
+        "line_count": 44,
+        "type_counts": {
+          "2": 44
+        },
+        "is_bor_example": false,
+        "pure_pec": true,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 43
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 44,
+      "type_counts": {
+        "2": 44
+      },
+      "is_bor_example": false,
+      "pure_pec": true,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 43
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 2.000000000000001e-12
+    },
+    {
+      "blob": "1bf3acfb34aa992ddfee18c0ea1e501b7fd25b2f",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/coating_examples/2d_outer_envelope.geo"
+      ],
+      "title": "Title: Illustrative_PEC_stack_IBC_2d_units_inches",
+      "exact": {
+        "line_count": 128,
+        "type_counts": {
+          "2": 128
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 127
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 128,
+      "type_counts": {
+        "2": 128
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 128
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 4.0599999999999994e-11
+    },
+    {
+      "blob": "461c4f8985debdfb39de292853e1f0c8ba8328ad",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/coating_examples/bor_outer_envelope.geo"
+      ],
+      "title": "Title: Illustrative_PEC_stack_IBC_bor_units_inches",
+      "exact": {
+        "line_count": 64,
+        "type_counts": {
+          "2": 64
+        },
+        "is_bor_example": true,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 63
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 64,
+      "type_counts": {
+        "2": 64
+      },
+      "is_bor_example": true,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 63
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 4.0599999999999994e-11
+    },
+    {
+      "blob": "3f015c1e6a46487369cdf13cf97a8fdf8290debe",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_cosine_taper.geo"
+      ],
+      "title": "Title: TYPE 1 cosine impedance taper",
+      "exact": {
+        "line_count": 2,
+        "type_counts": {
+          "1": 2
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 1
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 2,
+      "type_counts": {
+        "1": 2
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 1
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "7d3a8f8b9d0f3c44ff7f7da3a28adee998ce74ca",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_csv_thin_dielectric.geo"
+      ],
+      "title": "Title: TYPE 1 thin layer with frequency dependent dielectric",
+      "exact": {
+        "line_count": 1,
+        "type_counts": {
+          "1": 1
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 1,
+      "type_counts": {
+        "1": 1
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "d8c5a0bd6ffbeb84c6a4e3cbf62c81f0f16acc01",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_exp_taper.geo"
+      ],
+      "title": "Title: TYPE 1 exp impedance taper",
+      "exact": {
+        "line_count": 2,
+        "type_counts": {
+          "1": 2
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 1
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 2,
+      "type_counts": {
+        "1": 2
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 1
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "c34a8cd43de655ba69c906181cae26986532213f",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_impedance_sheet.geo"
+      ],
+      "title": "Title: TYPE 1 free impedance sheet",
+      "exact": {
+        "line_count": 1,
+        "type_counts": {
+          "1": 1
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 1,
+      "type_counts": {
+        "1": 1
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "1ed9f911df7701a10e5faf884a8842fa1d6b6f10",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_linear_taper.geo"
+      ],
+      "title": "Title: TYPE 1 linear impedance taper",
+      "exact": {
+        "line_count": 2,
+        "type_counts": {
+          "1": 2
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2,
+          "2": 1
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 2,
+      "type_counts": {
+        "1": 2
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2,
+        "2": 1
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "326065936dee317ab95fbe7a4459800e208a3a7b",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_thin_dielectric.geo"
+      ],
+      "title": "Title: TYPE 1 thin dielectric strip",
+      "exact": {
+        "line_count": 1,
+        "type_counts": {
+          "1": 1
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "1": 2
+        },
+        "all_components_closed_polygons": false,
+        "centered_shape_multiplicities": [],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 1,
+      "type_counts": {
+        "1": 1
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "1": 2
+      },
+      "all_components_closed_polygons": false,
+      "centered_shape_multiplicities": [],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "0ca27cc370daaf21870b9ca50e91b018a2881dcf",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_csv_ibc.geo"
+      ],
+      "title": "Title: TYPE 2 frequency dependent impedance",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "2": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "2": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "d074314cedadaee9690d58c5f23de8889c9d9506",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_ibc.geo"
+      ],
+      "title": "Title: TYPE 2 opaque impedance square",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "2": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "2": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "4c3510f83194d8579014f536f5b0c9a245168599",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_pec.geo"
+      ],
+      "title": "Title: TYPE 2 PEC square",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "2": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": true,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "2": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": true,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "f29267e2ca59240831f4b398948f29da96c4946c",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_bulk_dielectric.geo"
+      ],
+      "title": "Title: TYPE 3 bulk dielectric square",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "3": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "3": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "d2fb35fa1657dfdbf1216b0c986f9bc32e8ac5ef",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo"
+      ],
+      "title": "Title: TYPE 3 frequency dependent dielectric",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "3": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "3": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "cd45853a650c79c6046fd572ac900bab388e7819",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo"
+      ],
+      "title": "Title: TYPE 3 isotropic magnetic dielectric square",
+      "exact": {
+        "line_count": 4,
+        "type_counts": {
+          "3": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 1,
+        "degree_histogram": {
+          "2": 4
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1
+        ],
+        "disk_gap_min": null,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 4,
+      "type_counts": {
+        "3": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 1,
+      "degree_histogram": {
+        "2": 4
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1
+      ],
+      "disk_gap_min": null,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "562b6f7919071c6d4c98d115d50999137140c669",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_ibc_backed_coating.geo"
+      ],
+      "title": "Title: TYPE 4 explicit coating over IBC",
+      "exact": {
+        "line_count": 8,
+        "type_counts": {
+          "3": 4,
+          "4": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 2,
+        "degree_histogram": {
+          "2": 8
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1,
+          1
+        ],
+        "disk_gap_min": -0.12727922061357855,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 8,
+      "type_counts": {
+        "3": 4,
+        "4": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 2,
+      "degree_histogram": {
+        "2": 8
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1,
+        1
+      ],
+      "disk_gap_min": -0.12727922061357855,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "679c3916f1459f0c4099a704da0b1843d6046a0b",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo"
+      ],
+      "title": "Title: TYPE 4 explicit coating over PEC",
+      "exact": {
+        "line_count": 8,
+        "type_counts": {
+          "3": 4,
+          "4": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 2,
+        "degree_histogram": {
+          "2": 8
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1,
+          1
+        ],
+        "disk_gap_min": -0.12727922061357855,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 8,
+      "type_counts": {
+        "3": 4,
+        "4": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 2,
+      "degree_histogram": {
+        "2": 8
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1,
+        1
+      ],
+      "disk_gap_min": -0.12727922061357855,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    },
+    {
+      "blob": "c672695f372c5eadb53afb70bcb46cb0761f7efa",
+      "paths": [
+        "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type5_two_dielectrics.geo"
+      ],
+      "title": "Title: TYPE 5 dielectric core in dielectric shell",
+      "exact": {
+        "line_count": 8,
+        "type_counts": {
+          "3": 4,
+          "5": 4
+        },
+        "is_bor_example": false,
+        "pure_pec": false,
+        "component_count": 2,
+        "degree_histogram": {
+          "2": 8
+        },
+        "all_components_closed_polygons": true,
+        "centered_shape_multiplicities": [
+          1,
+          1
+        ],
+        "disk_gap_min": -0.10606601717798213,
+        "matches_repeated_pec_route": false,
+        "snap_tolerance": 0.0
+      },
+      "line_count": 8,
+      "type_counts": {
+        "3": 4,
+        "5": 4
+      },
+      "is_bor_example": false,
+      "pure_pec": false,
+      "component_count": 2,
+      "degree_histogram": {
+        "2": 8
+      },
+      "all_components_closed_polygons": true,
+      "centered_shape_multiplicities": [
+        1,
+        1
+      ],
+      "disk_gap_min": -0.10606601717798213,
+      "matches_repeated_pec_route": false,
+      "snap_tolerance": 1e-12
+    }
+  ]
+}

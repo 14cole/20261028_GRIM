@@ -1,0 +1,410 @@
+{
+  "distinct20-maps-exp-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0013388125359857328,
+      "max_abs_db": 0.007257161730076511,
+      "mean_db": 0.0002724468820633609,
+      "median_abs_db": 0.0005081025494169111,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 179,
+      "rms_db_unfloored": 0.0017074583681839733,
+      "max_abs_db_unfloored": 0.009661549994952168,
+      "complex_rms_normalized": 5.3606204720175885e-05,
+      "complex_max_normalized": 0.00019659474014594456,
+      "complex_reference_peak_amplitude": 36.78521033052215,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 36.78521033052215
+      },
+      "phase_sample_count": 179,
+      "phase_rms_deg": 0.014636084702047691,
+      "phase_max_deg": 0.09373030014790422,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0009449833695154017,
+      "max_abs_db": 0.011190579984496907,
+      "mean_db": 7.618064627427768e-05,
+      "median_abs_db": 0.00018045957538292967,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.002508047560588842,
+      "max_abs_db_unfloored": 0.032458400519512765,
+      "complex_rms_normalized": 3.161391193234906e-05,
+      "complex_max_normalized": 0.00010748678546100423,
+      "complex_reference_peak_amplitude": 34.174241103743164,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 34.174241103743164
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005385479721872122,
+      "phase_max_deg": 0.03090744059935338,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  },
+  "distinct20-maps-r1-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0013388125359857328,
+      "max_abs_db": 0.007257161730076511,
+      "mean_db": 0.0002724468820633609,
+      "median_abs_db": 0.0005081025494169111,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 179,
+      "rms_db_unfloored": 0.0017074583681839733,
+      "max_abs_db_unfloored": 0.009661549994952168,
+      "complex_rms_normalized": 5.3606204720175885e-05,
+      "complex_max_normalized": 0.00019659474014594456,
+      "complex_reference_peak_amplitude": 36.78521033052215,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 36.78521033052215
+      },
+      "phase_sample_count": 179,
+      "phase_rms_deg": 0.014636084702047691,
+      "phase_max_deg": 0.09373030014790422,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0009449833695154017,
+      "max_abs_db": 0.011190579984496907,
+      "mean_db": 7.618064627427768e-05,
+      "median_abs_db": 0.00018045957538292967,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.002508047560588842,
+      "max_abs_db_unfloored": 0.032458400519512765,
+      "complex_rms_normalized": 3.161391193234906e-05,
+      "complex_max_normalized": 0.00010748678546100423,
+      "complex_reference_peak_amplitude": 34.174241103743164,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 34.174241103743164
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005385479721872122,
+      "phase_max_deg": 0.03090744059935338,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  },
+  "repeat20-maps-exp-fixed-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.001839648859870963,
+      "max_abs_db": 0.01353761796398567,
+      "mean_db": 0.0004419991200727342,
+      "median_abs_db": 0.0005000693220558183,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0024728082673310435,
+      "max_abs_db_unfloored": 0.019809079939236973,
+      "complex_rms_normalized": 5.111104183986081e-05,
+      "complex_max_normalized": 0.00018224959016318926,
+      "complex_reference_peak_amplitude": 33.52684852623781,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.52684852623781
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.010549304434007332,
+      "phase_max_deg": 0.0583509078138298,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0006032037037998294,
+      "max_abs_db": 0.005889898099505908,
+      "mean_db": 7.149406649925583e-05,
+      "median_abs_db": 0.00014639491983325925,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0008855958085894318,
+      "max_abs_db_unfloored": 0.009364142626492544,
+      "complex_rms_normalized": 2.7967204686050246e-05,
+      "complex_max_normalized": 9.940103135373977e-05,
+      "complex_reference_peak_amplitude": 33.188892985069394,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.188892985069394
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005778633667668616,
+      "phase_max_deg": 0.0448323829456261,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  },
+  "repeat20-maps-r1-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.001839648859870963,
+      "max_abs_db": 0.01353761796398567,
+      "mean_db": 0.0004419991200727342,
+      "median_abs_db": 0.0005000693220558183,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0024728082673310435,
+      "max_abs_db_unfloored": 0.019809079939236973,
+      "complex_rms_normalized": 5.111104183986081e-05,
+      "complex_max_normalized": 0.00018224959016318926,
+      "complex_reference_peak_amplitude": 33.52684852623781,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.52684852623781
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.010549304434007332,
+      "phase_max_deg": 0.0583509078138298,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0006032037037998294,
+      "max_abs_db": 0.005889898099505908,
+      "mean_db": 7.149406649925583e-05,
+      "median_abs_db": 0.00014639491983325925,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0008855958085894318,
+      "max_abs_db_unfloored": 0.009364142626492544,
+      "complex_rms_normalized": 2.7967204686050246e-05,
+      "complex_max_normalized": 9.940103135373977e-05,
+      "complex_reference_peak_amplitude": 33.188892985069394,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.188892985069394
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005778633667668616,
+      "phase_max_deg": 0.0448323829456261,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  },
+  "repeat20-maps-r2-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.001839648859870963,
+      "max_abs_db": 0.01353761796398567,
+      "mean_db": 0.0004419991200727342,
+      "median_abs_db": 0.0005000693220558183,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0024728082673310435,
+      "max_abs_db_unfloored": 0.019809079939236973,
+      "complex_rms_normalized": 5.111104183986081e-05,
+      "complex_max_normalized": 0.00018224959016318926,
+      "complex_reference_peak_amplitude": 33.52684852623781,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.52684852623781
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.010549304434007332,
+      "phase_max_deg": 0.0583509078138298,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0006032037037998294,
+      "max_abs_db": 0.005889898099505908,
+      "mean_db": 7.149406649925583e-05,
+      "median_abs_db": 0.00014639491983325925,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0008855958085894318,
+      "max_abs_db_unfloored": 0.009364142626492544,
+      "complex_rms_normalized": 2.7967204686050246e-05,
+      "complex_max_normalized": 9.940103135373977e-05,
+      "complex_reference_peak_amplitude": 33.188892985069394,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.188892985069394
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005778633667668616,
+      "phase_max_deg": 0.0448323829456261,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  },
+  "repeat20-maps-r3-level2": {
+    "TE": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.001839648859870963,
+      "max_abs_db": 0.01353761796398567,
+      "mean_db": 0.0004419991200727342,
+      "median_abs_db": 0.0005000693220558183,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0024728082673310435,
+      "max_abs_db_unfloored": 0.019809079939236973,
+      "complex_rms_normalized": 5.111104183986081e-05,
+      "complex_max_normalized": 0.00018224959016318926,
+      "complex_reference_peak_amplitude": 33.52684852623781,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.52684852623781
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.010549304434007332,
+      "phase_max_deg": 0.0583509078138298,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    },
+    "TM": {
+      "passed": true,
+      "sample_count": 180,
+      "rms_db": 0.0006032037037998294,
+      "max_abs_db": 0.005889898099505908,
+      "mean_db": 7.149406649925583e-05,
+      "median_abs_db": 0.00014639491983325925,
+      "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+      "db_sample_count_above_floor": 178,
+      "rms_db_unfloored": 0.0008855958085894318,
+      "max_abs_db_unfloored": 0.009364142626492544,
+      "complex_rms_normalized": 2.7967204686050246e-05,
+      "complex_max_normalized": 9.940103135373977e-05,
+      "complex_reference_peak_amplitude": 33.188892985069394,
+      "complex_reference_peak_amplitude_by_frequency": {
+        "5.0": 33.188892985069394
+      },
+      "phase_sample_count": 178,
+      "phase_rms_deg": 0.005778633667668616,
+      "phase_max_deg": 0.0448323829456261,
+      "limits": {
+        "rms_db": 0.02,
+        "max_abs_db": 0.1,
+        "complex_rms_normalized": 0.0005,
+        "complex_max_normalized": 0.001,
+        "phase_rms_deg": 0.2,
+        "phase_max_deg": 1.0,
+        "phase_floor_relative": 0.03,
+        "db_floor_relative": 0.03
+      },
+      "violations": [],
+      "reason": "mesh convergence passed"
+    }
+  }
+}

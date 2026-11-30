@@ -1,0 +1,118 @@
+{
+  "5-c5": {
+    "release_minus_refined": {
+      "TE": {
+        "max_normalized": 4.368314154990514e-06,
+        "peak_reference": 20.750194531241252,
+        "max_difference_angle_deg": 40
+      },
+      "TM": {
+        "max_normalized": 8.793762805355162e-06,
+        "peak_reference": 19.153404269206508,
+        "max_difference_angle_deg": -90
+      }
+    },
+    "refined_minus_release": {
+      "TE": {
+        "max_normalized": 4.368320992013457e-06,
+        "peak_reference": 20.750162054333916,
+        "max_difference_angle_deg": 40
+      },
+      "TM": {
+        "max_normalized": 8.793814787774572e-06,
+        "peak_reference": 19.15329104868528,
+        "max_difference_angle_deg": -90
+      }
+    },
+    "fem_minus_refined": {
+      "airfoil5-p3-a4-d3": {
+        "TE": {
+          "max_normalized": 0.0007073955818871866,
+          "peak_reference": 20.750194531241252,
+          "max_difference_angle_deg": -90
+        },
+        "TM": {
+          "max_normalized": 0.001037041356714664,
+          "peak_reference": 19.153404269206508,
+          "max_difference_angle_deg": -90
+        }
+      },
+      "airfoil5-p3-a6-d5-retry": {
+        "TE": {
+          "max_normalized": 0.0001639183487823001,
+          "peak_reference": 20.750194531241252,
+          "max_difference_angle_deg": -85
+        },
+        "TM": {
+          "max_normalized": 0.0001921446540326448,
+          "peak_reference": 19.153404269206508,
+          "max_difference_angle_deg": 88
+        }
+      },
+      "airfoil5-p4-a6-d5-retry": {
+        "TE": {
+          "max_normalized": 1.8651339776696374e-05,
+          "peak_reference": 20.750194531241252,
+          "max_difference_angle_deg": -52
+        },
+        "TM": {
+          "max_normalized": 5.1926440410629275e-05,
+          "peak_reference": 19.153404269206508,
+          "max_difference_angle_deg": -90
+        }
+      }
+    }
+  },
+  "15-c6": {
+    "release_minus_refined": {
+      "TE": {
+        "max_normalized": 2.0091127830074758e-06,
+        "peak_reference": 54.53449256123222,
+        "max_difference_angle_deg": 46
+      },
+      "TM": {
+        "max_normalized": 7.360392204630021e-06,
+        "peak_reference": 53.471572316334395,
+        "max_difference_angle_deg": -90
+      }
+    },
+    "refined_minus_release": {
+      "TE": {
+        "max_normalized": 2.009110802897466e-06,
+        "peak_reference": 54.53454630853896,
+        "max_difference_angle_deg": 46
+      },
+      "TM": {
+        "max_normalized": 7.3604117794059985e-06,
+        "peak_reference": 53.47143011042519,
+        "max_difference_angle_deg": -90
+      }
+    },
+    "fem_minus_refined": {
+      "airfoil15-p3-a4-d3-retry": {
+        "TE": {
+          "max_normalized": 0.0018865676400509476,
+          "peak_reference": 54.53449256123222,
+          "max_difference_angle_deg": -90
+        },
+        "TM": {
+          "max_normalized": 0.0020682737724752476,
+          "peak_reference": 53.471572316334395,
+          "max_difference_angle_deg": 89
+        }
+      },
+      "airfoil15-p3-a5-d1-6g": {
+        "TE": {
+          "max_normalized": 0.0005835509140593715,
+          "peak_reference": 54.53449256123222,
+          "max_difference_angle_deg": -90
+        },
+        "TM": {
+          "max_normalized": 0.0006201994160684809,
+          "peak_reference": 53.471572316334395,
+          "max_difference_angle_deg": -89
+        }
+      }
+    }
+  }
+}

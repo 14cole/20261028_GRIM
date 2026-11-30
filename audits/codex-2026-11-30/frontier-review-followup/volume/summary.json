@@ -1,0 +1,859 @@
+{
+  "rows": {
+    "airfoil15-p3-a4-d3-retry": {
+      "case": "airfoil15",
+      "error": {
+        "TE": 0.0018877942453529627,
+        "TM": 0.002063553394097825
+      },
+      "dofs": 286647,
+      "seconds": 223.55920883100043,
+      "mib": 2347.34765625
+    },
+    "airfoil15-p3-a5-d1-6g": {
+      "case": "airfoil15",
+      "error": {
+        "TE": 0.0005846879255544149,
+        "TM": 0.00061540305047077
+      },
+      "dofs": 416991,
+      "seconds": 697.1345356599995,
+      "mib": 4427.34375
+    },
+    "airfoil5-p3-a4-d3": {
+      "case": "airfoil5",
+      "error": {
+        "TE": 0.0007098639502091573,
+        "TM": 0.0010433094941656137
+      },
+      "dofs": 123381,
+      "seconds": 82.7873641139995,
+      "mib": 556.75390625
+    },
+    "airfoil5-p3-a6-d5-retry": {
+      "case": "airfoil5",
+      "error": {
+        "TE": 0.00016649300085192143,
+        "TM": 0.00018593885735881314
+      },
+      "dofs": 177537,
+      "seconds": 27.711967256000207,
+      "mib": 817.42578125
+    },
+    "airfoil5-p4-a6-d5-retry": {
+      "case": "airfoil5",
+      "error": {
+        "TE": 1.4770199911006046e-05,
+        "TM": 4.3910599396359794e-05
+      },
+      "dofs": 313428,
+      "seconds": 27.938408008001716,
+      "mib": 1377.67578125
+    },
+    "cylinder128": {
+      "case": "analytic-cylinder",
+      "error": {
+        "TE": 0.000579041840160945,
+        "TM": 0.0007869600240646466
+      },
+      "dofs": 5360,
+      "seconds": 2.7924731420025637,
+      "mib": 82.0234375
+    },
+    "cylinder32": {
+      "case": "analytic-cylinder",
+      "error": {
+        "TE": 0.009254999878871894,
+        "TM": 0.012196735631211096
+      },
+      "dofs": 2384,
+      "seconds": 2.0184935510005744,
+      "mib": 70.02734375
+    },
+    "cylinder64": {
+      "case": "analytic-cylinder",
+      "error": {
+        "TE": 0.002316282416221079,
+        "TM": 0.0031014362105306146
+      },
+      "dofs": 3520,
+      "seconds": 2.387109433999285,
+      "mib": 74.83984375
+    },
+    "held-3-p3-a4-d3": {
+      "case": "held-3",
+      "error": {
+        "TE": 0.0010066995495388589,
+        "TM": 0.002438414671644567
+      },
+      "dofs": 4227,
+      "seconds": 1.2620318480003334,
+      "mib": 73.19140625
+    },
+    "held-3-p3-a6-d5": {
+      "case": "held-3",
+      "error": {
+        "TE": 0.0003100166465991702,
+        "TM": 0.0005661193018247826
+      },
+      "dofs": 6711,
+      "seconds": 1.1897154910002428,
+      "mib": 83.48828125
+    },
+    "held-3-p4-a12-d10": {
+      "case": "held-3",
+      "error": {
+        "TE": 1.1246953531343828e-06,
+        "TM": 1.6983351855930336e-06
+      },
+      "dofs": 30656,
+      "seconds": 3.3757479199994123,
+      "mib": 193.25390625
+    },
+    "held-3-p4-a6-d5": {
+      "case": "held-3",
+      "error": {
+        "TE": 5.723579715058589e-05,
+        "TM": 0.0001241867381560307
+      },
+      "dofs": 11808,
+      "seconds": 1.5652825870020024,
+      "mib": 107.73828125
+    },
+    "held-3-p4-a8-d8": {
+      "case": "held-3",
+      "error": {
+        "TE": 3.963517196649673e-06,
+        "TM": 7.89600654605497e-06
+      },
+      "dofs": 19852,
+      "seconds": 2.3982877009984804,
+      "mib": 146.109375
+    },
+    "held-near-p3-a4-d3": {
+      "case": "held-near",
+      "error": {
+        "TE": 0.0013109235994578005,
+        "TM": 0.003575626355030422
+      },
+      "dofs": 5382,
+      "seconds": 1.3917248990001099,
+      "mib": 79.56640625
+    },
+    "held-near-p3-a6-d5": {
+      "case": "held-near",
+      "error": {
+        "TE": 0.00017477079207722706,
+        "TM": 0.00044283905367132454
+      },
+      "dofs": 8463,
+      "seconds": 1.6974659519983106,
+      "mib": 92.06640625
+    },
+    "held-near-p4-a12-d10": {
+      "case": "held-near",
+      "error": {
+        "TE": 5.823603180243635e-07,
+        "TM": 1.2178067280214842e-06
+      },
+      "dofs": 41768,
+      "seconds": 6.058756309001183,
+      "mib": 262.2265625
+    },
+    "held-near-p4-a6-d5": {
+      "case": "held-near",
+      "error": {
+        "TE": 3.748647761278705e-05,
+        "TM": 0.00014271270182884124
+      },
+      "dofs": 14912,
+      "seconds": 1.7391384369984735,
+      "mib": 121.31640625
+    },
+    "held-near-p4-a8-d8": {
+      "case": "held-near",
+      "error": {
+        "TE": 2.6716625890730857e-06,
+        "TM": 8.157668562469783e-06
+      },
+      "dofs": 25322,
+      "seconds": 3.292114865002077,
+      "mib": 173.44140625
+    },
+    "held-star-exterior-control": {
+      "case": "held-star",
+      "error": {
+        "TE": 1.9941285558589185e-06,
+        "TM": 4.019551669172812e-06
+      },
+      "dofs": 39822,
+      "seconds": 6.056354438002018,
+      "mib": 246.97265625
+    },
+    "held-star-local-p3-a4-d3": {
+      "case": "held-star",
+      "error": {
+        "TE": 0.001247602830204189,
+        "TM": 0.003721635791863311
+      },
+      "dofs": 5364,
+      "seconds": 2.93460468199919,
+      "mib": 86.1484375,
+      "gap": {
+        "gap_m": 0.00039905213134787306,
+        "span_m": 0.028066508407234705,
+        "max_facing_triangle_edge_to_gap": [
+          1.22360266151377,
+          2.197904280720869
+        ],
+        "sampled_triangles_across_gap_range": [
+          2,
+          2
+        ],
+        "sampled_inner_edges": 181,
+        "sampled_conductor_edges": 60
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 0.0003271858881855936,
+          "max_PEC_Neumann_flux_over_incident_gradient": 7.35537354007051e-05
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 0.0002807692512170831,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "held-star-local-p4-a12-d10": {
+      "case": "held-star",
+      "error": {
+        "TE": 8.574859125856382e-07,
+        "TM": 3.1066638550839114e-06
+      },
+      "dofs": 41368,
+      "seconds": 12.55549393199908,
+      "mib": 268.703125,
+      "gap": {
+        "gap_m": 0.00039905213134787306,
+        "span_m": 0.028066508407234705,
+        "max_facing_triangle_edge_to_gap": [
+          1.4652695206472515,
+          1.465269520664492
+        ],
+        "sampled_triangles_across_gap_range": [
+          2,
+          2
+        ],
+        "sampled_inner_edges": 137,
+        "sampled_conductor_edges": 46
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 0.00011108410291168542,
+          "max_PEC_Neumann_flux_over_incident_gradient": 6.318207042787819e-05
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 6.363403375775619e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "held-star-local-p4-a8-d8": {
+      "case": "held-star",
+      "error": {
+        "TE": 3.1786117722499233e-06,
+        "TM": 8.619270700226274e-06
+      },
+      "dofs": 25258,
+      "seconds": 7.133698456000275,
+      "mib": 175.875,
+      "gap": {
+        "gap_m": 0.00039905213134787306,
+        "span_m": 0.028066508407234705,
+        "max_facing_triangle_edge_to_gap": [
+          1.09895214036906,
+          1.0989521403690599
+        ],
+        "sampled_triangles_across_gap_range": [
+          2,
+          2
+        ],
+        "sampled_inner_edges": 181,
+        "sampled_conductor_edges": 60
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 3.505112113862285e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": 1.4214078901067086e-05
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 2.8930979131667027e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "held-star-p3-a4-d3": {
+      "case": "held-star",
+      "error": {
+        "TE": 0.001247602830204189,
+        "TM": 0.003721635791863311
+      },
+      "dofs": 5364,
+      "seconds": 4.173763275000965,
+      "mib": 79.26171875
+    },
+    "held-star-p3-a6-d5": {
+      "case": "held-star",
+      "error": {
+        "TE": 0.00017281773161755977,
+        "TM": 0.00044286739424796685
+      },
+      "dofs": 8463,
+      "seconds": 1.734453229000792,
+      "mib": 92.44921875
+    },
+    "held-star-p4-a12-d10": {
+      "case": "held-star",
+      "error": {
+        "TE": 8.574859125856382e-07,
+        "TM": 3.1066638550839114e-06
+      },
+      "dofs": 41368,
+      "seconds": 10.686062482000125,
+      "mib": 261.71875
+    },
+    "held-star-p4-a6-d5": {
+      "case": "held-star",
+      "error": {
+        "TE": 3.7114039428836936e-05,
+        "TM": 0.00014222204704796766
+      },
+      "dofs": 14912,
+      "seconds": 2.1193547869988834,
+      "mib": 121.7734375
+    },
+    "held-star-p4-a8-d8": {
+      "case": "held-star",
+      "error": {
+        "TE": 3.1786117722499233e-06,
+        "TM": 8.619270700226274e-06
+      },
+      "dofs": 25258,
+      "seconds": 3.303179728001851,
+      "mib": 170.41796875
+    },
+    "square-p3-a6-d5": {
+      "case": "square",
+      "error": {
+        "TE": 0.0007294092885394532,
+        "TM": 0.0003840961776465117
+      },
+      "dofs": 2142,
+      "seconds": 0.5334994240001834,
+      "mib": 66.94140625
+    },
+    "square-p4-a12-d10": {
+      "case": "square",
+      "error": {
+        "TE": 1.706465553957753e-06,
+        "TM": 1.7745285681052879e-06
+      },
+      "dofs": 12408,
+      "seconds": 1.6952213629992912,
+      "mib": 124.39453125
+    },
+    "square-p4-a8-d8": {
+      "case": "square",
+      "error": {
+        "TE": 9.190135877998613e-06,
+        "TM": 1.1543783486071029e-05
+      },
+      "dofs": 6640,
+      "seconds": 1.1584538770002837,
+      "mib": 92.4765625
+    },
+    "squaredetuned-p3-a6-d5": {
+      "case": "squaredetuned",
+      "error": {
+        "TE": 0.0007295866397833118,
+        "TM": 0.00038409240730640854
+      },
+      "dofs": 2142,
+      "seconds": 0.5626202800012834,
+      "mib": 67.2265625
+    },
+    "squaredetuned-p4-a12-d10": {
+      "case": "squaredetuned",
+      "error": {
+        "TE": 1.7064334036036793e-06,
+        "TM": 1.7746933360069002e-06
+      },
+      "dofs": 12408,
+      "seconds": 1.5336684329995478,
+      "mib": 125.1640625
+    },
+    "squaredetuned-p4-a8-d8": {
+      "case": "squaredetuned",
+      "error": {
+        "TE": 9.190640585285844e-06,
+        "TM": 1.1545058945784244e-05
+      },
+      "dofs": 6640,
+      "seconds": 0.9419924939975317,
+      "mib": 91.140625
+    },
+    "transparent-fine": {
+      "case": "zero",
+      "error": {
+        "TE": 1.220809919031161e-06,
+        "TM": 1.220809919031161e-06
+      },
+      "dofs": 12353,
+      "seconds": 4.066161816997919,
+      "mib": 121.0625
+    },
+    "transparent": {
+      "case": "zero",
+      "error": {
+        "TE": 1.828230989650409e-05,
+        "TM": 1.828230989650409e-05
+      },
+      "dofs": 4241,
+      "seconds": 2.4092997340012516,
+      "mib": 78.06640625
+    },
+    "twin-exterior-control": {
+      "case": "twin",
+      "error": {
+        "TE": 1.845926997365905e-06,
+        "TM": 3.2482934657017136e-06
+      },
+      "dofs": 15589,
+      "seconds": 5.043992658000207,
+      "mib": 130.90625
+    },
+    "twin-local-p3-a4-d3": {
+      "case": "twin",
+      "error": {
+        "TE": 0.0049279932483709925,
+        "TM": 0.002945660046085
+      },
+      "dofs": 1904,
+      "seconds": 1.9980253649991937,
+      "mib": 71.078125,
+      "gap": {
+        "gap_m": 0.0004000000000000002,
+        "span_m": 0.030000000000000002,
+        "max_facing_triangle_edge_to_gap": [
+          1.5625000000000007,
+          1.5625000000000007
+        ],
+        "sampled_triangles_across_gap_range": [
+          1,
+          2
+        ],
+        "sampled_inner_edges": 91,
+        "sampled_conductor_edges": 92
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 0.022260609318972623,
+          "max_PEC_Neumann_flux_over_incident_gradient": 0.07344601328317865
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 8.228198468708928e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "twin-local-p4-a12-d10": {
+      "case": "twin",
+      "error": {
+        "TE": 1.570356388462086e-06,
+        "TM": 1.426680866151021e-06
+      },
+      "dofs": 16141,
+      "seconds": 3.1299866320005094,
+      "mib": 141.14453125,
+      "gap": {
+        "gap_m": 0.0004000000000000002,
+        "span_m": 0.030000000000000002,
+        "max_facing_triangle_edge_to_gap": [
+          1.3392857143749985,
+          1.3392857143749985
+        ],
+        "sampled_triangles_across_gap_range": [
+          1,
+          2
+        ],
+        "sampled_inner_edges": 107,
+        "sampled_conductor_edges": 108
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 0.008930486467885716,
+          "max_PEC_Neumann_flux_over_incident_gradient": 0.007706868611795598
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 6.897838441278562e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "twin-local-p4-a8-d8": {
+      "case": "twin",
+      "error": {
+        "TE": 2.0509046954119378e-05,
+        "TM": 1.0915377140380557e-05
+      },
+      "dofs": 9289,
+      "seconds": 2.6275283630020567,
+      "mib": 108.75,
+      "gap": {
+        "gap_m": 0.0004000000000000002,
+        "span_m": 0.030000000000000002,
+        "max_facing_triangle_edge_to_gap": [
+          1.8750000000000009,
+          1.8750000000000009
+        ],
+        "sampled_triangles_across_gap_range": [
+          1,
+          2
+        ],
+        "sampled_inner_edges": 75,
+        "sampled_conductor_edges": 76
+      },
+      "flux_check": {
+        "TE": {
+          "max_internal_flux_jump_over_incident_gradient": 0.0014913067261709998,
+          "max_PEC_Neumann_flux_over_incident_gradient": 0.001554299152324365
+        },
+        "TM": {
+          "max_internal_flux_jump_over_incident_gradient": 2.768214120934757e-05,
+          "max_PEC_Neumann_flux_over_incident_gradient": null
+        }
+      }
+    },
+    "twin-p3-a4-d3": {
+      "case": "twin",
+      "error": {
+        "TE": 0.0049279932483709925,
+        "TM": 0.002945660046085
+      },
+      "dofs": 1904,
+      "seconds": 2.1709664500012877,
+      "mib": 64.890625
+    },
+    "twin-p3-a6-d5": {
+      "case": "twin",
+      "error": {
+        "TE": 0.0008842449622150273,
+        "TM": 0.0004579615834641202
+      },
+      "dofs": 3464,
+      "seconds": 1.8792983729981643,
+      "mib": 70.8125
+    },
+    "twin-p4-a12-d10": {
+      "case": "twin",
+      "error": {
+        "TE": 1.570356388462086e-06,
+        "TM": 1.426680866151021e-06
+      },
+      "dofs": 16141,
+      "seconds": 2.128628280999692,
+      "mib": 129.20703125
+    },
+    "twin-p4-a6-d5": {
+      "case": "twin",
+      "error": {
+        "TE": 0.00040212560667760456,
+        "TM": 0.00010957739862537236
+      },
+      "dofs": 5973,
+      "seconds": 2.748426357997232,
+      "mib": 85.44921875
+    },
+    "twin-p4-a8-d8": {
+      "case": "twin",
+      "error": {
+        "TE": 2.0509046954119378e-05,
+        "TM": 1.0915377140380557e-05
+      },
+      "dofs": 9289,
+      "seconds": 2.9118286889970477,
+      "mib": 99.32421875
+    }
+  },
+  "refinement": {
+    "held-3-p3-a4-d3 -> held-3-p3-a6-d5": {
+      "TE": 0.0008082221745395232,
+      "TM": 0.0019122528228867662
+    },
+    "held-3-p3-a6-d5 -> held-3-p4-a6-d5": {
+      "TE": 0.00028731934449360277,
+      "TM": 0.0005245746773513696
+    },
+    "held-3-p4-a6-d5 -> held-3-p4-a8-d8": {
+      "TE": 5.4090786288401195e-05,
+      "TM": 0.00011996024633107626
+    },
+    "held-3-p4-a8-d8 -> held-3-p4-a12-d10": {
+      "TE": 3.287016417249239e-06,
+      "TM": 6.810628549490521e-06
+    },
+    "held-star-p3-a4-d3 -> held-star-p3-a6-d5": {
+      "TE": 0.001113569831226204,
+      "TM": 0.0032928038553923723
+    },
+    "held-star-p3-a6-d5 -> held-star-p4-a6-d5": {
+      "TE": 0.00014040935278933545,
+      "TM": 0.0003163850831557911
+    },
+    "held-star-p4-a6-d5 -> held-star-p4-a8-d8": {
+      "TE": 3.45670609865982e-05,
+      "TM": 0.00013390889953854258
+    },
+    "held-star-p4-a8-d8 -> held-star-p4-a12-d10": {
+      "TE": 2.5978010659454297e-06,
+      "TM": 5.787918168051061e-06
+    },
+    "held-near-p3-a4-d3 -> held-near-p3-a6-d5": {
+      "TE": 0.0011433334710164937,
+      "TM": 0.0031743952256339065
+    },
+    "held-near-p3-a6-d5 -> held-near-p4-a6-d5": {
+      "TE": 0.000141968512443473,
+      "TM": 0.0003163313956133148
+    },
+    "held-near-p4-a6-d5 -> held-near-p4-a8-d8": {
+      "TE": 3.491144532508892e-05,
+      "TM": 0.0001346166676142009
+    },
+    "held-near-p4-a8-d8 -> held-near-p4-a12-d10": {
+      "TE": 2.254711073034189e-06,
+      "TM": 6.942973653945638e-06
+    },
+    "twin-p3-a4-d3 -> twin-p3-a6-d5": {
+      "TE": 0.004069482036987724,
+      "TM": 0.002528442390646002
+    },
+    "twin-p3-a6-d5 -> twin-p4-a6-d5": {
+      "TE": 0.0006165652096482094,
+      "TM": 0.00036035526346370807
+    },
+    "twin-p4-a6-d5 -> twin-p4-a8-d8": {
+      "TE": 0.0003817218706473728,
+      "TM": 0.0001057221928111608
+    },
+    "twin-p4-a8-d8 -> twin-p4-a12-d10": {
+      "TE": 2.0060263027746584e-05,
+      "TM": 9.841800814517322e-06
+    },
+    "airfoil15-p3-a4-d3-retry -> airfoil15-p3-a5-d1-6g": {
+      "TE": 0.0013065014840943842,
+      "TM": 0.0015343629275570265
+    },
+    "airfoil5-p3-a4-d3 -> airfoil5-p3-a6-d5-retry": {
+      "TE": 0.0005911315996758129,
+      "TM": 0.000887742761932972
+    },
+    "airfoil5-p3-a4-d3 -> airfoil5-p4-a6-d5-retry": {
+      "TE": 0.0007104808820498757,
+      "TM": 0.0010584900103244848
+    },
+    "airfoil5-p3-a6-d5-retry -> airfoil5-p4-a6-d5-retry": {
+      "TE": 0.00016836889858836792,
+      "TM": 0.00017136118435684376
+    }
+  },
+  "caps": {
+    "airfoil15-p3-a4-d3-preflight-replay.host.json": {
+      "rss_limit_gib": 4.0,
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "15",
+        "3",
+        "4",
+        "3",
+        "results/airfoil15-p3-a4-d3-preflight-replay",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "175000"
+      ],
+      "wall_s": 1.4862234569991415,
+      "peak_mib": 219.82421875,
+      "reason": "",
+      "return_code": 1
+    },
+    "airfoil15-p3-a4-d3-retry.host.json": {
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "15",
+        "3",
+        "4",
+        "3",
+        "results/airfoil15-p3-a4-d3-retry",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "325000"
+      ],
+      "wall_s": 223.6713212709983,
+      "peak_mib": 2347.765625,
+      "reason": "",
+      "return_code": 0
+    },
+    "airfoil15-p3-a5-d1-6g.host.json": {
+      "rss_limit_gib": 6.0,
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "15",
+        "3",
+        "5",
+        "1",
+        "results/airfoil15-p3-a5-d1-6g",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "425000"
+      ],
+      "wall_s": 697.3737816590001,
+      "peak_mib": 4426.92578125,
+      "reason": "",
+      "return_code": 0
+    },
+    "airfoil15-p3-a5-d1-extended.host.json": {
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "15",
+        "3",
+        "5",
+        "1",
+        "results/airfoil15-p3-a5-d1-extended",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "425000"
+      ],
+      "wall_s": 296.8688039160006,
+      "peak_mib": 4097.99609375,
+      "reason": "pilot RSS exceeded 4 GiB",
+      "return_code": -9
+    },
+    "airfoil15-p3-a5-d1-retry.host.json": {
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "15",
+        "3",
+        "5",
+        "1",
+        "results/airfoil15-p3-a5-d1-retry",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "325000"
+      ],
+      "wall_s": 2.502566350001871,
+      "peak_mib": 273.79296875,
+      "reason": "",
+      "return_code": 1
+    },
+    "airfoil5-p3-a6-d5-preflight-replay.host.json": {
+      "rss_limit_gib": 4.0,
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "5",
+        "3",
+        "6",
+        "5",
+        "results/airfoil5-p3-a6-d5-preflight-replay",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "175000"
+      ],
+      "wall_s": 1.488534960000834,
+      "peak_mib": 123.24609375,
+      "reason": "",
+      "return_code": 1
+    },
+    "airfoil5-p3-a6-d5-retry.host.json": {
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "5",
+        "3",
+        "6",
+        "5",
+        "results/airfoil5-p3-a6-d5-retry",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "325000"
+      ],
+      "wall_s": 27.912093286999152,
+      "peak_mib": 816.2890625,
+      "reason": "",
+      "return_code": 0
+    },
+    "airfoil5-p4-a6-d5-retry.host.json": {
+      "command": [
+        "solve.py",
+        "inputs/airfoil.geo",
+        "5",
+        "4",
+        "6",
+        "5",
+        "results/airfoil5-p4-a6-d5-retry",
+        "--inches",
+        "--selective",
+        "--start",
+        "-90",
+        "--step",
+        "1",
+        "--max-dofs",
+        "325000"
+      ],
+      "wall_s": 28.075306807000743,
+      "peak_mib": 1376.66015625,
+      "reason": "",
+      "return_code": 0
+    }
+  }
+}

@@ -1,0 +1,760 @@
+[
+  {
+    "case": "cluster7",
+    "GHz": 10.0,
+    "target": 0.0001,
+    "proposed": true,
+    "reason": null,
+    "L": 20,
+    "q": 9,
+    "depth": 12,
+    "distinct": 7,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 20,
+      "earlier_angular": {
+        "TE": 1.1912818683408814e-06,
+        "TM": 6.743945885400173e-07
+      },
+      "last_angular": {
+        "TE": 2.766605749448499e-08,
+        "TM": 1.65297478220539e-08
+      },
+      "local": {
+        "TE": 8.687487210141834e-06,
+        "TM": 9.56622463785582e-06
+      },
+      "largest": 9.56622463785582e-06,
+      "passes": true
+    },
+    "reference": "mono_cluster7_10_10_14.npz",
+    "reference_spread": {
+      "TE": 3.218364829742031e-07,
+      "TM": 3.408251288777163e-07
+    },
+    "wall_s": 87.12394208100159,
+    "tree_MiB": 288.73046875,
+    "rss_self_MiB": 288.5234375,
+    "cpu_s": 36.729161387,
+    "shipping_wall_s": 1.9260458420003488,
+    "shipping_tree_MiB": 151.921875,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00590643 exceeds limit 0.002; Max |dB| delta 0.0415536 exceeds limit 0.01; RMS normalized complex-field delta 0.000251352 exceeds limit 5e-05; Max",
+    "shipping_record": "ghost_cluster7_10_1e-4",
+    "error_vs_claude_mono": {
+      "TE": 2.42029569768048e-07,
+      "TM": 2.557980686439874e-07
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 2.131955168744953e-06,
+      "TM": 9.832186907689293e-07
+    },
+    "native_spread": {
+      "TE": 2.477142105525671e-05,
+      "TM": 1.8486473470140433e-05
+    },
+    "claude_vs_native": {
+      "TE": 1.8899262490508679e-06,
+      "TM": 1.2381432345954641e-06
+    }
+  },
+  {
+    "case": "cluster7",
+    "GHz": 10.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 9,
+    "depth": 12,
+    "distinct": 7,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 5.142429756466124e-05,
+        "TM": 2.1223824622144216e-05
+      },
+      "last_angular": {
+        "TE": 1.1912818683408814e-06,
+        "TM": 6.743945885400173e-07
+      },
+      "local": {
+        "TE": 8.687487021050934e-06,
+        "TM": 9.566224590866673e-06
+      },
+      "largest": 5.142429756466124e-05,
+      "passes": true
+    },
+    "reference": "mono_cluster7_10_10_14.npz",
+    "reference_spread": {
+      "TE": 3.218364829742031e-07,
+      "TM": 3.408251288777163e-07
+    },
+    "wall_s": 36.119753386999946,
+    "tree_MiB": 288.65234375,
+    "rss_self_MiB": 288.47265625,
+    "cpu_s": 34.197609085,
+    "shipping_wall_s": 2.471020529999805,
+    "shipping_tree_MiB": 159.86328125,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_cluster7_10_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 2.4252536499266206e-07,
+      "TM": 2.558535657651662e-07
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 2.132438273334968e-06,
+      "TM": 9.829403645690524e-07
+    },
+    "native_spread": {
+      "TE": 2.477142105525671e-05,
+      "TM": 1.8486473470140433e-05
+    },
+    "claude_vs_native": {
+      "TE": 1.8899262490508679e-06,
+      "TM": 1.2381432345954641e-06
+    }
+  },
+  {
+    "case": "cluster7",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 9,
+    "depth": 12,
+    "distinct": 7,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 6.640525407514371e-06,
+        "TM": 4.880356895118704e-06
+      },
+      "last_angular": {
+        "TE": 8.197547098927315e-07,
+        "TM": 2.980196975495384e-07
+      },
+      "local": {
+        "TE": 1.7301248209878384e-05,
+        "TM": 1.743607416778031e-05
+      },
+      "largest": 1.743607416778031e-05,
+      "passes": true
+    },
+    "reference": "mono_cluster7_5_10_14.npz",
+    "reference_spread": {
+      "TE": 5.684784739388582e-07,
+      "TM": 5.932388342047947e-07
+    },
+    "wall_s": 65.99785462400177,
+    "tree_MiB": 273.3046875,
+    "rss_self_MiB": 273.2265625,
+    "cpu_s": 30.263818967,
+    "shipping_wall_s": 1.581402492000052,
+    "shipping_tree_MiB": 156.0703125,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00694487 exceeds limit 0.002; Max |dB| delta 0.0432601 exceeds limit 0.01; RMS normalized complex-field delta 0.000363398 exceeds limit 5e-05; Max",
+    "shipping_record": "ghost_cluster7_5_1e-4",
+    "error_vs_claude_mono": {
+      "TE": 4.304962208659952e-07,
+      "TM": 4.3988367286554827e-07
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 3.310919312253651e-06,
+      "TM": 1.5957038991051942e-06
+    },
+    "native_spread": {
+      "TE": 4.1482650605265876e-05,
+      "TM": 3.1802155307457614e-05
+    },
+    "claude_vs_native": {
+      "TE": 2.8954435544908633e-06,
+      "TM": 2.0355735558278446e-06
+    }
+  },
+  {
+    "case": "cluster7",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 9,
+    "depth": 12,
+    "distinct": 7,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 6.640525407514371e-06,
+        "TM": 4.880356895118704e-06
+      },
+      "last_angular": {
+        "TE": 8.197547098927315e-07,
+        "TM": 2.980196975495384e-07
+      },
+      "local": {
+        "TE": 1.7301248209878384e-05,
+        "TM": 1.743607416778031e-05
+      },
+      "largest": 1.743607416778031e-05,
+      "passes": true
+    },
+    "reference": "mono_cluster7_5_10_14.npz",
+    "reference_spread": {
+      "TE": 5.684784739388582e-07,
+      "TM": 5.932388342047947e-07
+    },
+    "wall_s": 24.418777084003523,
+    "tree_MiB": 272.91015625,
+    "rss_self_MiB": 272.8203125,
+    "cpu_s": 23.91839854,
+    "shipping_wall_s": 1.542626403000213,
+    "shipping_tree_MiB": 142.0703125,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_cluster7_5_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 4.304962208659952e-07,
+      "TM": 4.3988367286554827e-07
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 3.310919312253651e-06,
+      "TM": 1.5957038991051942e-06
+    },
+    "native_spread": {
+      "TE": 4.1482650605265876e-05,
+      "TM": 3.1802155307457614e-05
+    },
+    "claude_vs_native": {
+      "TE": 2.8954435544908633e-06,
+      "TM": 2.0355735558278446e-06
+    }
+  },
+  {
+    "case": "mix5",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": true,
+    "reason": null,
+    "L": 20,
+    "q": 9,
+    "depth": 12,
+    "distinct": 3,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 20,
+      "earlier_angular": {
+        "TE": 9.423579680698296e-07,
+        "TM": 2.499108217267994e-06
+      },
+      "last_angular": {
+        "TE": 3.5841076293771495e-08,
+        "TM": 2.2076207381523719e-07
+      },
+      "local": {
+        "TE": 3.65399757720116e-06,
+        "TM": 5.372068963072723e-06
+      },
+      "largest": 5.372068963072723e-06,
+      "passes": true
+    },
+    "reference": "mono_mix5_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.1262480498803938e-07,
+      "TM": 1.5204363257037507e-07
+    },
+    "wall_s": 13.926497933000064,
+    "tree_MiB": 189.9765625,
+    "rss_self_MiB": 189.85546875,
+    "cpu_s": 9.652164965,
+    "shipping_wall_s": 1.3984588280000025,
+    "shipping_tree_MiB": 140.26171875,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00733191 exceeds limit 0.002; Max |dB| delta 0.0302032 exceeds limit 0.01; RMS normalized complex-field delta 0.00022243 exceeds limit 5e-05; Max ",
+    "shipping_record": "ghost_mix5_5_1e-4",
+    "error_vs_claude_mono": {
+      "TE": 8.710032930776866e-08,
+      "TM": 1.1391548468232581e-07
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 7.52333004820847e-07,
+      "TM": 4.290389626515706e-07
+    },
+    "native_spread": {
+      "TE": 1.1888037496492372e-05,
+      "TM": 1.0535522734386374e-05
+    },
+    "claude_vs_native": {
+      "TE": 6.652408307226474e-07,
+      "TM": 5.428036097864813e-07
+    }
+  },
+  {
+    "case": "mix5",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 7,
+    "depth": 8,
+    "distinct": 3,
+    "local_levels": 2,
+    "last_test": {
+      "local_level": 1,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 3.909686185728122e-05,
+        "TM": 0.00014616169135679499
+      },
+      "last_angular": {
+        "TE": 9.424617078374259e-07,
+        "TM": 2.498956460105142e-06
+      },
+      "local": {
+        "TE": 0.00019566475213507865,
+        "TM": 0.00032701814577366803
+      },
+      "largest": 0.00032701814577366803,
+      "passes": true
+    },
+    "reference": "mono_mix5_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.1262480498803938e-07,
+      "TM": 1.5204363257037507e-07
+    },
+    "wall_s": 2.3032749660014815,
+    "tree_MiB": 92.66796875,
+    "rss_self_MiB": 92.60546875,
+    "cpu_s": 2.257069073,
+    "shipping_wall_s": 1.5355696209999223,
+    "shipping_tree_MiB": 146.4609375,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_mix5_5_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 3.745846590130928e-06,
+      "TM": 5.595974658880228e-06
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 4.406438701446432e-06,
+      "TM": 5.05977373387799e-06
+    },
+    "native_spread": {
+      "TE": 1.1888037496492372e-05,
+      "TM": 1.0535522734386374e-05
+    },
+    "claude_vs_native": {
+      "TE": 6.652408307226474e-07,
+      "TM": 5.428036097864813e-07
+    }
+  },
+  {
+    "case": "near",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": false,
+    "reason": "budget exhausted",
+    "L": null,
+    "q": null,
+    "depth": null,
+    "distinct": 2,
+    "local_levels": 4,
+    "last_test": {
+      "local_level": 3,
+      "L": 40,
+      "earlier_angular": {
+        "TE": 0.00016448864726165702,
+        "TM": 5.22897718296604e-05
+      },
+      "last_angular": {
+        "TE": 7.612141359444383e-05,
+        "TM": 8.833189356268675e-06
+      },
+      "local": {
+        "TE": 1.2814130925510813e-08,
+        "TM": 9.115845852706517e-09
+      },
+      "largest": 0.00016448864726165702,
+      "passes": false
+    },
+    "reference": "mono_near_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.8042382324931046e-08,
+      "TM": 1.2823853849210066e-08
+    },
+    "wall_s": 11.930651794998994,
+    "tree_MiB": 233.58984375,
+    "rss_self_MiB": 233.46484375,
+    "cpu_s": 11.240948557,
+    "shipping_wall_s": 0.9056534080000347,
+    "shipping_tree_MiB": 141.921875,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00678112 exceeds limit 0.002; Max |dB| delta 0.0209085 exceeds limit 0.01; RMS normalized complex-field delta 0.000267225 exceeds limit 5e-05; Max",
+    "shipping_record": "ghost_near_5_1e-4",
+    "decision": "refused"
+  },
+  {
+    "case": "near",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 40,
+    "q": 7,
+    "depth": 8,
+    "distinct": 2,
+    "local_levels": 2,
+    "last_test": {
+      "local_level": 1,
+      "L": 40,
+      "earlier_angular": {
+        "TE": 0.00016449424068015295,
+        "TM": 5.2288921227357064e-05
+      },
+      "last_angular": {
+        "TE": 7.612588202049502e-05,
+        "TM": 8.83306096246685e-06
+      },
+      "local": {
+        "TE": 9.497826831248343e-05,
+        "TM": 6.777253899026641e-05
+      },
+      "largest": 0.00016449424068015295,
+      "passes": true
+    },
+    "reference": "mono_near_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.8042382324931046e-08,
+      "TM": 1.2823853849210066e-08
+    },
+    "wall_s": 3.063956201996916,
+    "tree_MiB": 82.95703125,
+    "rss_self_MiB": 82.90625,
+    "cpu_s": 2.953791288,
+    "shipping_wall_s": 0.9892389639999237,
+    "shipping_tree_MiB": 132.359375,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_near_5_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 1.5407935946480925e-05,
+      "TM": 1.0736658037950729e-05
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 1.5317662501537797e-05,
+      "TM": 1.071462926521821e-05
+    },
+    "native_spread": {
+      "TE": 2.3675891511667187e-06,
+      "TM": 1.0234867451486752e-06
+    },
+    "claude_vs_native": {
+      "TE": 1.2580330930492383e-07,
+      "TM": 4.164369425292623e-08
+    }
+  },
+  {
+    "case": "overlap",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": false,
+    "reason": "enclosing disks intersect",
+    "L": null,
+    "q": null,
+    "depth": null,
+    "distinct": 1,
+    "local_levels": 0,
+    "last_test": null,
+    "reference": "mono_overlap_5_12_16.npz",
+    "reference_spread": {
+      "TE": 4.4221612271350677e-08,
+      "TM": 2.013908135722178e-08
+    },
+    "wall_s": 0.3521690599991416,
+    "tree_MiB": 53.859375,
+    "rss_self_MiB": 53.56640625,
+    "cpu_s": 0.306651855,
+    "shipping_wall_s": 1.0087866190001478,
+    "shipping_tree_MiB": 140.45703125,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00841104 exceeds limit 0.002; Max |dB| delta 0.0280939 exceeds limit 0.01; RMS normalized complex-field delta 0.000749529 exceeds limit 5e-05; Max",
+    "shipping_record": "ghost_overlap_5_1e-4",
+    "decision": "refused"
+  },
+  {
+    "case": "overlap",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": false,
+    "reason": "enclosing disks intersect",
+    "L": null,
+    "q": null,
+    "depth": null,
+    "distinct": 1,
+    "local_levels": 0,
+    "last_test": null,
+    "reference": "mono_overlap_5_12_16.npz",
+    "reference_spread": {
+      "TE": 4.4221612271350677e-08,
+      "TM": 2.013908135722178e-08
+    },
+    "wall_s": 0.46744595899872365,
+    "tree_MiB": 53.49609375,
+    "rss_self_MiB": 53.29296875,
+    "cpu_s": 0.415620599,
+    "shipping_wall_s": 0.9448620549999305,
+    "shipping_tree_MiB": 137.5546875,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000749529 exceeds limit 0.0005; Max normalized complex-field delta 0.00146569 exceeds limit 0.001",
+    "shipping_record": "ghost_overlap_5_1e-3",
+    "decision": "refused"
+  },
+  {
+    "case": "rep3",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 9,
+    "depth": 12,
+    "distinct": 1,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 9.363842875651565e-06,
+        "TM": 1.5170386248337505e-05
+      },
+      "last_angular": {
+        "TE": 7.473297107012868e-08,
+        "TM": 9.275008838478406e-08
+      },
+      "local": {
+        "TE": 9.71026144585243e-07,
+        "TM": 1.2881388769743824e-06
+      },
+      "largest": 1.5170386248337505e-05,
+      "passes": true
+    },
+    "reference": "mono_rep3_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.769577145996042e-08,
+      "TM": 2.3391805717724642e-08
+    },
+    "wall_s": 2.8493704320026154,
+    "tree_MiB": 146.734375,
+    "rss_self_MiB": 146.7109375,
+    "cpu_s": 2.778067731,
+    "shipping_wall_s": 1.062818354000001,
+    "shipping_tree_MiB": 141.66015625,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00742222 exceeds limit 0.002; Max |dB| delta 0.0270479 exceeds limit 0.01; RMS normalized complex-field delta 0.000215791 exceeds limit 5e-05; Max",
+    "shipping_record": "ghost_rep3_5_1e-4",
+    "error_vs_claude_mono": {
+      "TE": 1.3171575179069588e-08,
+      "TM": 1.717612639776767e-08
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 1.892487140328233e-07,
+      "TM": 7.68802977011712e-08
+    },
+    "native_spread": {
+      "TE": 4.3347523941580516e-06,
+      "TM": 2.7042638263949727e-06
+    },
+    "claude_vs_native": {
+      "TE": 1.7612481049612395e-07,
+      "TM": 9.405587457848227e-08
+    }
+  },
+  {
+    "case": "rep3",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 7,
+    "depth": 8,
+    "distinct": 1,
+    "local_levels": 2,
+    "last_test": {
+      "local_level": 1,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 9.36394584169628e-06,
+        "TM": 1.5170265486844372e-05
+      },
+      "last_angular": {
+        "TE": 7.473455474456524e-08,
+        "TM": 9.274842242364931e-08
+      },
+      "local": {
+        "TE": 8.941805585609808e-05,
+        "TM": 0.00011903075406652927
+      },
+      "largest": 0.00011903075406652927,
+      "passes": true
+    },
+    "reference": "mono_rep3_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.769577145996042e-08,
+      "TM": 2.3391805717724642e-08
+    },
+    "wall_s": 0.9812439699999231,
+    "tree_MiB": 82.765625,
+    "rss_self_MiB": 82.734375,
+    "cpu_s": 0.936142685,
+    "shipping_wall_s": 1.7052457749999803,
+    "shipping_tree_MiB": 143.94140625,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_rep3_5_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 9.84197682929061e-07,
+      "TM": 1.3053137253268212e-06
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 1.1599584450508915e-06,
+      "TM": 1.2112579104963845e-06
+    },
+    "native_spread": {
+      "TE": 4.3347523941580516e-06,
+      "TM": 2.7042638263949727e-06
+    },
+    "claude_vs_native": {
+      "TE": 1.7612481049612395e-07,
+      "TM": 9.405587457848227e-08
+    }
+  },
+  {
+    "case": "uniq3",
+    "GHz": 5.0,
+    "target": 0.0001,
+    "proposed": true,
+    "reason": null,
+    "L": 20,
+    "q": 9,
+    "depth": 12,
+    "distinct": 3,
+    "local_levels": 3,
+    "last_test": {
+      "local_level": 2,
+      "L": 20,
+      "earlier_angular": {
+        "TE": 1.7482846303898117e-07,
+        "TM": 1.8424023456083673e-07
+      },
+      "last_angular": {
+        "TE": 6.351337814101176e-09,
+        "TM": 5.612641322457784e-09
+      },
+      "local": {
+        "TE": 5.26283764253809e-06,
+        "TM": 4.632167177802039e-06
+      },
+      "largest": 5.26283764253809e-06,
+      "passes": true
+    },
+    "reference": "mono_uniq3_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.4647880378654534e-07,
+      "TM": 1.2574153781193236e-07
+    },
+    "wall_s": 8.750852182001836,
+    "tree_MiB": 182.62109375,
+    "rss_self_MiB": 182.53125,
+    "cpu_s": 8.236651236,
+    "shipping_wall_s": 1.270531159999905,
+    "shipping_tree_MiB": 144.48828125,
+    "shipping_refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.0041901 exceeds limit 0.002; Max |dB| delta 0.0271109 exceeds limit 0.01; RMS normalized complex-field delta 0.000287943 exceeds limit 5e-05; Max ",
+    "shipping_record": "ghost_uniq3_5_1e-4",
+    "error_vs_claude_mono": {
+      "TE": 1.1203020424821165e-07,
+      "TM": 9.581706208495659e-08
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 9.975410553404515e-07,
+      "TM": 3.0462532888273495e-07
+    },
+    "native_spread": {
+      "TE": 1.743944792520346e-05,
+      "TM": 8.082756797996299e-06
+    },
+    "claude_vs_native": {
+      "TE": 8.860246988163506e-07,
+      "TM": 3.963002075453627e-07
+    }
+  },
+  {
+    "case": "uniq3",
+    "GHz": 5.0,
+    "target": 0.001,
+    "proposed": true,
+    "reason": null,
+    "L": 16,
+    "q": 7,
+    "depth": 8,
+    "distinct": 3,
+    "local_levels": 2,
+    "last_test": {
+      "local_level": 1,
+      "L": 16,
+      "earlier_angular": {
+        "TE": 3.138501144823561e-05,
+        "TM": 4.1548107378091935e-05
+      },
+      "last_angular": {
+        "TE": 1.748417848478428e-07,
+        "TM": 1.8422662243655104e-07
+      },
+      "local": {
+        "TE": 0.0003194557584990091,
+        "TM": 0.0002823150630394797
+      },
+      "largest": 0.0003194557584990091,
+      "passes": true
+    },
+    "reference": "mono_uniq3_5_12_16.npz",
+    "reference_spread": {
+      "TE": 1.4647880378654534e-07,
+      "TM": 1.2574153781193236e-07
+    },
+    "wall_s": 3.015429456001584,
+    "tree_MiB": 92.32421875,
+    "rss_self_MiB": 92.22265625,
+    "cpu_s": 2.961031776,
+    "shipping_wall_s": 1.1867288529999769,
+    "shipping_tree_MiB": 136.296875,
+    "shipping_refusal": null,
+    "shipping_record": "ghost_uniq3_5_1e-3",
+    "error_vs_claude_mono": {
+      "TE": 5.380126939088298e-06,
+      "TM": 4.7264101667090775e-06
+    },
+    "decision": "correct",
+    "native_error": {
+      "TE": 6.2639332093664476e-06,
+      "TM": 4.3301425886470105e-06
+    },
+    "native_spread": {
+      "TE": 1.743944792520346e-05,
+      "TM": 8.082756797996299e-06
+    },
+    "claude_vs_native": {
+      "TE": 8.860246988163506e-07,
+      "TM": 3.963002075453627e-07
+    }
+  }
+]
