@@ -25,9 +25,9 @@ The reference is the shipping solver at fixed third order on three meshes. It is
 |---|---|---|
 | 3.0 GHz | 5.4e-7 / 1.9e-7 | 1.2e-6 / 6.4e-7 |
 | f* | 3.8e-8 / 2.9e-8 | 1.3e-6 / 6.0e-7 |
-| f*(1+1e-3) | 3.8e-8 / 2.9e-8 | not obtained (see limits) |
+| f*(1+1e-3) | 3.8e-8 / 2.9e-8 | 1.3e-6 / 6.0e-7 |
 
-Reference cost: 6.9–7.2 s / 511–544 MiB for the graded λ/8 mesh; 54.5 s / 3,613 MiB and 136.6 s / 7,246 MiB for the uniform mesh at 3.0 GHz and f*.
+Reference cost: 6.9–7.2 s / 511–544 MiB for the graded λ/8 mesh; 54.5 s / 3,613 MiB at 3.0 GHz and 106–137 s / 7,250–7,270 MiB at the two upper frequencies for the uniform mesh.
 
 ### Shipping Automatic on the held body
 
@@ -129,26 +129,59 @@ Four conductor shapes with straight edges, 5 GHz unless stated (`t2_fixtures.py`
 
 Errors are TE / TM; cost is wall time from interpreter start and process-tree peak memory.
 
-T2_MAIN_TABLE
+| Case | Reference spread TE / TM | Reference cost | Target | Shipping Automatic | My maps | Codex direct moments (my ladder) | Explicit grouping |
+|---|---|---|---|---|---|---|---|
+| rep3_5 | 1.8e-08 / 2.3e-08 | 226 s / 1906 MiB (12_16) | 1e-3 | 4.8e-04 / 1.8e-04, 1.7 s / 144 MiB | 7.3e-07 / 8.6e-07, 1.0 s / 92 MiB, level 1 | 1.9e-04 / 8.1e-05, 5.3 s / 123 MiB, level 1 | — |
+| rep3_5 | 1.8e-08 / 2.3e-08 | 226 s / 1906 MiB (12_16) | 1e-4 | refused, 1.1 s / 142 MiB | 7.3e-07 / 8.6e-07, 1.2 s / 93 MiB, level 1 | refused, 11.8 s / 123 MiB | — |
+| uniq3_5 | 1.5e-07 / 1.3e-07 | 204 s / 1866 MiB (12_16) | 1e-3 | 8.9e-04 / 2.8e-04, 1.2 s / 136 MiB | 3.9e-06 / 3.4e-06, 2.4 s / 104 MiB, level 1 | 1.5e-04 / 4.4e-05, 11.4 s / 129 MiB, level 2 | — |
+| uniq3_5 | 1.5e-07 / 1.3e-07 | 204 s / 1866 MiB (12_16) | 1e-4 | refused, 1.3 s / 144 MiB | 1.5e-07 / 1.2e-07, 6.0 s / 153 MiB, level 2 | refused, 11.4 s / 129 MiB | — |
+| mix5_5 | 1.1e-07 / 1.5e-07 | 966 s / 5022 MiB (12_16) | 1e-3 | 5.7e-04 / 4.1e-04, 1.5 s / 146 MiB | 3.6e-06 / 4.7e-06, 2.7 s / 110 MiB, level 1 | 8.2e-05 / 6.1e-05, 22.7 s / 129 MiB, level 2 | — |
+| mix5_5 | 1.1e-07 / 1.5e-07 | 966 s / 5022 MiB (12_16) | 1e-4 | refused, 1.4 s / 140 MiB | 1.2e-07 / 2.8e-07, 6.1 s / 153 MiB, level 2 | refused, 22.7 s / 129 MiB | — |
+| near_5 | 1.8e-08 / 1.3e-08 | 54 s / 904 MiB (12_16) | 1e-3 | 6.3e-04 / 1.3e-04, 1.0 s / 132 MiB | refused, 3.4 s / 126 MiB | refused, 7.6 s / 123 MiB | 7.3e-07 / 5.2e-07, 5.1 s / 182 MiB, level 1 |
+| near_5 | 1.8e-08 / 1.3e-08 | 54 s / 904 MiB (12_16) | 1e-4 | refused, 0.9 s / 142 MiB | refused, 3.6 s / 126 MiB | refused, 7.6 s / 123 MiB | 7.3e-07 / 5.2e-07, 5.4 s / 182 MiB, level 1 |
+| overlap_5 | 4.4e-08 / 2.0e-08 | 54 s / 906 MiB (12_16) | 1e-3 | refused, 0.9 s / 138 MiB | refused, 0.4 s / 58 MiB | refused, 1.8 s / 86 MiB | 1.7e-06 / 8.2e-07, 5.3 s / 182 MiB, level 1 |
+| overlap_5 | 4.4e-08 / 2.0e-08 | 54 s / 906 MiB (12_16) | 1e-4 | refused, 1.0 s / 140 MiB | refused, 0.3 s / 58 MiB | refused, 1.8 s / 86 MiB | 1.7e-06 / 8.2e-07, 5.4 s / 182 MiB, level 1 |
+| cluster7_5 | 5.7e-07 / 5.9e-07 | 1904 s / 7722 MiB (10_14) | 1e-3 | 9.1e-04 / 4.6e-04, 1.5 s / 142 MiB | 1.4e-05 / 1.3e-05, 6.5 s / 129 MiB, level 1 | 2.5e-04 / 9.9e-05, 18.3 s / 135 MiB, level 1 | — |
+| cluster7_5 | 5.7e-07 / 5.9e-07 | 1904 s / 7722 MiB (10_14) | 1e-4 | refused, 1.6 s / 156 MiB | 5.7e-07 / 5.9e-07, 16.3 s / 210 MiB, level 2 | refused, 44.2 s / 135 MiB | — |
+| cluster7_10 | 3.2e-07 / 3.4e-07 | 1903 s / 8209 MiB (10_14) | 1e-3 | 7.1e-04 / 1.9e-04, 2.5 s / 160 MiB | 6.7e-06 / 7.5e-06, 8.4 s / 135 MiB, level 1 | 1.1e-04 / 4.4e-05, 53.5 s / 135 MiB, level 2 | — |
+| cluster7_10 | 3.2e-07 / 3.4e-07 | 1903 s / 8209 MiB (10_14) | 1e-4 | refused, 1.9 s / 152 MiB | 3.2e-07 / 3.4e-07, 20.0 s / 224 MiB, level 2 | refused, 53.5 s / 135 MiB | — |
 
 Outcomes across the six cases that are not refusals by design:
 
 | Method | 1e-3: correct / wrong / refused | 1e-4: correct / wrong / refused |
 |---|---|---|
-| Shipping Automatic | T2_GHOST_COUNTS |
-| My maps | T2_TMAP_COUNTS |
-| Codex direct moments, my ladder | T2_CX_COUNTS |
+| Shipping Automatic | 6 / 0 / 0 | 0 / 0 / 6 |
+| My maps | 5 / 0 / 1 | 5 / 0 / 1 |
+| Codex direct moments, my ladder | 5 / 0 / 1 | 0 / 0 / 6 |
 
 - **No wrong publication** from either map implementation.
-- **Cost at 1e-3**: shipping was correct and cheaper than my maps everywhere except rep3, and 3–15× cheaper than Codex's maps.
-- **At 1e-4** shipping refused every case. My maps published five of six with errors at or below 6e-7; Codex's maps published none, because their local solver is first order and converges slowly.
+- **Cost at 1e-3**: shipping was correct and cheaper than my maps everywhere except rep3, and 3–21× cheaper than Codex's maps.
+- **At 1e-4** shipping refused every case. My maps published five of six with errors at or below 9e-7; Codex's maps published none, because their local solver is first order and converges slowly.
 - **The near pair** defeated both map implementations: at L = 16 the error was still 5e-4. Both refused correctly.
 - **The overlap pair** was refused by both (`Refusal: enclosing disks intersect`; `ValueError: circumscribing disks intersect`). Explicit grouping into one monolithic group, charged in full, gave 1.7e-6 in 5.3 s / 182 MiB.
 - **Agreement between the two map codes**: the scaled coupled systems have the same condition numbers to two digits (for example 8.3 / 21.3 on mix5), although the local solvers share nothing.
 
 ### Assembly, translations and retries (my maps, 1e-4 run)
 
-T2_LEVEL_TABLE
+| Case | Level (L, order, depth) | Distinct maps | Local unknowns | Local assembly s | Translations | Coupled size | Condition TE / TM | Error TE / TM |
+|---|---|---|---|---|---|---|---|---|
+| rep3_5 | (8, 6, 6) | 1 | 312 | 0.19 | 6 | 51 | 4.0 / 5.7 | 1.4e-05 / 2.7e-05 |
+| rep3_5 | (12, 8, 8) | 1 | 544 | 0.59 | 6 | 75 | 4.0 / 5.7 | 7.3e-07 / 8.6e-07 |
+| uniq3_5 | (8, 6, 6) | 3 | 912 | 0.63 | 6 | 51 | 4.5 / 5.2 | 7.0e-05 / 6.5e-05 |
+| uniq3_5 | (12, 8, 8) | 3 | 1600 | 1.62 | 6 | 75 | 4.5 / 5.2 | 3.9e-06 / 3.4e-06 |
+| uniq3_5 | (16, 8, 12) | 3 | 2368 | 3.39 | 6 | 99 | 4.5 / 5.2 | 1.5e-07 / 1.2e-07 |
+| mix5_5 | (8, 6, 6) | 3 | 912 | 0.57 | 20 | 85 | 8.3 / 21.3 | 3.3e-05 / 1.3e-04 |
+| mix5_5 | (12, 8, 8) | 3 | 1600 | 1.57 | 20 | 125 | 8.3 / 21.4 | 3.6e-06 / 4.7e-06 |
+| mix5_5 | (16, 8, 12) | 3 | 2368 | 3.56 | 20 | 165 | 8.3 / 21.4 | 1.2e-07 / 2.8e-07 |
+| near_5 | (8, 6, 6) | 2 | 624 | 0.37 | 2 | 34 | 3.2 / 3.5 | 3.6e-03 / 3.0e-03 |
+| near_5 | (12, 8, 8) | 2 | 1088 | 0.89 | 2 | 50 | 3.3 / 3.6 | 1.2e-03 / 3.0e-04 |
+| near_5 | (16, 8, 12) | 2 | 1600 | 1.98 | 2 | 66 | 3.3 / 3.6 | 5.0e-04 / 1.4e-04 |
+| cluster7_5 | (8, 6, 6) | 7 | 2520 | 1.40 | 42 | 119 | 5.9 / 14.4 | 1.1e-04 / 1.1e-04 |
+| cluster7_5 | (12, 8, 8) | 7 | 4480 | 4.56 | 42 | 175 | 5.9 / 14.4 | 1.4e-05 / 1.3e-05 |
+| cluster7_5 | (16, 8, 12) | 7 | 6720 | 9.88 | 42 | 231 | 5.9 / 14.4 | 5.7e-07 / 5.9e-07 |
+| cluster7_10 | (8, 6, 6) | 7 | 2700 | 1.95 | 42 | 119 | 8.3 / 11.7 | 7.1e-05 / 6.3e-05 |
+| cluster7_10 | (12, 8, 8) | 7 | 4720 | 5.62 | 42 | 175 | 8.3 / 11.7 | 6.7e-06 / 7.5e-06 |
+| cluster7_10 | (16, 8, 12) | 7 | 6960 | 11.94 | 42 | 231 | 8.3 / 11.7 | 3.2e-07 / 3.4e-07 |
 
 Local assembly dominates: 9.9 of 16.3 s on cluster7 at the last level. Translations and the coupled solve are negligible at these sizes (coupled system at most 231 unknowns). Repetition helps exactly as expected: rep3 builds one map (0.59 s) where uniq3 builds three (1.62 s).
 
@@ -156,7 +189,7 @@ Codex's level data on my inputs are in `results/t2cx_score.json`; their errors f
 
 ### What the maps are actually worth
 
-The maps are far cheaper than a *monolithic Nyström* solve at the same local resolution: 16.3 s / 210 MiB against 609 s / 3,758 MiB on cluster7. They are not cheaper than shipping Galerkin at the accuracy shipping can certify. The 1e-4 advantage comes from the high-order local solver, not from the decomposition.
+The maps are far cheaper than a *monolithic Nyström* solve at the same local resolution: 16.3 s / 210 MiB against 609 s / 3,758 MiB on cluster7 at 5 GHz. They are not cheaper than shipping Galerkin at the accuracy shipping can certify. The 1e-4 advantage comes from the high-order local solver, not from the decomposition.
 
 ## Cross-analysis of Codex's archive
 
@@ -174,7 +207,7 @@ The archive SHA-256 matches `ARCHIVE.json` (`0e9e6c46…`, 3,130 files).
 
 ## Limits
 
-- The held-body reference is one code at three meshes. The uniform reference at f*(1+1e-3) was killed for memory while another job ran; RERUN_NOTE
+- The held-body reference is one code at three meshes. The uniform reference at f*(1+1e-3) was killed for memory while another job ran and was rerun alone; the killed record is in `results/t1_killed/`.
 - Test 2 uses conductors only; my Nyström solver has no dielectric bodies. Codex's dielectric pair was checked only against the shipping solver on my mesh.
 - Some cheap jobs ran while a long reference job held two of four cores; their wall times may be a few percent high. Test 2 map and shipping timings ran alone.
 - The controller's conductor-gap case was added after its first four results.

@@ -1247,5 +1247,230 @@
     }
    ]
   }
+ },
+ "cluster7_10": {
+  "spread": {
+   "TE": 3.218364829742031e-07,
+   "TM": 3.408251288777163e-07
+  },
+  "ref_tree": {
+   "command": [
+    "python3",
+    "t2_job.py",
+    "mono",
+    "cluster7",
+    "10",
+    "10",
+    "14",
+    "results/t2/mono_cluster7_10_10_14"
+   ],
+   "wall_s": 1902.5302331330004,
+   "tree_peak_mib": 8209.3515625,
+   "exit": 0
+  },
+  "ref_level": "10_14",
+  "ghost_cluster7_10_1e-3": {
+   "err": {
+    "TE": 0.0007064114182821752,
+    "TM": 0.0001877360255703199
+   },
+   "wall": 2.471020529999805,
+   "mib": 159.86328125,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": null,
+   "levels": null
+  },
+  "ghost_cluster7_10_1e-4": {
+   "err": {},
+   "wall": 1.9260458420003488,
+   "mib": 151.921875,
+   "exit": 0,
+   "published_level": null,
+   "retries": null,
+   "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00590643 exceeds limit 0.002; Max |dB| delta 0.0415536 exceeds limit 0.01; RMS normalized complex-field delta 0.000251352 exceeds limit 5e-05; Max",
+   "levels": null
+  },
+  "tmap_cluster7_10_1e-3": {
+   "err": {
+    "L0_TE": 7.126286312016813e-05,
+    "L0_TM": 6.336622911686824e-05,
+    "L1_TE": 6.653786943696203e-06,
+    "L1_TM": 7.528946535867316e-06,
+    "TE": 6.653786943696203e-06,
+    "TM": 7.528946535867316e-06
+   },
+   "wall": 8.423296308999852,
+   "mib": 134.5390625,
+   "exit": 0,
+   "published_level": 1,
+   "retries": 0,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 7,
+     "local_unknowns": [
+      456,
+      396,
+      312,
+      468,
+      384,
+      372,
+      312
+     ],
+     "local_s": 2.1702465959997426,
+     "translations": 42,
+     "coupled_s": 0.019224933999794303,
+     "coupled_size": 119,
+     "condition": {
+      "TE": 8.29755213512666,
+      "TM": 11.687049569672608
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 2.1895491300001595
+    },
+    {
+     "distinct_maps": 7,
+     "local_unknowns": [
+      800,
+      688,
+      544,
+      816,
+      672,
+      656,
+      544
+     ],
+     "local_s": 5.7297032280002895,
+     "translations": 42,
+     "coupled_s": 0.027412368999648606,
+     "coupled_size": 175,
+     "condition": {
+      "TE": 8.30305810632731,
+      "TM": 11.693798514172832
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 5.757194675999926,
+     "change": {
+      "TE": 7.00671615198654e-05,
+      "TM": 5.637912545039605e-05
+     }
+    }
+   ]
+  },
+  "tmap_cluster7_10_1e-4": {
+   "err": {
+    "L0_TE": 7.126286312016813e-05,
+    "L0_TM": 6.336622911686824e-05,
+    "L1_TE": 6.653786943696203e-06,
+    "L1_TM": 7.528946535867316e-06,
+    "L2_TE": 3.2265215160186515e-07,
+    "L2_TM": 3.4075761001763025e-07,
+    "TE": 3.2265215160186515e-07,
+    "TM": 3.4075761001763025e-07
+   },
+   "wall": 20.007122324000193,
+   "mib": 223.84375,
+   "exit": 0,
+   "published_level": 2,
+   "retries": 1,
+   "refusal": null,
+   "levels": [
+    {
+     "distinct_maps": 7,
+     "local_unknowns": [
+      456,
+      396,
+      312,
+      468,
+      384,
+      372,
+      312
+     ],
+     "local_s": 1.9463736509997034,
+     "translations": 42,
+     "coupled_s": 0.018721159000051557,
+     "coupled_size": 119,
+     "condition": {
+      "TE": 8.29755213512666,
+      "TM": 11.687049569672608
+     },
+     "level": [
+      8,
+      6,
+      6
+     ],
+     "seconds": 1.9651689639995311
+    },
+    {
+     "distinct_maps": 7,
+     "local_unknowns": [
+      800,
+      688,
+      544,
+      816,
+      672,
+      656,
+      544
+     ],
+     "local_s": 5.623289445999944,
+     "translations": 42,
+     "coupled_s": 0.02866059600000881,
+     "coupled_size": 175,
+     "condition": {
+      "TE": 8.30305810632731,
+      "TM": 11.693798514172832
+     },
+     "level": [
+      12,
+      8,
+      8
+     ],
+     "seconds": 5.6520475389997955,
+     "change": {
+      "TE": 7.00671615198654e-05,
+      "TM": 5.637912545039605e-05
+     }
+    },
+    {
+     "distinct_maps": 7,
+     "local_unknowns": [
+      1184,
+      1008,
+      800,
+      1200,
+      992,
+      976,
+      800
+     ],
+     "local_s": 11.943486995000058,
+     "translations": 42,
+     "coupled_s": 0.04478234399994108,
+     "coupled_size": 231,
+     "condition": {
+      "TE": 8.304867784466696,
+      "TM": 11.696056694044362
+     },
+     "level": [
+      16,
+      8,
+      12
+     ],
+     "seconds": 11.989902891000384,
+     "change": {
+      "TE": 6.3311848659350194e-06,
+      "TM": 7.188204486581544e-06
+     }
+    }
+   ]
+  }
  }
 }
