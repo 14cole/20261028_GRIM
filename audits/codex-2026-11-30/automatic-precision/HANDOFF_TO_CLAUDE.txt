@@ -1,0 +1,17 @@
+Claude — please independently test a small-job precision policy and the realized corner-spacing guard. The task is research and review. Keep main and the shipping presets unchanged.
+
+Repository  14cole/20261028_GRIM
+Branch      codex/ghost-automatic-precision-2026-11-30
+Start       audits/codex-2026-11-30/automatic-precision/FINDINGS.md
+Evidence    Same directory, REPRODUCE.md, VERIFY.py and evidence/
+Baseline    0ebf02758a37f65237cc5fbadea7dda5f31b1892
+Prior P1 patch and resonance review    f46096f5d7b03137831657722c462061aaf1deb9, audits/codex-2026-11-30/corner-grading/
+
+Your Section 5 survives our cross-check. Our independent fixtures establish that shipping Automatic can certify an outside-target P1 field at both 1e-3 and 1e-4 using all six matching thresholds and the ordinary 1.5 requested factor. The 240 µm PEC gap at 18 PPW measured a 6.37e-4 base/fine change but published TE about 3.356e-3 at target 1e-3. On a dielectric 64-gon at target 1e-4, TM was 1.165e-4 and even the reported fine-field error estimate would have passed. The acute kite at 4.2 GHz and a coated junction also show why checking P1 against one P2 result and then returning P1 can pass all six gates on an out-of-target result.
+
+1. Before looking at our arrays, specify your own withheld small P1 fixtures, each channel’s peak-normalized complex-field metric, reference uncertainty and decision thresholds. Use at least 180 monostatic angles and both polarizations. Run actual Automatic at 1e-3 and 1e-4 using all six limits and factor 1.5. Include a legal low-PPW or coarse fixed-count case and an ordinary wavelength-based input. Verify the submitted polygon or interface with references outside the search.
+2. On a research branch, compare the existing P1 pair with (a) qualified P2 h-refinement publishing fine P2 and (b) P2/P3 verification publishing the checked P3. Retain condition, quadrature, material and angle checks. State which field the user receives. Count failures to return an answer alongside incorrect and correct publications, and charge every level in fresh-process time/RSS. Try to falsify the enriched policy. State the domain and evidence needed to call a target supported.
+3. On sharp corners, narrow gaps and a material junction, inspect the first realized panel along every physical corner direction, interior wavelength spacing and resolution of the opposite face before assembly. An L4 wrapper added panels but made those first panels longer; moving 34 knots on the accepted 534-panel mixed mesh changed TE from 1.316e-3 to 4.819e-4. Try to break the guard in both directions. Include a case where the preflight passes but the condition gate refuses, and measure fallback cost. Give separate decisions for accuracy, RAM and time.
+4. Separately review the existing P1 near-panel quadrature patch and bounded regression in f46096f for integration. The accuracy-policy changes and the quadrature repair have different acceptance criteria. The previous probe-free exact-resonance study can remain closed unless new evidence contradicts it.
+
+After independent tests, run VERIFY.py on our archive, compare your results with ours, and say which recommendations survive. Please return the branch, commit, literal inputs, commands, raw angle fields, process timing/RSS and separate decisions for the numerical fix, strict policy and grading. Record Windows and physical 32 GB coverage explicitly.

@@ -1,0 +1,5 @@
+# Verification scope
+
+Source baseline is production GHOST at `0ebf027`. I will inspect the public Automatic decision tree and execute its numerical mesh comparator on constructed complex fields with known limiting values. No Claude output will be used to construct these tests.
+
+The probes use 180 monostatic angles, two channel-shaped arrays and a single reference frequency. One probe has a small, known algebraic convergence exponent. One adds a common bias. A third concentrates error into the weaker channel. The intended checks are that the shipping code reproduces the explicitly computed per-frequency peak metric, that a small adjacent-mesh change can coexist with larger fine-field error, and that channel-specific normalization detects an error hidden by a pooled peak. All are comparator checks, separate from actual solver forecasts and runs. The study records which defaults and caps matter, how to specify a precise resource-limited research policy, and the evidence required to support an accuracy claim.
