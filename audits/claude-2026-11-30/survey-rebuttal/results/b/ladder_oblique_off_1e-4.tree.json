@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ladder",
+  "oblique",
+  "-",
+  "4.7158260576154465",
+  "1e-4",
+  "results/b/ladder_oblique_off_1e-4"
+ ],
+ "wall_s": 30.98319649699988,
+ "tree_peak_mib": 1246.8203125,
+ "exit": 0
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "tri",
+  "reversed",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_reversed"
+ ],
+ "wall_s": 3.684197773000051,
+ "backend": "cpu",
+ "panels": 366,
+ "unknowns": 2208,
+ "degree": 3,
+ "certified": false,
+ "residual": 5.838248551837659e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 4.132618371999342
+}

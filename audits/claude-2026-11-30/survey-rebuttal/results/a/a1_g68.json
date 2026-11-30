@@ -1,0 +1,13 @@
+{
+ "job": "a1_g68",
+ "wall_s": 2.4488603379995766,
+ "backend": "cpu",
+ "panels": 360,
+ "unknowns": 1080,
+ "degree": 3,
+ "certified": false,
+ "residual": 1.5047762379395943e-13,
+ "quality_passed": true,
+ "ok": true,
+ "inner_wall_s": 2.7768020539988356
+}

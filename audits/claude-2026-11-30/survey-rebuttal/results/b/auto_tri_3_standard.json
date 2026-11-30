@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "auto",
+  "tri",
+  "real",
+  "3.0",
+  "standard",
+  "results/b/auto_tri_3_standard"
+ ],
+ "wall_s": 1.2911164959987218,
+ "backend": "cpu",
+ "panels": 259,
+ "unknowns": 530,
+ "degree": 1,
+ "certified": true,
+ "residual": 1.797154090540307e-14,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 1.5841335339991929
+}

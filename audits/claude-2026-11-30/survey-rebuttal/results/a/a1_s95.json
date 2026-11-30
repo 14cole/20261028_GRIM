@@ -1,0 +1,13 @@
+{
+ "job": "a1_s95",
+ "wall_s": 2.9890434219996678,
+ "backend": "cpu",
+ "panels": 818,
+ "unknowns": 818,
+ "degree": 1,
+ "certified": true,
+ "residual": 6.747540165204971e-14,
+ "quality_passed": true,
+ "ok": true,
+ "inner_wall_s": 3.3198717800005397
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "tri",
+  "same12",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_same12"
+ ],
+ "wall_s": 3.544488026000181,
+ "backend": "cpu",
+ "panels": 360,
+ "unknowns": 2172,
+ "degree": 3,
+ "certified": false,
+ "residual": 6.564754503557768e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 3.871965715999977
+}

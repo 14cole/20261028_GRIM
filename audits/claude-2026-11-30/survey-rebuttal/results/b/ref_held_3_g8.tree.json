@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "held",
+  "-",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ref_held_3_g8"
+ ],
+ "wall_s": 6.28986812400035,
+ "tree_peak_mib": 612.40625,
+ "exit": 0
+}

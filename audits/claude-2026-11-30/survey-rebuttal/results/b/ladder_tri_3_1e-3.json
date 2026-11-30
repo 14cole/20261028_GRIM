@@ -1,0 +1,40 @@
+{
+ "argv": [
+  "ladder",
+  "tri",
+  "real",
+  "3.0",
+  "1e-3",
+  "results/b/ladder_tri_3_1e-3"
+ ],
+ "guard": 0.2417064747194932,
+ "levels": [
+  {
+   "order": 6,
+   "depth": 6,
+   "panels": 147,
+   "unknowns": 1764,
+   "assembly_s": 1.0565746089996537,
+   "condition_1": 72597.3559121369,
+   "projections": 0,
+   "facing_bisections": 0
+  },
+  {
+   "order": 8,
+   "depth": 10,
+   "panels": 235,
+   "unknowns": 3760,
+   "assembly_s": 4.138663646999703,
+   "condition_1": 3192505.125933949,
+   "projections": 0,
+   "facing_bisections": 0,
+   "change": {
+    "TE": 1.3340689554389022e-07,
+    "TM": 1.0283643387180428e-08
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "inner_wall_s": 23.37608001999979
+}

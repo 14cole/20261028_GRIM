@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "tri",
+  "real",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_real"
+ ],
+ "order": 8,
+ "depth": 10,
+ "panels": 235,
+ "unknowns": 3760,
+ "assembly_s": 4.26390837299914,
+ "condition_1": 3192505.125933949,
+ "projections": 0,
+ "facing_bisections": 0,
+ "published": true,
+ "guard": 0.2417064747194932,
+ "inner_wall_s": 20.652089536999483
+}

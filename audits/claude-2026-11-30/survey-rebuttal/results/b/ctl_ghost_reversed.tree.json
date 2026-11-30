@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "tri",
+  "reversed",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_reversed"
+ ],
+ "wall_s": 4.253441618999204,
+ "tree_peak_mib": 332.28515625,
+ "exit": 0
+}

@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ladder",
+  "held",
+  "-",
+  "3.0",
+  "1e-4",
+  "results/b/ladder_held_3_1e-4"
+ ],
+ "wall_s": 63.57016475199998,
+ "tree_peak_mib": 2145.19140625,
+ "exit": 0
+}

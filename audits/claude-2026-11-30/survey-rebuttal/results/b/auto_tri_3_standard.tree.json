@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "auto",
+  "tri",
+  "real",
+  "3.0",
+  "standard",
+  "results/b/auto_tri_3_standard"
+ ],
+ "wall_s": 1.6948730559997784,
+ "tree_peak_mib": 141.67578125,
+ "exit": 0
+}

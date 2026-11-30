@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "real",
+  "3.0",
+  "12",
+  "16",
+  "results/b/top_tri_3"
+ ],
+ "wall_s": 61.82297424100034,
+ "tree_peak_mib": 3145.40234375,
+ "exit": 0
+}

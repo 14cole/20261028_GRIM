@@ -1,0 +1,40 @@
+{
+ "argv": [
+  "ladder",
+  "held",
+  "-",
+  "3.0",
+  "1e-3",
+  "results/b/ladder_held_3_1e-3"
+ ],
+ "guard": 0.11958253401255363,
+ "levels": [
+  {
+   "order": 6,
+   "depth": 6,
+   "panels": 404,
+   "unknowns": 3918,
+   "assembly_s": 6.528495702999862,
+   "condition_1": 1191274.4673807581,
+   "projections": 11,
+   "facing_bisections": 90
+  },
+  {
+   "order": 8,
+   "depth": 10,
+   "panels": 532,
+   "unknowns": 6888,
+   "assembly_s": 17.05072726400067,
+   "condition_1": NaN,
+   "projections": 11,
+   "facing_bisections": 90,
+   "change": {
+    "TE": 4.6945140362018016e-06,
+    "TM": 1.0440072495554265e-05
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "inner_wall_s": 65.7169691930012
+}

@@ -1,0 +1,15 @@
+{
+ "argv": [
+  "ladder",
+  "oblique",
+  "-",
+  "4.583050372498118",
+  "1e-3",
+  "results/b/ladder_oblique_near_1e-3"
+ ],
+ "guard": 0.001279209149807225,
+ "levels": [],
+ "published": false,
+ "refusal": "resonance guard: sigma_min 0.00128 < 0.01",
+ "inner_wall_s": 1.0336447339996084
+}

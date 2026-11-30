@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "auto",
+  "oblique",
+  "-",
+  "4.583050372498118",
+  "standard",
+  "results/b/auto_oblique_near_standard"
+ ],
+ "wall_s": 1.9842236550011876,
+ "tree_peak_mib": 150.828125,
+ "exit": 0
+}

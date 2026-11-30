@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "tri",
+  "same12",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_same12"
+ ],
+ "order": 8,
+ "depth": 10,
+ "panels": 231,
+ "unknowns": 3696,
+ "assembly_s": 4.090461518000666,
+ "condition_1": 2841178.559110722,
+ "projections": 0,
+ "facing_bisections": 0,
+ "published": true,
+ "guard": 0.2417161432850433,
+ "inner_wall_s": 19.445969275999232
+}

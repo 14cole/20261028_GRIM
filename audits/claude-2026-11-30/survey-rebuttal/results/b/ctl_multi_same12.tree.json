@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "same12",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_same12"
+ ],
+ "wall_s": 19.516247236999334,
+ "tree_peak_mib": 1070.90625,
+ "exit": 0
+}

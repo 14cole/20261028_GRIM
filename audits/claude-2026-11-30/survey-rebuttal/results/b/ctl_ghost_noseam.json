@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "tri",
+  "noseam",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_noseam"
+ ],
+ "wall_s": 3.0522024869987945,
+ "backend": "cpu",
+ "panels": 331,
+ "unknowns": 1994,
+ "degree": 3,
+ "certified": false,
+ "residual": 2.4788255662064603e-12,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 3.4141952949994447
+}

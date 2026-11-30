@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "oblique",
+  "-",
+  "4.7158260576154465",
+  "5",
+  "8",
+  "results/b/ref_oblique_off_g5"
+ ],
+ "wall_s": 13.31024892700043,
+ "tree_peak_mib": 729.55859375,
+ "exit": 0
+}

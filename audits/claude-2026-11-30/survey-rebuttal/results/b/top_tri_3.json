@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "tri",
+  "real",
+  "3.0",
+  "12",
+  "16",
+  "results/b/top_tri_3"
+ ],
+ "order": 12,
+ "depth": 16,
+ "panels": 367,
+ "unknowns": 8808,
+ "assembly_s": 20.95364489900021,
+ "condition_1": NaN,
+ "projections": 0,
+ "facing_bisections": 0,
+ "published": true,
+ "guard": 0.2417064747194932,
+ "inner_wall_s": 61.747949802998846
+}

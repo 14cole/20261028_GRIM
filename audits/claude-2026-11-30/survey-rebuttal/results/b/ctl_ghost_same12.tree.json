@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "tri",
+  "same12",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_same12"
+ ],
+ "wall_s": 4.006481722999524,
+ "tree_peak_mib": 323.58984375,
+ "exit": 0
+}

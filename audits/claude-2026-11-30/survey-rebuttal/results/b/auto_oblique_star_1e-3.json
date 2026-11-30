@@ -1,0 +1,28 @@
+{
+ "argv": [
+  "auto",
+  "oblique",
+  "-",
+  "4.5784719005975205",
+  "1e-3",
+  "results/b/auto_oblique_star_1e-3"
+ ],
+ "published": true,
+ "degree": 1,
+ "unknowns": 624,
+ "solves": [
+  {
+   "degree": 1,
+   "panels": 388,
+   "unknowns": 624,
+   "condition": 7543.421368218235,
+   "seconds": 1.433893542000078,
+   "backend": "cpu"
+  }
+ ],
+ "change": {
+  "TE": 0.0008551821553612564,
+  "TM": 0.0005972816365324003
+ },
+ "inner_wall_s": 1.706725253001423
+}

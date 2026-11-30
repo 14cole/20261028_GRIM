@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "tri",
+  "air",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_air"
+ ],
+ "wall_s": 2.076544609000848,
+ "backend": "cpu",
+ "panels": 294,
+ "unknowns": 1776,
+ "degree": 3,
+ "certified": false,
+ "residual": 1.4217006685065907e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 2.4780837200014503
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "oblique",
+  "-",
+  "4.5784719005975205",
+  "5",
+  "8",
+  "results/b/ref_oblique_star_g5"
+ ],
+ "wall_s": 12.578576545998658,
+ "backend": "cpu",
+ "panels": 353,
+ "unknowns": 1626,
+ "degree": 3,
+ "certified": false,
+ "residual": 8.859411393599764e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 12.917185956999674
+}

@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "air",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_air"
+ ],
+ "wall_s": 17.249043128998892,
+ "tree_peak_mib": 965.3046875,
+ "exit": 0
+}

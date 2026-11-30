@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "tri",
+  "real",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ref_tri_3_g8"
+ ],
+ "wall_s": 3.3423793149995618,
+ "backend": "cpu",
+ "panels": 366,
+ "unknowns": 2208,
+ "degree": 3,
+ "certified": false,
+ "residual": 1.0729133899324173e-12,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 3.70365419799964
+}

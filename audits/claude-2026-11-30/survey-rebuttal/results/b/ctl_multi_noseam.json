@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "tri",
+  "noseam",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_noseam"
+ ],
+ "order": 8,
+ "depth": 10,
+ "panels": 211,
+ "unknowns": 3376,
+ "assembly_s": 4.40836655000021,
+ "condition_1": 3705355.9242294813,
+ "projections": 0,
+ "facing_bisections": 0,
+ "published": true,
+ "guard": 0.2417161432850433,
+ "inner_wall_s": 16.997737329998927
+}

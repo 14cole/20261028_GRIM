@@ -1,0 +1,13 @@
+{
+ "argv": [
+  "auto",
+  "oblique",
+  "-",
+  "3.0",
+  "1e-4",
+  "results/b/auto_oblique_3_1e-4"
+ ],
+ "published": false,
+ "refusal": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00390216 exceeds limit 0.002; Max |dB| delta 0.0112172 exceeds limit 0.01; RMS normalized complex-field delta 0.000326787 exceeds limit 5e-05; Max normalized complex-field delta 0.000529731 exceeds limit 0.0001; RMS phase delta 0.024971 deg excee",
+ "inner_wall_s": 1.4427202370006853
+}

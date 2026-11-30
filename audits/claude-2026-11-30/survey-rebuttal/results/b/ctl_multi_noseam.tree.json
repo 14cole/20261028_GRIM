@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "noseam",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_noseam"
+ ],
+ "wall_s": 17.104447759998948,
+ "tree_peak_mib": 944.4453125,
+ "exit": 0
+}

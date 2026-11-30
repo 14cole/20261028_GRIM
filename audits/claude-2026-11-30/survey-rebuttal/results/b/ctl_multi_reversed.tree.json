@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "reversed",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_reversed"
+ ],
+ "wall_s": 20.265210638001008,
+ "tree_peak_mib": 1091.859375,
+ "exit": 0
+}

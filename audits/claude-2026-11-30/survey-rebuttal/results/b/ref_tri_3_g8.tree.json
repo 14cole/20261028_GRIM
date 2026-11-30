@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "tri",
+  "real",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ref_tri_3_g8"
+ ],
+ "wall_s": 3.888740788999712,
+ "tree_peak_mib": 334.97265625,
+ "exit": 0
+}

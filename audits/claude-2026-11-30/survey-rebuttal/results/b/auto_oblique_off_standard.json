@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "auto",
+  "oblique",
+  "-",
+  "4.7158260576154465",
+  "standard",
+  "results/b/auto_oblique_off_standard"
+ ],
+ "wall_s": 1.5248629470006563,
+ "backend": "cpu",
+ "panels": 396,
+ "unknowns": 636,
+ "degree": 1,
+ "certified": true,
+ "residual": 2.938329474849288e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 1.8458470079986
+}

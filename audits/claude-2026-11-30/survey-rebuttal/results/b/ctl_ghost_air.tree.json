@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "tri",
+  "air",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_air"
+ ],
+ "wall_s": 2.6178856089991314,
+ "tree_peak_mib": 269.67578125,
+ "exit": 0
+}

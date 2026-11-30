@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "ghostfix",
+  "tri",
+  "noseam",
+  "3.0",
+  "8",
+  "12",
+  "results/b/ctl_ghost_noseam"
+ ],
+ "wall_s": 3.5368884299987258,
+ "tree_peak_mib": 310.7734375,
+ "exit": 0
+}

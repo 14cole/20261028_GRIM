@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "tri",
+  "real",
+  "3.0",
+  "8",
+  "10",
+  "results/b/ctl_multi_real"
+ ],
+ "wall_s": 20.727595907999785,
+ "tree_peak_mib": 1091.85546875,
+ "exit": 0
+}
