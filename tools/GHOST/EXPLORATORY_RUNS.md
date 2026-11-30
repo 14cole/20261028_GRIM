@@ -38,7 +38,7 @@ MESH_MODE = "global"
 PANELS_PER_WAVELENGTH = 20
 BASIS_ORDER = 1
 MESH_GRADING = False
-FACTORIZATION = "adaptive"
+FACTORIZATION = "compressed"
 ```
 
 This is a trial mesh, not a statement that twenty panels is converged.
@@ -136,23 +136,23 @@ mesh convergence. The script performs none of these mesh comparisons for you.
 
 | Factorization | Behavior and tradeoff |
 | --- | --- |
-| `adaptive` | Default. The planner selects an admitted dense/hierarchical/compressed path using cost, RAM, and available timing evidence. Can retry another admitted backend after a numerical/resource failure on the same mesh. This is backend selection, not adaptive mesh refinement. |
-| `dense` | Assembles the dense matrix. Usually uses direct LU for smaller systems. Large systems can use checked hierarchical factors with LU fallback; the name does not force LU. |
-| `auto` | Legacy dense-matrix factor policy, including the hierarchical crossover. It does not provide the full `adaptive` planner's compressed-backend selection. |
+| `automatic` | Chooses between Dense and Compressed using forecast system size and RAM. This is the production GUI default for 2D monostatic runs. |
+| `adaptive` | Legacy planner using cost, RAM, and available timing evidence. It can retry another admitted backend on the same mesh. |
+| `dense` | Assembles the dense matrix and uses direct LU by default at all sizes. |
+| `auto` | Legacy spelling for dense-matrix factorization. |
 | `hierarchical` | Requests a hierarchical factor of a dense assembled matrix. Compresses off-diagonal structure; effectiveness depends on rank and geometry. Still needs dense assembly storage and performs residual checks/refinement. |
-| `compressed` | Uses the compressed assembly/operator path, avoiding the full dense system matrix. Useful when dense storage dominates; compression work and rank growth can make it slower on small or difficult cases. |
+| `compressed` | Exploratory script default. Uses the compressed assembly/operator path, avoiding the full dense system matrix. Useful when dense storage dominates; compression work and rank growth can make it slower on small or difficult cases. |
 
-The default hierarchical crossover is currently about 10,000 unknowns, but
-measured timing evidence can change it. For a diagnostic run that must use LU,
-choose `dense` and set `GHOST_HIERARCHICAL_MIN_UNKNOWNS=0` in the launching
-environment. This is an existing process-level backend setting.
+For `automatic`, 10,000 forecast unknowns marks the preference change from Dense
+to Compressed. An explicit `dense` request keeps LU as systems grow. A launch
+override can enable hierarchical factors for 2D Dense, and the legacy `adaptive`
+planner can use recorded factor timings.
 
-There is no universally fastest factorization. Start with `adaptive`; for tiny
-cases, explicit `dense` avoids automatic selection overhead. The largest speed
-control is usually the number of unknowns. Dense storage grows approximately
-with its square and LU work with its cube; halving unknowns can therefore cut
-those components by about four and eight respectively, not necessarily total
-runtime by those factors.
+For a small exploratory case, compare `dense` with the configured `compressed`
+on the same mesh. Dense storage grows approximately with the square of the
+unknown count, and LU work with its cube. Halving the count can cut those
+components by factors of about four and eight. Total runtime also includes
+assembly and other stages.
 
 Thread counts, incident-field compression, and compressed storage sizing use
 the backend's automatic defaults. Memory admission uses available memory.
