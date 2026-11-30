@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import sys
 import time
+import traceback
+import uuid
 
 
 def run(repo, record):
@@ -28,8 +30,11 @@ def run(repo, record):
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
     kernel.IsProcessInJob.argtypes = [wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)]
     kernel.IsProcessInJob.restype = wintypes.BOOL
-    job = win32job.CreateJobObject(None, None)
+    record['stage'] = 'create private Win32 job'
+    job_name = 'GRIM-launcher-' + uuid.uuid4().hex
+    job = win32job.CreateJobObject(None, job_name)
     try:
+        record['stage'] = 'set job limits'
         limits = win32job.QueryInformationJobObject(job, win32job.JobObjectExtendedLimitInformation)
         limits['BasicLimitInformation']['LimitFlags'] |= win32job.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
         win32job.SetInformationJobObject(job, win32job.JobObjectExtendedLimitInformation, limits)
@@ -38,16 +43,19 @@ def run(repo, record):
         # The suspended cmd cannot start its children until it belongs to our private job.
         # Use the known filename with the checkout as cwd so repo paths need no cmd escaping.
         flags = 0x4 | 0x08000000  # CREATE_SUSPENDED | CREATE_NO_WINDOW
+        record['stage'] = 'create batch process'
         process, thread, launcher_pid, _ = win32process.CreateProcess(
             shell, 'cmd.exe /d /c Launch_GRIM.bat', None, None, False, flags,
             env, str(repo), win32process.STARTUPINFO())
         try:
+            record['launcher_pid'] = launcher_pid
+            record['stage'] = 'assign suspended launcher to job'
             try:
                 win32job.AssignProcessToJobObject(job, process)
             except Exception:
                 win32api.TerminateProcess(process, 1)
                 raise
-            record['launcher_pid'] = launcher_pid
+            record['stage'] = 'discover native main window'
             started = time.monotonic()
             win32process.ResumeThread(thread)
             window = None
@@ -97,6 +105,7 @@ def run(repo, record):
                           time_to_visible_s=time.monotonic() - started)
             if record['launcher_exit_code'] != 0:
                 raise RuntimeError(f"Batch launcher exited with {record['launcher_exit_code']}")
+            record['stage'] = 'close main window'
             # Let the four-second shipping splash finish before closing the main window.
             time.sleep(4.5)
             if not win32gui.IsWindowVisible(window) or win32process.GetWindowThreadProcessId(window)[1] != matched.pid:
@@ -108,6 +117,7 @@ def run(repo, record):
                     raise TimeoutError('GRIM did not exit after WM_CLOSE')
                 record['gui_exit_code'] = win32process.GetExitCodeProcess(owner_handle)
                 record['passed'] = record['gui_exit_code'] == 0
+                record['stage'] = 'done'
             finally:
                 owner_handle.Close()
         finally:
@@ -130,6 +140,7 @@ if __name__ == '__main__':
         run(args.repo.resolve(), result)
     except Exception as exc:
         result['error'] = repr(exc)
+        result['traceback'] = traceback.format_exc()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2))
