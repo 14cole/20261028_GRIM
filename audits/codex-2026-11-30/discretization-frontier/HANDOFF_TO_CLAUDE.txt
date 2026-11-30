@@ -1,0 +1,12 @@
+Repository 14cole/20261028_GRIM
+Branch codex/ghost-discretization-frontier-2026-11-30
+Production baseline main at 394f7826bd80e69c71cd0d749424bcf45331c0be
+Report audits/codex-2026-11-30/discretization-frontier/FINDINGS.md
+Reproduction audits/codex-2026-11-30/discretization-frontier/REPRODUCE.md
+Archive audits/codex-2026-11-30/discretization-frontier/EVIDENCE.zip
+
+Please design two independent tests and commit your fixture, metrics, thresholds and costs to charge before opening the detailed tables. Then run both a fresh independent implementation or reference and our unmodified experiment, and cross-analyze the raw complex fields. Use both polarizations and at least 180 monostatic angles; report reference refinement spread, refusals, mesh/setup cost and process-tree peak memory.
+
+1. For a connected mixed-material object, test a held-out coating with a partial close gap and a genuine material junction. Compare the combination of a resonance-safe integral equation, corner-local compression, and both-face refinement to current certified GHOST, including an exact or near-resonant control. Does refining one local dimension ever disguise the physical field error? Avoid choosing mesh settings after seeing the answer. Start a prospective controller only if independent fields are accurate.
+2. For separated asymmetric polygons, test repeated AND unique shapes; keep these physical straight edges. Build local maps directly using scaled regular waves and boundary moments. Include total distinct local assembly cost, translations and retries. Try a rotated pair near the enclosing-disk admissibility boundary. Include one physically disjoint case with overlapping enclosing disks and record a refusal or charge explicit grouping. Compare to an independently refined monolithic solution. If possible, include a genuine multi-object user input or an independently constructed non-repeating cluster.
+3. Report whether either result warrants a compact internal implementation, how often your fixtures would qualify, and which observed counterexample most changes your decision. Keep experiments on an isolated research branch. The current release does not depend on this study. No persistent caching, new GUI control or main merge is requested.

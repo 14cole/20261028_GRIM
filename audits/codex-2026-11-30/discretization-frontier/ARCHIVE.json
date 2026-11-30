@@ -1,0 +1,37 @@
+{
+  "base": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+  "archive_sha256": "0e9e6c464d9ca7eee2c7049268c9c58128b482c9c4686f2cb0c4c1e309ea3519",
+  "archive_bytes": 14078595,
+  "payload_files": 3130,
+  "files_by_extension": {
+    ".md": 21,
+    ".txt": 1,
+    ".png": 1,
+    ".geo": 233,
+    ".npz": 975,
+    ".json": 1476,
+    ".py": 86,
+    ".grim": 151,
+    ".sh": 13,
+    ".log": 171,
+    ".csv": 2
+  },
+  "members_by_study": {
+    "FINDINGS.md": 1,
+    "HANDOFF_TO_CLAUDE.txt": 1,
+    "PLAN.md": 1,
+    "REPRODUCE.md": 1,
+    "airfoil": 30,
+    "cfie": 656,
+    "crosscheck": 2,
+    "enrichment": 425,
+    "fdfd": 108,
+    "inventory": 13,
+    "junction": 10,
+    "literature": 17,
+    "localcorner": 472,
+    "mfs": 353,
+    "multipole": 709,
+    "pulse": 331
+  }
+}

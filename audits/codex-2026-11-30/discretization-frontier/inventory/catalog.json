@@ -1,0 +1,275 @@
+[
+  {
+    "path": "airfoil.geo",
+    "sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "class": "2D input",
+    "segments": 19,
+    "line_primitives": 350,
+    "types": {
+      "2": 2,
+      "3": 156,
+      "4": 152,
+      "5": 40
+    },
+    "endpoint_degrees": {
+      "3": 4,
+      "2": 344
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/airfoil.geo",
+    "sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "class": "2D input",
+    "segments": 19,
+    "line_primitives": 350,
+    "types": {
+      "2": 2,
+      "3": 156,
+      "4": 152,
+      "5": 40
+    },
+    "endpoint_degrees": {
+      "3": 4,
+      "2": 344
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/BOR/pec_cylinder_r4_h10_in.geo",
+    "sha256": "288f9ed1a57b7f86b5fbd62bd16955dea5e2283de0a402a55f3108a8f260a6a0",
+    "class": "BoR example"
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/body.geo",
+    "sha256": "f1b6e17756b4cb21b9f96be61e7867bf0fde19337e34e59fc627b5b4f3118d99",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 44,
+    "types": {
+      "2": 44
+    },
+    "endpoint_degrees": {
+      "1": 2,
+      "2": 43
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/coating_examples/2d_outer_envelope.geo",
+    "sha256": "24a9a1ead214978d8068c5c365280f3febb49870cf79b275c7f98d13b4f12663",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 128,
+    "types": {
+      "2": 128
+    },
+    "endpoint_degrees": {
+      "1": 2,
+      "2": 127
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/coating_examples/bor_outer_envelope.geo",
+    "sha256": "e6bae07d5ae88f54c6a97206418d0ff1aec552727b19226ba645202dcff3804b",
+    "class": "BoR example"
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_cosine_taper.geo",
+    "sha256": "97661900de0428dc284214e15f4afcc1de8e1b11535f486ef976be7aaaa171f4",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 2,
+    "types": {
+      "1": 2
+    },
+    "endpoint_degrees": {
+      "1": 2,
+      "2": 1
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_csv_thin_dielectric.geo",
+    "sha256": "a86f0dc0eff61c843c9112ea6ca3ff32fe33227c8f11290c1bc2a3ea11495b3a",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 1,
+    "types": {
+      "1": 1
+    },
+    "endpoint_degrees": {
+      "1": 2
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_exp_taper.geo",
+    "sha256": "3fc7f1c6da2c3a8c117e38e56e28ebe97ac8f395f9e4eced5729c3c94d6c683c",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 2,
+    "types": {
+      "1": 2
+    },
+    "endpoint_degrees": {
+      "1": 2,
+      "2": 1
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_impedance_sheet.geo",
+    "sha256": "e4cc42978e054e61b213223508e83989e0a40a482b6e526e8794295662aca766",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 1,
+    "types": {
+      "1": 1
+    },
+    "endpoint_degrees": {
+      "1": 2
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_linear_taper.geo",
+    "sha256": "dc8dbddca86acc645cf148dfaf8116061561c5d9a3ad9bb24f6bdd67f418845b",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 2,
+    "types": {
+      "1": 2
+    },
+    "endpoint_degrees": {
+      "1": 2,
+      "2": 1
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_thin_dielectric.geo",
+    "sha256": "abee3c8f4f62a677d4dfe7c424b056cccfd9919d61815bf784153afce4169947",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 1,
+    "types": {
+      "1": 1
+    },
+    "endpoint_degrees": {
+      "1": 2
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_csv_ibc.geo",
+    "sha256": "7a264038e59278751136f65f452c45b42d5fec081307db21c5759bf6bc0cf0b6",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "2": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_ibc.geo",
+    "sha256": "1214af0fb686690c18410c3575693dd88cdb9661052a5250e93f3fe52c7b93b6",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "2": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type2_pec.geo",
+    "sha256": "d9f7b3e649a9649038ffff8cbc9960c0843ce48bf47a9b8b5637968d2996be08",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "2": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_bulk_dielectric.geo",
+    "sha256": "ce99331055666f354808e77276c165c74dfbc14ba8e05f264729097e64864f32",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "3": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo",
+    "sha256": "213821818efee7c6e889ea71c95f4feb5c9826855e6c8cc3db452fd83754eec9",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "3": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo",
+    "sha256": "4483713c8291eee4c87f77be387a4a0d3b739d4624fe2a21fd7df900880407b6",
+    "class": "2D input",
+    "segments": 1,
+    "line_primitives": 4,
+    "types": {
+      "3": 4
+    },
+    "endpoint_degrees": {
+      "2": 4
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_ibc_backed_coating.geo",
+    "sha256": "4082a11dd8c9d0b450e68394b305a0ac12bdfd5defdc1b9bc34e1decf5e820e2",
+    "class": "2D input",
+    "segments": 2,
+    "line_primitives": 8,
+    "types": {
+      "3": 4,
+      "4": 4
+    },
+    "endpoint_degrees": {
+      "2": 8
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo",
+    "sha256": "d21d350f3af183377c5aac7a444cf41cd6d5320def3c52c422be3847541706b2",
+    "class": "2D input",
+    "segments": 2,
+    "line_primitives": 8,
+    "types": {
+      "3": 4,
+      "4": 4
+    },
+    "endpoint_degrees": {
+      "2": 8
+    }
+  },
+  {
+    "path": "tools/GHOST/ghost_backend/geometry/geometries/material_examples/type5_two_dielectrics.geo",
+    "sha256": "5d275e41c5efdb274fe5d9c5313a33266ade07b0e1672333a07c56e69980f8bf",
+    "class": "2D input",
+    "segments": 2,
+    "line_primitives": 8,
+    "types": {
+      "3": 4,
+      "5": 4
+    },
+    "endpoint_degrees": {
+      "2": 8
+    }
+  }
+]

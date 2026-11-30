@@ -1,0 +1,9 @@
+# Which methods fit the supplied geometry?
+
+The release contains 21 GEO files across the repository root and GHOST. Two are named BoR inputs and one is a duplicate of the root airfoil. The remaining entries cover 18 byte-distinct 2D files, including example sheets, material pairs, coated shapes and files referencing material tables. This is an inventory of examples, not a statistical survey of user jobs.
+
+On the root airfoil the shipping parser reads 350 straight primitives in 19 segments. The counts are 2 TYPE 2, 156 TYPE 3, 152 TYPE 4 and 40 TYPE 5. Exact endpoint joins yield 344 degree-two vertices and four degree-three vertices. A candidate that requires separate closed obstacles or two nested smooth contours cannot dispatch this input as a whole. The proof-of-concept volume test explicitly reconstructed all the materials at these junctions.
+
+Fitting curves to the existing input can introduce a much larger field error than the numerical method. All four vertices of the distributed 100 mm PEC square lie exactly on the same circle. Replacing the four straight sides by that circle gave a maximum complex discrepancy of 82.4% TE and 56.2% TM from the shipping square at 1 GHz; at 5 GHz the discrepancies were 139% and 142%. Both polarizations were compared at 180 angles against the analytic translated-circle solution, without fitting the phase or scale. The square fields are shipping Automatic solutions; the circle is a different physical object. A small or zero radial residual at supplied vertices does not make the two inputs interchangeable.
+
+Use the project-pinned Python with ROOT pointing to the tested distribution, commit 394f782. Run `python catalog.py "$ROOT"` and `python square.py "$ROOT" 5 /path/to/new-output` from this directory. The three independent frequency jobs, literal-data file digests, unmodified square exports and complex circular comparisons are included.

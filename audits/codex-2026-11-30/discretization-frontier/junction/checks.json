@@ -1,0 +1,152 @@
+{
+  "root_counts": [
+    {
+      "coordinates": [
+        -11.75,
+        -0.0195
+      ],
+      "pol": "TE",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.05850055783490514
+    },
+    {
+      "coordinates": [
+        -11.75,
+        -0.0195
+      ],
+      "pol": "TM",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.4159075972277823
+    },
+    {
+      "coordinates": [
+        -11.75,
+        0.0195
+      ],
+      "pol": "TE",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.05850055783490514
+    },
+    {
+      "coordinates": [
+        -11.75,
+        0.0195
+      ],
+      "pol": "TM",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.4159075972277823
+    },
+    {
+      "coordinates": [
+        -0.4123,
+        -0.2501
+      ],
+      "pol": "TE",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.05850055783490514
+    },
+    {
+      "coordinates": [
+        -0.4123,
+        -0.2501
+      ],
+      "pol": "TM",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.4159075972277823
+    },
+    {
+      "coordinates": [
+        -0.4123,
+        0.2501
+      ],
+      "pol": "TE",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.05850055783490514
+    },
+    {
+      "coordinates": [
+        -0.4123,
+        0.2501
+      ],
+      "pol": "TM",
+      "counts_below_and_around": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "imag_energy_bound_at_real_1": 0.4159075972277823
+    }
+  ],
+  "P1_1GHz_peak_relative_field_change": {
+    "TE": 1.1843871337314277e-07,
+    "TM": 4.130973543644208e-08
+  }
+}

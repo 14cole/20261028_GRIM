@@ -1,0 +1,1018 @@
+{
+  "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+  "materials": {
+    "0": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ],
+    "1": [
+      [
+        101.19,
+        -11.88
+      ],
+      [
+        3.45,
+        -3.47
+      ]
+    ],
+    "2": [
+      [
+        7.41,
+        -0.4
+      ],
+      [
+        2.02,
+        -0.62
+      ]
+    ]
+  },
+  "frequency_checks_GHz": [
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    15.0,
+    18.0
+  ],
+  "branch_count": 4,
+  "rows": [
+    {
+      "coordinates_inch": [
+        -11.75,
+        -0.0195
+      ],
+      "rays": [
+        {
+          "deg": 90.0,
+          "name": "bak",
+          "kind": 2,
+          "ccw": 0,
+          "cw": -1
+        },
+        {
+          "deg": 270.0,
+          "name": "vbotairdie",
+          "kind": 3,
+          "ccw": 1,
+          "cw": 0
+        },
+        {
+          "deg": 358.5558744690641,
+          "name": "bottaper",
+          "kind": 4,
+          "ccw": -1,
+          "cw": 1
+        }
+      ],
+      "hp_protected": true,
+      "walled": true,
+      "field_sectors": [
+        {
+          "deg": 180.0,
+          "medium": 0
+        },
+        {
+          "deg": 88.55587446906414,
+          "medium": 1
+        }
+      ],
+      "pol": {
+        "TE": {
+          "exponent": [
+            0.9626887501683551,
+            -0.0025556857154311395
+          ],
+          "static_flux_exponent": [
+            -0.03731124983164491,
+            -0.0025556857154311395
+          ],
+          "angular_fem_100": [
+            0.9628334934945502,
+            -0.002556867611172071
+          ],
+          "angular_fem_200": [
+            0.962725567921841,
+            -0.002555977101552715
+          ],
+          "transfer_residual": 7.670529784894245e-18,
+          "magnitude_surrogate_shipping_clipped": 0.9626133779968271,
+          "magnitude_surrogate_unclipped": [
+            0.962613377996827,
+            -0.0
+          ]
+        },
+        "TM": {
+          "exponent": [
+            0.5454660814008537,
+            0.03576216449535535
+          ],
+          "static_flux_exponent": [
+            -0.45453391859914627,
+            0.03576216449535535
+          ],
+          "angular_fem_100": [
+            0.5454923985605551,
+            0.035767365989270695
+          ],
+          "angular_fem_200": [
+            0.5454726716871794,
+            0.03576347799792207
+          ],
+          "transfer_residual": 1.0531946766388852e-15,
+          "magnitude_surrogate_shipping_clipped": 0.5555794712412414,
+          "magnitude_surrogate_unclipped": [
+            0.5555794712412414,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "coordinates_inch": [
+        -11.75,
+        0.0195
+      ],
+      "rays": [
+        {
+          "deg": 1.4441255309358443,
+          "name": "toptaper",
+          "kind": 4,
+          "ccw": 1,
+          "cw": -1
+        },
+        {
+          "deg": 90.0,
+          "name": "vtopline",
+          "kind": 3,
+          "ccw": 0,
+          "cw": 1
+        },
+        {
+          "deg": 270.0,
+          "name": "bak",
+          "kind": 2,
+          "ccw": -1,
+          "cw": 0
+        }
+      ],
+      "hp_protected": true,
+      "walled": true,
+      "field_sectors": [
+        {
+          "deg": 88.55587446906415,
+          "medium": 1
+        },
+        {
+          "deg": 180.0,
+          "medium": 0
+        }
+      ],
+      "pol": {
+        "TE": {
+          "exponent": [
+            0.9626887501683551,
+            -0.0025556857154311404
+          ],
+          "static_flux_exponent": [
+            -0.03731124983164491,
+            -0.0025556857154311404
+          ],
+          "angular_fem_100": [
+            0.9628334934953262,
+            -0.002556867611190383
+          ],
+          "angular_fem_200": [
+            0.9627255679205536,
+            -0.0025559771010909803
+          ],
+          "transfer_residual": 3.3265550880279576e-17,
+          "magnitude_surrogate_shipping_clipped": 0.9626133779968271,
+          "magnitude_surrogate_unclipped": [
+            0.962613377996827,
+            0.0
+          ]
+        },
+        "TM": {
+          "exponent": [
+            0.5454660814008537,
+            0.03576216449535534
+          ],
+          "static_flux_exponent": [
+            -0.45453391859914627,
+            0.03576216449535534
+          ],
+          "angular_fem_100": [
+            0.5454923985604747,
+            0.035767365989294225
+          ],
+          "angular_fem_200": [
+            0.5454726716873561,
+            0.03576347799781671
+          ],
+          "transfer_residual": 8.908503349661713e-16,
+          "magnitude_surrogate_shipping_clipped": 0.5555794712412414,
+          "magnitude_surrogate_unclipped": [
+            0.5555794712412415,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "coordinates_inch": [
+        -0.4123,
+        -0.2501
+      ],
+      "rays": [
+        {
+          "deg": 12.925999124705951,
+          "name": "botadbump11",
+          "kind": 5,
+          "ccw": 1,
+          "cw": 2
+        },
+        {
+          "deg": 190.7210962734372,
+          "name": "botad",
+          "kind": 3,
+          "ccw": 0,
+          "cw": 1
+        },
+        {
+          "deg": 282.97075746977055,
+          "name": "vbotdieairp",
+          "kind": 3,
+          "ccw": 2,
+          "cw": 0
+        }
+      ],
+      "hp_protected": true,
+      "walled": false,
+      "field_sectors": [
+        {
+          "deg": 177.79509714873126,
+          "medium": 1
+        },
+        {
+          "deg": 92.24966119633335,
+          "medium": 0
+        },
+        {
+          "deg": 89.95524165493538,
+          "medium": 2
+        }
+      ],
+      "pol": {
+        "TE": {
+          "exponent": [
+            0.9090552438012086,
+            -0.0017239571189813388
+          ],
+          "static_flux_exponent": [
+            -0.09094475619879139,
+            -0.0017239571189813388
+          ],
+          "angular_fem_100": [
+            0.909179487560127,
+            -0.0017246780531826726
+          ],
+          "angular_fem_200": [
+            0.9090860783828107,
+            -0.001724131013103154
+          ],
+          "transfer_residual": 1.807312143953211e-15,
+          "magnitude_surrogate_shipping_clipped": 0.909080675385191,
+          "magnitude_surrogate_unclipped": [
+            0.9090806753851911,
+            -0.0
+          ]
+        },
+        "TM": {
+          "exponent": [
+            0.893744750435606,
+            0.019607994779541657
+          ],
+          "static_flux_exponent": [
+            -0.10625524956439403,
+            0.019607994779541657
+          ],
+          "angular_fem_100": [
+            0.8938619167348202,
+            0.019615416008617406
+          ],
+          "angular_fem_200": [
+            0.8937740835801362,
+            0.01960995552062929
+          ],
+          "transfer_residual": 4.965068306494546e-16,
+          "magnitude_surrogate_shipping_clipped": 0.9032059462063533,
+          "magnitude_surrogate_unclipped": [
+            0.9032059462063533,
+            -0.0
+          ]
+        }
+      }
+    },
+    {
+      "coordinates_inch": [
+        -0.4123,
+        0.2501
+      ],
+      "rays": [
+        {
+          "deg": 77.02924253022942,
+          "name": "vtopdieair",
+          "kind": 3,
+          "ccw": 0,
+          "cw": 2
+        },
+        {
+          "deg": 169.2789037265628,
+          "name": "topad",
+          "kind": 3,
+          "ccw": 1,
+          "cw": 0
+        },
+        {
+          "deg": 347.0740008752941,
+          "name": "topadbump11",
+          "kind": 5,
+          "ccw": 2,
+          "cw": 1
+        }
+      ],
+      "hp_protected": true,
+      "walled": false,
+      "field_sectors": [
+        {
+          "deg": 92.24966119633338,
+          "medium": 0
+        },
+        {
+          "deg": 177.79509714873126,
+          "medium": 1
+        },
+        {
+          "deg": 89.95524165493534,
+          "medium": 2
+        }
+      ],
+      "pol": {
+        "TE": {
+          "exponent": [
+            0.9090552438012088,
+            -0.0017239571189813414
+          ],
+          "static_flux_exponent": [
+            -0.09094475619879117,
+            -0.0017239571189813414
+          ],
+          "angular_fem_100": [
+            0.9091794875599093,
+            -0.0017246780533697415
+          ],
+          "angular_fem_200": [
+            0.9090860783835707,
+            -0.0017241310124724014
+          ],
+          "transfer_residual": 1.3329179921125024e-15,
+          "magnitude_surrogate_shipping_clipped": 0.9090806753851912,
+          "magnitude_surrogate_unclipped": [
+            0.9090806753851912,
+            -0.0
+          ]
+        },
+        "TM": {
+          "exponent": [
+            0.893744750435606,
+            0.019607994779541643
+          ],
+          "static_flux_exponent": [
+            -0.10625524956439403,
+            0.019607994779541643
+          ],
+          "angular_fem_100": [
+            0.8938619167347959,
+            0.0196154160086518
+          ],
+          "angular_fem_200": [
+            0.8937740835802037,
+            0.019609955520558272
+          ],
+          "transfer_residual": 2.7755575615628914e-16,
+          "magnitude_surrogate_shipping_clipped": 0.9032059462063533,
+          "magnitude_surrogate_unclipped": [
+            0.9032059462063533,
+            -0.0
+          ]
+        }
+      }
+    }
+  ],
+  "shipping_specified_global_P1_input_mesh": {
+    "1.0": {
+      "panels": 1962,
+      "minimum_wavelength_m": 0.01342669585570839,
+      "trial_panels_local_complex_TM_at_two_triples": 1968,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5182151084168076,
+            0.0006349476738440762
+          ],
+          "shipping_touching_panel_lengths_m": [
+            3.095624999999998e-05,
+            3.968422961526968e-05,
+            4.762500000000003e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.095624999999998e-05,
+            3.968422961526968e-05,
+            4.762500000000003e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5182151084168076,
+            0.0006349476738440762
+          ],
+          "shipping_touching_panel_lengths_m": [
+            3.095624999999998e-05,
+            3.968422961526968e-05,
+            4.762500000000003e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.095624999999998e-05,
+            3.968422961526968e-05,
+            4.762500000000003e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0005714763634000971,
+            0.0006058886698994299,
+            0.0006358731596788769
+          ],
+          "trial_touching_panel_lengths_m": [
+            0.00028573818170004857,
+            0.0003029443349497149,
+            0.0003179365798394376
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0005714763634000971,
+            0.0006058886698994299,
+            0.0006358731596788769
+          ],
+          "trial_touching_panel_lengths_m": [
+            0.00028573818170004857,
+            0.0003029443349497149,
+            0.0003179365798394376
+          ]
+        }
+      ]
+    },
+    "2.0": {
+      "panels": 3802,
+      "minimum_wavelength_m": 0.006713347927854195,
+      "trial_panels_local_complex_TM_at_two_triples": 3808,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412414,
+            0.00033418298623372433
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.0886436639630227e-05,
+            2.3812499999999962e-05,
+            3.095624999999998e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.0886436639630227e-05,
+            2.3812499999999962e-05,
+            3.095624999999998e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412414,
+            0.00033418298623372433
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.0886436639630227e-05,
+            2.3812499999999962e-05,
+            3.095624999999998e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.0886436639630227e-05,
+            2.3812499999999962e-05,
+            3.095624999999998e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0003179365798394376,
+            0.0003231406239463626,
+            0.0003265579219429124
+          ],
+          "trial_touching_panel_lengths_m": [
+            0.00015896828991971868,
+            0.00016157031197318046,
+            0.0001632789609714562
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0003179365798394376,
+            0.0003231406239463626,
+            0.0003265579219429133
+          ],
+          "trial_touching_panel_lengths_m": [
+            0.00015896828991971868,
+            0.00016157031197318046,
+            0.0001632789609714562
+          ]
+        }
+      ]
+    },
+    "5.0": {
+      "panels": 9448,
+      "minimum_wavelength_m": 0.002685339171141678,
+      "trial_panels_local_complex_TM_at_two_triples": 9454,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412414,
+            0.00013228076538418255
+          ],
+          "shipping_touching_panel_lengths_m": [
+            7.73906250000001e-06,
+            7.937500000000024e-06,
+            8.267547836512205e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            7.73906250000001e-06,
+            7.937500000000024e-06,
+            8.267547836512205e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412414,
+            0.00013228076538418255
+          ],
+          "shipping_touching_panel_lengths_m": [
+            7.73906250000001e-06,
+            7.937500000000024e-06,
+            8.267547836512205e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            7.73906250000001e-06,
+            7.937500000000024e-06,
+            8.267547836512205e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0001271746319357758,
+            0.00013100295565393044,
+            0.00013446502668237623
+          ],
+          "trial_touching_panel_lengths_m": [
+            6.35873159678879e-05,
+            6.550147782696514e-05,
+            6.723251334118812e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            0.0001271746319357758,
+            0.0001310029556539306,
+            0.0001344650266823754
+          ],
+          "trial_touching_panel_lengths_m": [
+            6.35873159678879e-05,
+            6.55014778269653e-05,
+            6.723251334118812e-05
+          ]
+        }
+      ]
+    },
+    "10.0": {
+      "panels": 18764,
+      "minimum_wavelength_m": 0.001342669585570839,
+      "trial_panels_local_complex_TM_at_two_triples": 18770,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412412,
+            6.683659724674487e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            3.869531250000032e-06,
+            3.9687499999999576e-06,
+            4.177287327926045e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.869531250000032e-06,
+            3.9687499999999576e-06,
+            4.177287327926045e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412412,
+            6.683659724674487e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            3.869531250000032e-06,
+            3.9687499999999576e-06,
+            4.177287327926045e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.869531250000032e-06,
+            3.9687499999999576e-06,
+            4.177287327926045e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            6.35873159678879e-05,
+            6.531158438858265e-05,
+            6.639875834514358e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.17936579839431e-05,
+            3.2655792194290904e-05,
+            3.319937917257272e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            6.35873159678879e-05,
+            6.531158438858265e-05,
+            6.639875834514358e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            3.17936579839431e-05,
+            3.2655792194290904e-05,
+            3.319937917257272e-05
+          ]
+        }
+      ]
+    },
+    "15.0": {
+      "panels": 28082,
+      "minimum_wavelength_m": 0.0008951130570472261,
+      "trial_panels_local_complex_TM_at_two_triples": 28088,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412405,
+            4.471462491859692e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.579687500000021e-06,
+            2.645833333333341e-06,
+            2.79466405740007e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.579687500000021e-06,
+            2.645833333333341e-06,
+            2.79466405740007e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412405,
+            4.471462491859692e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.579687500000021e-06,
+            2.645833333333341e-06,
+            2.79466405740007e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.579687500000021e-06,
+            2.645833333333341e-06,
+            2.79466405740007e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            4.239154397859256e-05,
+            4.395972026154617e-05,
+            4.4468893203628575e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.1195771989295338e-05,
+            2.1979860130773274e-05,
+            2.2234446601814288e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            4.239154397859256e-05,
+            4.395972026154617e-05,
+            4.4468893203628575e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.1195771989295338e-05,
+            2.1979860130773274e-05,
+            2.2234446601814288e-05
+          ]
+        }
+      ]
+    },
+    "18.0": {
+      "panels": 33684,
+      "minimum_wavelength_m": 0.000745927547539355,
+      "trial_panels_local_complex_TM_at_two_triples": 33690,
+      "added_panels": 6,
+      "vertices": [
+        {
+          "coordinates_inch": [
+            -11.75,
+            -0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412423,
+            3.713144291485826e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.164772727272714e-06,
+            2.211160714285748e-06,
+            2.320715182156473e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.164772727272714e-06,
+            2.211160714285748e-06,
+            2.320715182156473e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -11.75,
+            0.0195
+          ],
+          "sharp_value": [
+            0.5555794712412423,
+            3.713144291485826e-05
+          ],
+          "shipping_touching_panel_lengths_m": [
+            2.164772727272714e-06,
+            2.211160714285748e-06,
+            2.320715182156473e-06
+          ],
+          "trial_touching_panel_lengths_m": [
+            2.164772727272714e-06,
+            2.211160714285748e-06,
+            2.320715182156473e-06
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            -0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            3.686944280000639e-05,
+            3.72854566091957e-05,
+            3.7404303510522755e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            1.843472140000342e-05,
+            1.864272830459785e-05,
+            1.8702151755261377e-05
+          ]
+        },
+        {
+          "coordinates_inch": [
+            -0.4123,
+            0.2501
+          ],
+          "sharp_value": null,
+          "shipping_touching_panel_lengths_m": [
+            3.686944280000639e-05,
+            3.72854566091957e-05,
+            3.7404303510522755e-05
+          ],
+          "trial_touching_panel_lengths_m": [
+            1.843472140000342e-05,
+            1.864272830459785e-05,
+            1.8702151755261377e-05
+          ]
+        }
+      ]
+    }
+  },
+  "analytic_controls": [
+    {
+      "test": "homogeneous periodic full circle",
+      "pol": "TE",
+      "analytic": [
+        1.0,
+        0.0
+      ],
+      "computed": [
+        0.9999999997041815,
+        0.0
+      ],
+      "error": 2.958184808221631e-10
+    },
+    {
+      "test": "homogeneous PEC 270-degree wedge",
+      "pol": "TE",
+      "analytic": [
+        0.6666666666666666,
+        0.0
+      ],
+      "computed": [
+        0.6666666666666667,
+        -1.3547389144226422e-18
+      ],
+      "error": 1.1103056769018413e-16
+    },
+    {
+      "test": "90/180 degree transmission wedge ending on PEC",
+      "pol": "TE",
+      "analytic": [
+        0.8437411749688909,
+        -0.02110969659017732
+      ],
+      "computed": [
+        0.8437411749688908,
+        -0.021109696590177324
+      ],
+      "error": 1.1107649934270853e-16
+    },
+    {
+      "test": "90/180 degree transmission wedge reversed contrast",
+      "pol": "TE",
+      "analytic": [
+        0.5984281443433123,
+        0.02828502034001607
+      ],
+      "computed": [
+        0.5984281443433122,
+        0.02828502034001607
+      ],
+      "error": 1.1102230246251565e-16
+    },
+    {
+      "test": "homogeneous periodic full circle",
+      "pol": "TM",
+      "analytic": [
+        1.0,
+        0.0
+      ],
+      "computed": [
+        0.9999999997041815,
+        0.0
+      ],
+      "error": 2.958184808221631e-10
+    },
+    {
+      "test": "homogeneous PEC 270-degree wedge",
+      "pol": "TM",
+      "analytic": [
+        0.6666666666666666,
+        0.0
+      ],
+      "computed": [
+        0.6666666666666667,
+        2.9009508605614035e-19
+      ],
+      "error": 1.1102268146301127e-16
+    },
+    {
+      "test": "90/180 degree transmission wedge ending on PEC",
+      "pol": "TM",
+      "analytic": [
+        0.5370374358741623,
+        0.01002499519032976
+      ],
+      "computed": [
+        0.5370374358741623,
+        0.010024995190329759
+      ],
+      "error": 1.734723475976807e-18
+    },
+    {
+      "test": "90/180 degree transmission wedge reversed contrast",
+      "pol": "TM",
+      "analytic": [
+        0.7422887145260466,
+        -0.0371777399421127
+      ],
+      "computed": [
+        0.7422887145260466,
+        -0.0371777399421127
+      ],
+      "error": 0.0
+    }
+  ]
+}
