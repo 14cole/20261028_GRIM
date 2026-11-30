@@ -44,3 +44,13 @@ def tri(variant="real"):
         ch = [([A_, P[1], P[2], B_, P[3], P[4], P[5]], 1, 0), ([P[5], P[0], A_], 3, 0), ([J, A_], 1, 3), ([J, P[5]], 3, 1)]; media = {1: media[1], 3: media[3]}
     if variant == "reversed": ch = [(pts[::-1], right, left) for pts, left, right in ch][::-1]
     return ch, media
+
+
+def codex_junction(variant="contrast"):
+    """Codex's oblique two-material seam (junction/witness.py; geometry and media copied from its source), 5 GHz."""
+    NW, NE, SW, SE = np.array([-.034, .021]), np.array([.035, .019]), np.array([-.027, -.022]), np.array([.039, -.019])
+    top, bottom = np.array([-.004, .018]), np.array([.006, -.025]); m1, m2 = (2.7 - .11j, 1.1 - .025j), (5.4 - .34j, 1.45 - .12j)
+    if variant == "plain": return [([bottom, SW, NW, top, NE, SE, bottom], 0, 1)], {1: m1}
+    ch = [([bottom, SW, NW, top], 0, 1), ([top, NE, SE, bottom], 0, 2), ([bottom, top], 1, 2)]
+    if variant == "reverse": ch[2] = ([top, bottom], 2, 1)
+    return ch, {1: m1, 2: m1 if variant == "equal" else m2}

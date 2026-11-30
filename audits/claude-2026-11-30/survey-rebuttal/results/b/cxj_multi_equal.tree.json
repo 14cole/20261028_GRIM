@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "codex_junction",
+  "equal",
+  "5.0",
+  "8",
+  "10",
+  "results/b/cxj_multi_equal"
+ ],
+ "wall_s": 42.045993626999916,
+ "tree_peak_mib": 556.6875,
+ "exit": 0
+}

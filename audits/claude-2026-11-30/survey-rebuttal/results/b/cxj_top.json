@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "codex_junction",
+  "contrast",
+  "5.0",
+  "12",
+  "16",
+  "results/b/cxj_top"
+ ],
+ "order": 12,
+ "depth": 16,
+ "panels": 248,
+ "unknowns": 5952,
+ "assembly_s": 10.3863757049985,
+ "condition_1": 847328201.2311991,
+ "projections": 0,
+ "facing_bisections": 0,
+ "published": true,
+ "guard": 0.14928573684517835,
+ "inner_wall_s": 104.3652301159982
+}

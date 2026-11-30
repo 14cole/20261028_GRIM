@@ -1,0 +1,30 @@
+{
+ "codex_contrast_p3_1100_vs_multi_top": {
+  "TE": 9.43e-09,
+  "TM": 7.72e-10
+ },
+ "codex_contrast_p3_1800_vs_multi_top": {
+  "TE": 2.03e-08,
+  "TM": 1.84e-09
+ },
+ "codex_contrast_p2_1100_vs_multi_top": {
+  "TE": 8.57e-08,
+  "TM": 6.33e-08
+ },
+ "multi_8_10_vs_top": {
+  "TE": 1.12e-09,
+  "TM": 1.37e-10
+ },
+ "multi_reverse": {
+  "TE": 7.05e-15,
+  "TM": 6.01e-15
+ },
+ "multi_equal_vs_plain": {
+  "TE": 5.02e-11,
+  "TM": 2.38e-11
+ },
+ "codex_plain_vs_multi_plain": {
+  "TE": 1.77e-08,
+  "TM": 7.8e-10
+ }
+}

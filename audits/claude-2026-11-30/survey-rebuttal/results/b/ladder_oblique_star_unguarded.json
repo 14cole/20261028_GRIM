@@ -1,0 +1,55 @@
+{
+ "argv": [
+  "ladder",
+  "oblique",
+  "-",
+  "4.5784719005975205",
+  "1e-3",
+  "noguard",
+  "results/b/ladder_oblique_star_unguarded"
+ ],
+ "guard": 1.0194605372729012e-07,
+ "levels": [
+  {
+   "order": 6,
+   "depth": 6,
+   "panels": 219,
+   "unknowns": 2034,
+   "assembly_s": 2.477924983999401,
+   "condition_1": 13063189223.957539,
+   "projections": 3,
+   "facing_bisections": 20
+  },
+  {
+   "order": 8,
+   "depth": 10,
+   "panels": 307,
+   "unknowns": 3864,
+   "assembly_s": 8.058672072000263,
+   "condition_1": 845529656028.4386,
+   "projections": 3,
+   "facing_bisections": 20,
+   "change": {
+    "TE": 0.020260992062153795,
+    "TM": 0.034841960933066234
+   }
+  },
+  {
+   "order": 10,
+   "depth": 14,
+   "panels": 395,
+   "unknowns": 6270,
+   "assembly_s": 19.166013289999682,
+   "condition_1": NaN,
+   "projections": 3,
+   "facing_bisections": 20,
+   "change": {
+    "TE": 0.011230550304118462,
+    "TM": 0.00667842285543832
+   }
+  }
+ ],
+ "published": false,
+ "refusal": "ladder exhausted without meeting the change limit",
+ "inner_wall_s": 71.34528911400048
+}

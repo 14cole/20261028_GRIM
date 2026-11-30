@@ -1,0 +1,63 @@
+{
+  "fixture": "contrast",
+  "GHz": 5.0,
+  "degree": 2,
+  "max_side_m": 0.0011,
+  "dyadic_depth": 6,
+  "wall_s": 2.754151147999437,
+  "peak_MiB": 182.81640625,
+  "panel_count": 326,
+  "dense_largest_system": 1310,
+  "condition_est_max": 184263.1288023398,
+  "residual_norm_max": 4.258467844009426e-14,
+  "quality_gate": {
+    "passed": true,
+    "channels": {
+      "VV": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 3.5773759249431804e-14,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 184263.1288023398,
+          "condition_est_gate_value": 184263.1288023398,
+          "condition_est_computed": true,
+          "warnings_count": 1
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      },
+      "HH": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 4.258467844009426e-14,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 150999.18949775476,
+          "condition_est_gate_value": 150999.18949775476,
+          "condition_est_computed": true,
+          "warnings_count": 1
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      }
+    },
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+  }
+}

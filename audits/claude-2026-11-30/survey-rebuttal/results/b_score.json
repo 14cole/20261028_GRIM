@@ -1,6 +1,15 @@
 {
  "held_3": {
   "spread_same_family": "FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.003e-09 after depth 24 for panels [ 0.02604687 -0.01628222]-[ 0.02609296 -0.01630203] / [ 0.02609375 -0.01630237]-[ 0.0261875  -0.01634267]. Refine the boundary mesh.",
+  "spread_cross_family": {
+   "TE": 1.8676629609172573e-08,
+   "TM": 4.086229491715657e-08
+  },
+  "top_cost": [
+   113.0,
+   4877
+  ],
+  "top_unknowns": 10690,
   "ref_cost": [
    6.3,
    612
@@ -139,6 +148,15 @@
    "TE": 1.0626796607702244e-07,
    "TM": 4.644955881619944e-07
   },
+  "spread_cross_family": {
+   "TE": 3.791292562670163e-08,
+   "TM": 3.077979389478894e-08
+  },
+  "top_cost": [
+   44.1,
+   2154
+  ],
+  "top_unknowns": 6520,
   "ref_cost": [
    14.1,
    794
@@ -340,6 +358,65 @@
     110
    ],
    "levels": []
+  },
+  "ladder_unguarded": {
+   "err": null,
+   "levels_err": {
+    "L0_TE": 0.023527587197352103,
+    "L0_TM": 0.028555267146179716,
+    "L1_TE": 0.011221839878694583,
+    "L1_TM": 0.006425299232689915,
+    "L2_TE": 0.00010936745276772106,
+    "L2_TM": 0.000257596225257402
+   },
+   "refusal": "ladder exhausted without meeting the change limit",
+   "guard": 1.0194605372729012e-07,
+   "published_level": null,
+   "cost": [
+    71.4,
+    2117
+   ],
+   "levels": [
+    {
+     "order": 6,
+     "depth": 6,
+     "panels": 219,
+     "unknowns": 2034,
+     "assembly_s": 2.477924983999401,
+     "condition_1": 13063189223.957539,
+     "projections": 3,
+     "facing_bisections": 20,
+     "change": null
+    },
+    {
+     "order": 8,
+     "depth": 10,
+     "panels": 307,
+     "unknowns": 3864,
+     "assembly_s": 8.058672072000263,
+     "condition_1": 845529656028.4386,
+     "projections": 3,
+     "facing_bisections": 20,
+     "change": {
+      "TE": 0.020260992062153795,
+      "TM": 0.034841960933066234
+     }
+    },
+    {
+     "order": 10,
+     "depth": 14,
+     "panels": 395,
+     "unknowns": 6270,
+     "assembly_s": 19.166013289999682,
+     "condition_1": NaN,
+     "projections": 3,
+     "facing_bisections": 20,
+     "change": {
+      "TE": 0.011230550304118462,
+      "TM": 0.00667842285543832
+     }
+    }
+   ]
   }
  },
  "oblique_near": {
@@ -410,6 +487,52 @@
     109
    ],
    "levels": []
+  },
+  "ladder_unguarded": {
+   "err": {
+    "TE": 1.6020695728604546e-07,
+    "TM": 1.515634122440199e-07
+   },
+   "levels_err": {
+    "L0_TE": 9.162918065519724e-06,
+    "L0_TM": 1.1286403634999639e-05,
+    "L1_TE": 1.6020695728604546e-07,
+    "L1_TM": 1.515634122440199e-07
+   },
+   "refusal": null,
+   "guard": 0.001279209149807225,
+   "published_level": 1,
+   "cost": [
+    32.1,
+    1252
+   ],
+   "levels": [
+    {
+     "order": 6,
+     "depth": 6,
+     "panels": 219,
+     "unknowns": 2034,
+     "assembly_s": 2.4455531630010228,
+     "condition_1": 1258208.8001950986,
+     "projections": 3,
+     "facing_bisections": 20,
+     "change": null
+    },
+    {
+     "order": 8,
+     "depth": 10,
+     "panels": 307,
+     "unknowns": 3864,
+     "assembly_s": 7.680812286000219,
+     "condition_1": 7531992.61627771,
+     "projections": 3,
+     "facing_bisections": 20,
+     "change": {
+      "TE": 9.02036138189141e-06,
+      "TM": 1.1135463012285346e-05
+     }
+    }
+   ]
   }
  },
  "oblique_off": {
@@ -417,6 +540,15 @@
    "TE": 3.8696721330152756e-07,
    "TM": 7.853388863878743e-08
   },
+  "spread_cross_family": {
+   "TE": 1.7045973818203695e-08,
+   "TM": 2.3768084212152063e-08
+  },
+  "top_cost": [
+   40.2,
+   2040
+  ],
+  "top_unknowns": 6270,
   "ref_cost": [
    4.2,
    426
@@ -555,6 +687,15 @@
    "TE": 3.088982500331786e-08,
    "TM": 8.770518387166323e-08
   },
+  "spread_cross_family": {
+   "TE": 6.257525946187214e-09,
+   "TM": 1.3180641065255041e-08
+  },
+  "top_cost": [
+   61.8,
+   3145
+  ],
+  "top_unknowns": 8808,
   "ref_cost": [
    3.9,
    335

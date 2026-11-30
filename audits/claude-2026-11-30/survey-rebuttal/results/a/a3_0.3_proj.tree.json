@@ -1,0 +1,11 @@
+{
+ "command": [
+  "python3",
+  "parta.py",
+  "a3_0.3_proj",
+  "results/a/a3_0.3_proj"
+ ],
+ "wall_s": 9.559815328000695,
+ "tree_peak_mib": 307.57421875,
+ "exit": 0
+}

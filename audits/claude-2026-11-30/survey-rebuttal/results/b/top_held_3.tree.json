@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python3",
+  "job.py",
+  "multi",
+  "held",
+  "-",
+  "3.0",
+  "10",
+  "14",
+  "results/b/top_held_3"
+ ],
+ "wall_s": 112.95484574599868,
+ "tree_peak_mib": 4876.65234375,
+ "exit": 0
+}

@@ -1,0 +1,13 @@
+{
+ "job": "a3_0.3_refg5",
+ "wall_s": 2.110159804000432,
+ "backend": "cpu",
+ "panels": 456,
+ "unknowns": 1368,
+ "degree": 3,
+ "certified": false,
+ "residual": 4.181126375898087e-14,
+ "quality_passed": true,
+ "ok": true,
+ "inner_wall_s": 2.5322550969995063
+}

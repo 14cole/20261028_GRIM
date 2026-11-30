@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "oblique",
+  "-",
+  "3.0",
+  "10",
+  "14",
+  "results/b/top_oblique_3"
+ ],
+ "order": 10,
+ "depth": 14,
+ "panels": 404,
+ "unknowns": 6520,
+ "assembly_s": 22.97762298899943,
+ "condition_1": NaN,
+ "projections": 6,
+ "facing_bisections": 21,
+ "published": true,
+ "guard": 0.11686689410264864,
+ "inner_wall_s": 44.065804799000034
+}

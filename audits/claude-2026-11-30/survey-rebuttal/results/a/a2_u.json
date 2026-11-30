@@ -1,0 +1,8 @@
+{
+ "job": "a2_u",
+ "default_points": 64,
+ "inside_conductor": 14,
+ "in_air": 50,
+ "ok": true,
+ "inner_wall_s": 2.641828460000397
+}

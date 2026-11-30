@@ -1,0 +1,14 @@
+{
+ "job": "a2_refg_0.001",
+ "ghz": 14.146484352025574,
+ "wall_s": 4.472615463000693,
+ "backend": "cpu",
+ "panels": 784,
+ "unknowns": 2352,
+ "degree": 3,
+ "certified": false,
+ "residual": 8.3559678993986365e-16,
+ "quality_passed": true,
+ "ok": true,
+ "inner_wall_s": 4.790478072000042
+}

@@ -1,0 +1,41 @@
+{
+ "argv": [
+  "ladder",
+  "oblique",
+  "-",
+  "4.583050372498118",
+  "1e-3",
+  "noguard",
+  "results/b/ladder_oblique_near_unguarded"
+ ],
+ "guard": 0.001279209149807225,
+ "levels": [
+  {
+   "order": 6,
+   "depth": 6,
+   "panels": 219,
+   "unknowns": 2034,
+   "assembly_s": 2.4455531630010228,
+   "condition_1": 1258208.8001950986,
+   "projections": 3,
+   "facing_bisections": 20
+  },
+  {
+   "order": 8,
+   "depth": 10,
+   "panels": 307,
+   "unknowns": 3864,
+   "assembly_s": 7.680812286000219,
+   "condition_1": 7531992.61627771,
+   "projections": 3,
+   "facing_bisections": 20,
+   "change": {
+    "TE": 9.02036138189141e-06,
+    "TM": 1.1135463012285346e-05
+   }
+  }
+ ],
+ "published": true,
+ "published_level": 1,
+ "inner_wall_s": 32.03337722200013
+}

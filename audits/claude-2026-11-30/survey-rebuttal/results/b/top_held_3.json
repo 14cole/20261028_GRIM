@@ -1,0 +1,22 @@
+{
+ "argv": [
+  "multi",
+  "held",
+  "-",
+  "3.0",
+  "10",
+  "14",
+  "results/b/top_held_3"
+ ],
+ "order": 10,
+ "depth": 14,
+ "panels": 660,
+ "unknowns": 10690,
+ "assembly_s": 39.41948485000103,
+ "condition_1": NaN,
+ "projections": 11,
+ "facing_bisections": 90,
+ "published": true,
+ "guard": 0.11958253401255363,
+ "inner_wall_s": 112.8463739710005
+}
