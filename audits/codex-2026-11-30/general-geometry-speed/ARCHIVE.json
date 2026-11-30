@@ -1,0 +1,17 @@
+{
+  "sha256": "f1d78cb6d7359f3cc7faf908aeed18ed3733ff42877b9536709405c24b97e130",
+  "bytes": 47142376,
+  "payload_files": 385,
+  "by_directory": {
+    "REPRODUCE.md": 1,
+    "REVIEW.md": 1,
+    "apply_counts": 6,
+    "compressed": 42,
+    "dense": 112,
+    "moments": 173,
+    "prior": 1,
+    "shared": 42,
+    "transfer": 7
+  },
+  "main": "394f7826bd80e69c71cd0d749424bcf45331c0be"
+}

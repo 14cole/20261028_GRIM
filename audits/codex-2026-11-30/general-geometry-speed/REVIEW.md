@@ -1,0 +1,33 @@
+# Faster fresh GHOST solves on arbitrary 2D geometry
+
+**Prioritize the cost of building the matrix on large Compressed jobs.** The evidence for a 57× gain in the previous review required many separated copies of the same part, an input regime absent from the 18 distinct shipped 2D examples. This study instead measures work that applies to unequal parts, continuous outlines, multiple materials, narrow gaps and connected junctions. Each new test starts with the supplied geometry and retains all requested monostatic directions. The method also needs to retain its numerical checks if the result is to be distributed.
+
+## Where a substantial speed gain could come from
+
+| Measured job | Time to build the Compressed operator | Share of measured time | Overall speedup *if* the build time were cut in half |
+|---|---:|---:|---:|
+| Current native 2 GHz airfoil, fixed P2, 180 angles | 9.71 of 12.39 s | 78% | 1.64× |
+| Archived 15 GHz airfoil, certified, 180 angles | 172.7 of 261.6 s | 66% | 1.49× |
+| Archived unequal eccentric coated conductors, 10 GHz | 26.6 of 35.9 s | 74% | 1.59× |
+
+The final column is a calculation, using elapsed time divided by elapsed time minus half the assembly time. It assumes unchanged costs elsewhere. The first denominator is profiled solver time. The other two come from earlier jobs and hosts. These ratios indicate where an engineering change has room to matter. They do not measure an available optimization. Dense needs its own breakdown. For example, the earlier 5 GHz airfoil Dense run spent 19.1 s factoring and 9.2 s on operators. GHOST already reuses each factorization across all incident directions for its mesh, frequency and polarization. [New profile](compressed/REVIEW.md) · [Historical timings, source versions and tested alternatives](prior/REVIEW.md)
+
+## Fresh experiments
+
+1. **Dense native integration.** A compiled candidate evaluates far-panel coefficient channels together while preserving the original quadrature and arithmetic checks. Comparisons include a connected junction, a near PEC/dielectric pair, distinct conductors and asymmetric smooth PEC and magnetic dielectric bodies. On the connected job, the modified native section fell from 0.711 to 0.609 s in a roughly 6.8 s job. The overall timing ranges overlapped on every fixed-mesh input. A second set of Standard Automatic jobs on all five geometries spent 0.33–1.49 s on operator assembly and 0.01–0.06 s applying the factors to the angular right-hand sides. Field and numerical checks matched. [Dense patch, tests and results](dense/REVIEW.md)
+
+2. **Compressed near-panel integration.** Smaller matrix-multiplication groups eliminated padded rows in an existing quadrature calculation. On the 2 GHz airfoil this section fell from 1.272 to 0.939 CPU s. The fresh-job medians were 13.34 and 13.09 s. The ranges overlapped on both the airfoil and the coated four-junction case. Both polarizations and all 180-angle fields matched bit for bit. Keep the shipping setting. [Component and whole-job measurements](compressed/REVIEW.md)
+
+3. **Illumination and observation for every straight P2/P3 panel.** GHOST can compute these integrals analytically for arbitrary panel orientations, material arrangements and requested views. A compiled Legendre/spherical-Bessel version preserved the maximum overintegrated moment discrepancy within 1.2e−14 of the element length. It affects a small part of measured whole-job time and the shipping P1 path already has analytic integrals. [Full Automatic runs and fixed-mesh control](moments/REVIEW.md)
+
+4. **Sharing a numerical basis between different groups of interactions.** This requires no recurring shape. We found shared structure on three dissimilar geometries, both polarizations. Applying the distant interactions to 180 simultaneous complex vectors was 1.47–2.17× faster than the packed shipping control, with relative differences below 5.5e−13. Storing the representation cut 29–50% of far-factor storage, equivalent to 5.7–13.1% of retained operator bytes. But all multiplications this change could speed up took only **0.81% of the complete airfoil solve and 1.55% of the unequal coated-body solve**. Converting finished matrices costs more than it saves on these jobs. [Isolated test and physical factors](shared/REVIEW.md) · [Every eligible multiplication in two full solves](apply_counts/REVIEW.md)
+
+5. **Construct fewer original interactions.** I used one or two receiver groups to choose source columns for previously unseen groups. The candidate depends only on data from the current, arbitrary shape. Even in an optimistic test that supplied training data for free, the two-partner method reconstructed only **107 of 274** held-out blocks within a relative 1e−8. One coated-case block was about 70% wrong. An additional sampled check approved a block that exceeded its target by more than 1,000×. These are errors in individual matrix blocks, not measured errors in a user's scattered field. Reject this blind sample-transfer rule. [Physical witness, experiment and data](transfer/REVIEW.md)
+
+## Recommendation
+
+Use fresh, end-to-end jobs as the decision metric for future candidates. Match the geometry, mesh policy, materials, requested angles, field accuracy and numerical quality gates. Include the cost of refusals and retries for Automatic. Keep both polarizations and raw complex fields. Carry asymmetric conducting, dielectric, coated and junction inputs, and include cases where neither symmetry nor shape reuse is available.
+
+The remaining specific assembly lead is to choose samples that distinguish material/interface and source–receiver direction, then enrich or fall back on blocks that fail independent checks. It is an open experiment. For an assembly change, first count how many expensive interactions it avoids and compare their replacements to independently evaluated entries. Then measure a complete solve on hard and ordinary geometries. For a Dense change, measure factorization separately before optimizing another angular or geometry loop. A specialized backend or faster local loop alone cannot establish a generally faster product. The previously measured FMM prototype saved memory on a large 180-angle run while taking about 9.5× the wall time of Compressed. [Prior evidence](prior/REVIEW.md)
+
+All new jobs used the Linux native CPU backend on one compute thread per worker. Several experiments shared a host with four CPU equivalents. Neither Windows nor a physical 32 GB desktop was benchmarked in this round. Geometry coverage is limited to the cases described here. Production main was `394f7826bd80e69c71cd0d749424bcf45331c0be`. The branch contains research material only. [Reproduction and raw data](REPRODUCE.md)

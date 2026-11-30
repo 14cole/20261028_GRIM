@@ -1,0 +1,138 @@
+{
+  "held": {
+    "64": {
+      "trials": [
+        {
+          "wall": 2.6613998350003385,
+          "cpu": 2.657856924,
+          "peak_MiB": 139.74609375,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 5.862569481270802e-13
+        },
+        {
+          "wall": 2.3234727589988324,
+          "cpu": 2.3122595120000002,
+          "peak_MiB": 139.515625,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 5.862569481270802e-13
+        }
+      ],
+      "wall_median": 2.4924362969995855,
+      "cpu_median": 2.485058218,
+      "rss_median_MiB": 139.630859375,
+      "moment_cpu_s_traced": 0.12981233200000086,
+      "calls": 65,
+      "padded_over_physical_values": 2.3134578600609252,
+      "backend": "cpu_compressed",
+      "unknowns": 802,
+      "panels": 164
+    },
+    "8": {
+      "trials": [
+        {
+          "wall": 2.3258746870014875,
+          "cpu": 2.31966209,
+          "peak_MiB": 135.1015625,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 5.862569481270802e-13
+        },
+        {
+          "wall": 2.2967469499999424,
+          "cpu": 2.290042068,
+          "peak_MiB": 135.1328125,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 5.862569481270802e-13
+        }
+      ],
+      "wall_median": 2.311310818500715,
+      "cpu_median": 2.3048520789999998,
+      "rss_median_MiB": 135.1171875,
+      "moment_cpu_s_traced": 0.08690237499999987,
+      "calls": 65,
+      "padded_over_physical_values": 1.1152147731834605,
+      "backend": "cpu_compressed",
+      "unknowns": 802,
+      "panels": 164
+    }
+  },
+  "airfoil": {
+    "64": {
+      "trials": [
+        {
+          "wall": 11.864913094999793,
+          "cpu": 11.791539178,
+          "peak_MiB": 223.3828125,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 8.73839306917267e-14
+        },
+        {
+          "wall": 14.820395947001089,
+          "cpu": 14.780435922,
+          "peak_MiB": 223.90625,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 8.73839306917267e-14
+        }
+      ],
+      "wall_median": 13.34265452100044,
+      "cpu_median": 13.285987550000002,
+      "rss_median_MiB": 223.64453125,
+      "moment_cpu_s_traced": 1.272319619000011,
+      "calls": 440,
+      "padded_over_physical_values": 3.659353875142732,
+      "backend": "cpu_hmatrix",
+      "unknowns": 1966,
+      "panels": 638
+    },
+    "8": {
+      "trials": [
+        {
+          "wall": 11.549340881996613,
+          "cpu": 11.513288622,
+          "peak_MiB": 223.83203125,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 8.73839306917267e-14
+        },
+        {
+          "wall": 14.631837010001618,
+          "cpu": 14.60814892,
+          "peak_MiB": 224.08984375,
+          "pol_discrepancy": {
+            "TE": 0.0,
+            "TM": 0.0
+          },
+          "residual": 8.73839306917267e-14
+        }
+      ],
+      "wall_median": 13.090588945999116,
+      "cpu_median": 13.060718771,
+      "rss_median_MiB": 223.9609375,
+      "moment_cpu_s_traced": 0.9394193379999984,
+      "calls": 440,
+      "padded_over_physical_values": 1.2320743985724643,
+      "backend": "cpu_hmatrix",
+      "unknowns": 1966,
+      "panels": 638
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "degree": 1,
+    "normalized_vs_independent": 1.0523655215541904e-14,
+    "vs_original": 2.5347111834138184e-15
+  },
+  {
+    "degree": 2,
+    "normalized_vs_independent": 1.1087266846178581e-14,
+    "vs_original": 4.6602925655870555e-15
+  },
+  {
+    "degree": 3,
+    "normalized_vs_independent": 1.002059777269297e-14,
+    "vs_original": 9.367513044590784e-15
+  }
+]
