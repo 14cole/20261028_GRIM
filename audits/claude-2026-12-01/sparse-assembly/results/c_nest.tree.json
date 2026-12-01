@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "job.py",
+  "nested",
+  "mixed",
+  "24",
+  "40",
+  "fixed",
+  "4",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/sa/c_nest"
+ ],
+ "wall_s": 162.9975852710013,
+ "tree_peak_mib": 1861.4609375,
+ "exit": 0
+}
