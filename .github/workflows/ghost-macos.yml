@@ -48,10 +48,8 @@ jobs:
       - name: Check runner architecture
         run: test "$(python -c 'import platform; print(platform.machine())')" = "${{ matrix.arch }}"
       - name: Verify shipped binaries and launch path
-        if: hashFiles('tools/GHOST/NATIVE_LIBRARIES_MACOS.json') != ''
         run: ./Launch_GRIM.command --check
       - name: Start the shipped GRIM and GHOST windows with Cocoa
-        if: hashFiles('tools/GHOST/NATIVE_LIBRARIES_MACOS.json') != ''
         working-directory: tools/GHOST
         run: ../../.venv/bin/python -c "from verify_macos_native import check_gui; check_gui('cocoa')"
       - name: Build all four kernels from source
