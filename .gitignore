@@ -7,7 +7,7 @@ __pycache__/
 .venv/
 venv/
 
-# Native build intermediates; selected Windows and Linux libraries are shipped
+# Native build intermediates; selected Windows, Linux and macOS libraries are shipped
 *.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_far.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_near.dll
@@ -19,6 +19,14 @@ venv/
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so
 *.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.darwin-arm64.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.darwin-x86_64.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.darwin-arm64.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.darwin-x86_64.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.darwin-arm64.dylib
+!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.darwin-x86_64.dylib
+!/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.darwin-arm64.dylib
+!/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.darwin-x86_64.dylib
 *.pyd
 *.o
 *.obj

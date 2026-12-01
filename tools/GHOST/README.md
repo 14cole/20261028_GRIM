@@ -126,8 +126,8 @@ from NumPy/SciPy and matches the NumPy path bit for bit everywhere. All are
 skipped when they cannot load. Portable distributions include their C sources and build script;
 development checkouts may also contain binaries built for their host. A release
 maintainer can use `scripts/build_distribution.py --native --output <folder>`
-to bundle checked kernels in a Windows or Linux wheel. Its recipients need no
-compiler; see [native releases](DISTRIBUTION.md#optional-native-releases).
+to bundle checked kernels in a Windows, Linux or macOS wheel. Recipients
+can use the [native packages](DISTRIBUTION.md#optional-python-packages) directly.
 After editing `table.c`, `far.c` or `near.c`, run
 `py ghost_backend/twod/assembly/native/build.py`. Both native builders discover
 MSYS2 UCRT64 in its standard Windows location and accept `--compiler` and

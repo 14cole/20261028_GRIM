@@ -1,14 +1,13 @@
 """Lazy native acceleration for already-qualified kernel interpolation tables."""
 import ctypes as ct
 from functools import lru_cache
-import os
-from pathlib import Path
 import numpy as np
+from . import library_path
 
 
 @lru_cache(None)
 def library():
-    path = Path(__file__).with_name('ghost_table.dll' if os.name == 'nt' else 'libghost_table.so')
+    path = library_path('table')
     try:
         dll = ct.CDLL(str(path))
         fun = dll.ghost_table_eval

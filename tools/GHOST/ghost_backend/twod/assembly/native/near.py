@@ -9,9 +9,8 @@ it can reproduce, is unavailable; callers then run their NumPy code.
 """
 import ctypes as ct
 from functools import lru_cache
-import os
-from pathlib import Path
 import numpy as np
+from . import library_path
 
 # Tests and diagnostics switch the native route off to compare the two.
 ENABLED = True
@@ -19,7 +18,7 @@ ENABLED = True
 
 @lru_cache(None)
 def _dll():
-    path = Path(__file__).with_name('ghost_near.dll' if os.name == 'nt' else 'libghost_near.so')
+    path = library_path('near')
     try:
         dll = ct.CDLL(str(path))
         functions = (dll.ghost_near_box_arguments, dll.ghost_near_box_blocks, dll.ghost_thin_analytic,

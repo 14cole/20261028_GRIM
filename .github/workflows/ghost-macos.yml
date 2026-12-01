@@ -1,0 +1,81 @@
+name: GHOST macOS native build and desktop check
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ghost-macos.yml'
+      - 'Launch_GRIM.command'
+      - 'requirements.txt'
+      - 'tools/GHOST/**'
+      - 'GRIM_Backend/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ghost-macos.yml'
+      - 'Launch_GRIM.command'
+      - 'requirements.txt'
+      - 'tools/GHOST/**'
+      - 'GRIM_Backend/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      QT_QPA_PLATFORM: offscreen
+      OPENBLAS_NUM_THREADS: "1"
+      VECLIB_MAXIMUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check runner architecture
+        run: test "$(python -c 'import platform; print(platform.machine())')" = "${{ matrix.arch }}"
+      - name: Verify shipped binaries and launch path
+        run: ./Launch_GRIM.command --check
+      - name: Start the shipped GRIM and GHOST windows with Cocoa
+        working-directory: tools/GHOST
+        run: ../../.venv/bin/python -c "from verify_macos_native import check_gui; check_gui('cocoa')"
+      - name: Build all four kernels from source
+        run: |
+          python tools/GHOST/ghost_backend/twod/assembly/native/build.py --compiler clang
+          python tools/GHOST/ghost_backend/bor/native/build_kernel.py --compiler clang --no-openmp
+          for lib in tools/GHOST/ghost_backend/{twod/assembly,bor}/native/*.darwin-${{ matrix.arch }}.dylib; do
+            codesign --force --sign - --timestamp=none "$lib"
+            codesign --verify --strict "$lib"
+          done
+          python tools/GHOST/scripts/record_macos_build.py tools/GHOST/NATIVE_LIBRARIES_MACOS.json --commit "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghost-macos-${{ matrix.arch }}
+          path: |
+            tools/GHOST/NATIVE_LIBRARIES_MACOS.json
+            tools/GHOST/ghost_backend/bor/native/*.darwin-${{ matrix.arch }}.dylib
+            tools/GHOST/ghost_backend/twod/assembly/native/*.darwin-${{ matrix.arch }}.dylib
+          if-no-files-found: error
+      - name: Test rebuilt kernels and desktop launch
+        run: ./Launch_GRIM.command --check
+      - name: Run quadrature regression tests
+        run: .venv/bin/python -m unittest discover -s tools/GHOST/tests
+        env:
+          PYTHONPATH: tools/GHOST
+      - name: Check the optional native wheel
+        run: |
+          .venv/bin/python -m pip install --disable-pip-version-check 'setuptools>=68' wheel
+          .venv/bin/python tools/GHOST/scripts/build_distribution.py --native --no-openmp --output "$RUNNER_TEMP/ghost-package"

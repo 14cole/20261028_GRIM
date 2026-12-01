@@ -2,6 +2,33 @@
 
 This is the application distribution. Keep GRIM_Backend and tools together.
 
+## macOS setup
+
+Use macOS 14 (Sonoma) or later on Apple silicon or Intel. Install standard
+64-bit Python 3.12 from python.org or use `brew install python@3.12`.
+The pinned desktop packages provide wheels for CPython 3.11–3.14.
+
+For a first checkout, run this in Terminal:
+
+```sh
+git clone --branch main https://github.com/14cole/20261028_GRIM.git
+cd 20261028_GRIM
+./Launch_GRIM.command
+```
+
+The launcher creates a shared `.venv`, installs the Python dependencies,
+checks the compiled GHOST libraries, and opens GRIM. Choose the **GHOST** tab
+to run the solver. The first installation requires an internet connection.
+For subsequent launches, run `./Launch_GRIM.command` from the checkout or
+double-click it in Finder.
+
+To exercise the native solver and check that the GUI can initialize without
+opening a window, run:
+
+```sh
+./Launch_GRIM.command --check
+```
+
 ## Windows setup
 
 1. Install 64-bit x64 Python 3.11 or later.

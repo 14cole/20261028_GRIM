@@ -568,6 +568,8 @@ def _native_extensions(system_name: 'str') -> 'tuple[str, ...]':
     key = str(system_name).strip().lower()
     if key == "windows":
         return (".dll",)
+    if key == "darwin":
+        return (".dylib", ".so")
     return (".so",)
 
 
@@ -667,7 +669,7 @@ def _notice_numpy_fallback():
     tag = f"{system_name}-{platform.machine().lower()}"
     others = [f for f in sorted(os.listdir(here))
               if f.startswith("bor_stream_kernel.")
-              and os.path.splitext(f)[1].lower() in {".so", ".dll"}
+              and os.path.splitext(f)[1].lower() in {".so", ".dll", ".dylib"}
               and tag not in f]
     hint = (f" (found {', '.join(others)} -- built for a DIFFERENT platform, "
             "so it was correctly skipped)" if others else "")
@@ -675,7 +677,7 @@ def _notice_numpy_fallback():
         "bor_streaming: native sampling kernel not available for this "
         f"platform{hint}; using the NumPy fallback (bit-equivalent, ~2-8x "
         "slower assembly). Compile and load-check it on THIS machine with:\n"
-        "  py ghost_backend/bor/native/build_kernel.py",
+        f'  "{sys.executable}" ghost_backend/bor/native/build_kernel.py',
         file=sys.stderr, flush=True)
 
 

@@ -1,13 +1,12 @@
 """Native far-field block quadrature over an already-qualified kernel table."""
 import ctypes as ct
 from functools import lru_cache
-import os
-from pathlib import Path
 import numpy as np
+from . import library_path
 
 @lru_cache(None)
 def _dll():
-    path = Path(__file__).with_name('ghost_far.dll' if os.name == 'nt' else 'libghost_far.so')
+    path = library_path('far')
     try:
         return ct.CDLL(str(path))
     except OSError:
