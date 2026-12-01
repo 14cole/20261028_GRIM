@@ -1,0 +1,157 @@
+{
+ "argv": [
+  "shipping",
+  "plain",
+  "120",
+  "40",
+  "fixed",
+  "4",
+  "results/time_plain_shipping_1"
+ ],
+ "solve_s": 83.92213038299815,
+ "ok": true,
+ "backend": "cpu_hmatrix",
+ "unknowns": 12874,
+ "panels": 12874,
+ "degree": 1,
+ "residual": 3.992955845621783e-14,
+ "certified": false,
+ "stage_seconds": {
+  "operators": 99.54990708697005,
+  "hmatrix_norms": 1.2993449809982849,
+  "hmatrix_validation": 0.21195476700449944,
+  "hmatrix_assembly": 48.05331298699821,
+  "compressed_assembly": 48.64908734600249,
+  "factorization": 15.710989152001275,
+  "excitation": 0.8232986100010748,
+  "linear_solve": 22.043614912996418,
+  "rhs_compression": 22.38437636299932,
+  "far_field": 0.10959660499793245
+ },
+ "assembly_components": {
+  "far_integration": 74.68653899495985,
+  "far_scatter": 7.836522440138651,
+  "near_integration": 10.630869900003745,
+  "near_scatter": 0.25866121197032044
+ },
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "unknowns": 12874,
+   "leaf": 128,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 2.4971493990397804e-12,
+   "retained_bytes": 305354440,
+   "storage_budget": 13744184729,
+   "near_bytes": 108687288,
+   "far_bytes": 168927792,
+   "dense_equivalent_bytes": 2651838016,
+   "near_rows": 128,
+   "interaction_lists": 245,
+   "dense_interaction_lists": 4,
+   "max_rank": 60,
+   "mean_rank": 18.346938775510203,
+   "geometry_queries": 1319,
+   "geometry_coefficients": 32092637,
+   "shared_query_targets": 2,
+   "near_coefficients": 6718458,
+   "coefficient_fraction": 0.19363256311353824,
+   "sampled_rows": 128,
+   "sampled_row_error": 2.482392965863708e-12,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 26365952,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "unknowns": 12874,
+   "leaf": 128,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 1.4794195722497165e-12,
+   "retained_bytes": 306619416,
+   "storage_budget": 13744184729,
+   "near_bytes": 108687288,
+   "far_bytes": 170192768,
+   "dense_equivalent_bytes": 2651838016,
+   "near_rows": 128,
+   "interaction_lists": 245,
+   "dense_interaction_lists": 4,
+   "max_rank": 60,
+   "mean_rank": 18.710204081632654,
+   "geometry_queries": 1319,
+   "geometry_coefficients": 32092637,
+   "shared_query_targets": 2,
+   "near_coefficients": 6718458,
+   "coefficient_fraction": 0.19363256311353824,
+   "sampled_rows": 128,
+   "sampled_row_error": 1.4794194780331645e-12,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 26365952,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "assemblies": [
+  {
+   "mode": "shipping",
+   "unknowns": 12874,
+   "leaf": 128,
+   "phases": {
+    "near": {
+     "coefficients": 6718458,
+     "queries": 128,
+     "panel_pairs": 6806560,
+     "seconds": 8.265618280998751
+    },
+    "sample": {
+     "coefficients": 1647872,
+     "queries": 3,
+     "panel_pairs": 3295744,
+     "seconds": 2.175324380001257
+    },
+    "far": {
+     "coefficients": 23726307,
+     "queries": 1188,
+     "panel_pairs": 45605035,
+     "seconds": 37.66589617199861
+    }
+   },
+   "evaluated": 32092637,
+   "panel_pairs": 55707339,
+   "sampled_row_error": [
+    2.482392965863708e-12,
+    1.4794194780331645e-12
+   ],
+   "scaled_sampled_row_error": [
+    2.4971493990397804e-12,
+    1.4794195722497165e-12
+   ],
+   "lists": 245,
+   "dense_lists": 4,
+   "max_rank": 60,
+   "mean_rank": 18.346938775510203,
+   "far_bytes": [
+    168927792,
+    170192768
+   ],
+   "near_bytes": [
+    108687288,
+    108687288
+   ]
+  }
+ ],
+ "inner_wall_s": 84.21701916700113
+}

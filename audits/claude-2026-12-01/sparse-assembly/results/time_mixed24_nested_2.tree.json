@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "job.py",
+  "nested",
+  "mixed",
+  "24",
+  "40",
+  "fixed",
+  "4",
+  "results/time_mixed24_nested_2"
+ ],
+ "wall_s": 96.62710800700006,
+ "tree_peak_mib": 1859.23046875,
+ "exit": 0
+}

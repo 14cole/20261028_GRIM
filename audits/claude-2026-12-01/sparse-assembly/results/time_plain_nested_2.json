@@ -1,0 +1,181 @@
+{
+ "argv": [
+  "nested",
+  "plain",
+  "120",
+  "40",
+  "fixed",
+  "4",
+  "results/time_plain_nested_2"
+ ],
+ "solve_s": 77.85964926499946,
+ "ok": true,
+ "backend": "cpu_hmatrix",
+ "unknowns": 12874,
+ "panels": 12874,
+ "degree": 1,
+ "residual": 3.471742158220592e-14,
+ "certified": false,
+ "stage_seconds": {
+  "operators": 103.50207818500712,
+  "hmatrix_norms": 1.3661543750022247,
+  "hmatrix_validation": 0.20563300700086984,
+  "hmatrix_assembly": 40.40656691800177,
+  "compressed_assembly": 40.82902176600328,
+  "factorization": 16.28707687899805,
+  "excitation": 0.8467746829992393,
+  "linear_solve": 22.933281744997657,
+  "rhs_compression": 23.270263703001547,
+  "far_field": 0.109163738998177
+ },
+ "assembly_components": {
+  "far_integration": 80.47737789410894,
+  "far_scatter": 5.804784116055089,
+  "near_integration": 10.605626779019076,
+  "near_scatter": 0.31806364401927567
+ },
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "unknowns": 12874,
+   "leaf": 128,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 3.037856577812527e-12,
+   "retained_bytes": 304725816,
+   "storage_budget": 13788296192,
+   "near_bytes": 108035992,
+   "far_bytes": 168950464,
+   "dense_equivalent_bytes": 2651838016,
+   "near_rows": 128,
+   "interaction_lists": 249,
+   "dense_interaction_lists": 0,
+   "max_rank": 60,
+   "mean_rank": 18.17269076305221,
+   "geometry_queries": 892,
+   "geometry_coefficients": 28960492,
+   "shared_query_targets": 2,
+   "near_coefficients": 6718458,
+   "coefficient_fraction": 0.17473460641421018,
+   "sampled_rows": 128,
+   "sampled_row_error": 3.0199049375917735e-12,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 26365952,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "unknowns": 12874,
+   "leaf": 128,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 3.252732135892544e-12,
+   "retained_bytes": 305960232,
+   "storage_budget": 13788296192,
+   "near_bytes": 108035992,
+   "far_bytes": 170184880,
+   "dense_equivalent_bytes": 2651838016,
+   "near_rows": 128,
+   "interaction_lists": 249,
+   "dense_interaction_lists": 0,
+   "max_rank": 60,
+   "mean_rank": 18.522088353413654,
+   "geometry_queries": 892,
+   "geometry_coefficients": 28960492,
+   "shared_query_targets": 2,
+   "near_coefficients": 6718458,
+   "coefficient_fraction": 0.17473460641421018,
+   "sampled_rows": 128,
+   "sampled_row_error": 3.2527319287428625e-12,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 26365952,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "assemblies": [
+  {
+   "mode": "nested",
+   "unknowns": 12874,
+   "leaf": 128,
+   "phases": {
+    "near": {
+     "coefficients": 6718458,
+     "queries": 128,
+     "panel_pairs": 6806560,
+     "seconds": 8.539211252998939
+    },
+    "sample": {
+     "coefficients": 1647872,
+     "queries": 3,
+     "panel_pairs": 3295744,
+     "seconds": 2.3245784970022214
+    },
+    "far_basis": {
+     "coefficients": 19401844,
+     "queries": 512,
+     "panel_pairs": 51327696,
+     "seconds": 22.307293354002468
+    },
+    "far_coupling": {
+     "coefficients": 1192318,
+     "queries": 249,
+     "panel_pairs": 4507571,
+     "seconds": 5.397005224993336
+    },
+    "fallback": {
+     "coefficients": 0,
+     "queries": 0,
+     "panel_pairs": 0,
+     "seconds": 1.8369520230007765
+    }
+   },
+   "fallback_lists": [],
+   "enrichments": 12,
+   "constants": {
+    "G_LEAF": 40,
+    "G_ANC": 256,
+    "DELTA": 0.05,
+    "VERIFY": 4.0
+   },
+   "skeleton_sizes": {
+    "row_max": 78,
+    "col_max": 65
+   },
+   "evaluated": 28960492,
+   "panel_pairs": 65937571,
+   "sampled_row_error": [
+    3.0199049375917735e-12,
+    3.2527319287428625e-12
+   ],
+   "scaled_sampled_row_error": [
+    3.037856577812527e-12,
+    3.252732135892544e-12
+   ],
+   "lists": 249,
+   "dense_lists": 0,
+   "max_rank": 60,
+   "mean_rank": 18.17269076305221,
+   "far_bytes": [
+    168950464,
+    170184880
+   ],
+   "near_bytes": [
+    108035992,
+    108035992
+   ]
+  }
+ ],
+ "inner_wall_s": 78.17261697199865
+}

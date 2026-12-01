@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "job.py",
+  "shipping",
+  "mixed",
+  "24",
+  "40",
+  "fixed",
+  "4",
+  "results/time_mixed24_shipping_3"
+ ],
+ "wall_s": 97.70020836900221,
+ "tree_peak_mib": 2127.9921875,
+ "exit": 0
+}
