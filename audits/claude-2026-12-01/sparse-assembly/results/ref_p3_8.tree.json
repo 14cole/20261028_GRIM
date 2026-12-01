@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "ref.py",
+  "p3",
+  "mixed",
+  "24",
+  "8",
+  "12",
+  "results/ref_p3_8"
+ ],
+ "wall_s": 37.299190856999985,
+ "tree_peak_mib": 3729.88671875,
+ "exit": 0
+}

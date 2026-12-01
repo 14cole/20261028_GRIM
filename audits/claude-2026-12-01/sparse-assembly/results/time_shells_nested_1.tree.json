@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "job.py",
+  "nested",
+  "inputs/two_shells.geo",
+  "10",
+  "0",
+  "fixed",
+  "4",
+  "results/time_shells_nested_1"
+ ],
+ "wall_s": 19.06141594899998,
+ "tree_peak_mib": 594.92578125,
+ "exit": 0
+}

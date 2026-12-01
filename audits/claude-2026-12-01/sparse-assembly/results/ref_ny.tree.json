@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "ref.py",
+  "nystrom",
+  "mixed",
+  "24",
+  "8",
+  "10",
+  "results/ref_ny"
+ ],
+ "wall_s": 101.26649956400001,
+ "tree_peak_mib": 5927.69140625,
+ "exit": 0
+}

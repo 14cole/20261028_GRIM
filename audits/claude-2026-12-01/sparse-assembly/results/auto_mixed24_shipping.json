@@ -1,0 +1,201 @@
+{
+ "argv": [
+  "shipping",
+  "mixed",
+  "24",
+  "40",
+  "auto",
+  "4",
+  "results/auto_mixed24_shipping"
+ ],
+ "solve_s": 50.40205160300002,
+ "ok": true,
+ "backend": "cpu_hmatrix",
+ "unknowns": 5247,
+ "panels": 1258,
+ "degree": 3,
+ "residual": 2.4875182029725327e-13,
+ "certified": true,
+ "stage_seconds": {
+  "operators": 48.71293212600176,
+  "hmatrix_norms": 0.5169281849998697,
+  "hmatrix_validation": 0.10530662300016047,
+  "hmatrix_assembly": 33.22278081099989,
+  "compressed_assembly": 33.494937328000105,
+  "factorization": 7.124184032999665,
+  "condition_estimation": 2.871877553999866,
+  "excitation": 0.4385796610001762,
+  "linear_solve": 5.051710680999804,
+  "rhs_compression": 5.294727802999887,
+  "far_field": 0.0388290920000145,
+  "mesh_certification": 0.004131212999936906
+ },
+ "assembly_components": null,
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "unknowns": 5247,
+   "leaf": 178,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 7.951699807709328e-13,
+   "retained_bytes": 164327664,
+   "storage_budget": 13961129164,
+   "near_bytes": 111757168,
+   "far_bytes": 46642584,
+   "dense_equivalent_bytes": 440496144,
+   "near_rows": 32,
+   "interaction_lists": 48,
+   "dense_interaction_lists": 5,
+   "max_rank": 61,
+   "mean_rank": 32.791666666666664,
+   "geometry_queries": 413,
+   "geometry_coefficients": 13510408,
+   "shared_query_targets": 2,
+   "near_coefficients": 6667585,
+   "coefficient_fraction": 0.4907342117392065,
+   "sampled_rows": 64,
+   "sampled_row_error": 8.618599934512096e-13,
+   "sample_leaf_count": 32,
+   "sampled_leaf_count": 32,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 5372928,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "unknowns": 5247,
+   "leaf": 178,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 9.531617025053438e-13,
+   "retained_bytes": 164159760,
+   "storage_budget": 13961129164,
+   "near_bytes": 111757168,
+   "far_bytes": 46474680,
+   "dense_equivalent_bytes": 440496144,
+   "near_rows": 32,
+   "interaction_lists": 48,
+   "dense_interaction_lists": 5,
+   "max_rank": 62,
+   "mean_rank": 32.625,
+   "geometry_queries": 413,
+   "geometry_coefficients": 13510408,
+   "shared_query_targets": 2,
+   "near_coefficients": 6667585,
+   "coefficient_fraction": 0.4907342117392065,
+   "sampled_rows": 64,
+   "sampled_row_error": 7.682708444521834e-13,
+   "sample_leaf_count": 32,
+   "sampled_leaf_count": 32,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 5372928,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "assemblies": [
+  {
+   "mode": "shipping",
+   "unknowns": 3501,
+   "leaf": 178,
+   "phases": {
+    "near": {
+     "coefficients": 2945007,
+     "queries": 32,
+     "panel_pairs": 434283,
+     "seconds": 5.13869535799995
+    },
+    "sample": {
+     "coefficients": 224064,
+     "queries": 1,
+     "panel_pairs": 115736,
+     "seconds": 0.5557432059999883
+    },
+    "far": {
+     "coefficients": 4903681,
+     "queries": 239,
+     "panel_pairs": 1342809,
+     "seconds": 8.484700154000166
+    }
+   },
+   "evaluated": 8072752,
+   "panel_pairs": 1892828,
+   "sampled_row_error": [
+    9.8850086663151e-13,
+    5.852805206010242e-13
+   ],
+   "scaled_sampled_row_error": [
+    8.20396316395719e-13,
+    7.544551390875488e-13
+   ],
+   "lists": 27,
+   "dense_lists": 26,
+   "max_rank": 50,
+   "mean_rank": 31.25925925925926,
+   "far_bytes": [
+    19402160,
+    19395184
+   ],
+   "near_bytes": [
+    84684752,
+    84684752
+   ]
+  },
+  {
+   "mode": "shipping",
+   "unknowns": 5247,
+   "leaf": 178,
+   "phases": {
+    "near": {
+     "coefficients": 6667585,
+     "queries": 32,
+     "panel_pairs": 437386,
+     "seconds": 3.6878549299999577
+    },
+    "sample": {
+     "coefficients": 335808,
+     "queries": 1,
+     "panel_pairs": 98124,
+     "seconds": 0.40795362399990154
+    },
+    "far": {
+     "coefficients": 6507015,
+     "queries": 380,
+     "panel_pairs": 1448938,
+     "seconds": 14.973916642000177
+    }
+   },
+   "evaluated": 13510408,
+   "panel_pairs": 1984448,
+   "sampled_row_error": [
+    8.618599934512096e-13,
+    7.682708444521834e-13
+   ],
+   "scaled_sampled_row_error": [
+    7.951699807709328e-13,
+    9.531617025053438e-13
+   ],
+   "lists": 48,
+   "dense_lists": 5,
+   "max_rank": 61,
+   "mean_rank": 32.791666666666664,
+   "far_bytes": [
+    46642584,
+    46474680
+   ],
+   "near_bytes": [
+    111757168,
+    111757168
+   ]
+  }
+ ],
+ "inner_wall_s": 50.73357939599987
+}

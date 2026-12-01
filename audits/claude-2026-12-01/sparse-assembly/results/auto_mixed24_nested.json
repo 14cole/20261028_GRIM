@@ -1,0 +1,253 @@
+{
+ "argv": [
+  "nested",
+  "mixed",
+  "24",
+  "40",
+  "auto",
+  "4",
+  "results/auto_mixed24_nested"
+ ],
+ "solve_s": 46.50369475899993,
+ "ok": true,
+ "backend": "cpu_hmatrix",
+ "unknowns": 5247,
+ "panels": 1258,
+ "degree": 3,
+ "residual": 2.7905850856851215e-13,
+ "certified": true,
+ "stage_seconds": {
+  "operators": 50.83531297300169,
+  "hmatrix_norms": 0.5336187699997481,
+  "hmatrix_validation": 0.13389973299968005,
+  "hmatrix_assembly": 29.493785057999958,
+  "compressed_assembly": 29.757991197999672,
+  "factorization": 7.242976374000136,
+  "condition_estimation": 2.7905425970000124,
+  "excitation": 0.4305834500000856,
+  "linear_solve": 4.915452858000208,
+  "rhs_compression": 5.159165025999982,
+  "far_field": 0.03602855400026783,
+  "mesh_certification": 0.003313207000019247
+ },
+ "assembly_components": null,
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "unknowns": 5247,
+   "leaf": 178,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 1.2351414059769568e-12,
+   "retained_bytes": 160370672,
+   "storage_budget": 13901918208,
+   "near_bytes": 107008912,
+   "far_bytes": 47433848,
+   "dense_equivalent_bytes": 440496144,
+   "near_rows": 32,
+   "interaction_lists": 53,
+   "dense_interaction_lists": 0,
+   "max_rank": 61,
+   "mean_rank": 31.358490566037737,
+   "geometry_queries": 204,
+   "geometry_coefficients": 14878499,
+   "shared_query_targets": 2,
+   "near_coefficients": 6667585,
+   "coefficient_fraction": 0.5404269418530937,
+   "sampled_rows": 64,
+   "sampled_row_error": 9.309533903560888e-13,
+   "sample_leaf_count": 32,
+   "sampled_leaf_count": 32,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 5372928,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "unknowns": 5247,
+   "leaf": 178,
+   "eta": 1.0,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 1.1714980393603269e-12,
+   "retained_bytes": 160192272,
+   "storage_budget": 13901918208,
+   "near_bytes": 107008912,
+   "far_bytes": 47255448,
+   "dense_equivalent_bytes": 440496144,
+   "near_rows": 32,
+   "interaction_lists": 53,
+   "dense_interaction_lists": 0,
+   "max_rank": 62,
+   "mean_rank": 31.18867924528302,
+   "geometry_queries": 204,
+   "geometry_coefficients": 14878499,
+   "shared_query_targets": 2,
+   "near_coefficients": 6667585,
+   "coefficient_fraction": 0.5404269418530937,
+   "sampled_rows": 64,
+   "sampled_row_error": 9.55292016716967e-13,
+   "sample_leaf_count": 32,
+   "sampled_leaf_count": 32,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 5372928,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "assemblies": [
+  {
+   "mode": "nested",
+   "unknowns": 3501,
+   "leaf": 178,
+   "phases": {
+    "near": {
+     "coefficients": 2945007,
+     "queries": 32,
+     "panel_pairs": 434283,
+     "seconds": 5.306717152000147
+    },
+    "sample": {
+     "coefficients": 224064,
+     "queries": 1,
+     "panel_pairs": 115736,
+     "seconds": 0.5019952319998993
+    },
+    "far_basis": {
+     "coefficients": 5341264,
+     "queries": 106,
+     "panel_pairs": 2351247,
+     "seconds": 4.860403948999874
+    },
+    "far_coupling": {
+     "coefficients": 520162,
+     "queries": 53,
+     "panel_pairs": 255602,
+     "seconds": 1.9891472140000133
+    },
+    "fallback": {
+     "coefficients": 89163,
+     "queries": 11,
+     "panel_pairs": 28722,
+     "seconds": 1.4376288390001264
+    }
+   },
+   "fallback_lists": [
+    23
+   ],
+   "enrichments": 0,
+   "constants": {
+    "G_LEAF": 40,
+    "G_ANC": 256,
+    "DELTA": 0.05,
+    "VERIFY": 4.0
+   },
+   "skeleton_sizes": {
+    "row_max": 68,
+    "col_max": 58
+   },
+   "evaluated": 9119660,
+   "panel_pairs": 3185590,
+   "sampled_row_error": [
+    1.073118552238731e-12,
+    8.007202692059736e-13
+   ],
+   "scaled_sampled_row_error": [
+    8.906239104399181e-13,
+    9.382056534561377e-13
+   ],
+   "lists": 53,
+   "dense_lists": 0,
+   "max_rank": 59,
+   "mean_rank": 31.339622641509433,
+   "far_bytes": [
+    31628512,
+    31593440
+   ],
+   "near_bytes": [
+    47337664,
+    47337664
+   ]
+  },
+  {
+   "mode": "nested",
+   "unknowns": 5247,
+   "leaf": 178,
+   "phases": {
+    "near": {
+     "coefficients": 6667585,
+     "queries": 32,
+     "panel_pairs": 437386,
+     "seconds": 3.859796958000061
+    },
+    "sample": {
+     "coefficients": 335808,
+     "queries": 1,
+     "panel_pairs": 98124,
+     "seconds": 0.3865816029999678
+    },
+    "far_basis": {
+     "coefficients": 7198646,
+     "queries": 106,
+     "panel_pairs": 2154909,
+     "seconds": 6.191506917000197
+    },
+    "far_coupling": {
+     "coefficients": 528696,
+     "queries": 53,
+     "panel_pairs": 243546,
+     "seconds": 2.260706222999943
+    },
+    "fallback": {
+     "coefficients": 147764,
+     "queries": 12,
+     "panel_pairs": 26670,
+     "seconds": 2.6979270079998514
+    }
+   },
+   "fallback_lists": [
+    23
+   ],
+   "enrichments": 0,
+   "constants": {
+    "G_LEAF": 40,
+    "G_ANC": 256,
+    "DELTA": 0.05,
+    "VERIFY": 4.0
+   },
+   "skeleton_sizes": {
+    "row_max": 72,
+    "col_max": 59
+   },
+   "evaluated": 14878499,
+   "panel_pairs": 2960635,
+   "sampled_row_error": [
+    9.309533903560888e-13,
+    9.55292016716967e-13
+   ],
+   "scaled_sampled_row_error": [
+    1.2351414059769568e-12,
+    1.1714980393603269e-12
+   ],
+   "lists": 53,
+   "dense_lists": 0,
+   "max_rank": 61,
+   "mean_rank": 31.358490566037737,
+   "far_bytes": [
+    47433848,
+    47255448
+   ],
+   "near_bytes": [
+    107008912,
+    107008912
+   ]
+  }
+ ],
+ "inner_wall_s": 46.83727135799995
+}

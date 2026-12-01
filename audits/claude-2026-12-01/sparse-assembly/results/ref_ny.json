@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "nystrom",
+  "mixed",
+  "24",
+  "8",
+  "10",
+  "results/ref_ny"
+ ],
+ "order": 8,
+ "depth": 10,
+ "panels": 944,
+ "unknowns": 11848,
+ "assembly_s": 27.7211864599999,
+ "condition_1": NaN,
+ "projections": 2,
+ "facing_bisections": 131,
+ "guard": 0.0006249236435718341,
+ "ok": true,
+ "inner_wall_s": 101.18718274399998
+}

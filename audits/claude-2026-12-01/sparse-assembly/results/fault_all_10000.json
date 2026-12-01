@@ -1,0 +1,373 @@
+{
+ "argv": [
+  "nested",
+  "mixed",
+  "12",
+  "40",
+  "fixed",
+  "4",
+  "results/fault_all_10000"
+ ],
+ "solve_s": 98.57191565000016,
+ "ok": true,
+ "backend": "cpu_compressed",
+ "unknowns": 7014,
+ "panels": 5049,
+ "degree": 1,
+ "residual": 1.9461114829722112e-11,
+ "certified": false,
+ "stage_seconds": {
+  "operators": 57.30048533999752,
+  "hmatrix_norms": 0.22385731500003203,
+  "hmatrix_validation": 0.056053675000157455,
+  "hmatrix_assembly": 30.72950984099998,
+  "compressed_tile_compression": 8.48985888600032,
+  "compressed_spool_write": 1.4127130939984909,
+  "compressed_assembly": 58.7079313480001,
+  "factorization": 9.891791951000187,
+  "excitation": 0.2298792050000884,
+  "linear_solve": 28.68421708699998,
+  "rhs_compression": 28.88909774700005,
+  "far_field": 0.029586737999579782,
+  "compressed_spool_read": 1.0742790819999755
+ },
+ "assembly_components": {
+  "far_integration": 36.14643049000256,
+  "far_scatter": 7.446967218997315,
+  "near_integration": 7.947975835000534,
+  "near_scatter": 0.7412940910053294
+ },
+ "compressed": [
+  {
+   "unknowns": 7014,
+   "tiles": 256,
+   "compressed_tiles": 58,
+   "retained_bytes": 738810224,
+   "max_query_bytes": 4625304,
+   "geometry_queries": 708,
+   "geometry_coefficients": 72253605,
+   "dropped_routes": 0,
+   "row_error_bound": 1.62684259566029e-17,
+   "storage_budget": 2146585344,
+   "compression": "qr",
+   "compression_scaling": "galerkin_physical_units_v1",
+   "reused_admission_tiles": 0,
+   "worker_moment_cache": {
+    "hits": 0,
+    "stores": 0,
+    "evictions": 0,
+    "workers": 4,
+    "budget_bytes_per_worker": 67108864,
+    "accounted_retained_bytes": 0,
+    "peak_accounted_retained_bytes": 0,
+    "scope": "shared tile traversal; paired polarizations report the same counters"
+   },
+   "assembly_components": {
+    "worker_coefficients_seconds": 27.955761359002963,
+    "worker_compression_seconds": 25.394106438999188,
+    "worker_prepare_seconds": 1.622621782999886,
+    "parent_wait_seconds": 13.17122019000226,
+    "semantics": "worker elapsed sums, parallel work may overlap; parent wait includes computation and IPC",
+    "scope": "shared tile traversal; paired polarizations report the same counters",
+    "worker_far_integration_seconds": 16.0941054180023,
+    "worker_far_scatter_seconds": 3.9144288239997422,
+    "worker_near_integration_seconds": 3.528701966000199,
+    "worker_near_scatter_seconds": 0.04228154100178472
+   },
+   "fallback_admission": {
+    "method": "tile_fallback_admission",
+    "reason": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+    "angle_batch_size": 180,
+    "released_worker_allowance_bytes": 0,
+    "forecasts": [
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 3729896192,
+      "nonstorage_phase_bytes": {
+       "assembly": 2557093888,
+       "factorization": 2385020928,
+       "solve": 2616822784
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 3345131328,
+       "factorization": 3498094336,
+       "solve": 3729896192
+      },
+      "operator_bytes": 753682649,
+      "operator_allowance_bytes": 788037440,
+      "inverse_ceiling_bytes": 325035968,
+      "process_geometry_bytes": 2280269824,
+      "rhs_workspace_bytes": 275958272,
+      "gmres_workspace_bytes": 52206080,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 2080374784,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 276824064,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 2147483648,
+      "temporary_disk_bytes": 788037440,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 0,
+      "storage_policy": "explicit_payload_cap"
+     },
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 3729896192,
+      "nonstorage_phase_bytes": {
+       "assembly": 2557093888,
+       "factorization": 2385020928,
+       "solve": 2616822784
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 3345131328,
+       "factorization": 3498094336,
+       "solve": 3729896192
+      },
+      "operator_bytes": 681043147,
+      "operator_allowance_bytes": 788037440,
+      "inverse_ceiling_bytes": 325035968,
+      "process_geometry_bytes": 2280269824,
+      "rhs_workspace_bytes": 275958272,
+      "gmres_workspace_bytes": 52206080,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 2080374784,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 276824064,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 2147483648,
+      "temporary_disk_bytes": 788037440,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 0,
+      "storage_policy": "explicit_payload_cap"
+     }
+    ],
+    "polarization": "TE"
+   },
+   "hmatrix_fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit."
+  },
+  {
+   "unknowns": 7014,
+   "tiles": 256,
+   "compressed_tiles": 83,
+   "retained_bytes": 597920832,
+   "max_query_bytes": 4625304,
+   "geometry_queries": 708,
+   "geometry_coefficients": 72253605,
+   "dropped_routes": 0,
+   "row_error_bound": 2.337111021161268e-17,
+   "storage_budget": 1408673424,
+   "compression": "qr",
+   "compression_scaling": "galerkin_physical_units_v1",
+   "reused_admission_tiles": 0,
+   "worker_moment_cache": {
+    "hits": 0,
+    "stores": 0,
+    "evictions": 0,
+    "workers": 4,
+    "budget_bytes_per_worker": 67108864,
+    "accounted_retained_bytes": 0,
+    "peak_accounted_retained_bytes": 0,
+    "scope": "shared tile traversal; paired polarizations report the same counters"
+   },
+   "assembly_components": {
+    "worker_coefficients_seconds": 27.955761359002963,
+    "worker_compression_seconds": 25.394106438999188,
+    "worker_prepare_seconds": 1.622621782999886,
+    "parent_wait_seconds": 13.17122019000226,
+    "semantics": "worker elapsed sums, parallel work may overlap; parent wait includes computation and IPC",
+    "scope": "shared tile traversal; paired polarizations report the same counters",
+    "worker_far_integration_seconds": 16.0941054180023,
+    "worker_far_scatter_seconds": 3.9144288239997422,
+    "worker_near_integration_seconds": 3.528701966000199,
+    "worker_near_scatter_seconds": 0.04228154100178472
+   },
+   "fallback_admission": {
+    "method": "tile_fallback_admission",
+    "reason": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+    "angle_batch_size": 180,
+    "released_worker_allowance_bytes": 0,
+    "forecasts": [
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 3729896192,
+      "nonstorage_phase_bytes": {
+       "assembly": 2557093888,
+       "factorization": 2385020928,
+       "solve": 2616822784
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 3345131328,
+       "factorization": 3498094336,
+       "solve": 3729896192
+      },
+      "operator_bytes": 753682649,
+      "operator_allowance_bytes": 788037440,
+      "inverse_ceiling_bytes": 325035968,
+      "process_geometry_bytes": 2280269824,
+      "rhs_workspace_bytes": 275958272,
+      "gmres_workspace_bytes": 52206080,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 2080374784,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 276824064,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 2147483648,
+      "temporary_disk_bytes": 788037440,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 0,
+      "storage_policy": "explicit_payload_cap"
+     },
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 3729896192,
+      "nonstorage_phase_bytes": {
+       "assembly": 2557093888,
+       "factorization": 2385020928,
+       "solve": 2616822784
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 3345131328,
+       "factorization": 3498094336,
+       "solve": 3729896192
+      },
+      "operator_bytes": 681043147,
+      "operator_allowance_bytes": 788037440,
+      "inverse_ceiling_bytes": 325035968,
+      "process_geometry_bytes": 2280269824,
+      "rhs_workspace_bytes": 275958272,
+      "gmres_workspace_bytes": 52206080,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 2080374784,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 276824064,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 2147483648,
+      "temporary_disk_bytes": 788037440,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 0,
+      "storage_policy": "explicit_payload_cap"
+     }
+    ],
+    "polarization": "TM"
+   },
+   "hmatrix_fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+   "spooled_bytes": 597022528
+  }
+ ],
+ "assemblies": [
+  {
+   "mode": "nested",
+   "unknowns": 7014,
+   "leaf": 178,
+   "phases": {
+    "near": {
+     "coefficients": 6649834,
+     "queries": 64,
+     "panel_pairs": 3636625,
+     "seconds": 8.733408575000112
+    },
+    "sample": {
+     "coefficients": 448896,
+     "queries": 1,
+     "panel_pairs": 646272,
+     "seconds": 0.671020826999893
+    },
+    "far_basis": {
+     "coefficients": 11909182,
+     "queries": 242,
+     "panel_pairs": 19988391,
+     "seconds": 15.108951998000293
+    },
+    "far_coupling": {
+     "coefficients": 899194,
+     "queries": 118,
+     "panel_pairs": 2066900,
+     "seconds": 5.046303597999895
+    },
+    "fallback": {
+     "coefficients": 77293,
+     "queries": 11,
+     "panel_pairs": 94704,
+     "seconds": 0.8808607949997622
+    }
+   },
+   "_t": 1286.41099438,
+   "fault": [
+    {
+     "cluster": 63,
+     "m": 110,
+     "w": 438,
+     "rows": 110,
+     "size_in_tolerances": 10000.0,
+     "sampled_rows_in_list": 1,
+     "sampled_rows_hit": 1
+    },
+    {
+     "cluster": 62,
+     "m": 110,
+     "w": 658,
+     "rows": 110,
+     "size_in_tolerances": 10000.0,
+     "sampled_rows_in_list": 1,
+     "sampled_rows_hit": 1
+    },
+    {
+     "cluster": 63,
+     "m": 110,
+     "w": 438,
+     "rows": 110,
+     "size_in_tolerances": 10000.0,
+     "sampled_rows_in_list": 1,
+     "sampled_rows_hit": 1
+    }
+   ],
+   "fallback_lists": [
+    13
+   ],
+   "enrichments": 6,
+   "constants": {
+    "G_LEAF": 40,
+    "G_ANC": 256,
+    "DELTA": 0.05,
+    "VERIFY": 4.0
+   },
+   "skeleton_sizes": {
+    "row_max": 68,
+    "col_max": 60
+   }
+  }
+ ],
+ "inner_wall_s": 98.90318335999996
+}

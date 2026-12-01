@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "job.py",
+  "shipping",
+  "inputs/two_shells.geo",
+  "10",
+  "0",
+  "fixed",
+  "4",
+  "results/time_shells_shipping_2"
+ ],
+ "wall_s": 20.659810171999993,
+ "tree_peak_mib": 670.125,
+ "exit": 0
+}

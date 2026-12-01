@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "p3",
+  "mixed",
+  "24",
+  "8",
+  "12",
+  "results/ref_p3_8"
+ ],
+ "wall_s": 35.75063623999995,
+ "backend": "cpu",
+ "panels": 1916,
+ "unknowns": 8496,
+ "degree": 3,
+ "certified": false,
+ "residual": 3.5866378094227515e-11,
+ "quality_passed": true,
+ "ok": true,
+ "inner_wall_s": 37.159053019999874
+}
