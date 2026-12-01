@@ -1,0 +1,7 @@
+group 100 of 651 first pair 99 code 1 seconds 0.2
+group 200 of 651 first pair 205 code 1 seconds 0.2
+group 300 of 651 first pair 310 code 1 seconds 0.2
+group 400 of 651 first pair 573 code 1 seconds 0.2
+group 500 of 651 first pair 533 code 1 seconds 0.2
+group 600 of 651 first pair 641 code 1 seconds 0.2
+results/new_pr11_native_batch.npz status counts [64, 696, 0, 0, 0, 0] seconds 107.5

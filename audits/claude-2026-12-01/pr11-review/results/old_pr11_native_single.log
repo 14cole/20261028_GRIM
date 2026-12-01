@@ -1,0 +1,12 @@
+group 100 of 249 first pair 396 code 2 seconds 0.0
+group 200 of 249 first pair 796 code 1 seconds 0.3
+results/old_pr11_native_single.p0.npz status counts [746, 136, 113, 0, 0, 0] seconds 11.6
+group 100 of 249 first pair 397 code 2 seconds 0.0
+group 200 of 249 first pair 797 code 2 seconds 0.0
+results/old_pr11_native_single.p1.npz status counts [746, 84, 165, 0, 0, 0] seconds 13.4
+group 100 of 249 first pair 398 code 2 seconds 0.0
+group 200 of 249 first pair 798 code 2 seconds 0.0
+results/old_pr11_native_single.p2.npz status counts [746, 128, 121, 0, 0, 0] seconds 12.4
+group 100 of 248 first pair 399 code 2 seconds 0.0
+group 200 of 248 first pair 799 code 1 seconds 0.0
+results/old_pr11_native_single.p3.npz status counts [747, 82, 166, 0, 0, 0] seconds 10.6

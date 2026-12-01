@@ -1,0 +1,58 @@
+
+== old set: 995 pairs, in range 439, over the limit 556, reference converged 989
+ old_pr11_native (seconds 48)
+  in range, not near contact: 411 pairs: correct 411
+  in range, near contact: 28 pairs: correct 19, refused 9
+  over the limit: 556 pairs: refused 556
+  worst in-range error among correct: S 1.51e-12, K 3.31e-09; small-K blocks worst K on S scale 0.00e+00
+  over the limit: slowest call 0.11 s
+  in range, lossy = 0: 298 pairs: correct 298
+  in range, lossy = 1: 113 pairs: correct 113
+  in range, T = 0: 99 pairs: correct 99
+  in range, T = 1: 94 pairs: correct 94
+  in range, T = 100: 76 pairs: correct 76
+  in range, T = 2108.19: 4 pairs: correct 4
+  in range, T = 3162.28: 4 pairs: correct 4
+  in range, T = 10000: 76 pairs: correct 76
+  in range, T = 31622.8: 4 pairs: correct 4
+  in range, T = 316228: 4 pairs: correct 4
+  in range, T = 1e+06: 50 pairs: correct 50
+  batch vs single: 430 returned singly, 430 returned in batch, worst difference 1.7e-19
+ old_main_native (seconds 12441)
+  in range, not near contact: 411 pairs: correct 318, correct, small K 6, refused 31, memory 33, time 23
+  in range, near contact: 28 pairs: correct 17, refused 4, memory 1, time 6
+  over the limit: 556 pairs: correct 278, correct, small K 1, wrong 5, refused 55, memory 85, time 131, no reference 1
+  worst in-range error among correct: S 5.10e-11, K 7.58e-10; small-K blocks worst K on S scale 2.52e-13
+  over the limit: slowest call 45.12 s
+ main -> pr11, in range: correct in both 341; main correct, pr11 not 0; main not, pr11 correct 89; neither 9
+ main over the limit: correct 278, correct, small K 1, wrong 5, refused 55, memory 85, time 131, no reference 1
+
+== new set: 760 pairs, in range 696, over the limit 64, reference converged 760
+ new_pr11_native (seconds 179)
+  in range, not near contact: 696 pairs: correct 696
+  in range, near contact: 0 pairs: 
+  over the limit: 64 pairs: refused 64
+  worst in-range error among correct: S 3.00e-10, K 1.36e-10; small-K blocks worst K on S scale 0.00e+00
+  over the limit: slowest call 0.04 s
+  in range, lossy = 0: 170 pairs: correct 170
+  in range, lossy = 1: 167 pairs: correct 167
+  in range, lossy = 2: 181 pairs: correct 181
+  in range, lossy = 3: 178 pairs: correct 178
+  in range, T = 0: 238 pairs: correct 238
+  in range, T = 1000: 235 pairs: correct 235
+  in range, T = 1e+06: 223 pairs: correct 223
+  batch vs single: 696 returned singly, 696 returned in batch, worst difference 9.4e-15
+ new_pr11_numpy (seconds 203)
+  in range, not near contact: 696 pairs: correct 696
+  in range, near contact: 0 pairs: 
+  over the limit: 64 pairs: refused 64
+  worst in-range error among correct: S 3.00e-10, K 1.36e-10; small-K blocks worst K on S scale 0.00e+00
+  over the limit: slowest call 0.01 s
+  in range, lossy = 0: 170 pairs: correct 170
+  in range, lossy = 1: 167 pairs: correct 167
+  in range, lossy = 2: 181 pairs: correct 181
+  in range, lossy = 3: 178 pairs: correct 178
+  in range, T = 0: 238 pairs: correct 238
+  in range, T = 1000: 235 pairs: correct 235
+  in range, T = 1e+06: 223 pairs: correct 223
+ native vs NumPy: both returned 696, bit-identical 696; status agrees on 760 of 760

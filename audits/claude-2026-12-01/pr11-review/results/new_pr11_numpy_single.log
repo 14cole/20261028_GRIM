@@ -1,0 +1,8 @@
+group 100 of 190 first pair 396 code 1 seconds 0.2
+results/new_pr11_numpy_single.p0.npz status counts [570, 175, 15, 0, 0, 0] seconds 51.8
+group 100 of 190 first pair 397 code 1 seconds 0.0
+results/new_pr11_numpy_single.p1.npz status counts [570, 175, 15, 0, 0, 0] seconds 48.6
+group 100 of 190 first pair 398 code 1 seconds 0.4
+results/new_pr11_numpy_single.p2.npz status counts [570, 171, 19, 0, 0, 0] seconds 49.6
+group 100 of 190 first pair 399 code 1 seconds 0.2
+results/new_pr11_numpy_single.p3.npz status counts [570, 175, 15, 0, 0, 0] seconds 53.0

@@ -27,7 +27,7 @@ def show(title, lab, m):
 
 
 for name, (fxp, refp) in SETS.items():
-    fx = np.load(fxp); ref = np.load(refp); kl = np.maximum(np.hypot(*(fx["o1"] - fx["o0"]).T), np.hypot(*(fx["s1"] - fx["s0"]).T)) * abs(fx["k"]); inr = kl <= 3.0; nc = near_contact(fx)
+    fx = np.load(fxp); ref = np.load(refp); kl = np.array([float(max(np.linalg.norm(fx["o1"][i] - fx["o0"][i]), np.linalg.norm(fx["s1"][i] - fx["s0"][i]))) * abs(complex(fx["k"][i])) for i in range(len(fx["L"]))]); inr = kl <= 3.0; nc = near_contact(fx)
     print(f"\n== {name} set: {len(kl)} pairs, in range {int(inr.sum())}, over the limit {int((~inr).sum())}, reference converged {int((ref['spread'].max(1) <= 1e-11).sum())}")
     runs = {}
     for tag in (f"{name}_pr11_native", f"{name}_pr11_numpy", f"{name}_main_native"):
@@ -42,7 +42,7 @@ for name, (fxp, refp) in SETS.items():
         if ok.any(): print(f"  worst in-range error among correct: S {np.nanmax(eS[ok]):.2e}, K {np.nanmax(np.where(lab == 'correct', eK, 0)[ok]):.2e}; small-K blocks worst K on S scale {np.nanmax(np.where(lab == 'correct, small K', eKs, 0)[ok]):.2e}")
         over = ~inr & ran
         if over.any(): print(f"  over the limit: slowest call {z['seconds'][over].max():.2f} s")
-        for i in np.flatnonzero(inr & ran & ~nc & ~np.isin(lab, ["correct", "correct, small K"]))[:40]:
+        for i in np.flatnonzero(inr & ran & ~nc & ~np.isin(lab, ["correct", "correct, small K"]))[:40 if "pr11" in tag else 0]:
             print(f"   NOT CORRECT {i} {fx['family'][i]} {fx['shape'][i]} L {fx['L'][i]:g} ratio {fx['ratio'][i]} gap {fx['gap'][i]:g} h {fx['h'][i]:g} T {fx['T'][i]:g} kL {kl[i]:.6g} k {complex(fx['k'][i]):.4g} deg {fx['degree'][i]}: {lab[i]} eS {eS[i]:.1e} eK {eK[i]:.1e} eKs {eKs[i]:.1e} ref spread {ref['spread'][i].max():.1e}")
         if "pr11" in tag:
             for key, vals in (("lossy", np.unique(fx["lossy"])), ("T", np.unique(fx["T"]))):
