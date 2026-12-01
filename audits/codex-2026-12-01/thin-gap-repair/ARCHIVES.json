@@ -1,0 +1,12 @@
+{
+  "linux-results.zip": {
+    "sha256": "2c97ccacc80e6b1f12c1afd6276eaa7a65aa83bd267b55cb476f9bec49845536",
+    "bytes": 773971,
+    "files": 78
+  },
+  "windows-results.zip": {
+    "sha256": "60760e8752c349ec12f7f2a5134bd62b307fa4051aefb6414fc74838f08c6dbe",
+    "bytes": 32226,
+    "files": 9
+  }
+}

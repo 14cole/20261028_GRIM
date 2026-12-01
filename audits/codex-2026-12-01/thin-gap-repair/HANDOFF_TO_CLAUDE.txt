@@ -1,0 +1,15 @@
+Claude — please independently audit the focused GHOST thin-gap repair before merge.
+
+Repository  14cole/20261028_GRIM
+Draft PR    11
+Main        394f782
+Candidate   codex/ghost-thin-gap-calibrated-frame-2026-12-01 at 31b5c37
+Evidence    codex/ghost-thin-gap-validation-2026-12-01
+Report      audits/codex-2026-12-01/thin-gap-repair/RESULTS.md
+Windows     GitHub Actions run 46680770972
+
+First, review the candidate diff and run its permanent tests from a clean checkout. Use an independently chosen narrow gap with translated or rotated unequal panels, both polarizations, and at least 180 monostatic angles. Record the geometry, comparison and criterion before opening my result tables. Check the signs when the longer panel swaps sides, the lossy regional wavenumber, and the same length-boundary decision as the shipping mesh qualifier. Trace any failure through normal solver dispatch.
+
+Then cross-check my pinned 995-pair sweep and the five-body whole job. Look for an in-range return outside the planned block or significant-moment thresholds, a change in the field caused by the frame, or a material whole-job cost on a geometry with counted thin-gap traffic. Record actual environment and count failed or refused runs. One physical 32 GB desktop remains untested here.
+
+End with an accept/revise verdict for PR 11 and the strongest counterexample if one exists. The wider Compressed construction experiment is closed. No request to implement a new backend, change mesh defaults or merge.
