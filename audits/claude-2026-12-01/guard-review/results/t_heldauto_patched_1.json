@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "auto",
+  "held",
+  "-",
+  "3",
+  "standard",
+  "results/t_heldauto_patched_1"
+ ],
+ "wall_s": 1.7940049819990236,
+ "backend": "cpu",
+ "panels": 361,
+ "unknowns": 583,
+ "degree": 1,
+ "certified": true,
+ "residual": 4.354841744000061e-15,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 2.157890901002247
+}

@@ -1,0 +1,21 @@
+{
+ "argv": [
+  "ghostfix",
+  "held",
+  "-",
+  "3",
+  "5",
+  "8",
+  "results/held_5_8_patched"
+ ],
+ "wall_s": 4.881461843000579,
+ "backend": "cpu",
+ "panels": 511,
+ "unknowns": 2374,
+ "degree": 3,
+ "certified": false,
+ "residual": 5.543092460095709e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 5.72180847799973
+}

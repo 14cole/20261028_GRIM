@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "../../claude-2026-11-30/survey-rebuttal/job.py",
+  "ghostfix",
+  "held",
+  "-",
+  "3",
+  "5",
+  "8",
+  "results/held_5_8_patched"
+ ],
+ "wall_s": 5.891053497998655,
+ "tree_peak_mib": 453.01953125,
+ "exit": 0
+}

@@ -1,0 +1,14 @@
+{
+ "argv": [
+  "ghostfix",
+  "held",
+  "-",
+  "3",
+  "5",
+  "8",
+  "results/held_5_8_stock"
+ ],
+ "published": false,
+ "refusal": "FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.003e-09 after depth 24 for panels [ 0.02604687 -0.01628222]-[ 0.02609296 -0.01630203] / [ 0.02609375 -0.01630237]-[ 0.0261875  -0.01634267]. Refine the boundary mesh.",
+ "inner_wall_s": 45.787346809000155
+}
