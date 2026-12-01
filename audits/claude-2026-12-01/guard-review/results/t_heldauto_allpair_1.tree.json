@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "../../claude-2026-11-30/survey-rebuttal/job.py",
+  "auto",
+  "held",
+  "-",
+  "3",
+  "standard",
+  "results/t_heldauto_allpair_1"
+ ],
+ "wall_s": 2.1234517759985465,
+ "tree_peak_mib": 161.84765625,
+ "exit": 0
+}

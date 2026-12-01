@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "../sparse-assembly/job.py",
+  "shipping",
+  "mixed",
+  "24",
+  "40",
+  "fixed",
+  "4",
+  "results/t_mixed24_stock_3"
+ ],
+ "wall_s": 122.70417341199936,
+ "tree_peak_mib": 2100.78125,
+ "exit": 0
+}

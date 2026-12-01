@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "../sparse-assembly/job.py",
+  "shipping",
+  "../sparse-assembly/inputs/two_shells.geo",
+  "10",
+  "0",
+  "fixed",
+  "4",
+  "results/t_shells_allpair_3"
+ ],
+ "wall_s": 23.14875570699951,
+ "tree_peak_mib": 677.70703125,
+ "exit": 0
+}

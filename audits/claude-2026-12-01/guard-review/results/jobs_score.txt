@@ -1,0 +1,20 @@
+held, 3 GHz, cubic panels: fields against my Nystrom reference and against the earlier 8 PPW / 12 layer stock solve
+  5_8 stock: refused: FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.003e-09 af
+  5_8 patched: panels 511 unknowns 2374 residual 5.5e-13; vs Nystrom TE 8.60e-08 TM 1.05e-06; vs 8/12 stock TE 7.39e-08 TM 1.01e-06
+  5_8 allpair: panels 511 unknowns 2374 residual 5.5e-13; vs Nystrom TE 8.60e-08 TM 1.05e-06; vs 8/12 stock TE 7.39e-08 TM 1.01e-06
+  5_8: largest difference between the variants that ran: 0.0e+00 (TE) 0.0e+00 (TM)
+  8_12 stock: panels 621 unknowns 2953 residual 1.9e-12; vs Nystrom TE 1.87e-08 TM 4.09e-08; vs 8/12 stock TE 0.00e+00 TM 0.00e+00
+  8_12 patched: panels 621 unknowns 2953 residual 1.9e-12; vs Nystrom TE 1.87e-08 TM 4.09e-08; vs 8/12 stock TE 0.00e+00 TM 0.00e+00
+  8_12 allpair: panels 621 unknowns 2953 residual 1.9e-12; vs Nystrom TE 1.87e-08 TM 4.09e-08; vs 8/12 stock TE 0.00e+00 TM 0.00e+00
+  8_12: largest difference between the variants that ran: 0.0e+00 (TE) 0.0e+00 (TM)
+
+fresh-process cost (seconds wall / MiB process-tree peak), three alternating repeats
+  mixed24 stock: wall 112.6 108.5 122.7 (median 112.6); peak 2114; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  mixed24 patched: wall 117.0 112.8 119.1 (median 117.0); peak 2120; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  mixed24 allpair: wall 117.3 112.8 112.8 (median 112.8); peak 2087; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  shells stock: wall 22.7 22.6 24.3 (median 22.7); peak 676; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  shells patched: wall 23.3 23.7 23.4 (median 23.4); peak 665; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  shells allpair: wall 21.9 24.9 23.1 (median 23.1); peak 688; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  heldauto stock: wall 2.1 2.3 2.3 (median 2.3); peak 158; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  heldauto patched: wall 2.3 2.3 2.3 (median 2.3); peak 160; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)
+  heldauto allpair: wall 2.1 2.5 2.2 (median 2.2); peak 162; fields vs stock run 1: 0.0e+00 (TE) 0.0e+00 (TM)

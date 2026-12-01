@@ -16,6 +16,6 @@ if hasattr(tg, "_collinear_frames"):
         with lock: C["frame_seconds"] += time.perf_counter() - t0; C["selected"] += 0 if r is None else int(r[0].sum())
         return r
     tg._collinear_frames = timed
-sys.argv = sys.argv[2:]; t0 = time.perf_counter()
+sys.argv = sys.argv[2:]; sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[0]))); t0 = time.perf_counter()
 try: runpy.run_path(sys.argv[0], run_name="__main__")
 finally: C["job_seconds"] = time.perf_counter() - t0; json.dump(C, open(out, "w"), indent=1); print(out, C)
