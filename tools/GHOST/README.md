@@ -73,6 +73,13 @@ CSV impedance, and thin dielectric layers (2D only). Select compatible conductor
 segments and one impedance row to enable **Assign material**. These menus retain
 the existing editing actions without dedicated buttons for each action.
 
+In Geometry, **Validate** opens a report with counted **Errors** and **Warnings**
+tabs. **Information** appears when there are notes, including a single count for
+segments joined at both ends. The report opens on the most severe finding. Scroll
+to read every reported finding or click a row number to locate its segment.
+The geometry checker reports up to 30 intersecting primitive pairs per validation
+and displays a warning when it reaches that limit.
+
 Mouse-wheel scrolling over GHOST dropdowns and numeric fields does not change
 settings, even when focused. Use clicks, typing, or keyboard arrows to edit;
 opened dropdown lists retain normal scrolling.
