@@ -1,0 +1,58 @@
+
+## panels up to half a wavelength (kL 0.3, 3), excluding the refuse family: 769 pairs
+  stock: correct 550, correct, small K 7, refused 59, memory 102, time 51
+  patched: correct 659, correct, small K 4, refused 41, memory 50, time 15
+  allpair: correct 757, refused 12
+  stock -> patched: failed to return -> correct: 106
+  stock -> allpair: failed to return -> correct: 200
+  patched -> allpair: failed to return -> correct: 94
+
+## five-wavelength panels (kL 30): 221 pairs
+  stock: correct 61, wrong 5, refused 31, memory 17, time 106, no reference 1
+  patched: correct 89, correct, small K 6, wrong 7, refused 28, memory 8, time 81, no reference 2
+  allpair: correct 118, correct, small K 6, wrong 9, refused 24, time 62, no reference 2
+  stock -> patched: failed to return -> correct: 32; failed to return -> no reference: 1; failed to return -> wrong: 4; wrong -> correct: 2
+  stock -> allpair: failed to return -> correct: 59; failed to return -> no reference: 1; failed to return -> wrong: 8; wrong -> correct: 4
+  patched -> allpair: failed to return -> correct: 27; failed to return -> wrong: 4; wrong -> correct: 2
+
+## pairs wrong in any variant
+  332 face L 100 gap 0.0001 h 1e-09 T 1e+06 kL 30 deg 1 selected True: stock wrong (S 4.7e-07, K 1.5e-12); patched correct (S 1.1e-09, K 1.1e-12); allpair correct (S 1.1e-09, K 1.1e-12)
+  352 end L 0.01 gap 0.01 h 1e-09 T 100 kL 30 deg 1 selected True: stock refused (S nan, K nan); patched wrong (S 1.4e-08, K 2.7e-07); allpair wrong (S 1.4e-08, K 2.7e-07)
+  362 end L 0.01 gap 0.0001 h 1e-07 T 10000 kL 30 deg 3 selected True: stock memory (S nan, K nan); patched wrong (S 1.6e-08, K 1.3e-09); allpair wrong (S 1.6e-08, K 1.3e-09)
+  401 end L 1 gap 0.001 h 0.04 T 100 kL 30 deg 1 selected False: stock time (S nan, K nan); patched time (S nan, K nan); allpair wrong (S 2.0e-09, K 4.6e-08)
+  491 face L 100 gap 0.001 h 3e-06 T 1e+06 kL 30 deg 3 selected True: stock wrong (S 1.1e-07, K 1.6e-12); patched correct (S 8.1e-10, K 6.5e-14); allpair correct (S 8.1e-10, K 6.5e-14)
+  636 end L 1 gap 0.0001 h 0.01 T 100 kL 30 deg 1 selected False: stock time (S nan, K nan); patched time (S nan, K nan); allpair wrong (S 8.5e-10, K 2.7e-08)
+  730 end L 0.0001 gap 0.01 h 3e-06 T 100 kL 30 deg 3 selected True: stock time (S nan, K nan); patched wrong (S 8.5e-08, K 2.6e-07); allpair wrong (S 8.5e-08, K 2.6e-07)
+  759 end L 100 gap 0.001 h 0.001 T 1 kL 30 deg 1 selected False: stock time (S nan, K nan); patched time (S nan, K nan); allpair wrong (S 1.4e-09, K 3.6e-06)
+  761 end L 0.0001 gap 0.001 h 1e-09 T 0 kL 30 deg 3 selected True: stock time (S nan, K nan); patched wrong (S 3.7e-06, K 6.9e-03); allpair wrong (S 3.7e-06, K 6.9e-03)
+  794 face L 100 gap 0.0001 h 0.04 T 1e+06 kL 30 deg 1 selected False: stock wrong (S 4.6e-07, K 9.1e-08); patched wrong (S 4.6e-07, K 9.1e-08); allpair correct (S 1.9e-09, K 2.9e-10)
+  798 face L 100 gap 0.01 h 0.001 T 1e+06 kL 30 deg 3 selected False: stock wrong (S 4.8e-07, K 2.4e-09); patched wrong (S 4.8e-07, K 2.4e-09); allpair correct (S 8.0e-10, K 3.1e-12)
+  904 end L 1 gap 0.0001 h 0.01 T 1 kL 30 deg 3 selected False: stock wrong (S 1.3e-09, K 2.8e-08); patched wrong (S 1.3e-09, K 2.8e-08); allpair wrong (S 1.1e-09, K 2.8e-08)
+  916 end L 0.01 gap 0.0001 h 0.01 T 10000 kL 30 deg 3 selected False: stock time (S nan, K nan); patched time (S nan, K nan); allpair wrong (S 2.7e-08, K 2.0e-06)
+
+## failures to return in the all-pair control at kL <= 3
+  293 random face L 1 gap 0.0001 h 1e-12 T 100: refused
+  304 random face L 100 gap 0.001 h 1e-12 T 1: refused
+  439 random face L 0.01 gap 0.01 h 1e-12 T 0: refused
+  457 random face L 100 gap 0.0001 h 1e-12 T 10000: refused
+  542 random face L 0.01 gap 0.001 h 1e-09 T 1: refused
+  560 random face L 100 gap 0.001 h 1e-12 T 1e+06: refused
+  594 random face L 0.01 gap 0.0001 h 1e-12 T 1e+06: refused
+  685 random face L 0.0001 gap 0.0001 h 1e-09 T 0: refused
+  793 random face L 0.01 gap 0.0001 h 1e-09 T 10000: refused
+  878 random face L 0.0001 gap 0.01 h 1e-09 T 0: refused
+  956 random face L 0.0001 gap 0.01 h 1e-12 T 0: refused
+  967 random face L 100 gap 0.0001 h 1e-12 T 100: refused
+  970 refuse end L 0.01 gap 1e-14 h 1e-14 T 0: refused
+  971 refuse end L 0.01 gap 1e-15 h 1e-15 T 0: refused
+  972 refuse end L 0.01 gap 1e-15 h 0 T 0: refused
+
+## unselected pairs: both returned 424 of which bit-identical 424
+  126 h/L 8.000e-06 kL 3 stock status 4 patched status 3
+  127 h/L 8.000e-06 kL 3 stock status 4 patched status 3
+  383 h/L 3.001e-04 kL 3 stock status 3 patched status 4
+  572 h/L 4.000e-04 kL 30 stock status 4 patched status 2
+  616 h/L 1.000e-04 kL 3 stock status 4 patched status 3
+  988 h/L 9.100e-06 kL 0.081 stock status 4 patched status 3
+
+## native vs NumPy kernels, all-pair, 300 pairs returned by both: worst difference 0.00e+00, bit-identical 300; status agree on 332 of 332

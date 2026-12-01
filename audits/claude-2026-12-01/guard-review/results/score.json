@@ -1,0 +1,75 @@
+{
+ "stock_native": {
+  "refused": 90,
+  "memory": 119,
+  "correct": 613,
+  "time": 160,
+  "wrong": 5,
+  "no reference": 1,
+  "correct, small K": 7
+ },
+ "patched_native": {
+  "correct": 750,
+  "memory": 58,
+  "time": 96,
+  "refused": 72,
+  "correct, small K": 10,
+  "wrong": 7,
+  "no reference": 2
+ },
+ "patched_numpy": {
+  "correct": 257,
+  "not run": 663,
+  "time": 54,
+  "refused": 17,
+  "no reference": 1,
+  "correct, small K": 2,
+  "wrong": 1
+ },
+ "allpair_native": {
+  "correct": 877,
+  "refused": 39,
+  "time": 62,
+  "correct, small K": 6,
+  "wrong": 9,
+  "no reference": 2
+ },
+ "allpair_numpy": {
+  "correct": 296,
+  "not run": 663,
+  "refused": 11,
+  "time": 21,
+  "no reference": 1,
+  "wrong": 2,
+  "correct, small K": 1
+ },
+ "unselected_identical_native": [
+  602,
+  596
+ ],
+ "batch_stock_native": [
+  626,
+  626,
+  1.3009351466111657e-19
+ ],
+ "batch_patched_native": [
+  769,
+  769,
+  1.3009351466111657e-19
+ ],
+ "batch_patched_numpy": [
+  261,
+  261,
+  0.0
+ ],
+ "batch_allpair_native": [
+  894,
+  894,
+  9.06562558670012e-17
+ ],
+ "batch_allpair_numpy": [
+  300,
+  300,
+  9.06562558670012e-17
+ ]
+}

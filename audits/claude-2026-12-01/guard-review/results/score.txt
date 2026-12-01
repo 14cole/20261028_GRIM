@@ -1,0 +1,206 @@
+pairs 995; with a reference (two levels within 1e-11) 989; selector cutoff 7.105e-06; selected 393
+
+stock / native / single, by family
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ladder | 270 | 176 | 0 | 0 | 6 | 76 | 12 | 0 | 0 | 0 |
+| random | 700 | 427 | 3 | 5 | 80 | 40 | 144 | 0 | 1 | 0 |
+| codex | 20 | 8 | 4 | 0 | 4 | 3 | 1 | 0 | 0 | 0 |
+| refuse | 5 | 2 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 |
+worst error among correct: S 2.79e-09  K 5.30e-09; seconds 12440.5 (selected 6535.9, others 5904.6)
+  WRONG 332 random face L 100 ratio 0.7 gap 0.0001 h 1e-09 tilt 0 T 1e+06 ang 0.0 kL 30 lossy True dobs True deg 1 selected True: eS 4.70e-07 eK 1.46e-12 eK/S-scale 4.41e-11 ref spread 5.6e-13
+  WRONG 491 random face L 100 ratio 0.3 gap 0.001 h 3e-06 tilt 0 T 1e+06 ang 0.0 kL 30 lossy True dobs False deg 3 selected True: eS 1.07e-07 eK 1.58e-12 eK/S-scale 4.75e-11 ref spread 1.2e-13
+  WRONG 794 random face L 100 ratio 0.7 gap 0.0001 h 0.04 tilt 0 T 1e+06 ang 0.0 kL 30 lossy False dobs True deg 1 selected False: eS 4.60e-07 eK 9.09e-08 eK/S-scale 2.72e-06 ref spread 6.2e-15
+  WRONG 798 random face L 100 ratio 0.7 gap 0.01 h 0.001 tilt 0 T 1e+06 ang 0.0 kL 30 lossy False dobs False deg 3 selected False: eS 4.80e-07 eK 2.38e-09 eK/S-scale 7.11e-08 ref spread 1.1e-13
+  WRONG 904 random end L 1 ratio 0.7 gap 0.0001 h 0.01 tilt 0 T 1 ang 0.0 kL 30 lossy True dobs True deg 3 selected False: eS 1.31e-09 eK 2.81e-08 eK/S-scale 4.51e-07 ref spread 3.0e-14
+
+patched / native / single, by family
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ladder | 270 | 230 | 0 | 0 | 0 | 38 | 2 | 0 | 0 | 0 |
+| random | 700 | 510 | 6 | 7 | 65 | 16 | 94 | 0 | 2 | 0 |
+| codex | 20 | 8 | 4 | 0 | 4 | 4 | 0 | 0 | 0 | 0 |
+| refuse | 5 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+worst error among correct: S 4.50e-09  K 6.73e-09; seconds 6760.7 (selected 967.9, others 5792.8)
+  WRONG 352 random end L 0.01 ratio 0.3 gap 0.01 h 1e-09 tilt 1e-07 T 100 ang 89.9 kL 30 lossy False dobs False deg 1 selected True: eS 1.44e-08 eK 2.70e-07 eK/S-scale 3.77e-13 ref spread 1.1e-13
+  WRONG 362 random end L 0.01 ratio 0.7 gap 0.0001 h 1e-07 tilt 1e-07 T 10000 ang 17.0 kL 30 lossy False dobs False deg 3 selected True: eS 1.56e-08 eK 1.27e-09 eK/S-scale 4.44e-13 ref spread 5.9e-14
+  WRONG 730 random end L 0.0001 ratio 0.3 gap 0.01 h 3e-06 tilt 0 T 100 ang 17.0 kL 30 lossy False dobs True deg 3 selected True: eS 8.48e-08 eK 2.63e-07 eK/S-scale 7.81e-10 ref spread 8.3e-14
+  WRONG 761 random end L 0.0001 ratio 0.3 gap 0.001 h 1e-09 tilt 1e-07 T 0 ang 89.9 kL 30 lossy False dobs False deg 3 selected True: eS 3.66e-06 eK 6.87e-03 eK/S-scale 1.30e-08 ref spread 7.9e-14
+  WRONG 794 random face L 100 ratio 0.7 gap 0.0001 h 0.04 tilt 0 T 1e+06 ang 0.0 kL 30 lossy False dobs True deg 1 selected False: eS 4.60e-07 eK 9.09e-08 eK/S-scale 2.72e-06 ref spread 6.2e-15
+  WRONG 798 random face L 100 ratio 0.7 gap 0.01 h 0.001 tilt 0 T 1e+06 ang 0.0 kL 30 lossy False dobs False deg 3 selected False: eS 4.80e-07 eK 2.38e-09 eK/S-scale 7.11e-08 ref spread 1.1e-13
+  WRONG 904 random end L 1 ratio 0.7 gap 0.0001 h 0.01 tilt 0 T 1 ang 0.0 kL 30 lossy True dobs True deg 3 selected False: eS 1.31e-09 eK 2.81e-08 eK/S-scale 4.51e-07 ref spread 3.0e-14
+
+patched / numpy / single, by family
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ladder | 270 | 77 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 180 |
+| random | 700 | 177 | 1 | 1 | 15 | 0 | 39 | 0 | 1 | 466 |
+| codex | 20 | 3 | 1 | 0 | 1 | 0 | 2 | 0 | 0 | 13 |
+| refuse | 5 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 4 |
+worst error among correct: S 2.81e-09  K 3.41e-09; seconds 2553.1 (selected 330.3, others 2222.8)
+  WRONG 798 random face L 100 ratio 0.7 gap 0.01 h 0.001 tilt 0 T 1e+06 ang 0.0 kL 30 lossy False dobs False deg 3 selected False: eS 4.80e-07 eK 2.38e-09 eK/S-scale 7.11e-08 ref spread 1.1e-13
+
+allpair / native / single, by family
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ladder | 270 | 270 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| random | 700 | 585 | 6 | 9 | 36 | 0 | 62 | 0 | 2 | 0 |
+| codex | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| refuse | 5 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+worst error among correct: S 4.50e-09  K 6.73e-09; seconds 2924.5 (selected 970.4, others 1954.1)
+  WRONG 352 random end L 0.01 ratio 0.3 gap 0.01 h 1e-09 tilt 1e-07 T 100 ang 89.9 kL 30 lossy False dobs False deg 1 selected True: eS 1.44e-08 eK 2.70e-07 eK/S-scale 3.77e-13 ref spread 1.1e-13
+  WRONG 362 random end L 0.01 ratio 0.7 gap 0.0001 h 1e-07 tilt 1e-07 T 10000 ang 17.0 kL 30 lossy False dobs False deg 3 selected True: eS 1.56e-08 eK 1.27e-09 eK/S-scale 4.44e-13 ref spread 5.9e-14
+  WRONG 401 random end L 1 ratio 0.7 gap 0.001 h 0.04 tilt 1e-05 T 100 ang 0.0 kL 30 lossy False dobs False deg 1 selected False: eS 2.03e-09 eK 4.60e-08 eK/S-scale 1.05e-06 ref spread 2.5e-14
+  WRONG 636 random end L 1 ratio 0.7 gap 0.0001 h 0.01 tilt 0 T 100 ang 0.0 kL 30 lossy True dobs True deg 1 selected False: eS 8.45e-10 eK 2.74e-08 eK/S-scale 4.31e-07 ref spread 2.2e-14
+  WRONG 730 random end L 0.0001 ratio 0.3 gap 0.01 h 3e-06 tilt 0 T 100 ang 17.0 kL 30 lossy False dobs True deg 3 selected True: eS 8.48e-08 eK 2.63e-07 eK/S-scale 7.81e-10 ref spread 8.3e-14
+  WRONG 759 random end L 100 ratio 0.3 gap 0.001 h 0.001 tilt 1e-05 T 1 ang 89.9 kL 30 lossy True dobs True deg 1 selected False: eS 1.36e-09 eK 3.63e-06 eK/S-scale 8.12e-06 ref spread 3.3e-14
+  WRONG 761 random end L 0.0001 ratio 0.3 gap 0.001 h 1e-09 tilt 1e-07 T 0 ang 89.9 kL 30 lossy False dobs False deg 3 selected True: eS 3.66e-06 eK 6.87e-03 eK/S-scale 1.30e-08 ref spread 7.9e-14
+  WRONG 904 random end L 1 ratio 0.7 gap 0.0001 h 0.01 tilt 0 T 1 ang 0.0 kL 30 lossy True dobs True deg 3 selected False: eS 1.12e-09 eK 2.81e-08 eK/S-scale 4.51e-07 ref spread 3.0e-14
+  WRONG 916 random end L 0.01 ratio 0.3 gap 0.0001 h 0.01 tilt 1e-07 T 10000 ang 17.0 kL 30 lossy True dobs False deg 3 selected False: eS 2.72e-08 eK 2.02e-06 eK/S-scale 3.11e-05 ref spread 2.6e-14
+
+allpair / numpy / single, by family
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ladder | 270 | 90 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 180 |
+| random | 700 | 199 | 1 | 2 | 10 | 0 | 21 | 0 | 1 | 466 |
+| codex | 20 | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
+| refuse | 5 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 4 |
+worst error among correct: S 2.81e-09  K 3.41e-09; seconds 982.3 (selected 329.2, others 653.1)
+  WRONG 636 random end L 1 ratio 0.7 gap 0.0001 h 0.01 tilt 0 T 100 ang 0.0 kL 30 lossy True dobs True deg 1 selected False: eS 8.45e-10 eK 2.74e-08 eK/S-scale 4.31e-07 ref spread 2.2e-14
+  WRONG 759 random end L 100 ratio 0.3 gap 0.001 h 0.001 tilt 1e-05 T 1 ang 89.9 kL 30 lossy True dobs True deg 1 selected False: eS 1.36e-09 eK 3.63e-06 eK/S-scale 8.12e-06 ref spread 3.3e-14
+
+stock / native, by relative height (all but refuse)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| h<1e-10 | 78 | 16 | 3 | 0 | 12 | 24 | 22 | 0 | 1 | 0 |
+| 1e-10..1e-7 | 108 | 44 | 0 | 1 | 20 | 27 | 16 | 0 | 0 | 0 |
+| 1e-7..5e-6 | 137 | 96 | 0 | 1 | 8 | 10 | 22 | 0 | 0 | 0 |
+| 5e-6..cutoff | 65 | 38 | 0 | 0 | 7 | 3 | 17 | 0 | 0 | 0 |
+| cutoff..1e-5 | 162 | 107 | 4 | 0 | 12 | 23 | 16 | 0 | 0 | 0 |
+| 1e-5..1e-3 | 271 | 187 | 0 | 0 | 22 | 31 | 31 | 0 | 0 | 0 |
+| >1e-3 | 169 | 123 | 0 | 3 | 9 | 1 | 33 | 0 | 0 | 0 |
+
+stock / native, by translation |T|/L (ladder and random)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 197 | 159 | 2 | 0 | 13 | 0 | 23 | 0 | 0 | 0 |
+| 1 | 210 | 170 | 1 | 1 | 11 | 4 | 23 | 0 | 0 | 0 |
+| 100.0 | 193 | 144 | 0 | 0 | 10 | 11 | 28 | 0 | 0 | 0 |
+| 10000.0 | 187 | 78 | 0 | 0 | 31 | 39 | 39 | 0 | 0 | 0 |
+| 1000000.0 | 183 | 52 | 0 | 4 | 21 | 62 | 43 | 0 | 1 | 0 |
+
+stock / native, Codex's pair by origin distance (k real/lossy, both conventions)
+  |T|/L      2108 k 81+0j dobs True: correct  eS 1.2e-14 eK 7.6e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 81+0j dobs False: correct  eS 1.2e-14 eK 6.0e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs True: correct  eS 1.3e-14 eK 7.6e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs False: correct  eS 1.3e-14 eK 6.0e-10  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs True: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs False: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs True: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs False: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs True: correct, small K  eS 1.5e-14 eK 2.9e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs False: correct, small K  eS 1.5e-14 eK 2.4e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs True: correct, small K  eS 1.5e-14 eK 2.9e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs False: correct, small K  eS 1.5e-14 eK 2.4e-08  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs True: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs False: time  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs True: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs False: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs True: correct  eS 1.2e-14 eK 6.3e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs False: correct  eS 1.2e-14 eK 7.1e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs True: correct  eS 1.2e-14 eK 6.3e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs False: correct  eS 1.2e-14 eK 7.2e-13  selected False (h/L 9.100e-06)
+
+patched / native, by relative height (all but refuse)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| h<1e-10 | 78 | 56 | 0 | 0 | 14 | 0 | 6 | 0 | 2 | 0 |
+| 1e-10..1e-7 | 108 | 90 | 2 | 2 | 10 | 0 | 4 | 0 | 0 | 0 |
+| 1e-7..5e-6 | 137 | 127 | 4 | 2 | 0 | 0 | 4 | 0 | 0 | 0 |
+| 5e-6..cutoff | 65 | 58 | 0 | 0 | 1 | 0 | 6 | 0 | 0 | 0 |
+| cutoff..1e-5 | 162 | 107 | 4 | 0 | 12 | 26 | 13 | 0 | 0 | 0 |
+| 1e-5..1e-3 | 271 | 187 | 0 | 0 | 23 | 31 | 30 | 0 | 0 | 0 |
+| >1e-3 | 169 | 123 | 0 | 3 | 9 | 1 | 33 | 0 | 0 | 0 |
+
+patched / native, by translation |T|/L (ladder and random)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 197 | 174 | 2 | 1 | 7 | 0 | 13 | 0 | 0 | 0 |
+| 1 | 210 | 186 | 0 | 1 | 8 | 0 | 15 | 0 | 0 | 0 |
+| 100.0 | 193 | 166 | 2 | 2 | 6 | 0 | 17 | 0 | 0 | 0 |
+| 10000.0 | 187 | 120 | 2 | 1 | 24 | 18 | 22 | 0 | 0 | 0 |
+| 1000000.0 | 183 | 94 | 0 | 2 | 20 | 36 | 29 | 0 | 2 | 0 |
+
+patched / native, Codex's pair by origin distance (k real/lossy, both conventions)
+  |T|/L      2108 k 81+0j dobs True: correct  eS 1.2e-14 eK 7.6e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 81+0j dobs False: correct  eS 1.2e-14 eK 6.0e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs True: correct  eS 1.3e-14 eK 7.6e-10  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs False: correct  eS 1.3e-14 eK 6.0e-10  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs True: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs False: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs True: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs False: refused  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs True: correct, small K  eS 1.5e-14 eK 2.9e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs False: correct, small K  eS 1.5e-14 eK 2.4e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs True: correct, small K  eS 1.5e-14 eK 2.9e-08  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs False: correct, small K  eS 1.5e-14 eK 2.4e-08  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs True: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs False: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs True: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs False: memory  eS nan eK nan  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs True: correct  eS 1.2e-14 eK 6.3e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs False: correct  eS 1.2e-14 eK 7.1e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs True: correct  eS 1.2e-14 eK 6.3e-13  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs False: correct  eS 1.2e-14 eK 7.2e-13  selected False (h/L 9.100e-06)
+
+allpair / native, by relative height (all but refuse)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| h<1e-10 | 78 | 56 | 0 | 0 | 14 | 0 | 6 | 0 | 2 | 0 |
+| 1e-10..1e-7 | 108 | 90 | 2 | 2 | 10 | 0 | 4 | 0 | 0 | 0 |
+| 1e-7..5e-6 | 137 | 127 | 4 | 2 | 0 | 0 | 4 | 0 | 0 | 0 |
+| 5e-6..cutoff | 65 | 58 | 0 | 0 | 1 | 0 | 6 | 0 | 0 | 0 |
+| cutoff..1e-5 | 162 | 158 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
+| 1e-5..1e-3 | 271 | 247 | 0 | 0 | 1 | 0 | 23 | 0 | 0 | 0 |
+| >1e-3 | 169 | 139 | 0 | 5 | 10 | 0 | 15 | 0 | 0 | 0 |
+
+allpair / native, by translation |T|/L (ladder and random)
+| group | pairs | correct | correct, small K | wrong | refused | memory | time | error | no reference | not run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 197 | 176 | 2 | 1 | 8 | 0 | 10 | 0 | 0 | 0 |
+| 1 | 210 | 187 | 0 | 2 | 8 | 0 | 13 | 0 | 0 | 0 |
+| 100.0 | 193 | 168 | 2 | 4 | 8 | 0 | 11 | 0 | 0 | 0 |
+| 10000.0 | 187 | 161 | 2 | 2 | 7 | 0 | 15 | 0 | 0 | 0 |
+| 1000000.0 | 183 | 163 | 0 | 0 | 5 | 0 | 13 | 0 | 2 | 0 |
+
+allpair / native, Codex's pair by origin distance (k real/lossy, both conventions)
+  |T|/L      2108 k 81+0j dobs True: correct  eS 1.2e-14 eK 1.4e-14  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 81+0j dobs False: correct  eS 1.2e-14 eK 1.3e-14  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs True: correct  eS 1.3e-14 eK 1.5e-14  selected False (h/L 9.100e-06)
+  |T|/L      2108 k 126.2-4.2j dobs False: correct  eS 1.3e-14 eK 1.3e-14  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs True: correct  eS 1.3e-14 eK 1.2e-14  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 81+0j dobs False: correct  eS 1.3e-14 eK 1.5e-14  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs True: correct  eS 1.2e-14 eK 1.1e-14  selected False (h/L 9.100e-06)
+  |T|/L      3162 k 126.2-4.2j dobs False: correct  eS 1.2e-14 eK 1.3e-14  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs True: correct  eS 1.2e-14 eK 1.3e-14  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 81+0j dobs False: correct  eS 1.2e-14 eK 9.4e-15  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs True: correct  eS 1.4e-14 eK 1.2e-14  selected False (h/L 9.100e-06)
+  |T|/L     31623 k 126.2-4.2j dobs False: correct  eS 1.4e-14 eK 1.1e-14  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs True: correct  eS 1.4e-14 eK 1.2e-14  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 81+0j dobs False: correct  eS 1.4e-14 eK 1.3e-14  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs True: correct  eS 1.2e-14 eK 1.5e-14  selected False (h/L 9.100e-06)
+  |T|/L    316228 k 126.2-4.2j dobs False: correct  eS 1.2e-14 eK 1.1e-14  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs True: correct  eS 1.2e-14 eK 1.4e-14  selected False (h/L 9.100e-06)
+  |T|/L         0 k 81+0j dobs False: correct  eS 1.2e-14 eK 1.1e-14  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs True: correct  eS 1.2e-14 eK 1.4e-14  selected False (h/L 9.100e-06)
+  |T|/L         0 k 126.2-4.2j dobs False: correct  eS 1.2e-14 eK 9.6e-15  selected False (h/L 9.100e-06)
+
+identities
+  patched vs stock, native: unselected pairs 602, bit-identical 596; selected 393, bit-identical 38
+  stock native: batch vs single on 626 pairs that returned singly: returned in batch 626, batch statuses [0, 626, 0, 0, 0, 0], worst difference (S scale, K times L not applied) 1.30e-19
+  patched native: batch vs single on 769 pairs that returned singly: returned in batch 769, batch statuses [0, 769, 0, 0, 0, 0], worst difference (S scale, K times L not applied) 1.30e-19
+  patched numpy: batch vs single on 261 pairs that returned singly: returned in batch 261, batch statuses [0, 261, 0, 0, 0, 0], worst difference (S scale, K times L not applied) 0.00e+00
+  patched: native vs NumPy status agreement 310/995; worst S difference 0.00e+00
+  allpair native: batch vs single on 894 pairs that returned singly: returned in batch 894, batch statuses [0, 894, 0, 0, 0, 0], worst difference (S scale, K times L not applied) 9.07e-17
+  allpair numpy: batch vs single on 300 pairs that returned singly: returned in batch 300, batch statuses [0, 300, 0, 0, 0, 0], worst difference (S scale, K times L not applied) 9.07e-17
+  allpair: native vs NumPy status agreement 332/995; worst S difference 0.00e+00
