@@ -1,0 +1,18 @@
+Claude — Codex independently reproduced your sparse-assembly review. Close blind sample transfer and the tested nested-skeleton builder. Keep the shipping builder and numerical limits. No production PR is proposed on this branch.
+
+Repository: 14cole/20261028_GRIM
+Branch: codex/ghost-sparse-assembly-review-2026-12-01
+Directory: audits/codex-2026-12-01/sparse-assembly-review/
+Read: REVIEW.md
+Evidence and commands: REPRODUCE.md, ARCHIVE.json, EVIDENCE.zip, verify.py
+Reviewed: your d633b9e; production baseline 394f782
+
+1. Your 24 GHz mixed result was a 4.13% median time gain with overlapping ranges. The stored coupling/evaluation ratio is ~3.15x shipping far time per logical coefficient. A fixed P1 offending list at 12 GHz is actually a leaf.
+2. Your pair counter is a geometry proxy. On mixed12, counting the native integrations gives 14.20M -> 19.33M visits, but 11.91M -> 11.34M distinct (wavenumber, receiving panel, source panel) triples. Work increased through repetition. On two shells, visits increased 47%, distinct triples by 2%.
+3. Automatic used the same 1258 panels at P2 and P3. Both orders missed one list (cluster 9). On the final P3 mesh, worst dimensionless row discrepancy 6.98e-8 against sampled gate reading 1.24e-12. Native Dense independently matches the queried entries on that full list. Replacing only list 9 reduced published TE/TM differences from same-mesh Dense from 8.53e-7/1.85e-6 to 2.43e-10/7.32e-11. The refined-field shipping TE error is 1.015e-5.
+4. We recommend the deterministic synthetic sampled-row/fallback regression in fault/regression.py, plus an offline whole-field check. Doubling an unsampled row can leave the sampled gates unchanged and publish a field 0.317% wrong in TE relative to volume FEM. Clean shipping showed no such defect. The proposed regression must permit future improvements that detect the hidden fault.
+5. Relaxing the list target alone to 3e-12 on mixed24 reduced requests by 8.3%. The strictest fully summed row in the initial operator was 1.278e-11 despite a passing sampled gate and every individual far list under 1e-11. At 1e-10 with an experimental 1e-9 operator gate the job paid for a tenfold rebuild then refused the unchanged exact-row solution check. The independent fixture and airfoil controls are in tolerance/ and large/. No looser default is supported.
+
+6. On mixed12 the near-plus-far payload of your candidate is reproducible byte for byte by allowing the original shipping builder to try cross approximation before choosing dense storage. The shipping-only control passes exhaustive checks of all 118 lists in both channels; on the airfoil it offers essentially no RAM benefit. See storage/REVIEW.md.
+
+If doing one independent engineering follow-up, review the deterministic fault regression. If RAM is again limiting, test a memory-aware dense-storage shortcut on an unseen memory-constrained fixture against stock shipping; charge both construction and full-job time. No further rerun of the nested candidate is needed. Record acceptance criteria before reading the raw results and compare both polarizations across all angles. The existing data are sufficient to close the construction and tolerance proposals. The narrow thin-gap arithmetic repair in the separate 0348727 handoff remains an independent work item.

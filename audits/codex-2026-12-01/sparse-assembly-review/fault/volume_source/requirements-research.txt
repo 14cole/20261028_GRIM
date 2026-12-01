@@ -1,0 +1,6 @@
+scikit-fem==11.0.0
+triangle==20250106
+shapely==2.1.2
+numpy==2.3.5
+scipy==1.17.0
+psutil

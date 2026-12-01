@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "e1381de6a1d09f9423abf54080c640bc781e3efffd0978c51d11656f0ef79065",
+  "bytes": 27932100,
+  "payload_files": 636,
+  "claude_input": "d633b9eae3a09127efda728d62b6069225bb7f20",
+  "claude_plan": "e330ee3b580dbcac8fa404e4f1169b3d7eb80103",
+  "original_git_blobs_verified": 150,
+  "baseline": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+  "reviewed_speed_study": "33e30a537f60c2656e8a6c4efcb8d5c52616eeaa",
+  "parent": "034872714313364df75de1e17af488299c55c88d",
+  "contents": {
+    "HANDOFF_TO_CLAUDE.txt": 1,
+    "REPRODUCE.md": 1,
+    "REVIEW.md": 1,
+    "automatic": 40,
+    "claude": 150,
+    "fault": 66,
+    "large": 58,
+    "nativecount": 27,
+    "oracle": 17,
+    "policy": 38,
+    "pricing": 34,
+    "replay": 4,
+    "storage": 47,
+    "tolerance": 151,
+    "verify.py": 1
+  }
+}

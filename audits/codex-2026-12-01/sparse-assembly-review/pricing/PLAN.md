@@ -1,0 +1,5 @@
+# Is the observed nested-versus-shipping timing influenced by the research instrumentation?
+
+Use exactly Claude's mixed 12 GHz / 40 PPW fixed P1 compressed job, with one numerical thread on one pinned CPU. Two raw fresh processes per method in shipping/nested/nested/shipping order, interleaving one counter-enabled run of each. Run all requested angles and both polarizations. Preserve all native acceptance checks. Price process launch through export, user and system process time and high-water RSS. Verify route and every field against both the same-setting repeats and four-thread archives before interpreting cost. Only the research monkeypatch and counters may vary. This tests a possible attribution error at one size. No change to the acceptance recommendation follows solely from six times.
+
+Cost attribution supplements the six preselected runs. Before the first candidate or counted job completed, add exclusive thread-CPU timers around the coordinate-incidence precompute and the two panel-set enumerations in counted runs. Their clock overhead is charged. These timers omit per-fetch lock/bookkeeping cost.

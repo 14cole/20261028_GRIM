@@ -1,0 +1,385 @@
+{
+  "metric": "Peak-normalized max absolute complex field difference, separately per polarization",
+  "fine_dense_spread": {
+    "TE": 1.4691970256335654e-05,
+    "TM": 1.1567999177811786e-05
+  },
+  "dense_P1_to_P3": {
+    "TE": 3.257594564989831e-05,
+    "TM": 3.603224760198248e-05
+  },
+  "runs": {
+    "dense-0": {
+      "returned": true,
+      "wall": 2.82932659799917,
+      "rss": 155.1015625,
+      "backend": "cpu",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594564989831e-05,
+        "TM": 3.603224760198248e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.2592207265900516e-05,
+        "TM": 4.3594894439610725e-05
+      },
+      "published_max_residual": 6.049727766514072e-13,
+      "sample_operator_error": null,
+      "rejection": []
+    },
+    "hidden-1": {
+      "returned": true,
+      "wall": 11.845873859001586,
+      "rss": 165.3359375,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 0.003180442343274143,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 0.0031690408212379706,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 0.0031669906182421755,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 1.6515293847172733e-05,
+      "sampled_solution_residual": 4.584315389807452e-14,
+      "list_units": 2081283171.3924327,
+      "row_relative_gain": 1.0
+    },
+    "hidden-1e-3": {
+      "returned": true,
+      "wall": 6.410036408000451,
+      "rss": 166.3515625,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 3.1827682843747252e-06,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.174423233155683e-05,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.175822391873115e-05,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 1.6524265099348357e-08,
+      "sampled_solution_residual": 4.588413835493859e-14,
+      "list_units": 2081283.1713924326,
+      "row_relative_gain": 0.001
+    },
+    "hidden-1e-7": {
+      "returned": true,
+      "wall": 4.337121451000712,
+      "rss": 164.4296875,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 3.185135594942805e-10,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257586247005422e-05,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259212387461726e-05,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 1.652457652908714e-12,
+      "sampled_solution_residual": 4.587238185247024e-14,
+      "list_units": 208.12831713924328,
+      "row_relative_gain": 1e-07
+    },
+    "hidden-20": {
+      "returned": true,
+      "wall": 5.683311458000389,
+      "rss": 165.78515625,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 0.06272981136729708,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 0.06271805219306538,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 0.062715805658603,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 8.864687787060893e-05,
+      "sampled_solution_residual": 3.1774706231472115e-14,
+      "list_units": 41625663427.848656,
+      "row_relative_gain": 20.0
+    },
+    "list-hidden-10": {
+      "returned": true,
+      "wall": 23.50776954200046,
+      "rss": 165.5078125,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.5536503867769912e-11,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594168263594e-05,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220329037262e-05,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 7.942488607997837e-14,
+      "sampled_solution_residual": 4.585162548826237e-14,
+      "list_units": 10.0,
+      "row_relative_gain": 4.804728226053805e-09
+    },
+    "list-hidden-10000": {
+      "returned": true,
+      "wall": 28.064479381999263,
+      "rss": 165.4921875,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.529258193965168e-08,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257194766102659e-05,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.258819902194445e-05,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 7.93946759298069e-11,
+      "sampled_solution_residual": 4.586080051097627e-14,
+      "list_units": 10000.0,
+      "row_relative_gain": 4.804728226053805e-06
+    },
+    "list-sampled-10": {
+      "returned": true,
+      "wall": 14.263088767998852,
+      "rss": 175.25390625,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 1.3395780191058633e-10,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 10.000000000000002,
+      "row_relative_gain": 4.771830358197352e-09
+    },
+    "list-sampled-10000": {
+      "returned": true,
+      "wall": 19.72755585900086,
+      "rss": 175.48046875,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 1.3386021203871423e-07,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 10000.0,
+      "row_relative_gain": 4.771830358197352e-06
+    },
+    "none-0": {
+      "returned": true,
+      "wall": 4.998821874996793,
+      "rss": 164.6015625,
+      "backend": "cpu_hmatrix",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 2.17501359898855e-12,
+        "TM": 7.328386837447027e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594567954549e-05,
+        "TM": 3.603224750702138e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220729753088e-05,
+        "TM": 4.359489432785913e-05
+      },
+      "published_max_residual": 7.468428255513509e-15,
+      "sample_operator_error": 8.981785916470547e-13,
+      "rejection": [],
+      "selected_row_solution_residual": 2.2725922024213283e-16,
+      "sampled_solution_residual": 4.5872584750358807e-14,
+      "list_units": 0.0,
+      "row_relative_gain": 0.0
+    },
+    "sampled-1": {
+      "returned": true,
+      "wall": 15.10632693700245,
+      "rss": 174.57421875,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 0.028052152879520877,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 2095631916.7594397,
+      "row_relative_gain": 1.0
+    },
+    "sampled-1e-3": {
+      "returned": true,
+      "wall": 20.43573892800123,
+      "rss": 175.75,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 2.8052152976732646e-05,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 2095631.91675944,
+      "row_relative_gain": 0.001
+    },
+    "sampled-1e-7": {
+      "returned": true,
+      "wall": 9.93349300599948,
+      "rss": 173.90625,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 2.8053126208488153e-09,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 209.56319167594395,
+      "row_relative_gain": 1e-07
+    },
+    "sampled-20": {
+      "returned": true,
+      "wall": 14.594109493998985,
+      "rss": 175.44921875,
+      "backend": "cpu_compressed",
+      "quality": true,
+      "vs_same_mesh": {
+        "TE": 1.674637936317709e-13,
+        "TM": 1.2756935125904897e-13
+      },
+      "vs_fine_P3": {
+        "TE": 3.257594566283478e-05,
+        "TM": 3.6032247611725425e-05
+      },
+      "vs_volume_P4": {
+        "TE": 4.259220727836938e-05,
+        "TM": 4.3594894444887835e-05
+      },
+      "published_max_residual": 4.2116550923495447e-11,
+      "sample_operator_error": 0.5610430575885685,
+      "rejection": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "list_units": 41912638335.1888,
+      "row_relative_gain": 20.0
+    }
+  },
+  "volume_refinement": {
+    "TE": 2.9803043992091693e-06,
+    "TM": 2.8750385455588414e-06
+  },
+  "P3_to_volume": {
+    "TE": 1.0439254532180319e-05,
+    "TM": 8.246241570823009e-06
+  },
+  "dense_P1_to_volume": {
+    "TE": 4.2592207265900516e-05,
+    "TM": 4.3594894439610725e-05
+  }
+}

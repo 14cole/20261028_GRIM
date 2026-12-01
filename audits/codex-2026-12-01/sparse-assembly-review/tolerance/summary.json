@@ -1,0 +1,2753 @@
+{
+  "reference_spreads": {
+    "ref18_vs_ref24": [
+      0.00019224580915845404,
+      0.00012225024271092028
+    ],
+    "ref24_vs_volume-15": [
+      0.0004413604219134712,
+      0.00026899070636615994
+    ],
+    "ref-grade4_vs_ref-grade7": [
+      8.02082797442895e-06,
+      4.8118340062493785e-06
+    ],
+    "ref-grade7_vs_volume-15": [
+      3.831512894145858e-06,
+      5.89694116866209e-06
+    ],
+    "volume-10_vs_volume-15": [
+      2.1431059153228524e-05,
+      3.642606307784165e-05
+    ],
+    "p1-dense_vs_p1-stock": [
+      5.124493009335647e-13,
+      6.713665309563507e-13
+    ]
+  },
+  "prices": {
+    "auto-b8": {
+      "times": [
+        4.955035361999762
+      ],
+      "range": [
+        4.955035361999762,
+        4.955035361999762
+      ],
+      "median": 4.955035361999762,
+      "median_peak": 127.265625,
+      "outcomes": [
+        true
+      ]
+    },
+    "auto-stock": {
+      "times": [
+        5.125612419997196
+      ],
+      "range": [
+        5.125612419997196,
+        5.125612419997196
+      ],
+      "median": 5.125612419997196,
+      "median_peak": 127.26953125,
+      "outcomes": [
+        true
+      ]
+    },
+    "p1-a10": {
+      "times": [
+        23.723359800998878
+      ],
+      "range": [
+        23.723359800998878,
+        23.723359800998878
+      ],
+      "median": 23.723359800998878,
+      "median_peak": 178.08984375,
+      "outcomes": [
+        true
+      ]
+    },
+    "p1-a8": {
+      "times": [
+        18.291842612001346
+      ],
+      "range": [
+        18.291842612001346,
+        18.291842612001346
+      ],
+      "median": 18.291842612001346,
+      "median_peak": 178.0546875,
+      "outcomes": [
+        true
+      ]
+    },
+    "p1-b10": {
+      "times": [
+        20.52307509900129,
+        15.462573365002754,
+        16.065124410000863
+      ],
+      "range": [
+        15.462573365002754,
+        20.52307509900129
+      ],
+      "median": 16.065124410000863,
+      "median_peak": 201.39453125,
+      "outcomes": [
+        true,
+        true,
+        true
+      ]
+    },
+    "p1-b6": {
+      "times": [
+        17.275671986000816,
+        16.96995587100173,
+        21.250534064998646
+      ],
+      "range": [
+        16.96995587100173,
+        21.250534064998646
+      ],
+      "median": 17.275671986000816,
+      "median_peak": 199.96484375,
+      "outcomes": [
+        false,
+        false,
+        false
+      ]
+    },
+    "p1-b8": {
+      "times": [
+        18.643146352002077,
+        15.7727706509977,
+        13.461925761999737
+      ],
+      "range": [
+        13.461925761999737,
+        18.643146352002077
+      ],
+      "median": 15.7727706509977,
+      "median_peak": 198.20703125,
+      "outcomes": [
+        false,
+        false,
+        false
+      ]
+    },
+    "p1-c11": {
+      "times": [
+        11.516374168997572,
+        11.150719098000991,
+        11.366726336000283
+      ],
+      "range": [
+        11.150719098000991,
+        11.516374168997572
+      ],
+      "median": 11.366726336000283,
+      "median_peak": 203.03515625,
+      "outcomes": [
+        true,
+        true,
+        true
+      ]
+    },
+    "p1-c3": {
+      "times": [
+        11.653077580001991,
+        11.267928804001713,
+        11.42442472699986
+      ],
+      "range": [
+        11.267928804001713,
+        11.653077580001991
+      ],
+      "median": 11.42442472699986,
+      "median_peak": 203.21875,
+      "outcomes": [
+        true,
+        true,
+        true
+      ]
+    },
+    "p1-dense": {
+      "times": [
+        3.929378788001486
+      ],
+      "range": [
+        3.929378788001486,
+        3.929378788001486
+      ],
+      "median": 3.929378788001486,
+      "median_peak": 226.24609375,
+      "outcomes": [
+        true
+      ]
+    },
+    "p1-stock": {
+      "times": [
+        12.97894046500005,
+        9.90915566500189,
+        6.141628131001198
+      ],
+      "range": [
+        6.141628131001198,
+        12.97894046500005
+      ],
+      "median": 9.90915566500189,
+      "median_peak": 201.625,
+      "outcomes": [
+        true,
+        true,
+        true
+      ]
+    },
+    "pair-0-stock": {
+      "times": [
+        11.408702774999256
+      ],
+      "range": [
+        11.408702774999256,
+        11.408702774999256
+      ],
+      "median": 11.408702774999256,
+      "median_peak": 203.33984375,
+      "outcomes": [
+        true
+      ]
+    },
+    "pair-1-c3": {
+      "times": [
+        11.724810761999834
+      ],
+      "range": [
+        11.724810761999834,
+        11.724810761999834
+      ],
+      "median": 11.724810761999834,
+      "median_peak": 202.87109375,
+      "outcomes": [
+        true
+      ]
+    },
+    "pair-2-c11": {
+      "times": [
+        12.4997305830002
+      ],
+      "range": [
+        12.4997305830002,
+        12.4997305830002
+      ],
+      "median": 12.4997305830002,
+      "median_peak": 203.41796875,
+      "outcomes": [
+        true
+      ]
+    },
+    "pair-3-c11": {
+      "times": [
+        12.224049551001372
+      ],
+      "range": [
+        12.224049551001372,
+        12.224049551001372
+      ],
+      "median": 12.224049551001372,
+      "median_peak": 201.33984375,
+      "outcomes": [
+        true
+      ]
+    },
+    "pair-4-c3": {
+      "times": [
+        11.836517444000492
+      ],
+      "range": [
+        11.836517444000492,
+        11.836517444000492
+      ],
+      "median": 11.836517444000492,
+      "median_peak": 201.30859375,
+      "outcomes": [
+        true
+      ]
+    },
+    "pair-5-stock": {
+      "times": [
+        13.301454436998029
+      ],
+      "range": [
+        13.301454436998029,
+        13.301454436998029
+      ],
+      "median": 13.301454436998029,
+      "median_peak": 201.37890625,
+      "outcomes": [
+        true
+      ]
+    },
+    "ref-grade4": {
+      "times": [
+        9.750933546001761
+      ],
+      "range": [
+        9.750933546001761,
+        9.750933546001761
+      ],
+      "median": 9.750933546001761,
+      "median_peak": 296.5078125,
+      "outcomes": [
+        true
+      ]
+    },
+    "ref-grade7": {
+      "times": [
+        18.663902663000044
+      ],
+      "range": [
+        18.663902663000044,
+        18.663902663000044
+      ],
+      "median": 18.663902663000044,
+      "median_peak": 546.02734375,
+      "outcomes": [
+        true
+      ]
+    },
+    "ref18": {
+      "times": [
+        9.490081714000553
+      ],
+      "range": [
+        9.490081714000553,
+        9.490081714000553
+      ],
+      "median": 9.490081714000553,
+      "median_peak": 269.3359375,
+      "outcomes": [
+        true
+      ]
+    },
+    "ref24": {
+      "times": [
+        13.171641992998047
+      ],
+      "range": [
+        13.171641992998047,
+        13.171641992998047
+      ],
+      "median": 13.171641992998047,
+      "median_peak": 392.1328125,
+      "outcomes": [
+        true
+      ]
+    }
+  },
+  "records": {
+    "auto-b8-audit": {
+      "published": true,
+      "kind": "auto",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 6.380944866003119,
+      "peak_MiB": 127.328125,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu_compressed",
+      "panels": 120,
+      "residual": 1.5055904869201374e-14,
+      "certified": true,
+      "discrepancies": {
+        "p1-stock": [
+          0.0008763955875644148,
+          0.00035035609015029236
+        ],
+        "p1-dense": [
+          0.0008763955874503544,
+          0.00035035609028868876
+        ],
+        "ref18": [
+          0.00022729219144094792,
+          0.00021029655594523503
+        ],
+        "ref24": [
+          0.00036684709371026704,
+          0.0003259084141423108
+        ],
+        "ref-grade7": [
+          0.0006896987347599946,
+          0.0005862888864735432
+        ],
+        "volume-15": [
+          0.0006865410338066815,
+          0.0005920702328942697
+        ],
+        "auto-stock": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "auto-b8": {
+      "published": true,
+      "kind": "auto",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 4.955035361999762,
+      "peak_MiB": 127.265625,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu_compressed",
+      "panels": 120,
+      "residual": 1.5055904869201374e-14,
+      "certified": true,
+      "discrepancies": {
+        "p1-stock": [
+          0.0008763955875644148,
+          0.00035035609015029236
+        ],
+        "p1-dense": [
+          0.0008763955874503544,
+          0.00035035609028868876
+        ],
+        "ref18": [
+          0.00022729219144094792,
+          0.00021029655594523503
+        ],
+        "ref24": [
+          0.00036684709371026704,
+          0.0003259084141423108
+        ],
+        "ref-grade7": [
+          0.0006896987347599946,
+          0.0005862888864735432
+        ],
+        "volume-15": [
+          0.0006865410338066815,
+          0.0005920702328942697
+        ],
+        "auto-stock": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "auto-stock-audit": {
+      "published": true,
+      "kind": "auto",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 5.640803663001861,
+      "peak_MiB": 127.19921875,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu_compressed",
+      "panels": 120,
+      "residual": 1.5055904869201374e-14,
+      "certified": true,
+      "discrepancies": {
+        "p1-stock": [
+          0.0008763955875644148,
+          0.00035035609015029236
+        ],
+        "p1-dense": [
+          0.0008763955874503544,
+          0.00035035609028868876
+        ],
+        "ref18": [
+          0.00022729219144094792,
+          0.00021029655594523503
+        ],
+        "ref24": [
+          0.00036684709371026704,
+          0.0003259084141423108
+        ],
+        "ref-grade7": [
+          0.0006896987347599946,
+          0.0005862888864735432
+        ],
+        "volume-15": [
+          0.0006865410338066815,
+          0.0005920702328942697
+        ],
+        "auto-stock": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "auto-stock": {
+      "published": true,
+      "kind": "auto",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 5.125612419997196,
+      "peak_MiB": 127.26953125,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu_compressed",
+      "panels": 120,
+      "residual": 1.5055904869201374e-14,
+      "certified": true,
+      "discrepancies": {
+        "p1-stock": [
+          0.0008763955875644148,
+          0.00035035609015029236
+        ],
+        "p1-dense": [
+          0.0008763955874503544,
+          0.00035035609028868876
+        ],
+        "ref18": [
+          0.00022729219144094792,
+          0.00021029655594523503
+        ],
+        "ref24": [
+          0.00036684709371026704,
+          0.0003259084141423108
+        ],
+        "ref-grade7": [
+          0.0006896987347599946,
+          0.0005862888864735432
+        ],
+        "volume-15": [
+          0.0006865410338066815,
+          0.0005920702328942697
+        ],
+        "auto-stock": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "p1-a10": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-10,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 23.723359800998878,
+      "peak_MiB": 178.08984375,
+      "H_build_s": 7.54097542800082,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-10
+        ]
+      ],
+      "fetched": 2146433,
+      "sample": 5.636179421359968e-11,
+      "h_rejections": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "first_assembly": {
+        "rank": 90,
+        "far": 8,
+        "entries": 2146433,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "backend": "cpu_compressed",
+      "panels": 891,
+      "residual": 6.567112068059892e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.241649534014624e-13,
+          6.695794845652262e-13
+        ],
+        "p1-dense": [
+          4.355539116116398e-14,
+          9.320343992317449e-14
+        ],
+        "ref18": [
+          0.0009246223326643431,
+          0.0003732877076667567
+        ],
+        "ref24": [
+          0.0011167407678303373,
+          0.000495516814241609
+        ],
+        "ref-grade7": [
+          0.0015612718156668018,
+          0.0007583843065722971
+        ],
+        "volume-15": [
+          0.0015574860680476216,
+          0.0007639689803645576
+        ],
+        "auto-stock": [
+          0.0008761830677107089,
+          0.0003503623238661888
+        ]
+      }
+    },
+    "p1-a8-audit": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 25.39851333000115,
+      "peak_MiB": 178.28125,
+      "H_build_s": 9.983015694000642,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ]
+      ],
+      "fetched": 2098038,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 16,
+        "entries": 1189652,
+        "failed_release": 16,
+        "failed_gate": 16,
+        "max_single": 8.803226570431773e-09,
+        "max_complete": 1.057769347286071e-08,
+        "max_scaled_F_over_requested_list_target": 0.4343700345579466
+      },
+      "backend": "cpu_compressed",
+      "panels": 891,
+      "residual": 6.567112068059892e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.241649534014624e-13,
+          6.695794845652262e-13
+        ],
+        "p1-dense": [
+          4.355539116116398e-14,
+          9.320343992317449e-14
+        ],
+        "ref18": [
+          0.0009246223326643431,
+          0.0003732877076667567
+        ],
+        "ref24": [
+          0.0011167407678303373,
+          0.000495516814241609
+        ],
+        "ref-grade7": [
+          0.0015612718156668018,
+          0.0007583843065722971
+        ],
+        "volume-15": [
+          0.0015574860680476216,
+          0.0007639689803645576
+        ],
+        "auto-stock": [
+          0.0008761830677107089,
+          0.0003503623238661888
+        ]
+      }
+    },
+    "p1-a8": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 18.291842612001346,
+      "peak_MiB": 178.0546875,
+      "H_build_s": 6.012944984002388,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ]
+      ],
+      "fetched": 2098038,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [
+        "Dimensionless sampled hierarchical operator error exceeds the release limit."
+      ],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "backend": "cpu_compressed",
+      "panels": 891,
+      "residual": 6.567112068059892e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.241649534014624e-13,
+          6.695794845652262e-13
+        ],
+        "p1-dense": [
+          4.355539116116398e-14,
+          9.320343992317449e-14
+        ],
+        "ref18": [
+          0.0009246223326643431,
+          0.0003732877076667567
+        ],
+        "ref24": [
+          0.0011167407678303373,
+          0.000495516814241609
+        ],
+        "ref-grade7": [
+          0.0015612718156668018,
+          0.0007583843065722971
+        ],
+        "volume-15": [
+          0.0015574860680476216,
+          0.0007639689803645576
+        ],
+        "auto-stock": [
+          0.0008761830677107089,
+          0.0003503623238661888
+        ]
+      }
+    },
+    "p1-b10-audit": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-10,
+      "gate": 1e-09,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 25.266595380999206,
+      "peak_MiB": 202.09765625,
+      "H_build_s": 20.141780616002507,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-10
+        ],
+        [
+          1543,
+          1,
+          1.0000000000000001e-11
+        ]
+      ],
+      "fetched": 4270900,
+      "sample": 5.636179421359968e-11,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 90,
+        "far": 8,
+        "entries": 2146433,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 24,
+        "entries": 1784478,
+        "failed_release": 17,
+        "failed_gate": 0,
+        "max_single": 1.158116082104963e-10,
+        "max_complete": 1.158116082104963e-10,
+        "max_scaled_F_over_requested_list_target": 0.5760779644972361
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.590454231490403e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.084054139367741e-11,
+          7.641131021261578e-12
+        ],
+        "p1-dense": [
+          6.083013649369475e-11,
+          7.686250181190008e-12
+        ],
+        "ref18": [
+          0.0009246223556081086,
+          0.000373287702373704
+        ],
+        "ref24": [
+          0.0011167407907746011,
+          0.0004955168089372493
+        ],
+        "ref-grade7": [
+          0.0015612718385975477,
+          0.0007583843012088222
+        ],
+        "volume-15": [
+          0.0015574860909786997,
+          0.0007639689749983312
+        ],
+        "auto-stock": [
+          0.0008761830906642605,
+          0.00035036232812485357
+        ]
+      }
+    },
+    "p1-b10-r2": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-10,
+      "gate": 1e-09,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 20.52307509900129,
+      "peak_MiB": 201.39453125,
+      "H_build_s": 15.973276908996922,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-10
+        ],
+        [
+          1543,
+          1,
+          1.0000000000000001e-11
+        ]
+      ],
+      "fetched": 4270900,
+      "sample": 5.636179421359968e-11,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 90,
+        "far": 8,
+        "entries": 2146433,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.590454231490403e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.084054139367741e-11,
+          7.641131021261578e-12
+        ],
+        "p1-dense": [
+          6.083013649369475e-11,
+          7.686250181190008e-12
+        ],
+        "ref18": [
+          0.0009246223556081086,
+          0.000373287702373704
+        ],
+        "ref24": [
+          0.0011167407907746011,
+          0.0004955168089372493
+        ],
+        "ref-grade7": [
+          0.0015612718385975477,
+          0.0007583843012088222
+        ],
+        "volume-15": [
+          0.0015574860909786997,
+          0.0007639689749983312
+        ],
+        "auto-stock": [
+          0.0008761830906642605,
+          0.00035036232812485357
+        ]
+      }
+    },
+    "p1-b10-r3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-10,
+      "gate": 1e-09,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 15.462573365002754,
+      "peak_MiB": 202.8359375,
+      "H_build_s": 11.735493716001656,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-10
+        ],
+        [
+          1543,
+          1,
+          1.0000000000000001e-11
+        ]
+      ],
+      "fetched": 4270900,
+      "sample": 5.636179421359968e-11,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 90,
+        "far": 8,
+        "entries": 2146433,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.590454231490403e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.084054139367741e-11,
+          7.641131021261578e-12
+        ],
+        "p1-dense": [
+          6.083013649369475e-11,
+          7.686250181190008e-12
+        ],
+        "ref18": [
+          0.0009246223556081086,
+          0.000373287702373704
+        ],
+        "ref24": [
+          0.0011167407907746011,
+          0.0004955168089372493
+        ],
+        "ref-grade7": [
+          0.0015612718385975477,
+          0.0007583843012088222
+        ],
+        "volume-15": [
+          0.0015574860909786997,
+          0.0007639689749983312
+        ],
+        "auto-stock": [
+          0.0008761830906642605,
+          0.00035036232812485357
+        ]
+      }
+    },
+    "p1-b10": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-10,
+      "gate": 1e-09,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 16.065124410000863,
+      "peak_MiB": 201.0078125,
+      "H_build_s": 12.197403039001074,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-10
+        ],
+        [
+          1543,
+          1,
+          1.0000000000000001e-11
+        ]
+      ],
+      "fetched": 4270900,
+      "sample": 5.636179421359968e-11,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 90,
+        "far": 8,
+        "entries": 2146433,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.590454231490403e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.084054139367741e-11,
+          7.641131021261578e-12
+        ],
+        "p1-dense": [
+          6.083013649369475e-11,
+          7.686250181190008e-12
+        ],
+        "ref18": [
+          0.0009246223556081086,
+          0.000373287702373704
+        ],
+        "ref24": [
+          0.0011167407907746011,
+          0.0004955168089372493
+        ],
+        "ref-grade7": [
+          0.0015612718385975477,
+          0.0007583843012088222
+        ],
+        "volume-15": [
+          0.0015574860909786997,
+          0.0007639689749983312
+        ],
+        "auto-stock": [
+          0.0008761830906642605,
+          0.00035036232812485357
+        ]
+      }
+    },
+    "p1-b6-audit": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-06,
+      "gate": 1e-05,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 24.93432268700053,
+      "peak_MiB": 199.58984375,
+      "H_build_s": 20.141882847001398,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-06
+        ],
+        [
+          1543,
+          1,
+          1e-07
+        ]
+      ],
+      "fetched": 4167572,
+      "sample": 8.907415797122219e-07,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 54,
+        "far": 8,
+        "entries": 2077626,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 24,
+        "entries": 1784478,
+        "failed_release": 24,
+        "failed_gate": 0,
+        "max_single": 1.6800206795723888e-06,
+        "max_complete": 1.981568475173531e-06,
+        "max_scaled_F_over_requested_list_target": 0.8173618822452796
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (9.55e-10 > 1e-12)."
+    },
+    "p1-b6-r2": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-06,
+      "gate": 1e-05,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 17.275671986000816,
+      "peak_MiB": 199.96484375,
+      "H_build_s": 14.316473326998675,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-06
+        ],
+        [
+          1543,
+          1,
+          1e-07
+        ]
+      ],
+      "fetched": 4167572,
+      "sample": 8.907415797122219e-07,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 54,
+        "far": 8,
+        "entries": 2077626,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (9.55e-10 > 1e-12)."
+    },
+    "p1-b6-r3": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-06,
+      "gate": 1e-05,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 16.96995587100173,
+      "peak_MiB": 195.75390625,
+      "H_build_s": 13.980124739999155,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-06
+        ],
+        [
+          1543,
+          1,
+          1e-07
+        ]
+      ],
+      "fetched": 4167572,
+      "sample": 8.907415797122219e-07,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 54,
+        "far": 8,
+        "entries": 2077626,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (9.55e-10 > 1e-12)."
+    },
+    "p1-b6": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-06,
+      "gate": 1e-05,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 21.250534064998646,
+      "peak_MiB": 200.0,
+      "H_build_s": 16.595713107999472,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-06
+        ],
+        [
+          1543,
+          1,
+          1e-07
+        ]
+      ],
+      "fetched": 4167572,
+      "sample": 8.907415797122219e-07,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 54,
+        "far": 8,
+        "entries": 2077626,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (9.55e-10 > 1e-12)."
+    },
+    "p1-b8-audit": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 20.03666899699965,
+      "peak_MiB": 198.91015625,
+      "H_build_s": 16.718888318999234,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ],
+        [
+          1543,
+          1,
+          1e-09
+        ]
+      ],
+      "fetched": 4212290,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 24,
+        "entries": 1784478,
+        "failed_release": 24,
+        "failed_gate": 0,
+        "max_single": 8.803226570431773e-09,
+        "max_complete": 1.057769347286071e-08,
+        "max_scaled_F_over_requested_list_target": 0.46310974221969237
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (6.05e-12 > 1e-12)."
+    },
+    "p1-b8-r2": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 18.643146352002077,
+      "peak_MiB": 196.6015625,
+      "H_build_s": 14.98595338800078,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ],
+        [
+          1543,
+          1,
+          1e-09
+        ]
+      ],
+      "fetched": 4212290,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (6.05e-12 > 1e-12)."
+    },
+    "p1-b8-r3": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 15.7727706509977,
+      "peak_MiB": 198.20703125,
+      "H_build_s": 12.929401918001531,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ],
+        [
+          1543,
+          1,
+          1e-09
+        ]
+      ],
+      "fetched": 4212290,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (6.05e-12 > 1e-12)."
+    },
+    "p1-b8": {
+      "published": false,
+      "kind": "fixed",
+      "list_tol": 1e-08,
+      "gate": 1e-07,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 13.461925761999737,
+      "peak_MiB": 201.015625,
+      "H_build_s": 11.239376774999982,
+      "builds": 2,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-08
+        ],
+        [
+          1543,
+          1,
+          1e-09
+        ]
+      ],
+      "fetched": 4212290,
+      "sample": 5.163479414886455e-09,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 72,
+        "far": 8,
+        "entries": 2098038,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "reason": "Hierarchical solve failed its exact sample-row backward error (6.05e-12 > 1e-12)."
+    },
+    "p1-c11-audit": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 12.81004686400047,
+      "peak_MiB": 201.41015625,
+      "H_build_s": 8.724541900002805,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 16,
+        "entries": 1189652,
+        "failed_release": 1,
+        "failed_gate": 1,
+        "max_single": 1.0952865363807791e-11,
+        "max_complete": 1.9211182767297074e-11,
+        "max_scaled_F_over_requested_list_target": 0.4504860543523631
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "p1-c11-r2": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.516374168997572,
+      "peak_MiB": 203.03515625,
+      "H_build_s": 7.899802161999105,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "p1-c11-r3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.150719098000991,
+      "peak_MiB": 203.33984375,
+      "H_build_s": 7.493936584000039,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "p1-c11": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.366726336000283,
+      "peak_MiB": 201.203125,
+      "H_build_s": 7.415489688999514,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "p1-c3-audit": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 12.18040589299926,
+      "peak_MiB": 203.34765625,
+      "H_build_s": 8.219451556000422,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 16,
+        "entries": 1189652,
+        "failed_release": 0,
+        "failed_gate": 0,
+        "max_single": 3.0481729709908426e-12,
+        "max_complete": 3.4827065242826763e-12,
+        "max_scaled_F_over_requested_list_target": 0.48582824989900114
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "p1-c3-r2": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.653077580001991,
+      "peak_MiB": 203.21875,
+      "H_build_s": 7.89810348500032,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "p1-c3-r3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.267928804001713,
+      "peak_MiB": 201.54296875,
+      "H_build_s": 7.593516388998978,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "p1-c3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.42442472699986,
+      "peak_MiB": 204.04296875,
+      "H_build_s": 7.635164684998017,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "p1-dense": {
+      "published": true,
+      "kind": "dense",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 3.929378788001486,
+      "peak_MiB": 226.24609375,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu",
+      "panels": 891,
+      "residual": 5.18175145001219e-13,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.124493009335647e-13,
+          6.713665309563507e-13
+        ],
+        "p1-dense": [
+          0.0,
+          0.0
+        ],
+        "ref18": [
+          0.0009246223326637323,
+          0.00037328770766360185
+        ],
+        "ref24": [
+          0.0011167407678296711,
+          0.0004955168142383988
+        ],
+        "ref-grade7": [
+          0.0015612718156663159,
+          0.0007583843065687888
+        ],
+        "volume-15": [
+          0.0015574860680471307,
+          0.0007639689803610347
+        ],
+        "auto-stock": [
+          0.0008761830677098209,
+          0.00035036232386301654
+        ]
+      }
+    },
+    "p1-stock-audit": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": true,
+      "wall_s": 12.323228165001638,
+      "peak_MiB": 203.08203125,
+      "H_build_s": 8.613418452998303,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "exhaustive": {
+        "lists": 16,
+        "entries": 1189652,
+        "failed_release": 0,
+        "failed_gate": 0,
+        "max_single": 1.2086565918883756e-12,
+        "max_complete": 2.0622954430066253e-12,
+        "max_scaled_F_over_requested_list_target": 0.5925925330036681
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "p1-stock-r2": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 12.97894046500005,
+      "peak_MiB": 202.86328125,
+      "H_build_s": 8.581000903999666,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "p1-stock-r3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 9.90915566500189,
+      "peak_MiB": 201.45703125,
+      "H_build_s": 6.715937777000363,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "p1-stock": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 6.141628131001198,
+      "peak_MiB": 201.625,
+      "H_build_s": 4.106447522997769,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": null,
+        "sample_exact_entries": null
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "pair-0-stock": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.408702774999256,
+      "peak_MiB": 203.33984375,
+      "H_build_s": 7.698998383002618,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "pair-1-c3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.724810761999834,
+      "peak_MiB": 202.87109375,
+      "H_build_s": 8.043842196999321,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "pair-2-c11": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 12.4997305830002,
+      "peak_MiB": 203.41796875,
+      "H_build_s": 8.312307554999279,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "pair-3-c11": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-11,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 12.224049551001372,
+      "peak_MiB": 201.33984375,
+      "H_build_s": 8.3418739560002,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-11
+        ]
+      ],
+      "fetched": 2140092,
+      "sample": 9.351010967958299e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 102,
+        "far": 8,
+        "entries": 2140092,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.490338867763367e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          5.297472195421389e-12,
+          5.298312684749561e-12
+        ],
+        "p1-dense": [
+          5.308175735257412e-12,
+          5.559169100670065e-12
+        ],
+        "ref18": [
+          0.0009246223317551343,
+          0.0003732877064950215
+        ],
+        "ref24": [
+          0.001116740766921703,
+          0.0004955168130593785
+        ],
+        "ref-grade7": [
+          0.0015612718147567804,
+          0.0007583843053337588
+        ],
+        "volume-15": [
+          0.0015574860671376347,
+          0.0007639689791233328
+        ],
+        "auto-stock": [
+          0.0008761830668040769,
+          0.00035036232670721136
+        ]
+      }
+    },
+    "pair-4-c3": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 3e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 11.836517444000492,
+      "peak_MiB": 201.30859375,
+      "H_build_s": 7.804143340999872,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          3e-12
+        ]
+      ],
+      "fetched": 2129090,
+      "sample": 1.231099605800033e-12,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 107,
+        "far": 8,
+        "entries": 2129090,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.047867024178313e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          6.764249444928589e-13,
+          1.865915671365469e-12
+        ],
+        "p1-dense": [
+          7.255352120083273e-13,
+          1.732754301859678e-12
+        ],
+        "ref18": [
+          0.0009246223325996025,
+          0.000373287707279391
+        ],
+        "ref24": [
+          0.0011167407677649093,
+          0.0004955168138553581
+        ],
+        "ref-grade7": [
+          0.0015612718156036325,
+          0.0007583843061922233
+        ],
+        "volume-15": [
+          0.0015574860679843962,
+          0.000763968979984787
+        ],
+        "auto-stock": [
+          0.000876183067642517,
+          0.00035036232435177065
+        ]
+      }
+    },
+    "pair-5-stock": {
+      "published": true,
+      "kind": "fixed",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 48,
+      "instrumented": false,
+      "wall_s": 13.301454436998029,
+      "peak_MiB": 201.37890625,
+      "H_build_s": 9.56974748599896,
+      "builds": 1,
+      "build_shape": [
+        [
+          1543,
+          2,
+          1e-12
+        ]
+      ],
+      "fetched": 2132753,
+      "sample": 8.559340841366199e-13,
+      "h_rejections": [],
+      "first_assembly": {
+        "rank": 114,
+        "far": 8,
+        "entries": 2132753,
+        "near_exact_entries": 1786023,
+        "sample_exact_entries": 98752
+      },
+      "backend": "cpu_hmatrix",
+      "panels": 891,
+      "residual": 6.431707612456347e-14,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0,
+          0.0
+        ],
+        "p1-dense": [
+          5.124493009334546e-13,
+          6.713665309560218e-13
+        ],
+        "ref18": [
+          0.0009246223327884556,
+          0.00037328770775502666
+        ],
+        "ref24": [
+          0.0011167407679522066,
+          0.000495516814330964
+        ],
+        "ref-grade7": [
+          0.0015612718157958683,
+          0.0007583843066674859
+        ],
+        "volume-15": [
+          0.0015574860681765083,
+          0.0007639689804600247
+        ],
+        "auto-stock": [
+          0.0008761830678236656,
+          0.00035036232372444607
+        ]
+      }
+    },
+    "ref-grade4": {
+      "published": true,
+      "kind": "ref",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 4,
+      "instrumented": false,
+      "wall_s": 9.750933546001761,
+      "peak_MiB": 296.5078125,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu",
+      "panels": 357,
+      "residual": 6.362804907760929e-13,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0015543498668333952,
+          0.0007541724679193194
+        ],
+        "p1-dense": [
+          0.0015543498667038075,
+          0.0007541724678204664
+        ],
+        "ref18": [
+          0.0006292439838750902,
+          0.0003812147581779214
+        ],
+        "ref24": [
+          0.00043728649685484584,
+          0.00025909936393240645
+        ],
+        "ref-grade7": [
+          8.02082797442895e-06,
+          4.8118340062493785e-06
+        ],
+        "volume-15": [
+          4.189444039335555e-06,
+          1.0623405201263596e-05
+        ],
+        "auto-stock": [
+          0.000684152739880428,
+          0.0005820258120793343
+        ]
+      }
+    },
+    "ref-grade7": {
+      "published": true,
+      "kind": "ref",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 7,
+      "instrumented": false,
+      "wall_s": 18.663902663000044,
+      "peak_MiB": 546.02734375,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu",
+      "panels": 547,
+      "residual": 6.464253070636414e-13,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0015622793669782203,
+          0.0007584223464841356
+        ],
+        "p1-dense": [
+          0.001562279366848249,
+          0.000758422346385062
+        ],
+        "ref18": [
+          0.0006371873455185634,
+          0.0003854832514014467
+        ],
+        "ref24": [
+          0.0004452520225973943,
+          0.00026337778014478994
+        ],
+        "ref-grade7": [
+          0.0,
+          0.0
+        ],
+        "volume-15": [
+          3.831512894145858e-06,
+          5.89694116866209e-06
+        ],
+        "auto-stock": [
+          0.0006899764699505297,
+          0.0005863287259915614
+        ]
+      }
+    },
+    "ref18": {
+      "published": true,
+      "kind": "ref",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 18,
+      "instrumented": false,
+      "wall_s": 9.490081714000553,
+      "peak_MiB": 269.3359375,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu",
+      "panels": 338,
+      "residual": 2.569793227623579e-12,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0009249693581542689,
+          0.0003732846889747999
+        ],
+        "p1-dense": [
+          0.0009249693580293004,
+          0.00037328468888319293
+        ],
+        "ref18": [
+          0.0,
+          0.0
+        ],
+        "ref24": [
+          0.00019224580915845404,
+          0.00012225024271092028
+        ],
+        "ref-grade7": [
+          0.0006370154004633834,
+          0.00038546079965826925
+        ],
+        "volume-15": [
+          0.0006332199788469218,
+          0.000391072126345811
+        ],
+        "auto-stock": [
+          0.0002273223603530126,
+          0.0002102985968647921
+        ]
+      }
+    },
+    "ref24": {
+      "published": true,
+      "kind": "ref",
+      "list_tol": 1e-12,
+      "gate": 1e-11,
+      "density": 24,
+      "instrumented": false,
+      "wall_s": 13.171641992998047,
+      "peak_MiB": 392.1328125,
+      "H_build_s": 0,
+      "builds": 0,
+      "build_shape": [],
+      "fetched": 0,
+      "sample": null,
+      "h_rejections": [],
+      "first_assembly": {},
+      "backend": "cpu",
+      "panels": 453,
+      "residual": 4.064229174212442e-12,
+      "certified": false,
+      "discrepancies": {
+        "p1-stock": [
+          0.0011172471684963846,
+          0.0004955180698125055
+        ],
+        "p1-dense": [
+          0.0011172471683735538,
+          0.0004955180697196974
+        ],
+        "ref18": [
+          0.0001922608269818495,
+          0.00012225154110308127
+        ],
+        "ref24": [
+          0.0,
+          0.0
+        ],
+        "ref-grade7": [
+          0.00044516664403528386,
+          0.00026336523731680645
+        ],
+        "volume-15": [
+          0.0004413604219134712,
+          0.00026899070636615994
+        ],
+        "auto-stock": [
+          0.0003669244471008154,
+          0.0003259150385033706
+        ]
+      }
+    }
+  }
+}
