@@ -1,0 +1,17 @@
+native d -1.000e-03: pairs 15, refused on length 0, expected 0, slowest 0.296 s
+native d -1.000e-12: pairs 15, refused on length 0, expected 0, slowest 0.017 s
+native d -4.441e-16: pairs 15, refused on length 0, expected 0, slowest 0.017 s
+native d +0.000e+00: pairs 15, refused on length 4, expected 4, slowest 0.017 s
+native d +4.441e-16: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+native d +1.000e-12: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+native d +1.000e-03: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+native d +9.000e+00: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+numpy d -1.000e-03: pairs 15, refused on length 0, expected 0, slowest 0.023 s
+numpy d -1.000e-12: pairs 15, refused on length 0, expected 0, slowest 0.024 s
+numpy d -4.441e-16: pairs 15, refused on length 0, expected 0, slowest 0.021 s
+numpy d +0.000e+00: pairs 15, refused on length 4, expected 4, slowest 0.020 s
+numpy d +4.441e-16: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+numpy d +1.000e-12: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+numpy d +1.000e-03: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+numpy d +9.000e+00: pairs 15, refused on length 15, expected 15, slowest 0.001 s
+mismatches 0

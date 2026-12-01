@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "wj.py",
+  "fixed",
+  "plain",
+  "O",
+  "8",
+  "12",
+  "results/plain_pr11_O"
+ ],
+ "wall_s": 2.011040683000033,
+ "tree_peak_mib": 167.953125,
+ "exit": 0
+}

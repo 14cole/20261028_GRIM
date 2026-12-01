@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "fixed",
+  "plain",
+  "A",
+  "8",
+  "12",
+  "results/plain_main_A"
+ ],
+ "wall_s": 1.26189962899997,
+ "backend": "cpu",
+ "panels": 175,
+ "unknowns": 525,
+ "degree": 3,
+ "certified": false,
+ "residual": 2.247734494819621e-14,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 1.764142726999978
+}
