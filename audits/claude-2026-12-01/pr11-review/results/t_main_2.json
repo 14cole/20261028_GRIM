@@ -1,0 +1,13 @@
+{
+ "argv": [
+  "fixed",
+  "gapped",
+  "O",
+  "8",
+  "12",
+  "results/t_main_2"
+ ],
+ "published": false,
+ "refusal": "FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.000e-09 after depth 24 for panels [-0.02222777  0.01218001]-[-0.02223173  0.01215091] / [-0.02223184  0.01215018]-[-0.02223967  0.01209271]. Refine the boundary mesh.",
+ "inner_wall_s": 206.02074550700036
+}

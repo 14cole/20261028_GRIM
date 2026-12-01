@@ -1,0 +1,37 @@
+plain control (no thin gaps), mapping noise
+  main A mapped back vs O: TE 1.54e-12 TM 1.56e-12
+  main B mapped back vs O: TE 2.57e-10 TM 3.00e-10
+  pr11 A mapped back vs O: TE 1.54e-12 TM 1.56e-12
+  pr11 B mapped back vs O: TE 2.57e-10 TM 3.00e-10
+
+gapped, mesh 5_8
+  main O: REFUSED after 181 s, 8234 MiB: FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.003e-09 after depth 24 for panels [-0.02224176  0.01207743]-[-0.02224761  0.01203452] / [-0.02224771  0.01203378]-[-0.02225366  0.
+  pr11 O: panels 1509 unknowns 7167 degree 3 residual 2.0e-12 wall 40.2 s peak 2690 MiB
+  pr11 A: panels 1509 unknowns 7167 degree 3 residual 2.0e-12 wall 40.7 s peak 2697 MiB
+  pr11 B: panels 1509 unknowns 7167 degree 3 residual 2.0e-12 wall 37.0 s peak 2697 MiB
+  pr11: A mapped back vs O: TE 3.89e-12 TM 4.14e-12
+  pr11: B mapped back vs O: TE 4.10e-10 TM 5.14e-10
+
+gapped, mesh 8_12
+  main O: REFUSED after 239 s, 9702 MiB: FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.000e-09 after depth 24 for panels [-0.02222777  0.01218001]-[-0.02223173  0.01215091] / [-0.02223184  0.01215018]-[-0.02223967  0.
+  pr11 O: panels 1600 unknowns 7647 degree 3 residual 2.2e-12 wall 48.8 s peak 3029 MiB
+  pr11 A: panels 1600 unknowns 7647 degree 3 residual 2.2e-12 wall 45.6 s peak 3033 MiB
+  pr11 B: panels 1600 unknowns 7647 degree 3 residual 2.3e-12 wall 48.9 s peak 2999 MiB
+  pr11: A mapped back vs O: TE 1.39e-11 TM 1.24e-11
+  pr11: B mapped back vs O: TE 7.61e-10 TM 5.01e-10
+
+gapped, mesh auto
+  main O: panels 453 unknowns 712 degree 1 residual 1.8e-13 wall 5.5 s peak 172 MiB
+  main A: panels 453 unknowns 712 degree 1 residual 2.0e-13 wall 5.4 s peak 157 MiB
+  pr11 O: panels 453 unknowns 712 degree 1 residual 1.8e-13 wall 5.8 s peak 162 MiB
+  pr11 A: panels 453 unknowns 712 degree 1 residual 2.0e-13 wall 5.4 s peak 170 MiB
+  main: A mapped back vs O: TE 2.05e-12 TM 1.83e-12
+  pr11: A mapped back vs O: TE 2.05e-12 TM 1.83e-12
+  pr11 vs main at O: TE 0.00e+00 TM 0.00e+00
+  pr11 vs main at A: TE 0.00e+00 TM 0.00e+00
+
+cost, gapped O 8 PPW / 12 layers, fresh processes
+  main: wall 198.7 206.2 208.5 (median 206.2); peak MiB 9713 9727 9757
+  pr11: wall 43.3 43.2 40.9 (median 43.2); peak MiB 3005 3012 3000
+  count_gapped_O_5_8.json {'calls': 3, 'pairs': 28, 'seconds': 0.03341652200015233, 'selected': 0, 'frame_seconds': 0.0, 'job_seconds': 34.07666895099965}
+  count_gapped_O_8_12.json {'calls': 4, 'pairs': 28, 'seconds': 0.02681173700011641, 'selected': 0, 'frame_seconds': 0.0, 'job_seconds': 39.85644914199975}

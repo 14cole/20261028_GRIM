@@ -1,7 +1,7 @@
 """One whole job in a fresh process.
   GRIM_ROOT=<tree> python wj.py fixed <body> <placement> <ppw> <layers> <out>    shipping, fixed cubic panels, Dense
   GRIM_ROOT=<tree> python wj.py auto  <body> <placement> <out>                   shipping Automatic, certified
-  python wj.py ref <body> <out>                                                  my Nystrom solver at placement O"""
+  python wj.py ref <body> [order depth] <out>                                                 my Nystrom solver at placement O"""
 import json, sys, time
 t0 = time.perf_counter()
 from pathlib import Path
@@ -12,7 +12,7 @@ import multi, body
 GHZ = 5.0; A = np.arange(0.0, 360.0, 2.0); kind, name, out = sys.argv[1], sys.argv[2], sys.argv[-1]; rec = dict(argv=sys.argv[1:]); f = {}
 try:
     if kind == "ref":
-        ch, med = body.placed(name, "O"); f, info = multi.run(ch, med, GHZ, 10, 14, A); rec.update(info, published=True)
+        ch, med = body.placed(name, "O"); o, d = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 5 else (10, 14); f, info = multi.run(ch, med, GHZ, o, d, A); rec.update(info, published=True)
     else:
         import fx
         from fx import methods

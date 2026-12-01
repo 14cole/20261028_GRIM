@@ -1,0 +1,19 @@
+{
+ "argv": [
+  "ref",
+  "gapped",
+  "8",
+  "10",
+  "results/ref_gapped_8_10"
+ ],
+ "order": 8,
+ "depth": 10,
+ "panels": 1352,
+ "unknowns": 17224,
+ "assembly_s": 133.70718340400026,
+ "condition_1": NaN,
+ "projections": 17,
+ "facing_bisections": 872,
+ "published": true,
+ "inner_wall_s": 329.48897773199997
+}

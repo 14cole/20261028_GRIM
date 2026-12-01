@@ -1,0 +1,14 @@
+{
+ "command": [
+  "python",
+  "-I",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/gr/cx11/bench/bench.py",
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main39",
+  "--out",
+  "results/strips/t_main_2"
+ ],
+ "wall_s": 21.750938952999604,
+ "tree_peak_mib": 122.9296875,
+ "exit": 0
+}

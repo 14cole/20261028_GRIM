@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "wj.py",
+  "fixed",
+  "gapped",
+  "O",
+  "8",
+  "12",
+  "results/t_pr11_2"
+ ],
+ "wall_s": 43.224649673000386,
+ "tree_peak_mib": 3011.53125,
+ "exit": 0
+}
