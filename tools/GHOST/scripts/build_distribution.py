@@ -68,6 +68,7 @@ def native_platform_tag(stage=None):
 def build_native(stage, *, compiler=None, no_openmp=False):
     """Build only from staged source, never redistribute checkout binaries."""
     native_platform_tag()
+    stage = stage.resolve()
     table_dir = stage/'ghost_backend/twod/assembly/native'
     bor_dir = stage/'ghost_backend/bor/native'
     twod = _load_builder(table_dir/'build.py', '_ghost_release_twod_builder')
