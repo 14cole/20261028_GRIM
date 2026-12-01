@@ -1,0 +1,77 @@
+{
+  "physical_edges": 350,
+  "distinct_vertices": 348,
+  "degree_counts": {
+    "3": 4,
+    "2": 344
+  },
+  "angle_agnostic_or_material_change": 4,
+  "marked_vertices": {
+    "1": 99,
+    "5": 41,
+    "12": 21,
+    "30": 8
+  },
+  "runs": {
+    "15GHz-5ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 12584,
+        "1": 8620,
+        "5": 7704,
+        "12": 7386,
+        "30": 7178
+      },
+      "one_dense_complex128_matrix_GiB": 49.62060505151749
+    },
+    "15GHz-8ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 19372,
+        "1": 13398,
+        "5": 12006,
+        "12": 11526,
+        "30": 11214
+      },
+      "one_dense_complex128_matrix_GiB": 117.71932131052017
+    },
+    "1GHz-5ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 6112,
+        "1": 2184,
+        "5": 1292,
+        "12": 992,
+        "30": 794
+      },
+      "one_dense_complex128_matrix_GiB": 17.629337549209595
+    },
+    "1GHz-8ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 9136,
+        "1": 3216,
+        "5": 1860,
+        "12": 1400,
+        "30": 1098
+      },
+      "one_dense_complex128_matrix_GiB": 35.944357454776764
+    },
+    "5GHz-5ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 7970,
+        "1": 4006,
+        "5": 3090,
+        "12": 2776,
+        "30": 2572
+      },
+      "one_dense_complex128_matrix_GiB": 20.340188086032867
+    },
+    "5GHz-8ppw": {
+      "after_endpoint_grading_before_any_projections": {
+        "0": 12040,
+        "1": 6084,
+        "5": 4704,
+        "12": 4230,
+        "30": 3922
+      },
+      "one_dense_complex128_matrix_GiB": 46.293804705142975
+    }
+  }
+}

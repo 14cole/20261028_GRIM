@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "input": "tri",
+      "panels": 319,
+      "projections": 0,
+      "facing_bisections": 0
+    },
+    {
+      "input": "oblique",
+      "panels": 288,
+      "projections": 2,
+      "facing_bisections": 22
+    },
+    {
+      "input": "held",
+      "panels": 451,
+      "projections": 4,
+      "facing_bisections": 98
+    },
+    {
+      "input": "stock",
+      "GHz": 1,
+      "indices": [
+        0,
+        10,
+        80,
+        171,
+        250,
+        342
+      ],
+      "panels": 114,
+      "projections": 2,
+      "facing_bisections": 2
+    },
+    {
+      "input": "stock",
+      "GHz": 15,
+      "indices": [
+        0,
+        10,
+        80,
+        171,
+        250,
+        342
+      ],
+      "panels": 273,
+      "projections": 0,
+      "facing_bisections": 0
+    }
+  ]
+}

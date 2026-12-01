@@ -1,0 +1,496 @@
+[
+  {
+    "tag": "star_ppw16",
+    "frequency_GHz": 4.5784719005975205,
+    "published": false,
+    "reason": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000525201 exceeds limit 0.0005; Max normalized complex-field delta 0.00121031 exceeds limit 0.001",
+    "wall_s": 3.4004583829992043,
+    "peak_MiB": 122.6875
+  },
+  {
+    "tag": "star_ppw18",
+    "frequency_GHz": 4.5784719005975205,
+    "published": false,
+    "reason": "Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00106268 exceeds limit 0.001",
+    "wall_s": 3.1848202600012883,
+    "peak_MiB": 125.69921875
+  },
+  {
+    "tag": "star_ppw19",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 370,
+    "degree": 1,
+    "change": 0.0009807798275880502,
+    "reported_estimate": 0.002230623147700256,
+    "residual": 3.2181082441879787e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0010561543744272866,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006811688043805634,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0010562118328532122,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006819403239142847,
+        "angle": 268.0
+      }
+    },
+    "outside_both": true,
+    "wall_s": 3.185561381997104,
+    "peak_MiB": 127.06640625
+  },
+  {
+    "tag": "star_ppw21",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 404,
+    "degree": 1,
+    "change": 0.0008091630734786247,
+    "reported_estimate": 0.0018271424239839913,
+    "residual": 3.2280521202660114e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009068311381992923,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0005841137955391016,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009069010929954407,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0005848872677201916,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 4.016158867998456,
+    "peak_MiB": 132.79296875
+  },
+  {
+    "tag": "star_ppw22",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 422,
+    "degree": 1,
+    "change": 0.0007537399560945013,
+    "reported_estimate": 0.0016743383757519077,
+    "residual": 3.61588479445878e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0008637122153218372,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0005490684506281485,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0008637898942468912,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0005498420326832463,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.595058798997343,
+    "peak_MiB": 138.26171875
+  },
+  {
+    "tag": "star_ppw24",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 459,
+    "degree": 1,
+    "change": 0.0006575485512601437,
+    "reported_estimate": 0.0014383874558815647,
+    "residual": 4.576775556348634e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0007395456982924596,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.000467876216317163,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0007396241521743203,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0004686513700050636,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.9428076349977346,
+    "peak_MiB": 139.81640625
+  },
+  {
+    "tag": "star_outer",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 389,
+    "degree": 1,
+    "change": 0.0008561748169516411,
+    "reported_estimate": 0.0019425815174533038,
+    "residual": 2.7462591909117306e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009748047048864551,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006297438164793607,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009748726301744736,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006305165304684835,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.503306481998152,
+    "peak_MiB": 130.5546875
+  },
+  {
+    "tag": "star_core",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 388,
+    "degree": 1,
+    "change": 0.0008551821553441571,
+    "reported_estimate": 0.0019331428553578005,
+    "residual": 2.7067801743228097e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009745754172912719,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006296890757812744,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009746434736246874,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006304618119602656,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.5082350310003676,
+    "peak_MiB": 129.97265625
+  },
+  {
+    "tag": "star_both",
+    "frequency_GHz": 4.5784719005975205,
+    "published": true,
+    "panels": 389,
+    "degree": 1,
+    "change": 0.0008561748169636259,
+    "reported_estimate": 0.001942581517480496,
+    "residual": 2.6951641576746383e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009748047048780233,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006297438164898499,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009748726301660582,
+        "angle": 270.0
+      },
+      "TM": {
+        "error": 0.0006305165304789747,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.656900679998216,
+    "peak_MiB": 130.140625
+  },
+  {
+    "tag": "plus1_ppw16",
+    "frequency_GHz": 4.6242566196034955,
+    "published": false,
+    "reason": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000525823 exceeds limit 0.0005; Max normalized complex-field delta 0.00125653 exceeds limit 0.001",
+    "wall_s": 2.998384459002409,
+    "peak_MiB": 122.75
+  },
+  {
+    "tag": "plus1_ppw18",
+    "frequency_GHz": 4.6242566196034955,
+    "published": false,
+    "reason": "Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00102778 exceeds limit 0.001",
+    "wall_s": 3.2088341339986073,
+    "peak_MiB": 126.48046875
+  },
+  {
+    "tag": "plus1_ppw19",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 373,
+    "degree": 1,
+    "change": 0.0009511129205906561,
+    "reported_estimate": 0.002160861810815613,
+    "residual": 2.781439070981653e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.00105178904502357,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006656761858245095,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0010517832373648785,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006674913492628039,
+        "angle": 268.0
+      }
+    },
+    "outside_both": true,
+    "wall_s": 3.544665167999483,
+    "peak_MiB": 127.78125
+  },
+  {
+    "tag": "plus1_ppw21",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 411,
+    "degree": 1,
+    "change": 0.0007992061458670179,
+    "reported_estimate": 0.0017872011450884495,
+    "residual": 3.2635027470900254e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009097613519192468,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0005691397199585015,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009097693117775321,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0005709576318050311,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.6188693159965624,
+    "peak_MiB": 134.02734375
+  },
+  {
+    "tag": "plus1_ppw22",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 428,
+    "degree": 1,
+    "change": 0.0007292399195325717,
+    "reported_estimate": 0.0016174870395647268,
+    "residual": 3.5949723196412405e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0008428335391093634,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0005255467325676264,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0008428407593679895,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0005273655512819241,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.7263362150006287,
+    "peak_MiB": 139.44140625
+  },
+  {
+    "tag": "plus1_ppw24",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 463,
+    "degree": 1,
+    "change": 0.0006652552927805497,
+    "reported_estimate": 0.0014737252666458013,
+    "residual": 4.3540049911092824e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0007391274284107428,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0004587802271873403,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0007391429297356183,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0004606015663201517,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 4.130470004998642,
+    "peak_MiB": 140.00390625
+  },
+  {
+    "tag": "plus1_outer",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 393,
+    "degree": 1,
+    "change": 0.0008745746608911718,
+    "reported_estimate": 0.001965986014565279,
+    "residual": 2.90802354202034e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.000987864384526785,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.000620355431735812,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009878724226409369,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006221717805613809,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.5207868910001707,
+    "peak_MiB": 130.8203125
+  },
+  {
+    "tag": "plus1_core",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 393,
+    "degree": 1,
+    "change": 0.0008652721047221205,
+    "reported_estimate": 0.0019450744833422874,
+    "residual": 3.2593257847641906e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.0009851493754391909,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006200405256201587,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009851580718756956,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006218569739544178,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.480034558000625,
+    "peak_MiB": 130.58203125
+  },
+  {
+    "tag": "plus1_both",
+    "frequency_GHz": 4.6242566196034955,
+    "published": true,
+    "panels": 394,
+    "degree": 1,
+    "change": 0.0008660956482757264,
+    "reported_estimate": 0.0019540835700766392,
+    "residual": 3.248038332444106e-13,
+    "vs_reference": {
+      "TE": {
+        "error": 0.000985337307678915,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.000620082091606276,
+        "angle": 268.0
+      }
+    },
+    "vs_fem12": {
+      "TE": {
+        "error": 0.0009853456900834041,
+        "angle": 268.0
+      },
+      "TM": {
+        "error": 0.0006218984935213055,
+        "angle": 268.0
+      }
+    },
+    "outside_both": false,
+    "wall_s": 3.5426997750000737,
+    "peak_MiB": 130.8046875
+  }
+]

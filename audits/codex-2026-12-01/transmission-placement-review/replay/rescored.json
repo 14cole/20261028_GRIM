@@ -1,0 +1,790 @@
+{
+  "A1": {
+    "ny66": {
+      "TE": 0.002985801875081631,
+      "TM": 4.84835958594393e-06
+    },
+    "p3_68": {
+      "TE": 0.0030699242147255775,
+      "TM": 2.7180940393512787e-05
+    },
+    "auto95": {
+      "TE": 0.0024660055909761927,
+      "TM": 2.3291227861673192e-06
+    },
+    "ref_g8": {
+      "TE": 3.291138416782063e-07,
+      "TM": 2.4540196692621038e-09
+    },
+    "pair_n66_g68": {
+      "TE": 0.00010297099724515534,
+      "TM": 2.250767186064159e-05
+    },
+    "pair_n66_s95": {
+      "TE": 0.0005615947131050968,
+      "TM": 2.546037257667182e-06
+    },
+    "pair_n66_n88": {
+      "TE": 0.003866301172125124,
+      "TM": 4.4794019154988805e-06
+    },
+    "pair_g34_g68": {
+      "TE": 0.006217262032643485,
+      "TM": 4.0372743367599714e-05
+    }
+  },
+  "A2": {
+    "0": {
+      "def_8_8": {
+        "TE": 0.06321825250960193,
+        "TM": 2.4994764204434867e-08
+      },
+      "def_10_10": {
+        "TE": 0.05381477719569171,
+        "TM": 2.028261852545548e-09
+      },
+      "rand_10_10": {
+        "TE": 2.330646657750466e-09,
+        "TM": 2.028261852545548e-09
+      },
+      "refg": {
+        "TE": 1.3863432066750732e-07,
+        "TM": 3.3445604659876224e-09
+      },
+      "pair_default": {
+        "TE": 0.00958878893710728,
+        "TM": 2.2966758517070355e-08
+      },
+      "default_points": {
+        "def_8_8": {
+          "extinction": 8.122429628411929e-12,
+          "probe_mode_max": 1.5520030595281473e-14,
+          "probes": 32
+        },
+        "def_10_10": {
+          "extinction": 4.607800070041474e-14,
+          "probe_mode_max": 1.5520030595281473e-14,
+          "probes": 32
+        }
+      }
+    },
+    "0.001": {
+      "def_8_8": {
+        "TE": 2.8796102872467737e-08,
+        "TM": 2.5007187719474104e-08
+      },
+      "def_10_10": {
+        "TE": 2.335326522329904e-09,
+        "TM": 2.029549500557589e-09
+      },
+      "rand_10_10": {
+        "TE": 2.3353251131882907e-09,
+        "TM": 2.029549500557589e-09
+      },
+      "refg": {
+        "TE": 1.3955957489454856e-07,
+        "TM": 3.363801992967794e-09
+      },
+      "pair_default": {
+        "TE": 2.6460776757089552e-08,
+        "TM": 2.2977723667950965e-08
+      },
+      "default_points": {
+        "def_8_8": {
+          "extinction": 8.36750766209024e-12,
+          "probe_mode_max": 1.5520030595281473e-14,
+          "probes": 32
+        },
+        "def_10_10": {
+          "extinction": 4.55967933917865e-14,
+          "probe_mode_max": 1.5520030595281473e-14,
+          "probes": 32
+        }
+      }
+    },
+    "U": {
+      "job": "a2_u",
+      "default_points": 64,
+      "inside_conductor": 14,
+      "in_air": 50,
+      "ok": true,
+      "inner_wall_s": 2.641828460000397
+    }
+  },
+  "A3": {
+    "0.06": {
+      "q32": {
+        "TE": 0.000470060151277848,
+        "TM": 1.2926978515325505e-07
+      },
+      "q64": {
+        "TE": 0.00047003662499016423,
+        "TM": 1.2927352651163463e-07
+      },
+      "proj": {
+        "TE": 2.0530244000698638e-06,
+        "TM": 4.964189007681934e-08
+      },
+      "projgrade": {
+        "TE": 6.479684750106845e-08,
+        "TM": 4.398282702250751e-08
+      },
+      "refg8": {
+        "TE": 2.3726151401951324e-08,
+        "TM": 1.3889225734715348e-09
+      },
+      "quad_change": {
+        "TE": 2.5262355613234538e-08,
+        "TM": 5.930844663880773e-12
+      },
+      "unknowns": {
+        "q32": 1616,
+        "q64": 1616,
+        "proj": 1632,
+        "projgrade": 2016
+      }
+    },
+    "0.3": {
+      "q32": {
+        "TE": 7.039147313299856e-05,
+        "TM": 8.947175392759011e-08
+      },
+      "q64": {
+        "TE": 7.039144081128266e-05,
+        "TM": 8.947509526980428e-08
+      },
+      "proj": {
+        "TE": 2.1730760788331617e-07,
+        "TM": 4.999849412018767e-08
+      },
+      "projgrade": {
+        "TE": 5.0172663892041383e-08,
+        "TM": 4.437378621041987e-08
+      },
+      "refg8": {
+        "TE": 2.9821820051480535e-08,
+        "TM": 1.3884066057629836e-09
+      },
+      "quad_change": {
+        "TE": 3.525153917503059e-11,
+        "TM": 5.8743085863713785e-12
+      },
+      "unknowns": {
+        "q32": 1616,
+        "q64": 1616,
+        "proj": 1632,
+        "projgrade": 2016
+      }
+    }
+  },
+  "B": {
+    "held_3": {
+      "auto/1e-3": {
+        "wall_s": 2.3504277350002667,
+        "rss_mib": 158.71875,
+        "published": true,
+        "err": {
+          "TE": 0.00025954308134929415,
+          "TM": 7.30255771998886e-05
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 2.4082240729985642,
+        "rss_mib": 156.1640625,
+        "published": false,
+        "why": "ValueError: Certified 2-D mesh convergence failed: RMS normalized complex-field delta 8.02272e-05 exceeds limit 5e-05; Max normalized complex-field delta 0.000206028 exceeds limit 0.0001"
+      },
+      "ladder/1e-3": {
+        "wall_s": 65.80192727199938,
+        "rss_mib": 2124.98828125,
+        "published": true,
+        "guard": 0.11958253401255363,
+        "err": {
+          "TE": 8.241550433198349e-08,
+          "TM": 1.6965876949280115e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 4.6945140362018016e-06,
+            "TM": 1.0440072495554265e-05
+          }
+        ]
+      },
+      "ladder/1e-4": {
+        "wall_s": 63.57016475199998,
+        "rss_mib": 2145.19140625,
+        "published": true,
+        "guard": 0.11958253401255363,
+        "err": {
+          "TE": 8.241550433198349e-08,
+          "TM": 1.6965876949280115e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 4.6945140362018016e-06,
+            "TM": 1.0440072495554265e-05
+          }
+        ]
+      },
+      "auto/standard": {
+        "wall_s": 2.4752694769995287,
+        "rss_mib": 157.16796875,
+        "published": true,
+        "err": {
+          "TE": 0.00025954308134929415,
+          "TM": 7.30255771998886e-05
+        }
+      },
+      "ref/g5": {
+        "wall_s": 41.289193082000565,
+        "rss_mib": 2253.40625,
+        "published": false,
+        "why": "FloatingPointError: Thin-gap Galerkin quadrature did not converge: estimated relative block error=1.003e-09 after depth 24 for panels [ 0.02604687 -0.01628222]-[ 0.02609296 -0.01630203] / [ 0.02609375 -0.01630237]-[ 0.0261875  -0.01634267]. Refine the boundary mesh."
+      },
+      "ref/g8": {
+        "wall_s": 6.28986812400035,
+        "rss_mib": 612.40625,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "top/None": {
+        "wall_s": 112.95484574599868,
+        "rss_mib": 4876.65234375,
+        "published": true,
+        "guard": 0.11958253401255363,
+        "err": {
+          "TE": 1.8676629609172573e-08,
+          "TM": 4.086229491715657e-08
+        }
+      },
+      "ladder_over_auto_1e-3": {
+        "wall_s": 27.99572447692884,
+        "rss_mib": 13.388388462295728
+      }
+    },
+    "oblique_3": {
+      "auto/1e-3": {
+        "wall_s": 1.5841062809995492,
+        "rss_mib": 148.48046875,
+        "published": true,
+        "err": {
+          "TE": 0.0006333389521394936,
+          "TM": 0.0006189942543447488
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 1.5818497689997457,
+        "rss_mib": 151.3125,
+        "published": false,
+        "why": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00390216 exceeds limit 0.002; Max |dB| delta 0.0112172 exceeds limit 0.01; RMS normalized complex-field delta 0.000326787 exceeds limit 5e-05; Max normalized complex-field delta 0.000529731 exceeds limit 0.0001; RMS phase delta 0.024971 deg excee"
+      },
+      "ladder/1e-3": {
+        "wall_s": 37.51886622599886,
+        "rss_mib": 1391.390625,
+        "published": true,
+        "guard": 0.11686689410264864,
+        "err": {
+          "TE": 1.9473204758176122e-07,
+          "TM": 2.8544062088072455e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 1.3119331370970154e-05,
+            "TM": 2.1330373720580026e-05
+          }
+        ]
+      },
+      "ladder/1e-4": {
+        "wall_s": 36.90345932100172,
+        "rss_mib": 1391.05859375,
+        "published": true,
+        "guard": 0.11686689410264864,
+        "err": {
+          "TE": 1.9473204758176122e-07,
+          "TM": 2.8544062088072455e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 1.3119331370970154e-05,
+            "TM": 2.1330373720580026e-05
+          }
+        ]
+      },
+      "auto/standard": {
+        "wall_s": 1.7761477120002382,
+        "rss_mib": 153.4765625,
+        "published": true,
+        "err": {
+          "TE": 0.0006333389521394936,
+          "TM": 0.0006189942543447488
+        }
+      },
+      "ref/g5": {
+        "wall_s": 2.814470772000277,
+        "rss_mib": 273.15234375,
+        "published": true,
+        "err": {
+          "TE": 1.0626796607702244e-07,
+          "TM": 4.644955881619944e-07
+        }
+      },
+      "ref/g8": {
+        "wall_s": 14.146927675999905,
+        "rss_mib": 793.8828125,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "top/None": {
+        "wall_s": 44.14753859400116,
+        "rss_mib": 2153.98828125,
+        "published": true,
+        "guard": 0.11686689410264864,
+        "err": {
+          "TE": 3.791292562670163e-08,
+          "TM": 3.077979389478894e-08
+        }
+      },
+      "ladder_over_auto_1e-3": {
+        "wall_s": 23.684563766974634,
+        "rss_mib": 9.370866328168162
+      }
+    },
+    "oblique_star": {
+      "auto/1e-3": {
+        "wall_s": 1.8455817810008739,
+        "rss_mib": 158.25,
+        "published": true,
+        "err": {
+          "TE": 0.00097457541730066,
+          "TM": 0.0006296890758161703
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 1.9085785379993467,
+        "rss_mib": 159.49609375,
+        "published": false,
+        "why": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00421327 exceeds limit 0.002; Max |dB| delta 0.0115443 exceeds limit 0.01; RMS normalized complex-field delta 0.000365172 exceeds limit 5e-05; Max normalized complex-field delta 0.000855182 exceeds limit 0.0001; RMS phase delta 0.0271423 deg exce"
+      },
+      "ladder/1e-3": {
+        "wall_s": 1.160531858999093,
+        "rss_mib": 109.359375,
+        "published": false,
+        "guard": 1.0194605372729012e-07,
+        "why": "resonance guard: sigma_min 1.02e-07 < 0.01",
+        "pair_changes": []
+      },
+      "ladder/1e-4": {
+        "wall_s": 1.0864203740002267,
+        "rss_mib": 109.5078125,
+        "published": false,
+        "guard": 1.0194605372729012e-07,
+        "why": "resonance guard: sigma_min 1.02e-07 < 0.01",
+        "pair_changes": []
+      },
+      "auto/standard": {
+        "wall_s": 1.9756024540001818,
+        "rss_mib": 160.15234375,
+        "published": true,
+        "err": {
+          "TE": 0.00097457541730066,
+          "TM": 0.0006296890758161703
+        }
+      },
+      "ref/g5": {
+        "wall_s": 13.094176709999374,
+        "rss_mib": 749.23828125,
+        "published": true,
+        "err": {
+          "TE": 3.026860602110907e-07,
+          "TM": 7.30197455179871e-08
+        }
+      },
+      "ref/g8": {
+        "wall_s": 4.573013006998735,
+        "rss_mib": 408.5703125,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "oblique_near": {
+      "auto/1e-3": {
+        "wall_s": 1.8861332179985766,
+        "rss_mib": 158.90234375,
+        "published": true,
+        "err": {
+          "TE": 0.0009784560907889605,
+          "TM": 0.0006252504192030299
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 1.8725961889995233,
+        "rss_mib": 159.6171875,
+        "published": false,
+        "why": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00414751 exceeds limit 0.002; Max |dB| delta 0.0114032 exceeds limit 0.01; RMS normalized complex-field delta 0.000363352 exceeds limit 5e-05; Max normalized complex-field delta 0.000862322 exceeds limit 0.0001; RMS phase delta 0.0266243 deg exce"
+      },
+      "ladder/1e-3": {
+        "wall_s": 1.1034749939990434,
+        "rss_mib": 109.453125,
+        "published": false,
+        "guard": 0.001279209149807225,
+        "why": "resonance guard: sigma_min 0.00128 < 0.01",
+        "pair_changes": []
+      },
+      "ladder/1e-4": {
+        "wall_s": 1.1709955520000221,
+        "rss_mib": 109.28515625,
+        "published": false,
+        "guard": 0.001279209149807225,
+        "why": "resonance guard: sigma_min 0.00128 < 0.01",
+        "pair_changes": []
+      },
+      "auto/standard": {
+        "wall_s": 1.9842236550011876,
+        "rss_mib": 150.828125,
+        "published": true,
+        "err": {
+          "TE": 0.0009784560907889605,
+          "TM": 0.0006252504192030299
+        }
+      },
+      "ref/g5": {
+        "wall_s": 13.4084038710007,
+        "rss_mib": 730.3515625,
+        "published": true,
+        "err": {
+          "TE": 3.057265565392653e-07,
+          "TM": 7.316771474356786e-08
+        }
+      },
+      "ref/g8": {
+        "wall_s": 4.458942018000016,
+        "rss_mib": 417.953125,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "oblique_off": {
+      "auto/1e-3": {
+        "wall_s": 1.8845015229999262,
+        "rss_mib": 161.43359375,
+        "published": true,
+        "err": {
+          "TE": 0.0008993775557672519,
+          "TM": 0.0005836880829538123
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 2.0315564169995923,
+        "rss_mib": 161.109375,
+        "published": false,
+        "why": "ValueError: Certified 2-D mesh convergence failed: RMS dB delta 0.00383975 exceeds limit 0.002; Max |dB| delta 0.010259 exceeds limit 0.01; RMS normalized complex-field delta 0.000390884 exceeds limit 5e-05; Max normalized complex-field delta 0.000839056 exceeds limit 0.0001; RMS phase delta 0.0280977 deg excee"
+      },
+      "ladder/1e-3": {
+        "wall_s": 31.394615896000687,
+        "rss_mib": 1257.5859375,
+        "published": true,
+        "guard": 0.037092248298408306,
+        "err": {
+          "TE": 1.5857430822476163e-07,
+          "TM": 1.2925714277019387e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 1.0861789655651397e-05,
+            "TM": 8.996922900230378e-06
+          }
+        ]
+      },
+      "ladder/1e-4": {
+        "wall_s": 30.98319649699988,
+        "rss_mib": 1246.8203125,
+        "published": true,
+        "guard": 0.037092248298408306,
+        "err": {
+          "TE": 1.5857430822476163e-07,
+          "TM": 1.2925714277019387e-07
+        },
+        "pair_changes": [
+          {
+            "TE": 1.0861789655651397e-05,
+            "TM": 8.996922900230378e-06
+          }
+        ]
+      },
+      "auto/standard": {
+        "wall_s": 1.9867069610008912,
+        "rss_mib": 159.05859375,
+        "published": true,
+        "err": {
+          "TE": 0.0008993775557672519,
+          "TM": 0.0005836880829538123
+        }
+      },
+      "ref/g5": {
+        "wall_s": 13.31024892700043,
+        "rss_mib": 729.55859375,
+        "published": true,
+        "err": {
+          "TE": 3.8696721330152756e-07,
+          "TM": 7.853388863878743e-08
+        }
+      },
+      "ref/g8": {
+        "wall_s": 4.218681595999442,
+        "rss_mib": 425.9453125,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "top/None": {
+        "wall_s": 40.233694161999665,
+        "rss_mib": 2039.84765625,
+        "published": true,
+        "guard": 0.037092248298408306,
+        "err": {
+          "TE": 1.7045973818203695e-08,
+          "TM": 2.3768084212152063e-08
+        }
+      },
+      "ladder_over_auto_1e-3": {
+        "wall_s": 16.659374117153163,
+        "rss_mib": 7.790113001185666
+      }
+    },
+    "tri_3": {
+      "auto/1e-3": {
+        "wall_s": 1.7680978359985602,
+        "rss_mib": 146.11328125,
+        "published": true,
+        "err": {
+          "TE": 3.2380037889149356e-05,
+          "TM": 2.014434660031705e-05
+        }
+      },
+      "auto/1e-4": {
+        "wall_s": 1.687327304000064,
+        "rss_mib": 145.51171875,
+        "published": true,
+        "err": {
+          "TE": 3.2380037889149356e-05,
+          "TM": 2.014434660031705e-05
+        }
+      },
+      "ladder/1e-3": {
+        "wall_s": 23.45484975799991,
+        "rss_mib": 1092.6328125,
+        "published": true,
+        "guard": 0.2417064747194932,
+        "err": {
+          "TE": 6.4919496491913946e-09,
+          "TM": 1.32050804001616e-08
+        },
+        "pair_changes": [
+          {
+            "TE": 1.3340689554389022e-07,
+            "TM": 1.0283643387180428e-08
+          }
+        ]
+      },
+      "ladder/1e-4": {
+        "wall_s": 23.83193613899857,
+        "rss_mib": 1093.49609375,
+        "published": true,
+        "guard": 0.2417064747194932,
+        "err": {
+          "TE": 6.4919496491913946e-09,
+          "TM": 1.32050804001616e-08
+        },
+        "pair_changes": [
+          {
+            "TE": 1.3340689554389022e-07,
+            "TM": 1.0283643387180428e-08
+          }
+        ]
+      },
+      "auto/standard": {
+        "wall_s": 1.6948730559997784,
+        "rss_mib": 141.67578125,
+        "published": true,
+        "err": {
+          "TE": 3.2380037889149356e-05,
+          "TM": 2.014434660031705e-05
+        }
+      },
+      "ref/g5": {
+        "wall_s": 2.613349768998887,
+        "rss_mib": 232.484375,
+        "published": true,
+        "err": {
+          "TE": 3.088982500331786e-08,
+          "TM": 8.770518387166323e-08
+        }
+      },
+      "ref/g8": {
+        "wall_s": 3.888740788999712,
+        "rss_mib": 334.97265625,
+        "published": true,
+        "err": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "top/None": {
+        "wall_s": 61.82297424100034,
+        "rss_mib": 3145.40234375,
+        "published": true,
+        "guard": 0.2417064747194932,
+        "err": {
+          "TE": 6.257525946187214e-09,
+          "TM": 1.3180641065255041e-08
+        }
+      },
+      "ladder_over_auto_1e-3": {
+        "wall_s": 13.265583657452657,
+        "rss_mib": 7.477984226707659
+      }
+    }
+  },
+  "counts": {
+    "auto/1e-3": {
+      "correct": 6
+    },
+    "auto/1e-4": {
+      "refused": 5,
+      "correct": 1
+    },
+    "ladder/1e-3": {
+      "correct": 4,
+      "refused": 2
+    },
+    "ladder/1e-4": {
+      "correct": 4,
+      "refused": 2
+    },
+    "auto/standard": {
+      "returned": 6
+    },
+    "ref/g5": {
+      "refused": 1,
+      "returned": 5
+    },
+    "ref/g8": {
+      "returned": 6
+    },
+    "top/None": {
+      "returned": 4
+    }
+  },
+  "unguarded": {
+    "near": {
+      "published": true,
+      "guard": 0.001279209149807225,
+      "levels": [
+        {
+          "TE": 9.162918065519724e-06,
+          "TM": 1.1286403634999639e-05
+        },
+        {
+          "TE": 1.6020695728604546e-07,
+          "TM": 1.515634122440199e-07
+        }
+      ]
+    },
+    "star": {
+      "published": false,
+      "guard": 1.0194605372729012e-07,
+      "levels": [
+        {
+          "TE": 0.023527587197352103,
+          "TM": 0.028555267146179716
+        },
+        {
+          "TE": 0.011221839878694583,
+          "TM": 0.006425299232689915
+        },
+        {
+          "TE": 0.00010936745276772106,
+          "TM": 0.000257596225257402
+        }
+      ]
+    }
+  },
+  "tri_controls": {
+    "multi": {
+      "reversed": {
+        "TE": 3.5840105615717765e-15,
+        "TM": 8.218770541149724e-15
+      },
+      "equal_seam": {
+        "TE": 1.488420641118057e-09,
+        "TM": 4.3218608529635796e-11
+      },
+      "air_absolute": {
+        "TE": 3.012018011085907e-10,
+        "TM": 3.012018011085907e-10
+      },
+      "air_over_nonzero_contrast_peak": {
+        "TE": 5.884821640648272e-11,
+        "TM": 7.897447002123062e-11
+      }
+    },
+    "ghost": {
+      "reversed": {
+        "TE": 2.883632257261806e-13,
+        "TM": 3.4580046696622744e-13
+      },
+      "equal_seam": {
+        "TE": 5.539301815343932e-10,
+        "TM": 9.575884081111663e-10
+      },
+      "air_absolute": {
+        "TE": 4.735038314513864e-09,
+        "TM": 4.735038314513864e-09
+      },
+      "air_over_nonzero_contrast_peak": {
+        "TE": 9.251224873155366e-10,
+        "TM": 1.241516949907402e-09
+      }
+    }
+  },
+  "true_contrast": {
+    "contrast-p2-um1100-d6": {
+      "TE": 8.572268858773677e-08,
+      "TM": 6.33011296474368e-08
+    },
+    "contrast-p3-um1100-d6": {
+      "TE": 9.429844491912269e-09,
+      "TM": 7.718371734780803e-10
+    },
+    "contrast-p3-um1800-d6": {
+      "TE": 2.0281347150848372e-08,
+      "TM": 1.8427871207590677e-09
+    },
+    "native_seam": {
+      "TE": 2.725207641861464e-10,
+      "TM": 4.796796498687027e-11
+    },
+    "native_reversal": {
+      "TE": 4.181461797464094e-14,
+      "TM": 4.639216450627069e-14
+    },
+    "native_p2vs3": {
+      "TE": 8.74118261633524e-08,
+      "TM": 6.316438053216613e-08
+    }
+  }
+}

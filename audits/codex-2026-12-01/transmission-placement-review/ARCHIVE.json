@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "cb97156be7a9feab540a895a61ebc26279e195ccf60d5ba002543e46f3790bbc",
+  "bytes": 12063950,
+  "payload_files": 3207,
+  "original_review": "8a05f68161065603f39347225698b1e2a76bbffc",
+  "original_inputs_git_verified": 2202,
+  "production_main": "394f7826bd80e69c71cd0d749424bcf45331c0be",
+  "earlier_survey_review": "cb6d6dddb6f22b058a145c33f60636bb415cb2d4",
+  "parent": "33e30a537f60c2656e8a6c4efcb8d5c52616eeaa",
+  "archive_files_by_top_level": {
+    "HANDOFF_TO_CLAUDE.txt": 1,
+    "REPRODUCE.md": 1,
+    "REVIEW.md": 1,
+    "claude": 2202,
+    "frame_scope": 68,
+    "guard": 47,
+    "mode": 41,
+    "oblique": 269,
+    "occluded": 161,
+    "p3": 306,
+    "patchcheck": 9,
+    "prototype_cost": 46,
+    "replay": 39,
+    "stockmesh": 15,
+    "verify_review.py": 1
+  }
+}

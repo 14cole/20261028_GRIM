@@ -1,0 +1,730 @@
+{
+  "case": "star_ppw19",
+  "freq": 4.5784719005975205,
+  "mode": "auto",
+  "policy": {
+    "fine_factor": 1.5,
+    "rms_limit_db": 0.02,
+    "max_abs_limit_db": 0.1,
+    "complex_rms_limit": 0.0005,
+    "complex_max_limit": 0.001,
+    "phase_rms_limit_deg": 0.2,
+    "phase_max_limit_deg": 1.0,
+    "phase_floor_relative": 0.03,
+    "db_floor_relative": 0.03
+  },
+  "panel_count": 370,
+  "polynomial_degree": 1,
+  "dense_largest_system": 594,
+  "quality_gate": {
+    "passed": true,
+    "channels": {
+      "VV": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 3.2181082441879787e-13,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 7202.258713609269,
+          "condition_est_gate_value": 7202.258713609269,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+      },
+      "HH": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 2.2585037221225142e-13,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 6823.133530140221,
+          "condition_est_gate_value": 6823.133530140221,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+      }
+    },
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+  },
+  "mesh_convergence_certified": true,
+  "mesh_convergence": {
+    "schema": "ghost.solver.mesh-convergence.co-polarized.v1",
+    "passed": true,
+    "published_mesh": "fine",
+    "channels": {
+      "VV": {
+        "passed": true,
+        "sample_count": 180,
+        "rms_db": 0.00471384015815856,
+        "max_abs_db": 0.012641155706612506,
+        "mean_db": 0.0017515485975398558,
+        "median_abs_db": 0.0032906659261627835,
+        "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+        "db_sample_count_above_floor": 180,
+        "rms_db_unfloored": 0.005047786707446198,
+        "max_abs_db_unfloored": 0.014332513561047477,
+        "complex_rms_normalized": 0.0004077700914413122,
+        "complex_max_normalized": 0.0009807798275880502,
+        "complex_reference_peak_amplitude": 6.2043623595051445,
+        "complex_reference_peak_amplitude_by_frequency": {
+          "4.578471901": 6.2043623595051445
+        },
+        "phase_sample_count": 180,
+        "phase_rms_deg": 0.0297631628623463,
+        "phase_max_deg": 0.13416839316786203,
+        "limits": {
+          "rms_db": 0.02,
+          "max_abs_db": 0.1,
+          "complex_rms_normalized": 0.0005,
+          "complex_max_normalized": 0.001,
+          "phase_rms_deg": 0.2,
+          "phase_max_deg": 1.0,
+          "phase_floor_relative": 0.03,
+          "db_floor_relative": 0.03
+        },
+        "violations": [],
+        "reason": "mesh convergence passed",
+        "schema": "ghost.solver.mesh-convergence.v1",
+        "fine_factor": 1.5,
+        "published_mesh": "fine",
+        "geometry_model": "piecewise_linear_input",
+        "quadrature_qualification_checked": true,
+        "base_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.3305120238852667,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 257,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TE"
+          }
+        ],
+        "fine_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.21953616915477758,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 370,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TE"
+          }
+        ],
+        "geometry_approximation_certified": false,
+        "surface_wave_sampling_checked": false,
+        "base_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.191149134219748e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4971.407422908248,
+            "condition_est_gate_value": 4971.407422908248,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "fine_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.2181082441879787e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 7202.258713609269,
+            "condition_est_gate_value": 7202.258713609269,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "base_polynomial_degree": 1,
+        "fine_polynomial_degree": 1,
+        "refinement_kind": "mesh",
+        "base_panel_count": 257,
+        "fine_panel_count": 370,
+        "panel_refinement_ratio": 1.4396887159533074,
+        "estimated_published_error": {
+          "assumed_order": 1.0,
+          "refinement_ratio": 1.4396887159533074,
+          "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+          "available": true,
+          "factor": 2.274336283185841,
+          "complex_max_normalized": 0.002230623147700256,
+          "complex_rms_normalized": 0.0009274063141629844,
+          "max_abs_db": 0.028750239084950568,
+          "rms_db": 0.010720857704838497,
+          "phase_max_deg": 0.3051440446384119,
+          "phase_rms_deg": 0.06769144120020354
+        },
+        "estimated_published_complex_max_normalized": 0.002230623147700256,
+        "estimated_published_complex_rms_normalized": 0.0009274063141629844,
+        "estimated_published_max_abs_db": 0.028750239084950568,
+        "estimated_published_rms_db": 0.010720857704838497
+      },
+      "HH": {
+        "passed": true,
+        "sample_count": 180,
+        "rms_db": 0.0060123304043856836,
+        "max_abs_db": 0.027652083429074367,
+        "mean_db": -0.001137069675362732,
+        "median_abs_db": 0.002245536030085482,
+        "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+        "db_sample_count_above_floor": 180,
+        "rms_db_unfloored": 0.007069977317330829,
+        "max_abs_db_unfloored": 0.034916752397958106,
+        "complex_rms_normalized": 0.0003225607652434029,
+        "complex_max_normalized": 0.0006787986646677514,
+        "complex_reference_peak_amplitude": 7.448180744090768,
+        "complex_reference_peak_amplitude_by_frequency": {
+          "4.578471901": 7.448180744090768
+        },
+        "phase_sample_count": 180,
+        "phase_rms_deg": 0.03283210497127281,
+        "phase_max_deg": 0.10879112797073477,
+        "limits": {
+          "rms_db": 0.02,
+          "max_abs_db": 0.1,
+          "complex_rms_normalized": 0.0005,
+          "complex_max_normalized": 0.001,
+          "phase_rms_deg": 0.2,
+          "phase_max_deg": 1.0,
+          "phase_floor_relative": 0.03,
+          "db_floor_relative": 0.03
+        },
+        "violations": [],
+        "reason": "mesh convergence passed",
+        "schema": "ghost.solver.mesh-convergence.v1",
+        "fine_factor": 1.5,
+        "published_mesh": "fine",
+        "geometry_model": "piecewise_linear_input",
+        "quadrature_qualification_checked": true,
+        "base_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.3305120238852667,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 257,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TM"
+          }
+        ],
+        "fine_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.21953616915477758,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 370,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TM"
+          }
+        ],
+        "geometry_approximation_certified": false,
+        "surface_wave_sampling_checked": false,
+        "base_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 1.3984676884412613e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4525.861707227906,
+            "condition_est_gate_value": 4525.861707227906,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "fine_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 2.2585037221225142e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 6823.133530140221,
+            "condition_est_gate_value": 6823.133530140221,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "base_polynomial_degree": 1,
+        "fine_polynomial_degree": 1,
+        "refinement_kind": "mesh",
+        "base_panel_count": 257,
+        "fine_panel_count": 370,
+        "panel_refinement_ratio": 1.4396887159533074,
+        "estimated_published_error": {
+          "assumed_order": 1.0,
+          "refinement_ratio": 1.4396887159533074,
+          "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+          "available": true,
+          "factor": 2.274336283185841,
+          "complex_max_normalized": 0.0015438164320319657,
+          "complex_rms_normalized": 0.0007336116519252615,
+          "max_abs_db": 0.06289013664842578,
+          "rms_db": 0.01367406118519576,
+          "phase_max_deg": 0.24742760963255608,
+          "phase_rms_deg": 0.07467124758953197
+        },
+        "estimated_published_complex_max_normalized": 0.0015438164320319657,
+        "estimated_published_complex_rms_normalized": 0.0007336116519252615,
+        "estimated_published_max_abs_db": 0.06289013664842578,
+        "estimated_published_rms_db": 0.01367406118519576
+      }
+    },
+    "polarizations": {
+      "VV": {
+        "passed": true,
+        "sample_count": 180,
+        "rms_db": 0.00471384015815856,
+        "max_abs_db": 0.012641155706612506,
+        "mean_db": 0.0017515485975398558,
+        "median_abs_db": 0.0032906659261627835,
+        "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+        "db_sample_count_above_floor": 180,
+        "rms_db_unfloored": 0.005047786707446198,
+        "max_abs_db_unfloored": 0.014332513561047477,
+        "complex_rms_normalized": 0.0004077700914413122,
+        "complex_max_normalized": 0.0009807798275880502,
+        "complex_reference_peak_amplitude": 6.2043623595051445,
+        "complex_reference_peak_amplitude_by_frequency": {
+          "4.578471901": 6.2043623595051445
+        },
+        "phase_sample_count": 180,
+        "phase_rms_deg": 0.0297631628623463,
+        "phase_max_deg": 0.13416839316786203,
+        "limits": {
+          "rms_db": 0.02,
+          "max_abs_db": 0.1,
+          "complex_rms_normalized": 0.0005,
+          "complex_max_normalized": 0.001,
+          "phase_rms_deg": 0.2,
+          "phase_max_deg": 1.0,
+          "phase_floor_relative": 0.03,
+          "db_floor_relative": 0.03
+        },
+        "violations": [],
+        "reason": "mesh convergence passed",
+        "schema": "ghost.solver.mesh-convergence.v1",
+        "fine_factor": 1.5,
+        "published_mesh": "fine",
+        "geometry_model": "piecewise_linear_input",
+        "quadrature_qualification_checked": true,
+        "base_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.3305120238852667,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 257,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TE"
+          }
+        ],
+        "fine_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.21953616915477758,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 370,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TE"
+          }
+        ],
+        "geometry_approximation_certified": false,
+        "surface_wave_sampling_checked": false,
+        "base_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.191149134219748e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4971.407422908248,
+            "condition_est_gate_value": 4971.407422908248,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "fine_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.2181082441879787e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 7202.258713609269,
+            "condition_est_gate_value": 7202.258713609269,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "base_polynomial_degree": 1,
+        "fine_polynomial_degree": 1,
+        "refinement_kind": "mesh",
+        "base_panel_count": 257,
+        "fine_panel_count": 370,
+        "panel_refinement_ratio": 1.4396887159533074,
+        "estimated_published_error": {
+          "assumed_order": 1.0,
+          "refinement_ratio": 1.4396887159533074,
+          "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+          "available": true,
+          "factor": 2.274336283185841,
+          "complex_max_normalized": 0.002230623147700256,
+          "complex_rms_normalized": 0.0009274063141629844,
+          "max_abs_db": 0.028750239084950568,
+          "rms_db": 0.010720857704838497,
+          "phase_max_deg": 0.3051440446384119,
+          "phase_rms_deg": 0.06769144120020354
+        },
+        "estimated_published_complex_max_normalized": 0.002230623147700256,
+        "estimated_published_complex_rms_normalized": 0.0009274063141629844,
+        "estimated_published_max_abs_db": 0.028750239084950568,
+        "estimated_published_rms_db": 0.010720857704838497
+      },
+      "HH": {
+        "passed": true,
+        "sample_count": 180,
+        "rms_db": 0.0060123304043856836,
+        "max_abs_db": 0.027652083429074367,
+        "mean_db": -0.001137069675362732,
+        "median_abs_db": 0.002245536030085482,
+        "db_metric": "20*log10(|A| + db_floor_relative*peak) per frequency",
+        "db_sample_count_above_floor": 180,
+        "rms_db_unfloored": 0.007069977317330829,
+        "max_abs_db_unfloored": 0.034916752397958106,
+        "complex_rms_normalized": 0.0003225607652434029,
+        "complex_max_normalized": 0.0006787986646677514,
+        "complex_reference_peak_amplitude": 7.448180744090768,
+        "complex_reference_peak_amplitude_by_frequency": {
+          "4.578471901": 7.448180744090768
+        },
+        "phase_sample_count": 180,
+        "phase_rms_deg": 0.03283210497127281,
+        "phase_max_deg": 0.10879112797073477,
+        "limits": {
+          "rms_db": 0.02,
+          "max_abs_db": 0.1,
+          "complex_rms_normalized": 0.0005,
+          "complex_max_normalized": 0.001,
+          "phase_rms_deg": 0.2,
+          "phase_max_deg": 1.0,
+          "phase_floor_relative": 0.03,
+          "db_floor_relative": 0.03
+        },
+        "violations": [],
+        "reason": "mesh convergence passed",
+        "schema": "ghost.solver.mesh-convergence.v1",
+        "fine_factor": 1.5,
+        "published_mesh": "fine",
+        "geometry_model": "piecewise_linear_input",
+        "quadrature_qualification_checked": true,
+        "base_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.3305120238852667,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 257,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TM"
+          }
+        ],
+        "fine_quadrature_qualification": [
+          {
+            "qualified": true,
+            "calibrated_panel_kl_max": 3.0,
+            "maximum_panel_kl": 0.21953616915477758,
+            "exceeded_panels": 0,
+            "invalid_panels": 0,
+            "panel_count": 370,
+            "complete": true,
+            "frequency_ghz": 4.5784719005975205,
+            "polarization": "TM"
+          }
+        ],
+        "geometry_approximation_certified": false,
+        "surface_wave_sampling_checked": false,
+        "base_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 1.3984676884412613e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4525.861707227906,
+            "condition_est_gate_value": 4525.861707227906,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "fine_quality_gate": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 2.2585037221225142e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 6823.133530140221,
+            "condition_est_gate_value": 6823.133530140221,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "base_polynomial_degree": 1,
+        "fine_polynomial_degree": 1,
+        "refinement_kind": "mesh",
+        "base_panel_count": 257,
+        "fine_panel_count": 370,
+        "panel_refinement_ratio": 1.4396887159533074,
+        "estimated_published_error": {
+          "assumed_order": 1.0,
+          "refinement_ratio": 1.4396887159533074,
+          "basis": "delta/(r**p - 1) with conservative p = 1; reported, not gated",
+          "available": true,
+          "factor": 2.274336283185841,
+          "complex_max_normalized": 0.0015438164320319657,
+          "complex_rms_normalized": 0.0007336116519252615,
+          "max_abs_db": 0.06289013664842578,
+          "rms_db": 0.01367406118519576,
+          "phase_max_deg": 0.24742760963255608,
+          "phase_rms_deg": 0.07467124758953197
+        },
+        "estimated_published_complex_max_normalized": 0.0015438164320319657,
+        "estimated_published_complex_rms_normalized": 0.0007336116519252615,
+        "estimated_published_max_abs_db": 0.06289013664842578,
+        "estimated_published_rms_db": 0.01367406118519576
+      }
+    },
+    "base_quality_gate": {
+      "passed": true,
+      "channels": {
+        "VV": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.191149134219748e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4971.407422908248,
+            "condition_est_gate_value": 4971.407422908248,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "HH": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 1.3984676884412613e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 4525.861707227906,
+            "condition_est_gate_value": 4525.861707227906,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        }
+      }
+    },
+    "fine_quality_gate": {
+      "passed": true,
+      "channels": {
+        "VV": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 3.2181082441879787e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 7202.258713609269,
+            "condition_est_gate_value": 7202.258713609269,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "HH": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 2.2585037221225142e-13,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 6823.133530140221,
+            "condition_est_gate_value": 6823.133530140221,
+            "condition_est_computed": true,
+            "warnings_count": 0
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        }
+      }
+    },
+    "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+    "rms_db": 0.0060123304043856836,
+    "max_abs_db": 0.027652083429074367,
+    "complex_rms_normalized": 0.0004077700914413122,
+    "complex_max_normalized": 0.0009807798275880502,
+    "phase_rms_deg": 0.03283210497127281,
+    "phase_max_deg": 0.13416839316786203,
+    "base_panel_count": 257.0,
+    "fine_panel_count": 370.0,
+    "panel_refinement_ratio": 1.4396887159533074,
+    "fine_factor": 1.5,
+    "estimated_published_complex_max_normalized": 0.002230623147700256,
+    "estimated_published_complex_rms_normalized": 0.0009274063141629844,
+    "estimated_published_max_abs_db": 0.06289013664842578,
+    "estimated_published_rms_db": 0.01367406118519576
+  },
+  "condition_est_max": 7202.258713609269,
+  "residual_norm_max": 3.2181082441879787e-13,
+  "linear_backend": "cpu",
+  "published": true,
+  "wall_s": 3.185561381997104,
+  "peak_MiB": 127.06640625
+}

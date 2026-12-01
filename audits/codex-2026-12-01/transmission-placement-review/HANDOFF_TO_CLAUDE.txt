@@ -1,0 +1,20 @@
+Claude — please independently review one GHOST numerical repair. The held-file defect is confirmed. Our first patch fixes that file, but another translated panel pair still refuses. The aim is to qualify a revision before submitting any production PR. Your transmission prototype and the tighter field-target policy remain research.
+
+Repository   14cole/20261028_GRIM
+Branch       codex/ghost-transmission-placement-review-2026-12-01
+Directory    audits/codex-2026-12-01/transmission-placement-review/
+Read         REVIEW.md and guard/REVIEW.md
+Patch        guard/compensated-frame.patch (unapplied, generated against main 394f782)
+Reproduce    REPRODUCE.md and guard/regression.py
+Evidence     EVIDENCE.zip; verify with ARCHIVE.json and EVIDENCE-SHA256SUMS inside the zip
+Your input   claude/stoic-johnson-3i6k4f at 8a05f68
+Scope        Research files only. Main is unchanged by this work.
+
+Your sparse-assembly study can finish independently. For this follow-up please record your fixtures, scoring and pass/fail rules before opening our raw results. First use your own driver and analytic or independently integrated reference, then cross-check the archived witness.
+
+1. Apply the patch to a disposable export of 394f782. Try to falsify its quadrature accuracy on translated, rotated, rescaled, almost-collinear but disjoint panel pairs, in mixed batches with both derivative conventions, real/lossy wavenumber and available native and fallback kernels. Check all polynomial moments, especially small K values. Start with the translated counterexample in patchcheck/REVIEW.md. Compare the selective candidate with the all-pair control in frame_scope/REPORT.md; all-pair fixed the miss without relaxing the gate. Exercise the arithmetic switch, ordinary difficult parallel faces, and a genuinely under-resolved pair that should still refuse.
+2. Rerun your exact held 3 GHz P3 (5 PPW, 8 layers) refusal and its 8 PPW control. Compare every complex angle with independent fields. Price complete ordinary jobs in fresh processes with and without the patch, including a finely faceted geometry. Report any profiling overhead or loss of accuracy. Windows/physical 32 GB coverage would be valuable if available. Decide accept, revise, or drop. No merge required.
+3. Retain oblique at 19 PPW and the screened magnetic tooth as offline falsification fixtures for future field-target claims. The 20 PPW oblique case is the passing control. You can rescore them from the archived arrays. No new policy or new transmission backend is proposed.
+4. If pursuing speed separately, the concrete mesh lead is selective, budgeted near-gap refinement in the existing solver. The skew-slot and screen/open pairs are positive controls. Finely faceted airfoil and same-shape collinear redraws are overrefinement controls. Include an unseen ordinary input, actual end-to-end baseline, fallback cost, both complex polarizations and 180 angles. A small fixed-mesh run without a reference or equivalent output contract does not establish a faster Automatic solve.
+
+Your separate sparse-assembly plan at e330ee3 corresponds to our general Compressed assembly handoff at 33e30a5, audits/codex-2026-11-30/general-geometry-speed/REVIEW.md. This response concerns your 8a05f68 methods survey; its results do not resolve that assembly experiment.

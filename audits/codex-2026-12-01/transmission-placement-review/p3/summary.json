@@ -1,0 +1,1015 @@
+{
+  "step": {
+    "volume_step": {
+      "TE": 4.656360821720357e-07,
+      "TM": 3.9539842165330846e-07
+    },
+    "boundary_step": {
+      "TE": 3.125029924544787e-09,
+      "TM": 5.098429729915859e-09
+    },
+    "two_code_spread": {
+      "TE": 2.2290794910432145e-07,
+      "TM": 9.399002473291113e-08
+    },
+    "jobs": {
+      "step-1-auto-20-0-priced1": {
+        "returned": true,
+        "wall_s": 1.95207530100015,
+        "mib": 115.1328125,
+        "panels": 250,
+        "unknowns": 500,
+        "vs_volume": {
+          "TE": 4.263660931568602e-05,
+          "TM": 7.140580366058463e-05
+        },
+        "vs_boundary": {
+          "TE": 4.2767930592506705e-05,
+          "TM": 7.148202273147685e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-auto-20-0-priced2": {
+        "returned": true,
+        "wall_s": 1.7451525450014742,
+        "mib": 116.546875,
+        "panels": 250,
+        "unknowns": 500,
+        "vs_volume": {
+          "TE": 4.263660931568602e-05,
+          "TM": 7.140580366058463e-05
+        },
+        "vs_boundary": {
+          "TE": 4.2767930592506705e-05,
+          "TM": 7.148202273147685e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-auto-20-0-r0": {
+        "returned": true,
+        "wall_s": 2.3535576079993916,
+        "mib": 116.0390625,
+        "panels": 250,
+        "unknowns": 500,
+        "vs_volume": {
+          "TE": 4.263660931568602e-05,
+          "TM": 7.140580366058463e-05
+        },
+        "vs_boundary": {
+          "TE": 4.2767930592506705e-05,
+          "TM": 7.148202273147685e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-auto-20-0-r1": {
+        "returned": true,
+        "wall_s": 1.7082778049989429,
+        "mib": 114.9296875,
+        "panels": 250,
+        "unknowns": 500,
+        "vs_volume": {
+          "TE": 4.263660931568602e-05,
+          "TM": 7.140580366058463e-05
+        },
+        "vs_boundary": {
+          "TE": 4.2767930592506705e-05,
+          "TM": 7.148202273147685e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-bisect-5-8-r0": {
+        "returned": true,
+        "wall_s": 14.598569707999559,
+        "mib": 170.23828125,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-corners-5-8-r0": {
+        "returned": true,
+        "wall_s": 3.619698062997486,
+        "mib": 170.37109375,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-project-5-8-r0": {
+        "returned": true,
+        "wall_s": 16.061182386001747,
+        "mib": 168.328125,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-5-8-priced1": {
+        "returned": true,
+        "wall_s": 4.097285250998539,
+        "mib": 172.66796875,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-5-8-priced2": {
+        "returned": true,
+        "wall_s": 2.8239319739986968,
+        "mib": 174.94921875,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-5-8-r0": {
+        "returned": true,
+        "wall_s": 3.446655080999335,
+        "mib": 172.50390625,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-5-8-r1": {
+        "returned": true,
+        "wall_s": 2.7949871109995,
+        "mib": 174.97265625,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-8-12-r0": {
+        "returned": true,
+        "wall_s": 14.565975393001281,
+        "mib": 254.2734375,
+        "panels": 320,
+        "unknowns": 1920,
+        "vs_volume": {
+          "TE": 2.2462146475903138e-07,
+          "TM": 9.375054166181853e-08
+        },
+        "vs_boundary": {
+          "TE": 3.125029924544787e-09,
+          "TM": 5.098429729915859e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-rule-9-11-r0": {
+        "returned": true,
+        "wall_s": 24.41920592599854,
+        "mib": 249.5546875,
+        "panels": 315,
+        "unknowns": 1890,
+        "vs_volume": {
+          "TE": 2.2290794223530946e-07,
+          "TM": 9.39900212576018e-08
+        },
+        "vs_boundary": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-strict-20-0-r0": {
+        "returned": true,
+        "wall_s": 3.5475667219980096,
+        "mib": 116.7265625,
+        "panels": 250,
+        "unknowns": 500,
+        "vs_volume": {
+          "TE": 4.263660931568602e-05,
+          "TM": 7.140580366058463e-05
+        },
+        "vs_boundary": {
+          "TE": 4.2767930592506705e-05,
+          "TM": 7.148202273147685e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-uniform-100-0-r0": {
+        "returned": true,
+        "wall_s": 25.208671454001887,
+        "mib": 848.12109375,
+        "panels": 790,
+        "unknowns": 4740,
+        "vs_volume": {
+          "TE": 3.6191208855844506e-07,
+          "TM": 3.7379431990627344e-07
+        },
+        "vs_boundary": {
+          "TE": 2.462635023169844e-07,
+          "TM": 3.301036214106018e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-1-uniform-12-0-priced1": {
+        "returned": true,
+        "wall_s": 1.978208939999604,
+        "mib": 123.18359375,
+        "panels": 112,
+        "unknowns": 672,
+        "vs_volume": {
+          "TE": 2.243625959585346e-05,
+          "TM": 2.5717996303589425e-05
+        },
+        "vs_boundary": {
+          "TE": 2.232086219410399e-05,
+          "TM": 2.5794652404641657e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-uniform-12-0-priced2": {
+        "returned": true,
+        "wall_s": 1.3195163140007935,
+        "mib": 123.88671875,
+        "panels": 112,
+        "unknowns": 672,
+        "vs_volume": {
+          "TE": 2.243625959585346e-05,
+          "TM": 2.5717996303589425e-05
+        },
+        "vs_boundary": {
+          "TE": 2.232086219410399e-05,
+          "TM": 2.5794652404641657e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-uniform-12-0-r0": {
+        "returned": true,
+        "wall_s": 1.890455144999578,
+        "mib": 122.7890625,
+        "panels": 112,
+        "unknowns": 672,
+        "vs_volume": {
+          "TE": 2.243625959585346e-05,
+          "TM": 2.5717996303589425e-05
+        },
+        "vs_boundary": {
+          "TE": 2.232086219410399e-05,
+          "TM": 2.5794652404641657e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-1-uniform-48-0-r0": {
+        "returned": true,
+        "wall_s": 18.17974670500189,
+        "mib": 293.34765625,
+        "panels": 386,
+        "unknowns": 2316,
+        "vs_volume": {
+          "TE": 2.190495210428745e-06,
+          "TM": 2.2715325776625997e-06
+        },
+        "vs_boundary": {
+          "TE": 2.079362979076808e-06,
+          "TM": 2.3322107186984426e-06
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-4-auto-20-0-r0": {
+        "returned": true,
+        "wall_s": 6.461230873999739,
+        "mib": 117.328125,
+        "panels": 276,
+        "unknowns": 552,
+        "vs_volume": {
+          "TE": 3.354342033672824e-05,
+          "TM": 5.967515035770417e-05
+        },
+        "vs_boundary": {
+          "TE": 3.366135619750369e-05,
+          "TM": 5.975042596266544e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "step-4-canonical-5-8-r0": {
+        "returned": true,
+        "wall_s": 3.770645084001444,
+        "mib": 172.5234375,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-4-canonical-5-8-r1": {
+        "returned": true,
+        "wall_s": 2.7842539880002732,
+        "mib": 169.86328125,
+        "panels": 219,
+        "unknowns": 1314,
+        "vs_volume": {
+          "TE": 2.720477459711649e-07,
+          "TM": 3.1124965232484623e-07
+        },
+        "vs_boundary": {
+          "TE": 1.4810635643890207e-07,
+          "TM": 2.601981509211332e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-4-rule-5-8-r0": {
+        "returned": true,
+        "wall_s": 17.409063685998262,
+        "mib": 635.83203125,
+        "panels": 651,
+        "unknowns": 3906,
+        "vs_volume": {
+          "TE": 2.2671457960497717e-07,
+          "TM": 9.721908091393568e-08
+        },
+        "vs_boundary": {
+          "TE": 5.068945137198242e-09,
+          "TM": 6.82925752564562e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-4-rule-5-8-r1": {
+        "returned": true,
+        "wall_s": 13.58552499200232,
+        "mib": 631.640625,
+        "panels": 651,
+        "unknowns": 3906,
+        "vs_volume": {
+          "TE": 2.2671457960497717e-07,
+          "TM": 9.721908091393568e-08
+        },
+        "vs_boundary": {
+          "TE": 5.068945137198242e-09,
+          "TM": 6.82925752564562e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "step-4-strict-20-0-r0": {
+        "returned": true,
+        "wall_s": 4.128848686999845,
+        "mib": 117.5390625,
+        "panels": 276,
+        "unknowns": 552,
+        "vs_volume": {
+          "TE": 3.354342033672824e-05,
+          "TM": 5.967515035770417e-05
+        },
+        "vs_boundary": {
+          "TE": 3.366135619750369e-05,
+          "TM": 5.975042596266544e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      }
+    },
+    "probe_free": {
+      "guard": 0.03166528381296164,
+      "published_levels": {
+        "0.001": 1,
+        "0.0001": 1
+      },
+      "levels": {
+        "0": {
+          "vs_volume": {
+            "TE": 5.434065994580145e-07,
+            "TM": 1.0564171792031888e-07
+          },
+          "vs_boundary": {
+            "TE": 3.5343622942470915e-07,
+            "TM": 6.257637405540467e-08
+          }
+        },
+        "1": {
+          "vs_volume": {
+            "TE": 2.2176540142514148e-07,
+            "TM": 9.509914591599978e-08
+          },
+          "vs_boundary": {
+            "TE": 4.9839678984217715e-09,
+            "TM": 7.391393968138749e-09
+          }
+        }
+      }
+    }
+  },
+  "slot": {
+    "volume_step": {
+      "TE": 2.8195060486884474e-06,
+      "TM": 1.2960169039409272e-06
+    },
+    "boundary_step": {
+      "TE": 7.918991045127518e-07,
+      "TM": 1.3255057222172862e-09
+    },
+    "two_code_spread": {
+      "TE": 1.3854759376633036e-06,
+      "TM": 8.84611628494715e-07
+    },
+    "jobs": {
+      "slot-1-auto-20-0-r0": {
+        "returned": false,
+        "wall_s": 1.6677232719994208,
+        "mib": 111.78515625,
+        "reason": "Certified 2-D mesh convergence failed: Max |dB| delta 3.73752 exceeds limit 3; RMS normalized complex-field delta 0.0219623 exceeds limit 0.02; RMS phase delta 6.79241 deg exceeds limit 5 deg; Max phase delta 55.8947 deg exceeds limit 15 deg"
+      },
+      "slot-1-auto-20-0-r1": {
+        "returned": false,
+        "wall_s": 1.2139846270001726,
+        "mib": 112.0859375,
+        "reason": "Certified 2-D mesh convergence failed: Max |dB| delta 3.73752 exceeds limit 3; RMS normalized complex-field delta 0.0219623 exceeds limit 0.02; RMS phase delta 6.79241 deg exceeds limit 5 deg; Max phase delta 55.8947 deg exceeds limit 15 deg"
+      },
+      "slot-1-bisect-5-8-r0": {
+        "returned": true,
+        "wall_s": 7.6500624870022875,
+        "mib": 156.62890625,
+        "panels": 287,
+        "unknowns": 861,
+        "vs_volume": {
+          "TE": 1.4010076289372787e-06,
+          "TM": 8.983995507207359e-07
+        },
+        "vs_boundary": {
+          "TE": 1.650626999428884e-06,
+          "TM": 1.5616567997023488e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-corners-5-8-r0": {
+        "returned": true,
+        "wall_s": 2.617188238997187,
+        "mib": 147.796875,
+        "panels": 247,
+        "unknowns": 741,
+        "vs_volume": {
+          "TE": 0.019732190176517558,
+          "TM": 1.0044016732380316e-06
+        },
+        "vs_boundary": {
+          "TE": 0.019732859782299043,
+          "TM": 2.1421597389292146e-07
+        },
+        "passes": {
+          "0.001": false,
+          "0.0001": false,
+          "1e-05": false
+        }
+      },
+      "slot-1-project-5-8-r0": {
+        "returned": true,
+        "wall_s": 13.250433765999333,
+        "mib": 154.16015625,
+        "panels": 282,
+        "unknowns": 846,
+        "vs_volume": {
+          "TE": 1.1953658907116795e-05,
+          "TM": 8.981492817265595e-07
+        },
+        "vs_boundary": {
+          "TE": 1.1513563881559558e-05,
+          "TM": 1.5467849547648085e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "slot-1-rule-5-8-priced1": {
+        "returned": true,
+        "wall_s": 2.7049186730000656,
+        "mib": 161.76953125,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-rule-5-8-priced2": {
+        "returned": true,
+        "wall_s": 2.469936688001326,
+        "mib": 161.6953125,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-rule-5-8-r0": {
+        "returned": true,
+        "wall_s": 3.7108618050006044,
+        "mib": 161.55078125,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-rule-5-8-r1": {
+        "returned": true,
+        "wall_s": 2.5201482039992698,
+        "mib": 164.4453125,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-rule-8-12-r0": {
+        "returned": true,
+        "wall_s": 12.967141740999068,
+        "mib": 196.41015625,
+        "panels": 375,
+        "unknowns": 1125,
+        "vs_volume": {
+          "TE": 1.515097004668369e-06,
+          "TM": 8.83971061899362e-07
+        },
+        "vs_boundary": {
+          "TE": 7.918991045127518e-07,
+          "TM": 1.3255057222172862e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-rule-9-11-r0": {
+        "returned": true,
+        "wall_s": 14.891273776000162,
+        "mib": 196.63671875,
+        "panels": 363,
+        "unknowns": 1089,
+        "vs_volume": {
+          "TE": 1.3854758909700278e-06,
+          "TM": 8.846112407362196e-07
+        },
+        "vs_boundary": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-strict-20-0-r0": {
+        "returned": false,
+        "wall_s": 2.1011595929994655,
+        "mib": 112.04296875,
+        "reason": "Certified 2-D mesh convergence failed: RMS dB delta 0.730245 exceeds limit 0.02; Max |dB| delta 3.73752 exceeds limit 0.1; RMS normalized complex-field delta 0.0219623 exceeds limit 0.0005; Max normalized complex-field delta 0.040025 exceeds limit 0.001; RMS phase delta 6.79241 deg exceeds limit 0.2 deg; Max phase delta 55.8947 deg exceeds limit 1 deg"
+      },
+      "slot-1-uniform-100-0-priced1": {
+        "returned": true,
+        "wall_s": 4.005614218000119,
+        "mib": 198.75390625,
+        "panels": 403,
+        "unknowns": 1209,
+        "vs_volume": {
+          "TE": 4.590144670608299e-05,
+          "TM": 4.283898128025193e-06
+        },
+        "vs_boundary": {
+          "TE": 4.657987472600403e-05,
+          "TM": 3.4515595901080618e-06
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "slot-1-uniform-100-0-priced2": {
+        "returned": true,
+        "wall_s": 2.630734615999245,
+        "mib": 198.4140625,
+        "panels": 403,
+        "unknowns": 1209,
+        "vs_volume": {
+          "TE": 4.590144670608299e-05,
+          "TM": 4.283898128025193e-06
+        },
+        "vs_boundary": {
+          "TE": 4.657987472600403e-05,
+          "TM": 3.4515595901080618e-06
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "slot-1-uniform-100-0-r0": {
+        "returned": true,
+        "wall_s": 2.674380905998987,
+        "mib": 196.9921875,
+        "panels": 403,
+        "unknowns": 1209,
+        "vs_volume": {
+          "TE": 4.590144670608299e-05,
+          "TM": 4.283898128025193e-06
+        },
+        "vs_boundary": {
+          "TE": 4.657987472600403e-05,
+          "TM": 3.4515595901080618e-06
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": false
+        }
+      },
+      "slot-1-uniform-12-0-r0": {
+        "returned": true,
+        "wall_s": 1.2660916889981308,
+        "mib": 115.6953125,
+        "panels": 84,
+        "unknowns": 252,
+        "vs_volume": {
+          "TE": 0.0029716185415373706,
+          "TM": 0.00010269799634270862
+        },
+        "vs_boundary": {
+          "TE": 0.002972330539127664,
+          "TM": 0.000101844540082576
+        },
+        "passes": {
+          "0.001": false,
+          "0.0001": false,
+          "1e-05": false
+        }
+      },
+      "slot-1-uniform-180-0-priced1": {
+        "returned": true,
+        "wall_s": 6.96287471100004,
+        "mib": 353.3984375,
+        "panels": 690,
+        "unknowns": 2070,
+        "vs_volume": {
+          "TE": 8.808545950818322e-06,
+          "TM": 1.5978801499568208e-06
+        },
+        "vs_boundary": {
+          "TE": 9.500990655554108e-06,
+          "TM": 8.125566295207785e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-uniform-270-0-priced1": {
+        "returned": true,
+        "wall_s": 9.700617392998538,
+        "mib": 612.625,
+        "panels": 1009,
+        "unknowns": 3027,
+        "vs_volume": {
+          "TE": 3.7419614298663636e-06,
+          "TM": 1.292473500793326e-06
+        },
+        "vs_boundary": {
+          "TE": 4.412227446994427e-06,
+          "TM": 4.294778121392002e-07
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-1-uniform-48-0-r0": {
+        "returned": true,
+        "wall_s": 4.9850431390004815,
+        "mib": 128.9765625,
+        "panels": 216,
+        "unknowns": 648,
+        "vs_volume": {
+          "TE": 0.00015786325722364026,
+          "TM": 1.1395652129099544e-05
+        },
+        "vs_boundary": {
+          "TE": 0.00015856340878605022,
+          "TM": 1.061187669128981e-05
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": false,
+          "1e-05": false
+        }
+      },
+      "slot-4-auto-20-0-r0": {
+        "returned": true,
+        "wall_s": 3.6069908589997794,
+        "mib": 113.1328125,
+        "panels": 173,
+        "unknowns": 173,
+        "vs_volume": {
+          "TE": 0.012977014052346648,
+          "TM": 0.00017713217024270102
+        },
+        "vs_boundary": {
+          "TE": 0.012977667800357423,
+          "TM": 0.0001763169513990711
+        },
+        "passes": {
+          "0.001": false,
+          "0.0001": false,
+          "1e-05": false
+        }
+      },
+      "slot-4-canonical-5-8-r0": {
+        "returned": true,
+        "wall_s": 3.2372210569992603,
+        "mib": 161.84765625,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-4-canonical-5-8-r1": {
+        "returned": true,
+        "wall_s": 2.5478510510001797,
+        "mib": 161.2109375,
+        "panels": 310,
+        "unknowns": 930,
+        "vs_volume": {
+          "TE": 1.9711726406161675e-06,
+          "TM": 8.981493489416512e-07
+        },
+        "vs_boundary": {
+          "TE": 1.5307923624679216e-06,
+          "TM": 1.546801204230267e-08
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-4-rule-5-8-r0": {
+        "returned": true,
+        "wall_s": 11.089177850000851,
+        "mib": 407.59375,
+        "panels": 753,
+        "unknowns": 2259,
+        "vs_volume": {
+          "TE": 1.549445149555299e-06,
+          "TM": 8.839349135008587e-07
+        },
+        "vs_boundary": {
+          "TE": 8.47997008618083e-07,
+          "TM": 6.5315315367321054e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-4-rule-5-8-r1": {
+        "returned": true,
+        "wall_s": 7.586981652999384,
+        "mib": 402.94921875,
+        "panels": 753,
+        "unknowns": 2259,
+        "vs_volume": {
+          "TE": 1.549445149555299e-06,
+          "TM": 8.839349135008587e-07
+        },
+        "vs_boundary": {
+          "TE": 8.47997008618083e-07,
+          "TM": 6.5315315367321054e-09
+        },
+        "passes": {
+          "0.001": true,
+          "0.0001": true,
+          "1e-05": true
+        }
+      },
+      "slot-4-strict-20-0-r0": {
+        "returned": false,
+        "wall_s": 1.4269049430004088,
+        "mib": 113.2265625,
+        "reason": "Certified 2-D mesh convergence failed: RMS dB delta 0.2759 exceeds limit 0.02; Max |dB| delta 1.42912 exceeds limit 0.1; RMS normalized complex-field delta 0.00779909 exceeds limit 0.0005; Max normalized complex-field delta 0.014269 exceeds limit 0.001; RMS phase delta 2.02224 deg exceeds limit 0.2 deg; Max phase delta 14.7589 deg exceeds limit 1 deg"
+      }
+    },
+    "probe_free": {
+      "guard": 0.004118877238452734,
+      "published_levels": {
+        "0.001": null,
+        "0.0001": null
+      },
+      "levels": {}
+    }
+  }
+}

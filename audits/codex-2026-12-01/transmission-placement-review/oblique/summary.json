@@ -1,0 +1,1282 @@
+{
+  "minus3": {
+    "frequency_GHz": 4.4411177435795945,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 380,
+        "polynomial_degree": 1,
+        "dense_largest_system": 610,
+        "wall_s": 3.499827855001058,
+        "peak_MiB": 128.37109375,
+        "launch_to_exit_s": 3.7136535790014022
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0007945986137109198,
+        "estimated_published_complex_max_normalized": 0.001786149020563863,
+        "base_panel_count": 263.0,
+        "fine_panel_count": 380.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0007945986137109198,
+          "complex_rms_normalized": 0.0003275080598048713,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0006388796989801678,
+          "complex_rms_normalized": 0.0003113264116925622,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 18860,
+        "mesh_triangles": 2304,
+        "wall_s": 2.0454135180007142,
+        "peak_MiB": 145.36328125,
+        "launch_to_exit_s": 2.1557746569997107
+      },
+      "fem12": {
+        "unknowns": 32684,
+        "mesh_triangles": 4016,
+        "wall_s": 4.299102922999737,
+        "peak_MiB": 217.6171875,
+        "launch_to_exit_s": 4.428149462000874
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 465,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2220,
+        "wall_s": 13.197618150999915,
+        "peak_MiB": 386.875,
+        "launch_to_exit_s": 13.717843439000717
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009020648479769716,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006701174758242789,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009017877864590239,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006610729601840358,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009019974811791073,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006590991809145632,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 5.869638749298251e-06,
+          "angle": 30.0
+        },
+        "TM": {
+          "error": 1.3239088530922574e-05,
+          "angle": 46.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 2.7036348500273277e-06,
+          "angle": 50.0
+        },
+        "TM": {
+          "error": 2.9824799722395435e-06,
+          "angle": 170.0
+        }
+      }
+    }
+  },
+  "minus1": {
+    "frequency_GHz": 4.5326871815915455,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 382,
+        "polynomial_degree": 1,
+        "dense_largest_system": 612,
+        "wall_s": 3.292490170999372,
+        "peak_MiB": 128.921875,
+        "launch_to_exit_s": 3.5535707019989786
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.000872443450016184,
+        "estimated_published_complex_max_normalized": 0.001976047130378537,
+        "base_panel_count": 265.0,
+        "fine_panel_count": 382.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.000872443450016184,
+          "complex_rms_normalized": 0.00036302105186396895,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0006328473544237101,
+          "complex_rms_normalized": 0.00030313357717841555,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 18892,
+        "mesh_triangles": 2308,
+        "wall_s": 2.0669967670000915,
+        "peak_MiB": 148.109375,
+        "launch_to_exit_s": 2.1751703320005618
+      },
+      "fem12": {
+        "unknowns": 33692,
+        "mesh_triangles": 4142,
+        "wall_s": 5.022550317000423,
+        "peak_MiB": 232.2109375,
+        "launch_to_exit_s": 5.181155750997277
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 465,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2220,
+        "wall_s": 12.762866107001173,
+        "peak_MiB": 383.1640625,
+        "launch_to_exit_s": 13.069333655002993
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009857079647312998,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006675676777139425,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009863487986797666,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006594813688268877,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009862812484570185,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006583550206283458,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 7.349171674928393e-06,
+          "angle": 88.0
+        },
+        "TM": {
+          "error": 1.07070432518786e-05,
+          "angle": 0.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 2.1228498782462152e-06,
+          "angle": 42.0
+        },
+        "TM": {
+          "error": 2.0854926719888106e-06,
+          "angle": 174.0
+        }
+      }
+    }
+  },
+  "star": {
+    "frequency_GHz": 4.5784719005975205,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 388,
+        "polynomial_degree": 1,
+        "dense_largest_system": 624,
+        "wall_s": 3.448912306001148,
+        "peak_MiB": 130.12890625,
+        "launch_to_exit_s": 3.6649416590007604
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0008551821553644837,
+        "estimated_published_complex_max_normalized": 0.0019331428554037488,
+        "base_panel_count": 269.0,
+        "fine_panel_count": 388.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0008551821553644837,
+          "complex_rms_normalized": 0.00036517231995925693,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005971291218922944,
+          "complex_rms_normalized": 0.00028299085996733866,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 19568,
+        "mesh_triangles": 2392,
+        "wall_s": 2.219773172000714,
+        "peak_MiB": 149.73046875,
+        "launch_to_exit_s": 2.3337437199988926
+      },
+      "fem12": {
+        "unknowns": 34144,
+        "mesh_triangles": 4198,
+        "wall_s": 3.5430293649988016,
+        "peak_MiB": 225.421875,
+        "launch_to_exit_s": 3.6556475190009223
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 468,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2235,
+        "wall_s": 12.503596049999032,
+        "peak_MiB": 387.875,
+        "launch_to_exit_s": 12.799654377999104
+      }
+    },
+    "comparisons": {
+      "auto_vs_flux": {
+        "TE": {
+          "error": 0.0009745175272780673,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006287397638936709,
+          "angle": 268.0
+        }
+      },
+      "reference_vs_flux": {
+        "TE": {
+          "error": 3.7078808783548598e-06,
+          "angle": 168.0
+        },
+        "TM": {
+          "error": 1.3150806572951763e-06,
+          "angle": 60.0
+        }
+      },
+      "fem12_vs_flux": {
+        "TE": {
+          "error": 4.27796935644982e-06,
+          "angle": 172.0
+        },
+        "TM": {
+          "error": 2.7472159580261257e-06,
+          "angle": 176.0
+        }
+      },
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009750751823436652,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006390179145588295,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009746434736497079,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006304618119580263,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.000974575417316297,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006296890757790387,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 8.574062584547799e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 9.74930452701087e-06,
+          "angle": 244.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.760773825626207e-06,
+          "angle": 40.0
+        },
+        "TM": {
+          "error": 1.656947948871677e-06,
+          "angle": 176.0
+        }
+      },
+      "auto_vs_archive_auto": {
+        "TE": {
+          "error": 1.0002228223463562e-13,
+          "angle": 272.0
+        },
+        "TM": {
+          "error": 4.5727678042276766e-14,
+          "angle": 120.0
+        }
+      },
+      "reference_vs_archive_ref": {
+        "TE": {
+          "error": 1.0534157303937523e-13,
+          "angle": 266.0
+        },
+        "TM": {
+          "error": 8.972068213438237e-14,
+          "angle": 274.0
+        }
+      },
+      "auto_vs_archive_ref": {
+        "TE": {
+          "error": 0.0009745754173696856,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.00062968907581455,
+          "angle": 268.0
+        }
+      }
+    }
+  },
+  "near": {
+    "frequency_GHz": 4.583050372498118,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 392,
+        "polynomial_degree": 1,
+        "dense_largest_system": 628,
+        "wall_s": 4.226300053000159,
+        "peak_MiB": 130.93359375,
+        "launch_to_exit_s": 4.468362010000419
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0008623224456305844,
+        "estimated_published_complex_max_normalized": 0.0019313172129412266,
+        "base_panel_count": 271.0,
+        "fine_panel_count": 392.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0008623224456305844,
+          "complex_rms_normalized": 0.0003633522917047981,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005974222033009151,
+          "complex_rms_normalized": 0.000282735107063424,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 19584,
+        "mesh_triangles": 2394,
+        "wall_s": 2.0624308199985535,
+        "peak_MiB": 149.66796875,
+        "launch_to_exit_s": 2.1651924750003673
+      },
+      "fem12": {
+        "unknowns": 33972,
+        "mesh_triangles": 4176,
+        "wall_s": 5.545844495998608,
+        "peak_MiB": 246.875,
+        "launch_to_exit_s": 5.720013285001187
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 468,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2235,
+        "wall_s": 12.513944182999694,
+        "peak_MiB": 386.56640625,
+        "launch_to_exit_s": 12.900479631000053
+      }
+    },
+    "comparisons": {
+      "auto_vs_flux": {
+        "TE": {
+          "error": 0.000978283286794466,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.000624307478736635,
+          "angle": 268.0
+        }
+      },
+      "reference_vs_flux": {
+        "TE": {
+          "error": 3.7310038008790645e-06,
+          "angle": 168.0
+        },
+        "TM": {
+          "error": 1.3183302776768712e-06,
+          "angle": 60.0
+        }
+      },
+      "fem12_vs_flux": {
+        "TE": {
+          "error": 4.249750844385826e-06,
+          "angle": 162.0
+        },
+        "TM": {
+          "error": 3.506646990721161e-06,
+          "angle": 238.0
+        }
+      },
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009789423909502969,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006345652881458712,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009783659764296012,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006269567204068319,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009784560908375913,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006252504191865604,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 7.270113825291869e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 8.460576027959447e-06,
+          "angle": 56.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 2.238283937644489e-06,
+          "angle": 100.0
+        },
+        "TM": {
+          "error": 2.5587212305625013e-06,
+          "angle": 240.0
+        }
+      },
+      "auto_vs_archive_auto": {
+        "TE": {
+          "error": 7.901873002204314e-14,
+          "angle": 112.0
+        },
+        "TM": {
+          "error": 4.066045219742789e-14,
+          "angle": 126.0
+        }
+      },
+      "reference_vs_archive_ref": {
+        "TE": {
+          "error": 8.711681014096075e-14,
+          "angle": 274.0
+        },
+        "TM": {
+          "error": 4.453991388211345e-14,
+          "angle": 256.0
+        }
+      },
+      "auto_vs_archive_ref": {
+        "TE": {
+          "error": 0.0009784560907746581,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006252504191936135,
+          "angle": 268.0
+        }
+      }
+    }
+  },
+  "plus1": {
+    "frequency_GHz": 4.6242566196034955,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 392,
+        "polynomial_degree": 1,
+        "dense_largest_system": 628,
+        "wall_s": 3.662078093002492,
+        "peak_MiB": 131.01171875,
+        "launch_to_exit_s": 3.9035729140014155
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0008739342659668582,
+        "estimated_published_complex_max_normalized": 0.0019573238518761867,
+        "base_panel_count": 271.0,
+        "fine_panel_count": 392.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0008739342659668582,
+          "complex_rms_normalized": 0.0003757072493357188,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005922166185666501,
+          "complex_rms_normalized": 0.0002784991681102567,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 19632,
+        "mesh_triangles": 2400,
+        "wall_s": 2.1584340640001756,
+        "peak_MiB": 151.0,
+        "launch_to_exit_s": 2.2767871049982205
+      },
+      "fem12": {
+        "unknowns": 34388,
+        "mesh_triangles": 4228,
+        "wall_s": 4.729077051000786,
+        "peak_MiB": 237.87890625,
+        "launch_to_exit_s": 4.889675233000162
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 469,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2241,
+        "wall_s": 11.758832219999022,
+        "peak_MiB": 388.96875,
+        "launch_to_exit_s": 12.50954778400046
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009886144163021018,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006296684180987835,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009877254648609376,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006221325883583075,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009877171443211648,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006203161949447478,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 7.75692281515517e-06,
+          "angle": 96.0
+        },
+        "TM": {
+          "error": 8.687647090407616e-06,
+          "angle": 56.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 2.5564307618569516e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 2.414362987544041e-06,
+          "angle": 232.0
+        }
+      }
+    }
+  },
+  "plus2": {
+    "frequency_GHz": 4.670041338609471,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 393,
+        "polynomial_degree": 1,
+        "dense_largest_system": 630,
+        "wall_s": 3.54058463399997,
+        "peak_MiB": 130.6328125,
+        "launch_to_exit_s": 3.741191479999543
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0008379612519692199,
+        "estimated_published_complex_max_normalized": 0.001883681492029982,
+        "base_panel_count": 272.0,
+        "fine_panel_count": 393.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0008379612519692199,
+          "complex_rms_normalized": 0.000375451634653237,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005674474614663289,
+          "complex_rms_normalized": 0.0002702001908010235,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 19872,
+        "mesh_triangles": 2430,
+        "wall_s": 2.1556218910009193,
+        "peak_MiB": 149.9375,
+        "launch_to_exit_s": 2.2778688149992377
+      },
+      "fem12": {
+        "unknowns": 34676,
+        "mesh_triangles": 4264,
+        "wall_s": 4.831166287000087,
+        "peak_MiB": 234.23828125,
+        "launch_to_exit_s": 5.0005010629975
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 470,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2247,
+        "wall_s": 11.190261611001915,
+        "peak_MiB": 388.8515625,
+        "launch_to_exit_s": 11.424321011996653
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009607542963578188,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006197366751867057,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009603183252841936,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006119893162644473,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009601524423917366,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.000611049812869121,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 1.052610373213984e-05,
+          "angle": 96.0
+        },
+        "TM": {
+          "error": 8.78117696020204e-06,
+          "angle": 242.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.3734401101717472e-06,
+          "angle": 48.0
+        },
+        "TM": {
+          "error": 1.4187949526116789e-06,
+          "angle": 168.0
+        }
+      }
+    }
+  },
+  "off": {
+    "frequency_GHz": 4.7158260576154465,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 396,
+        "polynomial_degree": 1,
+        "dense_largest_system": 636,
+        "wall_s": 3.541426962001424,
+        "peak_MiB": 131.07421875,
+        "launch_to_exit_s": 3.7541284639992227
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.000839056211475816,
+        "estimated_published_complex_max_normalized": 0.0018622954937633968,
+        "base_panel_count": 273.0,
+        "fine_panel_count": 396.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.000839056211475816,
+          "complex_rms_normalized": 0.00039088418819602764,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005728951930568276,
+          "complex_rms_normalized": 0.0002717265863899278,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 20048,
+        "mesh_triangles": 2452,
+        "wall_s": 2.3181995390004886,
+        "peak_MiB": 151.703125,
+        "launch_to_exit_s": 2.4368409189992235
+      },
+      "fem12": {
+        "unknowns": 35108,
+        "mesh_triangles": 4318,
+        "wall_s": 4.9299826999995275,
+        "peak_MiB": 232.30859375,
+        "launch_to_exit_s": 5.182885915000952
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 470,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2247,
+        "wall_s": 10.922682788001111,
+        "peak_MiB": 389.96484375,
+        "launch_to_exit_s": 11.169260857001063
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009003015062659824,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.000592003955606148,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0008997636708314178,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005845858992801985,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0008993775557040878,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005836880830022425,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 1.0534320813634872e-05,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 8.57368323243094e-06,
+          "angle": 240.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.7584594116073339e-06,
+          "angle": 46.0
+        },
+        "TM": {
+          "error": 1.5753154087091038e-06,
+          "angle": 56.0
+        }
+      },
+      "auto_vs_archive_auto": {
+        "TE": {
+          "error": 9.025257961795745e-14,
+          "angle": 156.0
+        },
+        "TM": {
+          "error": 4.030735405866501e-14,
+          "angle": 116.0
+        }
+      },
+      "reference_vs_archive_ref": {
+        "TE": {
+          "error": 8.177171782656407e-14,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 6.860111946272942e-14,
+          "angle": 262.0
+        }
+      },
+      "auto_vs_archive_ref": {
+        "TE": {
+          "error": 0.0008993775557205241,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005836880829549751,
+          "angle": 268.0
+        }
+      }
+    }
+  },
+  "plus5": {
+    "frequency_GHz": 4.8073954956273965,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 404,
+        "polynomial_degree": 1,
+        "dense_largest_system": 650,
+        "wall_s": 3.543958890997601,
+        "peak_MiB": 132.57421875,
+        "launch_to_exit_s": 3.765449794998858
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0006911512994936434,
+        "estimated_published_complex_max_normalized": 0.001560664224663066,
+        "base_panel_count": 280.0,
+        "fine_panel_count": 404.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0006911512994936434,
+          "complex_rms_normalized": 0.0003603726555262655,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005133634637288782,
+          "complex_rms_normalized": 0.00024045159469501985,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 20416,
+        "mesh_triangles": 2498,
+        "wall_s": 2.3624848180006666,
+        "peak_MiB": 157.23828125,
+        "launch_to_exit_s": 2.4878353450003488
+      },
+      "fem12": {
+        "unknowns": 36356,
+        "mesh_triangles": 4474,
+        "wall_s": 4.6659175230015535,
+        "peak_MiB": 253.40234375,
+        "launch_to_exit_s": 4.873952622001525
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 470,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2247,
+        "wall_s": 10.662364469997556,
+        "peak_MiB": 392.52734375,
+        "launch_to_exit_s": 10.89563274700049
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0007558701781831639,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005406357888410486,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.000754955727733322,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005342159171739923,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0007544949976810594,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0005331382817762899,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 9.90404729190573e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 7.824010155914121e-06,
+          "angle": 220.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.7471320414003013e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 1.6869289953499779e-06,
+          "angle": 60.0
+        }
+      }
+    }
+  },
+  "plus10": {
+    "frequency_GHz": 5.036319090657273,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 422,
+        "polynomial_degree": 1,
+        "dense_largest_system": 676,
+        "wall_s": 3.8724292910010263,
+        "peak_MiB": 138.046875,
+        "launch_to_exit_s": 4.077831470000092
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0005483890653283991,
+        "estimated_published_complex_max_normalized": 0.0012181772367218637,
+        "base_panel_count": 291.0,
+        "fine_panel_count": 422.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0005483890653283991,
+          "complex_rms_normalized": 0.00027654385569901124,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0003839562883666609,
+          "complex_rms_normalized": 0.00020655012547600264,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 20970,
+        "mesh_triangles": 2567,
+        "wall_s": 2.1964403789970675,
+        "peak_MiB": 159.15625,
+        "launch_to_exit_s": 2.312201084001572
+      },
+      "fem12": {
+        "unknowns": 37678,
+        "mesh_triangles": 4639,
+        "wall_s": 4.035120645999996,
+        "peak_MiB": 255.1328125,
+        "launch_to_exit_s": 4.164518432000477
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 474,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2268,
+        "wall_s": 13.685994313000265,
+        "peak_MiB": 390.5390625,
+        "launch_to_exit_s": 13.973819857001217
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0006536570676529515,
+          "angle": 296.0
+        },
+        "TM": {
+          "error": 0.0004133139430055071,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.000654398342978789,
+          "angle": 296.0
+        },
+        "TM": {
+          "error": 0.0004102842757100725,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0006546266365241631,
+          "angle": 296.0
+        },
+        "TM": {
+          "error": 0.0004095286359202946,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 3.91333118483799e-06,
+          "angle": 120.0
+        },
+        "TM": {
+          "error": 6.359938680756865e-06,
+          "angle": 28.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.2049276088786216e-06,
+          "angle": 134.0
+        },
+        "TM": {
+          "error": 1.1501251552739015e-06,
+          "angle": 338.0
+        }
+      }
+    }
+  },
+  "trans": {
+    "frequency_GHz": 4.5784719005975205,
+    "runs": {
+      "auto": {
+        "published": true,
+        "panel_count": 388,
+        "polynomial_degree": 1,
+        "dense_largest_system": 624,
+        "wall_s": 3.3666294470021967,
+        "peak_MiB": 129.875,
+        "launch_to_exit_s": 3.569202888997097
+      },
+      "pair": {
+        "passed": true,
+        "published_mesh": "fine",
+        "complex_max_normalized": 0.0008551821552955589,
+        "estimated_published_complex_max_normalized": 0.001933142855247944,
+        "base_panel_count": 269.0,
+        "fine_panel_count": 388.0
+      },
+      "channels": {
+        "VV": {
+          "complex_max_normalized": 0.0008551821552955589,
+          "complex_rms_normalized": 0.00036517231995118065,
+          "passed": true
+        },
+        "HH": {
+          "complex_max_normalized": 0.0005971291218950107,
+          "complex_rms_normalized": 0.00028299085996829227,
+          "passed": true
+        }
+      },
+      "fem8": {
+        "unknowns": 19360,
+        "mesh_triangles": 2366,
+        "wall_s": 2.2916539940015355,
+        "peak_MiB": 152.328125,
+        "launch_to_exit_s": 2.3978920899971854
+      },
+      "fem12": {
+        "unknowns": 34096,
+        "mesh_triangles": 4192,
+        "wall_s": 4.493097187998501,
+        "peak_MiB": 234.0625,
+        "launch_to_exit_s": 4.66747503499937
+      },
+      "reference": {
+        "published": true,
+        "panel_count": 468,
+        "polynomial_degree": 3,
+        "dense_largest_system": 2235,
+        "wall_s": 12.883574829997087,
+        "peak_MiB": 390.2265625,
+        "launch_to_exit_s": 13.223224793000554
+      }
+    },
+    "comparisons": {
+      "auto_vs_fem8": {
+        "TE": {
+          "error": 0.0009747161097453252,
+          "angle": 268.0
+        },
+        "TM": {
+          "error": 0.0006387901378866615,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_fem12": {
+        "TE": {
+          "error": 0.0009745314981518891,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006303661843549734,
+          "angle": 268.0
+        }
+      },
+      "auto_vs_reference": {
+        "TE": {
+          "error": 0.0009745754173934477,
+          "angle": 270.0
+        },
+        "TM": {
+          "error": 0.0006296890758426172,
+          "angle": 268.0
+        }
+      },
+      "fem8_vs_fem12": {
+        "TE": {
+          "error": 9.064035530242405e-06,
+          "angle": 94.0
+        },
+        "TM": {
+          "error": 9.834515903388297e-06,
+          "angle": 244.0
+        }
+      },
+      "fem12_vs_reference": {
+        "TE": {
+          "error": 1.747380904263125e-06,
+          "angle": 38.0
+        },
+        "TM": {
+          "error": 1.7913600471079456e-06,
+          "angle": 176.0
+        }
+      },
+      "auto_vs_phase_shifted_original": {
+        "TE": {
+          "error": 1.4017094209021312e-13,
+          "angle": 136.0
+        },
+        "TM": {
+          "error": 6.754646580159789e-14,
+          "angle": 122.0
+        }
+      },
+      "fem8_vs_phase_shifted_original": {
+        "TE": {
+          "error": 9.311870135928575e-07,
+          "angle": 110.0
+        },
+        "TM": {
+          "error": 7.797083301306537e-07,
+          "angle": 102.0
+        }
+      },
+      "fem12_vs_phase_shifted_original": {
+        "TE": {
+          "error": 5.494926539566561e-07,
+          "angle": 70.0
+        },
+        "TM": {
+          "error": 5.92391750147555e-07,
+          "angle": 310.0
+        }
+      },
+      "reference_vs_phase_shifted_original": {
+        "TE": {
+          "error": 9.543595373812304e-14,
+          "angle": 88.0
+        },
+        "TM": {
+          "error": 1.1563635817393256e-13,
+          "angle": 258.0
+        }
+      }
+    }
+  }
+}

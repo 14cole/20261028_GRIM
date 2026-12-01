@@ -1,0 +1,144 @@
+{
+  "rows": {
+    "native_auto": [
+      {
+        "wall_s": 2.463350255999103,
+        "peak_tree_mib": 118.1640625,
+        "discrepancy_vs_archived_native": {
+          "TE": 3.238003788999756e-05,
+          "TM": 2.0144346597047912e-05
+        },
+        "condition_seconds": 0
+      },
+      {
+        "wall_s": 2.0033431590018154,
+        "peak_tree_mib": 117.875,
+        "discrepancy_vs_archived_native": {
+          "TE": 3.238003788999756e-05,
+          "TM": 2.0144346597047912e-05
+        },
+        "condition_seconds": 0
+      }
+    ],
+    "native_reference": [
+      {
+        "wall_s": 5.760594874001981,
+        "peak_tree_mib": 299.0390625,
+        "discrepancy_vs_archived_native": {
+          "TE": 1.5564539714977001e-13,
+          "TM": 1.0997230438265359e-13
+        },
+        "condition_seconds": 0
+      },
+      {
+        "wall_s": 6.914072027000657,
+        "peak_tree_mib": 298.75,
+        "discrepancy_vs_archived_native": {
+          "TE": 1.5564539714977001e-13,
+          "TM": 1.0997230438265359e-13
+        },
+        "condition_seconds": 0
+      }
+    ],
+    "exact": [
+      {
+        "wall_s": 48.13378867099891,
+        "peak_tree_mib": 1086.76171875,
+        "discrepancy_vs_archived_native": {
+          "TE": 6.491949216613879e-09,
+          "TM": 1.3205080639715102e-08
+        },
+        "condition_seconds": 29.25874982700043,
+        "vs_archived_prototype_peak": {
+          "L0_TE": 1.909329039785187e-15,
+          "L0_TM": 1.7485064666690632e-15,
+          "L1_TE": 2.608736263824868e-15,
+          "L1_TM": 3.4991155134386675e-15,
+          "TE": 2.608736263824868e-15,
+          "TM": 3.4991155134386675e-15
+        }
+      },
+      {
+        "wall_s": 38.13634126800025,
+        "peak_tree_mib": 1086.84765625,
+        "discrepancy_vs_archived_native": {
+          "TE": 6.491949216613879e-09,
+          "TM": 1.3205080639715102e-08
+        },
+        "condition_seconds": 22.89448676799657,
+        "vs_archived_prototype_peak": {
+          "L0_TE": 1.909329039785187e-15,
+          "L0_TM": 1.7485064666690632e-15,
+          "L1_TE": 2.608736263824868e-15,
+          "L1_TM": 3.4991155134386675e-15,
+          "TE": 2.608736263824868e-15,
+          "TM": 3.4991155134386675e-15
+        }
+      }
+    ],
+    "omit": [
+      {
+        "wall_s": 15.93745145000139,
+        "peak_tree_mib": 665.62890625,
+        "discrepancy_vs_archived_native": {
+          "TE": 6.491949216613879e-09,
+          "TM": 1.3205080639715102e-08
+        },
+        "condition_seconds": 4.9078997108154e-05,
+        "vs_archived_prototype_peak": {
+          "L0_TE": 1.909329039785187e-15,
+          "L0_TM": 1.7485064666690632e-15,
+          "L1_TE": 2.608736263824868e-15,
+          "L1_TM": 3.4991155134386675e-15,
+          "TE": 2.608736263824868e-15,
+          "TM": 3.4991155134386675e-15
+        }
+      },
+      {
+        "wall_s": 15.159284042001673,
+        "peak_tree_mib": 665.6328125,
+        "discrepancy_vs_archived_native": {
+          "TE": 6.491949216613879e-09,
+          "TM": 1.3205080639715102e-08
+        },
+        "condition_seconds": 4.709800487034954e-05,
+        "vs_archived_prototype_peak": {
+          "L0_TE": 1.909329039785187e-15,
+          "L0_TM": 1.7485064666690632e-15,
+          "L1_TE": 2.608736263824868e-15,
+          "L1_TM": 3.4991155134386675e-15,
+          "TE": 2.608736263824868e-15,
+          "TM": 3.4991155134386675e-15
+        }
+      }
+    ]
+  },
+  "summary": {
+    "native_auto": {
+      "wall_s": 2.233346707500459,
+      "peak_tree_mib": 118.01953125,
+      "condition_seconds": 0.0
+    },
+    "native_reference": {
+      "wall_s": 6.337333450501319,
+      "peak_tree_mib": 298.89453125,
+      "condition_seconds": 0.0
+    },
+    "exact": {
+      "wall_s": 43.13506496949958,
+      "peak_tree_mib": 1086.8046875,
+      "condition_seconds": 26.0766182974985
+    },
+    "omit": {
+      "wall_s": 15.548367746001531,
+      "peak_tree_mib": 665.630859375,
+      "condition_seconds": 4.808850098925177e-05
+    },
+    "sensitivity": {
+      "seconds_saved": 27.58669722349805,
+      "fraction_saved": 0.6395422666687613,
+      "omitted_over_shipping_auto": 6.961914016208938,
+      "omitted_over_matched_P3": 2.4534558371347126
+    }
+  }
+}

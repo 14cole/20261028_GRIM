@@ -1,0 +1,65 @@
+--- a/tools/GHOST/ghost_backend/twod/assembly/thin_gap.py
++++ b/tools/GHOST/ghost_backend/twod/assembly/thin_gap.py
+@@ -200,6 +200,32 @@
+     return np.einsum('nqa,nqb->nab', outer, values) if blocks is None else blocks
+ 
+ 
++
++def _collinear_frames(outer0, outer1, inner0, inner1, tangent, inner_length, normal, rtol):
++    """Accurate foot, signed height and normal components for cancellation-prone pairs."""
++    # Cancellation in h or n.tangent can exceed the requested tolerance if both
++    # endpoints are nearly on the same line. The cutoff only selects arithmetic.
++    def relative_height(points):
++        dx = points - inner0
++        return abs(dx[:, 1] * tangent[:, 0] - dx[:, 0] * tangent[:, 1]) / inner_length
++    close = np.maximum(relative_height(outer0), relative_height(outer1)) < 32 * np.finfo(float).eps / max(rtol, np.finfo(float).eps)
++    if not np.any(close):
++        return None
++    from decimal import Decimal, localcontext
++    frame = np.zeros((len(close), 6))
++    def point(array, i):
++        return tuple(Decimal.from_float(float(x)) for x in array[i])
++    with localcontext() as context:
++        context.prec = 70
++        for i in np.flatnonzero(close):
++            a, b, c, d, n = (point(array, i) for array in (outer0, outer1, inner0, inner1, normal))
++            vx, vy = d[0]-c[0], d[1]-c[1]
++            length = (vx*vx + vy*vy).sqrt()
++            def project(x, y):
++                return (vx*x + vy*y)/length, (vx*y - vy*x)/length
++            frame[i] = (*project(a[0]-c[0], a[1]-c[1]), *project(b[0]-a[0], b[1]-a[1]), *project(*n))
++    return close, frame
++
+ def thin_gap_moments(obs, src, k, obs_normal_deriv, want_s=True, want_k=True, degree=DEGREE,
+                      rtol=1.0e-9, max_depth=24, map_jobs=None, checkpoint=None):
+     """Monomial S and K moments (n, 2, degree + 1, degree + 1) of separated pairs.
+@@ -222,6 +248,7 @@
+     inner_length, outer_length = np.maximum(lo, ls), np.minimum(lo, ls)
+     tangent = (inner1 - inner0) / inner_length[:, None]
+     floor = np.finfo(float).eps * np.maximum(1., inner_length * outer_length)
++    local = _collinear_frames(outer0, outer1, inner0, inner1, tangent, inner_length, normal, rtol)
+     qt, qw = _gauss(OUTER_ORDER)
+     size = degree + 1
+     from ghost_backend.twod.polynomial_quadrature import _table_for_ends
+@@ -237,9 +264,20 @@
+         for _ in range(degree):
+             outer.append(outer[-1] * xi)
+         outer = np.stack(outer, axis=-1)
++        origins, tangents, normals = inner0[rows], tangent[rows], normal[rows]
++        if local is not None:
++            close, frames = local
++            use = close[pair]
++            if np.any(use):
++                selected = use.repeat(len(qt))
++                frame = frames[pair[use]]
++                x[selected] = (frame[:, None, :2] + xi[use, :, None] * frame[:, None, 2:4]).reshape(-1, 2)
++                origins[selected] = 0.
++                tangents[selected] = [1., 0.]
++                normals[selected] = np.repeat(frame[:, 4:6], len(qt), axis=0)
+         blocks = []
+         for part in parts:
+-            for values in _inner(x, inner0[rows], tangent[rows], inner_length[rows], normal[rows],
++            for values in _inner(x, origins, tangents, inner_length[rows], normals,
+                                  sigma[rows], k, degree, want_s, want_k, part, table):
+                 blocks.append(np.zeros((len(pair), size, size), dtype=np.complex128) if values is None else
+                               _contract(outer, values.reshape(len(pair), len(qt), size)))

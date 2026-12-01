@@ -1,0 +1,100 @@
+{
+  "oblique": [
+    {
+      "h": 0.004,
+      "grading_depth": 5,
+      "p": 2,
+      "free": 1655,
+      "triangles": 894,
+      "frequencies_GHz": [
+        4.578567262380057,
+        5.71788272175315
+      ],
+      "relative_eigen_residuals": [
+        7.349543292990654e-14,
+        4.901751463632339e-14
+      ]
+    },
+    {
+      "h": 0.003,
+      "grading_depth": 6,
+      "p": 3,
+      "free": 6238,
+      "triangles": 1442,
+      "frequencies_GHz": [
+        4.5784755913897435,
+        5.717803958831738
+      ],
+      "relative_eigen_residuals": [
+        4.0719986712482774e-13,
+        2.5968018878940607e-13
+      ]
+    },
+    {
+      "h": 0.002,
+      "grading_depth": 8,
+      "p": 3,
+      "free": 13639,
+      "triangles": 3110,
+      "frequencies_GHz": [
+        4.578472462224584,
+        5.717803753458736
+      ],
+      "relative_eigen_residuals": [
+        9.329844561116981e-13,
+        5.773159976258374e-13
+      ]
+    },
+    {
+      "h": 0.001,
+      "grading_depth": 9,
+      "p": 3,
+      "free": 51832,
+      "triangles": 11642,
+      "frequencies_GHz": [
+        4.57847211597504,
+        5.71780372137173
+      ],
+      "relative_eigen_residuals": [
+        3.937824166055176e-12,
+        2.3926819177570605e-12
+      ]
+    }
+  ],
+  "rectangle": [
+    {
+      "h": 0.004,
+      "grading_depth": 3,
+      "p": 2,
+      "free": 1377,
+      "triangles": 730,
+      "frequencies_GHz": [
+        4.193189896865585,
+        5.498402865781864
+      ],
+      "relative_eigen_residuals": [
+        9.059885492304657e-14,
+        4.966688347583519e-14
+      ]
+    },
+    {
+      "h": 0.002,
+      "grading_depth": 4,
+      "p": 3,
+      "free": 13108,
+      "triangles": 2962,
+      "frequencies_GHz": [
+        4.1931751118164655,
+        5.49833970920622
+      ],
+      "relative_eigen_residuals": [
+        1.0993419785995069e-12,
+        6.086375908669637e-13
+      ]
+    }
+  ],
+  "rectangle_exact_GHz": [
+    4.19317511169702,
+    5.49833970837946
+  ]
+}

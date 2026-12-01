@@ -1,0 +1,1356 @@
+{
+  "blocked": {
+    "reference": "blocked-fem-36-13",
+    "rows": {
+      "auto-none-3-5": {
+        "ok": true,
+        "wall": 12.518834828002582,
+        "cpu_s": 2.491289123,
+        "process_peak_MiB": 116.87109375,
+        "panels_planned": 136,
+        "panels": 250,
+        "unknowns": 312,
+        "residual": 3.413519981771958e-14,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 0.001182503148058109,
+          "TM": 0.00022456660109370358
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0011771384664554139,
+          "TM": 0.00022176975207379844
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0012387789941107354,
+          "TM": 0.00021807880598710735
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0011832643764349909,
+          "TM": 0.00022428623013248804
+        }
+      },
+      "fem-12-9": {
+        "seconds": 1.7036002860004373,
+        "MiB": 155.3359375,
+        "unknowns": 21993,
+        "vs_volume_reference": {
+          "TE": 3.472864429535612e-06,
+          "TM": 2.619225129592475e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 6.945962130504733e-06,
+          "TM": 4.964226666251758e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.858740467346623e-05,
+          "TM": 8.891985139734276e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 4.1373766623163344e-06,
+          "TM": 2.9130804967927467e-06
+        }
+      },
+      "fem-18-11": {
+        "seconds": 2.1650915530008206,
+        "MiB": 221.6796875,
+        "unknowns": 35383,
+        "vs_volume_reference": {
+          "TE": 9.678206272181542e-07,
+          "TM": 5.572821958618298e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 6.542014182839576e-06,
+          "TM": 3.3664126063559447e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.637489012926179e-05,
+          "TM": 7.30440149984366e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.9205965530115e-06,
+          "TM": 8.308507510092619e-07
+        }
+      },
+      "fem-28-13": {
+        "seconds": 21.99100055999952,
+        "MiB": 460.453125,
+        "unknowns": 72227,
+        "vs_volume_reference": {
+          "TE": 1.900004195613511e-07,
+          "TM": 1.7692167093563404e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 6.946834413880531e-06,
+          "TM": 2.8661987738073756e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.524420819421197e-05,
+          "TM": 6.80548287440795e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.899030319661758e-07,
+          "TM": 3.301540140022118e-07
+        }
+      },
+      "fem-36-13": {
+        "seconds": 60.64754780399744,
+        "MiB": 661.94921875,
+        "unknowns": 106403,
+        "vs_volume_reference": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 6.8394921595040544e-06,
+          "TM": 2.8274211216831063e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.542421294213998e-05,
+          "TM": 6.752473462008232e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 9.725048707622766e-07,
+          "TM": 3.2675081438805975e-07
+        }
+      },
+      "ghost-exact-3-5-rep1": {
+        "ok": true,
+        "wall": 29.144847157000186,
+        "cpu_s": 28.948119629,
+        "process_peak_MiB": 907.46484375,
+        "panels_planned": 284,
+        "panels": 329,
+        "unknowns": 1158,
+        "residual": 1.377698438834795e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.839531373379151e-06,
+          "TM": 2.8274196054927137e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.588396566554542e-05,
+          "TM": 3.989499694477226e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.300885702645528e-06,
+          "TM": 2.5374435348280274e-06
+        }
+      },
+      "ghost-exact-3-5-rep2": {
+        "ok": true,
+        "wall": 28.534119921998354,
+        "cpu_s": 28.478617148,
+        "process_peak_MiB": 906.95703125,
+        "panels_planned": 284,
+        "panels": 329,
+        "unknowns": 1158,
+        "residual": 1.377698438834795e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.839531373379151e-06,
+          "TM": 2.8274196054927137e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.588396566554542e-05,
+          "TM": 3.989499694477226e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.300885702645528e-06,
+          "TM": 2.5374435348280274e-06
+        }
+      },
+      "ghost-exact-3-5": {
+        "ok": true,
+        "wall": 47.63938451500144,
+        "process_peak_MiB": 906.80859375,
+        "panels_planned": 284,
+        "panels": 329,
+        "unknowns": 1158,
+        "residual": 1.377698438834795e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.839531373379151e-06,
+          "TM": 2.8274196054927137e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.588396566554542e-05,
+          "TM": 3.989499694477226e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.300885702645528e-06,
+          "TM": 2.5374435348280274e-06
+        }
+      },
+      "ghost-exact-8-11": {
+        "ok": true,
+        "wall": 84.64221981000082,
+        "process_peak_MiB": 559.765625,
+        "panels_planned": 422,
+        "panels": 502,
+        "unknowns": 1878,
+        "residual": 2.873815329556942e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 9.725050798999006e-07,
+          "TM": 3.2675079206295e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.300845413684233e-06,
+          "TM": 2.5374447221502855e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.44544217620669e-05,
+          "TM": 6.475878855044661e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "ghost-none-3-5": {
+        "ok": true,
+        "wall": 5.965308315000584,
+        "cpu_s": 1.977585933,
+        "process_peak_MiB": 147.09375,
+        "panels_planned": 145,
+        "panels": 188,
+        "unknowns": 735,
+        "residual": 1.2298674204019112e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 0.0033540555890641498,
+          "TM": 2.867631432133054e-05
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.003353375687140621,
+          "TM": 2.7185954177900457e-05
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.003429112225529082,
+          "TM": 2.5166406898596305e-05
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.003355026889945438,
+          "TM": 2.8557172329219977e-05
+        }
+      },
+      "ghost-single-3-5": {
+        "ok": true,
+        "wall": 100.09434859499743,
+        "cpu_s": 38.628129807,
+        "process_peak_MiB": 909.58203125,
+        "panels_planned": 279,
+        "panels": 324,
+        "unknowns": 1143,
+        "residual": 1.636608833016946e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.8395309014028545e-06,
+          "TM": 2.8274196121670787e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.013183903784185e-13,
+          "TM": 1.256726270497522e-14
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.588396592384459e-05,
+          "TM": 3.989499694492982e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.300885282940489e-06,
+          "TM": 2.537443535942062e-06
+        }
+      },
+      "ghost-visible-3-5-rep1": {
+        "ok": true,
+        "wall": 11.078630657997564,
+        "cpu_s": 11.025060060000001,
+        "process_peak_MiB": 477.23828125,
+        "panels_planned": 251,
+        "panels": 296,
+        "unknowns": 1059,
+        "residual": 1.2877518842571773e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.86612436777343e-06,
+          "TM": 2.826803694077357e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 5.3852075279063454e-08,
+          "TM": 7.253338849228809e-09
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.58979165688703e-05,
+          "TM": 3.991641036339301e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.327449166167813e-06,
+          "TM": 2.5351621717964502e-06
+        }
+      },
+      "ghost-visible-3-5-rep2": {
+        "ok": true,
+        "wall": 10.504332014999818,
+        "cpu_s": 10.475736128,
+        "process_peak_MiB": 472.6015625,
+        "panels_planned": 251,
+        "panels": 296,
+        "unknowns": 1059,
+        "residual": 1.2877518842571773e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.86612436777343e-06,
+          "TM": 2.826803694077357e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 5.3852075279063454e-08,
+          "TM": 7.253338849228809e-09
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.58979165688703e-05,
+          "TM": 3.991641036339301e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.327449166167813e-06,
+          "TM": 2.5351621717964502e-06
+        }
+      },
+      "ghost-visible-3-5": {
+        "ok": true,
+        "wall": 55.253057975001866,
+        "process_peak_MiB": 471.04296875,
+        "panels_planned": 251,
+        "panels": 296,
+        "unknowns": 1059,
+        "residual": 1.2877518842571773e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.86612436777343e-06,
+          "TM": 2.826803694077357e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 5.3852075279063454e-08,
+          "TM": 7.253338849228809e-09
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.58979165688703e-05,
+          "TM": 3.991641036339301e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.327449166167813e-06,
+          "TM": 2.5351621717964502e-06
+        }
+      },
+      "multi-exact-6-6-rep1": {
+        "ok": true,
+        "wall": 10.89252144800048,
+        "cpu_s": 10.868974979,
+        "process_peak_MiB": 495.71484375,
+        "panels_planned": 321,
+        "panels": 321,
+        "unknowns": 2226,
+        "condition_1": 2956340.0247830497,
+        "vs_volume_reference": {
+          "TE": 7.54255404382225e-05,
+          "TM": 6.752468311165565e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.588486617149693e-05,
+          "TM": 3.989498790602539e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.445571617770342e-05,
+          "TM": 6.475874357651997e-06
+        }
+      },
+      "multi-exact-6-6-rep2": {
+        "ok": true,
+        "wall": 11.664681623999059,
+        "cpu_s": 11.62596375,
+        "process_peak_MiB": 495.30859375,
+        "panels_planned": 321,
+        "panels": 321,
+        "unknowns": 2226,
+        "condition_1": 2956340.0247830497,
+        "vs_volume_reference": {
+          "TE": 7.54255404382225e-05,
+          "TM": 6.752468311165565e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.588486617149693e-05,
+          "TM": 3.989498790602539e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.445571617770342e-05,
+          "TM": 6.475874357651997e-06
+        }
+      },
+      "multi-exact-6-6": {
+        "ok": true,
+        "wall": 32.92388977399969,
+        "process_peak_MiB": 493.77734375,
+        "panels_planned": 321,
+        "panels": 321,
+        "unknowns": 2226,
+        "condition_1": 2956340.0247830497,
+        "vs_volume_reference": {
+          "TE": 7.54255404382225e-05,
+          "TM": 6.752468311165565e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.588486617149693e-05,
+          "TM": 3.989498790602539e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.445571617770342e-05,
+          "TM": 6.475874357651997e-06
+        }
+      },
+      "multi-exact-8-10": {
+        "ok": true,
+        "wall": 134.61555397700067,
+        "cpu_s": 58.191469968,
+        "process_peak_MiB": 1464.65234375,
+        "panels_planned": 425,
+        "panels": 425,
+        "unknowns": 4056,
+        "condition_1": 37286673.15052261,
+        "vs_volume_reference": {
+          "TE": 2.5310529036638715e-06,
+          "TM": 4.21743119762223e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.978046732080173e-06,
+          "TM": 2.4385559942482875e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.28932117375579e-05,
+          "TM": 6.346659855819945e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.5612436457824691e-06,
+          "TM": 1.293653431930034e-07
+        }
+      },
+      "multi-none-6-6": {
+        "ok": true,
+        "wall": 6.189721111997642,
+        "cpu_s": 3.070329454,
+        "process_peak_MiB": 211.41796875,
+        "panels_planned": 162,
+        "panels": 162,
+        "unknowns": 1272,
+        "condition_1": 1011455.9016225574,
+        "vs_volume_reference": {
+          "TE": 0.0002959285606012224,
+          "TM": 6.501213039559917e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.00029586995659259776,
+          "TM": 3.738273853403342e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.00023120149451909646,
+          "TM": 2.7836605792400586e-07
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.00029509309805585235,
+          "TM": 6.2245170831513035e-06
+        }
+      },
+      "multi-single-6-6": {
+        "ok": true,
+        "wall": 26.01421657800165,
+        "cpu_s": 12.296487434000001,
+        "process_peak_MiB": 478.77734375,
+        "panels_planned": 314,
+        "panels": 314,
+        "unknowns": 2184,
+        "condition_1": 2874087.5871792585,
+        "vs_volume_reference": {
+          "TE": 7.540825701737026e-05,
+          "TM": 6.752468310724307e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.58675057524868e-05,
+          "TM": 3.989498790094983e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.736120177485313e-08,
+          "TM": 4.1454060348056945e-15
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.443843254671121e-05,
+          "TM": 6.475874357205642e-06
+        }
+      },
+      "multi-visible-6-6-rep1": {
+        "ok": true,
+        "wall": 11.168540906997805,
+        "cpu_s": 11.077777712,
+        "process_peak_MiB": 423.30859375,
+        "panels_planned": 280,
+        "panels": 280,
+        "unknowns": 1980,
+        "condition_1": 3553097.6496298243,
+        "vs_volume_reference": {
+          "TE": 7.541802857666523e-05,
+          "TM": 6.752470239682013e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.587736440849511e-05,
+          "TM": 3.989500467996065e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.526023031258718e-09,
+          "TM": 2.3680741488959046e-10
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.444820425192317e-05,
+          "TM": 6.475876268292204e-06
+        }
+      },
+      "multi-visible-6-6-rep2": {
+        "ok": true,
+        "wall": 11.227310405000026,
+        "cpu_s": 11.169769379,
+        "process_peak_MiB": 423.3984375,
+        "panels_planned": 280,
+        "panels": 280,
+        "unknowns": 1980,
+        "condition_1": 3553097.6496298243,
+        "vs_volume_reference": {
+          "TE": 7.541802857666523e-05,
+          "TM": 6.752470239682013e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.587736440849511e-05,
+          "TM": 3.989500467996065e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.526023031258718e-09,
+          "TM": 2.3680741488959046e-10
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.444820425192317e-05,
+          "TM": 6.475876268292204e-06
+        }
+      },
+      "multi-visible-6-6": {
+        "ok": true,
+        "wall": 55.47017865499947,
+        "cpu_s": 12.331893364,
+        "process_peak_MiB": 423.421875,
+        "panels_planned": 280,
+        "panels": 280,
+        "unknowns": 1980,
+        "condition_1": 3553097.6496298243,
+        "vs_volume_reference": {
+          "TE": 7.541802857666523e-05,
+          "TM": 6.752470239682013e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 7.587736440849511e-05,
+          "TM": 3.989500467996065e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.526023031258718e-09,
+          "TM": 2.3680741488959046e-10
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 7.444820425192317e-05,
+          "TM": 6.475876268292204e-06
+        }
+      },
+      "native-18": {
+        "ok": false,
+        "reason": "Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.000789635 exceeds limit 0.0005; Max normalized complex-field delta 0.00226856 exceeds limit 0.001",
+        "panels": null,
+        "quality": null,
+        "wall": 1.6267511820005893,
+        "cpu_s": 1.624521285,
+        "process_peak_MiB": 117.34375,
+        "coarse_errors": {
+          "TE": 0.0035822923920423816,
+          "TM": 0.0005751824834523212
+        },
+        "fine_errors": {
+          "TE": 0.0013860178335453517,
+          "TM": 0.00027184086712486136
+        },
+        "pair_change": {
+          "TE": 0.002268691029014796,
+          "TM": 0.00030424033422978236
+        }
+      },
+      "native-20": {
+        "ok": true,
+        "reason": null,
+        "panels": 250,
+        "quality": true,
+        "wall": 1.6281252679982572,
+        "cpu_s": 1.6256038410000002,
+        "process_peak_MiB": 118.734375,
+        "coarse_errors": {
+          "TE": 0.0021407043955478395,
+          "TM": 0.0004496268452787651
+        },
+        "fine_errors": {
+          "TE": 0.001182503148058109,
+          "TM": 0.00022456660109370358
+        },
+        "published_errors": {
+          "TE": 0.001182503148058109,
+          "TM": 0.00022456660109370358
+        },
+        "pair_change": {
+          "TE": 0.0009740326441123323,
+          "TM": 0.00022535997265510298
+        },
+        "vs_claude_route": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "native-22": {
+        "ok": false,
+        "reason": "Certified 2-D mesh convergence failed: Max normalized complex-field delta 0.00132862 exceeds limit 0.001",
+        "panels": null,
+        "quality": null,
+        "wall": 1.7585864829998172,
+        "cpu_s": 1.7556883709999997,
+        "process_peak_MiB": 118.91015625,
+        "coarse_errors": {
+          "TE": 0.0019451424900104595,
+          "TM": 0.0004075399701566658
+        },
+        "fine_errors": {
+          "TE": 0.0007193548973290851,
+          "TM": 0.00018983537920922366
+        },
+        "pair_change": {
+          "TE": 0.0013288043248903699,
+          "TM": 0.00021803737504117964
+        }
+      },
+      "native-24": {
+        "ok": true,
+        "reason": null,
+        "panels": 291,
+        "quality": true,
+        "wall": 1.7913907030015253,
+        "cpu_s": 1.7892937270000002,
+        "process_peak_MiB": 119.953125,
+        "coarse_errors": {
+          "TE": 0.0016419871962013314,
+          "TM": 0.00035135829439910196
+        },
+        "fine_errors": {
+          "TE": 0.0007043202370612974,
+          "TM": 0.00015452330226285466
+        },
+        "published_errors": {
+          "TE": 0.0007043202370612974,
+          "TM": 0.00015452330226285466
+        },
+        "pair_change": {
+          "TE": 0.0009798493790035704,
+          "TM": 0.0001976730054078519
+        }
+      },
+      "strict-none-2-6": {
+        "ok": true,
+        "wall": 5.301392557998042,
+        "cpu_s": 1.755978598,
+        "process_peak_MiB": 116.60546875,
+        "panels_planned": 162,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 0.001182503148058109,
+          "TM": 0.00022456660109370358
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0011771384664554139,
+          "TM": 0.00022176975207379844
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0012387789941107354,
+          "TM": 0.00021807880598710735
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0011832643764349909,
+          "TM": 0.00022428623013248804
+        }
+      }
+    },
+    "rays": {
+      "blocked-mesh-exact-2-6": {
+        "panels": 321,
+        "projections": 16,
+        "bisections": 4,
+        "rays_through_edges": 6,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [
+            {
+              "edge": 5,
+              "t": 0.34786967418546366,
+              "xy": [
+                0.0024,
+                0.0018585714285714286
+              ]
+            },
+            {
+              "edge": 7,
+              "t": 0.735438596491228,
+              "xy": [
+                0.0023999999999999994,
+                0.0007540000000000003
+              ]
+            }
+          ],
+          "keep": true
+        }
+      },
+      "blocked-mesh-none-2-6": {
+        "panels": 162,
+        "projections": 0,
+        "bisections": 0,
+        "rays_through_edges": 0,
+        "example": null
+      },
+      "blocked-mesh-single-2-6": {
+        "panels": 314,
+        "projections": 15,
+        "bisections": 8,
+        "rays_through_edges": 6,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [
+            {
+              "edge": 5,
+              "t": 0.34786967418546366,
+              "xy": [
+                0.0024,
+                0.0018585714285714286
+              ]
+            },
+            {
+              "edge": 7,
+              "t": 0.735438596491228,
+              "xy": [
+                0.0023999999999999994,
+                0.0007540000000000003
+              ]
+            }
+          ],
+          "keep": false
+        }
+      },
+      "blocked-mesh-visible-2-6": {
+        "panels": 280,
+        "projections": 10,
+        "bisections": 14,
+        "rays_through_edges": 6,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [
+            {
+              "edge": 5,
+              "t": 0.34786967418546366,
+              "xy": [
+                0.0024,
+                0.0018585714285714286
+              ]
+            },
+            {
+              "edge": 7,
+              "t": 0.735438596491228,
+              "xy": [
+                0.0023999999999999994,
+                0.0007540000000000003
+              ]
+            }
+          ],
+          "keep": false
+        }
+      }
+    },
+    "guard": {
+      "sigma": 0.002318521226896978,
+      "cutoff": 0.01,
+      "refusal": true,
+      "pair_change": {
+        "TE": 7.289445270357654e-05,
+        "TM": 6.346655487887921e-06
+      },
+      "unguarded_pair_at_1e_3": true,
+      "unguarded_pair_at_1e_4": false
+    }
+  },
+  "open": {
+    "reference": "open-fem-36-13",
+    "rows": {
+      "auto-none-3-5": {
+        "ok": true,
+        "wall": 10.847576647000096,
+        "cpu_s": 2.152567073,
+        "process_peak_MiB": 113.5078125,
+        "panels_planned": 96,
+        "panels": 178,
+        "unknowns": 240,
+        "residual": 3.428666248468508e-14,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 0.0008861869787414616,
+          "TM": 0.0001062333622407424
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.00087676694742382,
+          "TM": 0.00010538246997268191
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0008844976480903245,
+          "TM": 0.00010393012745530464
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0008861712622553055,
+          "TM": 0.00010613865639901649
+        }
+      },
+      "fem-12-9": {
+        "seconds": 1.0212576249978156,
+        "MiB": 131.65625,
+        "unknowns": 15932,
+        "vs_volume_reference": {
+          "TE": 2.968748730795317e-06,
+          "TM": 2.7708319901134834e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.98857307305134e-06,
+          "TM": 3.7078722090661126e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.3677067217628082e-05,
+          "TM": 6.94718716987299e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 3.1572283846125358e-06,
+          "TM": 2.9125589616925184e-06
+        }
+      },
+      "fem-18-11": {
+        "seconds": 1.7448123299982399,
+        "MiB": 200.76171875,
+        "unknowns": 27762,
+        "vs_volume_reference": {
+          "TE": 6.742630416586172e-07,
+          "TM": 5.056949155102031e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.569355640887895e-06,
+          "TM": 1.7576087878223654e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.1528945598593565e-05,
+          "TM": 4.828809831972696e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 8.630810078355086e-07,
+          "TM": 6.478211305195271e-07
+        }
+      },
+      "fem-28-13": {
+        "seconds": 17.126258787000552,
+        "MiB": 398.0703125,
+        "unknowns": 65018,
+        "vs_volume_reference": {
+          "TE": 1.9649160157900543e-07,
+          "TM": 1.5490768717060408e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.527473619599315e-06,
+          "TM": 1.5000722467807238e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.1074797272355912e-05,
+          "TM": 4.469388245118672e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 3.792655066626998e-07,
+          "TM": 2.8803639739630436e-07
+        }
+      },
+      "fem-36-13": {
+        "seconds": 104.30762884300202,
+        "MiB": 686.6796875,
+        "unknowns": 98188,
+        "vs_volume_reference": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.466180695411119e-06,
+          "TM": 1.5286710458812007e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.0878952649033826e-05,
+          "TM": 4.324828476913167e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.8995026468346875e-07,
+          "TM": 2.1518441607306575e-07
+        }
+      },
+      "ghost-exact-3-5": {
+        "ok": true,
+        "wall": 3.474987947000045,
+        "cpu_s": 1.729342816,
+        "process_peak_MiB": 134.05078125,
+        "panels_planned": 127,
+        "panels": 156,
+        "unknowns": 639,
+        "residual": 1.066930607969187e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 9.466247623496266e-06,
+          "TM": 1.5286702269120824e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.103810906742141e-05,
+          "TM": 3.413213553229255e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 9.444450270531126e-06,
+          "TM": 1.363933514554954e-06
+        }
+      },
+      "ghost-exact-8-11": {
+        "ok": true,
+        "wall": 25.748797291998926,
+        "cpu_s": 5.339074953,
+        "process_peak_MiB": 203.58984375,
+        "panels_planned": 234,
+        "panels": 290,
+        "unknowns": 1242,
+        "residual": 1.4500238103815308e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 1.8995026974938657e-07,
+          "TM": 2.1518440192681112e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.444383748436148e-06,
+          "TM": 1.3639341556028637e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.0698153055412767e-05,
+          "TM": 4.18170434168045e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "ghost-none-3-5": {
+        "ok": true,
+        "wall": 2.9309647279987985,
+        "cpu_s": 1.456146389,
+        "process_peak_MiB": 132.67578125,
+        "panels_planned": 101,
+        "panels": 128,
+        "unknowns": 555,
+        "residual": 1.1601556372171308e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 6.257855725681397e-05,
+          "TM": 2.9695877839956213e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 6.293228061681687e-05,
+          "TM": 2.2039426569301776e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 7.000001757966677e-05,
+          "TM": 3.676362480865759e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 6.270059228905579e-05,
+          "TM": 2.8829851588686017e-06
+        }
+      },
+      "ghost-single-3-5": {
+        "ok": true,
+        "wall": 5.485124074999476,
+        "cpu_s": 2.736762076,
+        "process_peak_MiB": 130.35546875,
+        "panels_planned": 117,
+        "panels": 146,
+        "unknowns": 609,
+        "residual": 1.0823385743960867e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 9.348399840977362e-06,
+          "TM": 1.5317193973350143e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 1.1542060854735736e-06,
+          "TM": 7.947805595851666e-09
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.1191128831645916e-05,
+          "TM": 3.4126668060834603e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 9.330840437930633e-06,
+          "TM": 1.3672346516006288e-06
+        }
+      },
+      "ghost-visible-3-5": {
+        "ok": true,
+        "wall": 3.735338778998994,
+        "cpu_s": 1.852748313,
+        "process_peak_MiB": 131.82421875,
+        "panels_planned": 127,
+        "panels": 156,
+        "unknowns": 639,
+        "residual": 1.066930607969187e-13,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 9.466247623496266e-06,
+          "TM": 1.5286702269120824e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.103810906742141e-05,
+          "TM": 3.413213553229255e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 9.444450270531126e-06,
+          "TM": 1.363933514554954e-06
+        }
+      },
+      "multi-exact-6-6": {
+        "ok": true,
+        "wall": 5.221504937002464,
+        "cpu_s": 2.598619313,
+        "process_peak_MiB": 177.93359375,
+        "panels_planned": 140,
+        "panels": 140,
+        "unknowns": 1140,
+        "condition_1": 1353683.0686796443,
+        "vs_volume_reference": {
+          "TE": 1.0878964709092426e-05,
+          "TM": 4.3248251840476875e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 1.1038043262398965e-05,
+          "TM": 3.4132127830471015e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.0698164629725813e-05,
+          "TM": 4.181701432693394e-06
+        }
+      },
+      "multi-exact-8-10": {
+        "ok": true,
+        "wall": 29.823714965001273,
+        "cpu_s": 14.662754206,
+        "process_peak_MiB": 525.53125,
+        "panels_planned": 212,
+        "panels": 212,
+        "unknowns": 2352,
+        "condition_1": 17737121.02704719,
+        "vs_volume_reference": {
+          "TE": 3.5458382537199484e-07,
+          "TM": 2.6144309185829407e-07
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 9.40753516484324e-06,
+          "TM": 1.3428944235348944e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 1.0529824967482013e-05,
+          "TM": 4.124117837585752e-06
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.6850211634209695e-07,
+          "TM": 5.8732689454501763e-08
+        }
+      },
+      "multi-none-6-6": {
+        "ok": true,
+        "wall": 4.634030428998813,
+        "cpu_s": 2.385918976,
+        "process_peak_MiB": 140.109375,
+        "panels_planned": 114,
+        "panels": 114,
+        "unknowns": 984,
+        "condition_1": 480354.3027771555,
+        "vs_volume_reference": {
+          "TE": 1.0662604045147811e-05,
+          "TM": 4.326408831981721e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 1.0990153767422101e-05,
+          "TM": 3.4147496380239574e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 2.561144430268536e-07,
+          "TM": 6.931746334538271e-09
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.0481907781596977e-05,
+          "TM": 4.1832855638981705e-06
+        }
+      },
+      "multi-single-6-6": {
+        "ok": true,
+        "wall": 4.727012690000265,
+        "cpu_s": 2.338268701,
+        "process_peak_MiB": 163.17578125,
+        "panels_planned": 130,
+        "panels": 130,
+        "unknowns": 1080,
+        "condition_1": 390889.28197509947,
+        "vs_volume_reference": {
+          "TE": 1.0878503608527655e-05,
+          "TM": 4.324853754785861e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 1.1038018004879407e-05,
+          "TM": 3.413242251518859e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 9.291128700258041e-10,
+          "TM": 1.5941850725205623e-10
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.0697703034895737e-05,
+          "TM": 4.181730061672221e-06
+        }
+      },
+      "multi-visible-6-6": {
+        "ok": true,
+        "wall": 10.23485789699771,
+        "cpu_s": 5.013831912,
+        "process_peak_MiB": 177.93359375,
+        "panels_planned": 140,
+        "panels": 140,
+        "unknowns": 1140,
+        "condition_1": 1353683.0686796443,
+        "vs_volume_reference": {
+          "TE": 1.0878964709092426e-05,
+          "TM": 4.3248251840476875e-06
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 1.1038043262398965e-05,
+          "TM": 3.4132127830471015e-06
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 1.0698164629725813e-05,
+          "TM": 4.181701432693394e-06
+        }
+      },
+      "native-20": {
+        "ok": true,
+        "reason": null,
+        "panels": 178,
+        "quality": true,
+        "wall": 1.2735000120010227,
+        "cpu_s": 1.271248125,
+        "process_peak_MiB": 115.87890625,
+        "coarse_errors": {
+          "TE": 0.0015842778909149324,
+          "TM": 0.0002519494954198492
+        },
+        "fine_errors": {
+          "TE": 0.0008861869787414616,
+          "TM": 0.0001062333622407424
+        },
+        "published_errors": {
+          "TE": 0.0008861869787414616,
+          "TM": 0.0001062333622407424
+        },
+        "pair_change": {
+          "TE": 0.0006977247992370651,
+          "TM": 0.00014704066278081764
+        },
+        "vs_claude_route": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "strict-none-2-6": {
+        "ok": true,
+        "wall": 3.8141497830001754,
+        "cpu_s": 1.259931579,
+        "process_peak_MiB": 113.9140625,
+        "panels_planned": 114,
+        "quality_passed": true,
+        "vs_volume_reference": {
+          "TE": 0.0008861869787414616,
+          "TM": 0.0001062333622407424
+        },
+        "vs_ghost-exact-3-5": {
+          "TE": 0.00087676694742382,
+          "TM": 0.00010538246997268191
+        },
+        "vs_multi-exact-6-6": {
+          "TE": 0.0008844976480903245,
+          "TM": 0.00010393012745530464
+        },
+        "vs_ghost-exact-8-11": {
+          "TE": 0.0008861712622553055,
+          "TM": 0.00010613865639901649
+        }
+      }
+    },
+    "rays": {
+      "open-mesh-exact-2-6": {
+        "panels": 140,
+        "projections": 3,
+        "bisections": 0,
+        "rays_through_edges": 0,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [],
+          "keep": true
+        }
+      },
+      "open-mesh-none-2-6": {
+        "panels": 114,
+        "projections": 0,
+        "bisections": 0,
+        "rays_through_edges": 0,
+        "example": null
+      },
+      "open-mesh-single-2-6": {
+        "panels": 130,
+        "projections": 2,
+        "bisections": 1,
+        "rays_through_edges": 0,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [],
+          "keep": false
+        }
+      },
+      "open-mesh-visible-2-6": {
+        "panels": 140,
+        "projections": 3,
+        "bisections": 0,
+        "rays_through_edges": 0,
+        "example": {
+          "point": true,
+          "vertex": [
+            0.0024,
+            0.00285
+          ],
+          "foot": [
+            0.0023999999999999994,
+            0.0
+          ],
+          "target": 0,
+          "hits": [],
+          "keep": true
+        }
+      }
+    },
+    "guard": {
+      "sigma": 0.044098552688333625,
+      "cutoff": 0.01,
+      "refusal": false,
+      "pair_change": {
+        "TE": 1.0529836173988091e-05,
+        "TM": 4.124114997470628e-06
+      },
+      "unguarded_pair_at_1e_3": true,
+      "unguarded_pair_at_1e_4": true
+    }
+  }
+}
