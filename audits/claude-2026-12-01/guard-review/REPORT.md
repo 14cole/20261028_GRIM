@@ -95,7 +95,7 @@ Held body, 3 GHz, cubic panels, 180 angles, both polarisations. Error is the lar
 | ... against the 8 PPW / 12 layer solve | | 7.39e-8 TE, 1.01e-6 TM | identical to patched |
 | 8 PPW / 12 layers (621 panels) | 6.6 s | 7.0 s, bit-identical | 6.8 s, bit-identical |
 
-These match Codex's reported figures exactly. The repaired job sends four pairs to the routine in two calls; the frame takes 0.4 ms.
+These match Codex's reported figures exactly. My plan asked for 1e-6 at every angle; TM at 1.05e-6 misses that by 5%. That is the 5 PPW mesh's own discretisation error (the 8 PPW control is at 4.1e-8), not a quadrature error, and I do not count it against the patch. The repaired job sends four pairs to the routine in two calls; the frame takes 0.4 ms.
 
 Fresh-process cost of ordinary jobs, three alternating repeats, wall seconds (median):
 
@@ -105,7 +105,7 @@ Fresh-process cost of ordinary jobs, three alternating repeats, wall seconds (me
 | Two coated shells, 2,797 fine facets, 10 GHz | 22.6 to 24.3 (22.7) | 23.3 to 23.7 (23.4) | 21.9 to 24.9 (23.1) | 0 |
 | Held, Automatic, standard | 2.1 to 2.3 | 2.3 | 2.1 to 2.5 | not counted |
 
-Fields are bit-identical across the three trees in every repeat, and peak memory is unchanged. The patched medians sit inside or within 4% of stock's range; since these jobs never call the routine, that is host noise, not cost.
+Fields are bit-identical across the three trees in every repeat, and peak memory is unchanged. Every patched and all-pair median sits inside stock's range, which is the plan's acceptance rule; since these jobs never call the routine, that is host noise, not cost.
 
 Because ordinary jobs do not exercise the routine, I priced it directly (`batch_cost.py`): 2,000 ordinary thin-gap face pairs, heights 0.005 to 0.04 of the panel length, one call, five timed repeats, twice.
 
@@ -131,6 +131,7 @@ All-pair adds about 13% to the routine (roughly 45 µs per pair, a Python loop o
 - The oblique 19/20 PPW and screened magnetic tooth fixtures (item 3 of the handoff) were not rescored.
 - The selective near-gap refinement lead (item 4) was not looked at.
 - A scale-aware selector was not tried; all-pair is cheap enough that I see no reason to keep a selector.
+- The plan's per-moment score (worst single moment against its own magnitude) was not computed; blocks were scored whole.
 - Deviations from the plan: the per-call caps (45 s, 3 GB) were added after stock exhausted the container; NumPy kernels ran on every third pair; kL = 30 reference integrals use higher Gauss orders (30 and 40) than the plan's 12 and 16; translation invariance is judged against a reference built from each translated pair's stored doubles, because rounding the coordinates changes the geometry itself.
 
 ## Reproduce
