@@ -1,14 +1,18 @@
 """The Solver tab publishes curves and frequency counts at accepted result boundaries."""
 import os
 from pathlib import Path
+import shutil
+import tempfile
 import unittest
 from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEventLoop, QThread, QTimer
+from PySide6.QtWidgets import QApplication, QMessageBox
 
+from ghost_backend.io.grim import compute_dbke_from_linear, load_grim_npz
 from ghost_backend.ui.solver import SolverTab, _SolveWorker
 
 
@@ -35,6 +39,7 @@ class SolverTabSweepTest(unittest.TestCase):
 
     def setUp(self):
         self.tab = SolverTab()
+        self.tab.resize(1100, 700)
         self.tab.show()
         self.tab.chk_export_after_solve.setChecked(False)
         self.tab.edit_geo_path.setText(str(FIXTURE))
@@ -163,6 +168,76 @@ class SolverTabSweepTest(unittest.TestCase):
         self.assertLess(tab.progress.value(), 100)
         self.assertTrue(tab.btn_export.isEnabled())
         self.assertEqual(tab.result_table_model.rowCount(), 4)
+
+    def test_real_worker_plots_each_saved_frequency_before_automatic_export(self):
+        tab = self.tab
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        geometry = Path(temporary.name) / FIXTURE.name
+        shutil.copyfile(FIXTURE, geometry)
+        tab.edit_geo_path.setText(str(geometry))
+        tab.cmb_units.setCurrentText("meters")
+        tab.cmb_mesh_workflow.setCurrentIndex(tab.cmb_mesh_workflow.findData("single"))
+        tab.cmb_freq_mode.setCurrentIndex(0)
+        tab.edit_freq_list.setText("1, 1.1")
+        tab.cmb_elev_mode.setCurrentIndex(0)
+        tab.edit_elev_list.setText("0, 30, 75")
+        output = geometry.with_name("sweep.grim")
+        tab.edit_output.setText(str(output))
+        tab.chk_export_after_solve.setChecked(True)
+
+        # Observe on the GUI thread immediately after Matplotlib adds the real
+        # worker's lines. Polling would miss short-lived states on fast hosts.
+        updates = []
+        preview = {}
+        append_lines = tab._append_rcs_lines
+
+        def observe_lines(curves, index):
+            append_lines(curves, index)
+            if tab.cmb_result_view.currentData() == "preview":
+                updates.append((QThread.currentThread() == self.app.thread(),
+                                tab.lbl_frequency_count.text(), len(tab.canvas.ax.lines),
+                                tab.btn_export.isEnabled(), output.exists()))
+                for line in tab.canvas.ax.lines:
+                    preview.setdefault(line.get_label(), line.get_ydata().copy())
+
+        loop = QEventLoop()
+        timeout = QTimer(singleShot=True)
+        timeout.timeout.connect(loop.quit)
+        with patch.object(tab, "_append_rcs_lines", observe_lines), patch.object(QMessageBox, "critical") as error:
+            tab.btn_run.click()
+            self.assertIsNotNone(tab._solve_thread, error.call_args)
+            tab._solve_thread.finished.connect(loop.quit)
+            timeout.start(60000)
+            loop.exec()
+            if not timeout.isActive():
+                tab.btn_cancel.click()
+                self.fail("The numerical worker exceeded 60 seconds")
+            timeout.stop()
+            error.assert_not_called()
+
+        self.assertEqual(len(updates), 2)
+        for i, (on_gui, count, lines, export_enabled, exported) in enumerate(updates, 1):
+            self.assertTrue(on_gui)
+            self.assertRegex(count, rf"\b{i}\s*/\s*2\b")
+            self.assertEqual(lines, 2 * i)
+            self.assertFalse(export_enabled or exported)
+        self.assert_count(2, 2)
+        self.assertEqual(tab.result_table_model.rowCount(), 12)
+        self.assertEqual(len(tab.canvas.ax.lines), 4)
+        self.assertTrue(output.is_file(), tab.lbl_status.text())
+        saved = load_grim_npz(str(output))
+        plotted = {line.get_label(): line for line in tab.canvas.ax.lines}
+        for fi, freq in enumerate(saved["frequencies"]):
+            for pi, pol in enumerate(saved["polarizations"]):
+                line = plotted.pop(f"{freq:g} GHz, {pol}")
+                np.testing.assert_array_equal(line.get_xdata(), saved["azimuths"])
+                power = saved["rcs_power"][:, 0, fi, pi]
+                db = [compute_dbke_from_linear(value, freq) for value in power]
+                np.testing.assert_allclose(line.get_ydata(), db, atol=2e-5, rtol=0)
+                np.testing.assert_array_equal(preview.pop(line.get_label()), line.get_ydata())
+        self.assertFalse(plotted)
+        self.assertFalse(preview)
 
 
 if __name__ == "__main__":

@@ -36,11 +36,6 @@ class TwoDOptionsWidget(QWidget):
             self.order.addItem('P{} ({})'.format(degree, ('linear', 'quadratic', 'cubic')[degree - 1]), degree)
         self.order.setToolTip('Keep the polynomial order used to validate your specified mesh.')
         self.form.addRow('Polynomial order', self.order)
-        self.automatic_note = QLabel(
-            'Automatic mesh search chooses P2/P3 candidates when suitable, with P1 fallback. '
-            'Your specified-mesh sizing and polynomial order are retained for the other workflows.')
-        self.automatic_note.setWordWrap(True)
-        self.form.addRow(self.automatic_note)
         self.grading = QCheckBox('Grade corners, open ends, and material junctions')
         self.grading.setChecked(True)
         self.grading.setToolTip(
@@ -62,7 +57,6 @@ class TwoDOptionsWidget(QWidget):
     def _sync_mesh_rows(self):
         for widget in (self.mesh, self.order, self.mesh_note):
             self.form.setRowVisible(widget, not self._automatic_mesh)
-        self.form.setRowVisible(self.automatic_note, self._automatic_mesh)
 
     def set_automatic_mesh(self, enabled):
         """Change mesh workflow without resetting backend, manual mesh, or grading."""
