@@ -1,0 +1,8 @@
+{
+  "raw1536.TE.npy": "ad6431f03f53916a9b089b72f979694356e6abea69a4629a883a70d5bfcae499",
+  "raw1536.TE_cscale.npy": "f27c4bede55e6532988848ec05f60b1f51efa87fd16d8f2f1380a20b7ed1fec9",
+  "raw1536.TE_rscale.npy": "aa6582f2c7f2b1f759d78d2c1ccf16672c000cfa35dbe76c12e9bbef517bcc56",
+  "raw1536.TM.npy": "178f669d954ba9f2cd437f292297d61d0b73ef0bdfd358051ce28d5f380801b6",
+  "raw1536.TM_cscale.npy": "f27c4bede55e6532988848ec05f60b1f51efa87fd16d8f2f1380a20b7ed1fec9",
+  "raw1536.TM_rscale.npy": "aa6582f2c7f2b1f759d78d2c1ccf16672c000cfa35dbe76c12e9bbef517bcc56"
+}

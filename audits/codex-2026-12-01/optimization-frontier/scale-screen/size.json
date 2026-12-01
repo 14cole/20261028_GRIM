@@ -1,0 +1,158 @@
+[
+  {
+    "span": 0.3,
+    "ghz": 2.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 180,
+    "nodes": 54,
+    "rank_lower_bound_u_dn": [
+      21,
+      22
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 0.3,
+    "ghz": 2.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 360,
+    "nodes": 54,
+    "rank_lower_bound_u_dn": [
+      29,
+      31
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 0.3,
+    "ghz": 2.0,
+    "requested": 360,
+    "batch": 256,
+    "arc": 360,
+    "nodes": 54,
+    "rank_lower_bound_u_dn": [
+      27,
+      27
+    ],
+    "first_batch_half_rank_cap": 127
+  },
+  {
+    "span": 6.096,
+    "ghz": 2.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 180,
+    "nodes": 1027,
+    "rank_lower_bound_u_dn": [
+      116,
+      116
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 2.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 360,
+    "nodes": 1027,
+    "rank_lower_bound_u_dn": [
+      174,
+      174
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 2.0,
+    "requested": 360,
+    "batch": 256,
+    "arc": 360,
+    "nodes": 1027,
+    "rank_lower_bound_u_dn": [
+      157,
+      157
+    ],
+    "first_batch_half_rank_cap": 127
+  },
+  {
+    "span": 6.096,
+    "ghz": 5.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 180,
+    "nodes": 2565,
+    "rank_lower_bound_u_dn": [
+      172,
+      172
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 5.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 360,
+    "nodes": 2565,
+    "rank_lower_bound_u_dn": [
+      180,
+      180
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 5.0,
+    "requested": 360,
+    "batch": 256,
+    "arc": 360,
+    "nodes": 2565,
+    "rank_lower_bound_u_dn": [
+      247,
+      245
+    ],
+    "first_batch_half_rank_cap": 127
+  },
+  {
+    "span": 6.096,
+    "ghz": 15.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 180,
+    "nodes": 7684,
+    "rank_lower_bound_u_dn": [
+      180,
+      180
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 15.0,
+    "requested": 180,
+    "batch": 180,
+    "arc": 360,
+    "nodes": 7684,
+    "rank_lower_bound_u_dn": [
+      180,
+      180
+    ],
+    "first_batch_half_rank_cap": 89
+  },
+  {
+    "span": 6.096,
+    "ghz": 15.0,
+    "requested": 360,
+    "batch": 256,
+    "arc": 360,
+    "nodes": 7684,
+    "rank_lower_bound_u_dn": [
+      256,
+      256
+    ],
+    "first_batch_half_rank_cap": 127
+  }
+]

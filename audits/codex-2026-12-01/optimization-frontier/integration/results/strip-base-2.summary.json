@@ -1,0 +1,10 @@
+{
+  "mode": "base",
+  "fixture": "strip",
+  "wall_seconds": 25.53023754100286,
+  "cpu_seconds": 25.511496173,
+  "rss_mib": 99.921875,
+  "profile": false,
+  "counters": {},
+  "ok": true
+}

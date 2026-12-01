@@ -1,0 +1,15 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "gcc": "14.2.0",
+  "omp_num_threads": 1,
+  "blas_threads": 1,
+  "assembly_threads": 1,
+  "time_source": "Fresh Python job wall from before parser including imports and solver; process CPU/read peak RSS from resource.getrusage. Shared Linux host; CPU frequency and background load not controlled.",
+  "main_sha": "3087561cce9d973041e9145ed979a31b2dcb0fe1",
+  "cgroup_cpu": "400000 100000",
+  "cgroup_memory": "17179869184"
+}

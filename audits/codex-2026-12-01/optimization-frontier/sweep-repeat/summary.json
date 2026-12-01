@@ -1,0 +1,50 @@
+{
+  "fixed": {
+    "wall": 87.64051045299857,
+    "rss_mib": 141.95703125,
+    "calls": {
+      "_conservative_mesh_wavelength_for_frequencies": 65,
+      "segment_wavelengths": 65,
+      "panels_built": 65,
+      "_build_linear_mesh_interface_aware": 65,
+      "native": 130,
+      "native_return": 130,
+      "regional": 130
+    },
+    "time": {
+      "_conservative_mesh_wavelength_for_frequencies": 0.06271708500207751,
+      "segment_wavelengths": 0.00017451599342166446,
+      "panels": 56.87137947098381,
+      "_build_linear_mesh_interface_aware": 0.183262504011509,
+      "native": 6.652383431006456,
+      "regional": 25.180096387000958
+    }
+  },
+  "memo": {
+    "wall": 30.70036870399781,
+    "rss_mib": 140.7734375,
+    "calls": {
+      "_conservative_mesh_wavelength_for_frequencies": 65,
+      "segment_wavelengths": 65,
+      "panels_built": 1,
+      "_build_linear_mesh_interface_aware": 65,
+      "native": 130,
+      "native_return": 130,
+      "regional": 130,
+      "panels_reused": 64
+    },
+    "time": {
+      "_conservative_mesh_wavelength_for_frequencies": 0.060321995992126176,
+      "segment_wavelengths": 0.0001368819757772144,
+      "panels": 0.8124126469883777,
+      "_build_linear_mesh_interface_aware": 0.16009044201564393,
+      "native": 6.437189785978262,
+      "regional": 24.468635469998844
+    }
+  },
+  "byte_identical_arrays": [
+    "frequencies",
+    "VV",
+    "HH"
+  ]
+}

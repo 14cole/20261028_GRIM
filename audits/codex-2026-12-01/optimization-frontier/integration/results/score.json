@@ -1,0 +1,439 @@
+{
+  "airfoil": {
+    "all_pass": true,
+    "raw": {
+      "base": {
+        "wall_seconds": [
+          12.088514189999842,
+          11.8412496130004,
+          12.22005086200079
+        ],
+        "cpu_seconds": [
+          11.992247188,
+          11.848683664,
+          12.081995412
+        ],
+        "rss_mib": [
+          211.37890625,
+          210.03515625,
+          209.53125
+        ]
+      },
+      "trial": {
+        "wall_seconds": [
+          12.973163435002789,
+          12.359956588003115,
+          12.472655128000042
+        ],
+        "cpu_seconds": [
+          12.744442836,
+          12.382637075,
+          12.298164444
+        ],
+        "rss_mib": [
+          208.13671875,
+          211.3984375,
+          209.203125
+        ]
+      }
+    },
+    "median": {
+      "base": {
+        "wall_seconds": 12.088514189999842,
+        "cpu_seconds": 11.992247188,
+        "rss_mib": 210.03515625
+      },
+      "trial": {
+        "wall_seconds": 12.472655128000042,
+        "cpu_seconds": 12.382637075,
+        "rss_mib": 209.203125
+      }
+    },
+    "trial_change_percent": {
+      "wall_seconds": 3.177734930550691,
+      "cpu_seconds": 3.2553522361567166,
+      "rss_mib": -0.39613903922334215
+    },
+    "max_field_error": {
+      "base": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "trial": {
+        "TE": 9.30709838412243e-16,
+        "TM": 7.926262218152196e-16
+      }
+    },
+    "profile": {
+      "base": {
+        "mode": "base",
+        "fixture": "airfoil",
+        "wall_seconds": 34.80037778300175,
+        "cpu_seconds": 15.861200486,
+        "rss_mib": 208.9375,
+        "profile": true,
+        "counters": {
+          "real-series": {
+            "calls": 259,
+            "points": 4811904,
+            "seconds": 0.3543490339999984
+          },
+          "real-fallback": {
+            "calls": 0,
+            "points": 0,
+            "seconds": 0.0
+          },
+          "other": {
+            "calls": 441,
+            "points": 16681140,
+            "seconds": 1.1076316889999982
+          }
+        },
+        "ok": true
+      },
+      "trial": {
+        "mode": "trial",
+        "fixture": "airfoil",
+        "wall_seconds": 31.90646560499954,
+        "cpu_seconds": 15.114987314,
+        "rss_mib": 208.93359375,
+        "profile": true,
+        "counters": {
+          "real-series": {
+            "calls": 259,
+            "points": 4811904,
+            "seconds": 0.12343633700000678
+          },
+          "real-fallback": {
+            "calls": 0,
+            "points": 0,
+            "seconds": 0.0
+          },
+          "other": {
+            "calls": 441,
+            "points": 16681140,
+            "seconds": 1.1144581109999967
+          }
+        },
+        "ok": true
+      }
+    }
+  },
+  "strip": {
+    "all_pass": true,
+    "raw": {
+      "base": {
+        "wall_seconds": [
+          45.719687478002015,
+          25.53023754100286,
+          37.065104224002425
+        ],
+        "cpu_seconds": [
+          43.944409801,
+          25.511496173,
+          37.032609074
+        ],
+        "rss_mib": [
+          99.765625,
+          99.921875,
+          99.875
+        ]
+      },
+      "trial": {
+        "wall_seconds": [
+          27.201836493000883,
+          24.472519236998778,
+          41.41764755400072
+        ],
+        "cpu_seconds": [
+          27.12456199,
+          24.429835626,
+          41.280947918
+        ],
+        "rss_mib": [
+          101.015625,
+          100.90234375,
+          99.94921875
+        ]
+      }
+    },
+    "median": {
+      "base": {
+        "wall_seconds": 37.065104224002425,
+        "cpu_seconds": 37.032609074,
+        "rss_mib": 99.875
+      },
+      "trial": {
+        "wall_seconds": 27.201836493000883,
+        "cpu_seconds": 27.12456199,
+        "rss_mib": 100.90234375
+      }
+    },
+    "trial_change_percent": {
+      "wall_seconds": -26.61065694404372,
+      "cpu_seconds": -26.754925812008967,
+      "rss_mib": 1.028629536921155
+    },
+    "max_field_error": {
+      "base": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "trial": {
+        "TE": 1.5882067970730257e-13,
+        "TM": 1.5362346993601879e-13
+      }
+    },
+    "profile": {
+      "base": {
+        "mode": "base",
+        "fixture": "strip",
+        "wall_seconds": 41.71520924599827,
+        "cpu_seconds": 41.71844195,
+        "rss_mib": 100.90234375,
+        "profile": true,
+        "counters": {
+          "real-series": {
+            "calls": 253,
+            "points": 7354400,
+            "seconds": 0.9483896999999989
+          },
+          "real-fallback": {
+            "calls": 0,
+            "points": 0,
+            "seconds": 0.0
+          },
+          "other": {
+            "calls": 136,
+            "points": 6470298,
+            "seconds": 0.6699874819999962
+          }
+        },
+        "ok": true
+      },
+      "trial": {
+        "mode": "trial",
+        "fixture": "strip",
+        "wall_seconds": 42.51908942699811,
+        "cpu_seconds": 39.668260993,
+        "rss_mib": 101.08203125,
+        "profile": true,
+        "counters": {
+          "real-series": {
+            "calls": 253,
+            "points": 7354400,
+            "seconds": 0.3043009739999655
+          },
+          "real-fallback": {
+            "calls": 0,
+            "points": 0,
+            "seconds": 0.0
+          },
+          "other": {
+            "calls": 136,
+            "points": 6470298,
+            "seconds": 0.5440378020000072
+          }
+        },
+        "ok": true
+      }
+    }
+  },
+  "strip_five_runs": {
+    "base": {
+      "raw": {
+        "wall_seconds": [
+          45.719687478002015,
+          25.53023754100286,
+          37.065104224002425,
+          25.809036829003162,
+          24.74886731400329
+        ],
+        "cpu_seconds": [
+          43.944409801,
+          25.511496173,
+          37.032609074,
+          25.738613641,
+          24.687835797
+        ],
+        "rss_mib": [
+          99.765625,
+          99.921875,
+          99.875,
+          100.93359375,
+          100.95703125
+        ]
+      },
+      "median": {
+        "wall_seconds": 25.809036829003162,
+        "cpu_seconds": 25.738613641,
+        "rss_mib": 99.921875
+      },
+      "max_field_error": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "trial": {
+      "raw": {
+        "wall_seconds": [
+          27.201836493000883,
+          24.472519236998778,
+          41.41764755400072,
+          24.275571112000762,
+          24.369664817997545
+        ],
+        "cpu_seconds": [
+          27.12456199,
+          24.429835626,
+          41.280947918,
+          24.218254828,
+          24.314245373
+        ],
+        "rss_mib": [
+          101.015625,
+          100.90234375,
+          99.94921875,
+          101.37890625,
+          101.01953125
+        ]
+      },
+      "median": {
+        "wall_seconds": 24.472519236998778,
+        "cpu_seconds": 24.429835626,
+        "rss_mib": 101.015625
+      },
+      "max_field_error": {
+        "TE": 1.5882067970730257e-13,
+        "TM": 1.5362346993601879e-13
+      }
+    }
+  },
+  "far-airfoil-p1.summary": {
+    "mode": "base",
+    "fixture": "airfoil",
+    "wall_seconds": 7.280665427999338,
+    "cpu_seconds": 7.225702501,
+    "rss_mib": 132.1953125,
+    "profile": true,
+    "counters": {
+      "real-series": {
+        "calls": 47,
+        "points": 969536,
+        "seconds": 0.06413756099999923
+      },
+      "real-fallback": {
+        "calls": 0,
+        "points": 0,
+        "seconds": 0.0
+      },
+      "other": {
+        "calls": 55,
+        "points": 2645064,
+        "seconds": 0.19587346200000422
+      }
+    },
+    "ok": true,
+    "far_budget": {
+      "calls": 17,
+      "pairs": 234128,
+      "tile_samples": 13367276,
+      "pair_samples": 11632231,
+      "far_cpu_s": 0.7201609259999995,
+      "optimistic_s": 0.0674977833399033,
+      "pair_bins": {
+        "8->7": 435,
+        "8->8": 143089,
+        "7->5": 63626,
+        "7->6": 8056,
+        "7->7": 2562,
+        "5->5": 12904,
+        "8->6": 3456
+      }
+    }
+  },
+  "far-airfoil-p2.summary": {
+    "mode": "base",
+    "fixture": "airfoil",
+    "wall_seconds": 17.61339860299995,
+    "cpu_seconds": 17.172731548,
+    "rss_mib": 209.7578125,
+    "profile": true,
+    "counters": {
+      "real-series": {
+        "calls": 259,
+        "points": 4811904,
+        "seconds": 0.30580839099999624
+      },
+      "real-fallback": {
+        "calls": 0,
+        "points": 0,
+        "seconds": 0.0
+      },
+      "other": {
+        "calls": 441,
+        "points": 16681140,
+        "seconds": 0.9195140399999966
+      }
+    },
+    "ok": true,
+    "far_budget": {
+      "calls": 405,
+      "pairs": 422570,
+      "tile_samples": 29320447,
+      "pair_samples": 29094713,
+      "far_cpu_s": 1.5298166810000042,
+      "optimistic_s": 0.010568212522780656,
+      "pair_bins": {
+        "8->7": 6234,
+        "8->8": 259499,
+        "9->9": 146372,
+        "7->5": 3757,
+        "7->6": 3164,
+        "7->7": 1197,
+        "5->5": 2261,
+        "6->5": 84,
+        "6->6": 2
+      }
+    }
+  },
+  "far-strip-p1.summary": {
+    "mode": "base",
+    "fixture": "strip",
+    "wall_seconds": 29.880994472001476,
+    "cpu_seconds": 29.550290761,
+    "rss_mib": 101.08203125,
+    "profile": true,
+    "counters": {
+      "real-series": {
+        "calls": 253,
+        "points": 7354400,
+        "seconds": 0.7128524779999889
+      },
+      "real-fallback": {
+        "calls": 0,
+        "points": 0,
+        "seconds": 0.0
+      },
+      "other": {
+        "calls": 136,
+        "points": 6470298,
+        "seconds": 0.4643271139999854
+      }
+    },
+    "ok": true,
+    "far_budget": {
+      "calls": 2,
+      "pairs": 63552,
+      "tile_samples": 3114048,
+      "pair_samples": 2310100,
+      "far_cpu_s": 0.18681783200000046,
+      "optimistic_s": 0.050307530771800675,
+      "pair_bins": {
+        "7->5": 14104,
+        "7->6": 35804,
+        "7->7": 13644
+      }
+    }
+  }
+}

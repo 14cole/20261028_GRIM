@@ -1,0 +1,420 @@
+{
+  "mixed12": [
+    {
+      "unknowns": 7014,
+      "lists": 118,
+      "already_low_rank": 60,
+      "low_rank_mean": 30.033333333333335,
+      "low_rank_max": 59,
+      "wide_far": 22,
+      "wide_high_rank": 3,
+      "small_dense_far": 58,
+      "measured_forward_bytes": 250428184,
+      "screen_payload_bytes": 7714400,
+      "screen_payload_fraction_measured_forward": 0.03080483944251259,
+      "shapes": [
+        [
+          438,
+          2630,
+          50
+        ],
+        [
+          439,
+          2191,
+          53
+        ],
+        [
+          438,
+          3507,
+          48
+        ]
+      ]
+    },
+    {
+      "unknowns": 7014,
+      "lists": 118,
+      "already_low_rank": 60,
+      "low_rank_mean": 29.566666666666666,
+      "low_rank_max": 58,
+      "wide_far": 22,
+      "wide_high_rank": 2,
+      "small_dense_far": 58,
+      "measured_forward_bytes": 249491688,
+      "screen_payload_bytes": 4544384,
+      "screen_payload_fraction_measured_forward": 0.018214570739527,
+      "shapes": [
+        [
+          438,
+          2630,
+          48
+        ],
+        [
+          439,
+          2191,
+          52
+        ]
+      ]
+    }
+  ],
+  "mixed24": [
+    {
+      "unknowns": 13938,
+      "lists": 246,
+      "already_low_rank": 127,
+      "low_rank_mean": 30.15748031496063,
+      "low_rank_max": 67,
+      "wide_far": 54,
+      "wide_high_rank": 11,
+      "small_dense_far": 119,
+      "measured_forward_bytes": 583603008,
+      "screen_payload_bytes": 48156912,
+      "screen_payload_fraction_measured_forward": 0.08251655892767434,
+      "shapes": [
+        [
+          436,
+          2178,
+          48
+        ],
+        [
+          436,
+          5662,
+          67
+        ],
+        [
+          435,
+          2179,
+          56
+        ],
+        [
+          436,
+          2614,
+          62
+        ],
+        [
+          435,
+          6533,
+          56
+        ],
+        [
+          435,
+          2614,
+          48
+        ],
+        [
+          436,
+          4357,
+          54
+        ],
+        [
+          435,
+          5227,
+          50
+        ],
+        [
+          871,
+          5226,
+          55
+        ],
+        [
+          871,
+          4355,
+          58
+        ],
+        [
+          871,
+          6969,
+          54
+        ]
+      ]
+    },
+    {
+      "unknowns": 13938,
+      "lists": 246,
+      "already_low_rank": 127,
+      "low_rank_mean": 29.874015748031496,
+      "low_rank_max": 67,
+      "wide_far": 54,
+      "wide_high_rank": 10,
+      "small_dense_far": 119,
+      "measured_forward_bytes": 581892128,
+      "screen_payload_bytes": 45731632,
+      "screen_payload_fraction_measured_forward": 0.07859125394457991,
+      "shapes": [
+        [
+          436,
+          2178,
+          48
+        ],
+        [
+          436,
+          5662,
+          67
+        ],
+        [
+          435,
+          2179,
+          56
+        ],
+        [
+          436,
+          2614,
+          62
+        ],
+        [
+          435,
+          6533,
+          56
+        ],
+        [
+          436,
+          4357,
+          53
+        ],
+        [
+          435,
+          5227,
+          51
+        ],
+        [
+          871,
+          5226,
+          54
+        ],
+        [
+          871,
+          4355,
+          58
+        ],
+        [
+          871,
+          6969,
+          54
+        ]
+      ]
+    }
+  ],
+  "plain": [
+    {
+      "unknowns": 12874,
+      "lists": 249,
+      "already_low_rank": 245,
+      "low_rank_mean": 18.346938775510203,
+      "low_rank_max": 60,
+      "wide_far": 57,
+      "wide_high_rank": 9,
+      "small_dense_far": 4,
+      "measured_forward_bytes": 277615080,
+      "screen_payload_bytes": 45353440,
+      "screen_payload_fraction_measured_forward": 0.16336807063939035,
+      "shapes": [
+        [
+          805,
+          4023,
+          50
+        ],
+        [
+          804,
+          3218,
+          52
+        ],
+        [
+          805,
+          6436,
+          60
+        ],
+        [
+          804,
+          5633,
+          57
+        ],
+        [
+          805,
+          4828,
+          49
+        ],
+        [
+          1609,
+          4828,
+          50
+        ],
+        [
+          1609,
+          4827,
+          51
+        ],
+        [
+          3218,
+          3219,
+          51
+        ],
+        [
+          3219,
+          3218,
+          51
+        ]
+      ]
+    },
+    {
+      "unknowns": 12874,
+      "lists": 249,
+      "already_low_rank": 245,
+      "low_rank_mean": 18.710204081632654,
+      "low_rank_max": 60,
+      "wide_far": 57,
+      "wide_high_rank": 9,
+      "small_dense_far": 4,
+      "measured_forward_bytes": 278880056,
+      "screen_payload_bytes": 45353408,
+      "screen_payload_fraction_measured_forward": 0.1626269323468581,
+      "shapes": [
+        [
+          805,
+          4023,
+          49
+        ],
+        [
+          804,
+          3218,
+          53
+        ],
+        [
+          805,
+          6436,
+          60
+        ],
+        [
+          804,
+          5633,
+          58
+        ],
+        [
+          805,
+          4828,
+          48
+        ],
+        [
+          1609,
+          4828,
+          50
+        ],
+        [
+          1609,
+          4827,
+          51
+        ],
+        [
+          3218,
+          3219,
+          51
+        ],
+        [
+          3219,
+          3218,
+          51
+        ]
+      ]
+    }
+  ],
+  "shells": [
+    {
+      "unknowns": 4416,
+      "lists": 54,
+      "already_low_rank": 28,
+      "low_rank_mean": 38.035714285714285,
+      "low_rank_max": 63,
+      "wide_far": 22,
+      "wide_high_rank": 7,
+      "small_dense_far": 24,
+      "measured_forward_bytes": 155987088,
+      "screen_payload_bytes": 10699968,
+      "screen_payload_fraction_measured_forward": 0.0685952160348041,
+      "shapes": [
+        [
+          276,
+          1104,
+          50
+        ],
+        [
+          276,
+          1104,
+          51
+        ],
+        [
+          276,
+          1932,
+          63
+        ],
+        [
+          276,
+          2208,
+          53
+        ],
+        [
+          276,
+          1656,
+          55
+        ],
+        [
+          276,
+          276,
+          null
+        ],
+        [
+          276,
+          276,
+          null
+        ]
+      ]
+    },
+    {
+      "unknowns": 4416,
+      "lists": 54,
+      "already_low_rank": 28,
+      "low_rank_mean": 37.92857142857143,
+      "low_rank_max": 63,
+      "wide_far": 22,
+      "wide_high_rank": 7,
+      "small_dense_far": 24,
+      "measured_forward_bytes": 155923056,
+      "screen_payload_bytes": 10646976,
+      "screen_payload_fraction_measured_forward": 0.0682835256897479,
+      "shapes": [
+        [
+          276,
+          1104,
+          50
+        ],
+        [
+          276,
+          1104,
+          50
+        ],
+        [
+          276,
+          1932,
+          63
+        ],
+        [
+          276,
+          2208,
+          53
+        ],
+        [
+          276,
+          1656,
+          54
+        ],
+        [
+          276,
+          276,
+          null
+        ],
+        [
+          276,
+          276,
+          null
+        ]
+      ]
+    }
+  ]
+}

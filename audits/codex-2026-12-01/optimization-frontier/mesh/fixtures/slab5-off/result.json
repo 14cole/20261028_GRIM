@@ -1,0 +1,109 @@
+{
+  "time": 2.617248885002482,
+  "profile": {
+    "wall_seconds": 2.579642655000498,
+    "stage_seconds": {
+      "operators": 1.8555524020011944,
+      "condition_scaling": 0.010705465996579733,
+      "factorization": 0.08563245199911762,
+      "condition_estimation": 0.025538723999488866,
+      "excitation": 0.06880696300504496,
+      "rhs_solve": 0.06796948400369729,
+      "linear_solve": 0.15636725099830073,
+      "rhs_compression": 0.15921684800559888,
+      "far_field": 0.004212504994939081,
+      "mesh_certification": 0.004285496001102729
+    },
+    "stage_calls": {
+      "operators": 4,
+      "condition_scaling": 4,
+      "factorization": 4,
+      "condition_estimation": 4,
+      "excitation": 4,
+      "rhs_solve": 4,
+      "linear_solve": 4,
+      "rhs_compression": 4,
+      "far_field": 16,
+      "mesh_certification": 2
+    },
+    "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+    "sampled_peak_process_rss_bytes": 117796864,
+    "initial_process_rss_bytes": 56623104,
+    "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+    "sampled_peak_process_tree_rss_bytes": 117268480,
+    "sampled_peak_process_tree_private_bytes": null,
+    "process_tree_incomplete_samples": 0,
+    "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM."
+  },
+  "adaptive": {
+    "used": true,
+    "strategy": "hp",
+    "steps": [
+      {
+        "polynomial_degree": 2,
+        "panels": 128,
+        "coarsening": 8.0,
+        "nodes": 256,
+        "seconds": 1.5043078279995825,
+        "backend": "dense",
+        "backend_selection": null,
+        "angle_batch_size": 256,
+        "failed_backends": [],
+        "marked_primitives": 0,
+        "indicators_computed": false
+      },
+      {
+        "polynomial_degree": 3,
+        "panels": 128,
+        "coarsening": 8.0,
+        "nodes": 384,
+        "seconds": 1.0524569260014687,
+        "backend": "dense",
+        "backend_selection": null,
+        "angle_batch_size": 256,
+        "failed_backends": [],
+        "marked_primitives": 3,
+        "indicators_computed": true
+      }
+    ],
+    "initial_coarsening": 8.0,
+    "elapsed_seconds": 2.5616759250006,
+    "accepted_degree": 3,
+    "final_backend": "dense",
+    "angle_batch_size": 256,
+    "acceptance_policy": {
+      "fine_factor": 1.5,
+      "rms_limit_db": 0.05,
+      "max_abs_limit_db": 0.25,
+      "complex_rms_limit": 0.001,
+      "complex_max_limit": 0.002,
+      "phase_rms_limit_deg": 0.5,
+      "phase_max_limit_deg": 2.0,
+      "phase_floor_relative": 0.03,
+      "db_floor_relative": 0.03
+    },
+    "polynomial_pair": [],
+    "estimator": "normalized Legendre tail marking; full-field convergence acceptance",
+    "geometry_preserved": true,
+    "fallback": false
+  },
+  "events": [
+    {
+      "n": 512,
+      "seconds": 0.00968664099855232
+    },
+    {
+      "n": 512,
+      "seconds": 0.009621913999581011
+    },
+    {
+      "n": 768,
+      "seconds": 0.03772562100130017
+    },
+    {
+      "n": 768,
+      "seconds": 0.02854526699957205
+    }
+  ],
+  "certified": true
+}

@@ -1,0 +1,55 @@
+{
+  "base": {
+    "seconds": [
+      9.005416384003183,
+      8.840781041999435,
+      8.669391939001798
+    ],
+    "median_seconds": 8.840781041999435,
+    "rss_mib": [
+      108.15625,
+      108.23828125,
+      108.23046875
+    ],
+    "median_rss_mib": 108.23046875,
+    "exponents": [
+      1690,
+      1690,
+      1690
+    ]
+  },
+  "trial": {
+    "seconds": [
+      6.8497818910000206,
+      6.500434379999206,
+      6.673671610002202
+    ],
+    "median_seconds": 6.673671610002202,
+    "rss_mib": [
+      108.2890625,
+      108.21875,
+      108.30859375
+    ],
+    "median_rss_mib": 108.2890625,
+    "exponents": [
+      130,
+      130,
+      130
+    ]
+  },
+  "wall_reduction_percent": 24.512646809168327,
+  "wall_ratio": 1.3247252125425628,
+  "tones": 13,
+  "angles": 180,
+  "ncomplex": 4680,
+  "identical_arrays": [
+    "HH",
+    "HH_residual",
+    "VV",
+    "VV_residual",
+    "angles",
+    "frequencies"
+  ],
+  "same_mesh_every_tone": true,
+  "panels": 170
+}

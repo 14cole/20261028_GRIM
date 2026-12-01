@@ -1,0 +1,89 @@
+{
+  "native": true,
+  "events": [
+    {
+      "method": "__init__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        1496
+      ],
+      "seconds": 0.4102210169985483
+    },
+    {
+      "method": "__matmul__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        256
+      ],
+      "seconds": 0.7766423270004452
+    },
+    {
+      "method": "__matmul__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        104
+      ],
+      "seconds": 0.32816432999970857
+    },
+    {
+      "method": "restore_into",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        1496
+      ],
+      "seconds": 0.11268567799925222
+    },
+    {
+      "method": "__init__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        1496
+      ],
+      "seconds": 0.33292354500008514
+    },
+    {
+      "method": "__matmul__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        256
+      ],
+      "seconds": 0.6308276919990021
+    },
+    {
+      "method": "__matmul__",
+      "matrix": [
+        1496,
+        1496
+      ],
+      "operand": [
+        1496,
+        104
+      ],
+      "seconds": 0.27453299399712705
+    }
+  ]
+}

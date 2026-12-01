@@ -1,0 +1,14 @@
+{
+  "geometry": "notch",
+  "lo": 2.0,
+  "hi": 15.0,
+  "target": 0.001,
+  "mode": "all",
+  "replay": false,
+  "solved": 65,
+  "interpolated": 0,
+  "intervals": [],
+  "cpu_s": 13.48415827,
+  "wall_s": 46.479230851000466,
+  "peak_mib": 125.015625
+}

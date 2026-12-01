@@ -1,0 +1,390 @@
+{
+  "parallel_curves_2": {
+    "frequency_GHz": 2.0,
+    "whole_rank": 23,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 8
+      }
+    ]
+  },
+  "parallel_curves_5": {
+    "frequency_GHz": 5.0,
+    "whole_rank": 37,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 10
+      }
+    ]
+  },
+  "parallel_curves_10": {
+    "frequency_GHz": 10.0,
+    "whole_rank": 57,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 11,
+        "median": 11.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 10,
+        "median": 12.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 10,
+        "median": 12.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 10,
+        "median": 12.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 10,
+        "median": 12.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 11,
+        "median": 11.0,
+        "maximum": 12
+      }
+    ]
+  },
+  "parallel_curves_15": {
+    "frequency_GHz": 15.0,
+    "whole_rank": 75,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 12,
+        "median": 13.0,
+        "maximum": 13
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 12,
+        "median": 13.0,
+        "maximum": 14
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 11,
+        "median": 13.0,
+        "maximum": 14
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 11,
+        "median": 13.0,
+        "maximum": 14
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 11,
+        "median": 13.0,
+        "maximum": 14
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 12,
+        "median": 13.0,
+        "maximum": 13
+      }
+    ],
+    "quadrature_relative_Frobenius": 2.3016243465057937e-14,
+    "rank_higher_rule": 75
+  },
+  "quarter_turn_2": {
+    "frequency_GHz": 2.0,
+    "whole_rank": 18,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 7,
+        "median": 7.0,
+        "maximum": 7
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 7,
+        "median": 7.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 7,
+        "median": 7.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 7,
+        "median": 7.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 6,
+        "median": 7.0,
+        "maximum": 8
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 7,
+        "median": 7.0,
+        "maximum": 8
+      }
+    ]
+  },
+  "quarter_turn_5": {
+    "frequency_GHz": 5.0,
+    "whole_rank": 25,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 9
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 9
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 9
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 9
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 8,
+        "median": 8.0,
+        "maximum": 9
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 7,
+        "median": 8.0,
+        "maximum": 9
+      }
+    ]
+  },
+  "quarter_turn_10": {
+    "frequency_GHz": 10.0,
+    "whole_rank": 34,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 8,
+        "median": 9.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 8,
+        "median": 9.0,
+        "maximum": 10
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 9,
+        "median": 9.0,
+        "maximum": 11
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 8,
+        "median": 10.0,
+        "maximum": 11
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 8,
+        "median": 9.0,
+        "maximum": 11
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 8,
+        "median": 9.0,
+        "maximum": 11
+      }
+    ]
+  },
+  "quarter_turn_15": {
+    "frequency_GHz": 15.0,
+    "whole_rank": 42,
+    "levels": [
+      {
+        "row_parts": 1,
+        "col_parts": 32,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 11
+      },
+      {
+        "row_parts": 2,
+        "col_parts": 16,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 4,
+        "col_parts": 8,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 8,
+        "col_parts": 4,
+        "minimum": 9,
+        "median": 11.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 16,
+        "col_parts": 2,
+        "minimum": 8,
+        "median": 10.0,
+        "maximum": 12
+      },
+      {
+        "row_parts": 32,
+        "col_parts": 1,
+        "minimum": 9,
+        "median": 10.0,
+        "maximum": 12
+      }
+    ],
+    "quadrature_relative_Frobenius": 2.0020761546505683e-14,
+    "rank_higher_rule": 42
+  }
+}

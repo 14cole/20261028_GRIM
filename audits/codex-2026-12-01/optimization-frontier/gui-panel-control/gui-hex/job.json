@@ -1,0 +1,128 @@
+{
+  "pid": 17259,
+  "frequencies": [
+    2.0,
+    2.6,
+    3.2,
+    3.8
+  ],
+  "angles": 180,
+  "profile": {
+    "solver_method": "auto",
+    "lu_precision": "double",
+    "execution_options": {
+      "version": 1,
+      "factorization": "automatic",
+      "mesh_strategy": "adaptive",
+      "basis_order": 1,
+      "mesh_grading": true,
+      "enforce_mesh_density": true,
+      "compressed_storage_mib": 0,
+      "ram_budget_gib": null,
+      "temporary_directory": "",
+      "assembly_threads": "auto",
+      "blas_threads": "auto",
+      "rhs_compression": "auto",
+      "angle_batch_size": 256,
+      "assembly_tile": 0,
+      "far_quadrature_order": 0,
+      "far_grading": true,
+      "dense_residual_storage": "auto",
+      "compressed_far_method": "full"
+    }
+  },
+  "quality": {
+    "residual_norm_max": 1e-06,
+    "condition_est_max": 1000000.0,
+    "warnings_max": 10
+  },
+  "preflight_and_recovery": true,
+  "mesh_convergence_certified": true,
+  "panel_count": 132,
+  "quality_gate": {
+    "channels": {
+      "HH": {
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "passed": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied",
+        "thresholds": {
+          "condition_est_max": 1000000.0,
+          "constraint_residual_norm_max": 1e-08,
+          "residual_norm_max": 1e-06,
+          "warnings_max": 10
+        },
+        "values": {
+          "condition_est_computed": true,
+          "condition_est_gate_value": 49.43641587287494,
+          "condition_est_max": 49.43641587287494,
+          "constraint_residual_norm_max": 0.0,
+          "residual_nonfinite_count": 0,
+          "residual_norm_max": 9.361707808824289e-15,
+          "warnings_count": 0
+        },
+        "violations": []
+      },
+      "VV": {
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "passed": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied",
+        "thresholds": {
+          "condition_est_max": 1000000.0,
+          "constraint_residual_norm_max": 1e-08,
+          "residual_norm_max": 1e-06,
+          "warnings_max": 10
+        },
+        "values": {
+          "condition_est_computed": true,
+          "condition_est_gate_value": 38.85792455831615,
+          "condition_est_max": 38.85792455831615,
+          "constraint_residual_norm_max": 0.0,
+          "residual_nonfinite_count": 0,
+          "residual_norm_max": 2.0861977272520797e-14,
+          "warnings_count": 0
+        },
+        "violations": []
+      }
+    },
+    "passed": true,
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+  },
+  "runtime_profile": {
+    "wall_seconds": 1.7646519359986996,
+    "stage_seconds": {
+      "condition_scaling": 0.002075417993182782,
+      "rhs_solve": 0.017697600003884872,
+      "condition_estimation": 0.014788746004342102,
+      "operators": 1.1324460089999775,
+      "far_field": 0.0076624159919447266,
+      "factorization": 0.0037615230030496605,
+      "rhs_compression": 0.03900633299781475,
+      "linear_solve": 0.03735897499791463,
+      "excitation": 0.04867930099135265,
+      "mesh_certification": 0.009400391994859092
+    },
+    "stage_calls": {
+      "condition_scaling": 16,
+      "rhs_solve": 16,
+      "condition_estimation": 16,
+      "operators": 8,
+      "far_field": 64,
+      "factorization": 16,
+      "rhs_compression": 16,
+      "linear_solve": 16,
+      "excitation": 16,
+      "mesh_certification": 8
+    },
+    "process_tree_incomplete_samples": 0,
+    "stage_semantics": "Fresh execution only. Nested stages may overlap.",
+    "memory_semantics": "Process samples from this run; includes other work in the process.",
+    "process_tree_memory_semantics": "Process-tree RSS may count shared pages more than once.",
+    "sampled_peak_process_rss_bytes": 111472640,
+    "sampled_peak_process_tree_rss_bytes": 95600640,
+    "sampled_peak_process_tree_private_bytes": null
+  },
+  "published": true,
+  "seconds": 2.348696018998453
+}

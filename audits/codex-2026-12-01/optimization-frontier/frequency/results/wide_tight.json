@@ -1,0 +1,105 @@
+{
+  "geometry": "notch",
+  "lo": 2.0,
+  "hi": 15.0,
+  "target": 0.0001,
+  "mode": "candidate",
+  "replay": true,
+  "solved": 65,
+  "interpolated": 0,
+  "intervals": [
+    {
+      "start": 0,
+      "stop": 64,
+      "check_error": 2.3908843939988884,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 32,
+      "check_error": 1.4335423914888747,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 16,
+      "check_error": 0.26694172208021694,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 8,
+      "check_error": 0.032917587045113585,
+      "accepted": false
+    },
+    {
+      "start": 8,
+      "stop": 16,
+      "check_error": 0.005247233618271562,
+      "accepted": false
+    },
+    {
+      "start": 16,
+      "stop": 32,
+      "check_error": 0.06202359904798037,
+      "accepted": false
+    },
+    {
+      "start": 16,
+      "stop": 24,
+      "check_error": 0.002355586438881336,
+      "accepted": false
+    },
+    {
+      "start": 24,
+      "stop": 32,
+      "check_error": 0.0021548663688888367,
+      "accepted": false
+    },
+    {
+      "start": 32,
+      "stop": 64,
+      "check_error": 0.7178443372347776,
+      "accepted": false
+    },
+    {
+      "start": 32,
+      "stop": 48,
+      "check_error": 0.054096047265544595,
+      "accepted": false
+    },
+    {
+      "start": 32,
+      "stop": 40,
+      "check_error": 0.0020456752755277025,
+      "accepted": false
+    },
+    {
+      "start": 40,
+      "stop": 48,
+      "check_error": 0.0025771437846184827,
+      "accepted": false
+    },
+    {
+      "start": 48,
+      "stop": 64,
+      "check_error": 0.05119618570728308,
+      "accepted": false
+    },
+    {
+      "start": 48,
+      "stop": 56,
+      "check_error": 0.0019374409503485448,
+      "accepted": false
+    },
+    {
+      "start": 56,
+      "stop": 64,
+      "check_error": 0.0019070208047802636,
+      "accepted": false
+    }
+  ],
+  "cpu_s": 0.169240012,
+  "wall_s": 0.16923864699856495,
+  "peak_mib": 28.96484375
+}

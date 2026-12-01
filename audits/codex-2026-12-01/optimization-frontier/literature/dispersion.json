@@ -1,0 +1,26 @@
+{
+  "12": {
+    "max_pair_relative_S_K": [
+      0.018274141339105012,
+      0.018370778941189353
+    ],
+    "worst_frequency_GHz": 10.36,
+    "nearest_train_to_material_line_GHz": 0.2245437312893781
+  },
+  "24": {
+    "max_pair_relative_S_K": [
+      0.01820475030080001,
+      0.018302412311663453
+    ],
+    "worst_frequency_GHz": 10.37,
+    "nearest_train_to_material_line_GHz": 0.5242800539749144
+  },
+  "32": {
+    "max_pair_relative_S_K": [
+      0.017966822763255553,
+      0.018063590841986353
+    ],
+    "worst_frequency_GHz": 10.379999999999999,
+    "nearest_train_to_material_line_GHz": 0.2221101492680564
+  }
+}

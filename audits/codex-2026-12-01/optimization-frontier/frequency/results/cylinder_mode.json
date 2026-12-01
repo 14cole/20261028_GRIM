@@ -1,0 +1,60 @@
+{
+  "attempts": [
+    {
+      "n": 4,
+      "fstar": 2.961009424860684,
+      "solved": 53,
+      "error": 7.35109478306739e-05
+    },
+    {
+      "n": 5,
+      "fstar": 3.437899582122791,
+      "solved": 53,
+      "error": 4.297952692265611e-05
+    },
+    {
+      "n": 6,
+      "fstar": 3.904855851323562,
+      "solved": 47,
+      "error": 2.7452047972205876e-05
+    },
+    {
+      "n": 7,
+      "fstar": 4.364827551973184,
+      "solved": 57,
+      "error": 1.395649243135911e-05
+    },
+    {
+      "n": 8,
+      "fstar": 4.8195016673092566,
+      "solved": 51,
+      "error": 0.000178997837232982
+    },
+    {
+      "n": 9,
+      "fstar": 5.269952144286019,
+      "solved": 13,
+      "error": 1.0795985224930456
+    }
+  ],
+  "order": 9,
+  "radius_m": 0.03,
+  "epsilon": 16.0,
+  "fstar_GHz": 5.269952144286019,
+  "step_GHz": 0.001,
+  "alignment_index": 29,
+  "solved": 13,
+  "max_relative_error": 1.0795985224930456,
+  "windows": [
+    {
+      "start": 0,
+      "stop": 32,
+      "observed_change": 0.00013507152550811392,
+      "worst_index": 29,
+      "worst_error": 1.0795985224930456
+    }
+  ],
+  "series_padding_change": 0.0,
+  "perturb_radius_1e_12": 7.048868487232927e-05,
+  "width_relative_difference": 1.3770635615959265e-08
+}

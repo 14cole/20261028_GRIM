@@ -1,0 +1,51 @@
+{
+  "flat": {
+    "stock": 36,
+    "candidate": 6,
+    "arcs": 3,
+    "graded_vertices": 2,
+    "material_lookups": 6
+  },
+  "repeated_and_distinct": {
+    "stock": 36,
+    "candidate": 15,
+    "arcs": 3,
+    "graded_vertices": 3,
+    "material_lookups": 6
+  },
+  "all_distinct": {
+    "stock": 36,
+    "candidate": 36,
+    "arcs": 3,
+    "graded_vertices": 3,
+    "material_lookups": 6
+  },
+  "outside_table": {
+    "stock": 24,
+    "candidate": 15,
+    "arcs": 3,
+    "graded_vertices": 3,
+    "material_lookups": 4
+  },
+  "single_tone": {
+    "stock": 6,
+    "candidate": 6,
+    "arcs": 3,
+    "graded_vertices": 2,
+    "material_lookups": 1
+  },
+  "multiple_wall_arcs": {
+    "stock": 48,
+    "candidate": 8,
+    "arcs": 4,
+    "graded_vertices": 3,
+    "material_lookups": 0
+  },
+  "no_frequency": {
+    "stock": 6,
+    "candidate": 6,
+    "arcs": 3,
+    "graded_vertices": 0,
+    "material_lookups": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mode": "base",
+  "fixture": "airfoil",
+  "wall_seconds": 12.088514189999842,
+  "cpu_seconds": 11.992247188,
+  "rss_mib": 211.37890625,
+  "profile": false,
+  "counters": {},
+  "ok": true
+}

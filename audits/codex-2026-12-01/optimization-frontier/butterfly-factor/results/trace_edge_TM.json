@@ -1,0 +1,162 @@
+{
+  "depth": 2,
+  "local_fraction": 0.7,
+  "parts": [
+    "exterior_field",
+    "interior_field",
+    "exterior_flux",
+    "interior_flux"
+  ],
+  "ordinary_ranks": [
+    65,
+    96,
+    192,
+    97
+  ],
+  "BF_storage": [
+    {
+      "initial": 414720,
+      "final": 347136,
+      "transfers": [
+        144240,
+        122800
+      ],
+      "total": 1028896,
+      "array_and_container_bytes": 1032936
+    },
+    {
+      "initial": 525312,
+      "final": 457728,
+      "transfers": [
+        232960,
+        206688
+      ],
+      "total": 1422688,
+      "array_and_container_bytes": 1426728
+    },
+    {
+      "initial": 1327104,
+      "final": 1428480,
+      "transfers": [
+        1958080,
+        2093088
+      ],
+      "total": 6806752,
+      "array_and_container_bytes": 6810792
+    },
+    {
+      "initial": 531456,
+      "final": 457728,
+      "transfers": [
+        235696,
+        206688
+      ],
+      "total": 1431568,
+      "array_and_container_bytes": 1435608
+    }
+  ],
+  "factor_bytes": {
+    "butterfly": 10689904,
+    "ordinary": 11059200
+  },
+  "construction": {
+    "butterfly": {
+      "wall_s": 2.104550181000377,
+      "cpu_s": 2.0839292360000004
+    },
+    "ordinary_svd_including_check": {
+      "wall_s": 1.971683383002528,
+      "cpu_s": 1.967495015
+    }
+  },
+  "error": {
+    "butterfly": {
+      "coupled": 7.48727755004798e-13,
+      "exterior_field": 5.735006587338817e-13,
+      "interior_field": 5.452784323506804e-13,
+      "exterior_flux": 9.716362792841806e-13,
+      "interior_flux": 6.134345707407626e-13
+    },
+    "ordinary": {
+      "coupled": 9.456773927626391e-13,
+      "exterior_field": 9.131275613248429e-13,
+      "interior_field": 7.291140296892475e-13,
+      "exterior_flux": 9.972206472256754e-13,
+      "interior_flux": 3.239902063092789e-13
+    }
+  },
+  "application": {
+    "columns": 180,
+    "seed": 120126,
+    "median_cpu_s": {
+      "butterfly": 0.02497620200000039,
+      "ordinary": 0.025868918999999657
+    },
+    "median_wall_s": {
+      "butterfly": 0.024970610000309534,
+      "ordinary": 0.025862684000458103
+    },
+    "repeats": {
+      "butterfly": [
+        {
+          "wall_s": 0.02288576199862291,
+          "cpu_s": 0.02288847400000016
+        },
+        {
+          "wall_s": 0.022527732002345147,
+          "cpu_s": 0.022523297999999414
+        },
+        {
+          "wall_s": 0.024970610000309534,
+          "cpu_s": 0.02497620200000039
+        },
+        {
+          "wall_s": 0.02292864099945291,
+          "cpu_s": 0.022922134999999955
+        },
+        {
+          "wall_s": 0.03354369199951179,
+          "cpu_s": 0.033550503999999925
+        },
+        {
+          "wall_s": 0.03672594900126569,
+          "cpu_s": 0.03673262099999963
+        },
+        {
+          "wall_s": 0.03611956099848612,
+          "cpu_s": 0.03612635600000047
+        }
+      ],
+      "ordinary": [
+        {
+          "wall_s": 0.01787575799971819,
+          "cpu_s": 0.01788106700000025
+        },
+        {
+          "wall_s": 0.023553186001663562,
+          "cpu_s": 0.023559596000000127
+        },
+        {
+          "wall_s": 0.01956325200080755,
+          "cpu_s": 0.01956795400000022
+        },
+        {
+          "wall_s": 0.0331275819989969,
+          "cpu_s": 0.03313503800000017
+        },
+        {
+          "wall_s": 0.03205724500003271,
+          "cpu_s": 0.03206474100000012
+        },
+        {
+          "wall_s": 0.0324580340020475,
+          "cpu_s": 0.03246582500000006
+        },
+        {
+          "wall_s": 0.025862684000458103,
+          "cpu_s": 0.025868918999999657
+        }
+      ]
+    }
+  }
+}

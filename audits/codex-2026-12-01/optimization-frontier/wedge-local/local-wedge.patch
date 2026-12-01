@@ -1,0 +1,23 @@
+--- a/tools/GHOST/ghost_backend/twod/geometry.py
++++ b/tools/GHOST/ghost_backend/twod/geometry.py
+@@ -1160,10 +1160,18 @@
+                     arcs.append((True, run))
+         nu = 1.0
+         for walled, run in arcs:
++            evaluated = set() if len(frequencies) > 1 else None
+             for freq in frequencies:
+                 for pol, slot in (("TM", 0), ("TE", 1)):
+-                    nu = min(nu, _wedge_exponent(
+-                        [(w, k_values(m, freq)[slot]) for w, m in run], walled, pol))
++                    sectors = tuple((w, k_values(m, freq)[slot]) for w, m in run)
++                    if evaluated is not None:
++                        # All medium lookups still run; identical ordered sectors
++                        # have the same exponent for this arc and polarization.
++                        signature = (pol, sectors)
++                        if signature in evaluated:
++                            continue
++                        evaluated.add(signature)
++                    nu = min(nu, _wedge_exponent(sectors, walled, pol))
+         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
+             result[key] = (nu, scale)
+     return result

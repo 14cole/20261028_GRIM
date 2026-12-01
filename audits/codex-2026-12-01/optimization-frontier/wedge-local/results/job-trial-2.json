@@ -1,0 +1,65 @@
+{
+  "wall_seconds": 6.500434379999206,
+  "peak_mib": 108.21875,
+  "calls": 130,
+  "meshes": [
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ],
+    [
+      170,
+      "d1b9698671b65cc8242be0a30a3544b818c1c67ad22345003d4fbcb234ad3c97"
+    ]
+  ],
+  "information": [
+    "Mesh topology cached using the shortest referenced-material wavelength across the requested frequencies and the 15 GHz reference (170 panels, 170 nodes). Reusing for 1 frequencies."
+  ],
+  "warnings": [],
+  "quality": true,
+  "mesh_certified": false
+}

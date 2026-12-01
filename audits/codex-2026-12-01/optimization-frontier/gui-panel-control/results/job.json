@@ -1,0 +1,127 @@
+{
+  "pid": 16356,
+  "frequencies": [
+    2.0,
+    2.6,
+    3.2,
+    3.8
+  ],
+  "angles": 180,
+  "profile": {
+    "solver_method": "auto",
+    "lu_precision": "double",
+    "execution_options": {
+      "version": 1,
+      "factorization": "automatic",
+      "mesh_strategy": "adaptive",
+      "basis_order": 1,
+      "mesh_grading": true,
+      "enforce_mesh_density": true,
+      "compressed_storage_mib": 0,
+      "ram_budget_gib": null,
+      "temporary_directory": "",
+      "assembly_threads": "auto",
+      "blas_threads": "auto",
+      "rhs_compression": "auto",
+      "angle_batch_size": 256,
+      "assembly_tile": 0,
+      "far_quadrature_order": 0,
+      "far_grading": true,
+      "dense_residual_storage": "auto",
+      "compressed_far_method": "full"
+    }
+  },
+  "quality": {
+    "residual_norm_max": 1e-06,
+    "condition_est_max": 1000000.0,
+    "warnings_max": 10
+  },
+  "mesh_convergence_certified": true,
+  "panel_count": 132,
+  "quality_gate": {
+    "passed": true,
+    "channels": {
+      "VV": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 2.0861977272520797e-14,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 38.85792455831615,
+          "condition_est_gate_value": 38.85792455831615,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+      },
+      "HH": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 9.361707808824289e-15,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 49.43641587287494,
+          "condition_est_gate_value": 49.43641587287494,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_and_mesh_convergence",
+        "mesh_convergence_certified": true,
+        "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+      }
+    },
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+  },
+  "runtime_profile": {
+    "wall_seconds": 2.023418644999765,
+    "stage_seconds": {
+      "far_field": 0.00869789899297757,
+      "rhs_compression": 0.03796325500661624,
+      "linear_solve": 0.03644740500021726,
+      "factorization": 0.004379281002911739,
+      "rhs_solve": 0.015735985994979274,
+      "operators": 1.1894964989987784,
+      "condition_scaling": 0.0020677120046457276,
+      "excitation": 0.05148875099985162,
+      "mesh_certification": 0.01585219100161339,
+      "condition_estimation": 0.015246489998389734
+    },
+    "stage_calls": {
+      "far_field": 64,
+      "rhs_compression": 16,
+      "linear_solve": 16,
+      "factorization": 16,
+      "rhs_solve": 16,
+      "operators": 8,
+      "condition_scaling": 16,
+      "excitation": 16,
+      "mesh_certification": 8,
+      "condition_estimation": 16
+    },
+    "process_tree_incomplete_samples": 0,
+    "stage_semantics": "Fresh execution only. Nested stages may overlap.",
+    "memory_semantics": "Process samples from this run; includes other work in the process.",
+    "process_tree_memory_semantics": "Process-tree RSS may count shared pages more than once.",
+    "sampled_peak_process_rss_bytes": 110194688,
+    "sampled_peak_process_tree_rss_bytes": 94859264,
+    "sampled_peak_process_tree_private_bytes": null
+  },
+  "published": true,
+  "seconds": 2.070562954999332
+}

@@ -1,0 +1,42 @@
+{
+  "fixed_candidate_moved vs fixed_stock_moved": {
+    "VV": 3.5791118015842503e-13,
+    "HH": 3.99833726873785e-13
+  },
+  "fixed_candidate_origin vs fixed_stock_origin": {
+    "VV": 1.625150364544958e-14,
+    "HH": 5.241237565325076e-15
+  },
+  "fixed_stock_moved vs fixed_stock_origin": {
+    "VV": 4.538450093401342e-13,
+    "HH": 4.3889082003161057e-13
+  },
+  "fixed_candidate_moved vs fixed_candidate_origin": {
+    "VV": 6.671595313465836e-13,
+    "HH": 6.533948434980022e-13
+  },
+  "fixed_revised_moved vs fixed_candidate_moved": {
+    "VV": 0.0,
+    "HH": 0.0
+  },
+  "automatic_candidate_moved vs automatic_stock_moved": {
+    "VV": 3.4120431790615407e-13,
+    "HH": 4.0960799971229606e-13
+  },
+  "automatic_candidate_origin vs automatic_stock_origin": {
+    "VV": 2.1433095101186536e-14,
+    "HH": 7.071437588703439e-15
+  },
+  "automatic_stock_moved vs automatic_stock_origin": {
+    "VV": 4.271220812249224e-13,
+    "HH": 4.4153726255162527e-13
+  },
+  "automatic_candidate_moved vs automatic_candidate_origin": {
+    "VV": 6.201407280359964e-13,
+    "HH": 6.655693083994779e-13
+  },
+  "automatic_revised_moved vs automatic_candidate_moved": {
+    "VV": 0.0,
+    "HH": 0.0
+  }
+}

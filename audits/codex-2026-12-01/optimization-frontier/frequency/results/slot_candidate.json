@@ -1,0 +1,80 @@
+{
+  "geometry": "slot",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.001,
+  "mode": "candidate",
+  "replay": false,
+  "solved": 41,
+  "interpolated": 24,
+  "intervals": [
+    {
+      "start": 0,
+      "stop": 64,
+      "check_error": 0.3170976453261913,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 32,
+      "check_error": 0.16366484984963695,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 16,
+      "check_error": 0.008674929014460635,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 8,
+      "check_error": 2.4064391394147864e-05,
+      "accepted": true
+    },
+    {
+      "start": 8,
+      "stop": 16,
+      "check_error": 0.0014664081453645522,
+      "accepted": false
+    },
+    {
+      "start": 16,
+      "stop": 32,
+      "check_error": 0.05504215131597547,
+      "accepted": false
+    },
+    {
+      "start": 16,
+      "stop": 24,
+      "check_error": 0.009866198558424296,
+      "accepted": false
+    },
+    {
+      "start": 24,
+      "stop": 32,
+      "check_error": 0.00019131981501699152,
+      "accepted": true
+    },
+    {
+      "start": 32,
+      "stop": 64,
+      "check_error": 0.0006303744054305152,
+      "accepted": false
+    },
+    {
+      "start": 32,
+      "stop": 48,
+      "check_error": 8.075887462674808e-05,
+      "accepted": true
+    },
+    {
+      "start": 48,
+      "stop": 64,
+      "check_error": 2.470314903873762e-06,
+      "accepted": true
+    }
+  ],
+  "wall_s": 21.26797562399952,
+  "peak_mib": 99.4296875
+}

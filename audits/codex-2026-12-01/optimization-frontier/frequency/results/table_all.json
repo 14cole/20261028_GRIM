@@ -1,0 +1,13 @@
+{
+  "geometry": "tabulated",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.001,
+  "mode": "all",
+  "replay": false,
+  "solved": 65,
+  "interpolated": 0,
+  "intervals": [],
+  "wall_s": 6.223787805000029,
+  "peak_mib": 119.06640625
+}

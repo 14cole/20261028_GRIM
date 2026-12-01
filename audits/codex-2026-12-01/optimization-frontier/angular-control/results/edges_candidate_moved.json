@@ -1,0 +1,26 @@
+{
+  "empty": {
+    "error": "IndexError",
+    "message": "list index out of range"
+  },
+  "all_masked": {
+    "shapes": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "norms": [
+      0.0,
+      0.0
+    ]
+  },
+  "wrong_mask": {
+    "error": "ValueError",
+    "message": "Element mask size does not match mesh"
+  }
+}

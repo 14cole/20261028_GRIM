@@ -1,0 +1,47 @@
+{
+  "geometry": "dielectric-star32k",
+  "base_wavenumber": 320,
+  "interior_permittivity": [
+    3.0,
+    -0.08
+  ],
+  "full_list": {
+    "node": 3,
+    "depth": 3,
+    "row_count": 4096,
+    "column_count": 12288,
+    "partner_sizes": [
+      4096,
+      4096,
+      4096
+    ]
+  },
+  "sample_shape": [
+    1536,
+    1536
+  ],
+  "sample_seeds": [
+    20261201,
+    20261202
+  ],
+  "values": {
+    "TE": {
+      "scaling": "galerkin_physical_units_v1",
+      "oracle_init_seconds": 0.09917885799950454,
+      "exact_query_seconds": 5.808187413997075,
+      "oracle_calls": 4,
+      "exact_coefficients": 2359296
+    },
+    "TM": {
+      "scaling": "galerkin_physical_units_v1",
+      "oracle_init_seconds": 0.10037505399668589,
+      "exact_query_seconds": 5.211790848999954,
+      "oracle_calls": 4,
+      "exact_coefficients": 2359296
+    }
+  },
+  "setup_geometry_tree_seconds": 0.2545520710009441,
+  "BLAS_threads": 1,
+  "wall_seconds": 11.563321034998808,
+  "process_peak_MiB": 298.02734375
+}

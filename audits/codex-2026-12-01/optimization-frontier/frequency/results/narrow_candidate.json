@@ -1,0 +1,20 @@
+{
+  "geometry": "notch",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.001,
+  "mode": "candidate",
+  "replay": false,
+  "solved": 7,
+  "interpolated": 58,
+  "intervals": [
+    {
+      "start": 0,
+      "stop": 64,
+      "check_error": 0.00019506294386302192,
+      "accepted": true
+    }
+  ],
+  "wall_s": 11.227869123998971,
+  "peak_mib": 96.46875
+}

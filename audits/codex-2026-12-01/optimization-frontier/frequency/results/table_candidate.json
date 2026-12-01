@@ -1,0 +1,20 @@
+{
+  "geometry": "tabulated",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.001,
+  "mode": "candidate",
+  "replay": false,
+  "solved": 7,
+  "interpolated": 58,
+  "intervals": [
+    {
+      "start": 0,
+      "stop": 64,
+      "check_error": 3.273900328085482e-05,
+      "accepted": true
+    }
+  ],
+  "wall_s": 1.2681898880000517,
+  "peak_mib": 83.01171875
+}

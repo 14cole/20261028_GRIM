@@ -1,0 +1,85 @@
+{
+  "freq_GHz": 2,
+  "degree": 2,
+  "input_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+  "coarsening": 8.0,
+  "panel_preflight": 640,
+  "boundaries": 19,
+  "material_index": 22.32808884790092,
+  "material_flags": [
+    1,
+    2
+  ],
+  "wavelength_m": 0.006713347927854195,
+  "backend": "compressed",
+  "rhs_compression": "auto",
+  "metadata": {
+    "panel_count": 638,
+    "polynomial_degree": 2,
+    "dense_largest_system": 1966,
+    "linear_backend": "cpu_hmatrix",
+    "condition_est_max": 5164.551756620123,
+    "residual_norm_max": 7.438426087158748e-14,
+    "quality_gate": {
+      "passed": true,
+      "channels": {
+        "VV": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 6.67749922309061e-14,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 2046.9861934153162,
+            "condition_est_gate_value": 2046.9861934153162,
+            "condition_est_computed": true,
+            "warnings_count": 1
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        },
+        "HH": {
+          "passed": true,
+          "thresholds": {
+            "residual_norm_max": 1e-06,
+            "constraint_residual_norm_max": 1e-08,
+            "condition_est_max": 1000000.0,
+            "warnings_max": 10
+          },
+          "values": {
+            "residual_norm_max": 7.438426087158748e-14,
+            "residual_nonfinite_count": 0,
+            "constraint_residual_norm_max": 0.0,
+            "condition_est_max": 5164.551756620123,
+            "condition_est_gate_value": 5164.551756620123,
+            "condition_est_computed": true,
+            "warnings_count": 1
+          },
+          "violations": [],
+          "certification_scope": "discrete_linear_system_residual_and_condition",
+          "mesh_convergence_certified": false,
+          "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+        }
+      },
+      "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+    },
+    "warnings": [
+      "Geometry contains 4 high-degree node(s) (>2 connected primitives)."
+    ]
+  },
+  "linux_mapped_libraries": [
+    "libghost_far.so",
+    "libghost_table.so",
+    "libscipy_openblas-6cdc3b4a.so",
+    "libscipy_openblas64_-fdde5778.so"
+  ],
+  "ok": true,
+  "solve_wall_s": 11.540182748998632
+}

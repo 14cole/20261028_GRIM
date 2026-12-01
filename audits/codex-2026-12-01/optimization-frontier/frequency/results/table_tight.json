@@ -1,0 +1,33 @@
+{
+  "geometry": "tabulated",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.0001,
+  "mode": "candidate",
+  "replay": true,
+  "solved": 13,
+  "interpolated": 52,
+  "intervals": [
+    {
+      "start": 0,
+      "stop": 64,
+      "check_error": 3.273900328085482e-05,
+      "accepted": false
+    },
+    {
+      "start": 0,
+      "stop": 32,
+      "check_error": 7.011313890289244e-07,
+      "accepted": true
+    },
+    {
+      "start": 32,
+      "stop": 64,
+      "check_error": 1.3252102072649478e-06,
+      "accepted": true
+    }
+  ],
+  "cpu_s": 0.189228855,
+  "wall_s": 0.1894884319990524,
+  "peak_mib": 28.96484375
+}

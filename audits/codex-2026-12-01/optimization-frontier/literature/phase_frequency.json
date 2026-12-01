@@ -1,0 +1,232 @@
+{
+  "air": {
+    "medium": [
+      1.0,
+      0.0
+    ],
+    "pairs": 64,
+    "held_out_frequencies": 63,
+    "max_separation_m": 5.9568767156757705,
+    "direct_heldout_seconds": 1.8855752480012598,
+    "shipping_block_crosscheck": 9.532337760341104e-15,
+    "trials": {
+      "4": {
+        "train_seconds": 0.12127614199926029,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.51840871250561,
+            2.4867714756333155
+          ],
+          "eval_seconds": 0.0019249399992986582
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            0.010042004420026673,
+            0.009968359795678833
+          ],
+          "eval_seconds": 0.005761460000940133
+        }
+      },
+      "8": {
+        "train_seconds": 0.2400184870020894,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.7300837427269906,
+            2.890886784128081
+          ],
+          "eval_seconds": 0.008220854000683175
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            3.8163701766443994e-05,
+            3.821844416697673e-05
+          ],
+          "eval_seconds": 0.002100038997014053
+        }
+      },
+      "12": {
+        "train_seconds": 0.5394342750005308,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.9929478095888427,
+            2.747992607891279
+          ],
+          "eval_seconds": 0.013176755997847067
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            8.076641186024751e-08,
+            8.092389986399921e-08
+          ],
+          "eval_seconds": 0.0026271269998687785
+        }
+      },
+      "16": {
+        "train_seconds": 0.5694937259977451,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.7265864343716713,
+            2.717534443387521
+          ],
+          "eval_seconds": 0.0018450710012984928
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            1.349923366658526e-10,
+            1.3526033085810094e-10
+          ],
+          "eval_seconds": 0.006730036999215372
+        }
+      },
+      "24": {
+        "train_seconds": 0.7449755380002898,
+        "plain": {
+          "max_pair_relative_S_K": [
+            3.0225307581287915,
+            3.0222237213846017
+          ],
+          "eval_seconds": 0.001922355997521663
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            2.1660896187324954e-13,
+            2.1627004978522905e-13
+          ],
+          "eval_seconds": 0.007522010000684531
+        }
+      },
+      "32": {
+        "train_seconds": 1.0002926920024038,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.918526481433125,
+            2.8817928811863336
+          ],
+          "eval_seconds": 0.005383801002608379
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            2.1011849055003906e-13,
+            2.1018991681878347e-13
+          ],
+          "eval_seconds": 0.011618327000178397
+        }
+      }
+    }
+  },
+  "lossy_dielectric": {
+    "medium": [
+      1.78,
+      -0.045
+    ],
+    "pairs": 64,
+    "held_out_frequencies": 63,
+    "max_separation_m": 5.942294295578949,
+    "direct_heldout_seconds": 2.782302913001331,
+    "shipping_block_crosscheck": 2.219436693631506e-15,
+    "trials": {
+      "4": {
+        "train_seconds": 0.20372281200252473,
+        "plain": {
+          "max_pair_relative_S_K": [
+            2.5208837361509956e+29,
+            3.412973069749743e+28
+          ],
+          "eval_seconds": 0.010343311998440186
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            0.010058633047588729,
+            0.010014432152398611
+          ],
+          "eval_seconds": 0.002278455998748541
+        }
+      },
+      "8": {
+        "train_seconds": 0.8158481560021755,
+        "plain": {
+          "max_pair_relative_S_K": [
+            3.1153785385842548e+29,
+            4.372245299474275e+28
+          ],
+          "eval_seconds": 0.021565207000094233
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            3.831816974406353e-05,
+            3.846275786499863e-05
+          ],
+          "eval_seconds": 0.002474048000294715
+        }
+      },
+      "12": {
+        "train_seconds": 0.6354093500012823,
+        "plain": {
+          "max_pair_relative_S_K": [
+            9.593401013973122e+28,
+            1.418728575898454e+28
+          ],
+          "eval_seconds": 0.012531929001852404
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            8.129270854050365e-08,
+            8.173153053313001e-08
+          ],
+          "eval_seconds": 0.008188767998944968
+        }
+      },
+      "16": {
+        "train_seconds": 0.9838972449979337,
+        "plain": {
+          "max_pair_relative_S_K": [
+            1.3281052263238514e+29,
+            1.7535851395682444e+28
+          ],
+          "eval_seconds": 0.007671145998756401
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            1.3618736740941398e-10,
+            1.3706122752755435e-10
+          ],
+          "eval_seconds": 0.015250721000484191
+        }
+      },
+      "24": {
+        "train_seconds": 1.575587216000713,
+        "plain": {
+          "max_pair_relative_S_K": [
+            6.075160328440974e+28,
+            7.69794306722188e+27
+          ],
+          "eval_seconds": 0.01196273499954259
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            4.71737069323657e-13,
+            4.716407711600959e-13
+          ],
+          "eval_seconds": 0.013470414000039455
+        }
+      },
+      "32": {
+        "train_seconds": 1.635019323999586,
+        "plain": {
+          "max_pair_relative_S_K": [
+            1.682912679651759e+29,
+            2.373850928852943e+28
+          ],
+          "eval_seconds": 0.012746202999551315
+        },
+        "dephased": {
+          "max_pair_relative_S_K": [
+            4.5299051349018166e-13,
+            4.529695100951935e-13
+          ],
+          "eval_seconds": 0.17816518299878226
+        }
+      }
+    }
+  }
+}

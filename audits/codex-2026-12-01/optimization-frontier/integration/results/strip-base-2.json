@@ -1,0 +1,22 @@
+{
+  "strips": 5,
+  "cells": 20,
+  "ghz": 2.0,
+  "basis_order": 1,
+  "angles": 180,
+  "threads": 1,
+  "native_near": true,
+  "instrumented": false,
+  "python": "3.12.14",
+  "ok": true,
+  "panels": 210,
+  "unknowns": 420,
+  "residual": 6.938021441454344e-14,
+  "degree": 1,
+  "backend": "cpu",
+  "field_peak": {
+    "TE": 0.14536974650551135,
+    "TM": 0.1460252338648611
+  },
+  "inside_seconds": 25.244123837997904
+}

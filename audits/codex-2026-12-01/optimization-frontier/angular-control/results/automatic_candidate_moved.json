@@ -1,0 +1,57 @@
+{
+  "method": "automatic",
+  "translation": [
+    13.25,
+    -27.5
+  ],
+  "GHz": 2.45,
+  "angles": 241,
+  "native_linux": true,
+  "panel_count": 432,
+  "linear_backend": "cpu",
+  "polynomial_degree": 1,
+  "mesh_convergence_certified": true,
+  "published_mesh": "fine",
+  "residual_norm_max": 5.4565209342170954e-14,
+  "sweep_compression": {
+    "VV": [
+      {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 241,
+        "solved_columns": 241,
+        "accepted_batches": 0,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 0.0,
+        "max_reconstructed_backward_error": 0.0,
+        "retained_basis_columns": 0,
+        "reused_basis_batches": 0,
+        "hint_probe": true,
+        "small_batches": 1
+      }
+    ],
+    "HH": [
+      {
+        "requested": "auto",
+        "method": "incremental_pivoted_qr",
+        "input_columns": 241,
+        "solved_columns": 241,
+        "accepted_batches": 0,
+        "fallback_batches": 0,
+        "fallback_columns": 0,
+        "max_rhs_error": 0.0,
+        "max_reconstructed_backward_error": 0.0,
+        "retained_basis_columns": 0,
+        "reused_basis_batches": 0,
+        "hint_probe": true,
+        "small_batches": 1
+      }
+    ]
+  },
+  "solver_method": "dense_lu_experimental_cpu",
+  "passed": true,
+  "fields": 241,
+  "seconds": 4.31270332799977,
+  "peak_mib": 114.44921875
+}

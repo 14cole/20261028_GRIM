@@ -1,0 +1,39 @@
+{
+  "mode": "base",
+  "fixture": "strip",
+  "wall_seconds": 29.880994472001476,
+  "cpu_seconds": 29.550290761,
+  "rss_mib": 101.08203125,
+  "profile": true,
+  "counters": {
+    "real-series": {
+      "calls": 253,
+      "points": 7354400,
+      "seconds": 0.7128524779999889
+    },
+    "real-fallback": {
+      "calls": 0,
+      "points": 0,
+      "seconds": 0.0
+    },
+    "other": {
+      "calls": 136,
+      "points": 6470298,
+      "seconds": 0.4643271139999854
+    }
+  },
+  "ok": true,
+  "far_budget": {
+    "calls": 2,
+    "pairs": 63552,
+    "tile_samples": 3114048,
+    "pair_samples": 2310100,
+    "far_cpu_s": 0.18681783200000046,
+    "optimistic_s": 0.050307530771800675,
+    "pair_bins": {
+      "7->5": 14104,
+      "7->6": 35804,
+      "7->7": 13644
+    }
+  }
+}

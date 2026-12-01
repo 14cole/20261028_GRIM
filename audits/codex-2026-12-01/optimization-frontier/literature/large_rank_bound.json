@@ -1,0 +1,48 @@
+{
+  "cap-only-65536.json": {
+    "source": "cap-only-65536.json",
+    "unknowns": 65536,
+    "lists": 502,
+    "rank_max": 722,
+    "rank_mean": 49.02988047808765,
+    "min_axes": 256,
+    "max_axes": [
+      8192,
+      36864
+    ],
+    "forward_bytes": 6448104144,
+    "far_bytes": 4901516944,
+    "near_bytes": 1271266768,
+    "far_payload_bytes": 4886188032,
+    "near_coefficients": 79298560,
+    "upper_low_factor_bytes": 1722212352,
+    "high_rank_payload_min_bytes": 3384282135,
+    "high_rank_payload_min_share_forward": 0.5248491741792191,
+    "high_rank_payload_min_share_far": 0.6904560717968621,
+    "max_inverse_rank": 562,
+    "inverse_bytes": 2539309456
+  },
+  "b32768-180-compressed-none.json": {
+    "source": "b32768-180-compressed-none.json",
+    "unknowns": 32768,
+    "lists": 246,
+    "rank_max": 159,
+    "rank_mean": 52.5609756097561,
+    "min_axes": 256,
+    "max_axes": [
+      4096,
+      18432
+    ],
+    "forward_bytes": 2006649760,
+    "far_bytes": 1333034816,
+    "near_bytes": 603063792,
+    "far_payload_bytes": 1326424064,
+    "near_coefficients": 37617664,
+    "upper_low_factor_bytes": 737320960,
+    "high_rank_payload_min_bytes": 836316014,
+    "high_rank_payload_min_share_forward": 0.4167722891512468,
+    "high_rank_payload_min_share_far": 0.6273774727876275,
+    "max_inverse_rank": 384,
+    "inverse_bytes": 974777536
+  }
+}

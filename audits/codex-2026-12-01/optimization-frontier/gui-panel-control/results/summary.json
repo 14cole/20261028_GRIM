@@ -1,0 +1,33 @@
+{
+  "seconds": 2.070562954999332,
+  "certified": true,
+  "n_calls": 16,
+  "n_pid": 1,
+  "n_contents": 7,
+  "per_pid": {
+    "16356": 16
+  },
+  "counts_by_role": {
+    "forecast": 8,
+    "solve": 8
+  },
+  "seconds_by_role": {
+    "forecast": 0.013790368997433688,
+    "solve": 0.016032720002840506
+  },
+  "all_build_seconds": 0.029823089000274194,
+  "forecasts_reused_by_solve": 8,
+  "hypothetical_forecast_handoff_saved_builder_seconds": 0.016032720002840506,
+  "maximum_duplicate_seconds_if_all_future_outputs_known": 0.01763896900229156,
+  "matches_distinct_inputs": [
+    [
+      [
+        2.0
+      ],
+      [
+        3.2
+      ],
+      84
+    ]
+  ]
+}

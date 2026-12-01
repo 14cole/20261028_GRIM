@@ -1,0 +1,13 @@
+{
+  "geometry": "slot",
+  "lo": 4.0,
+  "hi": 4.8,
+  "target": 0.001,
+  "mode": "all",
+  "replay": false,
+  "solved": 65,
+  "interpolated": 0,
+  "intervals": [],
+  "wall_s": 126.64550716499798,
+  "peak_mib": 127.54296875
+}

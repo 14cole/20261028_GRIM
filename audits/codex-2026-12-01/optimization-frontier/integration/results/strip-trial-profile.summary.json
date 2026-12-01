@@ -1,0 +1,26 @@
+{
+  "mode": "trial",
+  "fixture": "strip",
+  "wall_seconds": 42.51908942699811,
+  "cpu_seconds": 39.668260993,
+  "rss_mib": 101.08203125,
+  "profile": true,
+  "counters": {
+    "real-series": {
+      "calls": 253,
+      "points": 7354400,
+      "seconds": 0.3043009739999655
+    },
+    "real-fallback": {
+      "calls": 0,
+      "points": 0,
+      "seconds": 0.0
+    },
+    "other": {
+      "calls": 136,
+      "points": 6470298,
+      "seconds": 0.5440378020000072
+    }
+  },
+  "ok": true
+}

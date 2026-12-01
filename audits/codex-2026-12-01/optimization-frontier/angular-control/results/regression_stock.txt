@@ -1,0 +1,9 @@
+test_element_vs_batched_nonempty (__main__.IncidentLoads.test_element_vs_batched_nonempty) ... ok
+test_empty_object (__main__.IncidentLoads.test_empty_object) ... ok
+test_mask_and_buffer_validation (__main__.IncidentLoads.test_mask_and_buffer_validation) ... ok
+test_projection_cache_on_empty_and_mask (__main__.IncidentLoads.test_projection_cache_on_empty_and_mask) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK

@@ -1,0 +1,30 @@
+--- a/tools/GHOST/ghost_backend/twod/assembly/kernels.py
++++ b/tools/GHOST/ghost_backend/twod/assembly/kernels.py
+@@ -238,6 +238,9 @@
+     separately when observation coefficients are present).
+     """
+     dirs=directions(angles);ids,centers,edges,lengths,normals=geometry_arrays(mesh, element_mask)
++    origin = mesh.elements[0].p0
++    centers = centers - origin
++    common_phase = np.exp(1j * float(k) * (origin[0] * dirs[:, 0] + origin[1] * dirs[:, 1]))
+     fresh_u, fresh_dn = bu is None, bdn is None
+     if want_u and bu is None:bu=np.zeros((len(mesh.nodes),len(dirs)),dtype=np.complex128)
+     if want_dn and bdn is None:bdn=np.zeros((len(mesh.nodes),len(dirs)),dtype=np.complex128)
+@@ -267,7 +270,7 @@
+         part=slice(start,start+block)
+         def dot2(a):return a[:,0,None]*dirs[None,:,0]+a[:,1,None]*dirs[None,:,1]
+         if polynomial:
+-            moments_all = plane_wave_moments(centers[part], edges[part], lengths[part], k, dirs, ids.shape[1]-1)
++            moments_all = plane_wave_moments(centers[part], edges[part], lengths[part], k, dirs, ids.shape[1]-1) * common_phase
+             dn = 1j*float(k)*dot2(normals[part])
+             if plain_dn is not None:
+                 for local in range(ids.shape[1]):
+@@ -278,7 +281,7 @@
+                 if want_dn: np.add.at(bdn, ids[part, local], moments_all[:, local]*dn)
+             continue
+         f,fp=sinc_and_derivative(.5*float(k)*dot2(edges[part]))
+-        phase=lengths[part,None]*np.exp(1j*float(k)*dot2(centers[part]))
++        phase=lengths[part,None]*np.exp(1j*float(k)*dot2(centers[part])) * common_phase
+         i0=phase*(.5*f+1j*fp);i1=phase*(.5*f-1j*fp)
+         if want_u:
+             np.add.at(bu,ids[part,0],i0);np.add.at(bu,ids[part,1],i1)
