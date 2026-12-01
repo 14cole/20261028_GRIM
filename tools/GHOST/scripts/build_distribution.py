@@ -3,7 +3,7 @@
 Run from any directory with a Python that provides setuptools>=68 and wheel:
     python scripts/build_distribution.py --output /path/to/distributions
 The default wheel contains portable Python and C sources. --native builds and
-load-checks Windows DLLs or Linux shared objects on the release machine, then
+load-checks Windows, Linux or macOS shared libraries on the release machine and
 packages a wheel tagged for that platform; recipients do not need a compiler.
 """
 import argparse
@@ -46,14 +46,23 @@ def _load_builder(path, name):
     return module
 
 
-def native_platform_tag():
+def native_platform_tag(stage=None):
     system = platform.system().lower()
-    if system not in ('windows', 'linux'):
-        raise RuntimeError('Native releases support Windows and Linux only.')
-    tag = sysconfig.get_platform().replace('-', '_').replace('.', '_')
-    if not tag.startswith('win' if system == 'windows' else 'linux_'):
+    if system not in ('windows', 'linux', 'darwin'):
+        raise RuntimeError('Native releases support Windows, Linux and macOS.')
+    tag = sysconfig.get_platform()
+    if system == 'darwin':
+        arch = platform.machine().lower()
+        if not tag.startswith('macosx-') or arch not in ('arm64', 'x86_64'):
+            raise RuntimeError(f'Cannot tag macOS binaries for {tag}, {arch}.')
+        # A universal2 interpreter builds only its active architecture here.
+        tag = tag.rsplit('-', 1)[0] + '-' + arch
+        if stage is not None:
+            from wheel.macosx_libfile import calculate_macosx_platform_tag
+            return calculate_macosx_platform_tag(stage, tag)
+    elif not tag.replace('-', '_').startswith('win' if system == 'windows' else 'linux_'):
         raise RuntimeError(f'Cannot tag native libraries for this Python platform: {tag}')
-    return tag
+    return tag.replace('-', '_').replace('.', '_')
 
 
 def build_native(stage, *, compiler=None, no_openmp=False):
@@ -71,13 +80,13 @@ def build_native(stage, *, compiler=None, no_openmp=False):
         command.append('--no-openmp')
     subprocess.run(command, check=True, **twod._subprocess_options())
     system = platform.system().lower()
-    extension = '.dll' if system == 'windows' else '.so'
+    extension = {'windows': '.dll', 'linux': '.so', 'darwin': '.dylib'}[system]
     kernel = bor_dir/f'bor_stream_kernel.{system}-{platform.machine().lower()}{extension}'
     binaries.append(kernel)
     checked = {}
     for path in binaries:
         symbols = (bor.REQUIRED_SYMBOLS if path == kernel
-                   else twod.REQUIRED_SYMBOLS[path.stem.removeprefix('lib').removeprefix('ghost_')])
+                   else twod.REQUIRED_SYMBOLS[path.name.split('.', 1)[0].removeprefix('lib').removeprefix('ghost_')])
         twod.validate_library(path, symbols)
         checked[path.relative_to(stage).as_posix()] = dict(
             path=path, symbols=list(symbols), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
@@ -108,7 +117,7 @@ def write_native_wheel(portable, destination, binaries, *, tag=None):
         if name in payload:
             raise RuntimeError(f'Native library conflicts with an existing wheel member: {name}')
         if (not name.startswith(('ghost_backend/bor/native/', 'ghost_backend/twod/assembly/native/'))
-                or '..' in Path(name).parts or Path(name).suffix not in ('.dll', '.so')):
+                or '..' in Path(name).parts or Path(name).suffix not in ('.dll', '.so', '.dylib')):
             raise RuntimeError(f'Unexpected native library location: {name}')
         data = details['path'].read_bytes()
         if hashlib.sha256(data).hexdigest() != details['sha256']:
@@ -179,8 +188,9 @@ def main():
         native = None
         if args.native:
             binaries = build_native(stage, compiler=args.compiler, no_openmp=args.no_openmp)
-            wheel = write_native_wheel(wheel, artifacts_dir, binaries)
-            native = dict(platform=native_platform_tag(), libraries={
+            tag = native_platform_tag(stage)
+            wheel = write_native_wheel(wheel, artifacts_dir, binaries, tag=tag)
+            native = dict(platform=tag, libraries={
                 name: {key: value for key, value in detail.items() if key != 'path'}
                 for name, detail in binaries.items()})
         source = artifacts_dir/f'ghost-em2d-{version}-source.zip'

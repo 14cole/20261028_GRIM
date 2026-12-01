@@ -692,6 +692,8 @@ def _native_library_extensions(system_name: str) -> tuple[str, ...]:
     key = str(system_name).strip().lower()
     if key == "windows":
         return (".dll",)
+    if key == "darwin":
+        return (".dylib",)
     return (".so",)
 
 
@@ -729,7 +731,7 @@ def _native_results(
         found = sorted(
             path.name
             for path in (backend / "bor" / "native").glob("bor_stream_kernel.*")
-            if path.suffix.lower() in {".so", ".dll"}
+            if path.suffix.lower() in {".so", ".dll", ".dylib"}
         )
         extra = (f"Native files present: {', '.join(found)}.",) if found else ()
         results.append(
