@@ -36,6 +36,8 @@ if [[ -e .venv ]]; then
     fi
 else
     candidates=(python3.12 python3.13 python3.14 python3.11 python3)
+    candidates+=(/opt/homebrew/bin/python3.12 /usr/local/bin/python3.12
+                 /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12)
     if [[ -n "${GRIM_PYTHON:-}" ]]; then candidates=("$GRIM_PYTHON"); fi
     for candidate in "${candidates[@]}"; do
         if command -v "$candidate" >/dev/null 2>&1 && supported_python "$candidate"; then

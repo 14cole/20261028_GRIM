@@ -111,8 +111,8 @@ def check_numerics():
           f"and {calls['evaluate']} native table calls.")
 
 
-def check_gui():
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+def check_gui(platform_name="offscreen"):
+    os.environ["QT_QPA_PLATFORM"] = platform_name
     sys.path.insert(0, str(ROOT.parents[1]))
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
@@ -120,6 +120,8 @@ def check_gui():
 
     with TemporaryDirectory() as directory:
         app = QApplication([])
+        if app.platformName() != platform_name:
+            raise RuntimeError(f"Expected Qt platform {platform_name}, got {app.platformName()}")
         settings = QSettings(str(Path(directory) / "verify.ini"), QSettings.Format.IniFormat)
         window = GrimCutWindow(settings=settings)
         window.show()
@@ -129,7 +131,7 @@ def check_gui():
             raise RuntimeError(f"The embedded GHOST workspace failed to start: {window.ghost_integration.load_error}")
         window.close()
         app.processEvents()
-    print("GRIM and the embedded GHOST workspace started offscreen.")
+    print(f"GRIM and the embedded GHOST workspace started using {platform_name}.")
 
 
 def main():
