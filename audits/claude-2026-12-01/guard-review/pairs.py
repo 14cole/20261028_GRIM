@@ -2,7 +2,8 @@
 
   python pairs.py make <fixtures.npz>                        build the fixture table (seeded)
   python pairs.py ref <fixtures.npz> <out.npz> [i0 i1]       my reference for pairs i0..i1
-  GRIM_ROOT=<tree> python pairs.py run <fixtures.npz> <out.npz> <native|numpy> <single|batch>
+  GRIM_ROOT=<tree> python pairs.py run <fixtures.npz> <out.npz> <native|numpy> <single|batch> [part nparts every]
+  python pairs.py merge <out.npz> <part files...>
 The reference never imports GHOST: local frame in 60-digit arithmetic from the stored floats, then composite
 Gauss-Legendre graded dyadically toward the foot point (inner) and toward the ends and foot crossings (outer)."""
 import sys, json, time
@@ -11,8 +12,8 @@ from scipy.special import hankel2e, j0, j1, y0, y1
 import mpmath as mp
 mp.mp.dps = 60
 DEG = 3
-CAP = 4 << 30          # address-space cap for one shipping call
-LIMIT = 300.0          # seconds for one shipping call
+CAP = 3 << 30          # address-space cap for one shipping call
+LIMIT = 45.0           # seconds for one shipping call
 
 
 def motion(points, angle_deg, shift):
@@ -183,7 +184,7 @@ def run_ship(fx, out, kernels, mode):
         rng = np.random.default_rng(5); groups = [list(rng.permutation(v)) for v in keys.values()]
     import pickle, select, signal, resource
     def isolated(idx):
-        """One call in a forked child with a 4 GB address-space cap and a 300 s limit.  Returns (code, payload)."""
+        """One call in a forked child with a 3 GB address-space cap and a 45 s limit.  Returns (code, payload)."""
         rd, wr = os.pipe(); pid = os.fork()
         if pid == 0:
             os.close(rd); resource.setrlimit(resource.RLIMIT_AS, (CAP, CAP))
@@ -207,6 +208,8 @@ def run_ship(fx, out, kernels, mode):
             try: ans = pickle.loads(buf)
             except Exception: ans = (3, "killed, signal %d" % (st & 127))
         return ans
+    part, nparts, every = (int(x) for x in sys.argv[6:9]) if len(sys.argv) > 6 else (0, 1, 1)      # this worker's share; every-th pair only
+    groups = [g for g in groups if mode == "batch" or g[0] % every == 0][part::nparts]
     done = 0
     for idx in groups:
         t0 = time.perf_counter(); code, got = isolated(idx); d = int(rows[idx[0]]["degree"]) + 1
@@ -224,4 +227,10 @@ def run_ship(fx, out, kernels, mode):
 if __name__ == "__main__":
     if sys.argv[1] == "make": make(sys.argv[2])
     elif sys.argv[1] == "ref": run_ref(sys.argv[2], sys.argv[3], *(int(x) for x in sys.argv[4:6]))
+    elif sys.argv[1] == "merge":
+        z = [np.load(p) for p in sys.argv[3:]]; out = {key: z[0][key].copy() for key in z[0].files}
+        for a in z[1:]:
+            m = a["status"] != 0
+            for key in ("res", "status", "seconds"): out[key][m] = a[key][m]
+        np.savez(sys.argv[2], **out); print(sys.argv[2], "status counts", np.bincount(out["status"], minlength=6).tolist(), "seconds %.1f" % out["seconds"].sum())
     else: run_ship(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
