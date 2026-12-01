@@ -29,6 +29,11 @@ gate rejection. Even the usual explicit-N minimum of four panels per material
 wavelength is disabled for this runner. You own mesh convergence. The original
 geometry file is not edited.
 
+If a thin-gap integration reports `|k|L > 3`, refine the two panels named in
+the diagnostic. Here `L` is the longer panel length and `k` is the wavenumber
+in the material being evaluated. In geometry mode, increase the affected
+primitives' panel counts. In global mode, increase `PANELS_PER_WAVELENGTH`.
+
 ## Direct mesh controls
 
 The starting configuration is:

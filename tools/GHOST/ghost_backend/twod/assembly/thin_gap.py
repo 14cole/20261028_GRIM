@@ -16,8 +16,11 @@ O(log(L/d)) intervals instead of O(L/d) boxes.
 Results are monomial moments M[n, m] = int int x^n y^m kernel ds_x ds_y in the
 observation and source parameters, for any nodal basis of degree <= DEGREE.
 """
+from decimal import Context, Decimal, localcontext
 from math import factorial, comb
 import numpy as np
+
+from ghost_backend.twod.quadrature_quality import CALIBRATED_PANEL_KL_MAX
 
 SERIES_TERMS = 2
 DEGREE = 3
@@ -66,11 +69,35 @@ def _polymul(a, b):
     return out
 
 
-def _inner(x, q0, tangent, length, normal, sigma, k, degree, want_s, want_k, part, table=None):
-    """One part ('analytic' or 'remainder') of the inner-panel integrals at
-    outer points x against (s/L)^m, m <= degree.
+def _panel_frames(outer0, outer1, inner0, inner1, normal):
+    """Project each outer panel's start, direction and derivative normal onto its inner panel.
 
-    Rows of q0, tangent, length, normal and sigma belong to the points.
+    Subtract stored endpoints and form the dot and cross products in extended
+    precision. Interpolating points in world coordinates first can lose a
+    thin gap's entire signed height when the geometry is far from the origin.
+    Decimal supplies the same precision on Windows and Linux. Only six
+    numbers per pair cross back into the double-precision quadrature.
+    """
+    frames = np.empty((len(outer0), 6))
+    with localcontext(Context(prec=70)):
+        for i, points in enumerate(zip(outer0, outer1, inner0, inner1, normal)):
+            a, b, c, d, n = [tuple(Decimal.from_float(float(v)) for v in p) for p in points]
+            vx, vy = d[0] - c[0], d[1] - c[1]
+            length = (vx * vx + vy * vy).sqrt()
+
+            def project(x, y):
+                return (vx * x + vy * y) / length, (vx * y - vy * x) / length
+
+            frames[i] = (*project(a[0] - c[0], a[1] - c[1]),
+                         *project(b[0] - a[0], b[1] - a[1]), *project(*n))
+    return frames.T
+
+
+def _inner(t, h, length, m0, m1, sigma, k, degree, want_s, want_k, part, table=None):
+    """One part ('analytic' or 'remainder') of the inner-panel integrals at
+    outer points with foot t and signed height h against (s/L)^m, m <= degree.
+
+    m0 and m1 are the perpendicular and tangential components of the derivative normal.
     Returns S, K of shape (P, degree + 1): S = int (s/L)^m G ds and
     K = sigma int (s/L)^m V(r) n.(x - y) ds with V = G'(r)/r. Kernel values
     are the near batches' (real Bessel functions, or the validated lossy-medium
@@ -78,15 +105,12 @@ def _inner(x, q0, tangent, length, normal, sigma, k, degree, want_s, want_k, par
     """
     from ghost_backend.twod.polynomial_quadrature import _kernels
     k = complex(k)
-    d = x - q0
-    t = np.sum(d * tangent, axis=1)
-    h = d[:, 1] * tangent[:, 0] - d[:, 0] * tangent[:, 1]
     delta = np.abs(h)
     d2 = delta * delta
     u0, u1 = -t, length - t
     from ghost_backend.twod.assembly.native import near as native
     if native.available():
-        return _native_inner(t, h, delta, d2, u0, u1, length, normal, tangent, sigma, k, degree,
+        return _native_inner(t, h, delta, d2, u0, u1, length, m0, m1, sigma, k, degree,
                              want_s, want_k, part, table)
     qmax = degree + 1 + 2 * SERIES_TERMS
     # C_q = int u^q / (u^2 + delta^2) du, with delta^2 C_0 = delta times the
@@ -120,8 +144,6 @@ def _inner(x, q0, tangent, length, normal, sigma, k, degree, want_s, want_k, par
 
     # (s/L)^m = ((u + t)/L)^m as coefficients of u^i.
     monomials = [[comb(m, i) * t**(m - i) / length**m for i in range(m + 1)] for m in range(degree + 1)]
-    m0 = normal[:, 1] * tangent[:, 0] - normal[:, 0] * tangent[:, 1]
-    m1 = np.sum(normal * tangent, axis=1)
     s_out = np.zeros((len(t), degree + 1), dtype=np.complex128) if want_s else None
     k_out = np.zeros((len(t), degree + 1), dtype=np.complex128) if want_k else None
     if part == 'analytic':
@@ -166,7 +188,7 @@ def _inner(x, q0, tangent, length, normal, sigma, k, degree, want_s, want_k, par
     return s_out, k_out
 
 
-def _native_inner(t, h, delta, d2, u0, u1, length, normal, tangent, sigma, k, degree, want_s, want_k,
+def _native_inner(t, h, delta, d2, u0, u1, length, m0, m1, sigma, k, degree, want_s, want_k,
                   part, table):
     """``_inner`` with its arithmetic in assembly.native.near, bitwise the NumPy route.
 
@@ -175,8 +197,6 @@ def _native_inner(t, h, delta, d2, u0, u1, length, normal, tangent, sigma, k, de
     """
     from ghost_backend.twod.polynomial_quadrature import _kernels
     from ghost_backend.twod.assembly.native import near as native
-    m0 = normal[:, 1] * tangent[:, 0] - normal[:, 0] * tangent[:, 1]
-    m1 = np.sum(normal * tangent, axis=1)
     v_series = [a * k**(2 * j + 2) for j, a in enumerate(_V_SERIES)]
     if part == 'analytic':
         angle = np.arctan2(delta * length, d2 + u0 * u1)
@@ -220,7 +240,20 @@ def thin_gap_moments(obs, src, k, obs_normal_deriv, want_s=True, want_k=True, de
     # Swapping the panels reverses x - y.
     sigma = (1. if obs_normal_deriv else -1.) * np.where(swap, -1., 1.)
     inner_length, outer_length = np.maximum(lo, ls), np.minimum(lo, ls)
-    tangent = (inner1 - inner0) / inner_length[:, None]
+    wave_number = abs(complex(k))
+    # Mesh qualification uses a scalar norm, which can round differently from
+    # the batch norm. Use the mesh's arithmetic for the decision at the boundary.
+    near_limit = CALIBRATED_PANEL_KL_MAX * (1. - 4. * np.finfo(float).eps)
+    for i in np.flatnonzero(~(wave_number * inner_length < near_limit)):
+        length = np.maximum(np.linalg.norm(op1[i] - op0[i]), np.linalg.norm(sp1[i] - sp0[i]))
+        panel_kl = float(length) * wave_number
+        if not panel_kl <= CALIBRATED_PANEL_KL_MAX:
+            raise FloatingPointError(
+                f"Thin-gap Galerkin quadrature requires |k|L <= {CALIBRATED_PANEL_KL_MAX:g} "
+                f"in the evaluated medium. Got {panel_kl!r} for panels "
+                f"{op0[i]}-{op1[i]} / {sp0[i]}-{sp1[i]}. Refine the boundary mesh.")
+    foot0, height0, foot_step, height_step, normal_t, normal_h = _panel_frames(
+        outer0, outer1, inner0, inner1, normal)
     floor = np.finfo(float).eps * np.maximum(1., inner_length * outer_length)
     qt, qw = _gauss(OUTER_ORDER)
     size = degree + 1
@@ -230,7 +263,8 @@ def thin_gap_moments(obs, src, k, obs_normal_deriv, want_s=True, want_k=True, de
     def evaluate_batch(job):
         pair, a, b, parts = job
         xi = a[:, None] + (b - a)[:, None] * qt
-        x = (outer0[pair][:, None, :] + xi[:, :, None] * (outer1 - outer0)[pair][:, None, :]).reshape(-1, 2)
+        t = (foot0[pair, None] + xi * foot_step[pair, None]).ravel()
+        h = (height0[pair, None] + xi * height_step[pair, None]).ravel()
         rows = np.repeat(pair, len(qt))
         weight = qw * ((b - a) * outer_length[pair])[:, None]
         outer = [weight]
@@ -239,7 +273,7 @@ def thin_gap_moments(obs, src, k, obs_normal_deriv, want_s=True, want_k=True, de
         outer = np.stack(outer, axis=-1)
         blocks = []
         for part in parts:
-            for values in _inner(x, inner0[rows], tangent[rows], inner_length[rows], normal[rows],
+            for values in _inner(t, h, inner_length[rows], normal_h[rows], normal_t[rows],
                                  sigma[rows], k, degree, want_s, want_k, part, table):
                 blocks.append(np.zeros((len(pair), size, size), dtype=np.complex128) if values is None else
                               _contract(outer, values.reshape(len(pair), len(qt), size)))

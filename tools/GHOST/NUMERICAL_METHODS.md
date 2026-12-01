@@ -1224,9 +1224,11 @@ that failed at `mode_tol=1e-13` agrees with an explicit cap to 5e-14.
 
 *Mesh density.* The gross four-panels-per-wavelength floor applies to negative
 `N` (`N = -1 .. -3` are refused while `enforce_mesh_density` is on). When the
-floor is off, a mesh with panels beyond `|k| L = 3` is solved with a warning:
-the far and touching rules are calibrated to that length (see below), and an
-exact solve of an inaccurate operator shows no residual symptom. Certification
+floor is off, a mesh with panels beyond `|k| L = 3` triggers a warning. The
+far and touching rules are calibrated to that length (see below). Thin-gap
+integration refuses a pair when its longer panel exceeds this limit at the
+wavenumber of the medium being evaluated. An exact solve of an inaccurate
+operator can still have a small residual. Certification
 now separately requires structured electrical-length qualification of every
 base and refined mesh, both polarizations and all solved frequencies; a small
 warning count cannot bypass it. Adaptive wavelength-based panels are split
