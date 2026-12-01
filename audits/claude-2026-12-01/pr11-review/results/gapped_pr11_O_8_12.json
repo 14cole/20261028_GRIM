@@ -1,0 +1,20 @@
+{
+ "argv": [
+  "fixed",
+  "gapped",
+  "O",
+  "8",
+  "12",
+  "results/gapped_pr11_O_8_12"
+ ],
+ "wall_s": 47.36928671299995,
+ "backend": "cpu",
+ "panels": 1600,
+ "unknowns": 7647,
+ "degree": 3,
+ "certified": false,
+ "residual": 2.2089792552365074e-12,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 48.64526633799994
+}

@@ -1,0 +1,18 @@
+{
+ "argv": [
+  "auto",
+  "gapped",
+  "O",
+  "results/auto_pr11_O"
+ ],
+ "wall_s": 4.892709056000058,
+ "backend": "cpu",
+ "panels": 453,
+ "unknowns": 712,
+ "degree": 1,
+ "certified": true,
+ "residual": 1.8101930339688703e-13,
+ "quality_passed": true,
+ "published": true,
+ "inner_wall_s": 5.540934853000181
+}

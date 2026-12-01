@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "wj.py",
+  "fixed",
+  "gapped",
+  "B",
+  "5",
+  "8",
+  "results/gapped_pr11_B_5_8"
+ ],
+ "wall_s": 36.98765546700008,
+ "tree_peak_mib": 2697.24609375,
+ "exit": 0
+}

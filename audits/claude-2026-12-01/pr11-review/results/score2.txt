@@ -18,12 +18,31 @@
   in range, T = 316228: 4 pairs: correct 4
   in range, T = 1e+06: 50 pairs: correct 50
   batch vs single: 430 returned singly, 430 returned in batch, worst difference 1.7e-19
+ old_pr11_numpy (seconds 18)
+  in range, not near contact: 134 pairs: correct 134
+  in range, near contact: 8 pairs: correct 6, refused 2
+  over the limit: 190 pairs: refused 190
+  worst in-range error among correct: S 1.51e-12, K 4.37e-10; small-K blocks worst K on S scale 0.00e+00
+  over the limit: slowest call 0.07 s
+  in range, lossy = 0: 95 pairs: correct 95
+  in range, lossy = 1: 39 pairs: correct 39
+  in range, T = 0: 34 pairs: correct 34
+  in range, T = 1: 26 pairs: correct 26
+  in range, T = 100: 25 pairs: correct 25
+  in range, T = 2108.19: 2 pairs: correct 2
+  in range, T = 3162.28: 1 pairs: correct 1
+  in range, T = 10000: 21 pairs: correct 21
+  in range, T = 31622.8: 1 pairs: correct 1
+  in range, T = 316228: 2 pairs: correct 2
+  in range, T = 1e+06: 22 pairs: correct 22
+  batch vs single: 140 returned singly, 140 returned in batch, worst difference 0.0e+00
  old_main_native (seconds 12441)
   in range, not near contact: 411 pairs: correct 318, correct, small K 6, refused 31, memory 33, time 23
   in range, near contact: 28 pairs: correct 17, refused 4, memory 1, time 6
   over the limit: 556 pairs: correct 278, correct, small K 1, wrong 5, refused 55, memory 85, time 131, no reference 1
   worst in-range error among correct: S 5.10e-11, K 7.58e-10; small-K blocks worst K on S scale 2.52e-13
   over the limit: slowest call 45.12 s
+ native vs NumPy: both returned 140, bit-identical 140; status agrees on 332 of 332
  main -> pr11, in range: correct in both 341; main correct, pr11 not 0; main not, pr11 correct 89; neither 9
  main over the limit: correct 278, correct, small K 1, wrong 5, refused 55, memory 85, time 131, no reference 1
 
@@ -55,4 +74,5 @@
   in range, T = 0: 238 pairs: correct 238
   in range, T = 1000: 235 pairs: correct 235
   in range, T = 1e+06: 223 pairs: correct 223
+  batch vs single: 696 returned singly, 696 returned in batch, worst difference 9.4e-15
  native vs NumPy: both returned 696, bit-identical 696; status agrees on 760 of 760

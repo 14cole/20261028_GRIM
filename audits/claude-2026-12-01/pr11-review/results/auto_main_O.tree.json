@@ -1,0 +1,13 @@
+{
+ "command": [
+  "python",
+  "wj.py",
+  "auto",
+  "gapped",
+  "O",
+  "results/auto_main_O"
+ ],
+ "wall_s": 5.524509740999974,
+ "tree_peak_mib": 172.40234375,
+ "exit": 0
+}
