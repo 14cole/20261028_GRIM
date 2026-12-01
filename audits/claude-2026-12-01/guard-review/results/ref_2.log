@@ -1,0 +1,9 @@
+500 0.17779231071472168 [1.44381676e-14 6.25466933e-15]
+/home/user/20261028_GRIM/audits/claude-2026-12-01/guard-review/pairs.py:142: RuntimeWarning: overflow encountered in divide
+  v = np.where(r > 0, -d / np.maximum(r, 1e-300) * ndot, 0) * (1.0 if row["deriv_obs"] else -1.0)
+/home/user/20261028_GRIM/audits/claude-2026-12-01/guard-review/pairs.py:142: RuntimeWarning: invalid value encountered in multiply
+  v = np.where(r > 0, -d / np.maximum(r, 1e-300) * ndot, 0) * (1.0 if row["deriv_obs"] else -1.0)
+550 127.61228823661804 [1.31109856e-14 8.03007211e-15]
+600 199.16318798065186 [1.23988402e-14 5.80678599e-15]
+650 361.57052183151245 [5.12774097e-14 7.34836177e-14]
+700 450.266982793808 [7.33475789e-15 1.01388995e-14]
