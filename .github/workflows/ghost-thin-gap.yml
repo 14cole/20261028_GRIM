@@ -1,0 +1,32 @@
+name: Thin-gap candidate on Windows
+on:
+  push:
+    branches:
+      - codex/ghost-thin-gap-validation-2026-12-01
+    paths:
+      - '.github/workflows/ghost-thin-gap.yml'
+      - 'audits/codex-2026-12-01/thin-gap-repair/windows_check.py'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install release dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test native and NumPy, exploratory dispatch, and complete monostatic fields
+        run: python audits/codex-2026-12-01/thin-gap-repair/windows_check.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: thin-gap-windows
+          path: windows-results/
+          if-no-files-found: ignore
+          retention-days: 7
