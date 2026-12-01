@@ -1,0 +1,6 @@
+group 100 of 558 first pair 124 code 1 seconds 0.2
+group 200 of 558 first pair 250 code 1 seconds 0.2
+group 300 of 558 first pair 396 code 1 seconds 0.2
+group 400 of 558 first pair 535 code 1 seconds 0.2
+group 500 of 558 first pair 679 code 1 seconds 0.2
+results/new_main_native_batch.npz status counts [157, 603, 0, 0, 0, 0] seconds 105.7

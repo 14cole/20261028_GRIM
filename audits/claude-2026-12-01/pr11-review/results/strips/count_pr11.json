@@ -1,0 +1,59 @@
+{
+  "strips": 5,
+  "cells": 20,
+  "ghz": 2.0,
+  "basis_order": 1,
+  "angles": 180,
+  "threads": 1,
+  "native_near": true,
+  "instrumented": true,
+  "python": "3.13.18",
+  "ok": true,
+  "panels": 210,
+  "unknowns": 420,
+  "residual": 6.938021441454344e-14,
+  "degree": 1,
+  "backend": "cpu",
+  "field_peak": {
+    "TE": 0.14536974650551135,
+    "TM": 0.1460252338648611
+  },
+  "calls": 4,
+  "pairs": 5632,
+  "unordered_geometric_pairs": 1408,
+  "requested_batches": [
+    {
+      "pairs": 1932,
+      "k": [
+        41.91690043903363,
+        0.0
+      ],
+      "obs_normal_deriv": true
+    },
+    {
+      "pairs": 884,
+      "k": [
+        41.91690043903363,
+        0.0
+      ],
+      "obs_normal_deriv": true
+    },
+    {
+      "pairs": 1932,
+      "k": [
+        73.83338918635646,
+        -2.1417463096309852
+      ],
+      "obs_normal_deriv": true
+    },
+    {
+      "pairs": 884,
+      "k": [
+        73.83338918635646,
+        -2.1417463096309852
+      ],
+      "obs_normal_deriv": true
+    }
+  ],
+  "inside_seconds": 19.109565276000012
+}

@@ -75,4 +75,13 @@
   in range, T = 1000: 235 pairs: correct 235
   in range, T = 1e+06: 223 pairs: correct 223
   batch vs single: 696 returned singly, 696 returned in batch, worst difference 9.4e-15
+ new_main_native (seconds 4987)
+  in range, not near contact: 696 pairs: correct 559, refused 56, memory 15, time 66
+  in range, near contact: 0 pairs: 
+  over the limit: 64 pairs: correct 44, refused 4, memory 7, time 9
+  worst in-range error among correct: S 3.00e-10, K 1.73e-09; small-K blocks worst K on S scale 0.00e+00
+  over the limit: slowest call 45.10 s
+  batch vs single: 603 returned singly, 603 returned in batch, worst difference 9.4e-15
  native vs NumPy: both returned 696, bit-identical 696; status agrees on 760 of 760
+ main -> pr11, in range: correct in both 559; main correct, pr11 not 0; main not, pr11 correct 137; neither 0
+ main over the limit: correct 44, refused 4, memory 7, time 9

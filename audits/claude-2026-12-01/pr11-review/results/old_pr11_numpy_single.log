@@ -1,0 +1,4 @@
+results/old_pr11_numpy_single.p0.npz status counts [912, 46, 37, 0, 0, 0] seconds 4.8
+results/old_pr11_numpy_single.p1.npz status counts [912, 29, 54, 0, 0, 0] seconds 4.2
+results/old_pr11_numpy_single.p2.npz status counts [912, 37, 46, 0, 0, 0] seconds 4.3
+results/old_pr11_numpy_single.p3.npz status counts [912, 28, 55, 0, 0, 0] seconds 4.8
