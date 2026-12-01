@@ -197,7 +197,7 @@ def _close(executor, stop, failed):
 
 
 def compute_parallel(solve, arguments, directory, store, options, precision, certified,
-                     requested_workers, budget, recovery_directory=None):
+                     requested_workers, budget, recovery_directory=None, on_frequency_complete=None):
     """Return completed work, or None when the sequential path is preferable."""
     if requested_workers != 'auto' and (type(requested_workers) is not int or requested_workers < 1):
         raise ValueError('Frequency workers must be auto or a positive integer.')
@@ -341,6 +341,10 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     if value['warning']:
                         warnings.append(value['warning'])
                     retained = _retained_bytes(unsaved) * (2 if fresh else 1)
+                if on_frequency_complete is not None:
+                    # Run parent-side only. A recovery worker has already verified
+                    # its files and deliberately did not transfer the field arrays.
+                    on_frequency_complete(frequency, value['result'])
                 # Future objects retain their result even after it has been
                 # transferred into the run's output collection.
                 del value

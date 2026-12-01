@@ -8,6 +8,7 @@ class BorOptionsWidget(QGroupBox):
     def __init__(self, parent=None):
         super().__init__('BOR execution and resources', parent)
         form=QFormLayout(self)
+        form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.factorization=QComboBox()
         self.factorization.addItem('Automatic', 'auto')
         self.factorization.addItem('Dense LU', 'dense')
