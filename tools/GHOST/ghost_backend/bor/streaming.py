@@ -2623,17 +2623,11 @@ def estimate_rectangular_streaming_block_gb(
         raise ValueError("Rectangular streaming estimate dimensions are invalid.")
     node_pairs = float((nt + 1) * (ns + 1))
     item_bytes = 8.0 if single_blocks else 16.0
-    worst = 0.0
-    for lo in range(0, mm + 1, block):
-        hi = min(lo + block - 1, mm)
-        order_lo = max(0, lo - 1)
-        efie_orders = hi + 2 - order_lo
-        signed_modes = hi-lo+1
-        total = 4.0 * signed_modes * node_pairs * item_bytes
-        if has_rotated_pv:
-            total += 4.0 * signed_modes * node_pairs * item_bytes
-        worst = max(worst, total)
-    return worst / 1.0e9
+    # The first range has exactly block modes; only the last can be shorter.
+    total = 4.0 * block * node_pairs * item_bytes
+    if has_rotated_pv:
+        total += 4.0 * block * node_pairs * item_bytes
+    return total / 1.0e9
 
 
 class StreamingMemoryError(BorAdmissionError, ValueError):
@@ -2770,19 +2764,13 @@ def estimate_streaming_block_gb(
         return estimate_streaming_gb(ne, block - 1, formulation, has_ibc, single_blocks)
     nodes = float(ne + 1)
     item_bytes = 8.0 if single_blocks else 16.0
-    worst = 0.0
-    for lo in range(0, mm + 1, block):
-        hi = min(lo + block - 1, mm)
-        order_lo = max(0, lo - 1)
-        efie_orders = hi + 2 - order_lo
-        signed_modes = hi-lo+1
-        total = 4.0 * signed_modes * _self_efie_block_entries(nodes) * item_bytes
-        if formulation in ("cfie", "mfie"):
-            total += 4.0 * signed_modes * nodes * nodes * item_bytes
-        if has_ibc:
-            total += 4.0 * signed_modes * nodes * nodes * item_bytes
-        worst = max(worst, total)
-    return worst / 1.0e9
+    # Retained storage depends on how many modes are held, independent of their indices.
+    total = 4.0 * block * _self_efie_block_entries(nodes) * item_bytes
+    if formulation in ("cfie", "mfie"):
+        total += 4.0 * block * nodes * nodes * item_bytes
+    if has_ibc:
+        total += 4.0 * block * nodes * nodes * item_bytes
+    return total / 1.0e9
 
 
 def plan_streaming_mode_block(
