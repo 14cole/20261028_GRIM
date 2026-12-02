@@ -1,0 +1,54 @@
+name: Research airfoil sweep on Apple silicon
+on:
+  push:
+    branches: [codex/ghost-airfoil-concurrency-study-2026-12-02]
+    paths: ['.github/workflows/airfoil-concurrency-study.yml']
+permissions:
+  contents: read
+jobs:
+  airfoil:
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUNBUFFERED: '1'
+      STUDY: audits/codex-2026-12-02/airfoil-frequency-concurrency
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 9160d4dccf9992c3243cbd8f6f5a65b06d22dd3d
+          path: released
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check installed kernels and capture machine and linear algebra libraries
+        run: |
+          set -eu
+          mkdir measured
+          ./released/Launch_GRIM.command --check
+          sysctl hw.physicalcpu hw.logicalcpu hw.memsize > measured/host.txt
+          sw_vers >> measured/host.txt
+          released/.venv/bin/python -c 'import numpy, scipy, psutil; numpy.show_config(); scipy.show_config(); print(psutil.virtual_memory())' >> measured/host.txt
+      - name: Run released GUI sweep
+        env:
+          PYTHONPATH: released/tools/GHOST
+        run: released/.venv/bin/python "$STUDY/bench/gui_sweep.py" released measured/release
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-airfoil-frequency-concurrency-2026-12-02
+          path: candidate
+      - name: Run revised GUI sweep
+        env:
+          PYTHONPATH: candidate/tools/GHOST
+        run: released/.venv/bin/python "$STUDY/bench/gui_sweep.py" candidate measured/candidate
+      - name: Measure overlap and compare the two exports
+        run: |
+          released/.venv/bin/python "$STUDY/bench/analyze.py" measured/release measured/candidate
+          released/.venv/bin/python "$STUDY/verify_study.py" measured/release measured/release measured/candidate > measured/verified.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apple-silicon-airfoil-study
+          path: measured/
+          retention-days: 15
