@@ -1,0 +1,326 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/b63",
+  "--geo",
+  "results/q2/thin.geo",
+  "--freqs",
+  "9,9.5,10,10.5",
+  "--factorization",
+  "compressed",
+  "--basis",
+  "1",
+  "--budgets",
+  "10,11,12,13",
+  "--widths",
+  "2,3,4",
+  "--cores",
+  "4",
+  "--out",
+  "results/q2/probe_b63.json"
+ ],
+ "slots": 3,
+ "team": 4,
+ "rows": [
+  {
+   "budget": 10.0,
+   "workers": 2,
+   "available": 9.0,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    5.609,
+    5.609
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    }
+   ]
+  },
+  {
+   "budget": 10.0,
+   "workers": 3,
+   "available": 8.5,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    4.398,
+    4.398,
+    4.398
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    }
+   ]
+  },
+  {
+   "budget": 11.0,
+   "workers": 2,
+   "available": 10.0,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    5.609,
+    5.609
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    }
+   ]
+  },
+  {
+   "budget": 11.0,
+   "workers": 3,
+   "available": 9.5,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    4.398,
+    4.398,
+    4.398
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    }
+   ]
+  },
+  {
+   "budget": 12.0,
+   "workers": 2,
+   "available": 11.0,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    5.609,
+    5.609
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    }
+   ]
+  },
+  {
+   "budget": 12.0,
+   "workers": 3,
+   "available": 10.5,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    4.398,
+    4.398,
+    4.398
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    }
+   ]
+  },
+  {
+   "budget": 13.0,
+   "workers": 2,
+   "available": 12.0,
+   "priced": 4,
+   "funded": true,
+   "smallest": [
+    5.609,
+    5.609
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 5.609,
+     "cpus": 2,
+     "cost": 37.65
+    }
+   ]
+  },
+  {
+   "budget": 13.0,
+   "workers": 3,
+   "available": 11.5,
+   "priced": 4,
+   "funded": false,
+   "smallest": [
+    4.398,
+    4.398,
+    4.398
+   ],
+   "plans": [
+    {
+     "frequency": 9.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 9.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.0,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    },
+    {
+     "frequency": 10.5,
+     "memory_gib": 4.398,
+     "cpus": 1,
+     "cost": 75.26
+    }
+   ]
+  }
+ ]
+}
