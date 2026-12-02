@@ -1,0 +1,80 @@
+[
+  {
+    "plans": [
+      {
+        "oracle": "PairedOracle",
+        "dofs": 240,
+        "groups": 16,
+        "granted": 2,
+        "reciprocal": true
+      }
+    ],
+    "workers": {
+      "worker-2237": {
+        "completed_tasks": 68,
+        "reciprocal_two_direction_tasks": 60,
+        "reciprocal_single_direction_tasks": 0
+      },
+      "worker-2240": {
+        "completed_tasks": 68,
+        "reciprocal_two_direction_tasks": 60,
+        "reciprocal_single_direction_tasks": 0
+      }
+    },
+    "field_shape": [
+      180
+    ],
+    "gate": true,
+    "residual": 8.43286922690935e-15,
+    "panels": 160,
+    "system_dofs": 240,
+    "native_loaded": {
+      "far": true,
+      "near": true,
+      "table": true
+    }
+  },
+  {
+    "plans": [
+      {
+        "oracle": "PairedOracle",
+        "dofs": 240,
+        "groups": 16,
+        "granted": 2,
+        "reciprocal": true
+      }
+    ],
+    "workers": {
+      "worker-2266": {
+        "completed_tasks": 71,
+        "reciprocal_two_direction_tasks": 63,
+        "reciprocal_single_direction_tasks": 0
+      },
+      "worker-2269": {
+        "completed_tasks": 65,
+        "reciprocal_two_direction_tasks": 57,
+        "reciprocal_single_direction_tasks": 0
+      }
+    },
+    "field_shape": [
+      180
+    ],
+    "gate": true,
+    "residual": 8.43286922690935e-15,
+    "panels": 160,
+    "system_dofs": 240,
+    "native_loaded": {
+      "far": true,
+      "near": true,
+      "table": true
+    }
+  },
+  {
+    "field_relative_error": {
+      "TE": 0.0,
+      "TM": 0.0
+    },
+    "maximum_residual_difference": 0.0,
+    "fields_byte_identical": true
+  }
+]

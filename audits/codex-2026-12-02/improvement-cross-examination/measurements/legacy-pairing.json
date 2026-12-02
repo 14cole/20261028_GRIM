@@ -1,0 +1,686 @@
+{
+  "candidate_auto_h0": {
+    "reference": "base_auto_h0",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.3336917302013594e-14
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "pair": true,
+    "base_pair": false,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_auto_h1": {
+    "reference": "base_auto_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 9.68569397405054e-16
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0231651837132819e-14
+      }
+    },
+    "pair": true,
+    "base_pair": false,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_automatic_h0": {
+    "reference": "base_automatic_h0",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "pair": true,
+    "base_pair": true,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_automatic_h1": {
+    "reference": "base_automatic_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0231651837132819e-14
+      }
+    },
+    "pair": true,
+    "base_pair": true,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_critical_disk_h1": {
+    "reference": "base_critical_disk_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.3336917302013594e-14
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "pair": true,
+    "base_pair": false,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      6230016,
+      6230016
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_dense_h0": {
+    "reference": "base_dense_h0",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "pair": true,
+    "base_pair": true,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_dense_h1": {
+    "reference": "base_dense_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0231651837132819e-14
+      }
+    },
+    "pair": true,
+    "base_pair": true,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_disk_h0": {
+    "reference": "base_disk_h0",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.333691730201358e-14
+      }
+    },
+    "pair": false,
+    "base_pair": false,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      6230016,
+      6230016
+    ],
+    "actual_spool": [
+      6230016,
+      6230016
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 0
+  },
+  "candidate_disk_h1": {
+    "reference": "base_disk_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 9.68569397405054e-16
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0231651837132819e-14
+      }
+    },
+    "pair": true,
+    "base_pair": false,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_hierarchical": {
+    "reference": "base_hierarchical",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0470950461046261e-14
+      }
+    },
+    "pair": false,
+    "base_pair": false,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        0
+      ]
+    ],
+    "partner_bytes": 0
+  },
+  "candidate_refuse_h1": {
+    "refused": {
+      "type": "MemoryError",
+      "message": "The multi_region 2-D solve requires an estimated 0.46 GiB, but 14.70 GiB is currently available; the safe allocation limit is 0.35 GiB. Planned system: 624 DOFs across 1 region(s). Current angle batch: 180. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying."
+    }
+  },
+  "candidate_reject_h1": {
+    "reference": "base_reject_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.3336917302013594e-14
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "pair": true,
+    "base_pair": false,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 6230016
+  },
+  "candidate_tight_h0": {
+    "reference": "base_tight_h0",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.333691730201358e-14
+      }
+    },
+    "pair": false,
+    "base_pair": false,
+    "factor": [
+      "lu",
+      "lu"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 0
+  },
+  "candidate_tight_h1": {
+    "reference": "base_tight_h1",
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": true,
+        "err": 0.0
+      }
+    },
+    "vs_dense_lu": {
+      "TE": {
+        "bit_identical": false,
+        "err": 1.589860691893219e-14
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.0470950461046261e-14
+      }
+    },
+    "pair": false,
+    "base_pair": false,
+    "factor": [
+      "hodlr",
+      "hodlr"
+    ],
+    "scratch_forecasts": [
+      0,
+      0
+    ],
+    "actual_spool": [
+      0,
+      0
+    ],
+    "credits": [
+      [
+        "TE",
+        624,
+        0
+      ],
+      [
+        "TM",
+        624,
+        6230016
+      ]
+    ],
+    "partner_bytes": 0
+  },
+  "edge_h0": {
+    "equal": 0.47075629979372025,
+    "below": 0.47075629886239767,
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 1.3336917302013594e-14
+      }
+    }
+  },
+  "edge_h1": {
+    "equal": 0.47075629979372025,
+    "below": 0.47075629886239767,
+    "per_pol": {
+      "TE": {
+        "bit_identical": true,
+        "err": 0.0
+      },
+      "TM": {
+        "bit_identical": false,
+        "err": 9.68569397405054e-16
+      }
+    }
+  }
+}

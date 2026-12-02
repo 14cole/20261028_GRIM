@@ -1,0 +1,130 @@
+{
+  "1": {
+    "cases": [
+      {
+        "requested_panels": 3000,
+        "timings": {
+          "dense": {
+            "seconds": 16.154460768,
+            "process_peak_mib": 613.7734375
+          },
+          "compressed": {
+            "seconds": 13.727140975000005,
+            "process_peak_mib": 289.9765625
+          }
+        },
+        "relative_field_error": {
+          "TE": 1.7790314635368588e-13,
+          "TM": 7.810535397828055e-15
+        }
+      },
+      {
+        "requested_panels": 6000,
+        "timings": {
+          "compressed": {
+            "seconds": 30.091618859999997,
+            "process_peak_mib": 483.54296875
+          },
+          "dense": {
+            "seconds": 66.669643496,
+            "process_peak_mib": 1933.12890625
+          }
+        },
+        "relative_field_error": {
+          "TE": 9.664696151371635e-13,
+          "TM": 8.453151554184191e-15
+        }
+      },
+      {
+        "requested_panels": 10000,
+        "timings": {
+          "dense": {
+            "seconds": 220.98662632200003,
+            "process_peak_mib": 5012.63671875
+          },
+          "compressed": {
+            "seconds": 59.443449172999976,
+            "process_peak_mib": 738.6328125
+          }
+        },
+        "relative_field_error": {
+          "TE": 2.1214439442296827e-12,
+          "TM": 9.910516955195703e-15
+        }
+      }
+    ],
+    "host": {
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "logical": 4,
+      "physical": 2,
+      "cpu_max": "",
+      "available_logical": 4,
+      "memory_bytes": 16760320000,
+      "budget": 1
+    }
+  },
+  "4": {
+    "cases": [
+      {
+        "requested_panels": 3000,
+        "timings": {
+          "dense": {
+            "seconds": 7.990346134999996,
+            "process_peak_mib": 623.9140625
+          },
+          "compressed": {
+            "seconds": 7.6570794479999975,
+            "process_peak_mib": 322.6875
+          }
+        },
+        "relative_field_error": {
+          "TE": 1.7874902218477011e-13,
+          "TM": 7.060690613783915e-15
+        }
+      },
+      {
+        "requested_panels": 6000,
+        "timings": {
+          "compressed": {
+            "seconds": 16.348592028000006,
+            "process_peak_mib": 526.34765625
+          },
+          "dense": {
+            "seconds": 30.55982454299999,
+            "process_peak_mib": 1943.87109375
+          }
+        },
+        "relative_field_error": {
+          "TE": 9.663466677282204e-13,
+          "TM": 8.457855549375586e-15
+        }
+      },
+      {
+        "requested_panels": 10000,
+        "timings": {
+          "dense": {
+            "seconds": 99.35179425400001,
+            "process_peak_mib": 4998.08203125
+          },
+          "compressed": {
+            "seconds": 32.451531641,
+            "process_peak_mib": 779.83984375
+          }
+        },
+        "relative_field_error": {
+          "TE": 2.1389821943434973e-12,
+          "TM": 1.0357328712897108e-14
+        }
+      }
+    ],
+    "host": {
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "logical": 4,
+      "physical": 2,
+      "cpu_max": "",
+      "available_logical": 4,
+      "memory_bytes": 16760324096,
+      "budget": 4
+    }
+  }
+}

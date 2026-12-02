@@ -1,0 +1,680 @@
+{
+  "A1": {
+    "arm": "serial",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 186.7298307119927,
+    "peak_tree_rss_gib": 1.421722412109375,
+    "mean_tree_cores": 1.5392827107701108,
+    "publications": [
+      {
+        "frequency": 9.0,
+        "elapsed": 93.53906792199996
+      },
+      {
+        "frequency": 10.0,
+        "elapsed": 186.11020178199396
+      }
+    ],
+    "execution": {
+      "mode": "sequential",
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {}
+  },
+  "A2": {
+    "arm": "serial",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 195.89397744799498,
+    "peak_tree_rss_gib": 1.7848434448242188,
+    "mean_tree_cores": 1.5269994713309225,
+    "publications": [
+      {
+        "frequency": 9.0,
+        "elapsed": 98.98600920700119
+      },
+      {
+        "frequency": 10.0,
+        "elapsed": 195.26471657499496
+      }
+    ],
+    "execution": {
+      "mode": "sequential",
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {}
+  },
+  "B1": {
+    "arm": "equal",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 108.16357098400476,
+    "peak_tree_rss_gib": 2.1319198608398438,
+    "mean_tree_cores": 1.907573854329496,
+    "publications": [
+      {
+        "frequency": 9.0,
+        "elapsed": 96.34217753000848
+      },
+      {
+        "frequency": 10.0,
+        "elapsed": 107.47536834600032
+      }
+    ],
+    "execution": {
+      "mode": "parallel",
+      "workers": 2,
+      "maximum_active_workers": 2,
+      "cpu_budget": 3,
+      "memory_budget_gib": 12.0,
+      "peak_reserved_gib": 6.692560970783234,
+      "interpreter_reservation_gib": 1.0,
+      "peak_reserved_scratch_bytes": 0,
+      "units_deferred_for_scratch": 0,
+      "units_lost_to_worker_failure": 0,
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {
+      "10.0": 1,
+      "9.0": 1
+    }
+  },
+  "B2": {
+    "arm": "equal",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 105.45536458799324,
+    "peak_tree_rss_gib": 2.033557891845703,
+    "mean_tree_cores": 1.950967604197395,
+    "publications": [
+      {
+        "frequency": 9.0,
+        "elapsed": 98.60705545599922
+      },
+      {
+        "frequency": 10.0,
+        "elapsed": 104.73507199899177
+      }
+    ],
+    "execution": {
+      "mode": "parallel",
+      "workers": 2,
+      "maximum_active_workers": 2,
+      "cpu_budget": 3,
+      "memory_budget_gib": 12.0,
+      "peak_reserved_gib": 6.692560970783234,
+      "interpreter_reservation_gib": 1.0,
+      "peak_reserved_scratch_bytes": 0,
+      "units_deferred_for_scratch": 0,
+      "units_lost_to_worker_failure": 0,
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {
+      "10.0": 1,
+      "9.0": 1
+    }
+  },
+  "C1": {
+    "arm": "split",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 112.37631347200659,
+    "peak_tree_rss_gib": 2.2335586547851562,
+    "mean_tree_cores": 2.194412615799406,
+    "publications": [
+      {
+        "frequency": 10.0,
+        "elapsed": 98.82306671701372
+      },
+      {
+        "frequency": 9.0,
+        "elapsed": 111.68762856301328
+      }
+    ],
+    "execution": {
+      "mode": "parallel",
+      "workers": 2,
+      "maximum_active_workers": 2,
+      "cpu_budget": 3,
+      "memory_budget_gib": 12.0,
+      "peak_reserved_gib": 6.692560970783234,
+      "interpreter_reservation_gib": 1.0,
+      "peak_reserved_scratch_bytes": 0,
+      "units_deferred_for_scratch": 0,
+      "units_lost_to_worker_failure": 0,
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {
+      "10.0": 2,
+      "9.0": 1
+    }
+  },
+  "C2": {
+    "arm": "split",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cores_map": [
+      [
+        [
+          "0",
+          "0"
+        ],
+        0
+      ],
+      [
+        [
+          "0",
+          "1"
+        ],
+        1
+      ],
+      [
+        [
+          "0",
+          "2"
+        ],
+        2
+      ],
+      [
+        [
+          "0",
+          "3"
+        ],
+        3
+      ],
+      [
+        [
+          "0",
+          "4"
+        ],
+        4
+      ]
+    ],
+    "physical_host": 5,
+    "solver_cpus": 3,
+    "ram_ceiling_gib": 12,
+    "wall_seconds": 103.59439621900674,
+    "peak_tree_rss_gib": 2.093341827392578,
+    "mean_tree_cores": 2.33941225438153,
+    "publications": [
+      {
+        "frequency": 9.0,
+        "elapsed": 98.18876626899873
+      },
+      {
+        "frequency": 10.0,
+        "elapsed": 102.86649229899922
+      }
+    ],
+    "execution": {
+      "mode": "parallel",
+      "workers": 2,
+      "maximum_active_workers": 2,
+      "cpu_budget": 3,
+      "memory_budget_gib": 12.0,
+      "peak_reserved_gib": 6.692560970783234,
+      "interpreter_reservation_gib": 1.0,
+      "peak_reserved_scratch_bytes": 0,
+      "units_deferred_for_scratch": 0,
+      "units_lost_to_worker_failure": 0,
+      "computed_frequencies": 2,
+      "reused_frequencies": 0,
+      "persistent_solve_cache": false
+    },
+    "errors": [],
+    "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim",
+    "relative_errors": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "worst": 0.0,
+    "channel_axis": [
+      "VV",
+      "HH"
+    ],
+    "frequency_axis_ghz": [
+      9,
+      10
+    ],
+    "mesh": {
+      "9.0": [
+        "cpu_hmatrix",
+        2272,
+        3,
+        "fine"
+      ],
+      "10.0": [
+        "cpu_hmatrix",
+        2502,
+        3,
+        "fine"
+      ]
+    },
+    "raw_complex_sample_count": 724,
+    "worker_cpus": {
+      "10.0": 2,
+      "9.0": 1
+    }
+  }
+}

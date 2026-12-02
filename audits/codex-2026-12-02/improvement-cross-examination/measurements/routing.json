@@ -1,0 +1,2470 @@
+[
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 3.5,
+    "planner_limit_gib": 3.5,
+    "physical_host_capped_gib": 3.5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 2.8492031693458557
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 2922861568,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 2922861568,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 3.5,
+      "margin_fraction": 0.2,
+      "margin_applied": false,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 1.1137582770024892
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 4,
+    "planner_limit_gib": 4,
+    "physical_host_capped_gib": 4,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "dense",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 2.8492031693458557
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 3459732480,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 3459732480,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "dense",
+      "admitted": [
+        "dense"
+      ],
+      "budget_gib": 4,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {
+        "compressed": "outside_memory_margin"
+      },
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.08014187299704645
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 5,
+    "planner_limit_gib": 5,
+    "physical_host_capped_gib": 5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 2.8492031693458557
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 4533474304,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 4533474304,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 5,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.023226822013384663
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 6,
+    "planner_limit_gib": 6,
+    "physical_host_capped_gib": 6,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 2.8492031693458557
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 5607216128,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 5607216128,
+        "dense_bytes_on_disk": 2304768064,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 6,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.03019835399754811
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 13.408274459838868,
+    "physical_host_capped_gib": 13.408274459838868,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 13561790259,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 13561790259,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 13.408274459838868,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.039822421997087076
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.408284759521484,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.02683906300808303
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 3.5,
+    "planner_limit_gib": 3.5,
+    "physical_host_capped_gib": 3.5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 2.1208038330078125
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 3099784192,
+        "dense_bytes_on_disk": 1600000000,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 3099784192,
+        "dense_bytes_on_disk": 1600000000,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 3.5,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 1.6978814280009829
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 4,
+    "planner_limit_gib": 4,
+    "physical_host_capped_gib": 4,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 2.1208038330078125
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 3636655104,
+        "dense_bytes_on_disk": 1600000000,
+        "dense_storage": "disk"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 3636655104,
+        "dense_bytes_on_disk": 1600000000,
+        "dense_storage": "disk"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 4,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.004981955993571319
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 5,
+    "planner_limit_gib": 5,
+    "physical_host_capped_gib": 5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 3.591846466064453
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 4710396928,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 4710396928,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 5,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.0027198810130357742
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 6,
+    "planner_limit_gib": 6,
+    "physical_host_capped_gib": 6,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 3.591846466064453
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 5784138752,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 5784138752,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 6,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.002474375010933727
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 13.396828079223633,
+    "physical_host_capped_gib": 13.396828079223633,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 3.591846466064453
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 13726422425,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 13726422425,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 13.396828079223633,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.00293322499783244
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.396848678588867,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 3.591846466064453
+      },
+      "compressed": {
+        "cost": 25.54418460533333,
+        "peak_gb": 1.0628996342420578,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33701426176,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33701426176,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.0025185879931086674
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.396872711181642,
+    "simulated_exact_budget": true,
+    "cpus": 1,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 74.669170840064,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 75.259191464448,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.6463641870068386
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.39724006652832,
+    "simulated_exact_budget": true,
+    "cpus": 2,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 37.359585420032,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 37.654595732224,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.6749156980076805
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.39903221130371,
+    "simulated_exact_budget": true,
+    "cpus": 4,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 18.704792710016,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 18.852297866112,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.6445581369916908
+  },
+  {
+    "fixture": "pec",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.399742889404298,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": true,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 104.78193119999999,
+        "peak_gb": 3.591846466064453
+      },
+      "compressed": {
+        "cost": 104.91846453333332,
+        "peak_gb": 4.0707314014434814
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 32106279936,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 10000,
+        "nodes": 10000,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 32106279936,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 10000,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 1.1052946569980122
+  },
+  {
+    "fixture": "pec6000",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.396038436889649,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": true,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "dense",
+    "candidates": {
+      "dense": {
+        "cost": 37.39128639999999,
+        "peak_gb": 1.5557518005371094
+      },
+      "compressed": {
+        "cost": 37.44043839999999,
+        "peak_gb": 2.7043672800064087
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 6000,
+        "nodes": 6000,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 32299774976,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 6000,
+        "nodes": 6000,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 32299774976,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "dense",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 6000,
+      "dense_limit": 10000,
+      "preferred": "dense"
+    },
+    "retry": [
+      "compressed"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.6469009620050201
+  },
+  {
+    "fixture": "one_local_pol",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.397143936157226,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 21.609616742678668,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 19.302993326741337,
+        "peak_gb": 3.5187834203243256,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 6001,
+        "nodes": 6001,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33893890048,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": true,
+    "probe_seconds": 0.698022148993914
+  },
+  {
+    "fixture": "one_local_pol",
+    "freqs": [
+      8,
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.398067474365234,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 43.219233485357336,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 38.54009762748267,
+        "peak_gb": 3.5187834203243256,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 8.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 8.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 6001,
+        "nodes": 6001,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33893890048,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33524503552,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 6001,
+        "nodes": 6001,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33893890048,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": true,
+    "probe_seconds": 0.5674277810030617
+  },
+  {
+    "fixture": "per_wave_pec",
+    "freqs": [
+      0.5
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.39296226501465,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "dense",
+    "candidates": {
+      "dense": {
+        "cost": 0.22141355537066668,
+        "peak_gb": 0.38602346926927567
+      },
+      "compressed": {
+        "cost": 0.221589393408,
+        "peak_gb": 0.3835681080818176
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 0.5,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 404,
+        "nodes": 404,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33950554880,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 0.5,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 404,
+        "nodes": 404,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33950554880,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "dense",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 404,
+      "dense_limit": 10000,
+      "preferred": "dense"
+    },
+    "retry": [
+      "compressed"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.046002175004105084
+  },
+  {
+    "fixture": "per_wave_pec",
+    "freqs": [
+      15.0
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.385474395751954,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 152.66623917908356,
+        "peak_gb": 5.002717286348343
+      },
+      "compressed": {
+        "cost": 36.57507613066666,
+        "peak_gb": 1.3498586788773537,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 15.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 12047,
+        "nodes": 12047,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33602908160,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 15.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 12047,
+        "nodes": 12047,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33602908160,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12047,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 1.727219836000586
+  },
+  {
+    "fixture": "per_wave_pec",
+    "freqs": [
+      0.5,
+      15.0
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.36911849975586,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 152.8876527344542,
+        "peak_gb": 5.002717286348343
+      },
+      "compressed": {
+        "cost": 36.796665524074655,
+        "peak_gb": 1.3498586788773537,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 0.5,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 404,
+        "nodes": 404,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33950554880,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 0.5,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 404,
+        "nodes": 404,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 33950554880,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 15.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 12047,
+        "nodes": 12047,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33602908160,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 15.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 12047,
+        "nodes": 12047,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33602908160,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12047,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": true,
+    "probe_seconds": 0.005814856005599722
+  },
+  {
+    "fixture": "pec6000",
+    "freqs": [
+      2
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 32,
+    "physical_host_capped_gib": 13.370024871826173,
+    "simulated_exact_budget": true,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "auto",
+    "selected": "dense",
+    "candidates": {
+      "dense": {
+        "cost": 37.39128639999999,
+        "peak_gb": 1.5557518005371094
+      },
+      "compressed": {
+        "cost": 13.207195647999999,
+        "peak_gb": 0.6885366290807724,
+        "hmatrix": true
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "multi_region",
+        "n": 6000,
+        "nodes": 6000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33893938176,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 2.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "multi_region",
+        "n": 6000,
+        "nodes": 6000,
+        "h": true,
+        "compressed_model": "compressed_hmatrix_v2",
+        "compressed_storage_limit": 33893938176,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "dense",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 32,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 6000,
+      "dense_limit": 10000,
+      "preferred": "dense"
+    },
+    "retry": [
+      "compressed"
+    ],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": false,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": false,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.7690028049983084
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 3.5,
+    "planner_limit_gib": 3.5,
+    "physical_host_capped_gib": 3.5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "memory",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 2922861568,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 2922861568,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "compressed"
+      ],
+      "budget_gib": 3.5,
+      "margin_fraction": 0.2,
+      "margin_applied": false,
+      "excluded": {
+        "dense": "exceeds_budget"
+      },
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 1.077478388993768
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 4,
+    "planner_limit_gib": 4,
+    "physical_host_capped_gib": 4,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "memory",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 3459732480,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 3459732480,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "compressed"
+      ],
+      "budget_gib": 4,
+      "margin_fraction": 0.2,
+      "margin_applied": false,
+      "excluded": {
+        "dense": "exceeds_budget"
+      },
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.020029674007673748
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 5,
+    "planner_limit_gib": 5,
+    "physical_host_capped_gib": 5,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "memory",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 4533474304,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 4533474304,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "compressed"
+      ],
+      "budget_gib": 5,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {
+        "dense": "outside_memory_margin"
+      },
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.01617064500169363
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 6,
+    "planner_limit_gib": 6,
+    "physical_host_capped_gib": 6,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "memory",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 5607216128,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 5607216128,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "compressed",
+      "selected": "compressed",
+      "admitted": [
+        "compressed"
+      ],
+      "budget_gib": 6,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {
+        "dense": "outside_memory_margin"
+      },
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": false,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [],
+    "batch": 256,
+    "cost_only": "compressed",
+    "broad_no_H_cost": "compressed",
+    "all_nonlocal_cost": "compressed",
+    "all_nonlocal_prefer_admitted_dense": "compressed",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "compressed",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.016368051001336426
+  },
+  {
+    "fixture": "nonlocal",
+    "freqs": [
+      9
+    ],
+    "configured_gib": 32,
+    "planner_limit_gib": 13.37600212097168,
+    "physical_host_capped_gib": 13.37600212097168,
+    "simulated_exact_budget": false,
+    "cpus": 3,
+    "forced_H_disabled": false,
+    "polarization": null,
+    "certified": false,
+    "configured_residual_storage": "memory",
+    "selected": "compressed",
+    "candidates": {
+      "dense": {
+        "cost": 24.923056946688003,
+        "peak_gb": 4.969016671180725
+      },
+      "compressed": {
+        "cost": 25.119730488149337,
+        "peak_gb": 3.5187834203243256
+      }
+    },
+    "meshes": [
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TE",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 13527005388,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      },
+      {
+        "frequency": 9.0,
+        "phase": "base",
+        "pol": "TM",
+        "form": "thin_dielectric_layer",
+        "n": 12002,
+        "nodes": 6001,
+        "h": false,
+        "compressed_model": "compressed_phase_v2",
+        "compressed_storage_limit": 13527005388,
+        "dense_bytes_on_disk": 0,
+        "dense_storage": "memory"
+      }
+    ],
+    "admission": {
+      "cost_winner": "dense",
+      "selected": "compressed",
+      "admitted": [
+        "dense",
+        "compressed"
+      ],
+      "budget_gib": 13.375878524780275,
+      "margin_fraction": 0.2,
+      "margin_applied": true,
+      "excluded": {},
+      "dense_preference_applied": false,
+      "dense_preference_enabled": false,
+      "preference_changed_winner": true,
+      "policy": "memory_and_size_v1",
+      "unknowns": 12002,
+      "dense_limit": 10000,
+      "preferred": "compressed"
+    },
+    "retry": [
+      "dense"
+    ],
+    "batch": 256,
+    "cost_only": "dense",
+    "broad_no_H_cost": "dense",
+    "all_nonlocal_cost": "dense",
+    "all_nonlocal_prefer_admitted_dense": "dense",
+    "any_nonlocal": true,
+    "only_in_ram_nonlocal_prefer_dense": "dense",
+    "all_nonlocal": true,
+    "has_mixed_H_rows": false,
+    "probe_seconds": 0.01862018500105478
+  }
+]

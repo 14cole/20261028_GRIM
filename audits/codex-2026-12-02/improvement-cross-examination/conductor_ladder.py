@@ -21,7 +21,13 @@ def main():
     parser.add_argument('--reverse', action='store_true', help='reverse each backend pair')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    available = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+    cpus = os.sched_getaffinity(0) if hasattr(os, 'sched_getaffinity') else range(os.cpu_count())
+    available = len(cpus)
+    siblings = [Path(f'/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings_list') for cpu in cpus]
+    if siblings and all(path.exists() for path in siblings):
+        physical_in_affinity = len({path.read_text().strip() for path in siblings})
+    else:
+        physical_in_affinity = psutil.cpu_count(logical=False)
     cpu_max = Path('/sys/fs/cgroup/cpu.max')
     quota = cpu_max.read_text().strip() if cpu_max.exists() else ''
     if quota and quota.split()[0] != 'max':
@@ -31,9 +37,9 @@ def main():
         raise SystemExit(f'Requested {args.cores} CPUs but only {available} are available')
     host = dict(os=platform.platform(), logical=os.cpu_count(), physical=psutil.cpu_count(logical=False),
                 cpu_max=quota, available_logical=available, memory_bytes=psutil.virtual_memory().total,
-                budget=args.cores)
-    if host['physical'] is None or host['physical'] < args.min_physical:
-        raise SystemExit(f'Host exposes {host["physical"]} physical cores, need {args.min_physical}')
+                physical_in_affinity=physical_in_affinity, budget=args.cores)
+    if physical_in_affinity is None or min(physical_in_affinity, available) < args.min_physical:
+        raise SystemExit(f'Insufficient physical CPU capacity in this allocation for {args.min_physical} cores')
     print(json.dumps(host), flush=True)
     rows = []
     for size in (3000, 6000, 10000):

@@ -1,0 +1,190 @@
+{
+  "4": {
+    "cases": [
+      {
+        "requested_panels": 3000,
+        "timings": {
+          "compressed": {
+            "seconds": 6.601550248999956,
+            "process_peak_mib": 320.25390625,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 2.0580693748619865e-14
+          },
+          "dense": {
+            "seconds": 5.832479681000052,
+            "process_peak_mib": 616.8671875,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 2.1337172941062342e-13
+          }
+        },
+        "relative_field_error": {
+          "TE": 1.7874902218477011e-13,
+          "TM": 7.060690613783915e-15
+        }
+      },
+      {
+        "requested_panels": 6000,
+        "timings": {
+          "dense": {
+            "seconds": 22.08639490799999,
+            "process_peak_mib": 1943.421875,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 2.097648820864555e-13
+          },
+          "compressed": {
+            "seconds": 13.777129677000005,
+            "process_peak_mib": 523.25,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 3.978109603697366e-14
+          }
+        },
+        "relative_field_error": {
+          "TE": 9.663466677282204e-13,
+          "TM": 8.457855549375586e-15
+        }
+      },
+      {
+        "requested_panels": 10000,
+        "timings": {
+          "compressed": {
+            "seconds": 27.42608295299999,
+            "process_peak_mib": 780.4296875,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 6.492140028481407e-14
+          },
+          "dense": {
+            "seconds": 67.80485934399996,
+            "process_peak_mib": 4996.94140625,
+            "assembly_threads": 2,
+            "blas_threads_seen": [
+              2
+            ],
+            "residual": 1.801865488334552e-13
+          }
+        },
+        "relative_field_error": {
+          "TE": 2.1389821943434973e-12,
+          "TM": 1.0357328712897108e-14
+        }
+      }
+    ],
+    "host": {
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "logical": 4,
+      "physical": 2,
+      "cpu_max": "",
+      "available_logical": 4,
+      "memory_bytes": 16464273408,
+      "budget": 4
+    }
+  },
+  "1": {
+    "cases": [
+      {
+        "requested_panels": 3000,
+        "timings": {
+          "compressed": {
+            "seconds": 9.246259734999995,
+            "process_peak_mib": 293.26953125,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 2.0580693748619865e-14
+          },
+          "dense": {
+            "seconds": 10.184811103000001,
+            "process_peak_mib": 610.46875,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 2.236107801985819e-13
+          }
+        },
+        "relative_field_error": {
+          "TE": 1.8069137459211963e-13,
+          "TM": 6.213979293903693e-15
+        }
+      },
+      {
+        "requested_panels": 6000,
+        "timings": {
+          "dense": {
+            "seconds": 39.668852799999996,
+            "process_peak_mib": 1937.04296875,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 2.0798536744000709e-13
+          },
+          "compressed": {
+            "seconds": 20.178950206999986,
+            "process_peak_mib": 484.79296875,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 3.978109603697366e-14
+          }
+        },
+        "relative_field_error": {
+          "TE": 9.653240382451482e-13,
+          "TM": 8.604306105691258e-15
+        }
+      },
+      {
+        "requested_panels": 10000,
+        "timings": {
+          "compressed": {
+            "seconds": 39.81174297999999,
+            "process_peak_mib": 752.66796875,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 6.492140028481407e-14
+          },
+          "dense": {
+            "seconds": 123.319159579,
+            "process_peak_mib": 5012.6015625,
+            "assembly_threads": 1,
+            "blas_threads_seen": [
+              1
+            ],
+            "residual": 1.756909530936148e-13
+          }
+        },
+        "relative_field_error": {
+          "TE": 2.148334090908531e-12,
+          "TM": 1.0057180270526981e-14
+        }
+      }
+    ],
+    "host": {
+      "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "logical": 4,
+      "physical": 2,
+      "cpu_max": "",
+      "available_logical": 4,
+      "memory_bytes": 16464277504,
+      "budget": 1
+    }
+  }
+}

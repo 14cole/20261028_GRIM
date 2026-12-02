@@ -1,0 +1,353 @@
+{
+  "runs": {
+    "base1": {
+      "wall_s": 59.113948062004056,
+      "solve_s": 58.21565354100312,
+      "peak_mib": 199.61328125,
+      "residual_norm_max": 1.840072597491367e-15,
+      "counts": {
+        "TE": {
+          "requests": 24,
+          "primitive_requests": 96,
+          "builds": 24
+        },
+        "TM": {
+          "requests": 24,
+          "primitive_requests": 96,
+          "builds": 24
+        }
+      },
+      "child_pids": [],
+      "tile_observations": [
+        {
+          "pol": "TE",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        },
+        {
+          "pol": "TM",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        }
+      ],
+      "native_calls": {
+        "table_evaluate": 1,
+        "far_block": 1536
+      },
+      "panel_count": 820,
+      "dense_largest_system": 1642,
+      "field_difference_vs_base2": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "byte_identical_to_base2": {
+        "TE": true,
+        "TM": true
+      },
+      "raw_sample_difference_vs_base2": {
+        "TE_angle": 0.0,
+        "TM_angle": 0.0
+      }
+    },
+    "cand1": {
+      "wall_s": 32.7956904820021,
+      "solve_s": 32.15198401900125,
+      "peak_mib": 203.796875,
+      "residual_norm_max": 1.840072597491367e-15,
+      "counts": {
+        "TE": {
+          "requests": 24,
+          "primitive_requests": 48,
+          "builds": 12,
+          "hits": 12
+        },
+        "TM": {
+          "requests": 24,
+          "primitive_requests": 48,
+          "builds": 12,
+          "hits": 12
+        }
+      },
+      "child_pids": [],
+      "tile_observations": [
+        {
+          "pol": "TE",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        },
+        {
+          "pol": "TM",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        }
+      ],
+      "native_calls": {
+        "table_evaluate": 1,
+        "far_block": 1248
+      },
+      "panel_count": 820,
+      "dense_largest_system": 1642,
+      "field_difference_vs_base2": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "byte_identical_to_base2": {
+        "TE": true,
+        "TM": true
+      },
+      "raw_sample_difference_vs_base2": {
+        "TE_angle": 0.0,
+        "TE_observation": 0.0,
+        "TE_residual": 0.0,
+        "TM_angle": 0.0,
+        "TM_observation": 0.0,
+        "TM_residual": 0.0
+      }
+    },
+    "cand2": {
+      "wall_s": 32.56020784800057,
+      "solve_s": 31.933627430000342,
+      "peak_mib": 217.7421875,
+      "residual_norm_max": 1.840072597491367e-15,
+      "counts": {
+        "TE": {
+          "requests": 24,
+          "primitive_requests": 48,
+          "builds": 12,
+          "hits": 12
+        },
+        "TM": {
+          "requests": 24,
+          "primitive_requests": 48,
+          "builds": 12,
+          "hits": 12
+        }
+      },
+      "child_pids": [],
+      "tile_observations": [
+        {
+          "pol": "TE",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        },
+        {
+          "pol": "TM",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        }
+      ],
+      "native_calls": {
+        "table_evaluate": 1,
+        "far_block": 1248
+      },
+      "panel_count": 820,
+      "dense_largest_system": 1642,
+      "field_difference_vs_base2": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "byte_identical_to_base2": {
+        "TE": true,
+        "TM": true
+      },
+      "raw_sample_difference_vs_base2": {
+        "TE_angle": 0.0,
+        "TE_observation": 0.0,
+        "TE_residual": 0.0,
+        "TM_angle": 0.0,
+        "TM_observation": 0.0,
+        "TM_residual": 0.0
+      }
+    },
+    "base2": {
+      "wall_s": 62.952259650992346,
+      "solve_s": 62.3208257760125,
+      "peak_mib": 204.37109375,
+      "residual_norm_max": 1.840072597491367e-15,
+      "counts": {
+        "TE": {
+          "requests": 24,
+          "primitive_requests": 96,
+          "builds": 24
+        },
+        "TM": {
+          "requests": 24,
+          "primitive_requests": 96,
+          "builds": 24
+        }
+      },
+      "child_pids": [],
+      "tile_observations": [
+        {
+          "pol": "TE",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        },
+        {
+          "pol": "TM",
+          "oracle": "NativeOracle",
+          "unknowns": 1642,
+          "groups": 4,
+          "eligible_if_process_capable": 0,
+          "process_capable": false,
+          "processes": 0
+        }
+      ],
+      "native_calls": {
+        "table_evaluate": 1,
+        "far_block": 1536
+      },
+      "panel_count": 820,
+      "dense_largest_system": 1642,
+      "field_difference_vs_base2": {
+        "TE": 0.0,
+        "TM": 0.0
+      },
+      "byte_identical_to_base2": {
+        "TE": true,
+        "TM": true
+      },
+      "raw_sample_difference_vs_base2": {
+        "TE_angle": 0.0,
+        "TE_observation": 0.0,
+        "TE_residual": 0.0,
+        "TM_angle": 0.0,
+        "TM_observation": 0.0,
+        "TM_residual": 0.0
+      }
+    },
+    "cand1510": {
+      "wall_s": 58.330512775006355,
+      "solve_s": 57.553279227999155,
+      "peak_mib": 337.6484375,
+      "residual_norm_max": 1.7274004143544968e-15,
+      "counts": {
+        "TE": {
+          "requests": 272,
+          "primitive_requests": 116,
+          "builds": 29,
+          "hits": 243
+        },
+        "TM": {
+          "requests": 272,
+          "primitive_requests": 116,
+          "builds": 29,
+          "hits": 243
+        }
+      },
+      "child_pids": [],
+      "tile_observations": [
+        {
+          "pol": "TE",
+          "oracle": "NativeOracle",
+          "unknowns": 3022,
+          "groups": 16,
+          "eligible_if_process_capable": 2,
+          "process_capable": false,
+          "processes": 0
+        },
+        {
+          "pol": "TM",
+          "oracle": "NativeOracle",
+          "unknowns": 3022,
+          "groups": 16,
+          "eligible_if_process_capable": 2,
+          "process_capable": false,
+          "processes": 0
+        }
+      ],
+      "native_calls": {
+        "table_evaluate": 1,
+        "far_block": 1568
+      },
+      "panel_count": 1510,
+      "dense_largest_system": 3022,
+      "mesh_field_difference_vs_base2": {
+        "TE": 0.0005154454853518678,
+        "TM": 0.00021476825945309781
+      },
+      "same_mesh_vs_dense": {
+        "TE": 2.246216367465688e-15,
+        "TM": 4.051347516931515e-15
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "earlier": "base1",
+      "candidate": "cand1",
+      "wall_ratio": 1.8024913393558557,
+      "elapsed_reduction_percent": 44.52123135541037
+    },
+    {
+      "earlier": "base2",
+      "candidate": "cand2",
+      "wall_ratio": 1.9334108659523823,
+      "elapsed_reduction_percent": 48.27793628296342
+    }
+  ],
+  "claude": {
+    "1500": {
+      "earlier": "p_thin1500_comp",
+      "comparison": "thin1500_fix",
+      "raw_earlier": {
+        "wall_s": 406.37798211700004,
+        "peak_mib": 409.84375
+      },
+      "raw_comparison": {
+        "wall_s": 44.58415414000001,
+        "peak_mib": 359.56640625
+      },
+      "field_difference": {
+        "TE": 6.348074071061621e-16,
+        "TM": 1.1944216558841207e-15
+      },
+      "limitation": "baseline sampled stacks; candidate disabled the profiler"
+    },
+    "6000": {
+      "earlier": "s_thin6000_dense",
+      "comparison": "s_thin6000_automatic_fix",
+      "raw_earlier": {
+        "wall_s": 121.79398035699978,
+        "peak_mib": 4844.0078125
+      },
+      "raw_comparison": {
+        "wall_s": 726.7578824710004,
+        "peak_mib": 2797.421875
+      },
+      "field_difference": {
+        "TE": 3.6641426951840325e-15,
+        "TM": 1.1724021923060694e-13
+      },
+      "limitation": "reference is Dense; candidate is Compressed"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "wall": 67.28175607700541,
+  "cpu": 66.932525988,
+  "affinity": [
+    4
+  ],
+  "main": "24bfaad46c05d5bac08e682e6cb3776d38747194",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "input": "Claude dense10000.geo 2 GHz 180 angles both polarizations; fixed P1",
+  "stages": {
+    "operators": 42.60651081579272,
+    "hmatrix_norms": 1.3605481709964806,
+    "hmatrix_validation": 0.14586794801289216,
+    "hmatrix_assembly": 52.813486893996014,
+    "compressed_assembly": 53.38566955999704,
+    "factorization": 4.372696082005859,
+    "condition_estimation": 3.681486280998797,
+    "excitation": 0.6830985940032406,
+    "linear_solve": 1.0548325260169804,
+    "rhs_compression": 3.1470781399984844,
+    "far_field": 0.051375202005147
+  },
+  "times": {
+    "c_table_eval": {
+      "calls": 1,
+      "wall": 0.00035009399289265275,
+      "thread_cpu": 0.00034943100000006666
+    },
+    "c_far": {
+      "calls": 3603,
+      "wall": 24.28639384942653,
+      "thread_cpu": 24.024686086999967
+    },
+    "far_block_inclusive": {
+      "calls": 3603,
+      "wall": 24.871658428077353,
+      "thread_cpu": 24.58960904400015
+    },
+    "c_scatter_tile": {
+      "calls": 28824,
+      "wall": 1.2258059170562774,
+      "thread_cpu": 1.1813382599996651
+    },
+    "assembler": {
+      "calls": 1140,
+      "wall": 42.63706535613164,
+      "thread_cpu": 42.03444279499991
+    },
+    "hmatrix_wall": {
+      "calls": 1,
+      "wall": 52.813520849013,
+      "thread_cpu": 52.054386248
+    }
+  },
+  "raw_far_share_of_h_wall": 0.4598518231507075,
+  "timed_c_symbols_share_of_h_wall": 0.4830685296178751,
+  "native_call_semantics": "ctypes call inclusive boundary; c_* times mutually exclusive and only in hmatrix._assemble, other labels nested; BLAS/NumPy/SciPy are not instrumented here."
+}

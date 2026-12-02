@@ -1,0 +1,87 @@
+{
+  "full-A1": {
+    "wall_seconds": 368.77813688699825,
+    "pool": 3,
+    "solver_slots": 3,
+    "process_tree_mean_cores": 2.8951468799133018,
+    "measured_tree_cpu_seconds": 1066.8500000000001,
+    "measured_tree_wall_seconds": 368.49598457400134,
+    "concurrent_frequency_seconds": {
+      "0": 8.532155462002265,
+      "1": 12.199314801990113,
+      "2": 6.513484058006725,
+      "3": 341.53318256499915
+    },
+    "fraction_wall_three_workers": 0.9261210153292044,
+    "peak_tree_rss_gib": 8.23239517211914,
+    "status": "Solved 2-D monostatic scattering width with 10 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+  },
+  "full-A2": {
+    "wall_seconds": 310.4501574300011,
+    "pool": 3,
+    "solver_slots": 3,
+    "process_tree_mean_cores": 2.965589342567748,
+    "measured_tree_cpu_seconds": 920.17,
+    "measured_tree_wall_seconds": 310.28233976699994,
+    "concurrent_frequency_seconds": {
+      "0": 9.635572382001556,
+      "1": 0.07145737999962876,
+      "2": 9.72231631899922,
+      "3": 291.0208113490007
+    },
+    "fraction_wall_three_workers": 0.9374155702099096,
+    "peak_tree_rss_gib": 8.111087799072266,
+    "status": "Solved 2-D monostatic scattering width with 10 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+  },
+  "full-B1": {
+    "wall_seconds": 296.0583437460009,
+    "pool": 3,
+    "solver_slots": 3,
+    "process_tree_mean_cores": 2.9636026161849096,
+    "measured_tree_cpu_seconds": 876.9399999999999,
+    "measured_tree_wall_seconds": 295.90336950400524,
+    "concurrent_frequency_seconds": {
+      "0": 9.617560646998754,
+      "1": 0.5086367200055975,
+      "2": 6.59715547599626,
+      "3": 279.3349909030003
+    },
+    "fraction_wall_three_workers": 0.9435133202753165,
+    "peak_tree_rss_gib": 8.116218566894531,
+    "status": "Solved 2-D monostatic scattering width with 10 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+  },
+  "full-B2": {
+    "wall_seconds": 345.10422000999824,
+    "pool": 3,
+    "solver_slots": 3,
+    "process_tree_mean_cores": 2.946422774621434,
+    "measured_tree_cpu_seconds": 1015.97,
+    "measured_tree_wall_seconds": 344.8147389949954,
+    "concurrent_frequency_seconds": {
+      "0": 10.44769346099929,
+      "1": 3.728664720998495,
+      "2": 5.578751755005214,
+      "3": 325.34911007299524
+    },
+    "fraction_wall_three_workers": 0.9427561044126593,
+    "peak_tree_rss_gib": 8.241493225097656,
+    "status": "Solved 2-D monostatic scattering width with 10 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+  },
+  "short-B": {
+    "wall_seconds": 28.445814773003804,
+    "pool": 3,
+    "solver_slots": 3,
+    "process_tree_mean_cores": 2.2504604725646695,
+    "measured_tree_cpu_seconds": 63.49999999999999,
+    "measured_tree_wall_seconds": 28.21644760000345,
+    "concurrent_frequency_seconds": {
+      "0": 2.647687772005156,
+      "1": 5.252881155996874,
+      "2": 7.05729893699754,
+      "3": 13.487946908004233
+    },
+    "fraction_wall_three_workers": 0.47416279040123765,
+    "peak_tree_rss_gib": 1.2580757141113281,
+    "status": "Solved 2-D monostatic scattering width with 3 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000454 dB, max=0.00115 dB). Exported result.grim"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "136": [
+    {
+      "estimate": 1200959900632132.0,
+      "relative_residual": 1.4955025019561886e-16,
+      "passed": false,
+      "relative_solution_error": 0.025611807038891203
+    },
+    {
+      "estimate": 1200959900632132.0,
+      "relative_residual": 1.4955025019561886e-16,
+      "passed": false,
+      "relative_solution_error": 0.025611807038891203
+    }
+  ],
+  "251": [
+    {
+      "estimate": 235482333457280.84,
+      "relative_residual": 3.8066642418867937e-16,
+      "passed": false,
+      "relative_solution_error": 0.005742542451174144
+    },
+    {
+      "estimate": 235482333457280.84,
+      "relative_residual": 3.8066642418867937e-16,
+      "passed": false,
+      "relative_solution_error": 0.005742542451174144
+    }
+  ]
+}
