@@ -12,6 +12,8 @@ import numpy as np
 from PySide6.QtCore import QEventLoop, QThread, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from ghost_backend.execution import options
+from ghost_backend.execution.fresh_sweep import run_fresh
 from ghost_backend.io.grim import compute_dbke_from_linear, load_grim_npz
 from ghost_backend.ui.solver import SolverTab, _SolveWorker
 
@@ -70,6 +72,26 @@ class SolverTabSweepTest(unittest.TestCase):
     def assert_count(self, done, total):
         self.assertTrue(self.tab.lbl_frequency_count.isVisibleTo(self.tab))
         self.assertRegex(self.tab.lbl_frequency_count.text(), rf"\b{done}\s*/\s*{total}\b")
+
+    def test_desktop_cpu_reserve_covers_preflight_and_serial_solve(self):
+        for kind, scattering in [('2d', 'monostatic'), ('2d', 'bistatic'), ('bor', 'monostatic')]:
+            for quota in (1, 4):
+                with self.subTest(kind=kind, scattering=scattering, quota=quota), \
+                        patch.object(options, '_usable_logical_cpus', return_value=8), \
+                        patch.object(options, '_quota_cpu_budget', side_effect=lambda n: min(n, quota)):
+                    worker = _SolveWorker({}, '', '', [1.], [0.], 'meters', {},
+                                          solver_kind=kind, scattering_mode=scattering)
+                    grants = []
+                    def solve(**arguments):
+                        grants.append(options.allocated_cpu_budget())
+                        return {'metadata': {}}
+                    def preflight_and_solve():
+                        grants.append(options.allocated_cpu_budget())
+                        run_fresh(solve, {'frequencies_ghz': [1.], 'elevations_deg': [0.]},
+                                  {}, 'double', False, solver_kind=kind)
+                    with patch.object(worker, '_execute_run', side_effect=preflight_and_solve):
+                        worker.run()
+                    self.assertEqual(grants, [max(1, quota-1)] * 2)
 
     def test_mesh_controls_are_advanced_and_keep_their_values(self):
         tab = self.tab

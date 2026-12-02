@@ -16,10 +16,12 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
     leaves result as None; its verified record can be read from recovery.
     Existing disk checkpoints are never consulted.
     """
+    from ghost_backend.execution.options import cpu_allocation_scope, fresh_cpu_budget
     from ghost_backend.twod.preparation import preparation_scope, sweep_mesh_scope
     if recovery is not None:
         arguments = recovery.arguments(arguments)
     with ExitStack() as scope:
+        scope.enter_context(cpu_allocation_scope(fresh_cpu_budget()))
         scope.enter_context(preparation_scope())
         scope.enter_context(sweep_mesh_scope(arguments['frequencies_ghz']))
         if solver_kind == 'bor':

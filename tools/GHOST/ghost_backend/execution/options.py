@@ -5,6 +5,7 @@ import inspect
 import math
 import ntpath
 import os
+import posixpath
 from pathlib import Path
 import sys
 import tempfile
@@ -339,6 +340,56 @@ def allocated_cpu_budget():
     """Usable affinity/SLURM CPUs, bounded by this solve's reservation."""
     usable = _usable_logical_cpus()
     return max(1, min(usable, int(_ASSEMBLY_ALLOCATION.get() or usable)))
+
+
+def _quota_cpu_budget(cores, membership='/proc/self/cgroup', root='/sys/fs/cgroup'):
+    """Bound this allocation by its Linux CPU bandwidth, including ancestor limits."""
+    if not sys.platform.startswith('linux'):
+        return cores
+    try:
+        groups = Path(membership).read_text().splitlines()
+    except OSError:
+        return cores
+    for group in groups:
+        fields = group.split(':', 2)
+        if len(fields) != 3:
+            continue
+        _, controllers, relative = fields
+        if controllers == '':
+            mounts = (Path(root),)
+        elif 'cpu' in controllers.split(','):
+            mounts = (Path(root, 'cpu'), Path(root, controllers))
+        else:
+            continue
+        for mount in mounts:
+            # Also inspect ancestors. A leaf may say "max" while its parent
+            # limits the whole group. Namespaced mounts expose the limit at root.
+            leaf = mount / posixpath.normpath('/' + relative.lstrip('/')).lstrip('/')
+            for directory in (leaf, *leaf.parents):
+                try:
+                    if controllers:
+                        quota = int((directory / 'cpu.cfs_quota_us').read_text())
+                        period = int((directory / 'cpu.cfs_period_us').read_text())
+                    else:
+                        quota, period = map(int, (directory / 'cpu.max').read_text().split())
+                    if quota > 0 and period > 0:
+                        cores = min(cores, max(1, quota // period))
+                except (OSError, ValueError):
+                    pass
+                if directory == mount:
+                    break
+    return cores
+
+
+def fresh_cpu_budget(*, interactive=False):
+    """Logical slots within affinity, scheduler, inherited grant and OS quota."""
+    allocated = _quota_cpu_budget(allocated_cpu_budget())
+    return max(1, allocated - 1) if interactive else allocated
+
+
+def process_pool_width(requested):
+    """ProcessPoolExecutor can wait on at most 61 worker handles on Windows."""
+    return min(61, requested) if sys.platform == 'win32' else requested
 
 
 @contextmanager

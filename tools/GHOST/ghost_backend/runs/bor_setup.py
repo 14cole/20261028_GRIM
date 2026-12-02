@@ -74,7 +74,7 @@ def driver_settings(value):
 
 @preparation_scope()
 def resource_summary(snapshot, base_dir, value, checkpoint=None, forecast_frequencies=None, output_frequency_count=None):
-    import os
+    from ghost_backend.execution.options import fresh_cpu_budget
     from ghost_backend.bor.dispatch import estimate_bor_resources, resolve_automatic_plan
     from ghost_backend.runs.quality import accuracy_target_policy
     from ghost_backend.runs.setup import geometry_dimensions, validate_material_coverage
@@ -84,7 +84,7 @@ def resource_summary(snapshot, base_dir, value, checkpoint=None, forecast_freque
     bor_output_profile(snapshot, value["units"])
     policy = accuracy_target_policy(value['accuracy'])
     options = dict(value['bor_options'])
-    workers = max(1, (os.cpu_count() or 2)-1)
+    workers = fresh_cpu_budget()
     if checkpoint is not None:
         checkpoint()
     frequencies = (value['frequencies_ghz'] if forecast_frequencies is None

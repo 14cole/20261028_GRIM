@@ -291,8 +291,11 @@ The selected per-mesh storage and batch plan survives nested polarization solves
 and cached-forecast repricing. Execution rechecks scratch and live RAM; a missing
 selected disk plan rejects that backend attempt instead of silently spending its
 RAM saving. With constrained RAM and usable disk-backed scratch it prices one
-owned matrix plus bounded spool buffers,
-then reduces the angle batch if needed; all requested angles are still solved.
+owned matrix plus bounded spool buffers. If assembly already determines the
+peak, the solver keeps the widest requested angle batch that fits under that
+peak. Just before writing the original matrix to disk, it checks live RAM and
+shrinks the actual solve batch if necessary. If a single angle no longer fits,
+the attempt stops before writing the spool or modifying the matrix.
 A constrained or disk plan does not retain an optional second TE/TM matrix.
 Automatic assembly tiles are capped at 128 in a constrained plan, while the
 forecast retains the conservative original assembly workspace allowance.
@@ -1036,9 +1039,12 @@ of being sampled again. Run-owned spawned assembly workers refresh their
 coefficient data between operators and close on completion or cancellation;
 idle worker allowances remain in the memory forecast during factorization.
 
-Fresh 2D monostatic sweeps use up to four frequency workers when the predicted
-work justifies process startup. The scheduler tests whether the proposed pool
-can run that many frequency reservations simultaneously. It recalculates CPU
+Fresh 2D monostatic sweeps use independent frequency workers when the predicted
+work justifies process startup. The desktop budgets the available logical CPUs
+minus one (minimum one). Unattended runs can use the full allocation. A frequency
+can use one thread or receive a larger per-solve grant within the physical-core
+budget. The scheduler checks how many workers and frequency reservations fit
+within the CPU and RAM budgets. It recalculates CPU
 shares, interpreter overhead and solve forecasts for a smaller pool if needed.
 BoR and explicit-checkpoint sweeps use up to two automatic workers. Frequency
 workers disable nested assembly pools. Expensive frequencies run first, subject
