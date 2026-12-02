@@ -7,7 +7,7 @@ permissions:
   contents: read
 env:
   BASELINE: 5fe7469db28724e3299f372304b3a47ffe1fc8ca
-  CANDIDATE: 5fe7469db28724e3299f372304b3a47ffe1fc8ca
+  CANDIDATE: a5b84aa0997d73a39ccd0678dfb069f332383c4b
   PUBLIC_REVIEW: b8eb1c62060abcd1d0802762a742f464177950b9
   REVIEW_DIR: audits/claude-2026-12-02/admission-review
   SOURCE_DIR: audits/codex-2026-12-02/shared-scratch
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [baseline]
+        case: [candidate, large]
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
