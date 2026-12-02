@@ -1,0 +1,37 @@
+name: Check GHOST on Windows and Linux
+on:
+  push:
+    branches: [codex/ghost-airfoil-concurrency-study-2026-12-02]
+    paths: ['.github/workflows/airfoil-platform-regressions.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONPATH: tools/GHOST
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5b84dfa523e17e266336fdf99ef8c59e4218efa6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install the Ubuntu Qt runtime dependency
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libegl1
+      - name: Install shipped Python requirements
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+      - name: Run the desktop and solver regression suite
+        run: python -m unittest discover -s tools/GHOST/tests
