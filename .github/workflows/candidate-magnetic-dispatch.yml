@@ -1,0 +1,49 @@
+name: Verify experimental Automatic dispatch on a magnetic film
+on:
+  push:
+    branches: [codex/ghost-magnetic-film-shape-evidence-2026-12-02]
+    paths: ['.github/workflows/candidate-magnetic-dispatch.yml']
+permissions:
+  contents: read
+env:
+  PRODUCT: 004da15efba178cacf3f1f9a0f9e076476109e88
+  PUBLIC_REVIEW: 969d6aff8ecb84ecd3b9b616faf88ab5a4f75860
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  numerical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2025, solve: fixed}
+          - {runner: ubuntu-24.04, solve: certified}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          sparse-checkout: audits/codex-2026-12-02/windows-thin-layer
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: ${{ env.PRODUCT }}
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          path: public-review
+          ref: ${{ env.PUBLIC_REVIEW }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            audits/claude-2026-11-28/thin-layer-review/results/q4/480_ring.geo
+            audits/claude-2026-11-28/thin-layer-review/results/q4/200_two_strips.geo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the shipped requirements and BLAS thread reporter
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt threadpoolctl
+      - name: Measure matched methods, verify both fields and remove temporary outputs
+        run: python evidence/audits/codex-2026-12-02/windows-thin-layer/candidate_dispatch.py --root product --public public-review/audits/claude-2026-11-28/thin-layer-review/results/q4 --workflow ${{ matrix.solve }}
