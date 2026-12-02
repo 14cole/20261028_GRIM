@@ -1,0 +1,124 @@
+{
+  "stages": {
+    "wall_seconds": 9.46425486000004,
+    "stage_seconds": {
+      "operators": 5.20621905400003,
+      "condition_scaling": 0.06742712999994183,
+      "factorization": 1.7230165940000006,
+      "condition_estimation": 0.19842276100001754,
+      "excitation": 0.18827872800000023,
+      "rhs_solve": 0.43443053000004284,
+      "linear_solve": 1.0163539259999652,
+      "rhs_compression": 1.0182781799999816,
+      "far_field": 0.015520998000113195
+    },
+    "stage_calls": {
+      "operators": 1,
+      "condition_scaling": 2,
+      "factorization": 2,
+      "condition_estimation": 2,
+      "excitation": 2,
+      "rhs_solve": 3,
+      "linear_solve": 2,
+      "rhs_compression": 2,
+      "far_field": 8
+    },
+    "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+    "sampled_peak_process_rss_bytes": 986505216,
+    "initial_process_rss_bytes": 80773120,
+    "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+    "sampled_peak_process_tree_rss_bytes": 972488704,
+    "sampled_peak_process_tree_private_bytes": null,
+    "process_tree_incomplete_samples": 0,
+    "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM."
+  },
+  "quality": {
+    "passed": true,
+    "channels": {
+      "VV": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 1.9262359586060777e-13,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 583.2570960714245,
+          "condition_est_gate_value": 583.2570960714245,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      },
+      "HH": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 4.867871825414124e-16,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 133.43353720610986,
+          "condition_est_gate_value": 133.43353720610986,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      }
+    },
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+    "mesh_convergence_certified": false,
+    "certification_scope": "discrete_linear_system_only"
+  },
+  "matrix_team_records": [
+    {
+      "matrix_size": 4000,
+      "policy": "auto",
+      "requested_threads": 2,
+      "pools": [
+        {
+          "internal_api": "openblas",
+          "prefix": "libscipy_openblas",
+          "num_threads": 2
+        },
+        {
+          "internal_api": "openblas",
+          "prefix": "libscipy_openblas",
+          "num_threads": 2
+        }
+      ]
+    },
+    {
+      "matrix_size": 4000,
+      "policy": "auto",
+      "requested_threads": 2,
+      "pools": [
+        {
+          "internal_api": "openblas",
+          "prefix": "libscipy_openblas",
+          "num_threads": 2
+        },
+        {
+          "internal_api": "openblas",
+          "prefix": "libscipy_openblas",
+          "num_threads": 2
+        }
+      ]
+    }
+  ],
+  "source_geometry_sha256": "67d66fa7a83c104d392d195269aa929120672aecdf044148d95aacc0d7f64668"
+}

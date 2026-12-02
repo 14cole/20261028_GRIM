@@ -1,0 +1,338 @@
+{
+  "host": {
+    "product": "043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "provider": "Amazon EC2",
+    "product_name": "m8id.xlarge",
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "physical_cores_in_affinity": 2,
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "available_cpu_slots": 4,
+    "cpu_max": null,
+    "ram_bytes": 16464277504,
+    "memory_max": null,
+    "requested_cpus": 1,
+    "kernels": {
+      "near": {
+        "filename": "libghost_near.so",
+        "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"
+      },
+      "far": {
+        "filename": "libghost_far.so",
+        "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709"
+      },
+      "table": {
+        "filename": "libghost_table.so",
+        "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+      }
+    },
+    "driver_sha256": "6bb4dfffda9ee5f319c3d2692b9164384e97221e4f24beff347ce9e3139a3e7f"
+  },
+  "pairs": [
+    {
+      "size": 4000,
+      "round": 1,
+      "order": [
+        "dense",
+        "compressed"
+      ],
+      "records": {
+        "dense": {
+          "solve_seconds": 17.000750127000003,
+          "process_to_fields_seconds": 17.887460409,
+          "rss_mib": 960.890625,
+          "cpu_user_seconds": 16.13,
+          "cpu_sys_seconds": 0.85,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 4000,
+          "residual": 1.918503480599023e-13,
+          "quality_pass": true,
+          "field_file_sha256": "e62ae7da1502c0265887778bb619008f02f08b55e4a1f453e8c6ce16b737fe98"
+        },
+        "compressed": {
+          "solve_seconds": 11.990882142999993,
+          "process_to_fields_seconds": 12.297668814000005,
+          "rss_mib": 368.51953125,
+          "cpu_user_seconds": 10.96,
+          "cpu_sys_seconds": 1.1,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 4000,
+          "residual": 2.636697910041754e-14,
+          "quality_pass": true,
+          "field_file_sha256": "972a5a6aee0913b6236469870435cd0e560e9739fa71813cfa674de5d477a260"
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 3.779499995195685e-13,
+        "TM": 7.392204562633831e-15
+      }
+    },
+    {
+      "size": 5000,
+      "round": 1,
+      "order": [
+        "compressed",
+        "dense"
+      ],
+      "records": {
+        "compressed": {
+          "solve_seconds": 16.14187304100001,
+          "process_to_fields_seconds": 16.442385708000003,
+          "rss_mib": 417.05078125,
+          "cpu_user_seconds": 15.079999999999998,
+          "cpu_sys_seconds": 1.14,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 5000,
+          "residual": 3.235899749699155e-14,
+          "quality_pass": true,
+          "field_file_sha256": "04aa9c0d686705308a618e5b8a5ddb5b64281c98db501a105afa30f378c57a21"
+        },
+        "dense": {
+          "solve_seconds": 25.48914505799999,
+          "process_to_fields_seconds": 25.77797414599999,
+          "rss_mib": 1396.17578125,
+          "cpu_user_seconds": 24.58,
+          "cpu_sys_seconds": 1.06,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 5000,
+          "residual": 1.9805302687729294e-13,
+          "quality_pass": true,
+          "field_file_sha256": "f277e634d59a24acfb4947c80b3d8a60bb40f93e3bc4eb45a9e3dcce89a58f29"
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 6.91073588984768e-13,
+        "TM": 7.856510428781042e-15
+      }
+    },
+    {
+      "size": 8000,
+      "round": 1,
+      "order": [
+        "dense",
+        "compressed"
+      ],
+      "records": {
+        "dense": {
+          "solve_seconds": 70.022543445,
+          "process_to_fields_seconds": 70.31381569300001,
+          "rss_mib": 3284.3125,
+          "cpu_user_seconds": 69.13,
+          "cpu_sys_seconds": 1.33,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 8000,
+          "residual": 1.8205005595356425e-13,
+          "quality_pass": true,
+          "field_file_sha256": "c6cbab0f14c4fd8329846d3422407e1d62bffff5701c45df177ab0023b191ad8"
+        },
+        "compressed": {
+          "solve_seconds": 26.487374681000006,
+          "process_to_fields_seconds": 26.786831123000013,
+          "rss_mib": 650.06640625,
+          "cpu_user_seconds": 24.900000000000002,
+          "cpu_sys_seconds": 1.72,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 8000,
+          "residual": 5.146643596454421e-14,
+          "quality_pass": true,
+          "field_file_sha256": "f1f61a48e3471c04f5ba3adde36d8134f9ea9db94cd2b0da460d6e5f14bc383e"
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 1.365359847257764e-12,
+        "TM": 7.382907226684588e-15
+      }
+    },
+    {
+      "size": 8000,
+      "round": 2,
+      "order": [
+        "compressed",
+        "dense"
+      ],
+      "records": {
+        "compressed": {
+          "solve_seconds": 26.432873985000015,
+          "process_to_fields_seconds": 26.736387877000027,
+          "rss_mib": 649.11328125,
+          "cpu_user_seconds": 24.93,
+          "cpu_sys_seconds": 1.64,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 8000,
+          "residual": 5.146643596454421e-14,
+          "quality_pass": true,
+          "field_file_sha256": "f1f61a48e3471c04f5ba3adde36d8134f9ea9db94cd2b0da460d6e5f14bc383e",
+          "against_first_dense": {
+            "TE": 1.365359847257764e-12,
+            "TM": 7.382907226684588e-15
+          }
+        },
+        "dense": {
+          "solve_seconds": 68.72958283899999,
+          "process_to_fields_seconds": 69.02711664000003,
+          "rss_mib": 3296.08984375,
+          "cpu_user_seconds": 68.32,
+          "cpu_sys_seconds": 0.82,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 8000,
+          "residual": 1.8205005595356425e-13,
+          "quality_pass": true,
+          "field_file_sha256": "c6cbab0f14c4fd8329846d3422407e1d62bffff5701c45df177ab0023b191ad8",
+          "against_first_dense": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 1.365359847257764e-12,
+        "TM": 7.382907226684588e-15
+      }
+    },
+    {
+      "size": 5000,
+      "round": 2,
+      "order": [
+        "dense",
+        "compressed"
+      ],
+      "records": {
+        "dense": {
+          "solve_seconds": 25.382474355,
+          "process_to_fields_seconds": 25.673780874999977,
+          "rss_mib": 1403.69921875,
+          "cpu_user_seconds": 24.87,
+          "cpu_sys_seconds": 0.6699999999999999,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 5000,
+          "residual": 1.9805302687729294e-13,
+          "quality_pass": true,
+          "field_file_sha256": "f277e634d59a24acfb4947c80b3d8a60bb40f93e3bc4eb45a9e3dcce89a58f29",
+          "against_first_dense": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        },
+        "compressed": {
+          "solve_seconds": 16.185989952,
+          "process_to_fields_seconds": 16.488674859000014,
+          "rss_mib": 416.6953125,
+          "cpu_user_seconds": 15.08,
+          "cpu_sys_seconds": 1.18,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 5000,
+          "residual": 3.235899749699155e-14,
+          "quality_pass": true,
+          "field_file_sha256": "04aa9c0d686705308a618e5b8a5ddb5b64281c98db501a105afa30f378c57a21",
+          "against_first_dense": {
+            "TE": 6.91073588984768e-13,
+            "TM": 7.856510428781042e-15
+          }
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 6.91073588984768e-13,
+        "TM": 7.856510428781042e-15
+      }
+    },
+    {
+      "size": 4000,
+      "round": 2,
+      "order": [
+        "compressed",
+        "dense"
+      ],
+      "records": {
+        "compressed": {
+          "solve_seconds": 11.730391897999993,
+          "process_to_fields_seconds": 12.024656684999968,
+          "rss_mib": 368.42578125,
+          "cpu_user_seconds": 10.760000000000002,
+          "cpu_sys_seconds": 1.03,
+          "reported_backend": "cpu_hmatrix",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 4000,
+          "residual": 2.636697910041754e-14,
+          "quality_pass": true,
+          "field_file_sha256": "972a5a6aee0913b6236469870435cd0e560e9739fa71813cfa674de5d477a260",
+          "against_first_dense": {
+            "TE": 3.779499995195685e-13,
+            "TM": 7.392204562633831e-15
+          }
+        },
+        "dense": {
+          "solve_seconds": 15.659887834000017,
+          "process_to_fields_seconds": 15.95099036299996,
+          "rss_mib": 960.44921875,
+          "cpu_user_seconds": 15.48,
+          "cpu_sys_seconds": 0.26,
+          "reported_backend": "cpu",
+          "assembly_threads": 1,
+          "blas_pool_threads": [
+            1
+          ],
+          "confirmed_unknowns": 4000,
+          "residual": 1.918503480599023e-13,
+          "quality_pass": true,
+          "field_file_sha256": "e62ae7da1502c0265887778bb619008f02f08b55e4a1f453e8c6ce16b737fe98",
+          "against_first_dense": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      "max_normalized_field_error": {
+        "TE": 3.779499995195685e-13,
+        "TM": 7.392204562633831e-15
+      }
+    }
+  ]
+}

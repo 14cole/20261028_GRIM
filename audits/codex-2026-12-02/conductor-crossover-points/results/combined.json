@@ -1,0 +1,500 @@
+{
+  "workloads": {
+    "1": {
+      "4000": {
+        "dense": {
+          "solve_seconds": [
+            17.000750127000003,
+            15.659887834000017
+          ],
+          "wall_through_fields": [
+            17.887460409,
+            15.95099036299996
+          ],
+          "peak_rss_mib": [
+            960.890625,
+            960.44921875
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            11.990882142999993,
+            11.730391897999993
+          ],
+          "wall_through_fields": [
+            12.297668814000005,
+            12.024656684999968
+          ],
+          "peak_rss_mib": [
+            368.51953125,
+            368.42578125
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "dense",
+            "compressed"
+          ],
+          [
+            "compressed",
+            "dense"
+          ]
+        ],
+        "dense_over_compressed": [
+          1.417806456960688,
+          1.3349841991783749
+        ],
+        "elapsed_reduction_percent": 27.370451032446162,
+        "process_reduction_percent": 28.122225030686753,
+        "rss_reduction_percent": 61.64419767292926,
+        "errors": [
+          {
+            "TE": 3.779499995195685e-13,
+            "TM": 7.392204562633831e-15
+          },
+          {
+            "TE": 3.779499995195685e-13,
+            "TM": 7.392204562633831e-15
+          }
+        ]
+      },
+      "5000": {
+        "dense": {
+          "solve_seconds": [
+            25.48914505799999,
+            25.382474355
+          ],
+          "wall_through_fields": [
+            25.77797414599999,
+            25.673780874999977
+          ],
+          "peak_rss_mib": [
+            1396.17578125,
+            1403.69921875
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            16.14187304100001,
+            16.185989952
+          ],
+          "wall_through_fields": [
+            16.442385708000003,
+            16.488674859000014
+          ],
+          "peak_rss_mib": [
+            417.05078125,
+            416.6953125
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "compressed",
+            "dense"
+          ],
+          [
+            "dense",
+            "compressed"
+          ]
+        ],
+        "dense_over_compressed": [
+          1.5790698510177914,
+          1.5681755907591952
+        ],
+        "elapsed_reduction_percent": 36.45206626793802,
+        "process_reduction_percent": 35.99623462103626,
+        "rss_reduction_percent": 70.22202442073306,
+        "errors": [
+          {
+            "TE": 6.91073588984768e-13,
+            "TM": 7.856510428781042e-15
+          },
+          {
+            "TE": 6.91073588984768e-13,
+            "TM": 7.856510428781042e-15
+          }
+        ]
+      },
+      "8000": {
+        "dense": {
+          "solve_seconds": [
+            70.022543445,
+            68.72958283899999
+          ],
+          "wall_through_fields": [
+            70.31381569300001,
+            69.02711664000003
+          ],
+          "peak_rss_mib": [
+            3284.3125,
+            3296.08984375
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            26.487374681000006,
+            26.432873985000015
+          ],
+          "wall_through_fields": [
+            26.786831123000013,
+            26.736387877000027
+          ],
+          "peak_rss_mib": [
+            650.06640625,
+            649.11328125
+          ],
+          "actual_team": [
+            1,
+            [
+              1
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "dense",
+            "compressed"
+          ],
+          [
+            "compressed",
+            "dense"
+          ]
+        ],
+        "dense_over_compressed": [
+          2.643619622114862,
+          2.6001555062836634
+        ],
+        "elapsed_reduction_percent": 61.85986472186953,
+        "process_reduction_percent": 61.58830136711797,
+        "rss_reduction_percent": 80.25683507431809,
+        "errors": [
+          {
+            "TE": 1.365359847257764e-12,
+            "TM": 7.382907226684588e-15
+          },
+          {
+            "TE": 1.365359847257764e-12,
+            "TM": 7.382907226684588e-15
+          }
+        ]
+      }
+    },
+    "4": {
+      "4000": {
+        "dense": {
+          "solve_seconds": [
+            10.079116109000012,
+            9.477504236000016
+          ],
+          "wall_through_fields": [
+            11.218262823000003,
+            9.770218478000004
+          ],
+          "peak_rss_mib": [
+            982.20703125,
+            968.65625
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            8.272992027,
+            8.109139514999981
+          ],
+          "wall_through_fields": [
+            8.57633843100001,
+            8.411663557999987
+          ],
+          "peak_rss_mib": [
+            393.37109375,
+            392.98828125
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "dense",
+            "compressed"
+          ],
+          [
+            "compressed",
+            "dense"
+          ]
+        ],
+        "dense_over_compressed": [
+          1.2183157044157042,
+          1.1687435169254252
+        ],
+        "elapsed_reduction_percent": 16.23229753913823,
+        "process_reduction_percent": 19.060356271748947,
+        "rss_reduction_percent": 59.69172301525166,
+        "errors": [
+          {
+            "TE": 3.7958095746554674e-13,
+            "TM": 7.35456321328794e-15
+          },
+          {
+            "TE": 3.7958095746554674e-13,
+            "TM": 7.35456321328794e-15
+          }
+        ]
+      },
+      "5000": {
+        "dense": {
+          "solve_seconds": [
+            14.852072324000005,
+            14.462475919000013
+          ],
+          "wall_through_fields": [
+            15.147133851999982,
+            14.749901103000013
+          ],
+          "peak_rss_mib": [
+            1411.0234375,
+            1412.1796875
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            12.105547752999996,
+            11.838926183000012
+          ],
+          "wall_through_fields": [
+            12.405757914000006,
+            12.134939717999998
+          ],
+          "peak_rss_mib": [
+            441.49609375,
+            440.87890625
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "compressed",
+            "dense"
+          ],
+          [
+            "dense",
+            "compressed"
+          ]
+        ],
+        "dense_over_compressed": [
+          1.2268814783964952,
+          1.2216036906934398
+        ],
+        "elapsed_reduction_percent": 18.31880287727894,
+        "process_reduction_percent": 17.91594829073241,
+        "rss_reduction_percent": 68.74560699560008,
+        "errors": [
+          {
+            "TE": 6.66707804355696e-13,
+            "TM": 7.545801241826532e-15
+          },
+          {
+            "TE": 6.66707804355696e-13,
+            "TM": 7.545801241826532e-15
+          }
+        ]
+      },
+      "8000": {
+        "dense": {
+          "solve_seconds": [
+            38.99359768100001,
+            39.028013028000004
+          ],
+          "wall_through_fields": [
+            39.28760176399999,
+            39.32411161800002
+          ],
+          "peak_rss_mib": [
+            3291.12890625,
+            3291.171875
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "compressed": {
+          "solve_seconds": [
+            18.616553699000008,
+            18.716507197999988
+          ],
+          "wall_through_fields": [
+            18.921977661,
+            19.02324089199999
+          ],
+          "peak_rss_mib": [
+            687.4765625,
+            692.9140625
+          ],
+          "actual_team": [
+            2,
+            [
+              2
+            ]
+          ]
+        },
+        "rounds": [
+          [
+            "dense",
+            "compressed"
+          ],
+          [
+            "compressed",
+            "dense"
+          ]
+        ],
+        "dense_over_compressed": [
+          2.0945658531361024,
+          2.085218818614323
+        ],
+        "elapsed_reduction_percent": 52.150358653524286,
+        "process_reduction_percent": 51.7308338407385,
+        "rss_reduction_percent": 79.02875193834792,
+        "errors": [
+          {
+            "TE": 1.3660414126716084e-12,
+            "TM": 7.356088469425231e-15
+          },
+          {
+            "TE": 1.3660414126716084e-12,
+            "TM": 7.356088469425231e-15
+          }
+        ]
+      }
+    }
+  },
+  "sources": {
+    "1": {
+      "sha256": "031b864167960497613ecd056484747e795b2dfc6795b466cddd1635f773cf72",
+      "host": {
+        "product": "043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "provider": "Amazon EC2",
+        "product_name": "m8id.xlarge",
+        "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+        "physical_cores_in_affinity": 2,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "available_cpu_slots": 4,
+        "cpu_max": null,
+        "ram_bytes": 16464277504,
+        "memory_max": null,
+        "requested_cpus": 1,
+        "kernels": {
+          "near": {
+            "filename": "libghost_near.so",
+            "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"
+          },
+          "far": {
+            "filename": "libghost_far.so",
+            "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709"
+          },
+          "table": {
+            "filename": "libghost_table.so",
+            "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+          }
+        },
+        "driver_sha256": "6bb4dfffda9ee5f319c3d2692b9164384e97221e4f24beff347ce9e3139a3e7f"
+      }
+    },
+    "4": {
+      "sha256": "7dc965fc98bed73e5f1f3d3252afce9b03cec430a5aeaf242414588cc7783cd1",
+      "host": {
+        "product": "043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "provider": "Amazon EC2",
+        "product_name": "m8id.xlarge",
+        "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+        "physical_cores_in_affinity": 2,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "available_cpu_slots": 4,
+        "cpu_max": null,
+        "ram_bytes": 16464273408,
+        "memory_max": null,
+        "requested_cpus": 4,
+        "kernels": {
+          "near": {
+            "filename": "libghost_near.so",
+            "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"
+          },
+          "far": {
+            "filename": "libghost_far.so",
+            "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709"
+          },
+          "table": {
+            "filename": "libghost_table.so",
+            "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+          }
+        },
+        "driver_sha256": "6bb4dfffda9ee5f319c3d2692b9164384e97221e4f24beff347ce9e3139a3e7f"
+      }
+    }
+  },
+  "max_relative_error": 1.3660414126716084e-12,
+  "max_residual": 1.9805302687729294e-13
+}
