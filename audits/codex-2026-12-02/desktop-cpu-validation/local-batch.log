@@ -1,0 +1,38 @@
+  Automatic batch: 6 dense, 0 compressed; memory-and-size policy, 2 CPUs, 14.4 GiB budget
+======================================================================
+Local monostatic RCS sweep
+======================================================================
+  Run dir       : /tmp/ghost-new-logical-batch-smoke/results/run_20261202_033121_007545
+  Geometries    : 1
+  Polarizations : VV, HH (co-solved)
+  Frequencies   : 6  (0.08-0.13 GHz)
+  Azimuths      : 3
+  Units total   : 6  (geometry x frequency)
+  Mesh check    : base only (no mesh comparison)
+  Run policy    : Linear solver: Automatic (recommended). Mesh: Single P1 reference mesh (no refinement). Corner grading: On. Workflow: Solve specified mesh — mesh convergence not checked.
+  Workers       : 2 of 2 cpus  (CPU reservation per solve, assembly and BLAS alike; BLAS team at most 2, assembly threads/solve: 1)
+  Memory        : 16.0 GiB installed, 16.8 GiB available, 14.4 GiB schedulable
+  Mesh comparison is off: downstream use remains enabled; the
+  user owns the mesh-resolution decision.
+======================================================================
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.07 GiB
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.07 GiB
+      memory 0.090GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+      memory 0.080GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+  [   1/6] written  0.090GHz_square.grim
+  [   2/6] written  0.080GHz_square.grim
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.08 GiB
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.08 GiB
+      memory 0.100GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+      memory 0.110GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+  [   3/6] written  0.110GHz_square.grim
+  [   4/6] written  0.100GHz_square.grim
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.08 GiB
+  /tmp/ghost-new-logical-batch-smoke/FRD/square.geo | Preparing geometry | 0.0s; RSS 0.08 GiB
+      memory 0.120GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+      memory 0.130GHz_square.grim: forecast 0.60 GiB, measured peak 0.08 GiB (worker_process_lifetime, 0.13 of forecast)
+  [   5/6] written  0.130GHz_square.grim
+  [   6/6] written  0.120GHz_square.grim
+
+  Done. wrote=6, skipped=0, failed=0.  1.8 s elapsed.
+  Outputs: /tmp/ghost-new-logical-batch-smoke/results/run_20261202_033121_007545/results/
