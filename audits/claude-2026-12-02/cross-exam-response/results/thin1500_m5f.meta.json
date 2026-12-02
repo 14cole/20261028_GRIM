@@ -1,0 +1,2324 @@
+{
+ "polynomial_degree": 1,
+ "linear_node_count": 1501,
+ "mesh_strategy_used": "global",
+ "source_path": "",
+ "segment_count": 1,
+ "panel_count": 1500,
+ "panel_count_min": 1500,
+ "panel_count_max": 1500,
+ "polarizations": [
+  "VV",
+  "HH"
+ ],
+ "polarization_internal": [
+  "TE",
+  "TM"
+ ],
+ "polarization_mapping": {
+  "VV": "TE",
+  "HH": "TM"
+ },
+ "formulation": "co-polarized 2-D BIE/MoM",
+ "formulations": {
+  "VV": "2D transmitting thin dielectric layer (normal and tangential polarization)",
+  "HH": "2D transmitting thin dielectric layer (normal and tangential polarization)"
+ },
+ "solver_method": "compressed_experimental_cpu",
+ "solver_method_requested": "auto",
+ "residual_norm_max": 1.928920656794417e-13,
+ "constraint_residual_norm_max": 0.0,
+ "condition_est_max": 9694.715521364134,
+ "condition_est_computed": true,
+ "warnings": [
+  "Geometry contains 2 dangling endpoint node(s).",
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "information": [],
+ "warning_count": 2,
+ "preflight": {
+  "segment_count": 1,
+  "primitive_count": 1500,
+  "dangling_nodes": 2,
+  "high_degree_nodes": 0,
+  "warning_count": 1,
+  "warnings": [
+   "Geometry contains 2 dangling endpoint node(s)."
+  ]
+ },
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 5.882698361023923e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 1705.982586616535,
+     "condition_est_gate_value": 1705.982586616535,
+     "condition_est_computed": true,
+     "warnings_count": 1
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.928920656794417e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 9694.715521364134,
+     "condition_est_gate_value": 9694.715521364134,
+     "condition_est_computed": true,
+     "warnings_count": 1
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+  "mesh_convergence_certified": false,
+  "certification_scope": "discrete_linear_system_only"
+ },
+ "channel_metadata": {
+  "VV": {
+   "source_path": "",
+   "segment_count": 1,
+   "panel_count": 1500,
+   "panel_count_min": 1500,
+   "panel_count_max": 1500,
+   "panel_length_min_m": 0.00046076658566818825,
+   "panel_length_max_m": 0.0006283180713659226,
+   "mesh_reference_ghz": 9.0,
+   "mesh_reference_ghz_min": 9.0,
+   "mesh_reference_ghz_max": 9.0,
+   "mesh_wavelength_m": 0.013520112703017124,
+   "mesh_wavelength_min_m": 0.013520112703017124,
+   "mesh_wavelength_max_m": 0.013520112703017124,
+   "mesh_max_refractive_index": 2.4637570590426843,
+   "mesh_material_flags": [
+    2
+   ],
+   "surface_wave_sampling": [
+    {
+     "frequency_ghz": 9.0,
+     "polarization": "TE",
+     "resolved": true,
+     "segments": [
+      {
+       "segment": "layer",
+       "ibc_flag": 10,
+       "phase_index": 1.000270282297994,
+       "wavelength_m": 0.03330127236668971,
+       "samples_per_wavelength": 53.000659831882466,
+       "required_samples_per_wavelength": 19.047619047619047,
+       "resolved": true
+      }
+     ],
+     "automatic_density_factor_limit": 16.0,
+     "sampling_definition": "polynomial intervals per bound surface wavelength"
+    }
+   ],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.11851715718670953,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 1500,
+     "complete": true,
+     "frequency_ghz": 9.0,
+     "polarization": "TE"
+    }
+   ],
+   "polarization_internal": "TE",
+   "polarization_user": "TE",
+   "polarization_aliases": [
+    "TE"
+   ],
+   "polarization_export": "TE",
+   "polarization_export_alias": "VV",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D transmitting thin dielectric layer (normal and tangential polarization)",
+   "solver_method": "compressed_cpu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 5.882698361023923e-16,
+   "residual_norm_mean": 5.882698361023924e-16,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 1705.982586616535,
+   "condition_est_mean": 1705.982586616535,
+   "condition_est_frequency_scaled_max": 1705.982586616535,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_compressed_refined_inverse",
+   "thin_layer": [
+    {
+     "model": "first_order_isotropic_transmitting_layer",
+     "normal_polarization_terms": true,
+     "thickness_m": 0.0002,
+     "electrical_thickness": 0.09294575341487267,
+     "thickness_curvature_ratio": 0.0018181831475218655,
+     "curvature_geometry": "collinear_coalesced_midsurface",
+     "maximum_geometric_turn_deg": 0.2400000000131592,
+     "smooth_midsurface_assumed": true,
+     "unknowns": 3002,
+     "estimated_peak_gib": 0.5566262304782867,
+     "zero_field_jump_eliminated": false,
+     "zero_contrast_eliminated": false,
+     "approximation_error_certified": false,
+     "local_bulk_reference": {
+      "scope": "sampled_planar_propagating_waves_and_low_transverse_phase_sheet_modes",
+      "passed": true,
+      "maximum_absolute_rt_error": 6.712858942242433e-05,
+      "absolute_rt_error_limit": 0.01,
+      "angles_sampled": 185,
+      "maximum_angle_deg": 89.999,
+      "maximum_guided_index_relative_error": 9.028365269365737e-08,
+      "guided_index_relative_error_limit": 0.01,
+      "maximum_guided_phase_index_relative_error": 6.220234430106755e-08,
+      "guided_mode_count": 1,
+      "maximum_guided_phase_index": 1.000270282297994,
+      "excluded_out_of_domain_sheet_mode_count": 1,
+      "transverse_phase_limit": 0.15,
+      "all_bulk_modes_searched": false,
+      "global_scattering_error_bounded": false
+     },
+     "limits": "electrical thickness <= 0.15; thickness/implied radius <= 0.05; local bulk-slab propagating-wave and in-domain sheet-mode comparisons passed; smooth midsurface with fine faceting assumed; validate against bulk for application",
+     "frequency_ghz": 9.0,
+     "polarization": "TE"
+    }
+   ],
+   "acute_corners": null,
+   "warnings": [
+    "Geometry contains 2 dangling endpoint node(s)."
+   ],
+   "information": [],
+   "warning_count": 1,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 1501,
+   "linear_element_count": 1500,
+   "shared_node_count": 1501,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 1500,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 1,
+    "primitive_count": 1500,
+    "dangling_nodes": 2,
+    "high_degree_nodes": 0,
+    "warning_count": 1,
+    "warnings": [
+     "Geometry contains 2 dangling endpoint node(s)."
+    ]
+   },
+   "cpu_factorization_requested": "compressed",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [
+    {
+     "unknowns": 3002,
+     "factorizations": 1,
+     "rhs_batches": 1,
+     "max_rhs_columns": 180,
+     "max_backward_error": 5.875389051023715e-16,
+     "max_relative_residual": 5.882698361023923e-16,
+     "compressed": {
+      "unknowns": 3002,
+      "tiles": 256,
+      "compressed_tiles": 0,
+      "retained_bytes": 144576832,
+      "max_query_bytes": 848256,
+      "geometry_queries": 272,
+      "geometry_coefficients": 9574691,
+      "dropped_routes": 0,
+      "row_error_bound": 0.0,
+      "storage_budget": 14270578764,
+      "compression": "qr",
+      "compression_scaling": "galerkin_physical_units_v1",
+      "reused_admission_tiles": 0,
+      "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+      "fallback_admission": {
+       "method": "tile_fallback_admission",
+       "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+       "angle_batch_size": 180,
+       "released_worker_allowance_bytes": 0,
+       "forecasts": [
+        {
+         "model": "compressed_phase_v2",
+         "peak_bytes": 597625344,
+         "nonstorage_phase_bytes": {
+          "assembly": 403364992,
+          "factorization": 225294336,
+          "solve": 346172416
+         },
+         "process_baseline_bytes": 134217728,
+         "phase_bytes": {
+          "assembly": 547941824,
+          "factorization": 476747264,
+          "solve": 597625344
+         },
+         "operator_bytes": 144576832,
+         "operator_allowance_bytes": 144576832,
+         "inverse_ceiling_bytes": 106876096,
+         "process_geometry_bytes": 178059264,
+         "rhs_workspace_bytes": 137303552,
+         "gmres_workspace_bytes": 22420992,
+         "projection_cache_bytes": 8388608,
+         "retained_worker_allowance_bytes": 0,
+         "retained_polynomial_operator_bytes": 0,
+         "moment_cache_bytes": 0,
+         "assembly_workspace_bytes": 225305728,
+         "tile_metadata_bytes": 327680,
+         "storage_limit_bytes": 14270578764,
+         "temporary_disk_bytes": 144576832,
+         "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+         "storage_method": "sampled_spatial_tiles",
+         "sampled": true,
+         "samples": 16,
+         "safety": 1.0,
+         "floor_gb": 0.0,
+         "forecast_is_hard_limit": false,
+         "live_residency_adjustment_bytes": 0,
+         "storage_policy": "reservation_minus_phase_workspace"
+        }
+       ]
+      }
+     },
+     "preconditioners": [
+      {
+       "bytes": 19771144,
+       "max_rank": 39,
+       "leaves": 32,
+       "accesses": 2433816,
+       "oracle_calls": 3368,
+       "max_query_entries": 8836,
+       "relative_inf_error_bound": null,
+       "relative_one_error_bound": null,
+       "storage_budget": 14126001932,
+       "inverse_only": true,
+       "dense_fallbacks": 0,
+       "largest_dense_fallback": 0,
+       "dense_fallback_limit": 512,
+       "inverse_builder": "aca",
+       "sampled_blocks": 0,
+       "sampled_fallbacks": 0,
+       "sampled_min_dimension": 256,
+       "inverse_blas_threads": 1,
+       "block_products": {
+        "products": 0,
+        "chunks": 0,
+        "teams": 0,
+        "peak_workspace_bytes": 0,
+        "workspace_budget_bytes": 33554432
+       },
+       "construction": {
+        "checks": 250,
+        "live_checks": 78,
+        "reused_observations": 172,
+        "largest_increment_bytes": 145080320,
+        "peak_accounted_build_bytes": 147073648,
+        "sampled_process_growth_bytes": 7163904,
+        "process_samples_exclusive": true,
+        "forecast_discount_applied": false
+       }
+      }
+     ],
+     "gmres_columns": 0,
+     "max_refinements": 1,
+     "refinement_steps": 5,
+     "max_probe_backward_error": 2.0334672404172677e-16,
+     "sweep_compression": {
+      "requested": "auto",
+      "method": "incremental_pivoted_qr",
+      "input_columns": 180,
+      "solved_columns": 180,
+      "accepted_batches": 0,
+      "fallback_batches": 1,
+      "fallback_columns": 0,
+      "max_rhs_error": 0.0,
+      "max_reconstructed_backward_error": 0.0,
+      "retained_basis_columns": 0,
+      "reused_basis_batches": 0,
+      "hint_probe": true,
+      "auto_suspended": "fallback",
+      "hint_recorded": true
+     }
+    }
+   ],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 1,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": true,
+     "auto_suspended": "fallback",
+     "hint_recorded": true
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_compressed_refined_inverse"
+   ],
+   "linear_backend": "cpu_compressed",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 3002,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 5.882698361023923e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 1705.982586616535,
+     "condition_est_gate_value": 1705.982586616535,
+     "condition_est_computed": true,
+     "warnings_count": 1
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 3002,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "compressed",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 195.290566396,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  },
+  "HH": {
+   "source_path": "",
+   "segment_count": 1,
+   "panel_count": 1500,
+   "panel_count_min": 1500,
+   "panel_count_max": 1500,
+   "panel_length_min_m": 0.00046076658566818825,
+   "panel_length_max_m": 0.0006283180713659226,
+   "mesh_reference_ghz": 9.0,
+   "mesh_reference_ghz_min": 9.0,
+   "mesh_reference_ghz_max": 9.0,
+   "mesh_wavelength_m": 0.013520112703017124,
+   "mesh_wavelength_min_m": 0.013520112703017124,
+   "mesh_wavelength_max_m": 0.013520112703017124,
+   "mesh_max_refractive_index": 2.4637570590426843,
+   "mesh_material_flags": [
+    2
+   ],
+   "surface_wave_sampling": [
+    {
+     "frequency_ghz": 9.0,
+     "polarization": "TM",
+     "resolved": true,
+     "segments": [
+      {
+       "segment": "layer",
+       "ibc_flag": 10,
+       "phase_index": 1.0019634050857822,
+       "wavelength_m": 0.03324499970960445,
+       "samples_per_wavelength": 52.91109905104589,
+       "required_samples_per_wavelength": 19.047619047619047,
+       "resolved": true
+      }
+     ],
+     "automatic_density_factor_limit": 16.0,
+     "sampling_definition": "polynomial intervals per bound surface wavelength"
+    }
+   ],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.11851715718670953,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 1500,
+     "complete": true,
+     "frequency_ghz": 9.0,
+     "polarization": "TM"
+    }
+   ],
+   "polarization_internal": "TM",
+   "polarization_user": "TM",
+   "polarization_aliases": [
+    "TM"
+   ],
+   "polarization_export": "TM",
+   "polarization_export_alias": "HH",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D transmitting thin dielectric layer (normal and tangential polarization)",
+   "solver_method": "compressed_cpu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 1.928920656794417e-13,
+   "residual_norm_mean": 1.928920656794417e-13,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 9694.715521364134,
+   "condition_est_mean": 9694.715521364134,
+   "condition_est_frequency_scaled_max": 9694.715521364134,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_compressed_refined_inverse",
+   "thin_layer": [
+    {
+     "model": "first_order_isotropic_transmitting_layer",
+     "normal_polarization_terms": true,
+     "thickness_m": 0.0002,
+     "electrical_thickness": 0.09294575341487267,
+     "thickness_curvature_ratio": 0.0018181831475218655,
+     "curvature_geometry": "collinear_coalesced_midsurface",
+     "maximum_geometric_turn_deg": 0.2400000000131592,
+     "smooth_midsurface_assumed": true,
+     "unknowns": 3002,
+     "estimated_peak_gib": 0.5566262304782867,
+     "zero_field_jump_eliminated": false,
+     "zero_contrast_eliminated": false,
+     "approximation_error_certified": false,
+     "local_bulk_reference": {
+      "scope": "sampled_planar_propagating_waves_and_low_transverse_phase_sheet_modes",
+      "passed": true,
+      "maximum_absolute_rt_error": 0.0002709897069558618,
+      "absolute_rt_error_limit": 0.01,
+      "angles_sampled": 185,
+      "maximum_angle_deg": 89.999,
+      "maximum_guided_index_relative_error": 2.430803707916112e-06,
+      "guided_index_relative_error_limit": 0.01,
+      "maximum_guided_phase_index_relative_error": 2.37542890986392e-06,
+      "guided_mode_count": 1,
+      "maximum_guided_phase_index": 1.0019634050857822,
+      "excluded_out_of_domain_sheet_mode_count": 1,
+      "transverse_phase_limit": 0.15,
+      "all_bulk_modes_searched": false,
+      "global_scattering_error_bounded": false
+     },
+     "limits": "electrical thickness <= 0.15; thickness/implied radius <= 0.05; local bulk-slab propagating-wave and in-domain sheet-mode comparisons passed; smooth midsurface with fine faceting assumed; validate against bulk for application",
+     "frequency_ghz": 9.0,
+     "polarization": "TM"
+    }
+   ],
+   "acute_corners": null,
+   "warnings": [
+    "Geometry contains 2 dangling endpoint node(s)."
+   ],
+   "information": [],
+   "warning_count": 1,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 1501,
+   "linear_element_count": 1500,
+   "shared_node_count": 1501,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 1500,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 1,
+    "primitive_count": 1500,
+    "dangling_nodes": 2,
+    "high_degree_nodes": 0,
+    "warning_count": 1,
+    "warnings": [
+     "Geometry contains 2 dangling endpoint node(s)."
+    ]
+   },
+   "cpu_factorization_requested": "compressed",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [
+    {
+     "unknowns": 3002,
+     "factorizations": 1,
+     "rhs_batches": 1,
+     "max_rhs_columns": 180,
+     "max_backward_error": 2.504970657690751e-15,
+     "max_relative_residual": 1.928920656794417e-13,
+     "compressed": {
+      "unknowns": 3002,
+      "tiles": 256,
+      "compressed_tiles": 19,
+      "retained_bytes": 143802000,
+      "max_query_bytes": 848256,
+      "geometry_queries": 272,
+      "geometry_coefficients": 9574691,
+      "dropped_routes": 0,
+      "row_error_bound": 6.050626744396526e-17,
+      "storage_budget": 14146021452,
+      "compression": "qr",
+      "compression_scaling": "galerkin_physical_units_v1",
+      "reused_admission_tiles": 0,
+      "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+      "fallback_admission": {
+       "method": "tile_fallback_admission",
+       "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+       "angle_batch_size": 180,
+       "released_worker_allowance_bytes": 0,
+       "forecasts": [
+        {
+         "model": "compressed_phase_v2",
+         "peak_bytes": 722182656,
+         "nonstorage_phase_bytes": {
+          "assembly": 527922304,
+          "factorization": 349851648,
+          "solve": 470729728
+         },
+         "process_baseline_bytes": 134217728,
+         "phase_bytes": {
+          "assembly": 672499136,
+          "factorization": 601304576,
+          "solve": 722182656
+         },
+         "operator_bytes": 144415072,
+         "operator_allowance_bytes": 144576832,
+         "inverse_ceiling_bytes": 106876096,
+         "process_geometry_bytes": 302616576,
+         "rhs_workspace_bytes": 137303552,
+         "gmres_workspace_bytes": 22420992,
+         "projection_cache_bytes": 8388608,
+         "retained_worker_allowance_bytes": 0,
+         "retained_polynomial_operator_bytes": 0,
+         "moment_cache_bytes": 0,
+         "assembly_workspace_bytes": 225305728,
+         "tile_metadata_bytes": 327680,
+         "storage_limit_bytes": 14146021452,
+         "temporary_disk_bytes": 144576832,
+         "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+         "storage_method": "sampled_spatial_tiles",
+         "sampled": true,
+         "samples": 16,
+         "safety": 1.0,
+         "floor_gb": 0.0,
+         "forecast_is_hard_limit": false,
+         "live_residency_adjustment_bytes": 124557312,
+         "storage_policy": "reservation_minus_phase_workspace"
+        }
+       ]
+      }
+     },
+     "preconditioners": [
+      {
+       "bytes": 18790704,
+       "max_rank": 37,
+       "leaves": 32,
+       "accesses": 2178147,
+       "oracle_calls": 3189,
+       "max_query_entries": 8836,
+       "relative_inf_error_bound": null,
+       "relative_one_error_bound": null,
+       "storage_budget": 14002219452,
+       "inverse_only": true,
+       "dense_fallbacks": 0,
+       "largest_dense_fallback": 0,
+       "dense_fallback_limit": 512,
+       "inverse_builder": "aca",
+       "sampled_blocks": 0,
+       "sampled_fallbacks": 0,
+       "sampled_min_dimension": 256,
+       "inverse_blas_threads": 1,
+       "block_products": {
+        "products": 0,
+        "chunks": 0,
+        "teams": 0,
+        "peak_workspace_bytes": 0,
+        "workspace_budget_bytes": 33554432
+       },
+       "construction": {
+        "checks": 250,
+        "live_checks": 78,
+        "reused_observations": 172,
+        "largest_increment_bytes": 145080320,
+        "peak_accounted_build_bytes": 146977584,
+        "sampled_process_growth_bytes": 0,
+        "process_samples_exclusive": true,
+        "forecast_discount_applied": false
+       }
+      }
+     ],
+     "gmres_columns": 0,
+     "max_refinements": 2,
+     "refinement_steps": 6,
+     "max_probe_backward_error": 5.248104229609745e-16,
+     "sweep_compression": {
+      "requested": "auto",
+      "method": "incremental_pivoted_qr",
+      "input_columns": 180,
+      "solved_columns": 180,
+      "accepted_batches": 0,
+      "fallback_batches": 0,
+      "fallback_columns": 0,
+      "max_rhs_error": 0.0,
+      "max_reconstructed_backward_error": 0.0,
+      "retained_basis_columns": 0,
+      "reused_basis_batches": 0,
+      "hint_probe": false,
+      "auto_suspended": "hint",
+      "suspended_batches": 1
+     }
+    }
+   ],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": false,
+     "auto_suspended": "hint",
+     "suspended_batches": 1
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_compressed_refined_inverse"
+   ],
+   "linear_backend": "cpu_compressed",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 3002,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.928920656794417e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 9694.715521364134,
+     "condition_est_gate_value": 9694.715521364134,
+     "condition_est_computed": true,
+     "warnings_count": 1
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 3002,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "compressed",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 189.03335931200002,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  }
+ },
+ "cpu_factorization_requested": "compressed",
+ "compressed_factors": [
+  {
+   "unknowns": 3002,
+   "factorizations": 1,
+   "rhs_batches": 1,
+   "max_rhs_columns": 180,
+   "max_backward_error": 5.875389051023715e-16,
+   "max_relative_residual": 5.882698361023923e-16,
+   "compressed": {
+    "unknowns": 3002,
+    "tiles": 256,
+    "compressed_tiles": 0,
+    "retained_bytes": 144576832,
+    "max_query_bytes": 848256,
+    "geometry_queries": 272,
+    "geometry_coefficients": 9574691,
+    "dropped_routes": 0,
+    "row_error_bound": 0.0,
+    "storage_budget": 14270578764,
+    "compression": "qr",
+    "compression_scaling": "galerkin_physical_units_v1",
+    "reused_admission_tiles": 0,
+    "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+    "fallback_admission": {
+     "method": "tile_fallback_admission",
+     "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+     "angle_batch_size": 180,
+     "released_worker_allowance_bytes": 0,
+     "forecasts": [
+      {
+       "model": "compressed_phase_v2",
+       "peak_bytes": 597625344,
+       "nonstorage_phase_bytes": {
+        "assembly": 403364992,
+        "factorization": 225294336,
+        "solve": 346172416
+       },
+       "process_baseline_bytes": 134217728,
+       "phase_bytes": {
+        "assembly": 547941824,
+        "factorization": 476747264,
+        "solve": 597625344
+       },
+       "operator_bytes": 144576832,
+       "operator_allowance_bytes": 144576832,
+       "inverse_ceiling_bytes": 106876096,
+       "process_geometry_bytes": 178059264,
+       "rhs_workspace_bytes": 137303552,
+       "gmres_workspace_bytes": 22420992,
+       "projection_cache_bytes": 8388608,
+       "retained_worker_allowance_bytes": 0,
+       "retained_polynomial_operator_bytes": 0,
+       "moment_cache_bytes": 0,
+       "assembly_workspace_bytes": 225305728,
+       "tile_metadata_bytes": 327680,
+       "storage_limit_bytes": 14270578764,
+       "temporary_disk_bytes": 144576832,
+       "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+       "storage_method": "sampled_spatial_tiles",
+       "sampled": true,
+       "samples": 16,
+       "safety": 1.0,
+       "floor_gb": 0.0,
+       "forecast_is_hard_limit": false,
+       "live_residency_adjustment_bytes": 0,
+       "storage_policy": "reservation_minus_phase_workspace"
+      }
+     ]
+    }
+   },
+   "preconditioners": [
+    {
+     "bytes": 19771144,
+     "max_rank": 39,
+     "leaves": 32,
+     "accesses": 2433816,
+     "oracle_calls": 3368,
+     "max_query_entries": 8836,
+     "relative_inf_error_bound": null,
+     "relative_one_error_bound": null,
+     "storage_budget": 14126001932,
+     "inverse_only": true,
+     "dense_fallbacks": 0,
+     "largest_dense_fallback": 0,
+     "dense_fallback_limit": 512,
+     "inverse_builder": "aca",
+     "sampled_blocks": 0,
+     "sampled_fallbacks": 0,
+     "sampled_min_dimension": 256,
+     "inverse_blas_threads": 1,
+     "block_products": {
+      "products": 0,
+      "chunks": 0,
+      "teams": 0,
+      "peak_workspace_bytes": 0,
+      "workspace_budget_bytes": 33554432
+     },
+     "construction": {
+      "checks": 250,
+      "live_checks": 78,
+      "reused_observations": 172,
+      "largest_increment_bytes": 145080320,
+      "peak_accounted_build_bytes": 147073648,
+      "sampled_process_growth_bytes": 7163904,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     }
+    }
+   ],
+   "gmres_columns": 0,
+   "max_refinements": 1,
+   "refinement_steps": 5,
+   "max_probe_backward_error": 2.0334672404172677e-16,
+   "sweep_compression": {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 1,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": true,
+    "auto_suspended": "fallback",
+    "hint_recorded": true
+   }
+  },
+  {
+   "unknowns": 3002,
+   "factorizations": 1,
+   "rhs_batches": 1,
+   "max_rhs_columns": 180,
+   "max_backward_error": 2.504970657690751e-15,
+   "max_relative_residual": 1.928920656794417e-13,
+   "compressed": {
+    "unknowns": 3002,
+    "tiles": 256,
+    "compressed_tiles": 19,
+    "retained_bytes": 143802000,
+    "max_query_bytes": 848256,
+    "geometry_queries": 272,
+    "geometry_coefficients": 9574691,
+    "dropped_routes": 0,
+    "row_error_bound": 6.050626744396526e-17,
+    "storage_budget": 14146021452,
+    "compression": "qr",
+    "compression_scaling": "galerkin_physical_units_v1",
+    "reused_admission_tiles": 0,
+    "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+    "fallback_admission": {
+     "method": "tile_fallback_admission",
+     "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+     "angle_batch_size": 180,
+     "released_worker_allowance_bytes": 0,
+     "forecasts": [
+      {
+       "model": "compressed_phase_v2",
+       "peak_bytes": 722182656,
+       "nonstorage_phase_bytes": {
+        "assembly": 527922304,
+        "factorization": 349851648,
+        "solve": 470729728
+       },
+       "process_baseline_bytes": 134217728,
+       "phase_bytes": {
+        "assembly": 672499136,
+        "factorization": 601304576,
+        "solve": 722182656
+       },
+       "operator_bytes": 144415072,
+       "operator_allowance_bytes": 144576832,
+       "inverse_ceiling_bytes": 106876096,
+       "process_geometry_bytes": 302616576,
+       "rhs_workspace_bytes": 137303552,
+       "gmres_workspace_bytes": 22420992,
+       "projection_cache_bytes": 8388608,
+       "retained_worker_allowance_bytes": 0,
+       "retained_polynomial_operator_bytes": 0,
+       "moment_cache_bytes": 0,
+       "assembly_workspace_bytes": 225305728,
+       "tile_metadata_bytes": 327680,
+       "storage_limit_bytes": 14146021452,
+       "temporary_disk_bytes": 144576832,
+       "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+       "storage_method": "sampled_spatial_tiles",
+       "sampled": true,
+       "samples": 16,
+       "safety": 1.0,
+       "floor_gb": 0.0,
+       "forecast_is_hard_limit": false,
+       "live_residency_adjustment_bytes": 124557312,
+       "storage_policy": "reservation_minus_phase_workspace"
+      }
+     ]
+    }
+   },
+   "preconditioners": [
+    {
+     "bytes": 18790704,
+     "max_rank": 37,
+     "leaves": 32,
+     "accesses": 2178147,
+     "oracle_calls": 3189,
+     "max_query_entries": 8836,
+     "relative_inf_error_bound": null,
+     "relative_one_error_bound": null,
+     "storage_budget": 14002219452,
+     "inverse_only": true,
+     "dense_fallbacks": 0,
+     "largest_dense_fallback": 0,
+     "dense_fallback_limit": 512,
+     "inverse_builder": "aca",
+     "sampled_blocks": 0,
+     "sampled_fallbacks": 0,
+     "sampled_min_dimension": 256,
+     "inverse_blas_threads": 1,
+     "block_products": {
+      "products": 0,
+      "chunks": 0,
+      "teams": 0,
+      "peak_workspace_bytes": 0,
+      "workspace_budget_bytes": 33554432
+     },
+     "construction": {
+      "checks": 250,
+      "live_checks": 78,
+      "reused_observations": 172,
+      "largest_increment_bytes": 145080320,
+      "peak_accounted_build_bytes": 146977584,
+      "sampled_process_growth_bytes": 0,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     }
+    }
+   ],
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 6,
+   "max_probe_backward_error": 5.248104229609745e-16,
+   "sweep_compression": {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": false,
+    "auto_suspended": "hint",
+    "suspended_batches": 1
+   }
+  }
+ ],
+ "cpu_rhs_compression_requested": "auto",
+ "hierarchical_factors": {
+  "VV": [],
+  "HH": []
+ },
+ "sweep_compression": {
+  "VV": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 1,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": true,
+    "auto_suspended": "fallback",
+    "hint_recorded": true
+   }
+  ],
+  "HH": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": false,
+    "auto_suspended": "hint",
+    "suspended_batches": 1
+   }
+  ]
+ },
+ "dense_factorization_count": 2,
+ "dense_rhs_batch_count": 2,
+ "dense_rhs_column_count": 360,
+ "dense_max_rhs_columns": 180,
+ "thin_layer": {
+  "VV": [
+   {
+    "model": "first_order_isotropic_transmitting_layer",
+    "normal_polarization_terms": true,
+    "thickness_m": 0.0002,
+    "electrical_thickness": 0.09294575341487267,
+    "thickness_curvature_ratio": 0.0018181831475218655,
+    "curvature_geometry": "collinear_coalesced_midsurface",
+    "maximum_geometric_turn_deg": 0.2400000000131592,
+    "smooth_midsurface_assumed": true,
+    "unknowns": 3002,
+    "estimated_peak_gib": 0.5566262304782867,
+    "zero_field_jump_eliminated": false,
+    "zero_contrast_eliminated": false,
+    "approximation_error_certified": false,
+    "local_bulk_reference": {
+     "scope": "sampled_planar_propagating_waves_and_low_transverse_phase_sheet_modes",
+     "passed": true,
+     "maximum_absolute_rt_error": 6.712858942242433e-05,
+     "absolute_rt_error_limit": 0.01,
+     "angles_sampled": 185,
+     "maximum_angle_deg": 89.999,
+     "maximum_guided_index_relative_error": 9.028365269365737e-08,
+     "guided_index_relative_error_limit": 0.01,
+     "maximum_guided_phase_index_relative_error": 6.220234430106755e-08,
+     "guided_mode_count": 1,
+     "maximum_guided_phase_index": 1.000270282297994,
+     "excluded_out_of_domain_sheet_mode_count": 1,
+     "transverse_phase_limit": 0.15,
+     "all_bulk_modes_searched": false,
+     "global_scattering_error_bounded": false
+    },
+    "limits": "electrical thickness <= 0.15; thickness/implied radius <= 0.05; local bulk-slab propagating-wave and in-domain sheet-mode comparisons passed; smooth midsurface with fine faceting assumed; validate against bulk for application",
+    "frequency_ghz": 9.0,
+    "polarization": "TE"
+   }
+  ],
+  "HH": [
+   {
+    "model": "first_order_isotropic_transmitting_layer",
+    "normal_polarization_terms": true,
+    "thickness_m": 0.0002,
+    "electrical_thickness": 0.09294575341487267,
+    "thickness_curvature_ratio": 0.0018181831475218655,
+    "curvature_geometry": "collinear_coalesced_midsurface",
+    "maximum_geometric_turn_deg": 0.2400000000131592,
+    "smooth_midsurface_assumed": true,
+    "unknowns": 3002,
+    "estimated_peak_gib": 0.5566262304782867,
+    "zero_field_jump_eliminated": false,
+    "zero_contrast_eliminated": false,
+    "approximation_error_certified": false,
+    "local_bulk_reference": {
+     "scope": "sampled_planar_propagating_waves_and_low_transverse_phase_sheet_modes",
+     "passed": true,
+     "maximum_absolute_rt_error": 0.0002709897069558618,
+     "absolute_rt_error_limit": 0.01,
+     "angles_sampled": 185,
+     "maximum_angle_deg": 89.999,
+     "maximum_guided_index_relative_error": 2.430803707916112e-06,
+     "guided_index_relative_error_limit": 0.01,
+     "maximum_guided_phase_index_relative_error": 2.37542890986392e-06,
+     "guided_mode_count": 1,
+     "maximum_guided_phase_index": 1.0019634050857822,
+     "excluded_out_of_domain_sheet_mode_count": 1,
+     "transverse_phase_limit": 0.15,
+     "all_bulk_modes_searched": false,
+     "global_scattering_error_bounded": false
+    },
+    "limits": "electrical thickness <= 0.15; thickness/implied radius <= 0.05; local bulk-slab propagating-wave and in-domain sheet-mode comparisons passed; smooth midsurface with fine faceting assumed; validate against bulk for application",
+    "frequency_ghz": 9.0,
+    "polarization": "TM"
+   }
+  ]
+ },
+ "quadrature_qualification": [
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.11851715718670953,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 1500,
+   "complete": true,
+   "frequency_ghz": 9.0,
+   "polarization": "TE"
+  },
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.11851715718670953,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 1500,
+   "complete": true,
+   "frequency_ghz": 9.0,
+   "polarization": "TM"
+  }
+ ],
+ "surface_wave_sampling": [
+  {
+   "frequency_ghz": 9.0,
+   "polarization": "TE",
+   "resolved": true,
+   "segments": [
+    {
+     "segment": "layer",
+     "ibc_flag": 10,
+     "phase_index": 1.000270282297994,
+     "wavelength_m": 0.03330127236668971,
+     "samples_per_wavelength": 53.000659831882466,
+     "required_samples_per_wavelength": 19.047619047619047,
+     "resolved": true
+    }
+   ],
+   "automatic_density_factor_limit": 16.0,
+   "sampling_definition": "polynomial intervals per bound surface wavelength"
+  },
+  {
+   "frequency_ghz": 9.0,
+   "polarization": "TM",
+   "resolved": true,
+   "segments": [
+    {
+     "segment": "layer",
+     "ibc_flag": 10,
+     "phase_index": 1.0019634050857822,
+     "wavelength_m": 0.03324499970960445,
+     "samples_per_wavelength": 52.91109905104589,
+     "required_samples_per_wavelength": 19.047619047619047,
+     "resolved": true
+    }
+   ],
+   "automatic_density_factor_limit": 16.0,
+   "sampling_definition": "polynomial intervals per bound surface wavelength"
+  }
+ ],
+ "amplitude_version": 2,
+ "co_solve_shared_discretization": true,
+ "shared_operator_cache_enabled": true,
+ "shared_operator_cache_hits": 0,
+ "shared_operator_cache_stores": 0,
+ "linear_backend": "cpu_compressed",
+ "dense_gpu_solve_count": 0,
+ "dense_cpu_solve_count": 2,
+ "dense_gpu_fallback_reasons": [],
+ "dense_gpu_devices": [],
+ "dense_largest_system": 3002,
+ "mesh_convergence_certified": false,
+ "certified_entry_point": false,
+ "survey_mode": true,
+ "published_mesh": "base",
+ "assembled_system_reuses": 0,
+ "assembly_components": {
+  "seconds": {
+   "far_integration": 276.35682417999953,
+   "far_scatter": 7.242741876999048,
+   "near_integration": 85.41779750600153,
+   "near_scatter": 0.26409784499836064
+  },
+  "calls": {
+   "far_integration": 13312,
+   "far_scatter": 13312,
+   "near_integration": 2176,
+   "near_scatter": 2176
+  },
+  "semantics": "elapsed component sums; concurrent or nested work may overlap"
+ },
+ "linear_algebra_execution": [
+  {
+   "matrix_size": 3002,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  },
+  {
+   "matrix_size": 3002,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  }
+ ],
+ "execution_options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "execution_wall_seconds": 384.351010545,
+ "execution_threads": {
+  "assembly": 3,
+  "blas": "auto"
+ },
+ "experimental_cpu": {
+  "version": 1,
+  "precision": "double",
+  "device": "cpu",
+  "scope": "experimental_cpu",
+  "batch_size": 256,
+  "cache": {
+   "hits": 0,
+   "stores": 0,
+   "evictions": 0,
+   "bytes": 0,
+   "peak_bytes": 0,
+   "budget_bytes": 67108864
+  },
+  "kernel_tables": [
+   {
+    "used": true,
+    "k_real": 188.62605197565136,
+    "k_imag": 0.0,
+    "degree": 12,
+    "intervals": 311,
+    "bytes": 390624,
+    "check_points": 21148,
+    "max_check_relative": 2.083637988422234e-14,
+    "max_tail_relative": 8.850241139204816e-14,
+    "tolerance": 2e-13,
+    "tolerance_model": "max(2e-13, 8 eps |k| r)",
+    "max_check_to_tolerance": 0.44251205696024076,
+    "build_seconds": 0.1020623930000113,
+    "evaluation_backend": "native_horner",
+    "native_check_relative": 2.0864011672200664e-14,
+    "domain_upper": 0.5813776741515267,
+    "table_upper": 0.5813776741515267,
+    "partial_domain": false
+   }
+  ],
+  "table_budget_bytes": 33554432,
+  "systems": [
+   {
+    "unknowns": 3002,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 5.875389051023715e-16,
+    "max_relative_residual": 5.882698361023923e-16,
+    "compressed": {
+     "unknowns": 3002,
+     "tiles": 256,
+     "compressed_tiles": 0,
+     "retained_bytes": 144576832,
+     "max_query_bytes": 848256,
+     "geometry_queries": 272,
+     "geometry_coefficients": 9574691,
+     "dropped_routes": 0,
+     "row_error_bound": 0.0,
+     "storage_budget": 14270578764,
+     "compression": "qr",
+     "compression_scaling": "galerkin_physical_units_v1",
+     "reused_admission_tiles": 0,
+     "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+     "fallback_admission": {
+      "method": "tile_fallback_admission",
+      "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+      "angle_batch_size": 180,
+      "released_worker_allowance_bytes": 0,
+      "forecasts": [
+       {
+        "model": "compressed_phase_v2",
+        "peak_bytes": 597625344,
+        "nonstorage_phase_bytes": {
+         "assembly": 403364992,
+         "factorization": 225294336,
+         "solve": 346172416
+        },
+        "process_baseline_bytes": 134217728,
+        "phase_bytes": {
+         "assembly": 547941824,
+         "factorization": 476747264,
+         "solve": 597625344
+        },
+        "operator_bytes": 144576832,
+        "operator_allowance_bytes": 144576832,
+        "inverse_ceiling_bytes": 106876096,
+        "process_geometry_bytes": 178059264,
+        "rhs_workspace_bytes": 137303552,
+        "gmres_workspace_bytes": 22420992,
+        "projection_cache_bytes": 8388608,
+        "retained_worker_allowance_bytes": 0,
+        "retained_polynomial_operator_bytes": 0,
+        "moment_cache_bytes": 0,
+        "assembly_workspace_bytes": 225305728,
+        "tile_metadata_bytes": 327680,
+        "storage_limit_bytes": 14270578764,
+        "temporary_disk_bytes": 144576832,
+        "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+        "storage_method": "sampled_spatial_tiles",
+        "sampled": true,
+        "samples": 16,
+        "safety": 1.0,
+        "floor_gb": 0.0,
+        "forecast_is_hard_limit": false,
+        "live_residency_adjustment_bytes": 0,
+        "storage_policy": "reservation_minus_phase_workspace"
+       }
+      ]
+     }
+    },
+    "preconditioners": [
+     {
+      "bytes": 19771144,
+      "max_rank": 39,
+      "leaves": 32,
+      "accesses": 2433816,
+      "oracle_calls": 3368,
+      "max_query_entries": 8836,
+      "relative_inf_error_bound": null,
+      "relative_one_error_bound": null,
+      "storage_budget": 14126001932,
+      "inverse_only": true,
+      "dense_fallbacks": 0,
+      "largest_dense_fallback": 0,
+      "dense_fallback_limit": 512,
+      "inverse_builder": "aca",
+      "sampled_blocks": 0,
+      "sampled_fallbacks": 0,
+      "sampled_min_dimension": 256,
+      "inverse_blas_threads": 1,
+      "block_products": {
+       "products": 0,
+       "chunks": 0,
+       "teams": 0,
+       "peak_workspace_bytes": 0,
+       "workspace_budget_bytes": 33554432
+      },
+      "construction": {
+       "checks": 250,
+       "live_checks": 78,
+       "reused_observations": 172,
+       "largest_increment_bytes": 145080320,
+       "peak_accounted_build_bytes": 147073648,
+       "sampled_process_growth_bytes": 7163904,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      }
+     }
+    ],
+    "gmres_columns": 0,
+    "max_refinements": 1,
+    "refinement_steps": 5,
+    "max_probe_backward_error": 2.0334672404172677e-16,
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 1,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": true,
+     "auto_suspended": "fallback",
+     "hint_recorded": true
+    }
+   },
+   {
+    "unknowns": 3002,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 2.504970657690751e-15,
+    "max_relative_residual": 1.928920656794417e-13,
+    "compressed": {
+     "unknowns": 3002,
+     "tiles": 256,
+     "compressed_tiles": 19,
+     "retained_bytes": 143802000,
+     "max_query_bytes": 848256,
+     "geometry_queries": 272,
+     "geometry_coefficients": 9574691,
+     "dropped_routes": 0,
+     "row_error_bound": 6.050626744396526e-17,
+     "storage_budget": 14146021452,
+     "compression": "qr",
+     "compression_scaling": "galerkin_physical_units_v1",
+     "reused_admission_tiles": 0,
+     "hmatrix_fallback": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+     "fallback_admission": {
+      "method": "tile_fallback_admission",
+      "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+      "angle_batch_size": 180,
+      "released_worker_allowance_bytes": 0,
+      "forecasts": [
+       {
+        "model": "compressed_phase_v2",
+        "peak_bytes": 722182656,
+        "nonstorage_phase_bytes": {
+         "assembly": 527922304,
+         "factorization": 349851648,
+         "solve": 470729728
+        },
+        "process_baseline_bytes": 134217728,
+        "phase_bytes": {
+         "assembly": 672499136,
+         "factorization": 601304576,
+         "solve": 722182656
+        },
+        "operator_bytes": 144415072,
+        "operator_allowance_bytes": 144576832,
+        "inverse_ceiling_bytes": 106876096,
+        "process_geometry_bytes": 302616576,
+        "rhs_workspace_bytes": 137303552,
+        "gmres_workspace_bytes": 22420992,
+        "projection_cache_bytes": 8388608,
+        "retained_worker_allowance_bytes": 0,
+        "retained_polynomial_operator_bytes": 0,
+        "moment_cache_bytes": 0,
+        "assembly_workspace_bytes": 225305728,
+        "tile_metadata_bytes": 327680,
+        "storage_limit_bytes": 14146021452,
+        "temporary_disk_bytes": 144576832,
+        "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+        "storage_method": "sampled_spatial_tiles",
+        "sampled": true,
+        "samples": 16,
+        "safety": 1.0,
+        "floor_gb": 0.0,
+        "forecast_is_hard_limit": false,
+        "live_residency_adjustment_bytes": 124557312,
+        "storage_policy": "reservation_minus_phase_workspace"
+       }
+      ]
+     }
+    },
+    "preconditioners": [
+     {
+      "bytes": 18790704,
+      "max_rank": 37,
+      "leaves": 32,
+      "accesses": 2178147,
+      "oracle_calls": 3189,
+      "max_query_entries": 8836,
+      "relative_inf_error_bound": null,
+      "relative_one_error_bound": null,
+      "storage_budget": 14002219452,
+      "inverse_only": true,
+      "dense_fallbacks": 0,
+      "largest_dense_fallback": 0,
+      "dense_fallback_limit": 512,
+      "inverse_builder": "aca",
+      "sampled_blocks": 0,
+      "sampled_fallbacks": 0,
+      "sampled_min_dimension": 256,
+      "inverse_blas_threads": 1,
+      "block_products": {
+       "products": 0,
+       "chunks": 0,
+       "teams": 0,
+       "peak_workspace_bytes": 0,
+       "workspace_budget_bytes": 33554432
+      },
+      "construction": {
+       "checks": 250,
+       "live_checks": 78,
+       "reused_observations": 172,
+       "largest_increment_bytes": 145080320,
+       "peak_accounted_build_bytes": 146977584,
+       "sampled_process_growth_bytes": 0,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      }
+     }
+    ],
+    "gmres_columns": 0,
+    "max_refinements": 2,
+    "refinement_steps": 6,
+    "max_probe_backward_error": 5.248104229609745e-16,
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": false,
+     "auto_suspended": "hint",
+     "suspended_batches": 1
+    }
+   }
+  ],
+  "formulations": [
+   {
+    "formulation": "thin_dielectric_layer",
+    "streamed": true,
+    "reason": ""
+   },
+   {
+    "formulation": "thin_dielectric_layer",
+    "streamed": true,
+    "reason": ""
+   }
+  ],
+  "memory_estimates": [
+   {
+    "model": "compressed_phase_v2",
+    "peak_bytes": 597672864,
+    "nonstorage_phase_bytes": {
+     "assembly": 403364992,
+     "factorization": 225294336,
+     "solve": 346172416
+    },
+    "process_baseline_bytes": 134217728,
+    "phase_bytes": {
+     "assembly": 547989344,
+     "factorization": 476794784,
+     "solve": 597672864
+    },
+    "operator_bytes": 144624352,
+    "operator_allowance_bytes": 144624352,
+    "inverse_ceiling_bytes": 106876096,
+    "process_geometry_bytes": 178059264,
+    "rhs_workspace_bytes": 137303552,
+    "gmres_workspace_bytes": 22420992,
+    "projection_cache_bytes": 8388608,
+    "retained_worker_allowance_bytes": 0,
+    "retained_polynomial_operator_bytes": 0,
+    "moment_cache_bytes": 0,
+    "assembly_workspace_bytes": 225305728,
+    "tile_metadata_bytes": 327680,
+    "storage_limit_bytes": 14270578764,
+    "temporary_disk_bytes": 144624352,
+    "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+    "storage_method": "small_dense_ceiling",
+    "sampled": false,
+    "samples": 0,
+    "safety": 1.0,
+    "floor_gb": 0.0,
+    "forecast_is_hard_limit": false,
+    "storage_policy": "reservation_minus_phase_workspace"
+   },
+   {
+    "method": "tile_fallback_admission",
+    "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+    "angle_batch_size": 180,
+    "released_worker_allowance_bytes": 0,
+    "forecasts": [
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 597625344,
+      "nonstorage_phase_bytes": {
+       "assembly": 403364992,
+       "factorization": 225294336,
+       "solve": 346172416
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 547941824,
+       "factorization": 476747264,
+       "solve": 597625344
+      },
+      "operator_bytes": 144576832,
+      "operator_allowance_bytes": 144576832,
+      "inverse_ceiling_bytes": 106876096,
+      "process_geometry_bytes": 178059264,
+      "rhs_workspace_bytes": 137303552,
+      "gmres_workspace_bytes": 22420992,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 0,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 225305728,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 14270578764,
+      "temporary_disk_bytes": 144576832,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 0,
+      "storage_policy": "reservation_minus_phase_workspace"
+     }
+    ]
+   },
+   {
+    "method": "tile_fallback_admission",
+    "reason": "thin dielectric layer with a magnetic contrast couples rows through the inverse mass matrix",
+    "angle_batch_size": 180,
+    "released_worker_allowance_bytes": 0,
+    "forecasts": [
+     {
+      "model": "compressed_phase_v2",
+      "peak_bytes": 722182656,
+      "nonstorage_phase_bytes": {
+       "assembly": 527922304,
+       "factorization": 349851648,
+       "solve": 470729728
+      },
+      "process_baseline_bytes": 134217728,
+      "phase_bytes": {
+       "assembly": 672499136,
+       "factorization": 601304576,
+       "solve": 722182656
+      },
+      "operator_bytes": 144415072,
+      "operator_allowance_bytes": 144576832,
+      "inverse_ceiling_bytes": 106876096,
+      "process_geometry_bytes": 302616576,
+      "rhs_workspace_bytes": 137303552,
+      "gmres_workspace_bytes": 22420992,
+      "projection_cache_bytes": 8388608,
+      "retained_worker_allowance_bytes": 0,
+      "retained_polynomial_operator_bytes": 0,
+      "moment_cache_bytes": 0,
+      "assembly_workspace_bytes": 225305728,
+      "tile_metadata_bytes": 327680,
+      "storage_limit_bytes": 14146021452,
+      "temporary_disk_bytes": 144576832,
+      "temporary_disk_semantics": "one partner estimate; exact payload depends on its material equations",
+      "storage_method": "sampled_spatial_tiles",
+      "sampled": true,
+      "samples": 16,
+      "safety": 1.0,
+      "floor_gb": 0.0,
+      "forecast_is_hard_limit": false,
+      "live_residency_adjustment_bytes": 124557312,
+      "storage_policy": "reservation_minus_phase_workspace"
+     }
+    ]
+   }
+  ],
+  "stage_cost_meshes": [
+   {
+    "frequency_ghz": 9.0,
+    "phase": "actual",
+    "polarization": "TE",
+    "polynomial_degree": 1,
+    "panels": 1500,
+    "unknowns": 3002,
+    "formulation": "thin_dielectric_layer",
+    "resources": {
+     "nodes": 1501,
+     "panels": 1500,
+     "basis_width": 2,
+     "n_regions": 2,
+     "formulation": "thin_dielectric_layer",
+     "system_dofs": 3002,
+     "operator_matrices": 2,
+     "compressed_storage": {
+      "method": "small_dense_ceiling",
+      "operator_bytes": 144624352,
+      "operator_allowance_bytes": 144624352,
+      "samples": 0,
+      "sampled": false,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "frequency_ghz": 9.0,
+    "phase": "actual",
+    "polarization": "TM",
+    "polynomial_degree": 1,
+    "panels": 1500,
+    "unknowns": 3002,
+    "formulation": "thin_dielectric_layer",
+    "resources": {
+     "nodes": 1501,
+     "panels": 1500,
+     "basis_width": 2,
+     "n_regions": 2,
+     "formulation": "thin_dielectric_layer",
+     "system_dofs": 3002,
+     "operator_matrices": 2,
+     "compressed_storage": {
+      "method": "small_dense_ceiling",
+      "operator_bytes": 144624352,
+      "operator_allowance_bytes": 144624352,
+      "samples": 0,
+      "sampled": false,
+      "seconds": 0.0
+     }
+    }
+   }
+  ]
+ },
+ "runtime_profile": {
+  "wall_seconds": 384.342084542,
+  "stage_seconds": {
+   "compressed_memory_sampling": 0.15306877099999383,
+   "operators": 273.2564814130012,
+   "near_and_hypersingular": 89.55825356299943,
+   "compressed_tile_compression": 3.9742058500006294,
+   "compressed_coefficients": 0.19969224899938354,
+   "compressed_assembly": 378.57484452299997,
+   "factorization": 0.8270134159999998,
+   "condition_estimation": 0.6111266600000249,
+   "excitation": 0.12835996699993757,
+   "linear_solve": 3.431760984000107,
+   "rhs_compression": 3.501974899000004,
+   "far_field": 0.01750104199999214,
+   "thin_layer_operators_and_solve": 383.74531894099994
+  },
+  "stage_calls": {
+   "compressed_memory_sampling": 2,
+   "operators": 1632,
+   "near_and_hypersingular": 544,
+   "compressed_tile_compression": 544,
+   "compressed_coefficients": 512,
+   "compressed_assembly": 2,
+   "factorization": 2,
+   "condition_estimation": 2,
+   "excitation": 2,
+   "linear_solve": 2,
+   "rhs_compression": 2,
+   "far_field": 8,
+   "thin_layer_operators_and_solve": 2
+  },
+  "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+  "sampled_peak_process_rss_bytes": 374607872,
+  "initial_process_rss_bytes": 72695808,
+  "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+  "sampled_peak_process_tree_rss_bytes": 374210560,
+  "sampled_peak_process_tree_private_bytes": null,
+  "process_tree_incomplete_samples": 0,
+  "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM."
+ },
+ "memory_accounting": {
+  "policy": "90_percent_initial_available_with_live_incremental_checks",
+  "initial_available_gib": 15.184638977050781,
+  "initial_available_commit_gib": null,
+  "baseline_rss_bytes": 72298496,
+  "last_check": {
+   "binding_constraint": "stable_reservation",
+   "limit_gib": 13.666175079345704,
+   "stable_reservation_gib": 13.666175079345704,
+   "available_gib": 14.968334197998047,
+   "reservation_constraints_gib": {
+    "initial_physical_ram": 13.666175079345704,
+    "cohort_remaining_reservation": 13.666175079345704
+   },
+   "reservation_binding_constraint": "initial_physical_ram",
+   "available_commit_gib": null,
+   "system_commit": null,
+   "owned_numeric_gib": 0.1514262557029724,
+   "credited_resident_gib": 0.2187594771385193,
+   "owned_worker_resident_gib": 0.0,
+   "owned_worker_commit_gib": 0.0,
+   "worker_measurement": "unique_residency_credit",
+   "credited_commit_gib": 0.0,
+   "limits_gib": {
+    "stable_reservation": 13.666175079345704,
+    "live_physical_ram": 13.668629777431487
+   }
+  },
+  "checks": [
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.998516082763672,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1346476674079895,
+    "credited_resident_gib": 0.20198088884353638,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.68203307390213
+    },
+    "context": "Compressed factorization",
+    "required_peak_gib": 0.44400548934936523,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.998546600341797,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.15306098014116287,
+    "credited_resident_gib": 0.22039420157670975,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.700476904213428
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.556581974029541,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.998310089111328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.15306098014116287,
+    "credited_resident_gib": 0.22039420157670975,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.700240392982959
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.556581974029541,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.998310089111328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.15306098014116287,
+    "credited_resident_gib": 0.22039420157670975,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.700240392982959
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.556581974029541,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.998310089111328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.15306098014116287,
+    "credited_resident_gib": 0.22039420157670975,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.700240392982959
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.556581974029541,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.650183935463428,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.948253631591797,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.15306098014116287,
+    "credited_resident_gib": 0.22039420157670975,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.650183935463428
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.556581974029541,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.994953155517578,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.13392604887485504,
+    "credited_resident_gib": 0.20125927031040192,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.677748528122901
+    },
+    "context": "Compressed factorization",
+    "required_peak_gib": 0.5600085258483887,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.994953155517578,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1514262557029724,
+    "credited_resident_gib": 0.2187594771385193,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.695248734951019
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.6725850105285645,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.994953155517578,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1514262557029724,
+    "credited_resident_gib": 0.2187594771385193,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.695248734951019
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.6725850105285645,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.994953155517578,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1514262557029724,
+    "credited_resident_gib": 0.2187594771385193,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.695248734951019
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.6725850105285645,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.994953155517578,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1514262557029724,
+    "credited_resident_gib": 0.2187594771385193,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.695248734951019
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.6725850105285645,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 13.666175079345704,
+    "stable_reservation_gib": 13.666175079345704,
+    "available_gib": 14.968334197998047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.666175079345704,
+     "cohort_remaining_reservation": 13.666175079345704
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.1514262557029724,
+    "credited_resident_gib": 0.2187594771385193,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.666175079345704,
+     "live_physical_ram": 13.668629777431487
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.6725850105285645,
+    "admitted": true
+   }
+  ],
+  "total_checks": 512,
+  "summarized_construction_checks": 500,
+  "construction_checks": {
+   "live": 156,
+   "reused": 344,
+   "admitted": 500,
+   "refused": 0
+  },
+  "construction_observation_policy": {
+   "max_age_seconds": 0.05,
+   "fresh_at_bytes": 16777216,
+   "cumulative_bytes_cap": 67108864,
+   "reservation_fraction_cap": 0.01,
+   "reuse_with_peers": false,
+   "reuse_with_active_workers": false,
+   "idle_worker_identity_required": true,
+   "complete_worker_sample_required": true
+  },
+  "omitted_earlier_checks": 0,
+  "worker_samples": [],
+  "worker_samples_note": "The last 16 samples may mix full and incremental readings. When residency_credit_eligible is false, unique_resident_bytes=0 means not measured for credit, not zero unique RAM. Calibrate residency only from complete samples with residency_credit_eligible=true.",
+  "shared_process": false,
+  "cohort_capacity_gib": 13.666175079345704,
+  "initial_system_commit": null,
+  "commit_capacity_changes": [],
+  "commit_policy": "Expand only after observed system backing-limit growth; initial physical/user/scheduler caps and live checks still apply.",
+  "ownership": "Weak run-owned references; no parent-process growth credit after request overlap.",
+  "worker_policy": "Scheduler reservations and worker growth allowances remain enforced."
+ }
+}

@@ -1,0 +1,12 @@
+      "relative_residual": 3.404262346968258e-13,
+      "passed": true,
+      "relative_solution_error": 1.0000004155014954
+    },
+    {
+      "estimate": 3.4143420457839966,
+      "relative_residual": 3.404262346968258e-13,
+      "passed": true,
+      "relative_solution_error": 1.0000004155014954
+    }
+  ]
+}

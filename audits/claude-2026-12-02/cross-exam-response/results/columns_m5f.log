@@ -1,0 +1,4 @@
+wall 378.0 s; prepare_columns calls 544, distinct column sets 16, most repeats 40; system n 3002; strip widths min/median/max 187/188/188; sum of widths 102062; seconds total 371.6; assembly threads {np.float64(1.0), np.float64(3.0)}
+  primitive S: calls 544, node pairs 7.66e+07, 82.2 s, 1.07 us per node pair
+  primitive K: calls 1088, node pairs 1.53e+08, 185.9 s, 1.21 us per node pair
+  primitive W: calls 544, node pairs 7.66e+07, 88.4 s, 1.15 us per node pair
