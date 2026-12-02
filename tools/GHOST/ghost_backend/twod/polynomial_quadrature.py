@@ -454,14 +454,6 @@ def _kernel_table(k_real, k_imag, upper):
     return table
 
 
-def _table_for(k, pairs):
-    k = complex(k)
-    if not (k.imag < 0 < k.real) or not pairs:
-        return None
-    return _table_for_ends(k, np.array([o.p0 for o, _ in pairs], float), np.array([o.p1 for o, _ in pairs], float),
-                           np.array([s.p0 for _, s in pairs], float), np.array([s.p1 for _, s in pairs], float))
-
-
 def _table_for_ends(k, obs_p0, obs_p1, src_p0, src_p1):
     """The near table of a lossy wavenumber reaching every endpoint pair of these elements.
 

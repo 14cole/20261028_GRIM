@@ -41,11 +41,9 @@ from matplotlib.collections import LineCollection
 from ghost_backend.geometry.io import (
     IBC_KINDS,
     AtomicFileTransaction,
-    ChainSpec,
     Segment,
     build_geometry_snapshot,
     build_geometry_text,
-    check_orientation_consistency,
     is_ibc_inline_row,
     is_tabulated_row,
     material_filename_from_row,
