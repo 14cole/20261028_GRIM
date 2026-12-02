@@ -1,0 +1,3678 @@
+{
+ "polynomial_degree": 1,
+ "linear_node_count": 6000,
+ "mesh_strategy_used": "global",
+ "source_path": "",
+ "segment_count": 28,
+ "panel_count": 6000,
+ "panel_count_min": 6000,
+ "panel_count_max": 6000,
+ "polarizations": [
+  "VV",
+  "HH"
+ ],
+ "polarization_internal": [
+  "TE",
+  "TM"
+ ],
+ "polarization_mapping": {
+  "VV": "TE",
+  "HH": "TM"
+ },
+ "formulation": "co-polarized 2-D BIE/MoM",
+ "formulations": {
+  "VV": "2D closed Robin combined-potential formulation",
+  "HH": "2D closed Robin combined-potential formulation"
+ },
+ "solver_method": "compressed_experimental_cpu",
+ "solver_method_requested": "auto",
+ "residual_norm_max": 1.7959095076367756e-15,
+ "constraint_residual_norm_max": 0.0,
+ "condition_est_max": 4922.574101997089,
+ "condition_est_computed": true,
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "information": [],
+ "warning_count": 1,
+ "preflight": {
+  "segment_count": 28,
+  "primitive_count": 28,
+  "dangling_nodes": 0,
+  "high_degree_nodes": 0,
+  "warning_count": 0,
+  "warnings": []
+ },
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.7959095076367756e-15,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 4922.574101997089,
+     "condition_est_gate_value": 4922.574101997089,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 7.826879507769933e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 3181.0915430702685,
+     "condition_est_gate_value": 3181.0915430702685,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+  "mesh_convergence_certified": false,
+  "certification_scope": "discrete_linear_system_only"
+ },
+ "channel_metadata": {
+  "VV": {
+   "source_path": "",
+   "segment_count": 28,
+   "panel_count": 6000,
+   "panel_count_min": 6000,
+   "panel_count_max": 6000,
+   "panel_length_min_m": 0.000857142857142848,
+   "panel_length_max_m": 0.000941176470588237,
+   "mesh_reference_ghz": 12.0,
+   "mesh_reference_ghz_min": 12.0,
+   "mesh_reference_ghz_max": 12.0,
+   "mesh_wavelength_m": 0.024982704833333334,
+   "mesh_wavelength_min_m": 0.024982704833333334,
+   "mesh_wavelength_max_m": 0.024982704833333334,
+   "mesh_max_refractive_index": 1.0,
+   "mesh_material_flags": [],
+   "surface_wave_sampling": [],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.23670720247924915,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 6000,
+     "complete": true,
+     "frequency_ghz": 12.0,
+     "polarization": "TE"
+    }
+   ],
+   "polarization_internal": "TE",
+   "polarization_user": "TE",
+   "polarization_aliases": [
+    "TE"
+   ],
+   "polarization_export": "TE",
+   "polarization_export_alias": "VV",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D closed Robin combined-potential formulation",
+   "solver_method": "compressed_cpu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 1.7959095076367756e-15,
+   "residual_norm_mean": 1.7959095076367756e-15,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 4922.574101997089,
+   "condition_est_mean": 4922.574101997089,
+   "condition_est_frequency_scaled_max": 4922.574101997089,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_compressed_refined_inverse",
+   "thin_layer": [],
+   "acute_corners": null,
+   "warnings": [],
+   "information": [],
+   "warning_count": 0,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 6000,
+   "linear_element_count": 6000,
+   "shared_node_count": 6000,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 6000,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 28,
+    "primitive_count": 28,
+    "dangling_nodes": 0,
+    "high_degree_nodes": 0,
+    "warning_count": 0,
+    "warnings": []
+   },
+   "cpu_factorization_requested": "compressed",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [
+    {
+     "unknowns": 6000,
+     "factorizations": 1,
+     "rhs_batches": 1,
+     "max_rhs_columns": 180,
+     "max_backward_error": 4.8608805907198264e-17,
+     "max_relative_residual": 1.7959095076367756e-15,
+     "compressed": {
+      "operator": "hmatrix",
+      "unknowns": 6000,
+      "leaf": 128,
+      "eta": 1.0,
+      "tolerance": 1e-12,
+      "compression_scaling": "galerkin_physical_units_v1",
+      "scaled_sampled_row_error": 1.1837011506095323e-12,
+      "retained_bytes": 282399776,
+      "storage_budget": 14136288256,
+      "near_bytes": 234133136,
+      "far_bytes": 41481696,
+      "dense_equivalent_bytes": 576000000,
+      "near_rows": 64,
+      "interaction_lists": 60,
+      "dense_interaction_lists": 56,
+      "max_rank": 41,
+      "mean_rank": 26.316666666666666,
+      "geometry_queries": 457,
+      "geometry_coefficients": 21190435,
+      "shared_query_targets": 2,
+      "near_coefficients": 8209264,
+      "coefficient_fraction": 0.5886231944444444,
+      "sampled_rows": 64,
+      "sampled_row_error": 1.0696800597966126e-12,
+      "sample_leaf_count": 64,
+      "sampled_leaf_count": 64,
+      "sampled_leaf_fraction": 1.0,
+      "sample_coverage_limited": false,
+      "sample_row_storage_bytes": 6144000,
+      "sample_row_storage_limit_bytes": 268435456,
+      "operator_error_limit": 1e-11,
+      "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+     },
+     "preconditioners": [
+      {
+       "bytes": 99154832,
+       "max_rank": 115,
+       "leaves": 64,
+       "accesses": 562512,
+       "oracle_calls": 64,
+       "max_query_entries": 8836,
+       "relative_inf_error_bound": null,
+       "relative_one_error_bound": null,
+       "storage_budget": 13571803648,
+       "inverse_only": true,
+       "inverse_builder": "hmatrix_range_sampling",
+       "range_blocks": 126,
+       "max_inverse_rank": 2048,
+       "inverse_blas_threads": 1,
+       "construction": {
+        "checks": 2135,
+        "live_checks": 82,
+        "reused_observations": 2053,
+        "largest_increment_bytes": 62029824,
+        "peak_accounted_build_bytes": 155447768,
+        "sampled_process_growth_bytes": 122138624,
+        "process_samples_exclusive": true,
+        "forecast_discount_applied": false
+       },
+       "dense_fallbacks": 0,
+       "largest_dense_fallback": 0,
+       "dense_fallback_limit": 1024
+      }
+     ],
+     "gmres_columns": 0,
+     "max_refinements": 1,
+     "refinement_steps": 5,
+     "max_probe_backward_error": 5.178593646053704e-17,
+     "max_probe_sampled_backward_error": 4.0551554002480645e-14,
+     "sampled_rows": 64,
+     "initial_preconditioner_tolerance": 1e-08,
+     "solve_blas_threads": 1,
+     "solve_blas_policy": "small_products_within_requested_cap",
+     "sweep_compression": {
+      "requested": "auto",
+      "method": "incremental_pivoted_qr",
+      "input_columns": 180,
+      "solved_columns": 180,
+      "accepted_batches": 0,
+      "fallback_batches": 1,
+      "fallback_columns": 0,
+      "max_rhs_error": 0.0,
+      "max_reconstructed_backward_error": 0.0,
+      "retained_basis_columns": 0,
+      "reused_basis_batches": 0,
+      "hint_probe": true,
+      "auto_suspended": "fallback",
+      "hint_recorded": true
+     },
+     "max_sampled_backward_error": 7.400506441703532e-14,
+     "memory_forecast_observation": {
+      "mode": "shadow_only",
+      "forecast_discount_applied": false,
+      "unknowns": 6000,
+      "operator_forecast_bytes": 197622512,
+      "inverse_forecast_bytes": 101819584,
+      "operator_actual_bytes": 282399776,
+      "inverse_actual_bytes": 99154832,
+      "storage_ratios": [
+       1.4289858637157693,
+       0.9738286889877688
+      ],
+      "construction": {
+       "checks": 2135,
+       "live_checks": 82,
+       "reused_observations": 2053,
+       "largest_increment_bytes": 62029824,
+       "peak_accounted_build_bytes": 155447768,
+       "sampled_process_growth_bytes": 122138624,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      },
+      "construction_forecast_bytes": 138874160,
+      "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+      "construction_comparison": {
+       "kind": "accounted_allowance_not_measured_peak",
+       "accounted_to_forecast_ratio": 1.119342633647613,
+       "accounted_exceeds_forecast": true,
+       "forecast_discount_applied": false
+      }
+     }
+    }
+   ],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 1,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": true,
+     "auto_suspended": "fallback",
+     "hint_recorded": true
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_compressed_refined_inverse"
+   ],
+   "linear_backend": "cpu_hmatrix",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 6000,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.7959095076367756e-15,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 4922.574101997089,
+     "condition_est_gate_value": 4922.574101997089,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 6000,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "compressed",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 30.677560157000244,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  },
+  "HH": {
+   "source_path": "",
+   "segment_count": 28,
+   "panel_count": 6000,
+   "panel_count_min": 6000,
+   "panel_count_max": 6000,
+   "panel_length_min_m": 0.000857142857142848,
+   "panel_length_max_m": 0.000941176470588237,
+   "mesh_reference_ghz": 12.0,
+   "mesh_reference_ghz_min": 12.0,
+   "mesh_reference_ghz_max": 12.0,
+   "mesh_wavelength_m": 0.024982704833333334,
+   "mesh_wavelength_min_m": 0.024982704833333334,
+   "mesh_wavelength_max_m": 0.024982704833333334,
+   "mesh_max_refractive_index": 1.0,
+   "mesh_material_flags": [],
+   "surface_wave_sampling": [],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.23670720247924915,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 6000,
+     "complete": true,
+     "frequency_ghz": 12.0,
+     "polarization": "TM"
+    }
+   ],
+   "polarization_internal": "TM",
+   "polarization_user": "TM",
+   "polarization_aliases": [
+    "TM"
+   ],
+   "polarization_export": "TM",
+   "polarization_export_alias": "HH",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D closed Robin combined-potential formulation",
+   "solver_method": "compressed_cpu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 7.826879507769933e-16,
+   "residual_norm_mean": 7.826879507769931e-16,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 3181.0915430702685,
+   "condition_est_mean": 3181.0915430702685,
+   "condition_est_frequency_scaled_max": 3181.0915430702685,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_compressed_refined_inverse",
+   "thin_layer": [],
+   "acute_corners": null,
+   "warnings": [],
+   "information": [],
+   "warning_count": 0,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 6000,
+   "linear_element_count": 6000,
+   "shared_node_count": 6000,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 6000,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 28,
+    "primitive_count": 28,
+    "dangling_nodes": 0,
+    "high_degree_nodes": 0,
+    "warning_count": 0,
+    "warnings": []
+   },
+   "cpu_factorization_requested": "compressed",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [
+    {
+     "unknowns": 6000,
+     "factorizations": 1,
+     "rhs_batches": 1,
+     "max_rhs_columns": 180,
+     "max_backward_error": 3.0069252288335165e-17,
+     "max_relative_residual": 7.826879507769933e-16,
+     "compressed": {
+      "operator": "hmatrix",
+      "unknowns": 6000,
+      "leaf": 128,
+      "eta": 1.0,
+      "tolerance": 1e-12,
+      "compression_scaling": "galerkin_physical_units_v1",
+      "scaled_sampled_row_error": 7.804503578063166e-13,
+      "retained_bytes": 282084832,
+      "storage_budget": 14136288256,
+      "near_bytes": 234133136,
+      "far_bytes": 41166752,
+      "dense_equivalent_bytes": 576000000,
+      "near_rows": 64,
+      "interaction_lists": 60,
+      "dense_interaction_lists": 56,
+      "max_rank": 41,
+      "mean_rank": 26.116666666666667,
+      "geometry_queries": 457,
+      "geometry_coefficients": 21190435,
+      "shared_query_targets": 2,
+      "near_coefficients": 8209264,
+      "coefficient_fraction": 0.5886231944444444,
+      "sampled_rows": 64,
+      "sampled_row_error": 7.802237579041101e-13,
+      "sample_leaf_count": 64,
+      "sampled_leaf_count": 64,
+      "sampled_leaf_fraction": 1.0,
+      "sample_coverage_limited": false,
+      "sample_row_storage_bytes": 6144000,
+      "sample_row_storage_limit_bytes": 268435456,
+      "operator_error_limit": 1e-11,
+      "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+     },
+     "preconditioners": [
+      {
+       "bytes": 89450168,
+       "max_rank": 101,
+       "leaves": 64,
+       "accesses": 562512,
+       "oracle_calls": 64,
+       "max_query_entries": 8836,
+       "relative_inf_error_bound": null,
+       "relative_one_error_bound": null,
+       "storage_budget": 13854203424,
+       "inverse_only": true,
+       "inverse_builder": "hmatrix_range_sampling",
+       "range_blocks": 126,
+       "max_inverse_rank": 2048,
+       "inverse_blas_threads": 1,
+       "construction": {
+        "checks": 2054,
+        "live_checks": 76,
+        "reused_observations": 1978,
+        "largest_increment_bytes": 62026752,
+        "peak_accounted_build_bytes": 147270440,
+        "sampled_process_growth_bytes": 23187456,
+        "process_samples_exclusive": true,
+        "forecast_discount_applied": false
+       },
+       "dense_fallbacks": 0,
+       "largest_dense_fallback": 0,
+       "dense_fallback_limit": 1024
+      }
+     ],
+     "gmres_columns": 0,
+     "max_refinements": 1,
+     "refinement_steps": 5,
+     "max_probe_backward_error": 4.578012094797954e-17,
+     "max_probe_sampled_backward_error": 5.376852452882764e-14,
+     "sampled_rows": 64,
+     "initial_preconditioner_tolerance": 1e-08,
+     "solve_blas_threads": 1,
+     "solve_blas_policy": "small_products_within_requested_cap",
+     "sweep_compression": {
+      "requested": "auto",
+      "method": "incremental_pivoted_qr",
+      "input_columns": 180,
+      "solved_columns": 180,
+      "accepted_batches": 0,
+      "fallback_batches": 0,
+      "fallback_columns": 0,
+      "max_rhs_error": 0.0,
+      "max_reconstructed_backward_error": 0.0,
+      "retained_basis_columns": 0,
+      "reused_basis_batches": 0,
+      "hint_probe": false,
+      "auto_suspended": "hint",
+      "suspended_batches": 1
+     },
+     "max_sampled_backward_error": 5.001623756584603e-14,
+     "memory_forecast_observation": {
+      "mode": "shadow_only",
+      "forecast_discount_applied": false,
+      "unknowns": 6000,
+      "operator_forecast_bytes": 197622512,
+      "inverse_forecast_bytes": 101819584,
+      "operator_actual_bytes": 282084832,
+      "inverse_actual_bytes": 89450168,
+      "storage_ratios": [
+       1.4273921991235492,
+       0.8785163372892979
+      ],
+      "construction": {
+       "checks": 2054,
+       "live_checks": 76,
+       "reused_observations": 1978,
+       "largest_increment_bytes": 62026752,
+       "peak_accounted_build_bytes": 147270440,
+       "sampled_process_growth_bytes": 23187456,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      },
+      "construction_forecast_bytes": 138874160,
+      "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+      "construction_comparison": {
+       "kind": "accounted_allowance_not_measured_peak",
+       "accounted_to_forecast_ratio": 1.0604596276225902,
+       "accounted_exceeds_forecast": true,
+       "forecast_discount_applied": false
+      }
+     }
+    }
+   ],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": false,
+     "auto_suspended": "hint",
+     "suspended_batches": 1
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_compressed_refined_inverse"
+   ],
+   "linear_backend": "cpu_hmatrix",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 6000,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 7.826879507769933e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 3181.0915430702685,
+     "condition_est_gate_value": 3181.0915430702685,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 6000,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "compressed",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 6.37686530999963,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  }
+ },
+ "cpu_factorization_requested": "compressed",
+ "compressed_factors": [
+  {
+   "unknowns": 6000,
+   "factorizations": 1,
+   "rhs_batches": 1,
+   "max_rhs_columns": 180,
+   "max_backward_error": 4.8608805907198264e-17,
+   "max_relative_residual": 1.7959095076367756e-15,
+   "compressed": {
+    "operator": "hmatrix",
+    "unknowns": 6000,
+    "leaf": 128,
+    "eta": 1.0,
+    "tolerance": 1e-12,
+    "compression_scaling": "galerkin_physical_units_v1",
+    "scaled_sampled_row_error": 1.1837011506095323e-12,
+    "retained_bytes": 282399776,
+    "storage_budget": 14136288256,
+    "near_bytes": 234133136,
+    "far_bytes": 41481696,
+    "dense_equivalent_bytes": 576000000,
+    "near_rows": 64,
+    "interaction_lists": 60,
+    "dense_interaction_lists": 56,
+    "max_rank": 41,
+    "mean_rank": 26.316666666666666,
+    "geometry_queries": 457,
+    "geometry_coefficients": 21190435,
+    "shared_query_targets": 2,
+    "near_coefficients": 8209264,
+    "coefficient_fraction": 0.5886231944444444,
+    "sampled_rows": 64,
+    "sampled_row_error": 1.0696800597966126e-12,
+    "sample_leaf_count": 64,
+    "sampled_leaf_count": 64,
+    "sampled_leaf_fraction": 1.0,
+    "sample_coverage_limited": false,
+    "sample_row_storage_bytes": 6144000,
+    "sample_row_storage_limit_bytes": 268435456,
+    "operator_error_limit": 1e-11,
+    "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+   },
+   "preconditioners": [
+    {
+     "bytes": 99154832,
+     "max_rank": 115,
+     "leaves": 64,
+     "accesses": 562512,
+     "oracle_calls": 64,
+     "max_query_entries": 8836,
+     "relative_inf_error_bound": null,
+     "relative_one_error_bound": null,
+     "storage_budget": 13571803648,
+     "inverse_only": true,
+     "inverse_builder": "hmatrix_range_sampling",
+     "range_blocks": 126,
+     "max_inverse_rank": 2048,
+     "inverse_blas_threads": 1,
+     "construction": {
+      "checks": 2135,
+      "live_checks": 82,
+      "reused_observations": 2053,
+      "largest_increment_bytes": 62029824,
+      "peak_accounted_build_bytes": 155447768,
+      "sampled_process_growth_bytes": 122138624,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     },
+     "dense_fallbacks": 0,
+     "largest_dense_fallback": 0,
+     "dense_fallback_limit": 1024
+    }
+   ],
+   "gmres_columns": 0,
+   "max_refinements": 1,
+   "refinement_steps": 5,
+   "max_probe_backward_error": 5.178593646053704e-17,
+   "max_probe_sampled_backward_error": 4.0551554002480645e-14,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "sweep_compression": {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 1,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": true,
+    "auto_suspended": "fallback",
+    "hint_recorded": true
+   },
+   "max_sampled_backward_error": 7.400506441703532e-14,
+   "memory_forecast_observation": {
+    "mode": "shadow_only",
+    "forecast_discount_applied": false,
+    "unknowns": 6000,
+    "operator_forecast_bytes": 197622512,
+    "inverse_forecast_bytes": 101819584,
+    "operator_actual_bytes": 282399776,
+    "inverse_actual_bytes": 99154832,
+    "storage_ratios": [
+     1.4289858637157693,
+     0.9738286889877688
+    ],
+    "construction": {
+     "checks": 2135,
+     "live_checks": 82,
+     "reused_observations": 2053,
+     "largest_increment_bytes": 62029824,
+     "peak_accounted_build_bytes": 155447768,
+     "sampled_process_growth_bytes": 122138624,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "construction_forecast_bytes": 138874160,
+    "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+    "construction_comparison": {
+     "kind": "accounted_allowance_not_measured_peak",
+     "accounted_to_forecast_ratio": 1.119342633647613,
+     "accounted_exceeds_forecast": true,
+     "forecast_discount_applied": false
+    }
+   }
+  },
+  {
+   "unknowns": 6000,
+   "factorizations": 1,
+   "rhs_batches": 1,
+   "max_rhs_columns": 180,
+   "max_backward_error": 3.0069252288335165e-17,
+   "max_relative_residual": 7.826879507769933e-16,
+   "compressed": {
+    "operator": "hmatrix",
+    "unknowns": 6000,
+    "leaf": 128,
+    "eta": 1.0,
+    "tolerance": 1e-12,
+    "compression_scaling": "galerkin_physical_units_v1",
+    "scaled_sampled_row_error": 7.804503578063166e-13,
+    "retained_bytes": 282084832,
+    "storage_budget": 14136288256,
+    "near_bytes": 234133136,
+    "far_bytes": 41166752,
+    "dense_equivalent_bytes": 576000000,
+    "near_rows": 64,
+    "interaction_lists": 60,
+    "dense_interaction_lists": 56,
+    "max_rank": 41,
+    "mean_rank": 26.116666666666667,
+    "geometry_queries": 457,
+    "geometry_coefficients": 21190435,
+    "shared_query_targets": 2,
+    "near_coefficients": 8209264,
+    "coefficient_fraction": 0.5886231944444444,
+    "sampled_rows": 64,
+    "sampled_row_error": 7.802237579041101e-13,
+    "sample_leaf_count": 64,
+    "sampled_leaf_count": 64,
+    "sampled_leaf_fraction": 1.0,
+    "sample_coverage_limited": false,
+    "sample_row_storage_bytes": 6144000,
+    "sample_row_storage_limit_bytes": 268435456,
+    "operator_error_limit": 1e-11,
+    "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+   },
+   "preconditioners": [
+    {
+     "bytes": 89450168,
+     "max_rank": 101,
+     "leaves": 64,
+     "accesses": 562512,
+     "oracle_calls": 64,
+     "max_query_entries": 8836,
+     "relative_inf_error_bound": null,
+     "relative_one_error_bound": null,
+     "storage_budget": 13854203424,
+     "inverse_only": true,
+     "inverse_builder": "hmatrix_range_sampling",
+     "range_blocks": 126,
+     "max_inverse_rank": 2048,
+     "inverse_blas_threads": 1,
+     "construction": {
+      "checks": 2054,
+      "live_checks": 76,
+      "reused_observations": 1978,
+      "largest_increment_bytes": 62026752,
+      "peak_accounted_build_bytes": 147270440,
+      "sampled_process_growth_bytes": 23187456,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     },
+     "dense_fallbacks": 0,
+     "largest_dense_fallback": 0,
+     "dense_fallback_limit": 1024
+    }
+   ],
+   "gmres_columns": 0,
+   "max_refinements": 1,
+   "refinement_steps": 5,
+   "max_probe_backward_error": 4.578012094797954e-17,
+   "max_probe_sampled_backward_error": 5.376852452882764e-14,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "sweep_compression": {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": false,
+    "auto_suspended": "hint",
+    "suspended_batches": 1
+   },
+   "max_sampled_backward_error": 5.001623756584603e-14,
+   "memory_forecast_observation": {
+    "mode": "shadow_only",
+    "forecast_discount_applied": false,
+    "unknowns": 6000,
+    "operator_forecast_bytes": 197622512,
+    "inverse_forecast_bytes": 101819584,
+    "operator_actual_bytes": 282084832,
+    "inverse_actual_bytes": 89450168,
+    "storage_ratios": [
+     1.4273921991235492,
+     0.8785163372892979
+    ],
+    "construction": {
+     "checks": 2054,
+     "live_checks": 76,
+     "reused_observations": 1978,
+     "largest_increment_bytes": 62026752,
+     "peak_accounted_build_bytes": 147270440,
+     "sampled_process_growth_bytes": 23187456,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "construction_forecast_bytes": 138874160,
+    "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+    "construction_comparison": {
+     "kind": "accounted_allowance_not_measured_peak",
+     "accounted_to_forecast_ratio": 1.0604596276225902,
+     "accounted_exceeds_forecast": true,
+     "forecast_discount_applied": false
+    }
+   }
+  }
+ ],
+ "cpu_rhs_compression_requested": "auto",
+ "hierarchical_factors": {
+  "VV": [],
+  "HH": []
+ },
+ "sweep_compression": {
+  "VV": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 1,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": true,
+    "auto_suspended": "fallback",
+    "hint_recorded": true
+   }
+  ],
+  "HH": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "hint_probe": false,
+    "auto_suspended": "hint",
+    "suspended_batches": 1
+   }
+  ]
+ },
+ "dense_factorization_count": 2,
+ "dense_rhs_batch_count": 2,
+ "dense_rhs_column_count": 360,
+ "dense_max_rhs_columns": 180,
+ "thin_layer": {
+  "VV": [],
+  "HH": []
+ },
+ "quadrature_qualification": [
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.23670720247924915,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 6000,
+   "complete": true,
+   "frequency_ghz": 12.0,
+   "polarization": "TE"
+  },
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.23670720247924915,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 6000,
+   "complete": true,
+   "frequency_ghz": 12.0,
+   "polarization": "TM"
+  }
+ ],
+ "surface_wave_sampling": [],
+ "amplitude_version": 2,
+ "co_solve_shared_discretization": true,
+ "shared_operator_cache_enabled": true,
+ "shared_operator_cache_hits": 0,
+ "shared_operator_cache_stores": 0,
+ "linear_backend": "cpu_hmatrix",
+ "dense_gpu_solve_count": 0,
+ "dense_cpu_solve_count": 2,
+ "dense_gpu_fallback_reasons": [],
+ "dense_gpu_devices": [],
+ "dense_largest_system": 6000,
+ "mesh_convergence_certified": false,
+ "certified_entry_point": false,
+ "survey_mode": true,
+ "published_mesh": "base",
+ "assembled_system_reuses": 1,
+ "assembly_components": {
+  "seconds": {
+   "far_integration": 39.55677716599621,
+   "far_scatter": 3.763992844000313,
+   "near_integration": 4.863504281001497,
+   "near_scatter": 0.09259329300130048
+  },
+  "calls": {
+   "far_integration": 2091,
+   "far_scatter": 2091,
+   "near_integration": 65,
+   "near_scatter": 325
+  },
+  "semantics": "elapsed component sums; concurrent or nested work may overlap"
+ },
+ "linear_algebra_execution": [
+  {
+   "matrix_size": 6000,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  },
+  {
+   "matrix_size": 6000,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  }
+ ],
+ "execution_options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "execution_wall_seconds": 37.072611553000115,
+ "execution_threads": {
+  "assembly": 3,
+  "blas": "auto"
+ },
+ "experimental_cpu": {
+  "version": 1,
+  "precision": "double",
+  "device": "cpu",
+  "scope": "experimental_cpu",
+  "batch_size": 256,
+  "cache": {
+   "hits": 0,
+   "stores": 0,
+   "evictions": 0,
+   "bytes": 0,
+   "peak_bytes": 0,
+   "budget_bytes": 67108864
+  },
+  "kernel_tables": [
+   {
+    "used": true,
+    "k_real": 251.50140263420178,
+    "k_imag": 0.0,
+    "degree": 12,
+    "intervals": 335,
+    "bytes": 420768,
+    "check_points": 22780,
+    "max_check_relative": 2.2554754465451068e-14,
+    "max_tail_relative": 8.853999865624592e-14,
+    "tolerance": 2e-13,
+    "tolerance_model": "max(2e-13, 8 eps |k| r)",
+    "max_check_to_tolerance": 0.4426999932812296,
+    "build_seconds": 0.03631214600000021,
+    "evaluation_backend": "native_horner",
+    "native_check_relative": 2.2472407242170576e-14,
+    "domain_upper": 0.49690341113891306,
+    "table_upper": 0.49690341113891306,
+    "partial_domain": false
+   },
+   {
+    "used": true,
+    "k_real": 251.50140263420178,
+    "k_imag": 0.0,
+    "degree": 12,
+    "intervals": 335,
+    "bytes": 420768,
+    "check_points": 22780,
+    "max_check_relative": 2.2554754465451068e-14,
+    "max_tail_relative": 8.853999865624592e-14,
+    "tolerance": 2e-13,
+    "tolerance_model": "max(2e-13, 8 eps |k| r)",
+    "max_check_to_tolerance": 0.4426999932812296,
+    "build_seconds": 0.03768546199989942,
+    "evaluation_backend": "native_horner",
+    "native_check_relative": 2.2472407242170576e-14,
+    "domain_upper": 0.49690341113891306,
+    "table_upper": 0.49690341113891306,
+    "partial_domain": false
+   },
+   {
+    "used": true,
+    "k_real": 251.50140263420178,
+    "k_imag": 0.0,
+    "degree": 12,
+    "intervals": 335,
+    "bytes": 420768,
+    "check_points": 22780,
+    "max_check_relative": 2.2554754465451068e-14,
+    "max_tail_relative": 8.853999865624592e-14,
+    "tolerance": 2e-13,
+    "tolerance_model": "max(2e-13, 8 eps |k| r)",
+    "max_check_to_tolerance": 0.4426999932812296,
+    "build_seconds": 0.0544220189999578,
+    "evaluation_backend": "native_horner",
+    "native_check_relative": 2.2472407242170576e-14,
+    "domain_upper": 0.49690341113891306,
+    "table_upper": 0.49690341113891306,
+    "partial_domain": false
+   }
+  ],
+  "table_budget_bytes": 33554432,
+  "systems": [
+   {
+    "unknowns": 6000,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 4.8608805907198264e-17,
+    "max_relative_residual": 1.7959095076367756e-15,
+    "compressed": {
+     "operator": "hmatrix",
+     "unknowns": 6000,
+     "leaf": 128,
+     "eta": 1.0,
+     "tolerance": 1e-12,
+     "compression_scaling": "galerkin_physical_units_v1",
+     "scaled_sampled_row_error": 1.1837011506095323e-12,
+     "retained_bytes": 282399776,
+     "storage_budget": 14136288256,
+     "near_bytes": 234133136,
+     "far_bytes": 41481696,
+     "dense_equivalent_bytes": 576000000,
+     "near_rows": 64,
+     "interaction_lists": 60,
+     "dense_interaction_lists": 56,
+     "max_rank": 41,
+     "mean_rank": 26.316666666666666,
+     "geometry_queries": 457,
+     "geometry_coefficients": 21190435,
+     "shared_query_targets": 2,
+     "near_coefficients": 8209264,
+     "coefficient_fraction": 0.5886231944444444,
+     "sampled_rows": 64,
+     "sampled_row_error": 1.0696800597966126e-12,
+     "sample_leaf_count": 64,
+     "sampled_leaf_count": 64,
+     "sampled_leaf_fraction": 1.0,
+     "sample_coverage_limited": false,
+     "sample_row_storage_bytes": 6144000,
+     "sample_row_storage_limit_bytes": 268435456,
+     "operator_error_limit": 1e-11,
+     "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+    },
+    "preconditioners": [
+     {
+      "bytes": 99154832,
+      "max_rank": 115,
+      "leaves": 64,
+      "accesses": 562512,
+      "oracle_calls": 64,
+      "max_query_entries": 8836,
+      "relative_inf_error_bound": null,
+      "relative_one_error_bound": null,
+      "storage_budget": 13571803648,
+      "inverse_only": true,
+      "inverse_builder": "hmatrix_range_sampling",
+      "range_blocks": 126,
+      "max_inverse_rank": 2048,
+      "inverse_blas_threads": 1,
+      "construction": {
+       "checks": 2135,
+       "live_checks": 82,
+       "reused_observations": 2053,
+       "largest_increment_bytes": 62029824,
+       "peak_accounted_build_bytes": 155447768,
+       "sampled_process_growth_bytes": 122138624,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      },
+      "dense_fallbacks": 0,
+      "largest_dense_fallback": 0,
+      "dense_fallback_limit": 1024
+     }
+    ],
+    "gmres_columns": 0,
+    "max_refinements": 1,
+    "refinement_steps": 5,
+    "max_probe_backward_error": 5.178593646053704e-17,
+    "max_probe_sampled_backward_error": 4.0551554002480645e-14,
+    "sampled_rows": 64,
+    "initial_preconditioner_tolerance": 1e-08,
+    "solve_blas_threads": 1,
+    "solve_blas_policy": "small_products_within_requested_cap",
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 1,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": true,
+     "auto_suspended": "fallback",
+     "hint_recorded": true
+    },
+    "max_sampled_backward_error": 7.400506441703532e-14,
+    "memory_forecast_observation": {
+     "mode": "shadow_only",
+     "forecast_discount_applied": false,
+     "unknowns": 6000,
+     "operator_forecast_bytes": 197622512,
+     "inverse_forecast_bytes": 101819584,
+     "operator_actual_bytes": 282399776,
+     "inverse_actual_bytes": 99154832,
+     "storage_ratios": [
+      1.4289858637157693,
+      0.9738286889877688
+     ],
+     "construction": {
+      "checks": 2135,
+      "live_checks": 82,
+      "reused_observations": 2053,
+      "largest_increment_bytes": 62029824,
+      "peak_accounted_build_bytes": 155447768,
+      "sampled_process_growth_bytes": 122138624,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     },
+     "construction_forecast_bytes": 138874160,
+     "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+     "construction_comparison": {
+      "kind": "accounted_allowance_not_measured_peak",
+      "accounted_to_forecast_ratio": 1.119342633647613,
+      "accounted_exceeds_forecast": true,
+      "forecast_discount_applied": false
+     }
+    }
+   },
+   {
+    "unknowns": 6000,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 3.0069252288335165e-17,
+    "max_relative_residual": 7.826879507769933e-16,
+    "compressed": {
+     "operator": "hmatrix",
+     "unknowns": 6000,
+     "leaf": 128,
+     "eta": 1.0,
+     "tolerance": 1e-12,
+     "compression_scaling": "galerkin_physical_units_v1",
+     "scaled_sampled_row_error": 7.804503578063166e-13,
+     "retained_bytes": 282084832,
+     "storage_budget": 14136288256,
+     "near_bytes": 234133136,
+     "far_bytes": 41166752,
+     "dense_equivalent_bytes": 576000000,
+     "near_rows": 64,
+     "interaction_lists": 60,
+     "dense_interaction_lists": 56,
+     "max_rank": 41,
+     "mean_rank": 26.116666666666667,
+     "geometry_queries": 457,
+     "geometry_coefficients": 21190435,
+     "shared_query_targets": 2,
+     "near_coefficients": 8209264,
+     "coefficient_fraction": 0.5886231944444444,
+     "sampled_rows": 64,
+     "sampled_row_error": 7.802237579041101e-13,
+     "sample_leaf_count": 64,
+     "sampled_leaf_count": 64,
+     "sampled_leaf_fraction": 1.0,
+     "sample_coverage_limited": false,
+     "sample_row_storage_bytes": 6144000,
+     "sample_row_storage_limit_bytes": 268435456,
+     "operator_error_limit": 1e-11,
+     "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+    },
+    "preconditioners": [
+     {
+      "bytes": 89450168,
+      "max_rank": 101,
+      "leaves": 64,
+      "accesses": 562512,
+      "oracle_calls": 64,
+      "max_query_entries": 8836,
+      "relative_inf_error_bound": null,
+      "relative_one_error_bound": null,
+      "storage_budget": 13854203424,
+      "inverse_only": true,
+      "inverse_builder": "hmatrix_range_sampling",
+      "range_blocks": 126,
+      "max_inverse_rank": 2048,
+      "inverse_blas_threads": 1,
+      "construction": {
+       "checks": 2054,
+       "live_checks": 76,
+       "reused_observations": 1978,
+       "largest_increment_bytes": 62026752,
+       "peak_accounted_build_bytes": 147270440,
+       "sampled_process_growth_bytes": 23187456,
+       "process_samples_exclusive": true,
+       "forecast_discount_applied": false
+      },
+      "dense_fallbacks": 0,
+      "largest_dense_fallback": 0,
+      "dense_fallback_limit": 1024
+     }
+    ],
+    "gmres_columns": 0,
+    "max_refinements": 1,
+    "refinement_steps": 5,
+    "max_probe_backward_error": 4.578012094797954e-17,
+    "max_probe_sampled_backward_error": 5.376852452882764e-14,
+    "sampled_rows": 64,
+    "initial_preconditioner_tolerance": 1e-08,
+    "solve_blas_threads": 1,
+    "solve_blas_policy": "small_products_within_requested_cap",
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "hint_probe": false,
+     "auto_suspended": "hint",
+     "suspended_batches": 1
+    },
+    "max_sampled_backward_error": 5.001623756584603e-14,
+    "memory_forecast_observation": {
+     "mode": "shadow_only",
+     "forecast_discount_applied": false,
+     "unknowns": 6000,
+     "operator_forecast_bytes": 197622512,
+     "inverse_forecast_bytes": 101819584,
+     "operator_actual_bytes": 282084832,
+     "inverse_actual_bytes": 89450168,
+     "storage_ratios": [
+      1.4273921991235492,
+      0.8785163372892979
+     ],
+     "construction": {
+      "checks": 2054,
+      "live_checks": 76,
+      "reused_observations": 1978,
+      "largest_increment_bytes": 62026752,
+      "peak_accounted_build_bytes": 147270440,
+      "sampled_process_growth_bytes": 23187456,
+      "process_samples_exclusive": true,
+      "forecast_discount_applied": false
+     },
+     "construction_forecast_bytes": 138874160,
+     "peak_note": "Construction samples are checkpoint observations, not a measured peak guarantee.",
+     "construction_comparison": {
+      "kind": "accounted_allowance_not_measured_peak",
+      "accounted_to_forecast_ratio": 1.0604596276225902,
+      "accounted_exceeds_forecast": true,
+      "forecast_discount_applied": false
+     }
+    }
+   }
+  ],
+  "formulations": [
+   {
+    "formulation": "multi_region",
+    "streamed": true,
+    "reason": ""
+   },
+   {
+    "formulation": "multi_region",
+    "streamed": true,
+    "reason": ""
+   }
+  ],
+  "memory_estimates": [
+   {
+    "model": "compressed_hmatrix_v2",
+    "peak_bytes": 962864800,
+    "system_dofs": 6000,
+    "paired_assembly": true,
+    "nonstorage_phase_bytes": {
+     "assembly": 196875008,
+     "factorization": 208873584,
+     "solve": 465800192
+    },
+    "process_baseline_bytes": 134217728,
+    "medium_wavenumbers": [
+     {
+      "real": 251.50140263420178,
+      "imag": 0.0,
+      "magnitude": 251.50140263420178
+     }
+    ],
+    "medium_count": 1,
+    "medium_list_truncated": false,
+    "attenuation_calibrated": false,
+    "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance.",
+    "phase_bytes": {
+     "assembly": 592120032,
+     "factorization": 705938192,
+     "solve": 962864800
+    },
+    "operator_bytes": 197622512,
+    "operator_allowance_bytes": 197622512,
+    "resident_operator_bytes": 395245024,
+    "inverse_ceiling_bytes": 101819584,
+    "inverse_construction_bytes": 138874160,
+    "process_geometry_bytes": 171819008,
+    "rhs_workspace_bytes": 240914432,
+    "gmres_workspace_bytes": 44678144,
+    "projection_cache_bytes": 8388608,
+    "moment_cache_bytes": 0,
+    "retained_worker_allowance_bytes": 0,
+    "retained_polynomial_operator_bytes": 0,
+    "assembly_workspace_bytes": 12528000,
+    "assembly_sample_workspace_bytes": 7440000,
+    "adaptive_sample_growth_admitted": true,
+    "storage_limit_bytes": 14136288256,
+    "storage_fits": true,
+    "pairing_fixed": true,
+    "temporary_disk_bytes": 0,
+    "storage_method": "hmatrix_model",
+    "sampled": false,
+    "samples": 0,
+    "coefficients": 15074912,
+    "inverse_rank": 70,
+    "safety": 1.0,
+    "floor_gb": 0.0,
+    "forecast_is_hard_limit": false,
+    "pairing_reason": "Paired operators, inverse and phase workspaces fit.",
+    "storage_policy": "reservation_minus_phase_workspace"
+   }
+  ],
+  "stage_cost_meshes": [
+   {
+    "frequency_ghz": 12.0,
+    "phase": "actual",
+    "polarization": "TE",
+    "polynomial_degree": 1,
+    "panels": 6000,
+    "unknowns": 6000,
+    "formulation": "multi_region",
+    "resources": {
+     "nodes": 6000,
+     "panels": 6000,
+     "basis_width": 2,
+     "n_regions": 1,
+     "formulation": "multi_region",
+     "system_dofs": 6000,
+     "operator_matrices": 96,
+     "operator_entries": 72000000,
+     "geometric_near_pairs": 39296,
+     "assembly_operator_entries": 0,
+     "operator_map_bytes": 1968000,
+     "mass_workspace_bytes": 1008008,
+     "block_workspace_bytes": 73728000,
+     "moment_cache_bytes": 0,
+     "assembly_workspace_bytes": 266059776,
+     "hmatrix_storage": {
+      "method": "hmatrix_model",
+      "operator_bytes": 197622512,
+      "operator_allowance_bytes": 197622512,
+      "inverse_bytes": 101819584,
+      "inverse_peak_bytes": 138874160,
+      "assembly_workspace_bytes": 12528000,
+      "assembly_sample_workspace_bytes": 7440000,
+      "adaptive_sample_growth_admitted": true,
+      "coefficients": 15074912,
+      "retained_entries": 11810180,
+      "inverse_rank": 70,
+      "density_multiplicity": 1.0,
+      "wavenumber": 251.50140263420178,
+      "sampled": false,
+      "samples": 0,
+      "hmatrix": true,
+      "medium_wavenumbers": [
+       {
+        "real": 251.50140263420178,
+        "imag": 0.0,
+        "magnitude": 251.50140263420178
+       }
+      ],
+      "medium_count": 1,
+      "medium_list_truncated": false,
+      "attenuation_calibrated": false,
+      "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance."
+     }
+    }
+   },
+   {
+    "frequency_ghz": 12.0,
+    "phase": "actual",
+    "polarization": "TM",
+    "polynomial_degree": 1,
+    "panels": 6000,
+    "unknowns": 6000,
+    "formulation": "multi_region",
+    "resources": {
+     "nodes": 6000,
+     "panels": 6000,
+     "basis_width": 2,
+     "n_regions": 1,
+     "formulation": "multi_region",
+     "system_dofs": 6000,
+     "operator_matrices": 96,
+     "operator_entries": 72000000,
+     "geometric_near_pairs": 39296,
+     "assembly_operator_entries": 0,
+     "operator_map_bytes": 1968000,
+     "mass_workspace_bytes": 1008008,
+     "block_workspace_bytes": 73728000,
+     "moment_cache_bytes": 0,
+     "assembly_workspace_bytes": 266059776,
+     "hmatrix_storage": {
+      "method": "hmatrix_model",
+      "operator_bytes": 197622512,
+      "operator_allowance_bytes": 197622512,
+      "inverse_bytes": 101819584,
+      "inverse_peak_bytes": 138874160,
+      "assembly_workspace_bytes": 12528000,
+      "assembly_sample_workspace_bytes": 7440000,
+      "adaptive_sample_growth_admitted": true,
+      "coefficients": 15074912,
+      "retained_entries": 11810180,
+      "inverse_rank": 70,
+      "density_multiplicity": 1.0,
+      "wavenumber": 251.50140263420178,
+      "sampled": false,
+      "samples": 0,
+      "hmatrix": true,
+      "medium_wavenumbers": [
+       {
+        "real": 251.50140263420178,
+        "imag": 0.0,
+        "magnitude": 251.50140263420178
+       }
+      ],
+      "medium_count": 1,
+      "medium_list_truncated": false,
+      "attenuation_calibrated": false,
+      "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance."
+     }
+    }
+   }
+  ]
+ },
+ "runtime_profile": {
+  "wall_seconds": 37.070341994000046,
+  "stage_seconds": {
+   "operators": 50.28747679099479,
+   "hmatrix_norms": 0.3150330860003123,
+   "hmatrix_validation": 0.10573968900052932,
+   "hmatrix_assembly": 23.047198627999933,
+   "compressed_assembly": 23.356552387999727,
+   "factorization": 7.523302046000026,
+   "condition_estimation": 1.6260708579998209,
+   "excitation": 0.47394265700040705,
+   "linear_solve": 2.947911159999876,
+   "rhs_compression": 3.1032499809998626,
+   "far_field": 0.054493068999818206
+  },
+  "stage_calls": {
+   "operators": 457,
+   "hmatrix_norms": 2,
+   "hmatrix_validation": 2,
+   "hmatrix_assembly": 1,
+   "compressed_assembly": 2,
+   "factorization": 2,
+   "condition_estimation": 2,
+   "excitation": 2,
+   "linear_solve": 2,
+   "rhs_compression": 2,
+   "far_field": 8
+  },
+  "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+  "sampled_peak_process_rss_bytes": 1021022208,
+  "initial_process_rss_bytes": 70815744,
+  "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+  "sampled_peak_process_tree_rss_bytes": 969216000,
+  "sampled_peak_process_tree_private_bytes": null,
+  "process_tree_incomplete_samples": 0,
+  "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM."
+ },
+ "memory_accounting": {
+  "policy": "90_percent_initial_available_with_live_incremental_checks",
+  "initial_available_gib": 15.110282897949219,
+  "initial_available_commit_gib": null,
+  "baseline_rss_bytes": 70754304,
+  "last_check": {
+   "binding_constraint": "live_physical_ram",
+   "limit_gib": 13.261202953755856,
+   "stable_reservation_gib": 13.599254608154297,
+   "available_gib": 14.36031723022461,
+   "reservation_constraints_gib": {
+    "initial_physical_ram": 13.599254608154297,
+    "cohort_remaining_reservation": 13.599254608154297
+   },
+   "reservation_binding_constraint": "initial_physical_ram",
+   "available_commit_gib": null,
+   "system_commit": null,
+   "owned_numeric_gib": 0.3460189327597618,
+   "credited_resident_gib": 0.41191401332616806,
+   "owned_worker_resident_gib": 0.0,
+   "owned_worker_commit_gib": 0.0,
+   "worker_measurement": "unique_residency_credit",
+   "credited_commit_gib": 0.0,
+   "limits_gib": {
+    "stable_reservation": 13.599254608154297,
+    "live_physical_ram": 13.261202953755856
+   }
+  },
+  "checks": [
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.939948379993439,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498908996582031,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.939948379993439,
+     "live_physical_ram": 12.986114919185638
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.6610720157623291
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.940831273794174,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498908996582031,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.940831273794174,
+     "live_physical_ram": 12.986997812986374
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.6610720157623291
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.94171416759491,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498184204101562,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.94171416759491,
+     "live_physical_ram": 12.98715591430664
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.6610720157623291
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.94171416759491,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498119354248047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.94171416759491,
+     "live_physical_ram": 12.987091064453125
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0018887221813201904,
+    "admitted": true,
+    "additional_allocation_gib": 0.0018887221813201904,
+    "reserved_usage_after_reload_gib": 0.6594291627407074
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.94171416759491,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498119354248047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.94171416759491,
+     "live_physical_ram": 12.987091064453125
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.00874549150466919,
+    "admitted": true,
+    "additional_allocation_gib": 0.00874549150466919,
+    "reserved_usage_after_reload_gib": 0.6662859320640564
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.93296867609024,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498119354248047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.4975215196609497,
+    "credited_resident_gib": 0.563416600227356,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.93296867609024,
+     "live_physical_ram": 12.978345572948456
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0018887221813201904,
+    "admitted": true,
+    "additional_allocation_gib": 0.0018887221813201904,
+    "reserved_usage_after_reload_gib": 0.6594291627407074
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.93825514614582,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498119354248047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.49909181892871857,
+    "credited_resident_gib": 0.5649868994951248,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.93825514614582,
+     "live_physical_ram": 12.985202342271805
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0008828938007354736,
+    "admitted": true,
+    "additional_allocation_gib": 0.0008828938007354736,
+    "reserved_usage_after_reload_gib": 0.6599936336278915
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.939260974526405,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498119354248047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.49909181892871857,
+    "credited_resident_gib": 0.5649868994951248,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.939260974526405,
+     "live_physical_ram": 12.98620817065239
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.008692145347595215,
+    "admitted": true,
+    "additional_allocation_gib": 0.008692145347595215,
+    "reserved_usage_after_reload_gib": 0.6678028851747513
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.93765714764595,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.503982543945312,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5006956458091736,
+    "credited_resident_gib": 0.5665907263755798,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.93765714764595,
+     "live_physical_ram": 12.992071360349655
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0008828938007354736,
+    "admitted": true,
+    "additional_allocation_gib": 0.0008828938007354736,
+    "reserved_usage_after_reload_gib": 0.6615974605083466
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.93765714764595,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.503982543945312,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5006956458091736,
+    "credited_resident_gib": 0.5665907263755798,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.93765714764595,
+     "live_physical_ram": 12.992071360349655
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.664246141910553
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936220958828926,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.503982543945312,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5021318346261978,
+    "credited_resident_gib": 0.5680269151926041,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936220958828926,
+     "live_physical_ram": 12.992071360349655
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0008828938007354736,
+    "admitted": true,
+    "additional_allocation_gib": 0.0008828938007354736,
+    "reserved_usage_after_reload_gib": 0.6630336493253708
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936220958828926,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.503982543945312,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5021318346261978,
+    "credited_resident_gib": 0.5680269151926041,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936220958828926,
+     "live_physical_ram": 12.992071360349655
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.6656823307275772
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.935606241226196,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.504127502441406,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.935606241226196,
+     "live_physical_ram": 12.992216318845749
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0008828938007354736,
+    "admitted": true,
+    "additional_allocation_gib": 0.0008828938007354736,
+    "reserved_usage_after_reload_gib": 0.6636483669281006
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.935606241226196,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.502487182617188,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.935606241226196,
+     "live_physical_ram": 12.99057599902153
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.666297048330307
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936489135026932,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.5018310546875,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936489135026932,
+     "live_physical_ram": 12.990802764892578
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.666297048330307
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936489135026932,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.50156021118164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936489135026932,
+     "live_physical_ram": 12.990531921386719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0018887221813201904,
+    "admitted": true,
+    "additional_allocation_gib": 0.0018887221813201904,
+    "reserved_usage_after_reload_gib": 0.6646541953086853
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936489135026932,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.501483917236328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936489135026932,
+     "live_physical_ram": 12.990455627441406
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0018887221813201904,
+    "admitted": true,
+    "additional_allocation_gib": 0.0018887221813201904,
+    "reserved_usage_after_reload_gib": 0.6646541953086853
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.936489135026932,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.501483917236328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5027465522289276,
+    "credited_resident_gib": 0.5686416327953339,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.936489135026932,
+     "live_physical_ram": 12.990455627441406
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.003039836883544922,
+    "admitted": true,
+    "additional_allocation_gib": 0.003039836883544922,
+    "reserved_usage_after_reload_gib": 0.66580531001091
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.931247428059578,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.498039245605469,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5079882591962814,
+    "credited_resident_gib": 0.5738833397626877,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.931247428059578,
+     "live_physical_ram": 12.987010955810547
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0008828938007354736,
+    "admitted": true,
+    "additional_allocation_gib": 0.0008828938007354736,
+    "reserved_usage_after_reload_gib": 0.6688900738954544
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.931247428059578,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.496238708496094,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5079882591962814,
+    "credited_resident_gib": 0.5738833397626877,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.931247428059578,
+     "live_physical_ram": 12.985210418701172
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0035315752029418945,
+    "admitted": true,
+    "additional_allocation_gib": 0.0035315752029418945,
+    "reserved_usage_after_reload_gib": 0.6715387552976608
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.930632710456848,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.496238708496094,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.930632710456848,
+     "live_physical_ram": 12.985210418701172
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6695383191108704
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.929716289043427,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.496238708496094,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.929716289043427,
+     "live_physical_ram": 12.98429399728775
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6695383191108704
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.928799867630005,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.496238708496094,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.928799867630005,
+     "live_physical_ram": 12.983377575874329
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6695383191108704
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.928799867630005,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.481147766113281,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.928799867630005,
+     "live_physical_ram": 12.968286633491516
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6722875833511353
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.929716289043427,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.473407745361328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.929716289043427,
+     "live_physical_ram": 12.961463034152985
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6722875833511353
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.926967024803162,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.473407745361328,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.926967024803162,
+     "live_physical_ram": 12.95871376991272
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6722875833511353
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.930632710456848,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5086029767990112,
+    "credited_resident_gib": 0.5744980573654175,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.930632710456848,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0019669532775878906,
+    "admitted": true,
+    "additional_allocation_gib": 0.0019669532775878906,
+    "reserved_usage_after_reload_gib": 0.6705888509750366
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92876622080803,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92876622080803,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6714048087596893
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.927849799394608,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.927849799394608,
+     "live_physical_ram": 12.953970968723297
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6714048087596893
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.927849799394608,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.927849799394608,
+     "live_physical_ram": 12.953970968723297
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6741540729999542
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.925100535154343,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.925100535154343,
+     "live_physical_ram": 12.951221704483032
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6741540729999542
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92876622080803,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92876622080803,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0019669532775878906,
+    "admitted": true,
+    "additional_allocation_gib": 0.0019669532775878906,
+    "reserved_usage_after_reload_gib": 0.6724553406238556
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92876622080803,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92876622080803,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.006034970283508301,
+    "admitted": true,
+    "additional_allocation_gib": 0.006034970283508301,
+    "reserved_usage_after_reload_gib": 0.676523357629776
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92876622080803,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92876622080803,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0019669532775878906,
+    "admitted": true,
+    "additional_allocation_gib": 0.0019669532775878906,
+    "reserved_usage_after_reload_gib": 0.6724553406238556
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92876622080803,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5104694664478302,
+    "credited_resident_gib": 0.5763645470142365,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92876622080803,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.009061843156814575,
+    "admitted": true,
+    "additional_allocation_gib": 0.009061843156814575,
+    "reserved_usage_after_reload_gib": 0.6795502305030823
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.923697799444199,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5146214663982391,
+    "credited_resident_gib": 0.5805165469646454,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.923697799444199,
+     "live_physical_ram": 12.953970968723297
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6755568087100983
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92127813398838,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5161247104406357,
+    "credited_resident_gib": 0.5820197910070419,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92127813398838,
+     "live_physical_ram": 12.953054547309875
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0009164214134216309,
+    "admitted": true,
+    "additional_allocation_gib": 0.0009164214134216309,
+    "reserved_usage_after_reload_gib": 0.6770600527524948
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.92127813398838,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5161247104406357,
+    "credited_resident_gib": 0.5820197910070419,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.92127813398838,
+     "live_physical_ram": 12.953054547309875
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6798093169927597
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.922194555401802,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5161247104406357,
+    "credited_resident_gib": 0.5820197910070419,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.922194555401802,
+     "live_physical_ram": 12.953970968723297
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6798093169927597
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.923110976815224,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5161247104406357,
+    "credited_resident_gib": 0.5820197910070419,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.923110976815224,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0036656856536865234,
+    "admitted": true,
+    "additional_allocation_gib": 0.0036656856536865234,
+    "reserved_usage_after_reload_gib": 0.6798093169927597
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.922155380249023,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5170803070068359,
+    "credited_resident_gib": 0.5829753875732422,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.922155380249023,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0019669532775878906,
+    "admitted": true,
+    "additional_allocation_gib": 0.0019669532775878906,
+    "reserved_usage_after_reload_gib": 0.6790661811828613
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.920188426971436,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5170803070068359,
+    "credited_resident_gib": 0.5829753875732422,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.920188426971436,
+     "live_physical_ram": 12.95292043685913
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0019669532775878906,
+    "admitted": true,
+    "additional_allocation_gib": 0.0019669532775878906,
+    "reserved_usage_after_reload_gib": 0.6790661811828613
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.920188426971436,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5170803070068359,
+    "credited_resident_gib": 0.5829753875732422,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.920188426971436,
+     "live_physical_ram": 12.95292043685913
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.009061843156814575,
+    "admitted": true,
+    "additional_allocation_gib": 0.009061843156814575,
+    "reserved_usage_after_reload_gib": 0.686161071062088
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.922155380249023,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5170803070068359,
+    "credited_resident_gib": 0.5829753875732422,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.922155380249023,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.009061843156814575,
+    "admitted": true,
+    "additional_allocation_gib": 0.009061843156814575,
+    "reserved_usage_after_reload_gib": 0.686161071062088
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.919048309326172,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.919048309326172,
+     "live_physical_ram": 12.954887390136719
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0017657876014709473,
+    "admitted": true,
+    "additional_allocation_gib": 0.0017657876014709473,
+    "reserved_usage_after_reload_gib": 0.681972086429596
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.917282521724701,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.917282521724701,
+     "live_physical_ram": 12.953121602535248
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0017657876014709473,
+    "admitted": true,
+    "additional_allocation_gib": 0.0017657876014709473,
+    "reserved_usage_after_reload_gib": 0.681972086429596
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.91551673412323,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.46591567993164,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.91551673412323,
+     "live_physical_ram": 12.951355814933777
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0017657876014709473,
+    "admitted": true,
+    "additional_allocation_gib": 0.0017657876014709473,
+    "reserved_usage_after_reload_gib": 0.681972086429596
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.91551673412323,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.456893920898438,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.91551673412323,
+     "live_physical_ram": 12.942334055900574
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.007063150405883789,
+    "admitted": true,
+    "additional_allocation_gib": 0.007063150405883789,
+    "reserved_usage_after_reload_gib": 0.6872694492340088
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.910219371318817,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.456893920898438,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.910219371318817,
+     "live_physical_ram": 12.937036693096161
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.007063150405883789,
+    "admitted": true,
+    "additional_allocation_gib": 0.007063150405883789,
+    "reserved_usage_after_reload_gib": 0.6872694492340088
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.919048309326172,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.456851959228516,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5201873779296875,
+    "credited_resident_gib": 0.5860824584960938,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.919048309326172,
+     "live_physical_ram": 12.945823669433594
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.007063150405883789,
+    "admitted": true,
+    "additional_allocation_gib": 0.007063150405883789,
+    "reserved_usage_after_reload_gib": 0.6872694492340088
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.916354835033417,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.456783294677734,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5228808522224426,
+    "credited_resident_gib": 0.5887759327888489,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.916354835033417,
+     "live_physical_ram": 12.945755004882812
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.0017657876014709473,
+    "admitted": true,
+    "additional_allocation_gib": 0.0017657876014709473,
+    "reserved_usage_after_reload_gib": 0.6846655607223511
+   },
+   {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 12.91495780646801,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.456127166748047,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5242778807878494,
+    "credited_resident_gib": 0.5901729613542557,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 12.91495780646801,
+     "live_physical_ram": 12.945098876953125
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Hierarchical compression samples",
+    "required_peak_gib": 0.007063150405883789,
+    "admitted": true,
+    "additional_allocation_gib": 0.007063150405883789,
+    "reserved_usage_after_reload_gib": 0.6913599520921707
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.550722599029541,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.470138549804688,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.5257172584533691,
+    "credited_resident_gib": 0.5916123390197754,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.550722599029541
+    },
+    "context": "Compressed factorization",
+    "required_peak_gib": 0.7202459424734116,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.590413466095924,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.417484283447266,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.6180623918771744,
+    "credited_resident_gib": 0.6839574724435806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.590413466095924
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 1.0518726259469986,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.589959517121315,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.417030334472656,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.6180623918771744,
+    "credited_resident_gib": 0.6839574724435806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.589959517121315
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 1.0518726259469986,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.589959517121315,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.417030334472656,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.6180623918771744,
+    "credited_resident_gib": 0.6839574724435806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.589959517121315
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 1.0518726259469986,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.589959517121315,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.417030334472656,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.6180623918771744,
+    "credited_resident_gib": 0.6839574724435806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.589959517121315
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 1.0518726259469986,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.520039930939674,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.347110748291016,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.6180623918771744,
+    "credited_resident_gib": 0.6839574724435806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.520039930939674
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 1.0518726259469986,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.264749020338058,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.44717025756836,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.2627119719982147,
+    "credited_resident_gib": 0.32860705256462097,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.264749020338058
+    },
+    "context": "Compressed factorization",
+    "required_peak_gib": 0.657456174492836,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.344958446919918,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.444072723388672,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.3460189327597618,
+    "credited_resident_gib": 0.41191401332616806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.344958446919918
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.8967377245426178,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.344958446919918,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.444072723388672,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.3460189327597618,
+    "credited_resident_gib": 0.41191401332616806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.344958446919918
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.8967377245426178,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.344958446919918,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.444072723388672,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.3460189327597618,
+    "credited_resident_gib": 0.41191401332616806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.344958446919918
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.8967377245426178,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.344885967671871,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.444000244140625,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.3460189327597618,
+    "credited_resident_gib": 0.41191401332616806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.344885967671871
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.8967377245426178,
+    "admitted": true
+   },
+   {
+    "binding_constraint": "live_physical_ram",
+    "limit_gib": 13.261202953755856,
+    "stable_reservation_gib": 13.599254608154297,
+    "available_gib": 14.36031723022461,
+    "reservation_constraints_gib": {
+     "initial_physical_ram": 13.599254608154297,
+     "cohort_remaining_reservation": 13.599254608154297
+    },
+    "reservation_binding_constraint": "initial_physical_ram",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.3460189327597618,
+    "credited_resident_gib": 0.41191401332616806,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "unique_residency_credit",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+     "stable_reservation": 13.599254608154297,
+     "live_physical_ram": 13.261202953755856
+    },
+    "context": "Compressed solve",
+    "required_peak_gib": 0.8967377245426178,
+    "admitted": true
+   }
+  ],
+  "total_checks": 4387,
+  "summarized_construction_checks": 4218,
+  "construction_checks": {
+   "live": 315,
+   "reused": 4060,
+   "admitted": 4375,
+   "refused": 0
+  },
+  "construction_observation_policy": {
+   "max_age_seconds": 0.05,
+   "fresh_at_bytes": 16777216,
+   "cumulative_bytes_cap": 67108864,
+   "reservation_fraction_cap": 0.01,
+   "reuse_with_peers": false,
+   "reuse_with_active_workers": false,
+   "idle_worker_identity_required": true,
+   "complete_worker_sample_required": true
+  },
+  "omitted_earlier_checks": 105,
+  "worker_samples": [],
+  "worker_samples_note": "The last 16 samples may mix full and incremental readings. When residency_credit_eligible is false, unique_resident_bytes=0 means not measured for credit, not zero unique RAM. Calibrate residency only from complete samples with residency_credit_eligible=true.",
+  "shared_process": false,
+  "cohort_capacity_gib": 13.599254608154297,
+  "initial_system_commit": null,
+  "commit_capacity_changes": [],
+  "commit_policy": "Expand only after observed system backing-limit growth; initial physical/user/scheduler caps and live checks still apply.",
+  "ownership": "Weak run-owned references; no parent-process growth credit after request overlap.",
+  "worker_policy": "Scheduler reservations and worker growth allowances remain enforced."
+ }
+}

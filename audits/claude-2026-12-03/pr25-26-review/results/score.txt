@@ -1,0 +1,10 @@
+p26_serial2 returned wall 146.8 peak tree MiB 3655 procs 1 backend cpu mode sequential workers None reserved None budget None lost None resid 1.690752882369221e-15 vs p26 serial 0.00e+00 identical True
+p26_pool2 returned wall 176.3 peak tree MiB 7081 procs 4 backend cpu mode parallel workers 2 reserved 10.299913942813873 budget 13.649187469482422 lost 0 resid 1.6492332026861765e-15 vs p26 serial 8.45e-16 identical False
+p26_pool2_b9 returned wall 147.5 peak tree MiB 3644 procs 1 backend cpu mode sequential workers None reserved None budget None lost None resid 1.690752882369221e-15 vs p26 serial 0.00e+00 identical True
+p26_dense returned wall 76.0 peak tree MiB 3632 procs 1 backend cpu mode sequential workers None reserved None budget None lost None resid 1.690752882369221e-15 vs p26 serial 0.00e+00 identical True
+base_auto returned wall 366.3 peak tree MiB 2157 procs 1 backend cpu_compressed mode sequential workers None reserved None budget None lost None resid 2.318090370947172e-15 vs p26 serial 1.54e-13 identical False
+comb6000 dense_1 26.1 s 1932 MiB cpu 1.632220824104589e-15
+comb6000 compressed_1 37.1 s 974 MiB cpu_hmatrix 1.7959095076367756e-15
+comb6000 compressed_2 35.6 s 974 MiB cpu_hmatrix 1.7959095076367756e-15
+comb6000 dense_2 25.0 s 1932 MiB cpu 1.632220824104589e-15
+comb compressed vs dense 5.93e-13

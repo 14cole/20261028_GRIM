@@ -1,0 +1,18 @@
+m043 results/spiral.geo 3.0 None | chosen: {'selected': 'dense', 'reason': 'Automatic memory-and-size policy selected dense at 10202 unknowns; dense preference is below 10000 unknowns, subject to RAM 
+m043 results/spiral.geo 3.5 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo 4.0 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo 4.5 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo 5.0 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo 6.0 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo 8.0 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+m043 results/spiral.geo None disk | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subj
+m043 results/spiral.geo None memory | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, su
+p26 results/spiral.geo 3.0 None | chosen: {'selected': 'dense', 'reason': 'Automatic memory-and-size policy selected dense at 10202 unknowns; dense preference is below 10000 unknowns, subject to RAM a
+p26 results/spiral.geo 3.5 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subjec
+p26 results/spiral.geo 4.0 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subjec
+p26 results/spiral.geo 4.5 None | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subjec
+p26 results/spiral.geo 5.0 None | chosen: {'selected': 'dense', 'reason': 'Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.', 'objecti
+p26 results/spiral.geo 6.0 None | chosen: {'selected': 'dense', 'reason': 'Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.', 'objecti
+p26 results/spiral.geo 8.0 None | chosen: {'selected': 'dense', 'reason': 'Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.', 'objecti
+p26 results/spiral.geo None disk | chosen: {'selected': 'compressed', 'reason': 'Automatic memory-and-size policy selected compressed at 10202 unknowns; dense preference is below 10000 unknowns, subje
+p26 results/spiral.geo None memory | chosen: {'selected': 'dense', 'reason': 'Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.', 'obje
