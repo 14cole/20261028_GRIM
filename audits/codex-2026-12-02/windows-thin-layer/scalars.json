@@ -1,0 +1,657 @@
+{
+  "fixture_source": "969d6aff8ecb84ecd3b9b616faf88ab5a4f75860",
+  "stock": "cd7b51d06ac2b4a2c888775193b5b0bcf4453b53",
+  "candidate": "stock plus published thin-strip-reuse.patch",
+  "workflow_run": 46957966618,
+  "cases": {
+    "public-6000": {
+      "host": {
+        "logical": 4,
+        "physical": 2,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "total_ram_gib": 15.994869232177734,
+        "available_gib": 12.559234619140625
+      },
+      "methods": {
+        "stock-dense": {
+          "process": {
+            "fresh_wall_s": 97.984,
+            "label": "stock-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 4.891826629638672,
+            "peak_tree_rss_gib": 4.648578643798828,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 182.53125,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 37.654595732224,
+                  "peak_gb": 3.5187834203243256
+                },
+                "dense": {
+                  "cost": 37.359585420032,
+                  "peak_gb": 4.969016671180725
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.245859527587891,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 12002
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 12002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "backend": "cpu",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 13549.375186733365,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "dense",
+            "panels": 6000,
+            "residual": 1.5588246680135125e-15,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 12002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 95.84959429999992
+          }
+        },
+        "candidate-tile": {
+          "process": {
+            "fresh_wall_s": 441.96,
+            "label": "candidate-tile",
+            "max_threads_using_31ms_cpu_per_400ms": 5,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 2.9847145080566406,
+            "peak_tree_rss_gib": 2.6977882385253906,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 481.9375,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 37.654595732224,
+                  "peak_gb": 3.5187834203243256
+                },
+                "dense": {
+                  "cost": 37.359585420032,
+                  "peak_gb": 4.969016671180725
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.922284317016603,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 12002
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 12002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "backend": "cpu_compressed",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 13549.37518673336,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "automatic",
+            "panels": 6000,
+            "residual": 1.8320969392087063e-15,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 12002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 440.54238280000004
+          }
+        }
+      },
+      "errors": {
+        "Windows-Dense-to-Claude-Linux-Dense": {
+          "TE": 2.183122898697205e-14,
+          "TM": 1.0735925086228928e-14
+        },
+        "candidate-to-same-Windows-Dense": {
+          "TE": 3.9398337472664424e-15,
+          "TM": 1.1993745989370183e-13
+        },
+        "candidate-to-Claude-Linux-Compressed": {
+          "TE": 2.142229119309826e-14,
+          "TM": 1.0764646361385949e-14
+        }
+      }
+    },
+    "weaker-6000": {
+      "host": {
+        "logical": 4,
+        "physical": 2,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "total_ram_gib": 15.994869232177734,
+        "available_gib": 12.610427856445312
+      },
+      "methods": {
+        "stock-dense": {
+          "process": {
+            "fresh_wall_s": 139.894,
+            "label": "stock-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 4.8442230224609375,
+            "peak_tree_rss_gib": 4.623447418212891,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 253.609375,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 37.654595732224,
+                  "peak_gb": 3.5187834203243256
+                },
+                "dense": {
+                  "cost": 37.359585420032,
+                  "peak_gb": 4.969016671180725
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.322005081176759,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 12002
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 12002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "backend": "cpu",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 4227.001713178048,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "dense",
+            "panels": 6000,
+            "residual": 1.7821508377603953e-15,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 12002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 137.02942540000004
+          }
+        },
+        "candidate-tile": {
+          "process": {
+            "fresh_wall_s": 908.58,
+            "label": "candidate-tile",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 3.018199920654297,
+            "peak_tree_rss_gib": 2.6702041625976562,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 968.1875,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 37.654595732224,
+                  "peak_gb": 3.5187834203243256
+                },
+                "dense": {
+                  "cost": 37.359585420032,
+                  "peak_gb": 4.969016671180725
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.908932495117188,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 12002
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 12002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "backend": "cpu_compressed",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 4227.001713178044,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "automatic",
+            "panels": 6000,
+            "residual": 1.464264364310293e-15,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 12002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 906.3690002000001
+          }
+        }
+      },
+      "errors": {
+        "candidate-to-same-Windows-Dense": {
+          "TE": 3.421026184593959e-15,
+          "TM": 2.3647792360680432e-14
+        }
+      }
+    },
+    "weaker-1500": {
+      "host": {
+        "logical": 4,
+        "physical": 2,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "total_ram_gib": 15.994869232177734,
+        "available_gib": 12.532817840576172
+      },
+      "methods": {
+        "stock-dense": {
+          "process": {
+            "fresh_wall_s": 13.012,
+            "label": "stock-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 5,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 0.6645889282226562,
+            "peak_tree_rss_gib": 0.41986846923828125,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 20.3125,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 2.0782055722240003,
+                  "peak_gb": 0.5566262304782867
+                },
+                "dense": {
+                  "cost": 2.059748988032,
+                  "peak_gb": 0.6776776909828186
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.257333374023437,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 3002
+              },
+              "reason": "Automatic memory-and-size policy selected dense at 3002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "dense"
+            },
+            "backend": "cpu",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 2868.3276312359676,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "dense",
+            "panels": 1500,
+            "residual": 6.479908656655286e-16,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 3002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 10.727915200000012
+          }
+        },
+        "candidate-tile": {
+          "process": {
+            "fresh_wall_s": 56.82,
+            "label": "candidate-tile",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 0.5734481811523438,
+            "peak_tree_rss_gib": 0.3113670349121094,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 68.125,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 2.0782055722240003,
+                  "peak_gb": 0.5566262304782867
+                },
+                "dense": {
+                  "cost": 2.059748988032,
+                  "peak_gb": 0.6776776909828186
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.486724472045898,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 3002
+              },
+              "reason": "Automatic memory-and-size policy selected dense at 3002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "dense"
+            },
+            "backend": "cpu_compressed",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 2868.327631235969,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "compressed",
+            "panels": 1500,
+            "residual": 8.59558138014747e-14,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 3002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 55.2131052
+          }
+        },
+        "stock-tile": {
+          "process": {
+            "fresh_wall_s": 517.412,
+            "label": "stock-tile",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 0.5876617431640625,
+            "peak_tree_rss_gib": 0.27727508544921875,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 531.140625,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 2.0782055722240003,
+                  "peak_gb": 0.5566262304782867
+                },
+                "dense": {
+                  "cost": 2.059748988032,
+                  "peak_gb": 0.6776776909828186
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.88006591796875,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 3002
+              },
+              "reason": "Automatic memory-and-size policy selected dense at 3002 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "dense"
+            },
+            "backend": "cpu_compressed",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 2868.327631235969,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "compressed",
+            "panels": 1500,
+            "residual": 8.59558138014747e-14,
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 3002,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 516.2259001
+          }
+        }
+      },
+      "errors": {
+        "candidate-to-same-Windows-Dense": {
+          "TE": 4.804352374471754e-15,
+          "TM": 3.149269940082831e-14
+        },
+        "stock-to-same-Windows-Dense": {
+          "TE": 4.804352374471754e-15,
+          "TM": 3.149269940082831e-14
+        },
+        "candidate-to-stock-Compressed": {
+          "TE": 0,
+          "TM": 0
+        }
+      }
+    }
+  }
+}
