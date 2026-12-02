@@ -1,0 +1,75 @@
+name: Evaluate three Linux airfoil CPU schedules
+on:
+  push:
+    branches: [codex/ghost-airfoil-cpu-schedules-2026-12-02]
+    paths: ['.github/workflows/airfoil-cpu-schedules.yml', 'audits/codex-2026-12-02/airfoil-cpu-schedules/**']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      STUDY: audits/codex-2026-12-02/airfoil-cpu-schedules
+      MAIN_REVISION: cd7b51d06ac2b4a2c888775193b5b0bcf4453b53
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.MAIN_REVISION }}
+          path: source
+      - name: Confirm at least three eligible physical cores
+        run: |
+          mkdir -p output diagnostics
+          lscpu > diagnostics/hardware.txt
+          echo "CPU topology:"
+          lscpu -e=CPU,SOCKET,CORE,ONLINE
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          cpus=os.sched_getaffinity(0)
+          topology=lambda c:Path('/sys/devices/system/cpu')/f'cpu{c}/topology'
+          cores={tuple((topology(c)/k).read_text().strip() for k in ('physical_package_id','core_id')) for c in cpus}
+          assert len(cores)>=3 and len(cpus)>=4, (cores,cpus)
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Load the packaged Linux backend
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r source/requirements.txt
+          PYTHONPATH="$PWD/source/tools/GHOST" python "$STUDY/native_status.py" > diagnostics/native.json
+          python -c 'import json; assert all(r["loaded"] for r in json.load(open("diagnostics/native.json"))["native"].values())'
+      - name: First triplet
+        run: |
+          python "$STUDY/job.py" source output/A1 serial
+          python "$STUDY/job.py" source output/B1 equal
+          python "$STUDY/job.py" source output/C1 split
+          python "$STUDY/score.py" output diagnostics/first.json
+      - name: Reversed triplet, same VM
+        run: |
+          python "$STUDY/job.py" source output/C2 split
+          python "$STUDY/job.py" source output/B2 equal
+          python "$STUDY/job.py" source output/A2 serial
+          python "$STUDY/score.py" output diagnostics/final.json
+      - name: Capture scalar job and plan records
+        if: always()
+        run: |
+          mkdir -p diagnostics
+          for d in output/?[12]; do
+            if [ ! -d "$d" ]; then continue; fi
+            mkdir -p "diagnostics/${d##*/}"
+            for f in run.json events.jsonl; do
+              if [ -f "$d/$f" ]; then cp "$d/$f" "diagnostics/${d##*/}/"; fi
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-airfoil-cpu-schedules-scalars
+          path: diagnostics/
+          retention-days: 14
