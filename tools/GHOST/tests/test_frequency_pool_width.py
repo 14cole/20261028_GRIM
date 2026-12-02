@@ -1,16 +1,23 @@
 """Resource-bound frequency admission for fresh 2D sweeps."""
-from concurrent.futures import Future
+from concurrent.futures import Future, ProcessPoolExecutor
+import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 from ghost_backend.execution import frequency_sweep as sweep
 
 
+def child_thread_environment():
+    return os.getenv('VECLIB_MAXIMUM_THREADS'), ('numpy' in sys.modules or 'scipy' in sys.modules)
+
+
 class TestFrequencyPoolWidth(unittest.TestCase):
     def run_scheduler(self, budget, *, cpus=8, cost=10, workers='auto',
-                      solver='solve_monostatic_rcs_2d', store=None):
+                      solver='solve_monostatic_rcs_2d', store=None, options=None):
         def plan(arguments, options, certified, missing, width, available, cores, **kwargs):
             return [dict(frequency=f, cpus=cores // width, memory_gib=1., cost=cost,
                          selection=None) for f in reversed(missing)]
@@ -29,8 +36,9 @@ class TestFrequencyPoolWidth(unittest.TestCase):
                 patch.object(sweep, 'ProcessPoolExecutor') as pool:
             pool.return_value.submit.side_effect = submit
             results = sweep.compute_parallel(None, {'frequencies_ghz': list(range(1, 7))},
-                                             None, store, {}, 'double', False, workers, budget,
+                                             None, store, options or {}, 'double', False, workers, budget,
                                              recovery_directory='test-run' if store is None else None)
+            self.initargs = pool.call_args.kwargs['initargs'] if pool.called else None
             if results is not None:
                 for call in pool.return_value.submit.call_args_list:
                     payload = call.args[1]
@@ -68,6 +76,36 @@ class TestFrequencyPoolWidth(unittest.TestCase):
         self.assertEqual(checkpoint['completed'], list(range(1, 7)))
         self.assertEqual(self.run_scheduler(100., solver='solve_monostatic_rcs_bor')[1], [2])
         self.assertEqual(self.run_scheduler(100., workers=5)[1], [5])
+
+    def test_accelerate_grant(self):
+        with patch.object(sweep, 'sys', SimpleNamespace(platform='darwin')):
+            for configured, expected in [('auto', 3), (1, 1), (8, 3)]:
+                with self.subTest(configured=configured):
+                    self.run_scheduler(100., cpus=12, options={'blas_threads': configured})
+                    self.assertEqual(self.initargs[2], expected)
+            self.run_scheduler(100., workers=4)
+            self.assertIsNone(self.initargs[2])
+            self.run_scheduler(100., solver='solve_monostatic_rcs_bor')
+            self.assertIsNone(self.initargs[2])
+        with patch.object(sweep, 'sys', SimpleNamespace(platform='linux')):
+            self.run_scheduler(100.)
+            self.assertIsNone(self.initargs[2])
+
+    def test_spawned_accelerate_environment(self):
+        from ghost_backend.compressed.tile_processes import _without_main_module
+        key = 'VECLIB_MAXIMUM_THREADS'
+        for inherited, expected in [(None, '2'), ('1', '1'), ('8', '2')]:
+            with self.subTest(inherited=inherited), patch.dict(os.environ):
+                if inherited is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = inherited
+                with ProcessPoolExecutor(1, mp_context=sweep.mp.get_context('spawn'),
+                                         initializer=sweep._initialize, initargs=(None, None, 2)) as pool:
+                    with _without_main_module():
+                        future = pool.submit(child_thread_environment)
+                    self.assertEqual(future.result(timeout=30), (expected, False))
+                    self.assertEqual(os.getenv(key), inherited)
 
     @patch.object(sweep.sys, 'platform', 'linux')
     def test_linux_quota(self):
