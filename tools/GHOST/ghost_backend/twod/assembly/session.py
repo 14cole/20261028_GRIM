@@ -59,7 +59,7 @@ def plan_paired_assembly(polarization, formulation, dofs, estimated_gib, limit_g
         return False
     session.pair_dense = bool(
         polarization == 'TE' and session.copolarized and formulation == 'multi_region'
-        and factor_mode() == 'dense'
+        and factor_mode() in ('dense', 'auto')
         and estimated_gib + 16.0 * dofs * dofs / 1024**3 <= limit_gib)
     from ghost_backend.execution.dense_memory import pair
     session.pair_dense = pair(dofs, session.pair_dense)
@@ -75,7 +75,7 @@ def reusable_dense_bytes(mesh, infos, polarization, formulation, dofs):
     import numpy as np
     from ghost_backend.linalg.hierarchical import factor_mode
     session=current_session()
-    if factor_mode()!='dense' or polarization!='TM' or session is None or session.pending is None:
+    if factor_mode() not in ('dense', 'auto') or polarization!='TM' or session is None or session.pending is None:
         return 0
     kind={'robin':'robin','single_dielectric':'dielectric','multi_region':'multi_region'}.get(formulation)
     if kind is None:return 0
