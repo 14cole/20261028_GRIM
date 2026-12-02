@@ -78,9 +78,14 @@ class NativeOracle:
 
     def prepare_columns(self,columns):
         if self.kind!='thin' or self.B==0:return
+        cols = CompactOperator._ids(columns, self.n)
+        # _ids owns its ordered copy. One strip serves successive row tiles
+        # of this oracle; release it before allocating a different strip.
+        if self.cached is not None and np.array_equal(cols, self.cached_columns):
+            return
         self.cached_columns=self.cached=None
-        cols=CompactOperator._ids(columns,self.n);all_rows=np.arange(self.nn)
         if len(cols)>self.maximum_tile:raise MemoryError('Thin-layer column workspace cap exceeded.')
+        all_rows = np.arange(self.nn)
         result=np.zeros((self.n,len(cols)),complex)
         for block in (0,1):
             positions=np.flatnonzero(cols//self.nn==block);cc=cols[positions]%self.nn
