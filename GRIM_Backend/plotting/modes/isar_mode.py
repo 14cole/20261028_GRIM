@@ -45,23 +45,6 @@ def _ifft(a: np.ndarray, n: int, axis: int) -> np.ndarray:
     return np.fft.ifft(a, n=n, axis=axis)
 
 
-def _lerp_along_last(src_x: np.ndarray, src_y: np.ndarray, tgt_x: np.ndarray) -> np.ndarray:
-    """Linear interpolation of `src_y` (..., n_src), sampled at ascending
-    `src_x`, onto `tgt_x` — vectorized over ALL leading rows at once (the
-    per-row np.interp loop this replaces was the bottleneck for 0.01°-step
-    files: 36k Python-level interp calls). Complex-safe; targets outside the
-    source support clamp to the edge samples (callers zero-fill if needed)."""
-    j = np.clip(np.searchsorted(src_x, tgt_x, side="left"), 1, src_x.size - 1)
-    x0 = src_x[j - 1]
-    span = src_x[j] - x0
-    span[span == 0.0] = 1.0
-    w = np.clip((tgt_x - x0) / span, 0.0, 1.0)
-    if src_y.dtype in (np.complex64, np.float32):
-        w = w.astype(np.float32)  # keep single precision from upcasting
-    y0 = src_y[..., j - 1]
-    return y0 + (src_y[..., j] - y0) * w
-
-
 def _unit_to_hz_scale(unit: str) -> float:
     unit = unit.strip().lower()
     if unit == "hz":
@@ -287,98 +270,6 @@ def _uniform_resample_plan(
         target.shape == values.shape and np.array_equal(target, values)
     )
     return {"target": target, "support": support, "info": info}
-
-
-def _resample_azimuth_to_target(
-    source_deg: np.ndarray,
-    samples: np.ndarray,
-    target_deg: np.ndarray,
-    axis: int,
-) -> tuple[np.ndarray, np.ndarray, dict]:
-    """Resample complex `samples` along `axis` from azimuth `source_deg` onto `target_deg`.
-
-    Treats azimuth as a periodic (360°) axis when the source covers ≥359°,
-    which is the case the reference ISAR program is built around — a full sweep
-    sampled non-uniformly. For partial apertures, falls back to linear
-    interpolation with zero-fill outside the source support so the missing
-    arcs don't get aliased by a long way-round wrap.
-
-    Real and imaginary parts are interpolated independently — interpolating
-    magnitude or argument introduces phase-wrap artifacts.
-    """
-    source = np.asarray(source_deg, dtype=float)
-    target = np.asarray(target_deg, dtype=float)
-    span = float(source.max() - source.min())
-    use_period = span >= 359.0
-
-    order = np.argsort(source)
-    source_sorted = source[order]
-    samples_moved = np.moveaxis(np.take(samples, order, axis=axis), axis, -1)
-
-    if use_period:
-        # Periodic interpolation: wrap targets into [src_min, src_min+360) and
-        # extend one wrap sample on each side so the seam interpolates between
-        # the last and (first + 360°) source samples — same result as
-        # np.interp(..., period=360), but vectorized across all rows.
-        src_ext = np.concatenate((
-            [source_sorted[-1] - 360.0], source_sorted, [source_sorted[0] + 360.0],
-        ))
-        samp_ext = np.concatenate(
-            (samples_moved[..., -1:], samples_moved, samples_moved[..., :1]), axis=-1
-        )
-        tgt_wrapped = source_sorted[0] + np.mod(target - source_sorted[0], 360.0)
-        out = _lerp_along_last(src_ext, samp_ext, tgt_wrapped)
-        support, gap_info = _interpolation_support(
-            source_sorted, target, periodic_degrees=True
-        )
-    else:
-        # Linear interp with zero-fill outside [source_min, source_max].
-        out = _lerp_along_last(source_sorted, samples_moved, target)
-        outside = (target < source_sorted[0]) | (target > source_sorted[-1])
-        if np.any(outside):
-            out[..., outside] = 0.0
-        support, gap_info = _interpolation_support(source_sorted, target)
-
-    # A target between two widely separated acquired sectors is not an
-    # observation.  Zero it in both the field and the separately-resampled
-    # validity weights so downstream FFT/L1 paths see a missing measurement.
-    if not np.all(support):
-        out[..., ~support] = 0.0
-
-    out = np.moveaxis(out, -1, axis)
-    return target, out, gap_info
-
-
-
-
-def _block_reduce_max(a: np.ndarray, factor: int, axis: int) -> np.ndarray:
-    """Max-pool `a` along `axis` by `factor` (edge-padded to a multiple)."""
-    n = a.shape[axis]
-    n_blocks = -(-n // factor)
-    pad = n_blocks * factor - n
-    if pad:
-        widths = [(0, 0)] * a.ndim
-        widths[axis] = (0, pad)
-        a = np.pad(a, widths, mode="edge")
-    shape = list(a.shape)
-    shape[axis] = n_blocks
-    shape.insert(axis + 1, factor)
-    return a.reshape(shape).max(axis=axis + 1)
-
-
-def _decimate_display_max(img: np.ndarray, max_side: int = 4096) -> np.ndarray:
-    """Reduce an oversized display image with per-block MAX so bright
-    scatterers survive. imshow's nearest-neighbor draw-time resampling drops
-    ~97% of the pixels of a 36000-wide image in a ~1000-px viewport — point
-    responses visibly blink in and out while panning. Max-pooling to a
-    screen-comparable size keeps every peak (max in dB == max in linear).
-    Callers must retain the actual block edges for coordinate-correct display;
-    a partial final block cannot be stretched to a full-width cell."""
-    for axis in (0, 1):
-        n = img.shape[axis]
-        if n > max_side:
-            img = _block_reduce_max(img, -(-n // max_side), axis)
-    return img
 
 
 def _unwrap_degrees(values: np.ndarray, center_deg: float) -> np.ndarray:
@@ -662,34 +553,6 @@ def _cartesian_pfa_axes(
     # Preserve the true U spacing when its returned frequency coordinate is V.
     axis_q = q * fc / float(np.mean(v))
     return q, axis_q, v
-
-
-def _pfa_regrid_cartesian(
-    S: np.ndarray,
-    theta: np.ndarray,
-    freq_hz: np.ndarray,
-    *,
-    row_block: int = 128,
-    cancel_check=None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Regrid polar samples onto an inscribed uniform Cartesian k-space grid.
-
-    The fast keystone path makes ``U = f_c q`` uniform but leaves
-    ``V = sqrt(f**2-U**2)`` coupled to cross-range. This second interpolation
-    makes V uniform as well, removing the O(psi**2) range-curvature defocus.
-    The grid is inscribed in the measured polar support so no artificial
-    zero-filled wedge changes its coherent gain.
-    """
-    values = np.asarray(S)
-    field, _weights, axis_q, v = cartesian_pair(
-        values, np.ones(values.shape, dtype=np.float32), theta, freq_hz,
-        _cartesian_pfa_axes(theta, freq_hz), block_size=row_block,
-        cancel_check=cancel_check,
-    )
-    return field, axis_q, v
-
-
-
 
 
 def _environment_mebibytes(name: str, default: int, minimum: int) -> int:

@@ -71,7 +71,6 @@ from ghost_backend.bor.dispatch import (
 from ghost_backend.runs.quality import (
     accuracy_target_policy,
     solver_report_text,
-    validate_mesh_convergence_policy,
 )
 from ghost_backend.ui.result_table import ResultRows, SolverResultsTableModel, plot_groups
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
