@@ -31,11 +31,12 @@ jobs:
           python "$dir/condition_witness.py" > stock.json
           python - <<'PY'
           from pathlib import Path
-          for name in ('dense', 'refined_lu'):
-              p = Path('tools/GHOST/ghost_backend/linalg') / (name+'.py')
+          sources = [Path('tools/GHOST/ghost_backend/linalg') / (n+'.py') for n in ('dense','refined_lu')]
+          sources.append(Path('audits/codex-2026-12-02/improvement-cross-examination/condition-candidate.patch'))
+          for p in sources:
               p.write_bytes(p.read_bytes().replace(b'\r\n',b'\n'))
           PY
-          git apply "$dir/condition-candidate.patch"
+          git -c core.autocrlf=false apply "$dir/condition-candidate.patch"
           python "$dir/condition_witness.py" > relaxed.json
           python - <<'PY'
           import json, platform
