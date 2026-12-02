@@ -1,0 +1,3457 @@
+{
+  "cases": {
+    "short-abba": {
+      "archive_sha256": "8ef11ab84ebe1d08f941a2cccc94789c2f1025a810ed740811d4b468755f7fce",
+      "runs": {
+        "A1": {
+          "sha": "63623b730360660df0e0c9bfd77e9a87a16d0834",
+          "wall_s": 41.68799999999999,
+          "peak_rss_gib": 1.2176589965820312,
+          "peak_reserved_gib": 5.013771006837487,
+          "published": [
+            [
+              1.0,
+              24.953
+            ],
+            [
+              3.0,
+              35.922
+            ],
+            [
+              2.0,
+              40.844
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 22.453586099999995,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 648260096,
+                    "solve": 648260096
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 38.27984939999999,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 728253952,
+                    "solve": 728253952
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 33.44219979999997,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            }
+          }
+        },
+        "A2": {
+          "sha": "63623b730360660df0e0c9bfd77e9a87a16d0834",
+          "wall_s": 45.65600000000006,
+          "peak_rss_gib": 1.2135505676269531,
+          "peak_reserved_gib": 5.013771006837487,
+          "published": [
+            [
+              1.0,
+              26.937
+            ],
+            [
+              3.0,
+              38.593
+            ],
+            [
+              2.0,
+              44.828
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 24.550370399999963,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 648260096,
+                    "solve": 648260096
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 42.46785810000006,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 728253952,
+                    "solve": 728253952
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 36.18754409999997,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            }
+          }
+        },
+        "B1": {
+          "sha": "2db87e4af5acdf5d77123c3022909a7695b7cea8",
+          "wall_s": 34.264999999999986,
+          "peak_rss_gib": 1.185821533203125,
+          "peak_reserved_gib": 5.013771006837487,
+          "published": [
+            [
+              1.0,
+              15.375
+            ],
+            [
+              2.0,
+              22.687
+            ],
+            [
+              3.0,
+              33.468
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 12.954142400000023,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 715168256,
+                    "solve": 715168256
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 20.313478999999973,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 830413312,
+                    "solve": 830413312
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 31.109062199999983,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            }
+          }
+        },
+        "B2": {
+          "sha": "2db87e4af5acdf5d77123c3022909a7695b7cea8",
+          "wall_s": 34.42199999999997,
+          "peak_rss_gib": 1.1831092834472656,
+          "peak_reserved_gib": 5.013771006837487,
+          "published": [
+            [
+              1.0,
+              14.75
+            ],
+            [
+              2.0,
+              22.36
+            ],
+            [
+              3.0,
+              33.61
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 12.458080199999984,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 715168256,
+                    "solve": 715168256
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 20.071062799999993,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 830413312,
+                    "solve": 830413312
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 31.40794010000002,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "full-ab": {
+      "archive_sha256": "778bd98a0c1570524a4e8258b8f6afe376f461db1d20768938aabf196e2aecb8",
+      "runs": {
+        "A1": {
+          "sha": "63623b730360660df0e0c9bfd77e9a87a16d0834",
+          "wall_s": 349.98400000000004,
+          "peak_rss_gib": 5.906330108642578,
+          "peak_reserved_gib": 11.22188264131546,
+          "published": [
+            [
+              9.0,
+              121.063
+            ],
+            [
+              10.0,
+              128.953
+            ],
+            [
+              8.0,
+              192.953
+            ],
+            [
+              5.0,
+              204.156
+            ],
+            [
+              6.0,
+              253.891
+            ],
+            [
+              4.0,
+              256.485
+            ],
+            [
+              3.0,
+              287.031
+            ],
+            [
+              2.0,
+              296.485
+            ],
+            [
+              1.0,
+              306.563
+            ],
+            [
+              7.0,
+              348.781
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 19.475647200000026,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 648260096,
+                    "solve": 648260096
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 39.930065900000045,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 728253952,
+                    "solve": 728253952
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 33.0615813,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "4.0": {
+              "backend": "cpu",
+              "panels": 1100,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 52.25361280000004,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1131228568,
+                    "factorization": 1237508416,
+                    "solve": 1237508416
+                  },
+                  "peak_bytes": 1237508416,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 950809944,
+                    "factorization": 1057089792,
+                    "solve": 1057089792
+                  },
+                  "peak_bytes": 1057089792,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5032,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1260300952,
+                    "factorization": 1564700160,
+                    "solve": 1564700160
+                  },
+                  "peak_bytes": 1564700160,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "5.0": {
+              "backend": "cpu",
+              "panels": 1334,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 83.00487220000002,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1302375080,
+                    "factorization": 1516111168,
+                    "solve": 1516111168
+                  },
+                  "peak_bytes": 1516111168,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1037336680,
+                    "factorization": 1251072768,
+                    "solve": 1251072768
+                  },
+                  "peak_bytes": 1251072768,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 6100,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1453625416,
+                    "factorization": 1982262528,
+                    "solve": 1982262528
+                  },
+                  "peak_bytes": 1982262528,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "6.0": {
+              "backend": "cpu",
+              "panels": 1626,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 124.85767119999997,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1558643720,
+                    "factorization": 1927697728,
+                    "solve": 1927697728
+                  },
+                  "peak_bytes": 1927697728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1166603720,
+                    "factorization": 1535657728,
+                    "solve": 1535657728
+                  },
+                  "peak_bytes": 1535657728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 7420,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1742845800,
+                    "factorization": 2599219968,
+                    "solve": 2599219968
+                  },
+                  "peak_bytes": 2599219968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "7.0": {
+              "backend": "cpu",
+              "panels": 1868,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 155.7663607,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1812657336,
+                    "factorization": 2331347008,
+                    "solve": 2331347008
+                  },
+                  "peak_bytes": 2331347008,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1294639736,
+                    "factorization": 1813329408,
+                    "solve": 1813329408
+                  },
+                  "peak_bytes": 1813329408,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8530,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2029060248,
+                    "factorization": 3204338688,
+                    "solve": 3204338688
+                  },
+                  "peak_bytes": 3204338688,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "8.0": {
+              "backend": "cpu",
+              "panels": 1956,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 186.1838069,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1920968600,
+                    "factorization": 2502654016,
+                    "solve": 2502654016
+                  },
+                  "peak_bytes": 2502654016,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1349184856,
+                    "factorization": 1930870272,
+                    "solve": 1930870272
+                  },
+                  "peak_bytes": 1930870272,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8962,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2150428216,
+                    "factorization": 3461160960,
+                    "solve": 3461160960
+                  },
+                  "peak_bytes": 3461160960,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "9.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2272,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 114.3015513,
+              "observed_dense_plans": []
+            },
+            "10.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2502,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 122.19207220000001,
+              "observed_dense_plans": []
+            }
+          }
+        },
+        "B1": {
+          "sha": "2db87e4af5acdf5d77123c3022909a7695b7cea8",
+          "wall_s": 351.6410000000001,
+          "peak_rss_gib": 5.960365295410156,
+          "peak_reserved_gib": 11.587103098630905,
+          "published": [
+            [
+              9.0,
+              121.141
+            ],
+            [
+              10.0,
+              130.86
+            ],
+            [
+              8.0,
+              198.922
+            ],
+            [
+              5.0,
+              217.063
+            ],
+            [
+              6.0,
+              252.61
+            ],
+            [
+              4.0,
+              268.532
+            ],
+            [
+              3.0,
+              284.875
+            ],
+            [
+              2.0,
+              287.985
+            ],
+            [
+              1.0,
+              294.188
+            ],
+            [
+              7.0,
+              350.391
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 9.254842199999985,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 715168256,
+                    "solve": 715168256
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 19.37450350000006,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 830413312,
+                    "solve": 830413312
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 32.19305229999998,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "4.0": {
+              "backend": "cpu",
+              "panels": 1100,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 51.38530280000009,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1131228568,
+                    "factorization": 1237508416,
+                    "solve": 1237508416
+                  },
+                  "peak_bytes": 1237508416,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 950809944,
+                    "factorization": 1057089792,
+                    "solve": 1057089792
+                  },
+                  "peak_bytes": 1057089792,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5032,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1260300952,
+                    "factorization": 1564700160,
+                    "solve": 1564700160
+                  },
+                  "peak_bytes": 1564700160,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "5.0": {
+              "backend": "cpu",
+              "panels": 1334,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 86.13004560000002,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1302375080,
+                    "factorization": 1516111168,
+                    "solve": 1516111168
+                  },
+                  "peak_bytes": 1516111168,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1037336680,
+                    "factorization": 1251072768,
+                    "solve": 1251072768
+                  },
+                  "peak_bytes": 1251072768,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 6100,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1453625416,
+                    "factorization": 1982262528,
+                    "solve": 1982262528
+                  },
+                  "peak_bytes": 1982262528,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "6.0": {
+              "backend": "cpu",
+              "panels": 1626,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 131.36406080000006,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1558643720,
+                    "factorization": 1927697728,
+                    "solve": 1927697728
+                  },
+                  "peak_bytes": 1927697728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1166603720,
+                    "factorization": 1535657728,
+                    "solve": 1535657728
+                  },
+                  "peak_bytes": 1535657728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 7420,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1742845800,
+                    "factorization": 2599219968,
+                    "solve": 2599219968
+                  },
+                  "peak_bytes": 2599219968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "7.0": {
+              "backend": "cpu",
+              "panels": 1868,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 151.40088379999997,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1812657336,
+                    "factorization": 2331347008,
+                    "solve": 2331347008
+                  },
+                  "peak_bytes": 2331347008,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1294639736,
+                    "factorization": 1813329408,
+                    "solve": 1813329408
+                  },
+                  "peak_bytes": 1813329408,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8530,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2029060248,
+                    "factorization": 3204338688,
+                    "solve": 3204338688
+                  },
+                  "peak_bytes": 3204338688,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "8.0": {
+              "backend": "cpu",
+              "panels": 1956,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 192.3748819,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1920968600,
+                    "factorization": 2502654016,
+                    "solve": 2502654016
+                  },
+                  "peak_bytes": 2502654016,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1349184856,
+                    "factorization": 1930870272,
+                    "solve": 1930870272
+                  },
+                  "peak_bytes": 1930870272,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8962,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2150428216,
+                    "factorization": 3461160960,
+                    "solve": 3461160960
+                  },
+                  "peak_bytes": 3461160960,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "9.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2272,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 114.50041699999997,
+              "observed_dense_plans": []
+            },
+            "10.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2502,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 124.31042790000004,
+              "observed_dense_plans": []
+            }
+          }
+        }
+      }
+    },
+    "full-ba": {
+      "archive_sha256": "9aca2336ca8aebcda2d12e77e4f24a5e3231eb0ea9efdb8c10beeac49910e5ea",
+      "runs": {
+        "A1": {
+          "sha": "63623b730360660df0e0c9bfd77e9a87a16d0834",
+          "wall_s": 429.438,
+          "peak_rss_gib": 5.905857086181641,
+          "peak_reserved_gib": 11.587103098630905,
+          "published": [
+            [
+              9.0,
+              160.469
+            ],
+            [
+              10.0,
+              170.0
+            ],
+            [
+              8.0,
+              247.359
+            ],
+            [
+              5.0,
+              265.922
+            ],
+            [
+              6.0,
+              318.453
+            ],
+            [
+              4.0,
+              327.062
+            ],
+            [
+              3.0,
+              357.14
+            ],
+            [
+              2.0,
+              375.797
+            ],
+            [
+              1.0,
+              380.5
+            ],
+            [
+              7.0,
+              427.875
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 23.26253230000009,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 648260096,
+                    "solve": 648260096
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 364,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 48.63967799999989,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 728253952,
+                    "solve": 728253952
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 1,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 38.58498050000003,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "4.0": {
+              "backend": "cpu",
+              "panels": 1100,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 61.047766600000045,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1131228568,
+                    "factorization": 1237508416,
+                    "solve": 1237508416
+                  },
+                  "peak_bytes": 1237508416,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 950809944,
+                    "factorization": 1057089792,
+                    "solve": 1057089792
+                  },
+                  "peak_bytes": 1057089792,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5032,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1260300952,
+                    "factorization": 1564700160,
+                    "solve": 1564700160
+                  },
+                  "peak_bytes": 1564700160,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "5.0": {
+              "backend": "cpu",
+              "panels": 1334,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 95.8320516,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1302375080,
+                    "factorization": 1516111168,
+                    "solve": 1516111168
+                  },
+                  "peak_bytes": 1516111168,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1037336680,
+                    "factorization": 1251072768,
+                    "solve": 1251072768
+                  },
+                  "peak_bytes": 1251072768,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 6100,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1453625416,
+                    "factorization": 1982262528,
+                    "solve": 1982262528
+                  },
+                  "peak_bytes": 1982262528,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "6.0": {
+              "backend": "cpu",
+              "panels": 1626,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 157.85793159999992,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1558643720,
+                    "factorization": 1927697728,
+                    "solve": 1927697728
+                  },
+                  "peak_bytes": 1927697728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1166603720,
+                    "factorization": 1535657728,
+                    "solve": 1535657728
+                  },
+                  "peak_bytes": 1535657728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 7420,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1742845800,
+                    "factorization": 2599219968,
+                    "solve": 2599219968
+                  },
+                  "peak_bytes": 2599219968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "7.0": {
+              "backend": "cpu",
+              "panels": 1868,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 180.43241999999998,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1812657336,
+                    "factorization": 2331347008,
+                    "solve": 2331347008
+                  },
+                  "peak_bytes": 2331347008,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1294639736,
+                    "factorization": 1813329408,
+                    "solve": 1813329408
+                  },
+                  "peak_bytes": 1813329408,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8530,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2029060248,
+                    "factorization": 3204338688,
+                    "solve": 3204338688
+                  },
+                  "peak_bytes": 3204338688,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "8.0": {
+              "backend": "cpu",
+              "panels": 1956,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 238.98631479999995,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1920968600,
+                    "factorization": 2502654016,
+                    "solve": 2502654016
+                  },
+                  "peak_bytes": 2502654016,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1349184856,
+                    "factorization": 1930870272,
+                    "solve": 1930870272
+                  },
+                  "peak_bytes": 1930870272,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8962,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2150428216,
+                    "factorization": 3461160960,
+                    "solve": 3461160960
+                  },
+                  "peak_bytes": 3461160960,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "9.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2272,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 152.04025939999997,
+              "observed_dense_plans": []
+            },
+            "10.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2502,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 161.62359270000002,
+              "observed_dense_plans": []
+            }
+          }
+        },
+        "B1": {
+          "sha": "2db87e4af5acdf5d77123c3022909a7695b7cea8",
+          "wall_s": 420.25,
+          "peak_rss_gib": 5.9027252197265625,
+          "peak_reserved_gib": 11.22188264131546,
+          "published": [
+            [
+              9.0,
+              145.219
+            ],
+            [
+              10.0,
+              155.344
+            ],
+            [
+              8.0,
+              240.563
+            ],
+            [
+              5.0,
+              243.344
+            ],
+            [
+              4.0,
+              306.516
+            ],
+            [
+              6.0,
+              314.0
+            ],
+            [
+              2.0,
+              336.688
+            ],
+            [
+              3.0,
+              344.016
+            ],
+            [
+              1.0,
+              348.36
+            ],
+            [
+              7.0,
+              418.719
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 11.586633799999959,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 715168256,
+                    "solve": 715168256
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 22.59161499999999,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 830413312,
+                    "solve": 830413312
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 37.399926900000025,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "4.0": {
+              "backend": "cpu",
+              "panels": 1100,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 63.088268400000004,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1131228568,
+                    "factorization": 1237508416,
+                    "solve": 1237508416
+                  },
+                  "peak_bytes": 1237508416,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 950809944,
+                    "factorization": 1057089792,
+                    "solve": 1057089792
+                  },
+                  "peak_bytes": 1057089792,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5032,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1260300952,
+                    "factorization": 1564700160,
+                    "solve": 1564700160
+                  },
+                  "peak_bytes": 1564700160,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "5.0": {
+              "backend": "cpu",
+              "panels": 1334,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 97.99463220000001,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1302375080,
+                    "factorization": 1516111168,
+                    "solve": 1516111168
+                  },
+                  "peak_bytes": 1516111168,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1037336680,
+                    "factorization": 1251072768,
+                    "solve": 1251072768
+                  },
+                  "peak_bytes": 1251072768,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 6100,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1453625416,
+                    "factorization": 1982262528,
+                    "solve": 1982262528
+                  },
+                  "peak_bytes": 1982262528,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "6.0": {
+              "backend": "cpu",
+              "panels": 1626,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 158.55508980000002,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1558643720,
+                    "factorization": 1927697728,
+                    "solve": 1927697728
+                  },
+                  "peak_bytes": 1927697728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1166603720,
+                    "factorization": 1535657728,
+                    "solve": 1535657728
+                  },
+                  "peak_bytes": 1535657728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 7420,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1742845800,
+                    "factorization": 2599219968,
+                    "solve": 2599219968
+                  },
+                  "peak_bytes": 2599219968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "7.0": {
+              "backend": "cpu",
+              "panels": 1868,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 178.06319169999995,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1812657336,
+                    "factorization": 2331347008,
+                    "solve": 2331347008
+                  },
+                  "peak_bytes": 2331347008,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1294639736,
+                    "factorization": 1813329408,
+                    "solve": 1813329408
+                  },
+                  "peak_bytes": 1813329408,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8530,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2029060248,
+                    "factorization": 3204338688,
+                    "solve": 3204338688
+                  },
+                  "peak_bytes": 3204338688,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "8.0": {
+              "backend": "cpu",
+              "panels": 1956,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 231.7807363,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1920968600,
+                    "factorization": 2502654016,
+                    "solve": 2502654016
+                  },
+                  "peak_bytes": 2502654016,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1349184856,
+                    "factorization": 1930870272,
+                    "solve": 1930870272
+                  },
+                  "peak_bytes": 1930870272,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8962,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2150428216,
+                    "factorization": 3461160960,
+                    "solve": 3461160960
+                  },
+                  "peak_bytes": 3461160960,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "9.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2272,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 136.4053181,
+              "observed_dense_plans": []
+            },
+            "10.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2502,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 146.54090199999996,
+              "observed_dense_plans": []
+            }
+          }
+        }
+      }
+    },
+    "final-full": {
+      "archive_sha256": "ab3f11492a5cb962c8823d7c94dd17a676a812e4a75adb796cbc118ad672cb65",
+      "runs": {
+        "B1": {
+          "sha": "e2cada0913543fa57517f3186d1382a92bd8e9e5",
+          "wall_s": 388.4379999999999,
+          "peak_rss_gib": 6.404415130615234,
+          "peak_reserved_gib": 11.567320168018341,
+          "published": [
+            [
+              9.0,
+              143.5
+            ],
+            [
+              10.0,
+              158.454
+            ],
+            [
+              8.0,
+              239.375
+            ],
+            [
+              5.0,
+              240.079
+            ],
+            [
+              4.0,
+              303.219
+            ],
+            [
+              3.0,
+              342.938
+            ],
+            [
+              7.0,
+              362.407
+            ],
+            [
+              2.0,
+              366.688
+            ],
+            [
+              1.0,
+              373.375
+            ],
+            [
+              6.0,
+              386.938
+            ]
+          ],
+          "selected_frequency_workers": 3,
+          "hmatrix_fallback_events": [],
+          "worker_retry_events": [],
+          "frequencies": {
+            "1.0": {
+              "backend": "cpu",
+              "panels": 414,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 10.881022199999961,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 818254760,
+                    "factorization": 704897344,
+                    "solve": 704897344
+                  },
+                  "peak_bytes": 818254760,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1294,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 791463784,
+                    "factorization": 678106368,
+                    "solve": 678106368
+                  },
+                  "peak_bytes": 791463784,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1936,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 905828616,
+                    "factorization": 715168256,
+                    "solve": 715168256
+                  },
+                  "peak_bytes": 905828616,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "2.0": {
+              "backend": "cpu",
+              "panels": 640,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 23.6733064,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 891106808,
+                    "factorization": 835196224,
+                    "solve": 835196224
+                  },
+                  "peak_bytes": 891106808,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 1974,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 828759992,
+                    "factorization": 772849408,
+                    "solve": 772849408
+                  },
+                  "peak_bytes": 828759992,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2956,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 988490872,
+                    "factorization": 830413312,
+                    "solve": 830413312
+                  },
+                  "peak_bytes": 988490872,
+                  "residual_storage": "disk",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "3.0": {
+              "backend": "cpu",
+              "panels": 870,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 39.61944319999998,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 995879752,
+                    "factorization": 1013366848,
+                    "solve": 1013366848
+                  },
+                  "peak_bytes": 1013366848,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 2666,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 882158856,
+                    "factorization": 899645952,
+                    "solve": 899645952
+                  },
+                  "peak_bytes": 899645952,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3994,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1107216712,
+                    "factorization": 1228819968,
+                    "solve": 1228819968
+                  },
+                  "peak_bytes": 1228819968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "4.0": {
+              "backend": "cpu",
+              "panels": 1100,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 63.02886339999998,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1131228568,
+                    "factorization": 1237508416,
+                    "solve": 1237508416
+                  },
+                  "peak_bytes": 1237508416,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 3358,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 950809944,
+                    "factorization": 1057089792,
+                    "solve": 1057089792
+                  },
+                  "peak_bytes": 1057089792,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5032,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1260300952,
+                    "factorization": 1564700160,
+                    "solve": 1564700160
+                  },
+                  "peak_bytes": 1564700160,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "5.0": {
+              "backend": "cpu",
+              "panels": 1334,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 96.45298300000002,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1302375080,
+                    "factorization": 1516111168,
+                    "solve": 1516111168
+                  },
+                  "peak_bytes": 1516111168,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4070,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1037336680,
+                    "factorization": 1251072768,
+                    "solve": 1251072768
+                  },
+                  "peak_bytes": 1251072768,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 6100,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1453625416,
+                    "factorization": 1982262528,
+                    "solve": 1982262528
+                  },
+                  "peak_bytes": 1982262528,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "6.0": {
+              "backend": "cpu",
+              "panels": 1626,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 147.4819336999999,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1558643720,
+                    "factorization": 1927697728,
+                    "solve": 1927697728
+                  },
+                  "peak_bytes": 1927697728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 4950,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1166603720,
+                    "factorization": 1535657728,
+                    "solve": 1535657728
+                  },
+                  "peak_bytes": 1535657728,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 7420,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1742845800,
+                    "factorization": 2599219968,
+                    "solve": 2599219968
+                  },
+                  "peak_bytes": 2599219968,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "7.0": {
+              "backend": "cpu",
+              "panels": 1868,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 203.87226829999997,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1812657336,
+                    "factorization": 2331347008,
+                    "solve": 2331347008
+                  },
+                  "peak_bytes": 2331347008,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5690,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1294639736,
+                    "factorization": 1813329408,
+                    "solve": 1813329408
+                  },
+                  "peak_bytes": 1813329408,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8530,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2029060248,
+                    "factorization": 3204338688,
+                    "solve": 3204338688
+                  },
+                  "peak_bytes": 3204338688,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "8.0": {
+              "backend": "cpu",
+              "panels": 1956,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 229.8544922000001,
+              "observed_dense_plans": [
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": true,
+                  "phase_bytes": {
+                    "assembly": 1920968600,
+                    "factorization": 2502654016,
+                    "solve": 2502654016
+                  },
+                  "peak_bytes": 2502654016,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 5978,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 1349184856,
+                    "factorization": 1930870272,
+                    "solve": 1930870272
+                  },
+                  "peak_bytes": 1930870272,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                },
+                {
+                  "system_dofs": 8962,
+                  "paired_assembly": false,
+                  "phase_bytes": {
+                    "assembly": 2150428216,
+                    "factorization": 3461160960,
+                    "solve": 3461160960
+                  },
+                  "peak_bytes": 3461160960,
+                  "residual_storage": "memory",
+                  "angle_batch_size": 181,
+                  "angle_batch_size_before_live_reduction": null
+                }
+              ]
+            },
+            "9.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2272,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 134.00871489999997,
+              "observed_dense_plans": []
+            },
+            "10.0": {
+              "backend": "cpu_hmatrix",
+              "panels": 2502,
+              "order": 3,
+              "actual_batches": 4,
+              "fallback_reasons": [],
+              "adaptive_failed_backends": [],
+              "solve_wall_s": 148.9284536,
+              "observed_dense_plans": []
+            }
+          }
+        }
+      }
+    }
+  },
+  "field_comparisons": {
+    "short-abba": {
+      "A1": {
+        "bit_identical": true,
+        "max_normalized_change": 0.0,
+        "values": 1086,
+        "by_frequency_and_channel": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "A2": {
+        "bit_identical": true,
+        "max_normalized_change": 0.0,
+        "values": 1086,
+        "by_frequency_and_channel": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "B1": {
+        "bit_identical": false,
+        "max_normalized_change": 1.806015513565266e-14,
+        "values": 1086,
+        "by_frequency_and_channel": [
+          [
+            4.061028353894322e-15,
+            3.4607958442193043e-15
+          ],
+          [
+            1.806015513565266e-14,
+            1.3973562470180821e-14
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "B2": {
+        "bit_identical": false,
+        "max_normalized_change": 1.806015513565266e-14,
+        "values": 1086,
+        "by_frequency_and_channel": [
+          [
+            4.061028353894322e-15,
+            3.4607958442193043e-15
+          ],
+          [
+            1.806015513565266e-14,
+            1.3973562470180821e-14
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "full-ab": {
+      "A1": {
+        "bit_identical": true,
+        "max_normalized_change": 0.0,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "B1": {
+        "bit_identical": false,
+        "max_normalized_change": 7.638929740927138e-15,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            2.3395950581467158e-15,
+            2.5005693942444906e-15
+          ],
+          [
+            5.9164711789405924e-15,
+            7.638929740927138e-15
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "full-ba": {
+      "A1": {
+        "bit_identical": true,
+        "max_normalized_change": 0.0,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "B1": {
+        "bit_identical": false,
+        "max_normalized_change": 1.806015513565266e-14,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            4.061028353894322e-15,
+            3.4607958442193043e-15
+          ],
+          [
+            1.806015513565266e-14,
+            1.3973562470180821e-14
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    },
+    "final-full": {
+      "full-ab": {
+        "bit_identical": false,
+        "max_normalized_change": 3.448698696794848e-12,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            8.979112169659536e-15,
+            4.388504207110609e-15
+          ],
+          [
+            2.4223628383524558e-14,
+            1.784104497259164e-14
+          ],
+          [
+            2.2347990892836104e-14,
+            1.5973647172139156e-14
+          ],
+          [
+            3.672411408398215e-14,
+            2.3399135016103584e-14
+          ],
+          [
+            8.528525991996307e-15,
+            3.6068095244831686e-13
+          ],
+          [
+            8.386043304261719e-13,
+            3.500639219520886e-13
+          ],
+          [
+            5.51195443487671e-13,
+            5.018479848914806e-13
+          ],
+          [
+            3.7551446044124195e-13,
+            2.6279486703743467e-15
+          ],
+          [
+            6.282880732000037e-13,
+            3.448698696794848e-12
+          ],
+          [
+            2.7490847232573746e-13,
+            4.44850771839857e-13
+          ]
+        ]
+      },
+      "full-ba": {
+        "bit_identical": false,
+        "max_normalized_change": 1.806015513565266e-14,
+        "values": 3620,
+        "by_frequency_and_channel": [
+          [
+            4.061028353894322e-15,
+            3.4607958442193043e-15
+          ],
+          [
+            1.806015513565266e-14,
+            1.3973562470180821e-14
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      }
+    }
+  }
+}
