@@ -736,6 +736,7 @@ def _mesh_peak_estimates(solver, base, fine, n_angles, method, safety, floor):
     and enforce their normal memory, storage and numerical-quality gates.
     """
     from ghost_backend.compressed.runtime import planned_forecast
+    from ghost_backend.execution.dense_memory import GIB, MODEL as DENSE_MODEL
     from ghost_backend.execution.cpu import configured_batch_size
     from ghost_backend.twod.operators import get_assembly_threads
     results = []
@@ -746,12 +747,18 @@ def _mesh_peak_estimates(solver, base, fine, n_angles, method, safety, floor):
             operator_matrices=resources['operator_matrices'], dense_resources=resources,
             n_rhs=max(1, int(n_angles)), solver_method=method, formulation=resources['formulation'],
             submission_planning=True)
-        memory = None
-        if 'memory_estimate' in resources:
+        memory = resources.get('memory_estimate')
+        if memory is not None and memory['model'] == DENSE_MODEL:
+            # Dense has already priced its two-matrix submit-time plan. The
+            # node later admits any disk storage or optional partner locally.
+            phases = {k: math.ceil(floor*GIB + safety*v) for k, v in memory['phase_bytes'].items()}
+            memory = dict(memory, solver_peak_bytes=memory['peak_bytes'], phase_bytes=phases,
+                          peak_bytes=max(phases.values()), safety=safety, floor_gb=floor)
+        elif memory is not None:
             memory = planned_forecast(resources['nodes'], resources['system_dofs'], max(1, int(n_angles)),
                 min(configured_batch_size(), max(1, int(n_angles))), get_assembly_threads(),
                 resources, float(safety), float(floor), submission_planning=True)
-        results.append((memory['peak_bytes']/1024**3 if memory else floor+safety*estimate, memory))
+        results.append((memory['peak_bytes']/GIB if memory else floor+safety*estimate, memory))
     peak, memory = max(results, key=lambda value: value[0])
     if memory is not None:
         memory['certification_mesh_peak_bytes'] = dict(base=int(results[0][0]*1024**3),
