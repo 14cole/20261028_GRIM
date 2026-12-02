@@ -4,7 +4,8 @@ Each worker owns one numerical solve. Desktop recovery runs save completed
 fields directly in their unique run folder and return only completion metadata.
 The API also supports in-memory results and legacy explicit checkpoints.
 CPU reservations exclude nested tile pools; RAM includes idle interpreters,
-active solves and any retained results.
+active solves and any retained results. Concurrent Dense residual spools
+share the free space on the requested scratch volume.
 """
 import math
 import multiprocessing as mp
@@ -184,14 +185,67 @@ def _plan(arguments, options, certified, frequencies, workers, budget, cores):
         # The ordinary memory gate uses an admission margin; leave that margin
         # inside the worker reservation too, and price the worker separately.
         memory = float(candidate['peak_gb']) * 1.25
+        # Mesh candidates and polarizations run sequentially in one
+        # frequency. Only simultaneous frequencies add their disk footprints.
+        spool_bytes = 0
+        if mode == 'dense' and options['factorization'] != 'hierarchical':
+            for mesh in selection.get('meshes', ()):
+                plan = mesh.get('backend_memory_plans', {}).get('dense', {})
+                spool_bytes = max(spool_bytes, plan.get('temporary_disk_bytes', 0))
         selection = dict(selection, retry_order=[m for m in selection.get('retry_order', [])
                          if selection['candidates'][m]['peak_gb'] <= candidate['peak_gb']])
         records.append(dict(frequency=frequency, cpus=cpus, memory_gib=memory,
-                            cost=float(candidate['cost']),
+                            cost=float(candidate['cost']), temporary_disk_bytes=spool_bytes,
                             angle_batch_size=min(options['angle_batch_size'],
                                 selection.get('angle_batch_size', options['angle_batch_size'])),
                             selection=selection if options['factorization'] in ('adaptive', 'automatic') else None))
     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
+
+
+def _scratch_capacity(options):
+    from ghost_backend.execution.options import execution_scope, temporary_directory
+    from ghost_backend.linalg.residual_spool import available_spool_bytes
+    try:
+        with execution_scope(options):
+            return available_spool_bytes(temporary_directory())
+    except (OSError, ValueError):
+        # Leave disk-dependent work to the parent if the volume cannot be
+        # checked. Workers using RAM can still run.
+        return 0
+
+
+def _scratch_launch_order(records, width, ram, disk):
+    """Find a starting group that simultaneously fits both resources."""
+    eligible = [r for r in records if r['memory_gib'] <= ram and r['temporary_disk_bytes'] <= disk]
+    if len(eligible) < width:
+        return None
+
+    def group(ordered):
+        chosen = []
+        memory_left, disk_left = ram, disk
+        for r in ordered:
+            if r['memory_gib'] <= memory_left and r['temporary_disk_bytes'] <= disk_left:
+                chosen.append(r)
+                memory_left -= r['memory_gib']
+                disk_left -= r['temporary_disk_bytes']
+                if len(chosen) == width:
+                    return chosen
+        return None
+
+    # Keep cost priority if it fills the pool. Try cheap combinations before
+    # probing a smaller width when RAM and disk favor different frequencies.
+    chosen = group(eligible)
+    if not chosen:
+        by_ram = sorted(eligible, key=lambda r: (r['memory_gib'], r['temporary_disk_bytes']))
+        by_disk = sorted(eligible, key=lambda r: (r['temporary_disk_bytes'], r['memory_gib']))
+        chosen = group(by_ram) or group(by_disk)
+        if not chosen:
+            chosen = group(sorted(eligible, key=lambda r:
+                r['memory_gib'] / ram + r['temporary_disk_bytes'] / max(disk, 1)))
+    if not chosen:
+        return None
+    ids = {r['frequency'] for r in chosen}
+    return chosen + [r for r in records if r['frequency'] not in ids]
 
 
 def _close(executor, stop, failed):
@@ -225,6 +279,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     if name is None:
         return None  # Custom API callables retain their existing in-process contract.
     from ghost_backend.execution.options import blas_core_budget, fresh_cpu_budget, process_pool_width, validate_options
+    from ghost_backend.linalg.residual_spool import DenseScratchCapacityError
     is_bor = name in _BOR_SOLVERS
     if is_bor:
         from ghost_backend.bor.options import validate_options
@@ -266,6 +321,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     low, high = 2, max_workers
     workers = high
     funded = None
+    scratch_capacity = None
     while low <= high:
         if abort is not None and abort.is_set():
             raise InterruptedError('Frequency sweep planning canceled.')
@@ -281,8 +337,15 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
             # Even the complete workload is too small to justify spawn.
             break
         required = workers if fresh_2d else 2
-        smallest = sorted(r['memory_gib'] for r in records)[:required]
-        if not too_small and len(smallest) == required and sum(smallest) <= available:
+        if any(r.get('temporary_disk_bytes', 0) for r in records):
+            if scratch_capacity is None:
+                scratch_capacity = _scratch_capacity(options)
+            records = _scratch_launch_order(records, required, available, scratch_capacity) or []
+            fits = bool(records)
+        else:
+            smallest = sorted(r['memory_gib'] for r in records)[:required]
+            fits = len(smallest) == required and sum(smallest) <= available
+        if not too_small and fits:
             funded = workers, available, records
             low = workers + 1
         else:
@@ -301,10 +364,12 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     stop, messages = context.Event(), context.Queue(maxsize=256)
     pending = list(records)
     running, fractions = {}, {}
+    scratch_capacity = None
     deferred = set()
     completed = set(existing)
     unsaved, warnings, profiles = {}, [], []
     peak_workers, peak_reserved, retained = 0, 0., 0
+    peak_scratch, scratch_failures = 0, 0
     lost_workers = 0
     failed = True
     accelerate_threads = None
@@ -321,6 +386,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                                        'Solve canceled; completed frequency checkpoints were retained.')
             used = sum(r['memory_gib'] for r in running.values())
             used_cpus = sum(r['cpus'] for r in running.values())
+            used_scratch = sum(r.get('temporary_disk_bytes', 0) for r in running.values())
             for record in list(pending):
                 if abort is not None and abort.is_set():
                     raise InterruptedError('Solve canceled; no result was published.' if fresh else
@@ -331,6 +397,15 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                 if (len(running) >= workers or used_cpus+record['cpus'] > slots or
                         used+record['memory_gib']+retained/1024**3 > available):
                     continue
+                spool_bytes = record.get('temporary_disk_bytes', 0)
+                if spool_bytes:
+                    # Read free space before a cohort starts writing. While
+                    # leases are live, a new free-space sample would already
+                    # exclude the written bytes and count them a second time.
+                    if scratch_capacity is None:
+                        scratch_capacity = _scratch_capacity(options)
+                    if used_scratch + spool_bytes > scratch_capacity:
+                        continue
                 payload = dict(record, solver=name, arguments=clean, frequencies=frequencies,
                                options=options, precision=precision,
                                directory=None if fresh else str(directory),
@@ -356,6 +431,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                 pending.remove(record)
                 used += record['memory_gib']
                 used_cpus += record['cpus']
+                used_scratch += spool_bytes
+                peak_scratch = max(peak_scratch, used_scratch)
                 peak_workers = max(peak_workers, len(running))
                 peak_reserved = max(peak_reserved, used + workers*WORKER_GIB + retained/1024**3)
             if not running:
@@ -367,12 +444,19 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
             done, _ = wait(running, timeout=.05, return_when=FIRST_COMPLETED)
             for future in done:
                 record = running.pop(future)
+                if record.get('temporary_disk_bytes', 0):
+                    used_scratch -= record['temporary_disk_bytes']
+                    if not used_scratch:
+                        scratch_capacity = None
                 try:
                     value = future.result()
-                except MemoryError:
-                    # A later adaptive candidate can exceed the initial
-                    # forecast. Retry this frequency in the parent with its
-                    # full reservation after every worker has drained.
+                except (MemoryError, DenseScratchCapacityError) as exc:
+                    # A later mesh or an external writer can invalidate the
+                    # forecast. Retry only this unit after the pool drains.
+                    if isinstance(exc, DenseScratchCapacityError):
+                        if is_bor:
+                            raise
+                        scratch_failures += 1
                     fractions.pop(record['frequency'], None)
                     deferred.add(record['frequency'])
                     continue
@@ -430,4 +514,5 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                 details=dict(mode='parallel', workers=workers, maximum_active_workers=peak_workers,
                              cpu_budget=slots, memory_budget_gib=budget,
                              peak_reserved_gib=peak_reserved, interpreter_reservation_gib=workers*WORKER_GIB,
+                             peak_reserved_scratch_bytes=peak_scratch, units_deferred_for_scratch=scratch_failures,
                              units_lost_to_worker_failure=lost_workers))

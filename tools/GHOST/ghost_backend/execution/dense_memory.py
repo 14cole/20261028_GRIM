@@ -8,7 +8,6 @@ existing conservative forecasts and fallback guards.
 import math
 import os
 from pathlib import Path
-import shutil
 import tempfile
 
 GIB = 1024**3
@@ -52,12 +51,12 @@ def disk_backed_scratch(directory):
 
 def scratch_available(required):
     from ghost_backend.execution.options import temporary_directory
+    from ghost_backend.linalg.residual_spool import require_spool_space
     try:
         directory = temporary_directory()
         if not disk_backed_scratch(directory):
             return False, 'scratch is RAM-backed or its backing filesystem is unknown'
-        if shutil.disk_usage(directory).free < required + 64*MIB:
-            return False, 'insufficient free scratch space'
+        require_spool_space(required, directory)
         # A directory can exist but be unwritable. Recheck when creating the
         # real spool; disk availability is evidence, not a future reservation.
         with tempfile.TemporaryFile(prefix='ghost-scratch-check-', dir=directory):
@@ -141,7 +140,10 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
         angle_batch_size=batch, requested_angle_batch_size=original_batch,
         residual_storage=chosen, residual_storage_requested=storage,
         residual_spool_workspace_bytes=spool_workspace if chosen == 'disk' else 0,
-        temporary_disk_bytes=matrix if chosen == 'disk' else 0,
+        # Explicit disk still writes the residual file on an unverified
+        # backing filesystem; only the one-matrix RAM discount is withheld.
+        temporary_disk_bytes=matrix if eligible and not submission and
+            (chosen == 'disk' or storage == 'disk') else 0,
         scratch_checked=eligible and not submission and storage != 'memory',
         scratch_available=scratch_ok, scratch_failure=scratch_reason,
         submission_planning=bool(submission), capacity_bytes=capacity,

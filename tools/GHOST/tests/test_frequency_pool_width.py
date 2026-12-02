@@ -106,6 +106,23 @@ class TestFrequencyPoolWidth(unittest.TestCase):
         self.assertIn(3, priced)
         self.assertEqual(result['details']['maximum_active_workers'], 3)
 
+    def test_scratch_and_ram_must_fund_the_same_starting_group(self):
+        def records(prices):
+            return [dict(frequency=i, memory_gib=memory, temporary_disk_bytes=disk)
+                    for i, (memory, disk) in enumerate(prices)]
+
+        # The cheapest two RAM totals and the cheapest two disk totals fit
+        # separately, but every actual pair exceeds at least one limit.
+        unavailable = records([(6, 5), (6, 5), (2, 9), (2, 9)])
+        self.assertIsNone(sweep._scratch_launch_order(unavailable, 2, 10, 10))
+
+        # The highest-cost frequency can run alone. The other two can fill
+        # the pool before that frequency runs.
+        feasible = records([(8, 8), (6, 4), (4, 6)])
+        launch = sweep._scratch_launch_order(feasible, 2, 10, 10)
+        self.assertEqual({r['frequency'] for r in launch[:2]}, {1, 2})
+        self.assertEqual(launch[2:], feasible[:1])
+
     def test_cpu_and_work_limits(self):
         result, widths = self.run_scheduler(100., cpus=2)
         self.assertEqual(widths, [2])

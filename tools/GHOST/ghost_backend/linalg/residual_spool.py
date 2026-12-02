@@ -1,4 +1,5 @@
 """Disk-backed original coefficients for full, bounded-memory residuals."""
+import errno
 import shutil
 import tempfile
 import weakref
@@ -7,24 +8,65 @@ from contextlib import contextmanager
 import numpy as np
 
 
+class DenseScratchCapacityError(OSError):
+    """Insufficient space or quota for a Dense original-matrix residual file."""
+    dense_residual_file_error = True
+
+
+def available_spool_bytes(directory):
+    """Temporary-file capacity after leaving 64 MiB free on the volume."""
+    return max(0, shutil.disk_usage(directory).free - 64 * 1024**2)
+
+
+def require_spool_space(required, directory):
+    available = _spool_io(directory, available_spool_bytes, directory)
+    if required > available:
+        raise DenseScratchCapacityError(
+            errno.ENOSPC, 'Dense residual file needs {} bytes, but only {} bytes are available '
+            'after the 64 MiB scratch margin.'.format(required, available), directory)
+
+
+def _spool_io(directory, operation, *args, **kwargs):
+    # Classify only an operation on the residual file. A checkpoint can write
+    # recovery data to another volume and must retain its own error.
+    try:
+        return operation(*args, **kwargs)
+    except OSError as exc:
+        if (exc.errno == errno.ENOSPC or exc.errno == getattr(errno, 'EDQUOT', -1)
+                or getattr(exc, 'winerror', None) in (39, 112)):
+            raise DenseScratchCapacityError(exc.errno or errno.ENOSPC,
+                'Insufficient space or quota for Dense original-matrix residuals: {}'.format(exc),
+                directory) from exc
+        # Keep the original OS exception (including PermissionError). Auto
+        # may use an admitted RAM copy after an error on this specific file.
+        exc.dense_residual_file_error = True
+        raise
+
+
 class ResidualSpool:
     block_bytes = 4 * 1024**2
 
     def __init__(self, matrix, directory, checkpoint):
         self.shape, self.dtype, self.ndim = matrix.shape, matrix.dtype, 2
         self.checkpoint = checkpoint
-        if shutil.disk_usage(directory).free < matrix.nbytes + 64*1024**2:
-            raise OSError('Insufficient temporary disk space for full original-matrix residuals.')
-        self.file = tempfile.TemporaryFile(prefix='ghost-residual-', suffix='.bin', dir=directory)
+        require_spool_space(matrix.nbytes, directory)
+        self.file = _spool_io(directory, tempfile.TemporaryFile, prefix='ghost-residual-',
+                              suffix='.bin', dir=directory)
         self._cleanup = weakref.finalize(self, self.file.close)
         try:
             for start, stop in self._rows():
                 self.checkpoint()
                 block = np.ascontiguousarray(matrix[start:stop])
-                self.file.write(memoryview(block).cast('B'))
-            self.file.flush()
+                data = memoryview(block).cast('B')
+                _spool_io(directory, self.file.write, data)
+            _spool_io(directory, self.file.flush)
         except BaseException:
-            self.close()
+            # A buffered close can repeat an already failed flush. Keep the
+            # original exception (including checkpoint cancellation).
+            try:
+                self.close()
+            except OSError:
+                pass
             raise
 
     # Row blocks of at least this many rows: OpenBLAS products of fewer rows
