@@ -5,7 +5,7 @@ from pathlib import Path
 ap = argparse.ArgumentParser()
 ap.add_argument("--root", required=True); ap.add_argument("--geo", required=True); ap.add_argument("--freq", type=float, required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--factorization", default="dense"); ap.add_argument("--basis", type=int, default=1); ap.add_argument("--storage", default="auto"); ap.add_argument("--budget", type=float, default=None)
-ap.add_argument("--cpus", type=int, default=0); ap.add_argument("--angles", type=int, default=180); ap.add_argument("--noprofile", action="store_true"); ap.add_argument("--set", action="append", default=[])
+ap.add_argument("--cpus", type=int, default=0); ap.add_argument("--angles", type=int, default=180); ap.add_argument("--noprofile", action="store_true"); ap.add_argument("--set", action="append", default=[]); ap.add_argument("--precision", default="double")
 a = ap.parse_args(); sys.path.insert(0, str(Path(a.root).resolve() / "tools" / "GHOST"))
 import numpy as np
 from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
@@ -37,17 +37,17 @@ class Stacks(threading.Thread):
                 self.leaf[f"{names[0][0]}:{names[0][1]}:{names[0][2]}"] += 1; self.chain[" < ".join(g)] += 1
             self.busy[active] += 1
 budget = a.cpus or fresh_cpu_budget(interactive=True); pr = cProfile.Profile(); st = Stacks(); a.noprofile or st.start(); t = time.perf_counter(); c0 = os.times()
-with cpu_allocation_scope(budget), execution_scope(o, limit_blas=True), linear_precision("double"), compact_samples():
+with cpu_allocation_scope(budget), execution_scope(o, limit_blas=True), linear_precision(a.precision), compact_samples():
     if a.noprofile: res = solve(**kw)
     else: res = pr.runcall(solve, **kw)
 wall = time.perf_counter() - t; c1 = os.times(); meta = res.get("metadata", {})
-keep = {k: v for k, v in meta.items() if isinstance(v, (int, float, str, bool)) or k in ("timings", "profile", "linear_backend", "frequency_profiles")}
+rp = meta.get("runtime_profile"); keep = {k: v for k, v in meta.items() if isinstance(v, (int, float, str, bool)) or k in ("timings", "profile", "linear_backend", "frequency_profiles")}
 fields = {}
 for source, ch in (("VV", "TE"), ("HH", "TM")):
     s = res.get("co_solved_samples", {}).get(source)
     if s is not None: fields[ch] = np.array([complex(x["rcs_amp_real"], x["rcs_amp_imag"]) for x in s])
 np.savez(a.out + ".npz", **fields)
-json.dump(dict(argv=sys.argv[1:], wall=wall, cpu_user=c1.user - c0.user + c1.children_user - c0.children_user, cpu_sys=c1.system - c0.system, peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, cpus=budget, meta=keep, meta_keys=sorted(meta)), open(a.out + ".json", "w"), indent=1, default=str)
+json.dump(dict(argv=sys.argv[1:], wall=wall, cpu_user=c1.user - c0.user + c1.children_user - c0.children_user, cpu_sys=c1.system - c0.system, peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, cpus=budget, runtime_profile=rp, memory_accounting=meta.get("memory_accounting"), meta=keep, meta_keys=sorted(meta)), open(a.out + ".json", "w"), indent=1, default=str)
 if not a.noprofile:
     st.stop.set(); st.join()
     with open(a.out + ".txt", "w") as f:
