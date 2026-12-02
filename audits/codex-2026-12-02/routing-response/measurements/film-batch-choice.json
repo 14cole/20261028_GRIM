@@ -1,0 +1,72 @@
+[
+  {
+    "factor": "automatic",
+    "n": 12002,
+    "role": "actual batch-unit aggregation",
+    "model": "dense_phase_v1",
+    "peak_gib": 7.308172506280243,
+    "backend_records": [
+      {
+        "mode": "dense",
+        "model": "dense_phase_v1",
+        "peak_gib": 7.308172506280243,
+        "solver_peak_bytes": 5335441024,
+        "disk_bytes": 0
+      },
+      {
+        "mode": "compressed",
+        "model": "compressed_phase_v2",
+        "peak_gib": 2.7778730392456055,
+        "solver_peak_bytes": null,
+        "disk_bytes": 2147483648
+      }
+    ],
+    "choices": {
+      "4": {
+        "choice": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "configured_node_budget_gib": 4
+      },
+      "6": {
+        "choice": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "configured_node_budget_gib": 6
+      },
+      "8": {
+        "choice": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "configured_node_budget_gib": 8
+      },
+      "12": {
+        "choice": "dense",
+        "admitted": [
+          "dense",
+          "compressed"
+        ],
+        "configured_node_budget_gib": 12
+      },
+      "32": {
+        "choice": "dense",
+        "admitted": [
+          "dense",
+          "compressed"
+        ],
+        "configured_node_budget_gib": 32
+      }
+    }
+  },
+  {
+    "factor": "dense",
+    "n": 12002,
+    "role": "actual batch-unit aggregation",
+    "model": "dense_phase_v1",
+    "peak_gib": 7.308172506280243,
+    "backend_records": []
+  }
+]

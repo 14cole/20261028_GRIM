@@ -1,0 +1,58 @@
+[
+  {
+    "frequency": "1.0",
+    "mode": "auto",
+    "polarization": "TE",
+    "samples": 180,
+    "worst": 0.0
+  },
+  {
+    "frequency": "1.0",
+    "mode": "auto",
+    "polarization": "TM",
+    "samples": 180,
+    "worst": 0.0
+  },
+  {
+    "frequency": "1.0",
+    "mode": "control",
+    "polarization": "TE",
+    "samples": 180,
+    "worst": 1.2971454009753252e-15
+  },
+  {
+    "frequency": "1.0",
+    "mode": "control",
+    "polarization": "TM",
+    "samples": 180,
+    "worst": 1.6391206972303095e-15
+  },
+  {
+    "frequency": "1.02",
+    "mode": "auto",
+    "polarization": "TE",
+    "samples": 180,
+    "worst": 0.0
+  },
+  {
+    "frequency": "1.02",
+    "mode": "auto",
+    "polarization": "TM",
+    "samples": 180,
+    "worst": 0.0
+  },
+  {
+    "frequency": "1.02",
+    "mode": "control",
+    "polarization": "TE",
+    "samples": 180,
+    "worst": 1.148098216101621e-15
+  },
+  {
+    "frequency": "1.02",
+    "mode": "control",
+    "polarization": "TM",
+    "samples": 180,
+    "worst": 1.4289813630044779e-15
+  }
+]

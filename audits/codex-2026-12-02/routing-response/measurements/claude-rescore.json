@@ -1,0 +1,42 @@
+{
+  "strip": {
+    "first": "thin1500_m5f",
+    "second": "thin1500_m043",
+    "wall_s": [
+      384.37517954599997,
+      45.581800839
+    ],
+    "peak_mib": [
+      361.046875,
+      360.03125
+    ],
+    "same_by_channel": {
+      "TE": true,
+      "TM": true
+    },
+    "samples": {
+      "TE": 180,
+      "TM": 180
+    }
+  },
+  "legacy": {
+    "first": "d6000_auto_m043",
+    "second": "d6000_dense_m043",
+    "wall_s": [
+      25.777396791,
+      25.83545117899996
+    ],
+    "peak_mib": [
+      1939.8828125,
+      1932.80078125
+    ],
+    "same_by_channel": {
+      "TE": true,
+      "TM": true
+    },
+    "samples": {
+      "TE": 180,
+      "TM": 180
+    }
+  }
+}

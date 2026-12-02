@@ -1,0 +1,324 @@
+{
+  "rod-farm-main": {
+    "base": "claude-2026-11-28/regional-ram-review/results/farm64",
+    "sources": {
+      "dense": [
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_1_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_4_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_5_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_8_main"
+      ],
+      "compressed": [
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_1_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_4_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_5_main",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_8_main"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 4.3078965891050535e-11,
+      "TM": 2.543018573065913e-11
+    },
+    "dense": {
+      "wall": [
+        31.454,
+        31.238,
+        31.851,
+        30.657
+      ],
+      "median_s": 31.346,
+      "unknowns": [
+        7112
+      ],
+      "angles": [
+        240
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 2655.535
+    },
+    "compressed": {
+      "wall": [
+        72.683,
+        75.579,
+        78.48,
+        77.596
+      ],
+      "median_s": 76.5875,
+      "unknowns": [
+        7112
+      ],
+      "angles": [
+        240
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 1940.4050000000002
+    },
+    "time_ratio_compressed_over_dense": 2.4432942002169336
+  },
+  "rod-farm-cand": {
+    "base": "claude-2026-11-28/regional-ram-review/results/farm64",
+    "sources": {
+      "dense": [
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_2_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_3_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_6_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/dense_7_cand"
+      ],
+      "compressed": [
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_2_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_3_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_6_cand",
+        "claude-2026-11-28/regional-ram-review/results/farm64/compressed_7_cand"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 4.3078965891050535e-11,
+      "TM": 2.543018573065913e-11
+    },
+    "dense": {
+      "wall": [
+        30.869,
+        32.193,
+        30.921,
+        30.788
+      ],
+      "median_s": 30.895,
+      "unknowns": [
+        7112
+      ],
+      "angles": [
+        240
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 2648.85
+    },
+    "compressed": {
+      "wall": [
+        72.839,
+        73.874,
+        76.81,
+        77.274
+      ],
+      "median_s": 75.342,
+      "unknowns": [
+        7112
+      ],
+      "angles": [
+        240
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 1957.535
+    },
+    "time_ratio_compressed_over_dense": 2.438647030263797
+  },
+  "airfoil-forced": {
+    "base": "claude-2026-11-28/fresh-run-review/results/airfoil",
+    "sources": {
+      "dense": [
+        "claude-2026-11-28/fresh-run-review/results/airfoil/f5_a360_dense_a"
+      ],
+      "compressed": [
+        "claude-2026-11-28/fresh-run-review/results/airfoil/f5_a360_compressed_a",
+        "claude-2026-11-28/fresh-run-review/results/airfoil/f5_a360_compressed_b"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 2.682488401374561e-12,
+      "TM": 1.6871822984792838e-12
+    },
+    "dense": {
+      "wall": [
+        40.57
+      ],
+      "median_s": 40.57,
+      "unknowns": [
+        6100
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 2.052
+    },
+    "compressed": {
+      "wall": [
+        62.49,
+        60.93
+      ],
+      "median_s": 61.71,
+      "unknowns": [
+        6100
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 0.79
+    },
+    "time_ratio_compressed_over_dense": 1.5210746857283708
+  },
+  "bean-main": {
+    "base": "claude-2026-11-28/dense-ram-review/results/cases",
+    "sources": {
+      "dense": [
+        "claude-2026-11-28/dense-ram-review/results/cases/bean_dense_memory_main"
+      ],
+      "compressed": [
+        "claude-2026-11-28/dense-ram-review/results/cases/bean_compressed_h_main"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 7.018850245442848e-12,
+      "TM": 5.05466735425284e-12
+    },
+    "dense": {
+      "wall": [
+        37.224
+      ],
+      "median_s": 37.224,
+      "unknowns": [
+        6144
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 1400.59
+    },
+    "compressed": {
+      "wall": [
+        21.517
+      ],
+      "median_s": 21.517,
+      "unknowns": [
+        6144
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 559.9
+    },
+    "time_ratio_compressed_over_dense": 0.5780410487857297
+  },
+  "bean-cand": {
+    "base": "claude-2026-11-28/dense-ram-review/results/cases",
+    "sources": {
+      "dense": [
+        "claude-2026-11-28/dense-ram-review/results/cases/bean_dense_memory_cand"
+      ],
+      "compressed": [
+        "claude-2026-11-28/dense-ram-review/results/cases/bean_compressed_h_cand"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 7.018850245442848e-12,
+      "TM": 5.05466735425284e-12
+    },
+    "dense": {
+      "wall": [
+        37.81
+      ],
+      "median_s": 37.81,
+      "unknowns": [
+        6144
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 1361.8
+    },
+    "compressed": {
+      "wall": [
+        20.072
+      ],
+      "median_s": 20.072,
+      "unknowns": [
+        6144
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 535.78
+    },
+    "time_ratio_compressed_over_dense": 0.5308648505686325
+  },
+  "coat-t2": {
+    "base": "claude-2026-11-26/ghost-backend-audit/results",
+    "sources": {
+      "dense": [
+        "claude-2026-11-26/ghost-backend-audit/results/c_drift/s2112_a360_t2_f10_dense_r0",
+        "claude-2026-11-26/ghost-backend-audit/results/c_threads2/s2112_a360_t2_f10_dense_r0",
+        "claude-2026-11-26/ghost-backend-audit/results/c_threads2/s2112_a360_t2_f10_dense_r1"
+      ],
+      "compressed": [
+        "claude-2026-11-26/ghost-backend-audit/results/c_drift/s2112_a360_t2_f10_compressed_r0",
+        "claude-2026-11-26/ghost-backend-audit/results/c_threads2/s2112_a360_t2_f10_compressed_r0",
+        "claude-2026-11-26/ghost-backend-audit/results/c_threads2/s2112_a360_t2_f10_compressed_r1"
+      ]
+    },
+    "max_relative_complex": {
+      "TE": 1.6034376108520935e-10,
+      "TM": 7.096557904455976e-11
+    },
+    "dense": {
+      "wall": [
+        22.055,
+        24.5,
+        22.45
+      ],
+      "median_s": 22.45,
+      "unknowns": [
+        5984
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu"
+      ],
+      "peak_median": 1.864
+    },
+    "compressed": {
+      "wall": [
+        24.545,
+        25.937,
+        24.292
+      ],
+      "median_s": 24.545,
+      "unknowns": [
+        5984
+      ],
+      "angles": [
+        360
+      ],
+      "actual_backend": [
+        "cpu_hmatrix"
+      ],
+      "peak_median": 0.748
+    },
+    "time_ratio_compressed_over_dense": 1.0933184855233855
+  }
+}

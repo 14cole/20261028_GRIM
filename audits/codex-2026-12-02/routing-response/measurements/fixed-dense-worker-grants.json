@@ -1,0 +1,55 @@
+{
+  "reference_paired": {
+    "admission_limit_gib": 0.9905304508283734,
+    "method": "paired_polarization_assembly",
+    "partner_matrix_bytes": 90000,
+    "solve_estimate_gib": 0.28928181529045105,
+    "total_peak_gib": 0.28936563432216644
+  },
+  "controls": [
+    {
+      "case": "legacy",
+      "peak_gb": 0.28932372480630875,
+      "grant": null,
+      "paired": [
+        [
+          "paired_polarization_assembly",
+          2.636279296875
+        ],
+        [
+          "reused_dense_matrix_admission",
+          2.636279296875
+        ]
+      ],
+      "fields_identical": true
+    },
+    {
+      "case": "oversized",
+      "peak_gb": 1000,
+      "grant": null,
+      "paired": [
+        [
+          "paired_polarization_assembly",
+          2.6362827301025393
+        ],
+        [
+          "reused_dense_matrix_admission",
+          2.6362827301025393
+        ]
+      ],
+      "fields_identical": true
+    },
+    {
+      "case": "narrow",
+      "peak_gb": 0.28932372480630875,
+      "grant": 0.28932372480630875,
+      "paired": [
+        [
+          "reused_dense_matrix_admission",
+          0.28932372480630875
+        ]
+      ],
+      "fields_identical": true
+    }
+  ]
+}

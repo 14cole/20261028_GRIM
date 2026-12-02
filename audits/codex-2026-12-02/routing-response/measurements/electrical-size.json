@@ -1,0 +1,329 @@
+{
+  "6000, 80": {
+    "runs": [
+      {
+        "index": 0,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 21.881140609,
+        "peak_rss_mib": 1949.07421875,
+        "gate": true,
+        "residual": 1.1598890600143158e-15,
+        "condition": 327.19815602946835,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 22.88250566100001
+      },
+      {
+        "index": 1,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 16.02756272299999,
+        "peak_rss_mib": 573.34375,
+        "gate": true,
+        "residual": 1.1845436956457632e-15,
+        "condition": 327.1981560293479,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 2.6723375608551623e-13,
+          "TM": 1.4688548430703784e-13
+        },
+        "elapsed_s": 16.328599132000022
+      },
+      {
+        "index": 2,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 15.841925471999986,
+        "peak_rss_mib": 571.87109375,
+        "gate": true,
+        "residual": 1.1845436956457632e-15,
+        "condition": 327.1981560293479,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 2.6723375608551623e-13,
+          "TM": 1.4688548430703784e-13
+        },
+        "elapsed_s": 16.138379178000008
+      },
+      {
+        "index": 3,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 21.894629010000017,
+        "peak_rss_mib": 1946.44921875,
+        "gate": true,
+        "residual": 1.1598890600143158e-15,
+        "condition": 327.19815602946835,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 22.187676599999975
+      }
+    ],
+    "geometry": {
+      "panels": 6000,
+      "perimeter_m": 1.8737028624999998,
+      "wavelength_m": 0.024982704833333334,
+      "mean_ppw": 80,
+      "scale": 2.334864287643811
+    },
+    "frequency_ghz": 12.0,
+    "budget": 4,
+    "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "logical": 4,
+    "physical": 2,
+    "memory_bytes": 16464277504
+  },
+  "8000, 20": {
+    "runs": [
+      {
+        "index": 0,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 73.596428645,
+        "peak_rss_mib": 3305.19140625,
+        "gate": true,
+        "residual": 1.2058379178968137e-15,
+        "condition": 856.4146912587506,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 74.48138154
+      },
+      {
+        "index": 1,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 62.172161040999995,
+        "peak_rss_mib": 1041.7890625,
+        "gate": true,
+        "residual": 5.1034646036434785e-14,
+        "condition": 856.4146912574524,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 1.994785214020113e-13,
+          "TM": 1.4531456722267815e-13
+        },
+        "elapsed_s": 62.641717127999996
+      },
+      {
+        "index": 2,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 62.08367043300001,
+        "peak_rss_mib": 994.2421875,
+        "gate": true,
+        "residual": 5.1034646036434785e-14,
+        "condition": 856.4146912574524,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 1.994785214020113e-13,
+          "TM": 1.4531456722267815e-13
+        },
+        "elapsed_s": 62.540784986999995
+      },
+      {
+        "index": 3,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 72.36610347599998,
+        "peak_rss_mib": 3302.75,
+        "gate": true,
+        "residual": 1.2058379178968137e-15,
+        "condition": 856.4146912587506,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 72.79816517500004
+      }
+    ],
+    "geometry": {
+      "panels": 8000,
+      "perimeter_m": 9.993081933333333,
+      "wavelength_m": 0.024982704833333334,
+      "mean_ppw": 20,
+      "scale": 12.452609534100326
+    },
+    "frequency_ghz": 12.0,
+    "budget": 4,
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "logical": 4,
+    "physical": 2,
+    "memory_bytes": 16760320000
+  },
+  "6000, 20": {
+    "runs": [
+      {
+        "index": 0,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 32.468734304,
+        "peak_rss_mib": 1949.6171875,
+        "gate": true,
+        "residual": 8.193604473466173e-16,
+        "condition": 689.8320357492587,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 33.206197803
+      },
+      {
+        "index": 1,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 30.783176971999993,
+        "peak_rss_mib": 726.29296875,
+        "gate": true,
+        "residual": 3.260166020553932e-14,
+        "condition": 689.8320357487465,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 2.0733751301702793e-13,
+          "TM": 1.722316438092277e-13
+        },
+        "elapsed_s": 31.153783151000013
+      },
+      {
+        "index": 2,
+        "requested": "compressed",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 30.759909877000013,
+        "peak_rss_mib": 718.05859375,
+        "gate": true,
+        "residual": 3.260166020553932e-14,
+        "condition": 689.8320357487465,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu_hmatrix",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 2.0733751301702793e-13,
+          "TM": 1.722316438092277e-13
+        },
+        "elapsed_s": 31.111254891
+      },
+      {
+        "index": 3,
+        "requested": "dense",
+        "exit_code": 0,
+        "status": "completed",
+        "solve_s": 31.716065745999998,
+        "peak_rss_mib": 1947.30078125,
+        "gate": true,
+        "residual": 8.193604473466173e-16,
+        "condition": 689.8320357492587,
+        "assembly_threads": 2,
+        "blas_threads": [
+          2
+        ],
+        "actual": "cpu",
+        "hmatrix_s": null,
+        "factor_modes": {},
+        "error": {
+          "TE": 0.0,
+          "TM": 0.0
+        },
+        "elapsed_s": 32.03968359300001
+      }
+    ],
+    "geometry": {
+      "panels": 6000,
+      "perimeter_m": 7.494811449999999,
+      "wavelength_m": 0.024982704833333334,
+      "mean_ppw": 20,
+      "scale": 9.339457150575244
+    },
+    "frequency_ghz": 12.0,
+    "budget": 4,
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "logical": 4,
+    "physical": 2,
+    "memory_bytes": 16760324096
+  }
+}
