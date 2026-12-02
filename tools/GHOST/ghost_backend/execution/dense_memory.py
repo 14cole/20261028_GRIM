@@ -14,6 +14,8 @@ import tempfile
 GIB = 1024**3
 MIB = 1024**2
 MODEL = 'dense_phase_v1'
+# Twelve complex128 vectors of workspace per right-hand side.
+RHS_BYTES_PER_DOF = 12 * 16
 
 
 def current(dofs=None):
@@ -65,6 +67,12 @@ def scratch_available(required):
         return False, str(exc)
 
 
+def _affordable_width(width, priced_bytes, capacity_bytes, dofs):
+    column_bytes = RHS_BYTES_PER_DOF * dofs
+    fixed_bytes = priced_bytes - width * column_bytes
+    return min(width, (int(capacity_bytes) - fixed_bytes) // column_bytes)
+
+
 def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False, execution=False):
     from ghost_backend.execution.options import option, automatic_policy_requested
     from ghost_backend.twod.solver import _solve_memory_limit_gb
@@ -101,7 +109,7 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
     original_batch = batch
 
     def price(kind, width):
-        execution = solve - 16*12*d*(original_batch-width)
+        execution = solve - RHS_BYTES_PER_DOF*d*(original_batch-width)
         if kind == 'disk':
             execution = execution-matrix+spool_workspace
         phases = dict(assembly=assembly+overhead, factorization=execution+overhead,
@@ -118,11 +126,14 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
     if eligible and target is not None and peak > target and storage != 'memory' and scratch_ok:
         chosen = 'disk'
         phases, peak = price(chosen, batch)
-        # Narrow batches only for a constrained disk plan. Never spend their
-        # saving on an optional retained TE/TM partner matrix.
-        while peak > target and batch > 1:
-            batch = max(1, min(64, batch//2))
+        if phases['assembly'] > target:
+            # Narrowing RHS work cannot reduce the independent assembly peak.
+            batch = max(1, _affordable_width(batch, phases['solve'], phases['assembly'], d))
             phases, peak = price(chosen, batch)
+        else:
+            while peak > target and batch > 1:
+                batch = max(1, min(64, batch//2))
+                phases, peak = price(chosen, batch)
     constrained = bool(carried) or target is not None and initial_peak > target
     return dict(model=MODEL, system_dofs=d, matrix_bytes=matrix,
         peak_bytes=int(math.ceil(peak)), phase_bytes={k:int(v) for k,v in phases.items()},
@@ -164,7 +175,7 @@ def factor_workspace(dofs):
     plan = current(dofs)
     if plan is None:
         return 0
-    return 64*MIB + 16*12*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
+    return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
 
 
 def admit_spool(matrix):
@@ -180,8 +191,20 @@ def admit_spool(matrix):
     n = len(matrix)
     rows = min(n, max(ResidualSpool.min_block_rows, ResidualSpool.block_bytes//(16*n)))
     needed = factor_workspace(n) + max(0, 32*n*rows-plan['residual_spool_workspace_bytes'])
-    if available < needed:
+    if available >= needed:
+        return
+    width = plan['angle_batch_size']
+    affordable = _affordable_width(width, needed, available, n)
+    if plan['residual_storage'] != 'disk' or affordable < 1:
         raise MemoryError('Dense disk residual workspace no longer fits the remaining solve RAM budget.')
+    # Only a planned disk LU can change its width here. It runs this check
+    # before forming a single RHS or overwriting its matrix.
+    saved_bytes = (width - affordable) * RHS_BYTES_PER_DOF * n
+    plan.setdefault('angle_batch_size_before_live_reduction', width)
+    plan['angle_batch_size'] = affordable
+    for phase in ('factorization', 'solve'):
+        plan['phase_bytes'][phase] -= saved_bytes
+    plan['peak_bytes'] = max(plan['phase_bytes'].values())
 
 
 def assembly_tile_setting(default=0, planned=True):

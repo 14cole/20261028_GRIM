@@ -37,7 +37,6 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
 
     gpu = (not hierarchical and state is None and diagnostics is None and rcs.requested_precision() != 'mixed'
            and (requested == 'gpu' or requested == 'auto' and len(matrix) >= threshold))
-    batch_size = len(angles) if gpu else configured_batch_size()
     if coordinates is None and len(matrix) in (len(mesh.nodes), 2*len(mesh.nodes)):
         xy = np.zeros((len(mesh.nodes), 2))
         for element in mesh.elements:
@@ -67,6 +66,8 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     if loads is not None:
         loads['monostatic'] = bool(project and observation_angles is None)
     try:
+        # A disk-backed factor may have narrowed the batch at its live RAM check.
+        batch_size = len(angles) if gpu else configured_batch_size()
         amplitude = np.zeros(len(angles) if observation_angles is None else (len(angles), len(observations)), complex)
         densities = np.empty((len(mesh.nodes), len(angles)), complex) if return_density else None
         max_residual = 0.0

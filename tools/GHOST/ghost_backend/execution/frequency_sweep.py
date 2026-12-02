@@ -158,13 +158,16 @@ def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores
 
 
 def _plan(arguments, options, certified, frequencies, workers, budget, cores):
+    from ghost_backend.compressed.tile_processes import without_tile_processes
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.execution.selection import select_backend
     cpus = max(1, cores // workers)
     records = []
     for frequency in frequencies:
         try:
-            with execution_scope(options, assembly_threads=cpus, memory_budget_gib=budget):
+            # _initialize disables nested tile processes in every frequency worker.
+            # Parent retries re-enter the solver after this scoped forecast ends.
+            with without_tile_processes(), execution_scope(options, assembly_threads=cpus, memory_budget_gib=budget):
                 selection = select_backend(dict(arguments, frequencies_ghz=[frequency]), options, certified)
         except MemoryError:
             # A large high-frequency unit must not prevent two smaller ones

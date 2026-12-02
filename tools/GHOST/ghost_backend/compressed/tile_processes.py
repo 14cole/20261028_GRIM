@@ -13,6 +13,8 @@ import pickle
 import sys
 import time
 
+from ghost_backend.execution.runtime import ScopedValue
+
 MIB = 1024**2
 # Interpreter, libraries, CPU-owned kernel tables and up to two reciprocal
 # tile destinations (the extra 32 MiB is retained in all worker forecasts).
@@ -27,6 +29,7 @@ MAX_WORKERS = 8
 MIN_TILES = 256
 COUNTERS = ('calls', 'entries', 'dropped_routes')
 
+_ALLOW_TILE_PROCESSES = ScopedValue("ghost_allow_tile_processes", True)
 _WORKER = None
 _MOMENTS = None
 
@@ -96,17 +99,30 @@ def _sources(oracle):
     return list(getattr(oracle, 'oracles', [oracle]))
 
 
+def without_tile_processes():
+    """Price a prospective frequency worker without changing the parent's launch settings."""
+    return _ALLOW_TILE_PROCESSES.override(False)
+
+
+def eligible_workers(threads, groups, process_capable):
+    """Upper bound shared by the phase forecast and the actual tile traversal."""
+    from ghost_backend.execution.options import environment_value
+    if (not process_capable or not _ALLOW_TILE_PROCESSES.get() or groups**2 < MIN_TILES
+            or mp.current_process().daemon):
+        return 0
+    configured = environment_value('GHOST_TILE_PROCESSES', '').strip()
+    count = min(MAX_WORKERS, threads, int(configured) if configured else threads)
+    return count if count >= 2 else 0
+
+
 def prepare(oracle, operators):
     """(worker count, worker payload) for this operator, or (0, None) to stay in process."""
-    from ghost_backend.execution.options import current_options, environment_value, effective_assembly_threads
-    tiles = len(operators[0].groups)**2
-    if (not getattr(oracle, 'process_tiles', False) or tiles < MIN_TILES or
-            mp.current_process().daemon or current_options() is None):
+    from ghost_backend.execution.options import current_options, effective_assembly_threads
+    if current_options() is None:
         return 0, None
-    configured = environment_value('GHOST_TILE_PROCESSES', '').strip()
-    allocation = effective_assembly_threads()
-    count = min(MAX_WORKERS, allocation, int(configured) if configured else allocation)
-    if count < 2:
+    count = eligible_workers(effective_assembly_threads(), len(operators[0].groups),
+                             getattr(oracle, 'process_tiles', False))
+    if not count:
         return 0, None
     payload = pickle.dumps((oracle, [_compressor(op) for op in operators], dict(current_options(), assembly_threads=1)),
                            protocol=pickle.HIGHEST_PROTOCOL)

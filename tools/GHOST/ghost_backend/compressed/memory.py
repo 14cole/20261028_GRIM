@@ -8,6 +8,8 @@ MIB = 1024**2
 GIB = 1024**3
 SAMPLES_PER_BAND = 4
 SMALL_DENSE_DOFS = 8192
+_NATIVE_ORACLE_KINDS = {'te_robin': 'robin', 'robin': 'robin', 'single_dielectric': 'dielectric',
+                        'sheet': 'sheet', 'mixed_sheet_pec': 'sheet', 'thin_dielectric_layer': 'thin'}
 
 
 def correction_workspace(dofs, batch):
@@ -189,8 +191,7 @@ def geometry_storage(mesh, infos, pol, kind, k0, layer=None, dofs=None):
         oracle = PreparedOracle(mesh, infos, pol, cut=32)
         xy = dof_coordinates(mesh, oracle.layout)
     else:
-        native_kind = {'te_robin':'robin', 'robin':'robin', 'single_dielectric':'dielectric',
-                       'sheet':'sheet', 'mixed_sheet_pec':'sheet', 'thin_dielectric_layer':'thin'}[kind]
+        native_kind = _NATIVE_ORACLE_KINDS[kind]
         oracle = NativeOracle(mesh, infos, pol, k0, native_kind, layer=layer)
         xy = coordinates(mesh, oracle.n)
     if oracle.n <= SMALL_DENSE_DOFS:
@@ -244,7 +245,10 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
     moment_cache = resources.get('moment_cache_bytes', MOMENT_CACHE_BYTES if resources.get('basis_width', 2) > 2 else 0)
     from ghost_backend.compressed.pilots import CACHE_BYTES as PILOT_BYTES
     from ghost_backend.compressed.worker_pool import forecast_bytes
-    worker_bytes = forecast_bytes(d, threads, groups=groups)
+    # Native coefficient providers assemble tiles in this process. Older
+    # geometry records identify them by formulation; dimensions alone cannot.
+    process_capable = resources.get('process_tiles', resources.get('formulation') not in _NATIVE_ORACLE_KINDS)
+    worker_bytes = forecast_bytes(d, threads, groups=groups, process_capable=process_capable)
     from ghost_backend.twod.assembly.polynomial_pair import retained_bytes as polynomial_retained_bytes
     polynomial_bytes=polynomial_retained_bytes('compressed')
     overhead = 128*MIB + 6144*n + count*4096 + tile_metadata + moment_cache + PILOT_BYTES + worker_bytes + polynomial_bytes

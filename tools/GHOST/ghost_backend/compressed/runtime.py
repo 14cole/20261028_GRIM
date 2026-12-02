@@ -282,7 +282,12 @@ def admit_tile_fallback(oracle, xy, reason):
             if resident + 64*memory.MIB > limit:
                 raise MemoryError('Tile fallback sampling does not fit the remaining solve RAM budget.')
         resources = dict(getattr(state, 'current_resources', {}))
+        # This operator has already rejected the hierarchical representation.
+        # A retained pressure candidate cannot fund its tile fallback.
+        resources.pop('hmatrix_pressure_candidate', None)
+        resources.pop('memory_pressure_hmatrix', None)
         resources.pop('hmatrix_storage', None)
+        resources['process_tiles'] = getattr(oracle, 'process_tiles', False)
         resources.setdefault('basis_width', 4)
         if getattr(source, 'kind', '') == 'thin':
             resources['formulation'] = 'thin_dielectric_layer'

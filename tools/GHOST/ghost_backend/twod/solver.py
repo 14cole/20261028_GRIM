@@ -1676,7 +1676,8 @@ def _estimate_memory_gb(
         return plan['peak_bytes']/1024**3
 
     from ghost_backend.twod.assembly.kernels import PROJECTION_CACHE_BYTES
-    solve = 2*matrix + 16*12*d*batch + 64*1024**2 + PROJECTION_CACHE_BYTES
+    from ghost_backend.execution.dense_memory import RHS_BYTES_PER_DOF, forecast as dense_forecast
+    solve = 2*matrix + RHS_BYTES_PER_DOF*d*batch + 64*1024**2 + PROJECTION_CACHE_BYTES
     from ghost_backend.linalg.hierarchical import automatic_twod_hierarchical
     # Explicit/legacy hierarchical overrides are priced as the matrix and
     # a factor within its storage budget (an LU fallback that finds
@@ -1687,7 +1688,7 @@ def _estimate_memory_gb(
 
 
         from ghost_backend.linalg.hierarchical import factor_storage_budget
-        solve = matrix + factor_storage_budget(matrix) + 16*12*d*max(256,batch) + 64*1024**2 + PROJECTION_CACHE_BYTES
+        solve = matrix + factor_storage_budget(matrix) + RHS_BYTES_PER_DOF*d*max(256,batch) + 64*1024**2 + PROJECTION_CACHE_BYTES
     workspace = (64 + 128*get_assembly_threads()) * 1024**2 + 16*512*n
     if kind == 'multi_region' and 'operator_entries' in resources:
         assembly = matrix + 16*resources.get('assembly_operator_entries', resources['operator_entries']) + resources['operator_map_bytes']
@@ -1706,7 +1707,6 @@ def _estimate_memory_gb(
     from ghost_backend.twod.polynomial_quadrature import MOMENT_CACHE_BYTES
     extra += resources.get('moment_cache_bytes', MOMENT_CACHE_BYTES if resources.get('basis_width', 2) > 2 else 0)
     from ghost_backend.compressed.worker_pool import retained_bytes as retained_worker_bytes
-    from ghost_backend.execution.dense_memory import forecast as dense_forecast
     plan = dense_forecast(d, count, batch, assembly, solve,
         extra + count*4096 + retained_worker_bytes(),
         eligible=(not gpu and factorization in ('dense', 'auto') and not hierarchical_default
