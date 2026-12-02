@@ -1,0 +1,3 @@
+{"t": 116495.599855873, "pid": 105612, "kind": "budget", "cpus": 3, "blas_cores": 3, "ram_available": 12.0}
+{"t": 116591.838975184, "pid": 105612, "kind": "saved", "frequency": 9.0}
+{"t": 116688.117682552, "pid": 105612, "kind": "saved", "frequency": 10.0}

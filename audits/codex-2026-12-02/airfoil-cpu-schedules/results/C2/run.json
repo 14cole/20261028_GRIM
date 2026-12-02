@@ -1,0 +1,79 @@
+{
+  "arm": "split",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cores_map": [
+    [
+      [
+        "0",
+        "0"
+      ],
+      0
+    ],
+    [
+      [
+        "0",
+        "1"
+      ],
+      1
+    ],
+    [
+      [
+        "0",
+        "2"
+      ],
+      2
+    ],
+    [
+      [
+        "0",
+        "3"
+      ],
+      3
+    ],
+    [
+      [
+        "0",
+        "4"
+      ],
+      4
+    ]
+  ],
+  "physical_host": 5,
+  "solver_cpus": 3,
+  "ram_ceiling_gib": 12,
+  "wall_seconds": 103.59439621900674,
+  "peak_tree_rss_gib": 2.093341827392578,
+  "mean_tree_cores": 2.33941225438153,
+  "publications": [
+    {
+      "frequency": 9.0,
+      "elapsed": 98.18876626899873
+    },
+    {
+      "frequency": 10.0,
+      "elapsed": 102.86649229899922
+    }
+  ],
+  "execution": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 3,
+    "memory_budget_gib": 12.0,
+    "peak_reserved_gib": 6.692560970783234,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_deferred_for_scratch": 0,
+    "units_lost_to_worker_failure": 0,
+    "computed_frequencies": 2,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "errors": [],
+  "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+}

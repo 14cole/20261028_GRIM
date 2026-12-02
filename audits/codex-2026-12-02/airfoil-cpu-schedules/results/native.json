@@ -1,0 +1,21 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "native": {
+    "near": {
+      "path": "tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.so",
+      "loaded": true,
+      "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"
+    },
+    "far": {
+      "path": "tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+      "loaded": true,
+      "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709"
+    },
+    "table": {
+      "path": "tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so",
+      "loaded": true,
+      "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+    }
+  }
+}

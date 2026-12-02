@@ -1,0 +1,9 @@
+{"t": 116282.709664417, "pid": 104886, "kind": "budget", "cpus": 3, "blas_cores": 3, "ram_available": 12.0}
+{"t": 116282.725321326, "pid": 104886, "kind": "repriced", "frequency": 10.0, "old_cost": 674.50406995, "new_cost": 337.30203497499997, "old_ram": 3.0318911373615265, "new_ram": 3.0318911373615265, "old_scratch": 0, "new_scratch": 0, "backend": "compressed", "batch": 256}
+{"t": 116282.725403109, "pid": 104886, "kind": "plan", "width": 2, "team_budget": 3, "ram_available": 11.0, "records": [{"frequency": 10.0, "cpus": 2, "memory_gib": 3.0318911373615265, "temporary_disk_bytes": 0, "cost": 337.30203497499997}, {"frequency": 9.0, "cpus": 1, "memory_gib": 2.660669833421707, "temporary_disk_bytes": 0, "cost": 547.0265161579999}]}
+{"t": 116282.815265408, "pid": 104910, "kind": "worker_start", "frequency": 10.0, "cpus": 2, "ram": 3.0318911373615265, "scratch": 0}
+{"t": 116282.817268232, "pid": 104913, "kind": "worker_start", "frequency": 9.0, "cpus": 1, "ram": 2.660669833421707, "scratch": 0}
+{"t": 116377.983053441, "pid": 104913, "kind": "worker_end", "frequency": 9.0}
+{"t": 116378.014484573, "pid": 104886, "kind": "saved", "frequency": 9.0}
+{"t": 116382.684582466, "pid": 104910, "kind": "worker_end", "frequency": 10.0}
+{"t": 116382.692210603, "pid": 104886, "kind": "saved", "frequency": 10.0}

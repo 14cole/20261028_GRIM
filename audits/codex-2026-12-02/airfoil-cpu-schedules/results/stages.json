@@ -1,0 +1,302 @@
+{
+  "A1": {
+    "9.0": {
+      "assembly_threads": 3,
+      "blas_requested": [
+        3
+      ],
+      "blas_pool_counts": [
+        3
+      ],
+      "execution_seconds": 90.65609443699941,
+      "stages_seconds": {
+        "compressed_assembly": 62.658474887983175,
+        "condition_estimation": 7.069290776984417,
+        "excitation": 0.6376997500046855,
+        "factorization": 10.91960439599643,
+        "far_field": 0.22379387298133224,
+        "hmatrix_assembly": 61.84410647599725,
+        "hmatrix_norms": 1.4949614489887608,
+        "hmatrix_validation": 0.19763721800700296,
+        "linear_solve": 3.9232082729868125,
+        "mesh_certification": 0.008936660990002565,
+        "operators": 68.37727132769942,
+        "rhs_compression": 7.403896395000629
+      }
+    },
+    "10.0": {
+      "assembly_threads": 3,
+      "blas_requested": [
+        3
+      ],
+      "blas_pool_counts": [
+        3
+      ],
+      "execution_seconds": 92.50180579500739,
+      "stages_seconds": {
+        "compressed_assembly": 62.90703522299009,
+        "condition_estimation": 7.311136002012063,
+        "excitation": 0.7302531999885105,
+        "factorization": 11.42818213897408,
+        "far_field": 0.06670040903554764,
+        "hmatrix_assembly": 61.99938567201025,
+        "hmatrix_norms": 2.044958325990592,
+        "hmatrix_validation": 0.18137742500402965,
+        "linear_solve": 4.2731093100010185,
+        "mesh_certification": 0.0023893390025477856,
+        "operators": 67.7998730228428,
+        "rhs_compression": 7.926986719990964
+      }
+    }
+  },
+  "A2": {
+    "9.0": {
+      "assembly_threads": 3,
+      "blas_requested": [
+        3
+      ],
+      "blas_pool_counts": [
+        3
+      ],
+      "execution_seconds": 96.17317335899861,
+      "stages_seconds": {
+        "compressed_assembly": 68.25452025199775,
+        "condition_estimation": 7.282743602016126,
+        "excitation": 0.6526816580008017,
+        "factorization": 11.218698538010358,
+        "far_field": 0.06198523203784134,
+        "hmatrix_assembly": 67.39120650402037,
+        "hmatrix_norms": 1.6525073360098759,
+        "hmatrix_validation": 0.15576146300008986,
+        "linear_solve": 3.7030868400033796,
+        "mesh_certification": 0.005237556993961334,
+        "operators": 75.1398907216062,
+        "rhs_compression": 6.953945261018816
+      }
+    },
+    "10.0": {
+      "assembly_threads": 3,
+      "blas_requested": [
+        3
+      ],
+      "blas_pool_counts": [
+        3
+      ],
+      "execution_seconds": 96.2076386760018,
+      "stages_seconds": {
+        "compressed_assembly": 65.9194417129911,
+        "condition_estimation": 7.84098174799874,
+        "excitation": 0.8210258609906305,
+        "factorization": 11.551518845008104,
+        "far_field": 0.0665637290221639,
+        "hmatrix_assembly": 64.8756006689946,
+        "hmatrix_norms": 2.0077582729863934,
+        "hmatrix_validation": 0.1667205860139802,
+        "linear_solve": 3.9840958660061006,
+        "mesh_certification": 0.004072910000104457,
+        "operators": 70.24936631564924,
+        "rhs_compression": 7.80504318101157
+      }
+    }
+  },
+  "B1": {
+    "9.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 93.27528229200107,
+      "stages_seconds": {
+        "compressed_assembly": 63.92051066100248,
+        "condition_estimation": 8.76364947098773,
+        "excitation": 0.5896389489935245,
+        "factorization": 9.349219843003084,
+        "far_field": 0.06144158900133334,
+        "hmatrix_assembly": 63.28779431799194,
+        "hmatrix_norms": 2.8160267479979666,
+        "hmatrix_validation": 0.14318665699101985,
+        "linear_solve": 4.835244305009837,
+        "mesh_certification": 0.002976463991217315,
+        "operators": 34.330991684575565,
+        "rhs_compression": 9.035222562990384
+      }
+    },
+    "10.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 104.40244918499957,
+      "stages_seconds": {
+        "compressed_assembly": 69.0153291880124,
+        "condition_estimation": 11.76368953497149,
+        "excitation": 0.7314218429964967,
+        "factorization": 10.67985129597946,
+        "far_field": 0.06780168798286468,
+        "hmatrix_assembly": 68.33896422099497,
+        "hmatrix_norms": 3.914268225998967,
+        "hmatrix_validation": 0.1759965170203941,
+        "linear_solve": 5.689255830002367,
+        "mesh_certification": 0.0035645300085889176,
+        "operators": 36.35918934876099,
+        "rhs_compression": 10.425476200020057
+      }
+    }
+  },
+  "B2": {
+    "9.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 95.43438344899914,
+      "stages_seconds": {
+        "compressed_assembly": 66.20015196799068,
+        "condition_estimation": 8.468878640022012,
+        "excitation": 0.5554812149784993,
+        "factorization": 9.63875590301177,
+        "far_field": 0.06083682096505072,
+        "hmatrix_assembly": 65.59181782901578,
+        "hmatrix_norms": 3.1212519490072737,
+        "hmatrix_validation": 0.223767437011702,
+        "linear_solve": 4.7850959850038635,
+        "mesh_certification": 0.003528473011101596,
+        "operators": 35.181451745695085,
+        "rhs_compression": 8.815489444998093
+      }
+    },
+    "10.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 101.60903407000296,
+      "stages_seconds": {
+        "compressed_assembly": 68.638386481005,
+        "condition_estimation": 9.920337929012021,
+        "excitation": 0.6415041989966994,
+        "factorization": 10.172019846984767,
+        "far_field": 0.06515196101099718,
+        "hmatrix_assembly": 67.99192062599468,
+        "hmatrix_norms": 3.83054447597533,
+        "hmatrix_validation": 0.1812999159883475,
+        "linear_solve": 5.639509374013869,
+        "mesh_certification": 0.003212885989341885,
+        "operators": 36.63616010498663,
+        "rhs_compression": 10.306613698005094
+      }
+    }
+  },
+  "C1": {
+    "9.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 107.94197810199694,
+      "stages_seconds": {
+        "compressed_assembly": 76.8037127800053,
+        "condition_estimation": 9.197689096996328,
+        "excitation": 0.5969402879854897,
+        "factorization": 10.299734853993868,
+        "far_field": 0.0665122400096152,
+        "hmatrix_assembly": 75.96523494200665,
+        "hmatrix_norms": 2.913628637979855,
+        "hmatrix_validation": 0.15838253201218322,
+        "linear_solve": 5.043868892986211,
+        "mesh_certification": 0.004799526010174304,
+        "operators": 41.678337111879955,
+        "rhs_compression": 9.266734065968194
+      }
+    },
+    "10.0": {
+      "assembly_threads": 2,
+      "blas_requested": [
+        2
+      ],
+      "blas_pool_counts": [
+        2
+      ],
+      "execution_seconds": 95.08270236001408,
+      "stages_seconds": {
+        "compressed_assembly": 60.28262347096461,
+        "condition_estimation": 8.818512400015607,
+        "excitation": 0.7816426400240744,
+        "factorization": 12.824972101021558,
+        "far_field": 0.0755888510029763,
+        "hmatrix_assembly": 59.65813899599016,
+        "hmatrix_norms": 2.5334995049925055,
+        "hmatrix_validation": 0.24117924401070923,
+        "linear_solve": 5.574655206000898,
+        "mesh_certification": 0.003960108006140217,
+        "operators": 51.402662890497595,
+        "rhs_compression": 10.301796295985696
+      }
+    }
+  },
+  "C2": {
+    "9.0": {
+      "assembly_threads": 1,
+      "blas_requested": [
+        1
+      ],
+      "blas_pool_counts": [
+        1
+      ],
+      "execution_seconds": 94.68940815899987,
+      "stages_seconds": {
+        "compressed_assembly": 64.96606892500131,
+        "condition_estimation": 8.546872336984961,
+        "excitation": 0.6737279730004957,
+        "factorization": 9.857832053021411,
+        "far_field": 0.06234237401804421,
+        "hmatrix_assembly": 64.29080674400029,
+        "hmatrix_norms": 3.037765415996546,
+        "hmatrix_validation": 0.15332437297911383,
+        "linear_solve": 4.754292044002796,
+        "mesh_certification": 0.003578447998734191,
+        "operators": 34.47094000299694,
+        "rhs_compression": 8.90062341200246
+      }
+    },
+    "10.0": {
+      "assembly_threads": 2,
+      "blas_requested": [
+        2
+      ],
+      "blas_pool_counts": [
+        2
+      ],
+      "execution_seconds": 99.37622209900292,
+      "stages_seconds": {
+        "compressed_assembly": 65.24434031402052,
+        "condition_estimation": 9.606611155992141,
+        "excitation": 0.6516117789869895,
+        "factorization": 12.827685832002317,
+        "far_field": 0.06448653698316775,
+        "hmatrix_assembly": 64.49639455800934,
+        "hmatrix_norms": 2.7054267099883873,
+        "hmatrix_validation": 0.3003659940150101,
+        "linear_solve": 5.331270123002469,
+        "mesh_certification": 0.004808279001736082,
+        "operators": 58.10542637022445,
+        "rhs_compression": 9.121412693988532
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "arm": "serial",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cores_map": [
+    [
+      [
+        "0",
+        "0"
+      ],
+      0
+    ],
+    [
+      [
+        "0",
+        "1"
+      ],
+      1
+    ],
+    [
+      [
+        "0",
+        "2"
+      ],
+      2
+    ],
+    [
+      [
+        "0",
+        "3"
+      ],
+      3
+    ],
+    [
+      [
+        "0",
+        "4"
+      ],
+      4
+    ]
+  ],
+  "physical_host": 5,
+  "solver_cpus": 3,
+  "ram_ceiling_gib": 12,
+  "wall_seconds": 195.89397744799498,
+  "peak_tree_rss_gib": 1.7848434448242188,
+  "mean_tree_cores": 1.5269994713309225,
+  "publications": [
+    {
+      "frequency": 9.0,
+      "elapsed": 98.98600920700119
+    },
+    {
+      "frequency": 10.0,
+      "elapsed": 195.26471657499496
+    }
+  ],
+  "execution": {
+    "mode": "sequential",
+    "computed_frequencies": 2,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "errors": [],
+  "status": "Solved 2-D monostatic scattering width with 2 frequency(ies) and 181 cut angle(s). Quality gate: PASS. Mesh convergence: PASS (rms=0.000895 dB, max=0.00267 dB). Exported result.grim"
+}
