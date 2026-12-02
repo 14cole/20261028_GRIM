@@ -41,7 +41,8 @@ if __name__ == '__main__':
     assert host['candidate'] != host['baseline']
     reference = exported(root / 'A1')
     rows = []
-    for label in ('A1', 'B1', 'B2', 'A2'):
+    labels = ('A1', 'B1') if '--pair' in sys.argv[2:] else ('A1', 'B1', 'B2', 'A2')
+    for label in labels:
         baseline = label.startswith('A')
         row = score(root / label, reference, 2 if baseline else 3,
                     host['baseline'] if baseline else host['candidate'])
