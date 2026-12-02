@@ -118,6 +118,8 @@ class TestFrequencyPoolWidth(unittest.TestCase):
             (root / 'job' / 'cpu.max').write_text('250000 100000')
             (leaf / 'cpu.max').write_text('max 100000')
             self.assertEqual(sweep._quota_cpu_budget(8, proc, root), 2)
+            proc.write_text('0::/../../job/unused/../step\n')
+            self.assertEqual(sweep._quota_cpu_budget(8, proc, root), 2)
             self.assertEqual(sweep._quota_cpu_budget(1, proc, root), 1)
             (leaf / 'cpu.max').write_text('50000 100000')
             self.assertEqual(sweep._quota_cpu_budget(8, proc, root), 1)

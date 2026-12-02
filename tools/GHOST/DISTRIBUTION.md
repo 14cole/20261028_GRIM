@@ -37,6 +37,9 @@ x86-64/SSE2 instruction baseline.
 Python and the Python dependencies must still be installed. The loaders select
 the matching platform library automatically. Keep the files beside their wrappers. Run the speed-path check above in the destination environment.
 
+On minimal Ubuntu installations, the Qt desktop may require the system library
+`libEGL.so.1`. Install the `libegl1` package if Qt reports it missing.
+
 ## macOS
 
 Run `./Launch_GRIM.command` in the repository root to open the combined desktop.

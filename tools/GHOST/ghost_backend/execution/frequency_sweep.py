@@ -8,6 +8,7 @@ active solves and any retained results.
 """
 import multiprocessing as mp
 import os
+import posixpath
 import queue
 import sys
 import time
@@ -53,7 +54,7 @@ def _quota_cpu_budget(cores, membership='/proc/self/cgroup', root='/sys/fs/cgrou
         for mount in mounts:
             # Also inspect ancestors. A leaf may say "max" while its parent
             # limits the whole group. Namespaced mounts expose the limit at root.
-            leaf = mount / os.path.normpath('/' + relative.lstrip('/')).lstrip('/')
+            leaf = mount / posixpath.normpath('/' + relative.lstrip('/')).lstrip('/')
             for directory in (leaf, *leaf.parents):
                 try:
                     if controllers:
