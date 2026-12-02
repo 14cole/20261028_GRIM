@@ -419,6 +419,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self.title: 'str' = "Geometry"
         self.segments: 'List[Segment]' = []
+        self._only_sheet_and_pec = False
         self.ibcs_entries: 'List[List[str]]' = []
         self.dielectric_entries: 'List[List[str]]' = []
         self.segment_lines: 'List' = []
@@ -673,6 +674,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self.title = title
         self.segments = segments
+        self._update_sheet_classification()
         self.ibcs_entries = ibcs_entries
         self.dielectric_entries = dielectric_entries
         self.loaded_path = os.path.abspath(fname)
@@ -928,6 +930,8 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         seg = self.segments[row]
         props = self._ensure_prop_len(seg.properties, 5)
         props[prop_index] = new_value
+        if prop_index == 0:
+            self._update_sheet_classification()
         self._set_dirty(True)
 
         if prop_index == 0:
@@ -1655,6 +1659,12 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
     def _diel_color(self, flag: 'int') -> 'str':
         return self._DIEL_COLORS[(max(int(flag), 1) - 1) % len(self._DIEL_COLORS)]
 
+    def _update_sheet_classification(self):
+        # Only a load or a segment type edit can change this set.
+        kinds = {self._parse_int_token(seg.properties[0], -1) if seg.properties else -1
+                 for seg in self.segments}
+        self._only_sheet_and_pec = kinds == {1, 2}
+
     def _segment_side_materials(self, seg: 'Segment') -> 'Tuple[str, str, str, str]':
         """Return (front_label, front_color, back_label, back_color)."""
 
@@ -1665,13 +1675,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if seg_type == 1:
             return "air", self._SHEET_COLOR, "air", self._SHEET_COLOR
         if seg_type == 2:
-            if self.geometry_mode() == "bor":
-                kinds = {self._parse_int_token(item.properties[0], -1)
-                         if item.properties else -1 for item in self.segments}
-                if kinds == {1, 2}:
-                    # The BoR solver treats pure PEC portions of a mixed
-                    # transmitting sheet as zero-Z sheet, with air on both sides.
-                    return "air", self._AIR_COLOR, "air", self._AIR_COLOR
+            if self._only_sheet_and_pec and self.geometry_mode() == "bor":
+                # The BoR solver treats PEC portions of a transmitting sheet
+                # as zero-Z sheet, with air on both sides.
+                return "air", self._AIR_COLOR, "air", self._AIR_COLOR
             return "air", self._AIR_COLOR, "PEC", self._PEC_COLOR
         if seg_type == 3:
             return "air", self._AIR_COLOR, f"d{pos_mat}", self._diel_color(pos_mat)
