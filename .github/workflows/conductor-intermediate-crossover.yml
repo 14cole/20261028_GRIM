@@ -1,0 +1,48 @@
+name: Intermediate PEC conductor crossover pairs
+on:
+  push:
+    branches: [codex/ghost-conductor-crossover-points-2026-12-02]
+    paths: ['.github/workflows/conductor-intermediate-crossover.yml', 'audits/codex-2026-12-02/conductor-crossover-points/measure.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        slots: [1, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      STUDY: audits/codex-2026-12-02/conductor-crossover-points
+      CLAUDE: audits/claude-2026-12-02/improvement-study
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0
+          path: product
+      - uses: actions/checkout@v4
+        with:
+          ref: 969d6aff8ecb84ecd3b9b616faf88ab5a4f75860
+          sparse-checkout: audits/claude-2026-12-02/improvement-study
+          path: driver
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install product requirements
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt
+      - name: Check topology and run both matched orders
+        run: |
+          lscpu
+          python "$STUDY/measure.py" product "driver/$CLAUDE/prof.py" output --cpus "${{ matrix.slots }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conductor-points-${{ matrix.slots }}
+          path: |
+            output/summary.json
+            output/diagnostics/
+          retention-days: 14
