@@ -7,17 +7,23 @@ From a clone, create independent worktrees and extract the evidence archive besi
 ```bash
 git fetch origin main codex/ghost-airfoil-frequency-concurrency-2026-12-02
 git worktree add --detach ../airfoil-release 9160d4d
-git worktree add --detach ../airfoil-candidate 28f9c8d
+git worktree add --detach ../airfoil-candidate 1832a7b
 export RELEASE="$(cd ../airfoil-release && pwd)"
 export CANDIDATE="$(cd ../airfoil-candidate && pwd)"
 cd audits/codex-2026-12-02/airfoil-frequency-concurrency
 unzip evidence.zip
+unzip macos-original.zip -d measured-mac
 ```
+
+The full Linux timing runs used 28f9c8d. The final candidate, 1832a7b, adds macOS child initialization for Apple Accelerate. Use 28f9c8d for exact Linux run provenance.
 
 Use the following commands to run new comparisons. Close other CPU-intensive applications while timing. Output paths must be new directories. On Linux the runner pins processes to four distinct allowed cores by default. macOS chooses cores through its own scheduler.
 
 ```bash
 export QT_QPA_PLATFORM=offscreen
+# Linux timing runs used single-threaded initial library settings.
+# The Mac study used the shipped environment.
+if [ "$(uname -s)" = Linux ]; then export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1; fi
 export PYTHONPATH="$RELEASE/tools/GHOST"
 python bench/gui_sweep.py "$RELEASE" release-local
 export PYTHONPATH="$CANDIDATE/tools/GHOST"
@@ -29,6 +35,13 @@ python bench/analyze.py release-local candidate-local
 python bench/analyze.py release-local-repeat candidate-local-repeat
 python verify_study.py release-local release-local candidate-local candidate-local-repeat release-local-repeat
 python plot_overlap.py release-local candidate-local overlap-local.png
+```
+
+To rescore the original complete runs use the following commands.
+
+```bash
+python verify_study.py linux/release linux/release linux/candidate linux/candidate2 linux/release2 linux/limited
+python verify_study.py measured-mac/release measured-mac/release measured-mac/candidate
 ```
 
 The same `verify_study.py` accepts the recorded run directories, which contain the actual complex fields, worker events, summaries and resource samples. It checks live CPU and RAM grants at every worker transition. Process-tree RSS is the sum of simultaneous resident sizes and can count shared pages more than once.
