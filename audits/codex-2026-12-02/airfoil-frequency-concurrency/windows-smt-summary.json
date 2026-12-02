@@ -1,0 +1,697 @@
+{
+  "runs": [
+    {
+      "run": "A1",
+      "wall_s": 74.047,
+      "sampled_tree_peak_gib": 1.7230796813964844,
+      "count": 1448,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true,
+        "4.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 2,
+      "peak_concurrent_cpu_grants": 2,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 4.252085447311401,
+      "recorded_budget_gib": 11.54721450805664,
+      "label": "A1",
+      "cpu_budget": 2,
+      "host": {
+        "route": "A",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "cpu": "Intel64 Family 6 Model 106 Stepping 6, GenuineIntel",
+        "physical": 2,
+        "logical": 4,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "allocated": 4,
+        "physical_budget": 2,
+        "total_gib": 15.994869232177734,
+        "available_gib": 12.715278625488281,
+        "planner_calls": []
+      },
+      "intervals": [
+        {
+          "frequency": 3.0,
+          "pid": 9488,
+          "start": 2.25,
+          "end": 30.61,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 4.0,
+          "pid": 9732,
+          "start": 2.25,
+          "end": 45.047,
+          "cpus": 1,
+          "reserve_gib": 1.821550726890564,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 9488,
+          "start": 30.641,
+          "end": 73.125,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 1.0,
+          "pid": 9732,
+          "start": 45.063,
+          "end": 67.25,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        }
+      ],
+      "observations_of_busy_workers": {
+        "0": 13,
+        "1": 22,
+        "2": 250
+      },
+      "seconds_at_concurrency": {
+        "0": 3.172,
+        "1": 5.922,
+        "2": 64.953
+      },
+      "frequency_diagnostics": [
+        {
+          "frequency": 1.0,
+          "panel_count": 414,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 0.963441738858819,
+          "solver_tree_peak_gib": 0.1898040771484375,
+          "wall": 22.12612059999998,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 2.0,
+          "panel_count": 640,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.1197945475578308,
+          "solver_tree_peak_gib": 0.2849540710449219,
+          "wall": 42.423395700000015,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 3.0,
+          "panel_count": 870,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.4305347204208374,
+          "solver_tree_peak_gib": 0.6522102355957031,
+          "wall": 27.767253100000005,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 4.0,
+          "panel_count": 1100,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.821550726890564,
+          "solver_tree_peak_gib": 0.94207763671875,
+          "wall": 42.20416229999998,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        }
+      ],
+      "process_cpu_s": 143.515
+    },
+    {
+      "run": "B1",
+      "wall_s": 59.60899999999998,
+      "sampled_tree_peak_gib": 2.0768966674804688,
+      "count": 1448,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true,
+        "4.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 4,
+      "peak_concurrent_cpu_grants": 4,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 7.335321733728051,
+      "recorded_budget_gib": 11.87574348449707,
+      "label": "B1",
+      "cpu_budget": 4,
+      "host": {
+        "route": "B",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "cpu": "Intel64 Family 6 Model 106 Stepping 6, GenuineIntel",
+        "physical": 2,
+        "logical": 4,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "allocated": 4,
+        "physical_budget": 2,
+        "total_gib": 15.994869232177734,
+        "available_gib": 13.346477508544922,
+        "planner_calls": [
+          {
+            "physical_input": 2,
+            "logical_output": 4,
+            "pid": 616
+          }
+        ]
+      },
+      "intervals": [
+        {
+          "frequency": 1.0,
+          "pid": 2356,
+          "start": 2.109,
+          "end": 36.515,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 3.0,
+          "pid": 2484,
+          "start": 2.109,
+          "end": 44.5,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 4.0,
+          "pid": 6836,
+          "start": 2.109,
+          "end": 58.594,
+          "cpus": 1,
+          "reserve_gib": 1.821550726890564,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 2140,
+          "start": 2.109,
+          "end": 58.625,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        }
+      ],
+      "observations_of_busy_workers": {
+        "0": 11,
+        "2": 55,
+        "3": 30,
+        "4": 129
+      },
+      "seconds_at_concurrency": {
+        "0": 3.093,
+        "1": 0.031,
+        "2": 14.094,
+        "3": 7.985,
+        "4": 34.406
+      },
+      "frequency_diagnostics": [
+        {
+          "frequency": 1.0,
+          "panel_count": 414,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 0.963441738858819,
+          "solver_tree_peak_gib": 0.17185592651367188,
+          "wall": 33.57517680000001,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 2.0,
+          "panel_count": 640,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.1197945475578308,
+          "solver_tree_peak_gib": 0.27390289306640625,
+          "wall": 55.70819239999997,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 3.0,
+          "panel_count": 870,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.4305347204208374,
+          "solver_tree_peak_gib": 0.6438713073730469,
+          "wall": 41.5515949,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 4.0,
+          "panel_count": 1100,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.821550726890564,
+          "solver_tree_peak_gib": 0.9417953491210938,
+          "wall": 55.67928970000003,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        }
+      ],
+      "process_cpu_s": 188.15699999999998
+    },
+    {
+      "run": "B2",
+      "wall_s": 59.577999999999975,
+      "sampled_tree_peak_gib": 2.07366943359375,
+      "count": 1448,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true,
+        "4.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 4,
+      "peak_concurrent_cpu_grants": 4,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 7.335321733728051,
+      "recorded_budget_gib": 11.938084030151368,
+      "label": "B2",
+      "cpu_budget": 4,
+      "host": {
+        "route": "B",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "cpu": "Intel64 Family 6 Model 106 Stepping 6, GenuineIntel",
+        "physical": 2,
+        "logical": 4,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "allocated": 4,
+        "physical_budget": 2,
+        "total_gib": 15.994869232177734,
+        "available_gib": 13.421371459960938,
+        "planner_calls": [
+          {
+            "physical_input": 2,
+            "logical_output": 4,
+            "pid": 6412
+          }
+        ]
+      },
+      "intervals": [
+        {
+          "frequency": 1.0,
+          "pid": 7896,
+          "start": 2.047,
+          "end": 36.266,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 3.0,
+          "pid": 6252,
+          "start": 2.047,
+          "end": 43.828,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 4.0,
+          "pid": 5588,
+          "start": 2.047,
+          "end": 58.563,
+          "cpus": 1,
+          "reserve_gib": 1.821550726890564,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 6024,
+          "start": 2.047,
+          "end": 58.594,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        }
+      ],
+      "observations_of_busy_workers": {
+        "0": 11,
+        "2": 57,
+        "3": 29,
+        "4": 129
+      },
+      "seconds_at_concurrency": {
+        "0": 3.031,
+        "1": 0.031,
+        "2": 14.735,
+        "3": 7.562,
+        "4": 34.219
+      },
+      "frequency_diagnostics": [
+        {
+          "frequency": 1.0,
+          "panel_count": 414,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 0.963441738858819,
+          "solver_tree_peak_gib": 0.18078994750976562,
+          "wall": 33.37597920000002,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 2.0,
+          "panel_count": 640,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.1197945475578308,
+          "solver_tree_peak_gib": 0.27533721923828125,
+          "wall": 55.759850099999994,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 3.0,
+          "panel_count": 870,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.4305347204208374,
+          "solver_tree_peak_gib": 0.6456031799316406,
+          "wall": 40.97722019999998,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 4.0,
+          "panel_count": 1100,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.821550726890564,
+          "solver_tree_peak_gib": 0.9479255676269531,
+          "wall": 55.70307249999996,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        }
+      ],
+      "process_cpu_s": 188.625
+    },
+    {
+      "run": "A2",
+      "wall_s": 73.469,
+      "sampled_tree_peak_gib": 1.7246437072753906,
+      "count": 1448,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true,
+        "4.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 2,
+      "peak_concurrent_cpu_grants": 2,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 4.252085447311401,
+      "recorded_budget_gib": 12.00208625793457,
+      "label": "A2",
+      "cpu_budget": 2,
+      "host": {
+        "route": "A",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "cpu": "Intel64 Family 6 Model 106 Stepping 6, GenuineIntel",
+        "physical": 2,
+        "logical": 4,
+        "affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "allocated": 4,
+        "physical_budget": 2,
+        "total_gib": 15.994869232177734,
+        "available_gib": 13.497238159179688,
+        "planner_calls": []
+      },
+      "intervals": [
+        {
+          "frequency": 3.0,
+          "pid": 9316,
+          "start": 2.0,
+          "end": 29.61,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 4.0,
+          "pid": 1496,
+          "start": 2.0,
+          "end": 44.0,
+          "cpus": 1,
+          "reserve_gib": 1.821550726890564,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 9316,
+          "start": 29.641,
+          "end": 72.516,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 1.0,
+          "pid": 1496,
+          "start": 44.016,
+          "end": 66.219,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        }
+      ],
+      "observations_of_busy_workers": {
+        "0": 11,
+        "1": 24,
+        "2": 250
+      },
+      "seconds_at_concurrency": {
+        "0": 2.953,
+        "1": 6.344,
+        "2": 64.172
+      },
+      "frequency_diagnostics": [
+        {
+          "frequency": 1.0,
+          "panel_count": 414,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 0.963441738858819,
+          "solver_tree_peak_gib": 0.18912124633789062,
+          "wall": 22.137999999999977,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 2.0,
+          "panel_count": 640,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.1197945475578308,
+          "solver_tree_peak_gib": 0.3082313537597656,
+          "wall": 42.816662699999995,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 3.0,
+          "panel_count": 870,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.4305347204208374,
+          "solver_tree_peak_gib": 0.6440238952636719,
+          "wall": 27.040820300000007,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        },
+        {
+          "frequency": 4.0,
+          "panel_count": 1100,
+          "linear_backend": "cpu",
+          "p": 3,
+          "certified": true,
+          "reserved_gib": 1.821550726890564,
+          "solver_tree_peak_gib": 0.9427909851074219,
+          "wall": 41.4330516,
+          "kernel_eval": [
+            "native_horner"
+          ]
+        }
+      ],
+      "process_cpu_s": 141.48399999999998
+    }
+  ],
+  "mean_A_seconds": 73.758,
+  "mean_B_seconds": 59.59349999999998,
+  "percent_wall_change": -19.204018547140677
+}
