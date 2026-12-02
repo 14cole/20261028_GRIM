@@ -2,7 +2,7 @@ name: Evaluate three Linux airfoil CPU schedules
 on:
   push:
     branches: [codex/ghost-airfoil-cpu-schedules-2026-12-02]
-    paths: ['.github/workflows/airfoil-cpu-schedules.yml', 'audits/codex-2026-12-02/airfoil-cpu-schedules/**']
+    paths: ['.github/workflows/airfoil-cpu-schedules.yml', 'audits/codex-2026-12-02/airfoil-cpu-schedules/*.py']
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,8 @@ jobs:
         with:
           ref: ${{ env.MAIN_REVISION }}
           path: source
-      - name: Confirm at least three eligible physical cores
+      - name: Check eligible physical cores
+        id: topology
         run: |
           mkdir -p output diagnostics
           lscpu > diagnostics/hardware.txt
@@ -34,28 +35,37 @@ jobs:
           cpus=os.sched_getaffinity(0)
           topology=lambda c:Path('/sys/devices/system/cpu')/f'cpu{c}/topology'
           cores={tuple((topology(c)/k).read_text().strip() for k in ('physical_package_id','core_id')) for c in cpus}
-          assert len(cores)>=3 and len(cpus)>=4, (cores,cpus)
+          eligible=len(cores)>=3 and len(cpus)>=4
+          with open(os.environ['GITHUB_OUTPUT'],'a') as dest:
+              print('eligible='+str(eligible).lower(),file=dest)
+          if not eligible:
+              print(f'::notice::Skipped numerical runs. This benchmark requires three physical cores and four logical slots; runner provided {len(cores)} and {len(cpus)}.')
           PY
       - uses: actions/setup-python@v5
+        if: steps.topology.outputs.eligible == 'true'
         with:
           python-version: '3.11'
       - name: Load the packaged Linux backend
+        if: steps.topology.outputs.eligible == 'true'
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r source/requirements.txt
           PYTHONPATH="$PWD/source/tools/GHOST" python "$STUDY/native_status.py" > diagnostics/native.json
           python -c 'import json; assert all(r["loaded"] for r in json.load(open("diagnostics/native.json"))["native"].values())'
       - name: First triplet
+        if: steps.topology.outputs.eligible == 'true'
         run: |
           python "$STUDY/job.py" source output/A1 serial
           python "$STUDY/job.py" source output/B1 equal
           python "$STUDY/job.py" source output/C1 split
           python "$STUDY/score.py" output diagnostics/first.json
       - name: Reversed triplet, same VM
+        if: steps.topology.outputs.eligible == 'true'
         run: |
           python "$STUDY/job.py" source output/C2 split
           python "$STUDY/job.py" source output/B2 equal
           python "$STUDY/job.py" source output/A2 serial
           python "$STUDY/score.py" output diagnostics/final.json
+          python "$STUDY/stages.py" output > diagnostics/stages.json
       - name: Capture scalar job and plan records
         if: always()
         run: |
