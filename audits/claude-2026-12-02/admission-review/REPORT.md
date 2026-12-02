@@ -114,8 +114,10 @@ reserves 0.70 GiB and funds two. Width 3 is unfunded in both.
 Not done:
 - The first fixture (6,000 panels, 11 GiB budget, where the planner difference is 5.61 against 4.40 GiB) did not finish one frequency
   in 97 serial minutes and was abandoned (`results/q2_6000`). The result above is therefore at a small size.
-- The control (a mixed body priced by the hierarchical forecast) has planner evidence only: both versions reserve the same
-  1.69–1.72 GiB per frequency at 6 GiB. Its complete runs did not fit in the background time limit.
+- The control (a mixed body priced by the hierarchical forecast) did not produce fields. Planner: both versions reserve the same
+  1.69–1.72 GiB per frequency at 6 GiB. Runs: all three stopped after about 50 s at GHOST's quality gate (condition estimate
+  1.07e6–1.26e6 against a limit of 1e6). Baseline and main behaved identically up to that point (same pool, same 2.4 GiB peak, same
+  condition estimate), so the control shows identical admission but gives no timing or field comparison. My fixture choice, not a defect.
 - On the desktop CPU budget of this host the two versions plan identically, so a desktop user of a 4-CPU machine sees no change.
 
 ## Cross-check against PRs #19 and #20

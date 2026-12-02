@@ -1,0 +1,103 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f",
+  "--geo",
+  "results/q2/mixed.geo",
+  "--freqs",
+  "17,18,19,20",
+  "--factorization",
+  "compressed",
+  "--basis",
+  "3",
+  "--budget",
+  "6",
+  "--no-interactive",
+  "--out",
+  "results/q2/control_main",
+  "--workers",
+  "auto"
+ ],
+ "pid": 20275,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": null,
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 3,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 6.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 4,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q2/control_main.runs/run_20261202_120108_d51a91f3f7b744f0a73e8480fce1cb5b",
+ "outcome": "raised",
+ "solve_seconds": 49.65633999000056,
+ "exception_type": "ValueError",
+ "exception_text": "Quality gate failed: condition_est_max=1.06891e+06 exceeds limit 1e+06",
+ "traceback": "   return invoke_configured(args,kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/options.py\", line 778, in invoke_configured\n    result = invoke()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/options.py\", line 748, in invoke\n    result=function(*args,**kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/solver.py\", line 2941, in solve_monostatic_rcs_2d_single_polarization\n    raise ValueError(f\"Quality gate failed: {reason}\")\nValueError: Quality gate failed: condition_est_max=1.06891e+06 exceeds limit 1e+06\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/sweep.py\", line 80, in <module>\n    result = run_fresh(solve, kwargs, options, \"double\", False, frequency_workers=workers, recovery=recovery, on_frequency_complete=on_done)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 68, in _run\n    parallel = compute_parallel(solve, arguments, None, None, options, precision,\n                                certified, frequency_workers, initial_budget, **extra)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/frequency_sweep.py\", line 371, in compute_parallel\n    value = future.result()\n  File \"/usr/local/lib/python3.13/concurrent/futures/_base.py\", line 453, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.13/concurrent/futures/_base.py\", line 402, in __get_result\n    raise self._exception\nValueError: Quality gate failed: condition_est_max=1.06891e+06 exceeds limit 1e+06\n",
+ "recovery_state": "failed",
+ "recovery_error": "Quality gate failed: condition_est_max=1.06891e+06 exceeds limit 1e+06",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "message",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [],
+ "recovery_completed_files": [],
+ "recover_exception": "ValueError: This run has no verified completed frequencies to recover.",
+ "completed": [],
+ "wall_seconds": 50.36948605799989,
+ "peak_tree_rss_mib": 2405.7265625,
+ "peak_processes": 4,
+ "timeline": [
+  [
+   0.14,
+   1,
+   41,
+   null
+  ],
+  [
+   2.81,
+   4,
+   144,
+   null
+  ],
+  [
+   50.1,
+   2,
+   116,
+   null
+  ]
+ ],
+ "progress": [
+  [
+   2.83,
+   "Frequency sweep: 0 of 4 complete; 2 workers active."
+  ]
+ ],
+ "progress_count": 1
+}
