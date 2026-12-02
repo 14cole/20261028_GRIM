@@ -1057,6 +1057,14 @@ BoR and explicit-checkpoint sweeps use up to two automatic workers. Frequency
 workers disable nested assembly pools. Expensive frequencies run first, subject
 to the pooled RAM budget, and final samples retain request order.
 
+On a four-core Linux host with a three-CPU desktop budget, two fixed-mesh
+Dense solves of a 10,000-unknown PEC pentagon (2.0 and 2.2 GHz) took 147 s
+when run one frequency at a time with three CPUs available, and 238 s with
+two one-CPU frequency workers. Both runs used 180 monostatic angles, both
+polarizations and in-memory residuals. This was one matched timing pair with
+explicit worker counts. It illustrates why a pool that fits can take longer
+than a serial sweep. [Run records](https://github.com/14cole/20261028_GRIM/tree/6d9007f38a9ec668c8896b6d66985e3d76f8e927/audits/claude-2026-12-02/admission-review/results/q1)
+
 The stage cost model separates near/far assembly, compression, factorization
 and RHS work. Nearby calibration requires the same geometry, materials,
 source, host, options and factorization regime, compatible observed meshes,
