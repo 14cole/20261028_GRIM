@@ -124,8 +124,10 @@ Monostatic runs:
   files on the shared scratch volume. If only one file fits, those frequencies
   can still finish sequentially. The active count can fall below the pool size,
   particularly near the end of a sweep. Concurrent workers share the CPU budget.
-  They can finish the sweep sooner even when the first field takes longer to
-  appear. The effect depends on the geometry, frequencies and available CPUs.
+  Pooling can finish the sweep sooner even when the first field takes longer
+  to appear. With a few large Dense systems, serial frequencies can finish
+  sooner because each factorization can use more BLAS threads. To compare
+  schedules in the Python API, use `run_fresh(..., frequency_workers=1)`.
   On macOS, each Automatic 2D frequency worker sets Accelerate's thread
   ceiling to its CPU share and honors a smaller explicit BLAS thread limit
   or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has
