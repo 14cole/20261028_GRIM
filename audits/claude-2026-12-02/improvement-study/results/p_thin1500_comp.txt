@@ -1,0 +1,189 @@
+samples 19514 (20 ms); python threads busy at once: {0: 21, 1: 18677, 2: 428, 3: 371, 4: 17}
+-- innermost ghost_backend frames (thread-samples)
+  12167    243.3s  far.py:run < far.py:far_block < operators.py:_far_tile < profiling.py:measured
+   1805     36.1s  operators.py:blocks < operators.py:_integrate_linear_touching_pairs_sk_batched < operators.py:integrate_touching < polynomial_quadrature.py:map_checked
+   1391     27.8s  operators.py:_far_tile < profiling.py:measured < operators.py:run < operators.py:_run_ordered_tiles
+    823     16.5s  operators.py:_integrate_linear_pairs_box_sk_batched < operators.py:_fixed_batch < polynomial_quadrature.py:map_checked < operators.py:_near_pair_blocks
+    771     15.4s  coefficients.py:prepare_columns < operator.py:assemble_tiles < operator.py:__init__ < runtime.py:build
+    711     14.2s  polynomial_quadrature.py:_kernels < operators.py:_near_kernel_values < operators.py:blocks < operators.py:_integrate_linear_touching_pairs_sk_batched
+    466      9.3s  far.py:scatter_tile < scatter.py:scatter_tile < operators.py:_commit_far < profiling.py:measured
+    462      9.2s  polynomial_quadrature.py:_kernels < operators.py:_integrate_linear_pairs_box_sk_batched < operators.py:_fixed_batch < polynomial_quadrature.py:map_checked
+    252      5.0s  operators.py:_far_tile < profiling.py:measured < operators.py:run < operators.py:task
+    166      3.3s  operators.py:blocks < operators.py:_integrate_linear_touching_pairs_sk_batched < operators.py:integrate_touching < polynomial_quadrature.py:run
+    152      3.0s  sweep.py:_qr_basis < operator.py:tile_payload < operator.py:compress_tile < metrics.py:measured
+    138      2.8s  far.py:buffer < far.py:far_block < operators.py:_far_tile < profiling.py:measured
+    126      2.5s  operator.py:group
+    123      2.5s  hierarchical.py:solve_into < hierarchical.py:solve_into < hierarchical.py:solve_into < hierarchical.py:solve_into
+    115      2.3s  operators.py:_shared_endpoints < operators.py:_near_fixed_order_positions < operators.py:_near_pair_blocks < profiling.py:measured
+     98      2.0s  metrics.py:sample_memory < metrics.py:poll
+     68      1.4s  operators.py:_near_fixed_order_positions < operators.py:_near_pair_blocks < profiling.py:measured < operators.py:_assemble_multi
+     53      1.1s  coefficients.py:prepare_columns < memory.py:sample_operator < runtime.py:admit_tile_fallback < runtime.py:build
+     53      1.1s  operator.py:tile_payload < operator.py:compress_tile < metrics.py:measured
+     50      1.0s  operators.py:_near_pair_blocks < profiling.py:measured < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi
+     48      1.0s  operator.py:compress_tile < metrics.py:measured
+     46      0.9s  metrics.py:_sample_process_tree < metrics.py:sample_memory < metrics.py:poll
+     46      0.9s  compact.py:__init__ < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi < cpu.py:call
+     39      0.8s  operators.py:scatter_chunks < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi < cpu.py:call
+     35      0.7s  operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi < cpu.py:call < metrics.py:measured
+     32      0.6s  geometry_plan.py:elements_touching < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi < cpu.py:call
+     28      0.6s  operators.py:_divide_nonzero < operators.py:blocks < operators.py:_integrate_linear_touching_pairs_sk_batched < operators.py:integrate_touching
+     22      0.4s  operators.py:_touching_geometry_arrays < operators.py:integrate_touching < polynomial_quadrature.py:map_checked < operators.py:_near_pair_blocks
+     21      0.4s  operators.py:scatter_chunks < operators.py:_assemble_multi < operators.py:_assemble_linear_hypersingular_matrix < cpu.py:call
+     20      0.4s  operators.py:_shared_endpoints < operators.py:_near_pair_blocks < profiling.py:measured < operators.py:_assemble_multi
+     18      0.4s  operators.py:_near_pair_blocks < profiling.py:measured < operators.py:_assemble_multi < operators.py:_assemble_linear_hypersingular_matrix
+     17      0.3s  operators.py:_near_kernel_values < operators.py:blocks < operators.py:_integrate_linear_touching_pairs_sk_batched < operators.py:integrate_touching
+     14      0.3s  compact.py:_ids < compact.py:__init__ < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi
+     13      0.3s  operators.py:conflicting < operators.py:_run_dependent_tiles < operators.py:_run_ordered_tiles < operators.py:_assemble_multi
+     13      0.3s  operator.py:adj < operator.py:matmul < factor.py:_refine < factor.py:inverse
+     13      0.3s  hierarchical.py:solve_into < hierarchical.py:solve_into < hierarchical.py:solve_into < hierarchical.py:solve
+     12      0.2s  compact.py:_ids < coefficients.py:get_with_error < operator.py:tile_values < metrics.py:measured
+     12      0.2s  near_store.py:read < operators.py:_assemble_multi < operators.py:_assemble_linear_operator_matrices_multi < cpu.py:call
+     11      0.2s  compact.py:__init__ < operators.py:_assemble_linear_hypersingular_matrix < cpu.py:call < metrics.py:measured
+     11      0.2s  hierarchical.py:compress < inverse.py:compress_block < inverse.py:build < inverse.py:build
+-- leaf frames
+  12166    243.3s  far.py:run:229
+    807     16.1s  polynomial_quadrature.py:_kernels:484
+    466      9.3s  far.py:scatter_tile:133
+    443      8.9s  fromnumeric.py:_wrapreduction:83
+    418      8.4s  operators.py:blocks:1047
+    371      7.4s  coefficients.py:prepare_columns:89
+    351      7.0s  einsumfunc.py:einsum:1610
+    347      6.9s  _linalg.py:norm:2805
+    336      6.7s  polynomial_quadrature.py:_kernels:488
+    293      5.9s  operators.py:blocks:1057
+    217      4.3s  operators.py:blocks:1065
+    167      3.3s  operators.py:blocks:1048
+    159      3.2s  shape_base.py:stack:465
+    147      2.9s  operators.py:_integrate_linear_pairs_box_sk_batched:288
+    138      2.8s  far.py:buffer:220
+    135      2.7s  operators.py:_far_tile:3230
+    123      2.5s  _decomp_qr.py:safecall:21
+    121      2.4s  operators.py:_far_tile:3228
+    117      2.3s  operators.py:_far_tile:3338
+    108      2.2s  operator.py:group:569
+     87      1.7s  operators.py:_shared_endpoints:2734
+     81      1.6s  coefficients.py:prepare_columns:94
+     78      1.6s  coefficients.py:prepare_columns:96
+     76      1.5s  coefficients.py:prepare_columns:93
+     75      1.5s  operators.py:_far_tile:3344
+     73      1.5s  _linalg.py:norm:2804
+     72      1.4s  _common.py:open_binary:682
+     66      1.3s  operators.py:blocks:1061
+     64      1.3s  operators.py:_far_tile:3351
+     63      1.3s  operators.py:_far_tile:3229
+     62      1.2s  coefficients.py:prepare_columns:97
+     60      1.2s  operators.py:scatter_chunks:3462
+     56      1.1s  operators.py:_far_tile:3231
+     55      1.1s  operators.py:_integrate_linear_pairs_box_sk_batched:325
+     55      1.1s  _decomp_lu.py:_lu_solve:210
+     54      1.1s  operators.py:_integrate_linear_pairs_box_sk_batched:289
+     49      1.0s  _compressed.py:_matmul_multivector:408
+     46      0.9s  operators.py:_far_tile:3235
+     45      0.9s  operators.py:blocks:1051
+     45      0.9s  operators.py:_integrate_linear_pairs_box_sk_batched:329
+         20481726 function calls (20038059 primitive calls) in 406.339 seconds
+
+   Ordered by: cumulative time
+   List reduced from 2340 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      664    0.006    0.000  421.962    0.635 threading.py:1059(join)
+      664    0.036    0.000  421.913    0.635 {method 'join' of '_thread._ThreadHandle' objects}
+      5/1    0.000    0.000  406.372  406.372 preparation.py:111(call)
+      4/1    0.000    0.000  406.371  406.371 options.py:827(call)
+      4/1    0.000    0.000  406.371  406.371 options.py:609(invoke_configured)
+      4/1    0.000    0.000  406.350  406.350 options.py:732(invoke)
+      4/1    0.000    0.000  406.349  406.349 metrics.py:237(measured)
+        1    0.000    0.000  406.348  406.348 metrics.py:148(finish)
+    664/1    0.017    0.000  406.345  406.345 threading.py:1001(_bootstrap)
+    664/1    0.029    0.000  406.345  406.345 threading.py:1028(_bootstrap_inner)
+    664/1    0.043    0.000  406.345  406.345 threading.py:984(run)
+        1    0.000    0.000  406.345  406.345 metrics.py:117(poll)
+      4/1    0.000    0.000  406.345  406.345 cpu.py:212(call)
+      4/1    0.000    0.000  406.344  406.344 failure.py:81(invoke)
+        1    0.000    0.000  406.344  406.344 solver.py:4375(solve_monostatic_rcs_2d_survey)
+        1    0.000    0.000  406.340  406.340 session.py:92(call)
+        1    0.000    0.000  406.339  406.339 solver.py:3457(solve_monostatic_rcs_2d)
+        2    0.001    0.001  405.667  202.833 solver.py:2190(solve_monostatic_rcs_2d_single_polarization)
+   3256/4    0.254    0.000  405.335  101.334 metrics.py:225(measured)
+        2    0.000    0.000  405.333  202.667 thin_layer.py:200(solve_thin_layer_fields)
+        2    0.000    0.000  398.768  199.384 runtime.py:580(thin)
+        2    0.000    0.000  398.768  199.384 runtime.py:347(native)
+        2    0.005    0.003  389.738  194.869 runtime.py:333(build)
+     2176    0.048    0.000  381.880    0.175 coefficients.py:54(primitive)
+     2176    0.027    0.000  381.631    0.175 coefficients.py:66(_primitive)
+        4    0.001    0.000  380.809   95.202 operator.py:235(__init__)
+        2    0.000    0.000  380.804  190.402 operator.py:285(assemble_tiles)
+     2176    0.254    0.000  379.012    0.174 cpu.py:289(call)
+        5    0.131    0.026  369.656   73.931 contextlib.py:571(__exit__)
+        2    0.000    0.000  369.655  184.828 operator.py:217(__exit__)
+        2    0.000    0.000  369.655  184.828 contextlib.py:625(close)
+30976/28200    3.850    0.000  356.790    0.013 profiling.py:49(measured)
+     2176    0.999    0.000  339.647    0.156 operators.py:2953(_assemble_multi)
+     2176    0.462    0.000  284.124    0.131 operators.py:2378(_run_ordered_tiles)
+     1632    0.114    0.000  268.228    0.164 operators.py:2633(_assemble_linear_operator_matrices_multi)
+13312/11904    0.309    0.000  262.795    0.022 operators.py:2402(run)
+      544    4.282    0.008  133.942    0.246 coefficients.py:79(prepare_columns)
+13312/11904    6.818    0.001   90.572    0.008 operators.py:3208(_far_tile)
+13312/11973    0.332    0.000   88.894    0.007 far.py:192(far_block)
+13312/11983   89.530    0.007   86.520    0.007 far.py:223(run)
+     2176    0.901    0.000   85.564    0.039 operators.py:2771(_near_pair_blocks)
+      544    0.039    0.000   84.984    0.156 operators.py:3677(_assemble_linear_hypersingular_matrix)
+    10880    0.555    0.000   81.937    0.008 polynomial_quadrature.py:268(map_checked)
+4352/4224    0.161    0.000   41.073    0.010 operators.py:2844(integrate_touching)
+4352/4224    0.788    0.000   38.731    0.009 operators.py:1016(_integrate_linear_touching_pairs_sk_batched)
+
+
+         20481726 function calls (20038059 primitive calls) in 406.339 seconds
+
+   Ordered by: internal time
+   List reduced from 2340 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+132496/574  163.087    0.001   11.352    0.020 {method 'acquire' of '_thread.lock' objects}
+13312/11983   89.530    0.007   86.520    0.007 far.py:223(run)
+     6528   19.093    0.003   19.180    0.003 polynomial_quadrature.py:477(_kernels)
+258099/256647   14.554    0.000   14.582    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+4352/4224   13.932    0.003   27.996    0.007 operators.py:1046(blocks)
+28170/147   13.667    0.000   11.589    0.079 threading.py:641(wait)
+13312/11904    6.818    0.001   90.572    0.008 operators.py:3208(_far_tile)
+     2176    6.263    0.003   16.667    0.008 operators.py:227(_integrate_linear_pairs_box_sk_batched)
+    26624    6.039    0.000    7.733    0.000 far.py:81(scatter_tile)
+3461/3398    5.965    0.002    6.093    0.002 {built-in method numpy._core._multiarray_umath.c_einsum}
+31255/142    5.623    0.000   11.388    0.080 threading.py:327(wait)
+      544    4.282    0.008  133.942    0.246 coefficients.py:79(prepare_columns)
+30976/28200    3.850    0.000  356.790    0.013 profiling.py:49(measured)
+113422/112528    3.623    0.000    3.942    0.000 {built-in method numpy.zeros}
+     1090    3.528    0.003    3.528    0.003 {method 'solve' of 'SuperLU' objects}
+8718/8716    3.032    0.000    3.075    0.000 shape_base.py:378(stack)
+   333448    2.024    0.000    2.024    0.000 {built-in method numpy.asarray}
+    51753    1.993    0.000    7.490    0.000 _linalg.py:2599(norm)
+  1132500    1.093    0.000    2.106    0.000 <frozen posixpath>:166(basename)
+     1203    1.036    0.001    1.066    0.001 _decomp_qr.py:13(safecall)
+     2176    0.999    0.000  339.647    0.156 operators.py:2953(_assemble_multi)
+     1088    0.960    0.001    1.337    0.001 operators.py:548(_single_layer_self_blocks_exact_many)
+ 1839/145    0.943    0.001    0.491    0.003 hierarchical.py:378(solve_into)
+     2176    0.901    0.000   85.564    0.039 operators.py:2771(_near_pair_blocks)
+4352/4224    0.788    0.000   38.731    0.009 operators.py:1016(_integrate_linear_touching_pairs_sk_batched)
+     1839    0.781    0.000    0.787    0.000 _decomp_lu.py:192(_lu_solve)
+     1090    0.757    0.001    0.757    0.001 {built-in method scipy.sparse._sparsetools.csr_matvecs}
+    30434    0.731    0.000    0.940    0.000 _stride_tricks_impl.py:373(_broadcast_to)
+     4352    0.731    0.000    1.115    0.000 operators.py:2712(_shared_endpoints)
+42000/41999    0.717    0.000    0.804    0.000 {built-in method _io.open}
+    90479    0.615    0.000    0.615    0.000 {method 'ravel' of 'numpy.ndarray' objects}
+    10880    0.555    0.000   81.937    0.008 polynomial_quadrature.py:268(map_checked)
+  2195615    0.488    0.000    0.488    0.000 {method 'append' of 'list' objects}
+    26447    0.481    0.000    0.481    0.000 {built-in method posix.cpu_count}
+     2176    0.463    0.000    0.563    0.000 operators.py:798(_divide_nonzero)
+     2176    0.462    0.000  284.124    0.131 operators.py:2378(_run_ordered_tiles)
+     80/5    0.454    0.006    0.025    0.005 operator.py:563(group)
+35863/35836    0.420    0.000    0.492    0.000 numeric.py:97(zeros_like)
+     2176    0.385    0.000    2.369    0.001 operators.py:2517(_near_fixed_order_positions)
+  1561099    0.364    0.000    0.394    0.000 {built-in method builtins.isinstance}
+  1132523    0.351    0.000    0.548    0.000 <frozen posixpath>:42(_get_sep)
+    26624    0.350    0.000    8.767    0.000 scatter.py:65(scatter_tile)
+199698/199680    0.339    0.000    0.340    0.000 {built-in method numpy.ascontiguousarray}
+13312/11973    0.332    0.000   88.894    0.007 far.py:192(far_block)
+241380/241038    0.329    0.000    0.359    0.000 {built-in method builtins.abs}
+
+
