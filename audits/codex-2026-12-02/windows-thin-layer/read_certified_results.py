@@ -41,6 +41,7 @@ def main():
     parser.add_argument("candidate_log", type=Path)
     parser.add_argument("final_log", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--strips-log", type=Path, help="complete Actions log for the disconnected strips")
     args = parser.parse_args()
     report = {
         "main_product": "043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0",
@@ -53,6 +54,9 @@ def main():
         "final_workflow_id": 46977999570,
         "final": collect(args.final_log),
     }
+    if args.strips_log:
+        report["strips_workflow_id"] = 46978953163
+        report["strips"] = collect(args.strips_log)
     args.output.write_text(json.dumps(report, indent=2) + "\n")
 
 
