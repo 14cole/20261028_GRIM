@@ -1,0 +1,88 @@
+{
+  "workflow": 46926436423,
+  "product": "5fe7469db28724e3299f372304b3a47ffe1fc8ca",
+  "runs": {
+    "baseline_serial": {
+      "case": "baseline_serial",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 300.0,
+      "free_initial_mib": 300.0,
+      "free_min_mib": 113.18359375,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": "sequential",
+      "peak_procs": 2,
+      "pool_counters": {},
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": 1,
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 407.04296875,
+      "unique_observed_disk_users": 1,
+      "walls": 23.582107506,
+      "workers": null
+    },
+    "baseline_tight_two": {
+      "case": "baseline_tight_two",
+      "completed_ghz": [],
+      "cpu_budget": 4,
+      "free_final_mib": 300.0,
+      "free_initial_mib": 300.0,
+      "free_min_mib": 113.18359375,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": null,
+      "peak_procs": 4,
+      "pool_counters": {},
+      "recovery_state": "failed",
+      "remaining_files": [],
+      "requested_workers": 2,
+      "status": "raised",
+      "summed_peak_tree_rss_mib": 801.671875,
+      "unique_observed_disk_users": 1,
+      "walls": 11.622443689000008,
+      "workers": null,
+      "error": "OSError Insufficient temporary disk space for full original-matrix residuals."
+    },
+    "baseline_funded_two": {
+      "case": "baseline_funded_two",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 600.0,
+      "free_initial_mib": 600.0,
+      "free_min_mib": 226.3671875,
+      "max_simultaneous_disk_users": 2,
+      "maximum_active_workers": 2,
+      "mode": "parallel",
+      "peak_procs": 4,
+      "pool_counters": {
+        "units_lost_to_worker_failure": 0
+      },
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": 2,
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 935.0859375,
+      "unique_observed_disk_users": 2,
+      "walls": 21.20157893299998,
+      "workers": 2,
+      "normalized_field_error": {
+        "TE": [
+          8.144819092968047e-14,
+          6.079119544447242e-14
+        ],
+        "TM": [
+          6.918870105317267e-16,
+          1.139461868031948e-15
+        ]
+      }
+    }
+  }
+}
