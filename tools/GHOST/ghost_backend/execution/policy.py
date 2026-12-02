@@ -5,6 +5,27 @@ the measured dense preference on small/medium systems. Both desktop and
 execution-node scheduling use it.
 """
 import math
+from ghost_backend.execution.runtime import ScopedValue
+
+_LAYER_LU_ATTEMPT = ScopedValue('ghost_required_in_memory_layer_lu', False)
+
+
+def layer_lu_attempt(selection, mode):
+    """Limit the special Automatic preference to the attempt that earned it."""
+    active = (_LAYER_LU_ATTEMPT.get() if selection is None else
+              selection.get('ranking', {}).get('nonlocal_layer_lu_preference', False))
+    return _LAYER_LU_ATTEMPT.override(mode == 'dense' and active)
+
+
+def layer_lu_required():
+    return _LAYER_LU_ATTEMPT.get()
+
+
+def check_layer_lu_attempt(plan):
+    if layer_lu_required() and (not plan.get('nonlocal_layer_in_memory_lu') or
+            plan['peak_bytes'] > (1.-AUTOMATIC_MEMORY_MARGIN) * plan['capacity_bytes']):
+        raise MemoryError('Automatic thin-layer Dense LU no longer fits its in-memory plan with headroom.')
+
 
 MODEL = 'stage_work_v6'
 BACKENDS = ('dense', 'compressed')
@@ -19,6 +40,13 @@ def rank_automatic(candidates, budget_gib, unknowns, *, diagnostics=None, margin
     decision = {}
     ranked = rank_candidates(candidates, budget_gib, margin, diagnostics=decision, prefer_dense=False)
     preferred = 'dense' if int(unknowns) < AUTOMATIC_DENSE_LIMIT else 'compressed'
+    if (preferred == 'compressed' and decision['margin_applied'] and len(ranked) == 2
+            and candidates['dense'].get('nonlocal_layer_in_memory_lu') is True
+            and candidates['compressed']['peak_gb'] <= candidates['dense']['peak_gb']):
+        # Frequency and batch workers only retain a retry that fits the peak
+        # of the chosen backend. Keep Compressed funded if Dense loses RAM.
+        preferred = 'dense'
+        decision['nonlocal_layer_lu_preference'] = True
     if preferred in ranked:
         ranked.remove(preferred)
         ranked.insert(0, preferred)
@@ -156,6 +184,8 @@ def rank_candidates(candidates, budget_gib, margin=.2, *, diagnostics=None, pref
 
 def ranking_reason(decision):
     """Describe the actual policy, independently of the source of its costs."""
+    if decision.get('nonlocal_layer_lu_preference'):
+        return 'Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.'
     if decision.get('policy') == 'memory_and_size_v1':
         return ('Automatic memory-and-size policy selected {} at {} unknowns; '
                 'dense preference is below {} unknowns, subject to RAM admission.').format(

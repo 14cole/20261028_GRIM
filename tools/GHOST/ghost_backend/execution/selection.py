@@ -15,6 +15,13 @@ def rank_forecast(result, budget, diagnostics=None):
     if result.get('automatic_policy'):
         from ghost_backend.execution.policy import rank_automatic
         result['objective'] = 'memory_and_size'
+        dense = result['candidates'].get('dense')
+        if dense is not None:
+            if all(r.get('backend_memory_plans', {}).get('dense', {}).get('nonlocal_layer_in_memory_lu') is True
+                   for r in result['meshes']):
+                dense['nonlocal_layer_in_memory_lu'] = True
+            else:
+                dense.pop('nonlocal_layer_in_memory_lu', None)
         size = max(row['unknowns'] for row in result['meshes'])
         return rank_automatic(result['candidates'], budget, size, diagnostics=diagnostics)
     return rank_candidates(result['candidates'], budget, diagnostics=diagnostics)

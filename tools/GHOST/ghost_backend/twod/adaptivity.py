@@ -119,7 +119,9 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         scale, solver_kwargs.get('mesh_reference_ghz'), coarsening=initial_coarsening)
     policy = validate_mesh_convergence_policy(mesh_convergence_policy)
 
+    from ghost_backend.execution.policy import layer_lu_attempt
     def reference_solve(reselect):
+        fallback_selection = None
         fallback_options = dict(options, mesh_strategy='global', basis_order=1)
         if reselect and automatic_backend_requested():
             from ghost_backend.execution.selection import select_backend
@@ -131,7 +133,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             notice = fallback_selection.get('resource_adjustment', {}).get('notice')
             if notice and progress_callback is not None:
                 progress_callback(0, 1, notice)
-        with execution_scope(fallback_options):
+        with execution_scope(fallback_options), layer_lu_attempt(fallback_selection, fallback_options['factorization']):
             result = s._run_certified_2d_pair_impl(low_level_solver, geometry_snapshot, solver_kwargs,
                 policy, progress_callback, shared_discretization_caches)
             from ghost_backend.execution.cpu import configured_batch_size
@@ -228,7 +230,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             try:
                 # Only the cubic solution can drive the next refinement. The
                 # quadratic pass is retained solely for the full-field check.
-                with execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None):
+                with execution_scope(selected_options), layer_lu_attempt(selection, mode), \
+                        _INDICATORS.override(indicators if degree > 2 else None):
                     result = low_level_solver(**kwargs)
                 break
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:

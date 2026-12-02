@@ -730,6 +730,7 @@ def configured_execution(function):
             bound.arguments['solver_method']='experimental_cpu'
             args,kwargs=bound.args,bound.kwargs
         def invoke():
+            from ghost_backend.execution.policy import layer_lu_attempt
             nonlocal value,selection
             from ghost_backend.execution.errors import BackendNumericalError
             from ghost_backend.execution.selection import request_selection_scope, current_request_selection
@@ -744,7 +745,7 @@ def configured_execution(function):
                 value=dict(value,factorization=mode)
                 attempt_start=time.perf_counter()
                 try:
-                    with execution_scope(value), request_selection_scope(forecast):
+                    with execution_scope(value), request_selection_scope(forecast), layer_lu_attempt(selection, mode):
                         result=function(*args,**kwargs)
                 except (MemoryError,BackendNumericalError,LinAlgError) as exc:
                     if selection is None or index == len(modes)-1:

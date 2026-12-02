@@ -1707,13 +1707,19 @@ def _estimate_memory_gb(
     from ghost_backend.twod.polynomial_quadrature import MOMENT_CACHE_BYTES
     extra += resources.get('moment_cache_bytes', MOMENT_CACHE_BYTES if resources.get('basis_width', 2) > 2 else 0)
     from ghost_backend.compressed.worker_pool import retained_bytes as retained_worker_bytes
+    eligible = (not gpu and factorization in ('dense', 'auto') and not hierarchical_default
+                and requested_precision() == 'double' and kind in
+                ('robin', 'te_robin', 'single_dielectric', 'multi_region', 'sheet',
+                 'mixed_sheet_pec', 'thin_dielectric_layer'))
     plan = dense_forecast(d, count, batch, assembly, solve,
-        extra + count*4096 + retained_worker_bytes(),
-        eligible=(not gpu and factorization in ('dense', 'auto') and not hierarchical_default
-                  and requested_precision() == 'double' and kind in
-                  ('robin', 'te_robin', 'single_dielectric', 'multi_region', 'sheet',
-                   'mixed_sheet_pec', 'thin_dielectric_layer')),
+        extra + count*4096 + retained_worker_bytes(), eligible=eligible,
         submission=submission_planning, execution=activate_memory_plan)
+    if (eligible and resources.get('fully_nonlocal_thin_layer') and d == 2*n
+            and plan['residual_storage'] == 'memory' and plan['residual_storage_requested'] != 'disk'):
+        plan['nonlocal_layer_in_memory_lu'] = True
+    if activate_memory_plan:
+        from ghost_backend.execution.policy import check_layer_lu_attempt
+        check_layer_lu_attempt(plan)
     if 'assembly_direct_destinations' in resources:
         plan['assembly_ownership'] = {key: resources[key] for key in
             ('assembly_operator_entries', 'assembly_direct_destinations',
@@ -2072,6 +2078,8 @@ def _dense_formulation_resources(
         system_dofs = 2 * nnodes
         if thin_parameters is not None:
             eps, mu, thickness = thin_parameters
+            if thickness*(eps-1) != 0 and thickness*(mu-1) != 0:
+                storage['fully_nonlocal_thin_layer'] = True
             if (mu if pol == 'TM' else eps) == 1:
                 system_dofs = nnodes
             if eps == 1 and mu == 1:
