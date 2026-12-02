@@ -1,6 +1,7 @@
 """Bounded batch throughput planning from reusable per-frequency forecasts."""
 import math
 from itertools import product
+from ghost_backend.execution.dense_memory import MODEL as DENSE_MEMORY_MODEL
 from ghost_backend.execution.policy import BACKENDS, MODEL, available_candidates
 from ghost_backend.execution.options import blas_thread_reservation
 
@@ -28,7 +29,20 @@ def combine_channels(plans, n_angles, fine_factor):
         if 'dense' in modes and all((p['backend_candidates']['dense'].get('memory_estimate') or {})
                                      .get('nonlocal_layer_in_memory_lu') is True for p in plans):
             result['backend_candidates']['dense']['nonlocal_layer_in_memory_lu'] = True
+    elif all((p.get('memory_estimate') or {}).get('model') == DENSE_MEMORY_MODEL
+             and p['memory_estimate'].get('submission_planning') for p in plans):
+        result['peak_model'] = DENSE_MEMORY_MODEL
     return result
+
+
+def fixed_dense_reservations(records, budget_gb):
+    """Only current Dense forecasts funded by the dispatcher become worker limits.
+
+    Older schedules only estimated a peak. A unit larger than the node's
+    scheduling budget may still run alone under its normal live RAM checks.
+    """
+    return {r['unit']: r['peak_gb'] for r in records
+            if r.get('peak_model') == DENSE_MEMORY_MODEL and 0 < r['peak_gb'] <= budget_gb}
 
 
 def _thread_reservations(records, cores, workers, budget, options):
