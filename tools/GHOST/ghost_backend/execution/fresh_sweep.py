@@ -4,13 +4,16 @@ from contextlib import ExitStack
 
 
 def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2d',
-              frequency_workers='auto', recovery=None):
+              frequency_workers='auto', recovery=None, on_frequency_complete=None):
     """Compute every requested frequency without reusing earlier runs.
 
     Matrix and geometry sharing within this invocation is still allowed. A
     later invocation always calls the numerical solver again, including after
     cancellation. With recovery, completed fields are saved in this run's
     unique folder; otherwise the API returns its normal in-memory result.
+    The optional on_frequency_complete(frequency, result) callback runs in
+    the parent after each successful frequency. A spawned recovery worker
+    leaves result as None; its verified record can be read from recovery.
     Existing disk checkpoints are never consulted.
     """
     from ghost_backend.twod.preparation import preparation_scope, sweep_mesh_scope
@@ -25,7 +28,8 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
                 len(arguments['elevations_deg']), certified, bool(arguments.get('expand_to_360', False)))
             scope.enter_context(_OUTPUT_GB.override(max(reserved, output_reserved_gb())))
         try:
-            result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers, recovery)
+            result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,
+                          recovery, on_frequency_complete)
             if recovery is not None:
                 recovery.status('completed')
             return result
@@ -38,7 +42,8 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
             raise
 
 
-def _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers, recovery=None):
+def _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers, recovery=None,
+         on_frequency_complete=None):
     from ghost_backend.twod.checkpoints import _retained_bytes
     from ghost_backend.twod.solver import _merge_frequency_results, _solve_memory_limit_gb
     from ghost_backend.execution.options import memory_allocation_scope
@@ -56,6 +61,8 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
     check_abort()
     initial_budget = _solve_memory_limit_gb()
     extra = {} if recovery is None else {'recovery_directory':str(recovery.directory)}
+    if on_frequency_complete is not None:
+        extra['on_frequency_complete'] = on_frequency_complete
     parallel = compute_parallel(solve, arguments, None, None, options, precision,
                                 certified, frequency_workers, initial_budget, **extra)
     completed = {} if parallel is None else parallel['unsaved']
@@ -83,6 +90,8 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
         else:
             recovery.save(frequency, result)
         completed_frequencies.add(frequency)
+        if on_frequency_complete is not None:
+            on_frequency_complete(frequency, result)
         profile = result.get('metadata', {}).get('runtime_profile')
         if profile:
             profiles.append(profile)

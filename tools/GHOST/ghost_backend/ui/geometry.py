@@ -1,5 +1,6 @@
 import math
 import copy
+from html import escape
 import threading
 import os
 from pathlib import Path
@@ -16,16 +17,16 @@ from ghost_backend.ui.geometry_inspection import GeometryInspectionMixin
 try:
     from PySide6.QtCore import Qt, Signal, QItemSelectionModel, QThread, QTimer
     from PySide6.QtWidgets import (
-        QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
+        QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
-        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+        QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
     )
 except ImportError:
     from PySide2.QtCore import Qt, Signal, QItemSelectionModel, QThread, QTimer  # type: ignore
     from PySide2.QtWidgets import (  # type: ignore
-        QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QHBoxLayout,
+        QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
-        QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+        QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
     )
 
 try:
@@ -121,6 +122,68 @@ class _GeometryValidationWorker(QThread):
             self.ready.emit(self.version, result)
         except Exception as exc:
             self.failed.emit(str(exc))
+
+
+class _GeometryValidationDialog(QDialog):
+    locate_row = Signal(int)
+
+    def __init__(self, parent, grouped):
+        super().__init__(parent)
+        self.setWindowTitle("Geometry Validation")
+        self.setAttribute(Qt.WA_DeleteOnClose)
+        errors, warnings = len(grouped["ERROR"]), len(grouped["WARN"])
+        self.summary = (f"{errors} error{'s' if errors != 1 else ''} and "
+                        f"{warnings} warning{'s' if warnings != 1 else ''}."
+                        if errors or warnings else "No errors or warnings.")
+        layout = QVBoxLayout(self)
+        summary_label = QLabel(self.summary)
+        summary_label.setStyleSheet("border: none; background: transparent; font-weight: 600;")
+        layout.addWidget(summary_label)
+        tabs = QTabWidget()
+        layout.addWidget(tabs, 1)
+        first = None
+        for level, title in (("ERROR", "Errors"), ("WARN", "Warnings"), ("INFO", "Information")):
+            findings = grouped[level]
+            if level == "INFO" and not findings:
+                continue
+            page = QTextBrowser()
+            page.setAccessibleName(title)
+            page.setOpenLinks(False)
+            page.anchorClicked.connect(self._follow_row_link)
+            index = tabs.addTab(page, f"{title} ({len(findings)})")
+            if findings:
+                if first is None:
+                    first = index
+                page.ensurePolished()
+                color = page.palette().color(page.foregroundRole()).name()
+                page.document().setDefaultStyleSheet(f"a {{ color: {color}; }}")
+                page.setHtml("".join(self._finding_html(row, message) for _, row, message in findings))
+            else:
+                page.setPlainText(f"No {title.lower()}.")
+        if first is not None:
+            tabs.setCurrentIndex(first)
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        bounds = self.screen().availableGeometry()
+        height = min(460, 210 + 24 * max(map(len, grouped.values())))
+        self.resize(min(700, int(bounds.width() * .9)), min(height, int(bounds.height() * .85)))
+
+    @staticmethod
+    def _finding_html(row, message):
+        prefix = ""
+        if row >= 0:
+            label = f"Row {row + 1}"
+            prefix = f'<a href="#{row}" title="Locate this segment">{label}</a>'
+            if message.startswith(label + " ") or message.startswith(label + ":"):
+                message = message[len(label):]
+            else:
+                prefix += " &mdash; "
+        return "<p>" + prefix + escape(message).replace("\n", "<br>") + "</p>"
+
+    def _follow_row_link(self, url):
+        self.accept()
+        self.locate_row.emit(int(url.fragment()))
 
 
 class GeometryTab(GeometryInspectionMixin, QWidget):
@@ -500,8 +563,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
     def _select_validation_finding(self, row, _column):
         item = self.validation_results.item(row, 0)
-        target = item.data(Qt.UserRole) if item else None
-        if target is not None and 0 <= target < len(self.segments):
+        if item is not None:
+            self._locate_validation_row(item.data(Qt.UserRole))
+
+    def _locate_validation_row(self, target):
+        if 0 <= target < len(self.segments):
             if not self._inspection_row_matches(target):
                 self.cmb_material_isolation.setCurrentIndex(0)
             self.table.selectRow(target)
@@ -2194,7 +2260,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             self.lbl_status.setText('Geometry changed during validation. Validate again for current results.')
             return
         findings, issue_rows = result
-        ordered = sorted(findings, key=lambda f: {"ERROR": 0, "WARN": 1, "INFO": 2}.get(f[0], 3))
+        grouped = {"ERROR": [], "WARN": [], "INFO": []}
+        for finding in findings:
+            grouped[finding[0]].append(finding)
+        ordered = [finding for group in grouped.values() for finding in group]
         self.validation_results.setRowCount(len(ordered))
         for index, (level, source_row, message) in enumerate(ordered):
             for column, value in enumerate((level, str(source_row + 1) if source_row >= 0 else "-", message)):
@@ -2210,29 +2279,12 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._schedule_regions()
         self.canvas.draw_idle()
 
-        errors = [msg for level, _, msg in findings if level == "ERROR"]
-        warns = [msg for level, _, msg in findings if level == "WARN"]
-        infos = [msg for level, _, msg in findings if level == "INFO"]
-
-        summary = (
-            f"Validation complete: {len(errors)} error(s), {len(warns)} warning(s), {len(infos)} info message(s)."
-        )
-        self.lbl_status.setText(summary + " Click a finding to locate it.")
-        detail_lines = errors + warns + infos
-        if detail_lines:
-            max_lines = 30
-            shown = detail_lines[:max_lines]
-            detail_text = "\n".join(shown)
-            if len(detail_lines) > max_lines:
-                detail_text += f"\n... ({len(detail_lines) - max_lines} additional message(s))"
-            message = summary + "\n\n" + detail_text
-        else:
-            message = summary + "\nNo issues found."
-
-        if errors or warns:
-            QMessageBox.warning(self, "Geometry Validation", message)
-        else:
-            QMessageBox.information(self, "Geometry Validation", message)
+        dialog = _GeometryValidationDialog(self, grouped)
+        dialog.locate_row.connect(self._locate_validation_row)
+        self.geometry_changed.connect(dialog.reject)
+        hint = " Click a finding to locate its segment." if any(row >= 0 for _, row, _ in ordered) else ""
+        self.lbl_status.setText(dialog.summary + hint)
+        dialog.open()
 
     def save_geo(self):
         default_name = f"geometry_out{self._last_ext}"

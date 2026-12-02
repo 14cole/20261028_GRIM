@@ -417,6 +417,8 @@ class GeometryAudit:
         for record, key in endpoint_keys.items():
             endpoint_hits.setdefault(key, []).append(record)
 
+        joined_count = 0
+        last_joined_row = -1
         for row, seg in enumerate(self.segments):
             self.checkpoint()
             props = self._ensure_prop_len(seg.properties, 5)
@@ -500,9 +502,8 @@ class GeometryAudit:
                 start_axis = self.mode == "bor" and abs(sx) <= axis_tol
                 end_axis = self.mode == "bor" and abs(ex) <= axis_tol
                 if (start_connected or start_axis) and (end_connected or end_axis):
-                    detail = ("ends continue into other segments or meet the rotation axis"
-                              if self.mode == "bor" else "both ends continue into other segments")
-                    findings.append(("INFO", row, f"{label}: open chain; {detail}."))
+                    joined_count += 1
+                    last_joined_row = row
                 elif self._bor_sheet_layout:
                     findings.append(("INFO", row, f"{label}: open BoR sheet; free rim is allowed."))
                 else:
@@ -540,6 +541,12 @@ class GeometryAudit:
                 findings.append(("WARN", row, f"{label}: TYPE {seg_type} typically uses neg_mat=0."))
                 issue_rows.add(row)
 
+
+        if joined_count:
+            subject = "1 segment has" if joined_count == 1 else f"{joined_count} segments have"
+            ends = "joined or on the rotation axis" if self.mode == "bor" else "joined"
+            source_row = last_joined_row if joined_count == 1 else -1
+            findings.append(("INFO", source_row, f"{subject} both ends {ends}."))
 
         global_primitives: 'List[Tuple[int, int, Tuple[float, float, float, float], str]]' = []
         row_type: 'Dict[int, int]' = {}

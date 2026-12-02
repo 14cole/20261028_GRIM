@@ -164,6 +164,7 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     }}
     QLabel#featurePanelIntro {{ font-size: 13px; font-weight: 600; padding: 2px 1px; }}
     QWidget#vehicleAssemblyPanel QLabel {{ border: none; }}
+    QWidget#ghostSolverTab QLabel {{ border: none; background: transparent; }}
     QLabel#featureWorkflowSteps {{
         background: {palette['head_bg']}; color: {palette['text']};
         border: 1px solid {palette['border']}; border-radius: 6px;
@@ -214,11 +215,13 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QLabel#featureSurfaceBindingStatus[bindingState="unchecked"] {{
         background: {warning_bg}; border-left-color: {warning_border};
     }}
-    QPushButton#featureWorkflowAction[primaryAction="true"] {{
+    QPushButton#featureWorkflowAction[primaryAction="true"],
+    QPushButton#ghostRunSolver:enabled {{
         background: {palette['checked_bg']}; color: white;
         border: 1px solid {palette['checked_border']}; font-weight: 600;
     }}
-    QPushButton#featureWorkflowAction[primaryAction="true"]:hover {{
+    QPushButton#featureWorkflowAction[primaryAction="true"]:hover,
+    QPushButton#ghostRunSolver:enabled:hover {{
         border: 2px solid {palette['checked_border']};
     }}
     QLabel#featureContract {{

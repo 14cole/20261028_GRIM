@@ -39,7 +39,16 @@ automatic; completed frequencies are saved for recovery and export. Each
 new run computes fresh results. Geometry and material checks run automatically
 when **Run Solver** is pressed.
 
-Choose **Mesh workflow** on the main Solver screen:
+On the Solver tab, choose the geometry, units, solver, and scattering mode in
+**Model**. Set frequencies and angles in **Sweep**, choose the file destination
+in **Output**, and press **Run Solver**. Each completed frequency adds its curves
+to the plot. The counter beside the progress bar shows how many frequencies have
+finished and stays visible after the run. The full results table and export are
+available when the sweep finishes. If you cancel after a frequency finishes, its
+curves stay on screen. Use **Advanced → Recover Completed Run** to open or export
+the saved partial result.
+
+Open **Advanced → Mesh workflow** to change how GHOST selects and checks the mesh.
 
 - **Solve specified mesh** runs one mesh per frequency using the geometry's
   N values and the sizing, polynomial order, and grading in Advanced.
@@ -50,10 +59,11 @@ Choose **Mesh workflow** on the main Solver screen:
 - **Find converged mesh automatically** explicitly enables the existing
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
-The linear solver is shown below the workflow. In Advanced, choose **Automatic**,
-**Dense**, or **Compressed**. Advanced also contains specified-mesh settings, the
-accuracy/performance report, and boundary-density tools. Switching workflows preserves
-the backend, grading, and manual mesh settings. The comparison target is shown only for checked runs.
+For 2D monostatic runs, **Advanced** also contains the linear solver choice
+(**Automatic**, **Dense**, or **Compressed**), specified-mesh settings, the
+accuracy/performance report, and boundary-density tools. Switching mesh workflows
+preserves the backend, grading, and manual mesh settings. **Comparison target**
+appears in Advanced for workflows that compare meshes.
 A mesh comparison measures numerical agreement, not physical-model validity.
 See [run profiles](RUN_PROFILES.md) for setup details and speed tradeoffs.
 
@@ -62,6 +72,13 @@ and direction reversal. **Add surface material** offers constant impedance,
 CSV impedance, and thin dielectric layers (2D only). Select compatible conductor
 segments and one impedance row to enable **Assign material**. These menus retain
 the existing editing actions without dedicated buttons for each action.
+
+In Geometry, **Validate** opens a report with counted **Errors** and **Warnings**
+tabs. **Information** appears when there are notes, including a single count for
+segments joined at both ends. The report opens on the most severe finding. Scroll
+to read every reported finding or click a row number to locate its segment.
+The geometry checker reports up to 30 intersecting primitive pairs per validation
+and displays a warning when it reaches that limit.
 
 Mouse-wheel scrolling over GHOST dropdowns and numeric fields does not change
 settings, even when focused. Use clicks, typing, or keyboard arrows to edit;
@@ -100,8 +117,8 @@ BoR also has [bounded aspect batches, incident-basis reuse, and experimental
 compressed modal assembly](BOR_PERFORMANCE.md), with separate controls in
 the BoR solver options and local/HPC driver configurations.
 
-In the desktop **Solve Options**, select **BoR** and enter radar **Azimuths**
-and **Elevations**, each as a **Discrete List** or **Start / Stop / Step** sweep.
+In the Solver tab, select **BoR** under **Model**. Under **Sweep**, enter the
+radar **Azimuth** and **Elevation** using **List** or **Range** for each.
 Elevations range from -90 to +90 degrees; azimuths range from 0 to 360 degrees
 without including both 0 and 360. The body axis is horizontal with its nose
 toward azimuth 0. Elevation defaults to 0 for a single horizontal cut.

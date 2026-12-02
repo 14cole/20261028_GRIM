@@ -115,23 +115,35 @@ class RunSetupMixin:
         except Exception as exc:
             self.lbl_run_dimensions.setText(str(exc))
 
-    def _update_run_output_note(self, folder):
+    def _update_run_output_note(self, *_, folder=None):
         if not self.chk_export_after_solve.isChecked():
-            self.run_output_notice.setText('Output: retained in GHOST; use Export Last Result when ready.')
+            self.run_output_notice.setText("Save later with Export Last Result.")
+            self.run_output_notice.setToolTip("")
             return
-        raw=self.edit_output.text().strip()
-        if raw:
-            path=Path(raw).expanduser()
-            if not path.is_absolute():
-                path=folder/path
-            if path.suffix.lower()!='.grim': path=Path(str(path)+'.grim')
-            details=str(path.resolve())
-            note=f'Output: {path.name} in {path.parent.name}.'
-            if path.exists(): note+=' Existing output: replacement will require review at export.'
+        raw = self.edit_output.text().strip()
+        try:
+            if folder is None:
+                source = self.edit_geo_path.text().strip() or getattr(self.geometry_tab, "loaded_path", "")
+                folder = self._default_output_dir(source)
+            if raw:
+                path = folder / Path(raw).expanduser()
+                if path.suffix.lower() != ".grim":
+                    path = Path(str(path) + ".grim")
+                folder = path.parent
+            destination = str(path if raw else folder)
+            existing_file = bool(raw) and path.is_file()
+        except (OSError, ValueError, RuntimeError):
+            self.run_output_notice.setText("Check the geometry and output paths.")
+            self.run_output_notice.setToolTip("")
+            return
+        location = folder.name or str(folder)
+        if self.cmb_scatter_mode.currentData() == "bistatic":
+            note = f"One file per incident angle in {location}."
+        elif raw:
+            note = f"Saves in {location}."
         else:
-            details=str(folder)
-            note=f'Output: a unique timestamped GRIM file in {folder.name}. Hover here for the full folder path.'
-        if self.cmb_scatter_mode.currentData()=='bistatic':
-            note+=' Bistatic runs write a separate file for each incident angle.'
+            note = f"Saves a timestamped file in {location}."
+        if existing_file and self.cmb_scatter_mode.currentData() != "bistatic":
+            note += " You will be asked before replacing the existing file."
         self.run_output_notice.setText(note)
-        self.run_output_notice.setToolTip(details)
+        self.run_output_notice.setToolTip(destination)
