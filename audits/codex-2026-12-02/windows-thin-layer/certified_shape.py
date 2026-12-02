@@ -15,13 +15,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--public", type=Path, required=True)
+    p.add_argument("--shape", choices=("ring", "separated"), default="ring")
     a = p.parse_args()
     print("HOST", json.dumps(dict(system=platform.platform(),physical=psutil.cpu_count(logical=False),
           logical=psutil.cpu_count(), total_ram_gib=psutil.virtual_memory().total/2**30)), flush=True)
     with tempfile.TemporaryDirectory(prefix="ghost-certified-shape-", dir=os.environ.get("RUNNER_TEMP")) as tmp:
         area = Path(tmp)
         geo = area / "derived.geo"
-        make_geometry(a.public, geo, "ring")
+        make_geometry(a.public, geo, a.shape)
         completed = {}
         for mode, cap in [("dense", 1600), ("automatic", 4200)]:
             field = measured(a.root, geo, mode, mode, area, cap, ("--frequency", "3", "--certified"))

@@ -1,0 +1,52 @@
+name: Score certified Automatic on the two disconnected magnetic strips
+on:
+  push:
+    branches: [codex/ghost-magnetic-film-shape-evidence-2026-12-02]
+    paths: ['.github/workflows/certified-magnetic-strips.yml']
+permissions:
+  contents: read
+env:
+  PUBLIC_REVIEW: 969d6aff8ecb84ecd3b9b616faf88ab5a4f75860
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+jobs:
+  numerical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - product: 043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0
+            driver: certified_shape.py
+            options: ''
+          - product: ca0efd96b43e724b633ad1d363b55e269fa03cfd
+            driver: candidate_dispatch.py
+            options: '--workflow certified'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          sparse-checkout: audits/codex-2026-12-02/windows-thin-layer
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: ${{ matrix.product }}
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          path: public-review
+          ref: ${{ env.PUBLIC_REVIEW }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            audits/claude-2026-11-28/thin-layer-review/results/q4/480_ring.geo
+            audits/claude-2026-11-28/thin-layer-review/results/q4/200_two_strips.geo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the shipped requirements and BLAS thread reporter
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt threadpoolctl
+      - name: Measure matched methods, verify both fields and remove temporary outputs
+        run: python evidence/audits/codex-2026-12-02/windows-thin-layer/${{ matrix.driver }} --root product --public public-review/audits/claude-2026-11-28/thin-layer-review/results/q4 --shape separated ${{ matrix.options }}

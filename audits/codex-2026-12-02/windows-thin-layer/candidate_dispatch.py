@@ -44,13 +44,14 @@ def main():
     for name in ("root","public"):
         parser.add_argument("--"+name,type=Path,required=True)
     parser.add_argument("--workflow", choices=("certified", "fixed"), required=True)
+    parser.add_argument("--shape", choices=("ring", "separated"), default="ring")
     a=parser.parse_args()
     print("HOST", json.dumps(dict(system=platform.platform(),physical=psutil.cpu_count(logical=False),
           logical=psutil.cpu_count(),total_ram_gib=psutil.virtual_memory().total/2**30)),flush=True)
     with tempfile.TemporaryDirectory(prefix="ghost-route-dispatch-",dir=os.environ.get("RUNNER_TEMP")) as tmp:
         area=Path(tmp)
         geo=area/"derived.geo"
-        make_geometry(a.public,geo,"ring")
+        make_geometry(a.public,geo,a.shape)
         assert match(a.root,geo,area,a.workflow=="certified"), f"{a.workflow} job did not verify the Dense route"
 
 
