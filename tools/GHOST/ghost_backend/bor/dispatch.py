@@ -792,11 +792,6 @@ def _direct_near_pair_counts(supplied):
         return {}
 
 
-def _resolve_direct_factorization(supplied):
-    """Backend of the first plan for already-meshed public APIs without a snapshot."""
-    return _resolve_direct_plan(supplied)[0]
-
-
 def _resolve_direct_plan(supplied):
     """First ``(factorization, assembly)`` plan of an already-meshed public API call.
 

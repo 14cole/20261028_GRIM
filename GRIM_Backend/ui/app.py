@@ -7,8 +7,6 @@ import sys
 import tempfile
 import uuid
 
-import numpy as np
-
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt, QMimeData, QSettings, QThreadPool, QTimer
@@ -54,9 +52,9 @@ from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.ui.analysis_controls import PlotAnalysisControls, PlotSliderBar
 from GRIM_Backend.ui.image_analysis import ImageAnalysisControls
 from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
-from GRIM_Backend.ui.dataset_sidebar import DatasetSidebar, DatasetTable
+from GRIM_Backend.ui.dataset_sidebar import DatasetSidebar
 from GRIM_Backend.ui.widgets import (
-    ClickableLabel, CollapsibleSection, PlotSettingsPopup, initial_window_size,
+    PlotSettingsPopup, initial_window_size,
 )
 from GRIM_Backend.ui.theme import build_qss
 from GRIM_Backend.ui.plot_workspace import PlotWorkspaceMixin
