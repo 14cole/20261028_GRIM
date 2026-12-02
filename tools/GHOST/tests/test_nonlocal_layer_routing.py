@@ -83,10 +83,9 @@ class TestNonlocalLayerRouting(unittest.TestCase):
             for later in (dict(eligible, nonlocal_layer_in_memory_lu=False), dict(eligible, peak_bytes=81)):
                 with self.assertRaises(MemoryError):
                     policy.check_layer_lu_attempt(later)
-            # A freshly ranked hp mesh can lose the special marker while
-            # the controller retains the original Dense choice. Its actual
-            # execution still has to meet the original in-memory condition.
-            with policy.layer_lu_attempt({}, 'dense', refinement=True):
+            # Thin layers stay on the certified linear pair. Both nested
+            # solves inherit the parent's requirement and each live mesh is checked.
+            with policy.layer_lu_attempt(None, 'dense'):
                 with self.assertRaises(MemoryError):
                     policy.check_layer_lu_attempt(dict(eligible, nonlocal_layer_in_memory_lu=False))
             for ordinary, mode in [({}, 'dense'), (winning, 'compressed')]:
@@ -128,6 +127,9 @@ class TestNonlocalLayerRouting(unittest.TestCase):
                 with patch.object(residual_spool, 'auto_spooled', side_effect=AssertionError('unexpected spool')):
                     result = solve(**args, execution_options=opts)
                 self.assertEqual(result['metadata']['backend_selection']['selected'], 'dense')
+                if strategy == 'adaptive':
+                    self.assertFalse(result['metadata']['adaptive_mesh']['used'])
+                    self.assertIn('Thin-layer', result['metadata']['adaptive_mesh']['reason'])
                 original_copy = residual_spool.copy_for_lu
                 def lost_memory(matrix):
                     if policy.layer_lu_required():
