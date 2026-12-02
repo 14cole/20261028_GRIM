@@ -1,0 +1,109 @@
+name: Windows deployment airfoil sweep
+on:
+  push:
+    branches: [codex/ghost-airfoil-concurrency-study-2026-12-02]
+    paths: ['.github/workflows/airfoil-windows-study.yml']
+permissions:
+  contents: read
+env:
+  STUDY: audits/codex-2026-12-02/airfoil-frequency-concurrency
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+jobs:
+  sweep:
+    runs-on: windows-2025
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 9160d4dccf9992c3243cbd8f6f5a65b06d22dd3d
+          path: release
+      - uses: actions/checkout@v4
+        with:
+          ref: 3fef600ca1c6a9c038eba3db43dce4c4ec3342d4
+          path: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install the packaged requirements and record the Windows machine
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r main/requirements.txt
+          New-Item -ItemType Directory measured
+          python -c "import sys,platform,psutil,numpy,scipy,PySide6; print(sys.version, platform.platform(), platform.machine(), psutil.cpu_count(logical=False),psutil.cpu_count(),psutil.virtual_memory(),numpy.__version__,scipy.__version__,PySide6.__version__); numpy.show_config()" > measured/host.txt
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors | Out-File -Append measured/host.txt
+          Get-Content measured/host.txt
+      - name: Verify shipping native DLLs in each tree
+        run: |
+          foreach ($tree in @("release","main")) {
+            $env:PYTHONPATH = (Resolve-Path "$tree/tools/GHOST").Path
+            python "$env:STUDY/bench/native_status.py" > "measured/$tree-native.json"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python -c "import json,pathlib; p=pathlib.Path('measured'); a,b=(json.loads((p/(x+'-native.json')).read_text(encoding='utf-8-sig'))['native'] for x in ('release','main')); assert all(a[k]['loaded'] and b[k]['loaded'] and a[k]['sha256']==b[k]['sha256'] and b[k]['path'].lower().endswith('.dll') for k in ('near','far','table')); print(b)"
+      - name: Run released GUI airfoil sweep
+        run: |
+          $env:PYTHONPATH = (Resolve-Path "release/tools/GHOST").Path
+          python "$env:STUDY/bench/gui_sweep.py" release measured/release
+      - name: Run merged GUI airfoil sweep
+        run: |
+          $env:PYTHONPATH = (Resolve-Path "main/tools/GHOST").Path
+          python "$env:STUDY/bench/gui_sweep.py" main measured/main
+      - name: Score both fields and the observed CPU and memory ledger
+        run: |
+          python "$env:STUDY/bench/analyze.py" measured/release measured/main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python "$env:STUDY/verify_study.py" measured/release measured/release measured/main > measured/verified.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json; r=json.load(open('measured/verified.json',encoding='utf-8-sig')); assert all(s['count']==3620 and s['certification_and_quality_all_pass'] and s['max_normalized_field_change']<=1e-8 for s in r); print([(s['run'],s['peak_active_distinct_worker_pids'],s['wall_s'],s['sampled_tree_peak_gib'],s['max_normalized_field_change']) for s in r])"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-sweep
+          path: measured/
+          retention-days: 15
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3fef600ca1c6a9c038eba3db43dce4c4ec3342d4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install target dependencies
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+      - name: Run the GHOST tests on merged main
+        env:
+          PYTHONPATH: tools/GHOST
+        run: python -m unittest discover -s tools/GHOST/tests
+  record:
+    needs: sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-airfoil-concurrency-study-2026-12-02
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-sweep
+          path: measured
+      - name: Preserve verified measurements on the research branch
+        run: |
+          set -eu
+          python -m zipfile -c "$STUDY/windows-original.zip" measured
+          git add -f "$STUDY/windows-original.zip"
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m "Archive the Windows deployment airfoil sweep"
+          git push origin HEAD:refs/heads/codex/ghost-airfoil-concurrency-study-2026-12-02
