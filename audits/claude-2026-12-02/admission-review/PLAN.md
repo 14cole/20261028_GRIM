@@ -79,3 +79,13 @@ quality-gate result per frequency.
 ## 3. Cross-check
 
 Only after the above: read PRs #19 and #20 and Codex's tables, compare with my numbers, explain disagreements.
+
+## Amendment, recorded before opening PR #19 / #20 result tables
+
+- Question 2 fixture resized. The 6,000-panel thin layer (12,000 unknowns, budget 11 GiB) did not finish its first frequency in
+  97 minutes serially on this host (run folder kept in `results/q2_6000`), so six complete jobs were not feasible. The fixture is now the
+  same S-shaped thin magnetic layer at 1,500 panels (3,000 unknowns), same four frequencies, budget 3 GiB, batch CPU budget 4.
+  Planner probe (`results/q2/probe_*.json`): at 3 GiB the baseline reserves 1.91 GiB per frequency at width 2 and funds no pool;
+  main reserves 0.70 GiB and funds two. Metric and pass/fail criteria are unchanged.
+- Question 1 gained two fix-validation runs (`F_disk`, `F_disk_2`: main plus `proposed-fix.patch`) and an Automatic-storage pair at a
+  3.5 GiB budget (`S_auto_b35`, `C_auto_b35`).

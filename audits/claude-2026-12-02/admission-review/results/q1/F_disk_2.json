@@ -1,0 +1,1217 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f_fix",
+  "--geo",
+  "results/q1/dense.geo",
+  "--freqs",
+  "2.0,2.2",
+  "--out",
+  "results/q1/F_disk_2",
+  "--storage",
+  "disk",
+  "--tmp",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/tight",
+  "--workers",
+  "auto"
+ ],
+ "pid": 19247,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": 2177.0625,
+ "options": {
+  "version": 1,
+  "factorization": "dense",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/tight",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "disk",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 3,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q1/F_disk_2.runs/run_20261202_094835_06e41c784f8c49aba3977e6715c46bb7",
+ "outcome": "returned",
+ "solve_seconds": 273.92388296800164,
+ "frequency_execution": {
+  "mode": "parallel",
+  "workers": 2,
+  "maximum_active_workers": 2,
+  "cpu_budget": 3,
+  "memory_budget_gib": 13.536591339111329,
+  "peak_reserved_gib": 6.302009582519531,
+  "interpreter_reservation_gib": 1.0,
+  "units_lost_to_worker_failure": 0,
+  "units_deferred_for_scratch_space": 2,
+  "computed_frequencies": 2,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "metadata_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "frequency_metadata",
+  "geometry_units_in",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "operator_cache_scope",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "polynomial_degree_max",
+  "polynomial_degree_min",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_nonfinite_count",
+  "residual_norm_max",
+  "reused_matrix_solve_count",
+  "run_recovery",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "residual_norm_max": 1.7156179493729877e-13,
+ "panel_count": 10000,
+ "dense_largest_system": 10000,
+ "linear_backend": "cpu",
+ "polynomial_degree": 1,
+ "quality_gate": {
+  "certification_scope": "discrete_linear_system_only",
+  "channels": {
+   "HH": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 203.035436469897,
+     "condition_est_max": 203.035436469897,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 5.970347395138831e-16,
+     "warnings_count": 0
+    },
+    "violations": []
+   },
+   "VV": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 1265.528102505468,
+     "condition_est_max": 1265.528102505468,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 1.7156179493729877e-13,
+     "warnings_count": 0
+    },
+    "violations": []
+   }
+  },
+  "mesh_convergence_certified": false,
+  "passed": true,
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "storage_metadata": {},
+ "result_frequencies": [],
+ "recovery_state": "completed",
+ "recovery_error": "",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [
+  "frequency_000001_2GHz.json",
+  "frequency_000001_2GHz.npz",
+  "frequency_000002_2.2GHz.json",
+  "frequency_000002_2.2GHz.npz"
+ ],
+ "recovery_completed_files": [
+  "frequency_000001_2GHz.grim",
+  "frequency_000002_2.2GHz.grim"
+ ],
+ "completed": [
+  [
+   2.0,
+   181.02,
+   false
+  ],
+  [
+   2.2,
+   274.33,
+   false
+  ]
+ ],
+ "wall_seconds": 274.66253349900035,
+ "peak_tree_rss_mib": 3523.09765625,
+ "peak_processes": 4,
+ "timeline": [
+  [
+   0.13,
+   1,
+   42,
+   2177
+  ],
+  [
+   4.74,
+   4,
+   184,
+   2177
+  ],
+  [
+   74.07,
+   4,
+   3506,
+   2148
+  ],
+  [
+   74.12,
+   4,
+   3509,
+   2079
+  ],
+  [
+   74.17,
+   4,
+   3509,
+   2023
+  ],
+  [
+   74.27,
+   4,
+   3509,
+   1913
+  ],
+  [
+   74.38,
+   4,
+   3509,
+   1838
+  ],
+  [
+   74.48,
+   4,
+   3509,
+   1773
+  ],
+  [
+   74.53,
+   4,
+   3509,
+   1689
+  ],
+  [
+   74.59,
+   4,
+   3509,
+   1599
+  ],
+  [
+   74.64,
+   4,
+   3509,
+   1523
+  ],
+  [
+   74.69,
+   4,
+   3509,
+   1420
+  ],
+  [
+   74.75,
+   4,
+   3509,
+   1318
+  ],
+  [
+   74.8,
+   4,
+   3509,
+   1221
+  ],
+  [
+   74.85,
+   4,
+   3509,
+   1153
+  ],
+  [
+   74.9,
+   4,
+   3509,
+   1129
+  ],
+  [
+   75.01,
+   4,
+   3509,
+   1079
+  ],
+  [
+   75.32,
+   4,
+   3509,
+   1009
+  ],
+  [
+   75.48,
+   4,
+   3509,
+   959
+  ],
+  [
+   75.63,
+   4,
+   3509,
+   895
+  ],
+  [
+   75.79,
+   4,
+   3509,
+   825
+  ],
+  [
+   75.95,
+   4,
+   3509,
+   755
+  ],
+  [
+   76.1,
+   4,
+   3509,
+   689
+  ],
+  [
+   76.26,
+   4,
+   3509,
+   623
+  ],
+  [
+   76.42,
+   4,
+   3509,
+   557
+  ],
+  [
+   76.53,
+   4,
+   3509,
+   476
+  ],
+  [
+   76.58,
+   4,
+   3509,
+   427
+  ],
+  [
+   76.63,
+   4,
+   3509,
+   378
+  ],
+  [
+   76.74,
+   4,
+   3509,
+   293
+  ],
+  [
+   76.79,
+   4,
+   3509,
+   198
+  ],
+  [
+   76.84,
+   4,
+   3509,
+   119
+  ],
+  [
+   76.95,
+   4,
+   3509,
+   24
+  ],
+  [
+   78.27,
+   4,
+   455,
+   2177
+  ],
+  [
+   78.38,
+   3,
+   146,
+   2177
+  ],
+  [
+   78.86,
+   2,
+   147,
+   2177
+  ],
+  [
+   106.36,
+   2,
+   1696,
+   2148
+  ],
+  [
+   106.57,
+   2,
+   1705,
+   2095
+  ],
+  [
+   106.67,
+   2,
+   1705,
+   2031
+  ],
+  [
+   106.72,
+   2,
+   1705,
+   1979
+  ],
+  [
+   106.83,
+   2,
+   1705,
+   1897
+  ],
+  [
+   106.93,
+   2,
+   1705,
+   1816
+  ],
+  [
+   106.98,
+   2,
+   1705,
+   1783
+  ],
+  [
+   107.09,
+   2,
+   1705,
+   1697
+  ],
+  [
+   107.14,
+   2,
+   1705,
+   1640
+  ],
+  [
+   107.19,
+   2,
+   1705,
+   1597
+  ],
+  [
+   107.3,
+   2,
+   1705,
+   1497
+  ],
+  [
+   107.35,
+   2,
+   1705,
+   1439
+  ],
+  [
+   107.4,
+   2,
+   1705,
+   1383
+  ],
+  [
+   107.45,
+   2,
+   1705,
+   1335
+  ],
+  [
+   107.61,
+   2,
+   1705,
+   1279
+  ],
+  [
+   107.71,
+   2,
+   1705,
+   1200
+  ],
+  [
+   107.82,
+   2,
+   1705,
+   1125
+  ],
+  [
+   107.92,
+   2,
+   1705,
+   1071
+  ],
+  [
+   108.5,
+   2,
+   1705,
+   1007
+  ],
+  [
+   108.6,
+   2,
+   1705,
+   917
+  ],
+  [
+   108.65,
+   2,
+   1705,
+   885
+  ],
+  [
+   108.76,
+   2,
+   1705,
+   785
+  ],
+  [
+   108.81,
+   2,
+   1705,
+   733
+  ],
+  [
+   108.86,
+   2,
+   1705,
+   685
+  ],
+  [
+   130.31,
+   2,
+   1708,
+   2177
+  ],
+  [
+   154.41,
+   2,
+   1860,
+   2175
+  ],
+  [
+   154.57,
+   2,
+   1860,
+   2085
+  ],
+  [
+   154.68,
+   2,
+   1860,
+   2011
+  ],
+  [
+   154.73,
+   2,
+   1860,
+   1965
+  ],
+  [
+   154.79,
+   2,
+   1860,
+   1919
+  ],
+  [
+   154.94,
+   2,
+   1860,
+   1826
+  ],
+  [
+   155.05,
+   2,
+   1860,
+   1767
+  ],
+  [
+   155.23,
+   2,
+   1860,
+   1707
+  ],
+  [
+   155.34,
+   2,
+   1860,
+   1647
+  ],
+  [
+   155.44,
+   2,
+   1860,
+   1553
+  ],
+  [
+   155.5,
+   2,
+   1860,
+   1517
+  ],
+  [
+   155.6,
+   2,
+   1860,
+   1427
+  ],
+  [
+   155.65,
+   2,
+   1860,
+   1386
+  ],
+  [
+   155.76,
+   2,
+   1860,
+   1339
+  ],
+  [
+   155.87,
+   2,
+   1860,
+   1279
+  ],
+  [
+   156.08,
+   2,
+   1860,
+   1207
+  ],
+  [
+   156.29,
+   2,
+   1860,
+   1149
+  ],
+  [
+   156.56,
+   2,
+   1860,
+   1079
+  ],
+  [
+   157.67,
+   2,
+   1860,
+   1021
+  ],
+  [
+   158.2,
+   2,
+   1860,
+   957
+  ],
+  [
+   158.73,
+   2,
+   1860,
+   893
+  ],
+  [
+   159.27,
+   2,
+   1860,
+   821
+  ],
+  [
+   159.53,
+   2,
+   1860,
+   765
+  ],
+  [
+   159.79,
+   2,
+   1860,
+   679
+  ],
+  [
+   180.97,
+   2,
+   313,
+   2177
+  ],
+  [
+   205.5,
+   2,
+   1859,
+   2139
+  ],
+  [
+   205.55,
+   2,
+   1859,
+   2099
+  ],
+  [
+   205.65,
+   2,
+   1859,
+   2001
+  ],
+  [
+   205.71,
+   2,
+   1859,
+   1943
+  ],
+  [
+   205.76,
+   2,
+   1859,
+   1904
+  ],
+  [
+   205.86,
+   2,
+   1859,
+   1826
+  ],
+  [
+   205.92,
+   2,
+   1859,
+   1786
+  ],
+  [
+   206.02,
+   2,
+   1859,
+   1705
+  ],
+  [
+   206.13,
+   2,
+   1859,
+   1630
+  ],
+  [
+   206.18,
+   2,
+   1859,
+   1597
+  ],
+  [
+   206.29,
+   2,
+   1859,
+   1525
+  ],
+  [
+   206.44,
+   2,
+   1859,
+   1459
+  ],
+  [
+   206.55,
+   2,
+   1859,
+   1407
+  ],
+  [
+   206.65,
+   2,
+   1859,
+   1325
+  ],
+  [
+   206.76,
+   2,
+   1859,
+   1240
+  ],
+  [
+   206.81,
+   2,
+   1859,
+   1185
+  ],
+  [
+   206.91,
+   2,
+   1859,
+   1122
+  ],
+  [
+   207.02,
+   2,
+   1859,
+   1079
+  ],
+  [
+   207.54,
+   2,
+   1859,
+   995
+  ],
+  [
+   207.6,
+   2,
+   1859,
+   941
+  ],
+  [
+   207.7,
+   2,
+   1859,
+   868
+  ],
+  [
+   207.76,
+   2,
+   1859,
+   815
+  ],
+  [
+   207.92,
+   2,
+   1859,
+   732
+  ],
+  [
+   207.97,
+   2,
+   1859,
+   685
+  ],
+  [
+   227.79,
+   2,
+   1839,
+   2177
+  ],
+  [
+   249.98,
+   2,
+   1863,
+   2155
+  ],
+  [
+   250.08,
+   2,
+   1863,
+   2060
+  ],
+  [
+   250.14,
+   2,
+   1863,
+   2001
+  ],
+  [
+   250.19,
+   2,
+   1863,
+   1952
+  ],
+  [
+   250.24,
+   2,
+   1863,
+   1897
+  ],
+  [
+   250.34,
+   2,
+   1863,
+   1806
+  ],
+  [
+   250.39,
+   2,
+   1863,
+   1761
+  ],
+  [
+   250.5,
+   2,
+   1863,
+   1689
+  ],
+  [
+   250.55,
+   2,
+   1863,
+   1631
+  ],
+  [
+   250.6,
+   2,
+   1863,
+   1572
+  ],
+  [
+   250.71,
+   2,
+   1863,
+   1503
+  ],
+  [
+   250.76,
+   2,
+   1863,
+   1467
+  ],
+  [
+   250.97,
+   2,
+   1863,
+   1396
+  ],
+  [
+   251.07,
+   2,
+   1863,
+   1319
+  ],
+  [
+   251.23,
+   2,
+   1863,
+   1240
+  ],
+  [
+   251.28,
+   2,
+   1863,
+   1191
+  ],
+  [
+   251.44,
+   2,
+   1863,
+   1145
+  ],
+  [
+   251.59,
+   2,
+   1863,
+   1079
+  ],
+  [
+   252.17,
+   2,
+   1863,
+   1009
+  ],
+  [
+   252.33,
+   2,
+   1863,
+   956
+  ],
+  [
+   252.59,
+   2,
+   1863,
+   889
+  ],
+  [
+   252.8,
+   2,
+   1863,
+   831
+  ],
+  [
+   253.06,
+   2,
+   1863,
+   763
+  ],
+  [
+   253.27,
+   2,
+   1863,
+   703
+  ],
+  [
+   274.31,
+   2,
+   317,
+   2177
+  ]
+ ],
+ "progress": [
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 282 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 284 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 286 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 288 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 290 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 292 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 294 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 296 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 298 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 300 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 302 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 304 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 306 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 308 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 310 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 312 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 314 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 316 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 318 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 320 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 322 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 324 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 326 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 328 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 330 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 332 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 334 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 336 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 338 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 340 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 342 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 344 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 346 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 348 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 350 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 352 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 354 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 356 deg"
+  ],
+  [
+   274.28,
+   "HH: Robin-BIE solved 2.2 GHz at 358 deg"
+  ],
+  [
+   274.33,
+   "Frequency 2.2 GHz saved for this run; 2 of 2 complete."
+  ]
+ ],
+ "progress_count": 741,
+ "scratch_free_after_mib": 2177.0625,
+ "scratch_min_free_mib": 1.0546875,
+ "scratch_files_after": [
+  "lost+found"
+ ],
+ "scratch_max_files": 1
+}

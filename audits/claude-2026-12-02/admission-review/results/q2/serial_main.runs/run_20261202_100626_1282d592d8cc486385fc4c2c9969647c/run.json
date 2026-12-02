@@ -1,0 +1,22 @@
+{
+  "certified": false,
+  "created_utc": "2026-12-02T10:06:26.857476+00:00",
+  "exports": [],
+  "frequencies_ghz": [
+    9.0,
+    9.5,
+    10.0,
+    10.5
+  ],
+  "input_files": {
+    "geometry.geo": "7b78c23b0ce0cbdae28205521d6939e5785bf99873ddd57f8e41e71742779326",
+    "geometry_snapshot.json": "7098fbf86653fc95029743e5be3bbe14de01099d1bfa4b9b44c0038b3b34ac94",
+    "request.json": "fdcac40611aac4b6c939cf2f2c696c0eb24a624a3e2dcc8b3f077275c164fc9a"
+  },
+  "input_sha256": "f84e085c7030eced4a4889f1edefdc61d65fb5e72fff40123ed172719c341b16",
+  "run_id": "1282d592d8cc486385fc4c2c9969647c",
+  "schema": "ghost.run-recovery.v1",
+  "solver_kind": "2d",
+  "source_path": "",
+  "state": "running"
+}
