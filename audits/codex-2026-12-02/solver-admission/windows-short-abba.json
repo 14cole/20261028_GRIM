@@ -1,0 +1,1975 @@
+{
+  "host": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "system": "Windows-10-10.0.26100-SP0",
+    "physical": 2,
+    "logical": 4,
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "ram": {
+      "total": 17174360064,
+      "available": 13517193216,
+      "percent": 21.3,
+      "used": 3657166848,
+      "free": 13517193216
+    },
+    "baseline": "63623b730360660df0e0c9bfd77e9a87a16d0834",
+    "candidate": "2db87e4af5acdf5d77123c3022909a7695b7cea8",
+    "configuration": "short-abba"
+  },
+  "runs": [
+    {
+      "run": "A1",
+      "wall_s": 41.68799999999999,
+      "sampled_tree_peak_gib": 1.2176589965820312,
+      "count": 1086,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 3,
+      "peak_concurrent_cpu_grants": 3,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 5.013771006837487,
+      "recorded_budget_gib": 11.388513565063477,
+      "tree_cpu_s": 102.109,
+      "intervals": [
+        {
+          "frequency": 3.0,
+          "pid": 8940,
+          "start": 1.766,
+          "end": 35.922,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 5524,
+          "start": 1.766,
+          "end": 40.828,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 1.0,
+          "pid": 9284,
+          "start": 1.781,
+          "end": 24.953,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        }
+      ],
+      "plans": [
+        {
+          "monotonic": 374.796,
+          "pid": 8788,
+          "event": "plan",
+          "records": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 1.4305347204208374,
+              "cost": 51.10846040277333,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 2.0,
+              "cpus": 1,
+              "memory_gib": 1.1197945475578308,
+              "cost": 28.102483593386665,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 1.0,
+              "cpus": 1,
+              "memory_gib": 0.963441738858819,
+              "cost": 12.325723455786667,
+              "angle_batch_size": 256
+            }
+          ],
+          "args_workers": 3,
+          "budget": 9.888513565063477,
+          "cores": 2
+        }
+      ],
+      "published": [
+        1.0,
+        3.0,
+        2.0
+      ],
+      "frequency": {
+        "1.0": {
+          "backend": "cpu",
+          "panels": 414,
+          "order": 3,
+          "actual_dense_batches": 364,
+          "max_rhs_columns": 1,
+          "solve_wall_s": 22.453586099999995,
+          "stages": {
+            "condition_estimation": 0.10852080000000797,
+            "condition_scaling": 0.05452899999994543,
+            "excitation": 0.5436318000002984,
+            "factorization": 1.4731811000000334,
+            "far_field": 0.100103800000511,
+            "linear_solve": 8.795358100000897,
+            "mesh_certification": 0.00955229999999574,
+            "operators": 7.383974399999886,
+            "rhs_compression": 8.835318999999913,
+            "rhs_solve": 3.803450500000224
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 0.963441738858819
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 26790976,
+              "peak_bytes": 818254760,
+              "phase_bytes": {
+                "assembly": 818254760,
+                "factorization": 704897344,
+                "solve": 704897344
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 791463784,
+              "phase_bytes": {
+                "assembly": 791463784,
+                "factorization": 678106368,
+                "solve": 678106368
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 1,
+              "assembly_tile": 128,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 59969536,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 905828616,
+              "phase_bytes": {
+                "assembly": 905828616,
+                "factorization": 648260096,
+                "solve": 648260096
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8363520,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1936,
+              "temporary_disk_bytes": 59969536
+            }
+          ]
+        },
+        "2.0": {
+          "backend": "cpu",
+          "panels": 640,
+          "order": 3,
+          "actual_dense_batches": 364,
+          "max_rhs_columns": 1,
+          "solve_wall_s": 38.27984939999999,
+          "stages": {
+            "condition_estimation": 0.2390751000000364,
+            "condition_scaling": 0.14746179999997366,
+            "excitation": 0.7337733999995635,
+            "factorization": 4.735932600000012,
+            "far_field": 0.10011289999943074,
+            "linear_solve": 16.760771599999885,
+            "mesh_certification": 0.004660699999988083,
+            "operators": 10.313184800000045,
+            "rhs_compression": 16.797229400000106,
+            "rhs_solve": 7.2011432000001605
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.1197945475578308
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 62346816,
+              "peak_bytes": 891106808,
+              "phase_bytes": {
+                "assembly": 891106808,
+                "factorization": 835196224,
+                "solve": 835196224
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 828759992,
+              "phase_bytes": {
+                "assembly": 828759992,
+                "factorization": 772849408,
+                "solve": 772849408
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 1,
+              "assembly_tile": 128,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 139806976,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 988490872,
+              "phase_bytes": {
+                "assembly": 988490872,
+                "factorization": 728253952,
+                "solve": 728253952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8324096,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 2956,
+              "temporary_disk_bytes": 139806976
+            }
+          ]
+        },
+        "3.0": {
+          "backend": "cpu",
+          "panels": 870,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 33.44219979999997,
+          "stages": {
+            "condition_estimation": 0.3872759999999289,
+            "condition_scaling": 0.2929239000000621,
+            "excitation": 0.2873593000001051,
+            "factorization": 11.004923299999973,
+            "far_field": 0.028717799999867566,
+            "linear_solve": 3.580788699999971,
+            "mesh_certification": 0.005846700000006422,
+            "operators": 13.83196879999997,
+            "rhs_compression": 3.58830260000002,
+            "rhs_solve": 1.712674399999969
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.4305347204208374
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 113720896,
+              "peak_bytes": 1013366848,
+              "phase_bytes": {
+                "assembly": 995879752,
+                "factorization": 1013366848,
+                "solve": 1013366848
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 899645952,
+              "phase_bytes": {
+                "assembly": 882158856,
+                "factorization": 899645952,
+                "solve": 899645952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 255232576,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 1228819968,
+              "phase_bytes": {
+                "assembly": 1107216712,
+                "factorization": 1228819968,
+                "solve": 1228819968
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 3994,
+              "temporary_disk_bytes": 0
+            }
+          ]
+        }
+      },
+      "configured_workers": 3,
+      "budget_cpus": 3
+    },
+    {
+      "run": "A2",
+      "wall_s": 45.65600000000006,
+      "sampled_tree_peak_gib": 1.2135505676269531,
+      "count": 1086,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": true,
+      "max_normalized_field_change": 0.0,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 3,
+      "peak_concurrent_cpu_grants": 3,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 5.013771006837487,
+      "recorded_budget_gib": 11.861334228515625,
+      "tree_cpu_s": 107.078,
+      "intervals": [
+        {
+          "frequency": 1.0,
+          "pid": 8324,
+          "start": 1.625,
+          "end": 26.922,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 3.0,
+          "pid": 8984,
+          "start": 1.625,
+          "end": 38.593,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 8832,
+          "start": 1.625,
+          "end": 44.828,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        }
+      ],
+      "plans": [
+        {
+          "monotonic": 495.187,
+          "pid": 632,
+          "event": "plan",
+          "records": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 1.4305347204208374,
+              "cost": 51.10846040277333,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 2.0,
+              "cpus": 1,
+              "memory_gib": 1.1197945475578308,
+              "cost": 28.102483593386665,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 1.0,
+              "cpus": 1,
+              "memory_gib": 0.963441738858819,
+              "cost": 12.325723455786667,
+              "angle_batch_size": 256
+            }
+          ],
+          "args_workers": 3,
+          "budget": 10.361334228515625,
+          "cores": 2
+        }
+      ],
+      "published": [
+        1.0,
+        3.0,
+        2.0
+      ],
+      "frequency": {
+        "1.0": {
+          "backend": "cpu",
+          "panels": 414,
+          "order": 3,
+          "actual_dense_batches": 364,
+          "max_rhs_columns": 1,
+          "solve_wall_s": 24.550370399999963,
+          "stages": {
+            "condition_estimation": 0.12121659999991152,
+            "condition_scaling": 0.0617994999999496,
+            "excitation": 0.6170365000001539,
+            "factorization": 1.525514699999917,
+            "far_field": 0.10956809999998995,
+            "linear_solve": 10.37958349999883,
+            "mesh_certification": 0.0056013000000803,
+            "operators": 7.372958899999844,
+            "rhs_compression": 10.42409169999894,
+            "rhs_solve": 4.2002094000004035
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 0.963441738858819
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 26790976,
+              "peak_bytes": 818254760,
+              "phase_bytes": {
+                "assembly": 818254760,
+                "factorization": 704897344,
+                "solve": 704897344
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 791463784,
+              "phase_bytes": {
+                "assembly": 791463784,
+                "factorization": 678106368,
+                "solve": 678106368
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 1,
+              "assembly_tile": 128,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 59969536,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 905828616,
+              "phase_bytes": {
+                "assembly": 905828616,
+                "factorization": 648260096,
+                "solve": 648260096
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8363520,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1936,
+              "temporary_disk_bytes": 59969536
+            }
+          ]
+        },
+        "2.0": {
+          "backend": "cpu",
+          "panels": 640,
+          "order": 3,
+          "actual_dense_batches": 364,
+          "max_rhs_columns": 1,
+          "solve_wall_s": 42.46785810000006,
+          "stages": {
+            "condition_estimation": 0.24024569999994583,
+            "condition_scaling": 0.15249289999991333,
+            "excitation": 0.8335821999985455,
+            "factorization": 4.982167299999958,
+            "far_field": 0.10826520000171058,
+            "linear_solve": 20.509062499999743,
+            "mesh_certification": 0.004720099999985905,
+            "operators": 9.96435750000012,
+            "rhs_compression": 20.551049399999556,
+            "rhs_solve": 7.985123199999123
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.1197945475578308
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 62346816,
+              "peak_bytes": 891106808,
+              "phase_bytes": {
+                "assembly": 891106808,
+                "factorization": 835196224,
+                "solve": 835196224
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 828759992,
+              "phase_bytes": {
+                "assembly": 828759992,
+                "factorization": 772849408,
+                "solve": 772849408
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 1,
+              "assembly_tile": 128,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 139806976,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 988490872,
+              "phase_bytes": {
+                "assembly": 988490872,
+                "factorization": 728253952,
+                "solve": 728253952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8324096,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 2956,
+              "temporary_disk_bytes": 139806976
+            }
+          ]
+        },
+        "3.0": {
+          "backend": "cpu",
+          "panels": 870,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 36.18754409999997,
+          "stages": {
+            "condition_estimation": 0.4177994999998873,
+            "condition_scaling": 0.2744062000001577,
+            "excitation": 0.32880950000003395,
+            "factorization": 11.719087699999989,
+            "far_field": 0.032677499999977044,
+            "linear_solve": 4.069114200000058,
+            "mesh_certification": 0.010899700000095436,
+            "operators": 14.978122799999937,
+            "rhs_compression": 4.078386600000044,
+            "rhs_solve": 1.9894108000000301
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.4305347204208374
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 113720896,
+              "peak_bytes": 1013366848,
+              "phase_bytes": {
+                "assembly": 995879752,
+                "factorization": 1013366848,
+                "solve": 1013366848
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 899645952,
+              "phase_bytes": {
+                "assembly": 882158856,
+                "factorization": 899645952,
+                "solve": 899645952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 255232576,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 1228819968,
+              "phase_bytes": {
+                "assembly": 1107216712,
+                "factorization": 1228819968,
+                "solve": 1228819968
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 3994,
+              "temporary_disk_bytes": 0
+            }
+          ]
+        }
+      },
+      "configured_workers": 3,
+      "budget_cpus": 3
+    },
+    {
+      "run": "B1",
+      "wall_s": 34.264999999999986,
+      "sampled_tree_peak_gib": 1.185821533203125,
+      "count": 1086,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": false,
+      "max_normalized_field_change": 1.806015513565266e-14,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          4.061028353894322e-15,
+          3.4607958442193043e-15
+        ],
+        [
+          1.806015513565266e-14,
+          1.3973562470180821e-14
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 3,
+      "peak_concurrent_cpu_grants": 3,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 5.013771006837487,
+      "recorded_budget_gib": 11.813042449951173,
+      "tree_cpu_s": 71.422,
+      "intervals": [
+        {
+          "frequency": 3.0,
+          "pid": 4860,
+          "start": 1.64,
+          "end": 33.453,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 1.0,
+          "pid": 7244,
+          "start": 1.656,
+          "end": 15.359,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 2.0,
+          "pid": 8620,
+          "start": 1.656,
+          "end": 22.671,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        }
+      ],
+      "plans": [
+        {
+          "monotonic": 423.281,
+          "pid": 2536,
+          "event": "plan",
+          "records": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 1.4305347204208374,
+              "cost": 51.10846040277333,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 2.0,
+              "cpus": 1,
+              "memory_gib": 1.1197945475578308,
+              "cost": 28.102483593386665,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 1.0,
+              "cpus": 1,
+              "memory_gib": 0.963441738858819,
+              "cost": 12.325723455786667,
+              "angle_batch_size": 256
+            }
+          ],
+          "args_workers": 3,
+          "budget": 10.313042449951173,
+          "cores": 2
+        }
+      ],
+      "published": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "frequency": {
+        "1.0": {
+          "backend": "cpu",
+          "panels": 414,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 12.954142400000023,
+          "stages": {
+            "condition_estimation": 0.1244373999999766,
+            "condition_scaling": 0.0665056000000277,
+            "excitation": 0.1281547999999475,
+            "factorization": 1.5630692000000863,
+            "far_field": 0.01765690000001996,
+            "linear_solve": 1.1023669000000496,
+            "mesh_certification": 0.008332800000005136,
+            "operators": 7.447694999999953,
+            "rhs_compression": 1.106826500000011,
+            "rhs_solve": 0.528731700000094
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 0.963441738858819
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 26790976,
+              "peak_bytes": 818254760,
+              "phase_bytes": {
+                "assembly": 818254760,
+                "factorization": 704897344,
+                "solve": 704897344
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 791463784,
+              "phase_bytes": {
+                "assembly": 791463784,
+                "factorization": 678106368,
+                "solve": 678106368
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 181,
+              "assembly_tile": 128,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 59969536,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 905828616,
+              "phase_bytes": {
+                "assembly": 905828616,
+                "factorization": 715168256,
+                "solve": 715168256
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8363520,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1936,
+              "temporary_disk_bytes": 59969536
+            }
+          ]
+        },
+        "2.0": {
+          "backend": "cpu",
+          "panels": 640,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 20.313478999999973,
+          "stages": {
+            "condition_estimation": 0.23171979999995074,
+            "condition_scaling": 0.1758522999999741,
+            "excitation": 0.17669039999998404,
+            "factorization": 4.3789897999999425,
+            "far_field": 0.019319399999915277,
+            "linear_solve": 2.031713599999989,
+            "mesh_certification": 0.004777200000035009,
+            "operators": 10.158642100000009,
+            "rhs_compression": 2.036815499999989,
+            "rhs_solve": 0.9606995999999981
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.1197945475578308
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 62346816,
+              "peak_bytes": 891106808,
+              "phase_bytes": {
+                "assembly": 891106808,
+                "factorization": 835196224,
+                "solve": 835196224
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 828759992,
+              "phase_bytes": {
+                "assembly": 828759992,
+                "factorization": 772849408,
+                "solve": 772849408
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 181,
+              "assembly_tile": 128,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 139806976,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 988490872,
+              "phase_bytes": {
+                "assembly": 988490872,
+                "factorization": 830413312,
+                "solve": 830413312
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8324096,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 2956,
+              "temporary_disk_bytes": 139806976
+            }
+          ]
+        },
+        "3.0": {
+          "backend": "cpu",
+          "panels": 870,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 31.109062199999983,
+          "stages": {
+            "condition_estimation": 0.3636579000000211,
+            "condition_scaling": 0.2288808000000131,
+            "excitation": 0.24739969999995992,
+            "factorization": 10.036923599999966,
+            "far_field": 0.027309299999956238,
+            "linear_solve": 3.42897279999994,
+            "mesh_certification": 0.004530499999987114,
+            "operators": 13.076080900000022,
+            "rhs_compression": 3.4362398999999755,
+            "rhs_solve": 1.6778861000000234
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.4305347204208374
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 113720896,
+              "peak_bytes": 1013366848,
+              "phase_bytes": {
+                "assembly": 995879752,
+                "factorization": 1013366848,
+                "solve": 1013366848
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 899645952,
+              "phase_bytes": {
+                "assembly": 882158856,
+                "factorization": 899645952,
+                "solve": 899645952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 255232576,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 1228819968,
+              "phase_bytes": {
+                "assembly": 1107216712,
+                "factorization": 1228819968,
+                "solve": 1228819968
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 3994,
+              "temporary_disk_bytes": 0
+            }
+          ]
+        }
+      },
+      "configured_workers": 3,
+      "budget_cpus": 3
+    },
+    {
+      "run": "B2",
+      "wall_s": 34.42199999999997,
+      "sampled_tree_peak_gib": 1.1831092834472656,
+      "count": 1086,
+      "ordered_frequencies_ghz": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "per_frequency_mesh_and_backend_matches": {
+        "1.0": true,
+        "2.0": true,
+        "3.0": true
+      },
+      "certification_and_quality_all_pass": true,
+      "field_bit_identical": false,
+      "max_normalized_field_change": 1.806015513565266e-14,
+      "normalized_field_change_by_frequency_and_polarization": [
+        [
+          4.061028353894322e-15,
+          3.4607958442193043e-15
+        ],
+        [
+          1.806015513565266e-14,
+          1.3973562470180821e-14
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "peak_active_distinct_worker_pids": 3,
+      "peak_concurrent_cpu_grants": 3,
+      "parent_solved_frequencies": [],
+      "worker_memory_retries": [],
+      "peak_concurrent_reserved_gib_including_pool": 5.013771006837487,
+      "recorded_budget_gib": 11.838403701782227,
+      "tree_cpu_s": 70.92099999999999,
+      "intervals": [
+        {
+          "frequency": 2.0,
+          "pid": 1980,
+          "start": 1.547,
+          "end": 22.375,
+          "cpus": 1,
+          "reserve_gib": 1.1197945475578308,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 3.0,
+          "pid": 9088,
+          "start": 1.547,
+          "end": 33.625,
+          "cpus": 1,
+          "reserve_gib": 1.4305347204208374,
+          "outcome": "worker_end"
+        },
+        {
+          "frequency": 1.0,
+          "pid": 9248,
+          "start": 1.562,
+          "end": 14.75,
+          "cpus": 1,
+          "reserve_gib": 0.963441738858819,
+          "outcome": "worker_end"
+        }
+      ],
+      "plans": [
+        {
+          "monotonic": 459.093,
+          "pid": 8364,
+          "event": "plan",
+          "records": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 1.4305347204208374,
+              "cost": 51.10846040277333,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 2.0,
+              "cpus": 1,
+              "memory_gib": 1.1197945475578308,
+              "cost": 28.102483593386665,
+              "angle_batch_size": 256
+            },
+            {
+              "frequency": 1.0,
+              "cpus": 1,
+              "memory_gib": 0.963441738858819,
+              "cost": 12.325723455786667,
+              "angle_batch_size": 256
+            }
+          ],
+          "args_workers": 3,
+          "budget": 10.338403701782227,
+          "cores": 2
+        }
+      ],
+      "published": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "frequency": {
+        "1.0": {
+          "backend": "cpu",
+          "panels": 414,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 12.458080199999984,
+          "stages": {
+            "condition_estimation": 0.11163480000004711,
+            "condition_scaling": 0.06269280000003619,
+            "excitation": 0.139984400000003,
+            "factorization": 1.377440399999955,
+            "far_field": 0.020069299999875057,
+            "linear_solve": 1.0903500999999665,
+            "mesh_certification": 0.008177399999965473,
+            "operators": 7.344688099999928,
+            "rhs_compression": 1.0949222999999506,
+            "rhs_solve": 0.4873198999999886
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 0.963441738858819
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 26790976,
+              "peak_bytes": 818254760,
+              "phase_bytes": {
+                "assembly": 818254760,
+                "factorization": 704897344,
+                "solve": 704897344
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 26790976,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 791463784,
+              "phase_bytes": {
+                "assembly": 791463784,
+                "factorization": 678106368,
+                "solve": 678106368
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1294,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 181,
+              "assembly_tile": 128,
+              "capacity_bytes": 1034487690,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 59969536,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 905828616,
+              "phase_bytes": {
+                "assembly": 905828616,
+                "factorization": 715168256,
+                "solve": 715168256
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8363520,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 827590152,
+              "submission_planning": false,
+              "system_dofs": 1936,
+              "temporary_disk_bytes": 59969536
+            }
+          ]
+        },
+        "2.0": {
+          "backend": "cpu",
+          "panels": 640,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 20.071062799999993,
+          "stages": {
+            "condition_estimation": 0.2421163000000206,
+            "condition_scaling": 0.14156699999995226,
+            "excitation": 0.2029483999999684,
+            "factorization": 4.358564599999966,
+            "far_field": 0.01914139999979625,
+            "linear_solve": 2.128945999999928,
+            "mesh_certification": 0.005242199999997865,
+            "operators": 9.908773300000064,
+            "rhs_compression": 2.135024699999974,
+            "rhs_solve": 1.0447582999999554
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.1197945475578308
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 62346816,
+              "peak_bytes": 891106808,
+              "phase_bytes": {
+                "assembly": 891106808,
+                "factorization": 835196224,
+                "solve": 835196224
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 62346816,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 828759992,
+              "phase_bytes": {
+                "assembly": 828759992,
+                "factorization": 772849408,
+                "solve": 772849408
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 1974,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": false,
+              "angle_batch_size": 181,
+              "assembly_tile": 128,
+              "capacity_bytes": 1202370240,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 139806976,
+              "memory_recovery": true,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 988490872,
+              "phase_bytes": {
+                "assembly": 988490872,
+                "factorization": 830413312,
+                "solve": 830413312
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 8324096,
+              "residual_storage": "disk",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 961896192,
+              "submission_planning": false,
+              "system_dofs": 2956,
+              "temporary_disk_bytes": 139806976
+            }
+          ]
+        },
+        "3.0": {
+          "backend": "cpu",
+          "panels": 870,
+          "order": 3,
+          "actual_dense_batches": 4,
+          "max_rhs_columns": 181,
+          "solve_wall_s": 31.40794010000002,
+          "stages": {
+            "condition_estimation": 0.3542033999999603,
+            "condition_scaling": 0.221125499999971,
+            "excitation": 0.24914480000006733,
+            "factorization": 10.109814799999981,
+            "far_field": 0.025041600000122344,
+            "linear_solve": 3.256961400000023,
+            "mesh_certification": 0.004571199999986675,
+            "operators": 13.604290099999957,
+            "rhs_compression": 3.2658866000000444,
+            "rhs_solve": 1.5977719000000548
+          },
+          "frequency_grant": {
+            "cpus": 1,
+            "memory_reservation_gib": 1.4305347204208374
+          },
+          "plans": [
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": true,
+              "partner_matrix_bytes": 113720896,
+              "peak_bytes": 1013366848,
+              "phase_bytes": {
+                "assembly": 995879752,
+                "factorization": 1013366848,
+                "solve": 1013366848
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 113720896,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 899645952,
+              "phase_bytes": {
+                "assembly": 882158856,
+                "factorization": 899645952,
+                "solve": 899645952
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 2666,
+              "temporary_disk_bytes": 0
+            },
+            {
+              "allow_optional_partner": true,
+              "angle_batch_size": 181,
+              "assembly_tile": 0,
+              "capacity_bytes": 1536024960,
+              "forecast_is_hard_limit": false,
+              "matrix_bytes": 255232576,
+              "memory_recovery": false,
+              "model": "dense_phase_v1",
+              "paired_assembly": false,
+              "partner_matrix_bytes": 0,
+              "peak_bytes": 1228819968,
+              "phase_bytes": {
+                "assembly": 1107216712,
+                "factorization": 1228819968,
+                "solve": 1228819968
+              },
+              "process_baseline_bytes": 134217728,
+              "process_geometry_bytes": 504057856,
+              "requested_angle_batch_size": 181,
+              "residual_spool_workspace_bytes": 0,
+              "residual_storage": "memory",
+              "residual_storage_requested": "auto",
+              "scratch_available": true,
+              "scratch_checked": true,
+              "scratch_failure": null,
+              "selected_plan_carried": false,
+              "selection_margin_fraction": 0.2,
+              "selection_target_bytes": 1228819968,
+              "submission_planning": false,
+              "system_dofs": 3994,
+              "temporary_disk_bytes": 0
+            }
+          ]
+        }
+      },
+      "configured_workers": 3,
+      "budget_cpus": 3
+    }
+  ],
+  "mean_wall_s": {
+    "A": 43.672000000000025,
+    "B": 34.34349999999998
+  },
+  "wall_change_pct": -21.360368199304002
+}
