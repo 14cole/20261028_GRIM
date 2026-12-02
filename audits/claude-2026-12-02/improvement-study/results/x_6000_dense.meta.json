@@ -1,0 +1,1048 @@
+{
+ "polynomial_degree": 1,
+ "linear_node_count": 6000,
+ "mesh_strategy_used": "global",
+ "source_path": "",
+ "segment_count": 5,
+ "panel_count": 6000,
+ "panel_count_min": 6000,
+ "panel_count_max": 6000,
+ "polarizations": [
+  "VV",
+  "HH"
+ ],
+ "polarization_internal": [
+  "TE",
+  "TM"
+ ],
+ "polarization_mapping": {
+  "VV": "TE",
+  "HH": "TM"
+ },
+ "formulation": "co-polarized 2-D BIE/MoM",
+ "formulations": {
+  "VV": "2D closed Robin combined-potential formulation",
+  "HH": "2D closed Robin combined-potential formulation"
+ },
+ "solver_method": "dense_lu_experimental_cpu",
+ "solver_method_requested": "auto",
+ "residual_norm_max": 2.0751087153247118e-13,
+ "constraint_residual_norm_max": 0.0,
+ "condition_est_max": 842.2081325202088,
+ "condition_est_computed": true,
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "information": [],
+ "warning_count": 1,
+ "preflight": {
+  "segment_count": 5,
+  "primitive_count": 5,
+  "dangling_nodes": 0,
+  "high_degree_nodes": 0,
+  "warning_count": 0,
+  "warnings": []
+ },
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 2.0751087153247118e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 842.2081325202088,
+     "condition_est_gate_value": 842.2081325202088,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 5.080213558708025e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 152.42753021377555,
+     "condition_est_gate_value": 152.42753021377555,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+  "mesh_convergence_certified": false,
+  "certification_scope": "discrete_linear_system_only"
+ },
+ "channel_metadata": {
+  "VV": {
+   "source_path": "",
+   "segment_count": 5,
+   "panel_count": 6000,
+   "panel_count_min": 6000,
+   "panel_count_max": 6000,
+   "panel_length_min_m": 0.00013370553471846362,
+   "panel_length_max_m": 0.00013382340670179768,
+   "mesh_reference_ghz": 2.0,
+   "mesh_reference_ghz_min": 2.0,
+   "mesh_reference_ghz_max": 2.0,
+   "mesh_wavelength_m": 0.149896229,
+   "mesh_wavelength_min_m": 0.149896229,
+   "mesh_wavelength_max_m": 0.149896229,
+   "mesh_max_refractive_index": 1.0,
+   "mesh_material_flags": [],
+   "surface_wave_sampling": [],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.005609462415131559,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 6000,
+     "complete": true,
+     "frequency_ghz": 2.0,
+     "polarization": "TE"
+    }
+   ],
+   "polarization_internal": "TE",
+   "polarization_user": "TE",
+   "polarization_aliases": [
+    "TE"
+   ],
+   "polarization_export": "TE",
+   "polarization_export_alias": "VV",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D closed Robin combined-potential formulation",
+   "solver_method": "dense_lu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 2.0751087153247118e-13,
+   "residual_norm_mean": 2.0751087153247126e-13,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 842.2081325202088,
+   "condition_est_mean": 842.2081325202088,
+   "condition_est_frequency_scaled_max": 842.2081325202088,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_scaled_lu_onenormest",
+   "thin_layer": [],
+   "acute_corners": null,
+   "warnings": [],
+   "information": [],
+   "warning_count": 0,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 6000,
+   "linear_element_count": 6000,
+   "shared_node_count": 6000,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 6000,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 5,
+    "primitive_count": 5,
+    "dangling_nodes": 0,
+    "high_degree_nodes": 0,
+    "warning_count": 0,
+    "warnings": []
+   },
+   "cpu_factorization_requested": "dense",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "lu_direct_batches": 1
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_scaled_lu_onenormest"
+   ],
+   "linear_backend": "cpu",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 6000,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 2.0751087153247118e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 842.2081325202088,
+     "condition_est_gate_value": 842.2081325202088,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 6000,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "dense",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 20.25959679200014,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  },
+  "HH": {
+   "source_path": "",
+   "segment_count": 5,
+   "panel_count": 6000,
+   "panel_count_min": 6000,
+   "panel_count_max": 6000,
+   "panel_length_min_m": 0.00013370553471846362,
+   "panel_length_max_m": 0.00013382340670179768,
+   "mesh_reference_ghz": 2.0,
+   "mesh_reference_ghz_min": 2.0,
+   "mesh_reference_ghz_max": 2.0,
+   "mesh_wavelength_m": 0.149896229,
+   "mesh_wavelength_min_m": 0.149896229,
+   "mesh_wavelength_max_m": 0.149896229,
+   "mesh_max_refractive_index": 1.0,
+   "mesh_material_flags": [],
+   "surface_wave_sampling": [],
+   "quadrature_qualification": [
+    {
+     "qualified": true,
+     "calibrated_panel_kl_max": 3.0,
+     "maximum_panel_kl": 0.005609462415131559,
+     "exceeded_panels": 0,
+     "invalid_panels": 0,
+     "panel_count": 6000,
+     "complete": true,
+     "frequency_ghz": 2.0,
+     "polarization": "TM"
+    }
+   ],
+   "polarization_internal": "TM",
+   "polarization_user": "TM",
+   "polarization_aliases": [
+    "TM"
+   ],
+   "polarization_export": "TM",
+   "polarization_export_alias": "HH",
+   "rcs_normalization_mode": "physical",
+   "formulation": "2D closed Robin combined-potential formulation",
+   "solver_method": "dense_lu",
+   "solver_method_requested": "experimental_cpu",
+   "residual_norm_max": 5.080213558708025e-16,
+   "residual_norm_mean": 5.080213558708027e-16,
+   "residual_nonfinite_count": 0,
+   "constraint_residual_norm_max": 0.0,
+   "constraint_residual_norm_mean": 0.0,
+   "constraint_residual_applicable": false,
+   "condition_est_max": 152.42753021377555,
+   "condition_est_mean": 152.42753021377555,
+   "condition_est_frequency_scaled_max": 152.42753021377555,
+   "condition_est_computed": true,
+   "condition_estimator": "equilibrated_1norm_scaled_lu_onenormest",
+   "thin_layer": [],
+   "acute_corners": null,
+   "warnings": [],
+   "information": [],
+   "warning_count": 0,
+   "math_backend_real_bessel": "libm",
+   "math_backend_complex_hankel": "scipy-special",
+   "reused_matrix_solve_count": 180,
+   "shared_operator_cache_enabled": true,
+   "shared_operator_cache_hits": 0,
+   "shared_operator_cache_stores": 0,
+   "parallel_elevation_solve_count": 0,
+   "max_parallel_workers_used": 1,
+   "mesh_reference_frequency_used": false,
+   "cfie_alpha": 0.0,
+   "junction_nodes": 0,
+   "junction_constraints": 0,
+   "junction_constraint_candidates": 0,
+   "junction_constraints_applied": false,
+   "junction_constraints_applied_count": 0,
+   "junction_treatment": "none",
+   "junction_panels": 0,
+   "junction_trace_constraints": 0,
+   "junction_flux_constraints": 0,
+   "junction_orientation_conflict_nodes": 0,
+   "linear_node_count": 6000,
+   "linear_element_count": 6000,
+   "shared_node_count": 6000,
+   "split_node_count": 0,
+   "split_boundary_primitive_count": 6000,
+   "multi_signature_node_count": 0,
+   "preflight": {
+    "segment_count": 5,
+    "primitive_count": 5,
+    "dangling_nodes": 0,
+    "high_degree_nodes": 0,
+    "warning_count": 0,
+    "warnings": []
+   },
+   "cpu_factorization_requested": "dense",
+   "cpu_rhs_compression_requested": "auto",
+   "hierarchical_factors": [],
+   "compressed_factors": [],
+   "sweep_compression": [
+    {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "lu_direct_batches": 1
+    }
+   ],
+   "dense_condition_methods": [
+    "equilibrated_1norm_scaled_lu_onenormest"
+   ],
+   "linear_backend": "cpu",
+   "dense_gpu_solve_count": 0,
+   "dense_cpu_solve_count": 1,
+   "dense_factorization_count": 1,
+   "dense_rhs_batch_count": 1,
+   "dense_rhs_column_count": 180,
+   "dense_max_rhs_columns": 180,
+   "dense_mixed_precision_solve_count": 0,
+   "dense_fallback_reasons": [],
+   "dense_gpu_fallback_reasons": [],
+   "dense_gpu_devices": [],
+   "dense_largest_system": 6000,
+   "amplitude_version": 2,
+   "quality_gate": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 5.080213558708025e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 152.42753021377555,
+     "condition_est_gate_value": 152.42753021377555,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "linear_algebra_execution": [
+    {
+     "matrix_size": 6000,
+     "policy": "auto",
+     "requested_threads": 3,
+     "pools": [
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      },
+      {
+       "internal_api": "openblas",
+       "prefix": "libscipy_openblas",
+       "num_threads": 3
+      }
+     ]
+    }
+   ],
+   "execution_options": {
+    "version": 1,
+    "factorization": "dense",
+    "mesh_strategy": "global",
+    "basis_order": 1,
+    "mesh_grading": false,
+    "enforce_mesh_density": true,
+    "compressed_storage_mib": 0,
+    "ram_budget_gib": null,
+    "temporary_directory": "",
+    "assembly_threads": "auto",
+    "blas_threads": "auto",
+    "rhs_compression": "auto",
+    "angle_batch_size": 256,
+    "assembly_tile": 0,
+    "far_quadrature_order": 0,
+    "far_grading": true,
+    "dense_residual_storage": "auto",
+    "compressed_far_method": "full"
+   },
+   "polynomial_degree": 1,
+   "execution_wall_seconds": 8.04238220399975,
+   "execution_threads": {
+    "assembly": 3,
+    "blas": "auto"
+   }
+  }
+ },
+ "cpu_factorization_requested": "dense",
+ "compressed_factors": [],
+ "cpu_rhs_compression_requested": "auto",
+ "hierarchical_factors": {
+  "VV": [],
+  "HH": []
+ },
+ "sweep_compression": {
+  "VV": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "lu_direct_batches": 1
+   }
+  ],
+  "HH": [
+   {
+    "requested": "auto",
+    "method": "incremental_pivoted_qr",
+    "input_columns": 180,
+    "solved_columns": 180,
+    "accepted_batches": 0,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "max_rhs_error": 0.0,
+    "max_reconstructed_backward_error": 0.0,
+    "retained_basis_columns": 0,
+    "reused_basis_batches": 0,
+    "lu_direct_batches": 1
+   }
+  ]
+ },
+ "dense_factorization_count": 2,
+ "dense_rhs_batch_count": 2,
+ "dense_rhs_column_count": 360,
+ "dense_max_rhs_columns": 180,
+ "thin_layer": {
+  "VV": [],
+  "HH": []
+ },
+ "quadrature_qualification": [
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.005609462415131559,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 6000,
+   "complete": true,
+   "frequency_ghz": 2.0,
+   "polarization": "TE"
+  },
+  {
+   "qualified": true,
+   "calibrated_panel_kl_max": 3.0,
+   "maximum_panel_kl": 0.005609462415131559,
+   "exceeded_panels": 0,
+   "invalid_panels": 0,
+   "panel_count": 6000,
+   "complete": true,
+   "frequency_ghz": 2.0,
+   "polarization": "TM"
+  }
+ ],
+ "surface_wave_sampling": [],
+ "amplitude_version": 2,
+ "co_solve_shared_discretization": true,
+ "shared_operator_cache_enabled": true,
+ "shared_operator_cache_hits": 0,
+ "shared_operator_cache_stores": 0,
+ "linear_backend": "cpu",
+ "dense_gpu_solve_count": 0,
+ "dense_cpu_solve_count": 2,
+ "dense_gpu_fallback_reasons": [],
+ "dense_gpu_devices": [],
+ "dense_largest_system": 6000,
+ "mesh_convergence_certified": false,
+ "certified_entry_point": false,
+ "survey_mode": true,
+ "published_mesh": "base",
+ "assembled_system_reuses": 1,
+ "assembly_components": {
+  "seconds": {
+   "far_integration": 23.36027316600348,
+   "far_scatter": 6.086164683003517,
+   "near_integration": 1.7306398319992695,
+   "near_scatter": 0.019860795999647962
+  },
+  "calls": {
+   "far_integration": 406,
+   "far_scatter": 406,
+   "near_integration": 5,
+   "near_scatter": 18
+  },
+  "semantics": "elapsed component sums; concurrent or nested work may overlap"
+ },
+ "linear_algebra_execution": [
+  {
+   "matrix_size": 6000,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  },
+  {
+   "matrix_size": 6000,
+   "policy": "auto",
+   "requested_threads": 3,
+   "pools": [
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    },
+    {
+     "internal_api": "openblas",
+     "prefix": "libscipy_openblas",
+     "num_threads": 3
+    }
+   ]
+  }
+ ],
+ "execution_options": {
+  "version": 1,
+  "factorization": "dense",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "execution_wall_seconds": 28.322152448999987,
+ "execution_threads": {
+  "assembly": 3,
+  "blas": "auto"
+ },
+ "experimental_cpu": {
+  "version": 1,
+  "precision": "double",
+  "device": "cpu",
+  "scope": "experimental_cpu",
+  "batch_size": 180,
+  "cache": {
+   "hits": 0,
+   "stores": 0,
+   "evictions": 0,
+   "bytes": 0,
+   "peak_bytes": 0,
+   "budget_bytes": 67108864
+  },
+  "kernel_tables": [
+   {
+    "used": true,
+    "k_real": 41.91690043903363,
+    "k_imag": 0.0,
+    "degree": 12,
+    "intervals": 162,
+    "bytes": 203480,
+    "check_points": 11016,
+    "max_check_relative": 2.6297319047735664e-15,
+    "max_tail_relative": 8.858952502500855e-14,
+    "tolerance": 2e-13,
+    "tolerance_model": "max(2e-13, 8 eps |k| r)",
+    "max_check_to_tolerance": 0.44294762512504277,
+    "build_seconds": 0.01334747700002481,
+    "evaluation_backend": "native_horner",
+    "native_check_relative": 2.650826926690996e-15,
+    "domain_upper": 0.36769552621837237,
+    "table_upper": 0.36769552621837237,
+    "partial_domain": false
+   }
+  ],
+  "table_budget_bytes": 33554432,
+  "systems": [
+   {
+    "unknowns": 6000,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 9.355478919543002e-15,
+    "max_relative_residual": 2.0751087153247118e-13,
+    "lu_scaling": "condition_row_column_equilibration",
+    "factor_work_seconds": 6.250452240999948,
+    "factor_variant": "lu",
+    "factor_rebuilds": 0,
+    "factor_fallback": false,
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "lu_direct_batches": 1
+    },
+    "max_equilibrated_backward_error": 6.108747783279295e-16
+   },
+   {
+    "unknowns": 6000,
+    "factorizations": 1,
+    "rhs_batches": 1,
+    "max_rhs_columns": 180,
+    "max_backward_error": 2.4524925259835294e-16,
+    "max_relative_residual": 5.080213558708025e-16,
+    "lu_scaling": "condition_row_column_equilibration",
+    "factor_work_seconds": 7.479210007999427,
+    "factor_variant": "lu",
+    "factor_rebuilds": 0,
+    "factor_fallback": false,
+    "sweep_compression": {
+     "requested": "auto",
+     "method": "incremental_pivoted_qr",
+     "input_columns": 180,
+     "solved_columns": 180,
+     "accepted_batches": 0,
+     "fallback_batches": 0,
+     "fallback_columns": 0,
+     "max_rhs_error": 0.0,
+     "max_reconstructed_backward_error": 0.0,
+     "retained_basis_columns": 0,
+     "reused_basis_batches": 0,
+     "lu_direct_batches": 1
+    },
+    "max_equilibrated_backward_error": 9.566145927290653e-17
+   }
+  ],
+  "formulations": [
+   {
+    "formulation": "multi_region",
+    "streamed": true,
+    "reason": ""
+   },
+   {
+    "formulation": "multi_region",
+    "streamed": true,
+    "reason": ""
+   }
+  ],
+  "memory_estimates": [
+   {
+    "model": "dense_phase_v1",
+    "system_dofs": 6000,
+    "matrix_bytes": 576000000,
+    "peak_bytes": 2246475776,
+    "phase_bytes": {
+     "assembly": 1656456968,
+     "factorization": 2246475776,
+     "solve": 2246475776
+    },
+    "process_baseline_bytes": 134217728,
+    "process_geometry_bytes": 235618304,
+    "angle_batch_size": 180,
+    "requested_angle_batch_size": 180,
+    "residual_storage": "memory",
+    "residual_storage_requested": "auto",
+    "residual_spool_workspace_bytes": 0,
+    "temporary_disk_bytes": 0,
+    "scratch_checked": true,
+    "scratch_available": true,
+    "scratch_failure": null,
+    "submission_planning": false,
+    "capacity_bytes": 14601841459,
+    "selection_target_bytes": 14601841459,
+    "selection_margin_fraction": 0.0,
+    "selected_plan_carried": false,
+    "memory_recovery": false,
+    "assembly_tile": 0,
+    "paired_assembly": true,
+    "partner_matrix_bytes": 576000000,
+    "allow_optional_partner": true,
+    "forecast_is_hard_limit": false
+   },
+   {
+    "method": "paired_polarization_assembly",
+    "partner_matrix_bytes": 576000000,
+    "solve_estimate_gib": 1.5557518005371094,
+    "total_peak_gib": 2.092193603515625,
+    "admission_limit_gib": 13.628550338745118
+   },
+   {
+    "model": "dense_phase_v1",
+    "system_dofs": 6000,
+    "matrix_bytes": 576000000,
+    "peak_bytes": 1670475776,
+    "phase_bytes": {
+     "assembly": 1080456968,
+     "factorization": 1670475776,
+     "solve": 1670475776
+    },
+    "process_baseline_bytes": 134217728,
+    "process_geometry_bytes": 235618304,
+    "angle_batch_size": 180,
+    "requested_angle_batch_size": 180,
+    "residual_storage": "memory",
+    "residual_storage_requested": "auto",
+    "residual_spool_workspace_bytes": 0,
+    "temporary_disk_bytes": 0,
+    "scratch_checked": true,
+    "scratch_available": true,
+    "scratch_failure": null,
+    "submission_planning": false,
+    "capacity_bytes": 13889186611,
+    "selection_target_bytes": 13889186611,
+    "selection_margin_fraction": 0.0,
+    "selected_plan_carried": false,
+    "memory_recovery": false,
+    "assembly_tile": 0,
+    "paired_assembly": false,
+    "partner_matrix_bytes": 0,
+    "allow_optional_partner": true,
+    "forecast_is_hard_limit": false
+   },
+   {
+    "method": "reused_dense_matrix_admission",
+    "resident_matrix_bytes": 576000000,
+    "total_peak_gib": 1.5557518005371094,
+    "admission_limit_gib": 13.471754837036134
+   }
+  ],
+  "stage_cost_meshes": [
+   {
+    "frequency_ghz": 2.0,
+    "phase": "actual",
+    "polarization": "TE",
+    "polynomial_degree": 1,
+    "panels": 6000,
+    "unknowns": 6000,
+    "formulation": "multi_region",
+    "resources": {
+     "nodes": 6000,
+     "panels": 6000,
+     "basis_width": 2,
+     "n_regions": 1,
+     "formulation": "multi_region",
+     "system_dofs": 6000,
+     "operator_matrices": 96,
+     "operator_entries": 72000000,
+     "geometric_near_pairs": 38526,
+     "assembly_operator_entries": 0,
+     "operator_map_bytes": 1968000,
+     "mass_workspace_bytes": 1008008,
+     "block_workspace_bytes": 73728000,
+     "moment_cache_bytes": 0,
+     "assembly_workspace_bytes": 265862656,
+     "hmatrix_storage": {
+      "method": "hmatrix_model",
+      "operator_bytes": 90488112,
+      "operator_allowance_bytes": 90488112,
+      "inverse_bytes": 92534160,
+      "inverse_peak_bytes": 129588736,
+      "assembly_workspace_bytes": 12718912,
+      "assembly_sample_workspace_bytes": 9168000,
+      "adaptive_sample_growth_admitted": true,
+      "coefficients": 7316843,
+      "retained_entries": 5164329,
+      "inverse_rank": 37,
+      "density_multiplicity": 1.0,
+      "wavenumber": 41.91690043903363,
+      "sampled": false,
+      "samples": 0,
+      "hmatrix": true,
+      "medium_wavenumbers": [
+       {
+        "real": 41.91690043903363,
+        "imag": 0.0,
+        "magnitude": 41.91690043903363
+       }
+      ],
+      "medium_count": 1,
+      "medium_list_truncated": false,
+      "attenuation_calibrated": false,
+      "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance."
+     }
+    }
+   },
+   {
+    "frequency_ghz": 2.0,
+    "phase": "actual",
+    "polarization": "TM",
+    "polynomial_degree": 1,
+    "panels": 6000,
+    "unknowns": 6000,
+    "formulation": "multi_region",
+    "resources": {
+     "nodes": 6000,
+     "panels": 6000,
+     "basis_width": 2,
+     "n_regions": 1,
+     "formulation": "multi_region",
+     "system_dofs": 6000,
+     "operator_matrices": 96,
+     "operator_entries": 72000000,
+     "geometric_near_pairs": 38526,
+     "assembly_operator_entries": 0,
+     "operator_map_bytes": 1968000,
+     "mass_workspace_bytes": 1008008,
+     "block_workspace_bytes": 73728000,
+     "moment_cache_bytes": 0,
+     "assembly_workspace_bytes": 265862656,
+     "hmatrix_storage": {
+      "method": "hmatrix_model",
+      "operator_bytes": 90488112,
+      "operator_allowance_bytes": 90488112,
+      "inverse_bytes": 92534160,
+      "inverse_peak_bytes": 129588736,
+      "assembly_workspace_bytes": 12718912,
+      "assembly_sample_workspace_bytes": 9168000,
+      "adaptive_sample_growth_admitted": true,
+      "coefficients": 7316843,
+      "retained_entries": 5164329,
+      "inverse_rank": 37,
+      "density_multiplicity": 1.0,
+      "wavenumber": 41.91690043903363,
+      "sampled": false,
+      "samples": 0,
+      "hmatrix": true,
+      "medium_wavenumbers": [
+       {
+        "real": 41.91690043903363,
+        "imag": 0.0,
+        "magnitude": 41.91690043903363
+       }
+      ],
+      "medium_count": 1,
+      "medium_list_truncated": false,
+      "attenuation_calibrated": false,
+      "rank_model_note": "Magnitude-only rank estimate; material loss does not reduce the admission allowance."
+     }
+    }
+   }
+  ]
+ },
+ "runtime_profile": {
+  "wall_seconds": 28.319551617000343,
+  "stage_seconds": {
+   "operators": 12.077544143000068,
+   "condition_scaling": 0.18566006699984428,
+   "factorization": 8.07020720599985,
+   "condition_estimation": 1.267053431000022,
+   "excitation": 0.42365358899996863,
+   "rhs_solve": 1.2753214249996745,
+   "linear_solve": 2.7500200449994736,
+   "rhs_compression": 2.7554922710000938,
+   "far_field": 0.04160406599930866
+  },
+  "stage_calls": {
+   "operators": 1,
+   "condition_scaling": 2,
+   "factorization": 2,
+   "condition_estimation": 2,
+   "excitation": 2,
+   "rhs_solve": 3,
+   "linear_solve": 2,
+   "rhs_compression": 2,
+   "far_field": 8
+  },
+  "stage_semantics": "inclusive elapsed; parallel/nested stages may overlap",
+  "sampled_peak_process_rss_bytes": 1992052736,
+  "initial_process_rss_bytes": 71798784,
+  "memory_semantics": "50 ms process RSS samples, including other jobs; not an exclusive allocation peak",
+  "sampled_peak_process_tree_rss_bytes": 1915310080,
+  "sampled_peak_process_tree_private_bytes": null,
+  "process_tree_incomplete_samples": 0,
+  "process_tree_memory_semantics": "1 s parent plus descendant RSS sums (also at start/finish); shared pages may be counted more than once; includes other jobs; incomplete snapshots excluded. Private bytes, when available, are Windows private commit, not resident RAM."
+ },
+ "memory_accounting": {
+  "policy": "90_percent_initial_available_with_live_incremental_checks",
+  "initial_available_gib": 15.142833709716797,
+  "initial_available_commit_gib": null,
+  "baseline_rss_bytes": 71667712,
+  "last_check": {
+   "binding_constraint": "live_physical_ram",
+   "limit_gib": 13.621279525756837,
+   "stable_reservation_gib": 13.628550338745118,
+   "available_gib": 14.450077056884766,
+   "reservation_constraints_gib": {
+    "initial_physical_ram": 13.628550338745118,
+    "cohort_remaining_reservation": 13.628550338745118
+   },
+   "reservation_binding_constraint": "initial_physical_ram",
+   "available_commit_gib": null,
+   "system_commit": null,
+   "owned_numeric_gib": 0.0,
+   "credited_resident_gib": 0.68548583984375,
+   "owned_worker_resident_gib": 0.0,
+   "owned_worker_commit_gib": 0.0,
+   "worker_measurement": "unique_residency_credit",
+   "credited_commit_gib": 0.0,
+   "limits_gib": {
+    "stable_reservation": 13.628550338745118,
+    "live_physical_ram": 13.621279525756837
+   }
+  },
+  "checks": [],
+  "total_checks": 0,
+  "summarized_construction_checks": 0,
+  "construction_checks": {
+   "live": 0,
+   "reused": 0,
+   "admitted": 0,
+   "refused": 0
+  },
+  "construction_observation_policy": {
+   "max_age_seconds": 0.05,
+   "fresh_at_bytes": 16777216,
+   "cumulative_bytes_cap": 67108864,
+   "reservation_fraction_cap": 0.01,
+   "reuse_with_peers": false,
+   "reuse_with_active_workers": false,
+   "idle_worker_identity_required": true,
+   "complete_worker_sample_required": true
+  },
+  "omitted_earlier_checks": 0,
+  "worker_samples": [],
+  "worker_samples_note": "The last 16 samples may mix full and incremental readings. When residency_credit_eligible is false, unique_resident_bytes=0 means not measured for credit, not zero unique RAM. Calibrate residency only from complete samples with residency_credit_eligible=true.",
+  "shared_process": false,
+  "cohort_capacity_gib": 13.628550338745118,
+  "initial_system_commit": null,
+  "commit_capacity_changes": [],
+  "commit_policy": "Expand only after observed system backing-limit growth; initial physical/user/scheduler caps and live checks still apply.",
+  "ownership": "Weak run-owned references; no parent-process growth credit after request overlap.",
+  "worker_policy": "Scheduler reservations and worker growth allowances remain enforced."
+ }
+}

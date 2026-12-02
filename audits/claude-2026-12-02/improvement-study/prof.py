@@ -47,6 +47,7 @@ for source, ch in (("VV", "TE"), ("HH", "TM")):
     s = res.get("co_solved_samples", {}).get(source)
     if s is not None: fields[ch] = np.array([complex(x["rcs_amp_real"], x["rcs_amp_imag"]) for x in s])
 np.savez(a.out + ".npz", **fields)
+json.dump(meta, open(a.out + ".meta.json", "w"), indent=1, default=lambda v: str(v)[:400])
 json.dump(dict(argv=sys.argv[1:], wall=wall, cpu_user=c1.user - c0.user + c1.children_user - c0.children_user, cpu_sys=c1.system - c0.system, peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, cpus=budget, runtime_profile=rp, memory_accounting=meta.get("memory_accounting"), meta=keep, meta_keys=sorted(meta)), open(a.out + ".json", "w"), indent=1, default=str)
 if not a.noprofile:
     st.stop.set(); st.join()
