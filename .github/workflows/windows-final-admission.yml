@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0
+          ref: ca0efd96b43e724b633ad1d363b55e269fa03cfd
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -35,6 +35,6 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
       - name: Verify the pinned product commit and shipped native kernels
-        run: python -c "from subprocess import check_output; from ghost_backend.twod.assembly.native import far,near; assert check_output(['git','rev-parse','HEAD'],text=True).strip() == '043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0'; assert near.available() and far.tile_library()"
+        run: python -c "from subprocess import check_output; from ghost_backend.twod.assembly.native import far,near; assert check_output(['git','rev-parse','HEAD'],text=True).strip() == 'ca0efd96b43e724b633ad1d363b55e269fa03cfd'; assert near.available() and far.tile_library()"
       - name: Run the full tracked GHOST regression suite
         run: python -m unittest discover -s tools/GHOST/tests -v
