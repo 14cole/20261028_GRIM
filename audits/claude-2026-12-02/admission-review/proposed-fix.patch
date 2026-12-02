@@ -1,0 +1,36 @@
+--- a/tools/GHOST/ghost_backend/execution/frequency_sweep.py
++++ b/tools/GHOST/ghost_backend/execution/frequency_sweep.py
+@@ -306,6 +306,7 @@
+     unsaved, warnings, profiles = {}, [], []
+     peak_workers, peak_reserved, retained = 0, 0., 0
+     lost_workers = 0
++    scratch_deferred = 0
+     failed = True
+     accelerate_threads = None
+     if fresh_2d and sys.platform == 'darwin':
+@@ -376,6 +377,18 @@
+                     fractions.pop(record['frequency'], None)
+                     deferred.add(record['frequency'])
+                     continue
++                except OSError as exc:
++                    # Concurrent workers share one scratch volume and each
++                    # checked its free space before any of them wrote. A
++                    # worker that ran out of temporary disk retries alone in
++                    # the parent after the pool drains, as a MemoryError does.
++                    import errno
++                    if exc.errno != errno.ENOSPC and 'Insufficient temporary disk space' not in str(exc):
++                        raise
++                    fractions.pop(record['frequency'], None)
++                    deferred.add(record['frequency'])
++                    scratch_deferred += 1
++                    continue
+                 except BrokenProcessPool:
+                     # A worker process died (on Linux typically the kernel's
+                     # out-of-memory killer, which raises no MemoryError).  The
+@@ -430,4 +443,5 @@
+                 details=dict(mode='parallel', workers=workers, maximum_active_workers=peak_workers,
+                              cpu_budget=slots, memory_budget_gib=budget,
+                              peak_reserved_gib=peak_reserved, interpreter_reservation_gib=workers*WORKER_GIB,
+-                             units_lost_to_worker_failure=lost_workers))
++                             units_lost_to_worker_failure=lost_workers,
++                             units_deferred_for_scratch_space=scratch_deferred))

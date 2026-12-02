@@ -1,0 +1,274 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f",
+  "--geo",
+  "results/q1/dense.geo",
+  "--freqs",
+  "2.0,2.2",
+  "--out",
+  "results/q1/C_disk",
+  "--storage",
+  "disk",
+  "--tmp",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/tight",
+  "--workers",
+  "2"
+ ],
+ "pid": 1117,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": 2177.0625,
+ "options": {
+  "version": 1,
+  "factorization": "dense",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/tight",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "disk",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 3,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q1/C_disk.runs/run_20261202_074203_ba31733f192f412f8621984a74491d7a",
+ "outcome": "raised",
+ "solve_seconds": 78.778942562,
+ "exception_type": "OSError",
+ "exception_text": "[Errno 28] No space left on device",
+ "traceback": "ratchpad/m5f/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/linalg/dense.py\", line 129, in __init__\n    self._factor_double()\n    ~~~~~~~~~~~~~~~~~~~^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/linalg/dense.py\", line 193, in _factor_double\n    spool = ResidualSpool(self.a, temporary_directory(), self.checkpoint)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/linalg/residual_spool.py\", line 24, in __init__\n    self.file.write(memoryview(block).cast('B'))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 28] No space left on device\n\"\"\"\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/sweep.py\", line 80, in <module>\n    result = run_fresh(solve, kwargs, options, \"double\", False, frequency_workers=workers, recovery=recovery, on_frequency_complete=on_done)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 68, in _run\n    parallel = compute_parallel(solve, arguments, None, None, options, precision,\n                                certified, frequency_workers, initial_budget, **extra)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/frequency_sweep.py\", line 371, in compute_parallel\n    value = future.result()\n  File \"/usr/local/lib/python3.13/concurrent/futures/_base.py\", line 453, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.13/concurrent/futures/_base.py\", line 402, in __get_result\n    raise self._exception\nOSError: [Errno 28] No space left on device\n",
+ "recovery_state": "failed",
+ "recovery_error": "[Errno 28] No space left on device",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "message",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [],
+ "recovery_completed_files": [],
+ "recover_exception": "ValueError: This run has no verified completed frequencies to recover.",
+ "completed": [],
+ "wall_seconds": 79.51183228100001,
+ "peak_tree_rss_mib": 3525.53125,
+ "peak_processes": 4,
+ "timeline": [
+  [
+   0.2,
+   1,
+   47,
+   2177
+  ],
+  [
+   4.9,
+   4,
+   182,
+   2177
+  ],
+  [
+   73.63,
+   4,
+   3514,
+   2149
+  ],
+  [
+   73.69,
+   4,
+   3514,
+   2109
+  ],
+  [
+   73.79,
+   4,
+   3514,
+   2011
+  ],
+  [
+   73.84,
+   4,
+   3514,
+   1957
+  ],
+  [
+   73.9,
+   4,
+   3514,
+   1905
+  ],
+  [
+   73.95,
+   4,
+   3517,
+   1806
+  ],
+  [
+   74.0,
+   4,
+   3517,
+   1715
+  ],
+  [
+   74.05,
+   4,
+   3517,
+   1620
+  ],
+  [
+   74.1,
+   4,
+   3517,
+   1511
+  ],
+  [
+   74.16,
+   4,
+   3517,
+   1409
+  ],
+  [
+   74.21,
+   4,
+   3517,
+   1316
+  ],
+  [
+   74.26,
+   4,
+   3517,
+   1233
+  ],
+  [
+   74.31,
+   4,
+   3517,
+   1137
+  ],
+  [
+   74.37,
+   4,
+   3517,
+   1079
+  ],
+  [
+   74.89,
+   4,
+   3517,
+   957
+  ],
+  [
+   74.94,
+   4,
+   3517,
+   860
+  ],
+  [
+   75.0,
+   4,
+   3517,
+   761
+  ],
+  [
+   75.05,
+   4,
+   3517,
+   663
+  ],
+  [
+   75.1,
+   4,
+   3517,
+   556
+  ],
+  [
+   75.15,
+   4,
+   3517,
+   464
+  ],
+  [
+   75.21,
+   4,
+   3517,
+   384
+  ],
+  [
+   75.26,
+   4,
+   3517,
+   335
+  ],
+  [
+   75.31,
+   4,
+   3517,
+   296
+  ],
+  [
+   75.36,
+   4,
+   3517,
+   238
+  ],
+  [
+   75.41,
+   4,
+   3517,
+   162
+  ],
+  [
+   75.47,
+   4,
+   3517,
+   112
+  ],
+  [
+   75.52,
+   4,
+   3517,
+   45
+  ],
+  [
+   77.16,
+   4,
+   464,
+   2177
+  ],
+  [
+   79.24,
+   2,
+   146,
+   2177
+  ]
+ ],
+ "progress": [
+  [
+   4.9,
+   "Frequency sweep: 0 of 2 complete; 2 workers active."
+  ]
+ ],
+ "progress_count": 1,
+ "scratch_free_after_mib": 2177.0625,
+ "scratch_min_free_mib": 0.0546875,
+ "scratch_files_after": [
+  "lost+found"
+ ],
+ "scratch_max_files": 1
+}
