@@ -1,0 +1,419 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f",
+  "--geo",
+  "results/q2/thin.geo",
+  "--freqs",
+  "9,9.5,10,10.5",
+  "--factorization",
+  "compressed",
+  "--basis",
+  "1",
+  "--budget",
+  "3",
+  "--no-interactive",
+  "--out",
+  "results/q2/serial_main",
+  "--workers",
+  "1"
+ ],
+ "pid": 31362,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": null,
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 3.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 4,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q2/serial_main.runs/run_20261202_100626_1282d592d8cc486385fc4c2c9969647c",
+ "outcome": "returned",
+ "solve_seconds": 1239.7169046219988,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 4,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "metadata_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "frequency_metadata",
+  "geometry_units_in",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "operator_cache_scope",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "polynomial_degree_max",
+  "polynomial_degree_min",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_nonfinite_count",
+  "residual_norm_max",
+  "reused_matrix_solve_count",
+  "run_recovery",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "residual_norm_max": 4.1946709897180654e-13,
+ "panel_count": 1500,
+ "dense_largest_system": 3002,
+ "linear_backend": "cpu_compressed",
+ "polynomial_degree": 1,
+ "quality_gate": {
+  "certification_scope": "discrete_linear_system_only",
+  "channels": {
+   "HH": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 20679.871243339632,
+     "condition_est_max": 20679.871243339632,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 4.1946709897180654e-13,
+     "warnings_count": 1
+    },
+    "violations": []
+   },
+   "VV": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 2999.2358094979977,
+     "condition_est_max": 2999.2358094979977,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 6.155471360470438e-16,
+     "warnings_count": 1
+    },
+    "violations": []
+   }
+  },
+  "mesh_convergence_certified": false,
+  "passed": true,
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "warnings": [
+  "Geometry contains 2 dangling endpoint node(s).",
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "storage_metadata": {},
+ "result_frequencies": [],
+ "recovery_state": "completed",
+ "recovery_error": "",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [
+  "frequency_000001_9GHz.json",
+  "frequency_000001_9GHz.npz",
+  "frequency_000002_9.5GHz.json",
+  "frequency_000002_9.5GHz.npz",
+  "frequency_000003_10GHz.json",
+  "frequency_000003_10GHz.npz",
+  "frequency_000004_10.5GHz.json",
+  "frequency_000004_10.5GHz.npz"
+ ],
+ "recovery_completed_files": [
+  "frequency_000001_9GHz.grim",
+  "frequency_000002_9.5GHz.grim",
+  "frequency_000003_10GHz.grim",
+  "frequency_000004_10.5GHz.grim"
+ ],
+ "completed": [
+  [
+   9.0,
+   317.39,
+   false
+  ],
+  [
+   9.5,
+   629.88,
+   false
+  ],
+  [
+   10.0,
+   937.62,
+   false
+  ],
+  [
+   10.5,
+   1240.07,
+   false
+  ]
+ ],
+ "wall_seconds": 1240.4370578750004,
+ "peak_tree_rss_mib": 367.61328125,
+ "peak_processes": 1,
+ "timeline": [
+  [
+   0.12,
+   1,
+   41,
+   null
+  ]
+ ],
+ "progress": [
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 282 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 284 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 286 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 288 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 290 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 292 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 294 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 296 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 298 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 300 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 302 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 304 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 306 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 308 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 310 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 312 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 314 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 316 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 318 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 320 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 322 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 324 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 326 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 328 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 330 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 332 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 334 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 336 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 338 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 340 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 342 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 344 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 346 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 348 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 350 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 352 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 354 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 356 deg"
+  ],
+  [
+   1240.03,
+   "HH: Sheet BIE solved 10.5 GHz at 358 deg"
+  ],
+  [
+   1240.07,
+   "Frequency 10.5 GHz saved for this run; 4 of 4 complete."
+  ]
+ ],
+ "progress_count": 1460
+}
