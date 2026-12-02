@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 1b09d2f
+          ref: 1b09d2fb4aeceeda20ebf3f22ac1640ce5be3fc5
           path: harness
       - uses: actions/checkout@v4
         with:
