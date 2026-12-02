@@ -9,13 +9,16 @@ active solves and any retained results.
 import multiprocessing as mp
 import os
 import queue
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from concurrent.futures.process import BrokenProcessPool
+from pathlib import Path
 
 
 WORKER_GIB = .5
 AUTO_MAX_WORKERS = 2
+AUTO_MAX_FRESH_2D_WORKERS = 4
 AUTO_MIN_COST = 8.
 # The BoR score is N^2 times the modal cap, in millions, rather than the
 # 2-D selector's factorization cost. Four 128-panel frequencies score ~4.
@@ -26,6 +29,45 @@ _ALLOWED_SOLVERS = ('solve_monostatic_rcs_2d', 'solve_monostatic_rcs_2d_survey',
                     'solve_monostatic_rcs_2d_certified')
 _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
                 'solve_monostatic_rcs_bor_certified')
+
+
+def _quota_cpu_budget(cores, membership='/proc/self/cgroup', root='/sys/fs/cgroup'):
+    """Bound the fresh pool's total thread grants by Linux CPU bandwidth."""
+    if not sys.platform.startswith('linux'):
+        return cores
+    try:
+        groups = Path(membership).read_text().splitlines()
+    except OSError:
+        return cores
+    for group in groups:
+        fields = group.split(':', 2)
+        if len(fields) != 3:
+            continue
+        _, controllers, relative = fields
+        if controllers == '':
+            mounts = (Path(root),)
+        elif 'cpu' in controllers.split(','):
+            mounts = (Path(root, 'cpu'), Path(root, controllers))
+        else:
+            continue
+        for mount in mounts:
+            # Also inspect ancestors. A leaf may say "max" while its parent
+            # limits the whole group. Namespaced mounts expose the limit at root.
+            leaf = mount / os.path.normpath('/' + relative.lstrip('/')).lstrip('/')
+            for directory in (leaf, *leaf.parents):
+                try:
+                    if controllers:
+                        quota = int((directory / 'cpu.cfs_quota_us').read_text())
+                        period = int((directory / 'cpu.cfs_period_us').read_text())
+                    else:
+                        quota, period = map(int, (directory / 'cpu.max').read_text().split())
+                    if quota > 0 and period > 0:
+                        cores = min(cores, max(1, quota // period))
+                except (OSError, ValueError):
+                    pass
+                if directory == mount:
+                    break
+    return cores
 
 
 def _initialize(stop, progress):
@@ -219,29 +261,41 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     fresh = store is None
     existing = [] if fresh else [f for f in frequencies if store.available(f)]
     missing = [f for f in frequencies if f not in existing]
-    workers = min(cores, len(missing), AUTO_MAX_WORKERS if requested_workers == 'auto' else requested_workers)
-    if workers < 2:
+    auto_fresh_2d = requested_workers == 'auto' and fresh and not is_bor
+    if auto_fresh_2d:
+        cores = _quota_cpu_budget(cores)
+        limit = AUTO_MAX_FRESH_2D_WORKERS
+    elif requested_workers == 'auto':
+        limit = AUTO_MAX_WORKERS
+    else:
+        limit = requested_workers
+    max_workers = min(cores, len(missing), limit)
+    if max_workers < 2:
         return None
     fallback_limit = (max(0., budget)*1024**3 if fresh
                       else min(64*1024**2, max(0., budget)*1024**3*.02))
-    # API memory results reserve room for their transfer copy as they complete.
-    # Recovery workers return only metadata, so their retained field cost is zero.
-    available = budget - workers*WORKER_GIB - (0. if fresh else fallback_limit/1024**3)
-    if available <= 0:
-        return None
-    try:
-        planner = _plan_bor if is_bor else _plan
-        planning = {'output_frequency_count':1} if is_bor and recovery_directory is not None else {}
-        records = planner(arguments, options, certified, missing, workers, available, cores, **planning)
-    except MemoryError:
-        # The unpartitioned parent may admit a case that cannot reserve two
-        # worker interpreters alongside its numerical workspace.
-        return None
-    if len(records) < 2:
-        return None
-    smallest = sorted(r['memory_gib'] for r in records)[:2]
+    planner = _plan_bor if is_bor else _plan
+    planning = {'output_frequency_count': 1} if is_bor and recovery_directory is not None else {}
     minimum_cost = AUTO_MIN_BOR_COST if is_bor else AUTO_MIN_COST
-    if sum(smallest) > available or (requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost):
+    # Reprice a narrower automatic pool when the wider one cannot fill: both
+    # interpreter overhead and the CPU share in each solve's forecast change.
+    widths = range(max_workers, 1, -1) if auto_fresh_2d else (max_workers,)
+    for workers in widths:
+        available = budget - workers*WORKER_GIB - (0. if fresh else fallback_limit/1024**3)
+        if available <= 0:
+            continue
+        try:
+            records = planner(arguments, options, certified, missing, workers, available, cores, **planning)
+        except MemoryError:
+            continue
+        required = workers if auto_fresh_2d else 2
+        smallest = sorted(r['memory_gib'] for r in records)[:required]
+        if len(smallest) < required or sum(smallest) > available:
+            continue
+        if requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost:
+            continue
+        break
+    else:
         return None
     progress, abort = arguments.get('progress_callback'), arguments.get('abort_event')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}

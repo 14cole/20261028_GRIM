@@ -107,13 +107,16 @@ Monostatic runs:
   2048, then the available reservation. Explicit integer `blas_threads` values
   are caps and are never widened. `linear_algebra_execution` records the actual
   library pools used; these thresholds are a policy, not a speed guarantee.
-- **Frequency scheduling.** Desktop sweeps can run two
-  frequencies at once when the predicted work justifies startup and their
-  combined CPU and RAM reservations fit. Larger units run first; results
-  retain the requested frequency order. These workers share the total CPU
-  budget and do not start nested assembly workers. Small runs and runs that
-  cannot fit two frequencies remain sequential. A frequency that outgrows
-  its worker reservation is retried in the parent after the workers drain.
+- **Frequency scheduling.** A fresh 2D monostatic sweep can solve up to four
+  frequencies at once. The planner tries smaller pools when fewer CPUs are
+  available or when the estimated solves and worker processes exceed the RAM
+  budget. It gives higher-cost frequencies priority and starts other frequencies
+  as their reservations fit. The active count can fall below the pool size,
+  particularly near the end of a sweep. These workers share the CPU budget.
+  Small sweeps and sweeps that cannot fit two frequencies run sequentially.
+  BoR automatic sweeps use up to two frequency workers. Results retain the
+  requested frequency order. The parent retries a frequency that outgrows its
+  worker reservation after the pool drains.
 - **Compressed assembly reuse.** Admission samples retain up to 32 MiB of
   verified tiles for assembly of the identical operator. An already assembled
   polarization partner supplies its actual storage size. Assembly workers
