@@ -113,6 +113,9 @@ Monostatic runs:
   budget. It gives higher-cost frequencies priority and starts other frequencies
   as their reservations fit. The active count can fall below the pool size,
   particularly near the end of a sweep. These workers share the CPU budget.
+  On macOS, each Automatic 2D frequency worker sets Accelerate's thread
+  ceiling to its CPU share and honors a smaller explicit BLAS thread limit
+  or inherited `VECLIB_MAXIMUM_THREADS`.
   Small sweeps and sweeps that cannot fit two frequencies run sequentially.
   BoR automatic sweeps use up to two frequency workers. Results retain the
   requested frequency order. The parent retries a frequency that outgrows its
