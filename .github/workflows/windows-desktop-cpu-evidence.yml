@@ -1,0 +1,96 @@
+name: Validate Windows production desktop CPU budget
+on:
+  push:
+    branches: [codex/ghost-desktop-cpu-windows-validation-2026-12-02]
+    paths: ['.github/workflows/windows-desktop-cpu-evidence.yml']
+permissions:
+  contents: read
+env:
+  BASELINE: 3fef600ca1c6a9c038eba3db43dce4c4ec3342d4
+  CANDIDATE: 1b2a3b39cdba700ab561369931905cebc451c69f
+  STUDY: audits/codex-2026-12-02/airfoil-frequency-concurrency
+  OUTDIR: audits/codex-2026-12-02/desktop-cpu-validation
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASELINE }}
+          path: stock
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: candidate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install pinned dependencies and verify native DLLs and worker affinity
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r candidate/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory measured
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors | Out-String | Tee-Object -FilePath measured/processor.txt
+          python -c "import os,psutil,json,sys,platform; write=dict(python=sys.version,system=platform.platform(),physical=psutil.cpu_count(logical=False),logical=psutil.cpu_count(),affinity=psutil.Process().cpu_affinity(),ram=psutil.virtual_memory()._asdict(),baseline=os.environ['BASELINE'],candidate=os.environ['CANDIDATE']); print(json.dumps(write,indent=2)); assert write['physical']==2 and write['logical']==4 and len(write['affinity'])==4" > measured/host.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($tree in @("stock","candidate")) {
+            $env:PYTHONPATH=(Resolve-Path "$tree/tools/GHOST").Path
+            python "$env:STUDY/bench/native_status.py" > "measured/native-$tree.json"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -c "import json,sys; from ghost_backend.twod.assembly.native import far,near; assert near.available() and far.tile_library() and all(v['loaded'] for v in json.load(open(sys.argv[1],encoding='utf-8-sig'))['native'].values())" "measured/native-$tree.json"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Alternate four fresh production Solver tab jobs
+        run: |
+          foreach ($label in @("A1","B1","B2","A2")) {
+            $tree=if ($label.StartsWith("A")) {"stock"} else {"candidate"}
+            $env:PYTHONPATH=(Resolve-Path "$tree/tools/GHOST").Path
+            python "$env:STUDY/bench/gui_sweep.py" $tree "measured/$label" --frequencies "1,2,3,4"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Check fields, gates, RAM and CPU grants and busy processes
+        run: python "$env:OUTDIR/score_windows.py" measured
+      - name: Run production regression tests through the x64 runtime
+        run: |
+          $env:PYTHONPATH=(Resolve-Path "candidate/tools/GHOST").Path
+          foreach ($suite in @("test_frequency_pool_width.py","test_frequency_completion.py","test_solver_tab_sweep.py","test_batch_cpu_allocation.py")) {
+            python -m unittest discover -s candidate/tools/GHOST/tests -p $suite -v 2>&1 | Tee-Object -FilePath measured/windows-tests.txt -Append
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-desktop-cpu
+          path: measured/
+          retention-days: 15
+  archive:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-desktop-cpu-windows-validation-2026-12-02
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-desktop-cpu
+          path: measured
+      - name: Preserve source revisions, measurements and all fields
+        run: |
+          set -eu
+          python -m zipfile -c "$OUTDIR/windows-desktop-cpu.zip" measured
+          test "$(stat -c %s "$OUTDIR/windows-desktop-cpu.zip")" -lt 12000000
+          cp measured/desktop-cpu-score.json "$OUTDIR/windows-summary.json"
+          git add -f "$OUTDIR/windows-desktop-cpu.zip" "$OUTDIR/windows-summary.json"
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m "Archive four real Windows desktop budget sweeps"
+          git push origin HEAD:refs/heads/codex/ghost-desktop-cpu-windows-validation-2026-12-02
