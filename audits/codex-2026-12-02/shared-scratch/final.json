@@ -1,0 +1,268 @@
+{
+  "workflow": 46932252210,
+  "product": "a5b84aa0997d73a39ccd0678dfb069f332383c4b",
+  "runs": {
+    "candidate_10000_tight_auto_workers": {
+      "case": "candidate_10000_tight_auto_workers",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 2177.0,
+      "free_initial_mib": 2177.0,
+      "free_min_mib": 651.1171875,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": "sequential",
+      "peak_procs": 2,
+      "pool_counters": {},
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": "auto",
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 1984.28515625,
+      "unique_observed_disk_users": 1,
+      "walls": 180.196246962,
+      "workers": null,
+      "normalized_field_error": {
+        "TE": [
+          6.263963371894707e-14,
+          5.014662695573328e-14
+        ],
+        "TM": [
+          8.3903113118639675e-16,
+          7.169583434946785e-16
+        ]
+      },
+      "publication_sec_ghz": [
+        [
+          91.81,
+          2.0
+        ],
+        [
+          179.88,
+          2.2
+        ]
+      ]
+    },
+    "baseline_serial": {
+      "case": "baseline_serial",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 300.0,
+      "free_initial_mib": 300.0,
+      "free_min_mib": 113.1796875,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": "sequential",
+      "peak_procs": 2,
+      "pool_counters": {},
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": 1,
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 406.33984375,
+      "unique_observed_disk_users": 1,
+      "walls": 25.266634519000007,
+      "workers": null,
+      "publication_sec_ghz": [
+        [
+          12.45,
+          2.0
+        ],
+        [
+          24.95,
+          2.2
+        ]
+      ]
+    },
+    "candidate_tight_two": {
+      "case": "candidate_tight_two",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 300.0,
+      "free_initial_mib": 300.0,
+      "free_min_mib": 113.18359375,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": "sequential",
+      "peak_procs": 1,
+      "pool_counters": {},
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": 2,
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 412.19921875,
+      "unique_observed_disk_users": 1,
+      "walls": 23.72750802799999,
+      "workers": null,
+      "normalized_field_error": {
+        "TE": [
+          0.0,
+          0.0
+        ],
+        "TM": [
+          0.0,
+          0.0
+        ]
+      },
+      "publication_sec_ghz": [
+        [
+          12.49,
+          2.0
+        ],
+        [
+          23.41,
+          2.2
+        ]
+      ]
+    },
+    "candidate_tight_auto_workers": {
+      "case": "candidate_tight_auto_workers",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 300.0,
+      "free_initial_mib": 300.0,
+      "free_min_mib": 113.18359375,
+      "max_simultaneous_disk_users": 1,
+      "maximum_active_workers": null,
+      "mode": "sequential",
+      "peak_procs": 1,
+      "pool_counters": {},
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": "auto",
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 409.3671875,
+      "unique_observed_disk_users": 1,
+      "walls": 23.41922103600001,
+      "workers": null,
+      "normalized_field_error": {
+        "TE": [
+          0.0,
+          0.0
+        ],
+        "TM": [
+          0.0,
+          0.0
+        ]
+      },
+      "publication_sec_ghz": [
+        [
+          12.3,
+          2.0
+        ],
+        [
+          23.1,
+          2.2
+        ]
+      ]
+    },
+    "candidate_funded_two": {
+      "case": "candidate_funded_two",
+      "completed_ghz": [
+        2.0,
+        2.2
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 600.0,
+      "free_initial_mib": 600.0,
+      "free_min_mib": 226.3671875,
+      "max_simultaneous_disk_users": 2,
+      "maximum_active_workers": 2,
+      "mode": "parallel",
+      "peak_procs": 4,
+      "pool_counters": {
+        "peak_reserved_scratch_bytes": 391776032,
+        "units_deferred_for_scratch": 0,
+        "units_lost_to_worker_failure": 0
+      },
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": 2,
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 928.7890625,
+      "unique_observed_disk_users": 2,
+      "walls": 21.150478604,
+      "workers": 2,
+      "normalized_field_error": {
+        "TE": [
+          8.144819092968047e-14,
+          6.079119544447242e-14
+        ],
+        "TM": [
+          6.918870105317267e-16,
+          1.139461868031948e-15
+        ]
+      },
+      "publication_sec_ghz": [
+        [
+          20.42,
+          2.0
+        ],
+        [
+          20.76,
+          2.2
+        ]
+      ]
+    },
+    "candidate_funded_auto_workers": {
+      "case": "candidate_funded_auto_workers",
+      "completed_ghz": [
+        2.2,
+        2.0
+      ],
+      "cpu_budget": 4,
+      "free_final_mib": 600.0,
+      "free_initial_mib": 600.0,
+      "free_min_mib": 226.3671875,
+      "max_simultaneous_disk_users": 2,
+      "maximum_active_workers": 2,
+      "mode": "parallel",
+      "peak_procs": 4,
+      "pool_counters": {
+        "peak_reserved_scratch_bytes": 391776032,
+        "units_deferred_for_scratch": 0,
+        "units_lost_to_worker_failure": 0
+      },
+      "recovery_state": "completed",
+      "remaining_files": [],
+      "requested_workers": "auto",
+      "status": "returned",
+      "summed_peak_tree_rss_mib": 930.890625,
+      "unique_observed_disk_users": 2,
+      "walls": 21.11612526600001,
+      "workers": 2,
+      "normalized_field_error": {
+        "TE": [
+          8.144819092968047e-14,
+          6.079119544447242e-14
+        ],
+        "TM": [
+          6.918870105317267e-16,
+          1.139461868031948e-15
+        ]
+      },
+      "publication_sec_ghz": [
+        [
+          20.31,
+          2.2
+        ],
+        [
+          20.73,
+          2.0
+        ]
+      ]
+    }
+  }
+}

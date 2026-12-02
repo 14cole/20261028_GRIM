@@ -24,7 +24,17 @@
       "summed_peak_tree_rss_mib": 407.04296875,
       "unique_observed_disk_users": 1,
       "walls": 23.582107506,
-      "workers": null
+      "workers": null,
+      "publication_sec_ghz": [
+        [
+          12.29,
+          2.0
+        ],
+        [
+          23.26,
+          2.2
+        ]
+      ]
     },
     "baseline_tight_two": {
       "case": "baseline_tight_two",
@@ -46,7 +56,8 @@
       "unique_observed_disk_users": 1,
       "walls": 11.622443689000008,
       "workers": null,
-      "error": "OSError Insufficient temporary disk space for full original-matrix residuals."
+      "error": "OSError Insufficient temporary disk space for full original-matrix residuals.",
+      "publication_sec_ghz": []
     },
     "baseline_funded_two": {
       "case": "baseline_funded_two",
@@ -82,7 +93,17 @@
           6.918870105317267e-16,
           1.139461868031948e-15
         ]
-      }
+      },
+      "publication_sec_ghz": [
+        [
+          20.66,
+          2.0
+        ],
+        [
+          20.82,
+          2.2
+        ]
+      ]
     }
   }
 }
