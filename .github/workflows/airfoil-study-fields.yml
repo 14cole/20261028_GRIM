@@ -1,0 +1,33 @@
+name: Verify recorded Mac airfoil data
+on:
+  push:
+    branches: [codex/ghost-airfoil-concurrency-study-2026-12-02]
+    paths: ['.github/workflows/airfoil-study-fields.yml']
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-airfoil-concurrency-study-2026-12-02
+      - name: Check the original artifact and score the released and revised fields
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STUDY: audits/codex-2026-12-02/airfoil-frequency-concurrency
+        run: |
+          set -eu
+          gh api repos/14cole/20261028_GRIM/actions/artifacts/15562515019/zip > "$RUNNER_TEMP/measured.zip"
+          echo "ba5243f307fcd39751446915dac336e96521a910eb697a5f39a4c0df18466fce  $RUNNER_TEMP/measured.zip" | sha256sum --check -
+          unzip -q "$RUNNER_TEMP/measured.zip" -d "$RUNNER_TEMP/measured"
+          python -m pip install --quiet numpy
+          python "$STUDY/verify_study.py" "$RUNNER_TEMP/measured/release" "$RUNNER_TEMP/measured/release" "$RUNNER_TEMP/measured/candidate" > "$STUDY/macos-verified.json"
+          cp "$RUNNER_TEMP/measured.zip" "$STUDY/macos-original.zip"
+          git add -f "$STUDY/macos-original.zip" "$STUDY/macos-verified.json"
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m "Archive and verify the two completed Apple silicon sweeps"
+          git push origin HEAD:refs/heads/codex/ghost-airfoil-concurrency-study-2026-12-02

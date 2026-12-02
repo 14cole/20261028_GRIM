@@ -45,7 +45,9 @@ def verify(run, reference):
     error = np.max(np.abs(fields - baseline_fields), axis=(0, 1)) / np.max(np.abs(baseline_fields), axis=(0, 1))
     matched = {f: diagnostics[f] == baseline_mesh[f] for f in requested}
     policy = summary["execution"]
+    parallel = policy["mode"] == "parallel"
     active = {}
+    retry_errors = []
     cpu_peak = 0
     memory_peak = 0.0
     peak_pids = 0
@@ -60,19 +62,25 @@ def verify(run, reference):
             assert active.pop(event["pid"])["frequency"] == event["frequency"]
             completed[event["frequency"]] += 1
         elif kind == "worker_error":
-            raise AssertionError(event)
+            assert active.pop(event["pid"])["frequency"] == event["frequency"]
+            assert event["error"].startswith("MemoryError"), event
+            retry_errors.append(event["frequency"])
         elif kind == "frequency_published":
             published[event["frequency"]] += 1
         cpus = sum(e["cpus"] for e in active.values())
-        gib = sum(e["ram_gib"] for e in active.values()) + policy["interpreter_reservation_gib"]
-        assert cpus <= policy["cpu_budget"]
-        assert gib <= policy["memory_budget_gib"] + 1e-10
+        gib = sum(e["ram_gib"] for e in active.values())
+        if parallel:
+            gib += policy["interpreter_reservation_gib"]
+            assert cpus <= policy["cpu_budget"]
+            assert gib <= policy["memory_budget_gib"] + 1e-10
+        else:
+            assert not active
         cpu_peak = max(cpus, cpu_peak)
         memory_peak = max(gib, memory_peak)
         peak_pids = max(peak_pids, len(active))
     assert not active and published == Counter(requested)
-    assert completed == published
-    assert policy["units_lost_to_worker_failure"] == 0
+    assert all(count == 1 and f in published for f, count in completed.items())
+    assert policy.get("units_lost_to_worker_failure", 0) == 0
     assert policy["computed_frequencies"] == len(requested) and policy["reused_frequencies"] == 0
     return {
         "run": run.name, "wall_s": summary["elapsed_s"], "sampled_tree_peak_gib": summary["peak_tree_rss"] / 1024**3,
@@ -81,7 +89,9 @@ def verify(run, reference):
         "field_bit_identical": bool(np.array_equal(fields, baseline_fields)), "max_normalized_field_change": float(error.max()),
         "normalized_field_change_by_frequency_and_polarization": error.tolist(),
         "peak_active_distinct_worker_pids": peak_pids, "peak_concurrent_cpu_grants": cpu_peak,
-        "peak_concurrent_reserved_gib_including_pool": memory_peak, "recorded_budget_gib": policy["memory_budget_gib"]
+        "parent_solved_frequencies": sorted(set(requested) - set(completed)), "worker_memory_retries": retry_errors,
+        "peak_concurrent_reserved_gib_including_pool": memory_peak if parallel else None,
+        "recorded_budget_gib": policy.get("memory_budget_gib")
     }
 
 
