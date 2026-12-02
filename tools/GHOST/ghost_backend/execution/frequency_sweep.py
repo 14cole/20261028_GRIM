@@ -256,32 +256,42 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     planning = {'output_frequency_count': 1} if is_bor and recovery_directory is not None else {}
     minimum_cost = AUTO_MIN_BOR_COST if is_bor else AUTO_MIN_COST
     abort = arguments.get('abort_event')
-    # Reprice a narrower fresh 2-D pool when the wider one cannot fill: both
-    # interpreter overhead and the CPU share in each solve's forecast change.
-    widths = range(max_workers, 1, -1) if fresh_2d else (max_workers,)
-    for workers in widths:
+    # Probe the widest pool first. On large hosts, bisect the width range
+    # instead of repricing every frequency at every possible width. A change
+    # in per-job CPU grant can change the selected backend and its RAM price:
+    # keep a fully priced, funded plan at each successful probe.
+    low, high = 2, max_workers
+    workers = high
+    funded = None
+    while low <= high:
         if abort is not None and abort.is_set():
             raise InterruptedError('Frequency sweep planning canceled.')
         available = budget - workers*WORKER_GIB - (0. if fresh else fallback_limit/1024**3)
-        if available <= 0:
-            continue
-        try:
-            records = planner(arguments, options, certified, missing, workers, available, team_cores, **planning)
-        except MemoryError:
-            continue
+        records = []
+        if available > 0:
+            try:
+                records = planner(arguments, options, certified, missing, workers, available, team_cores, **planning)
+            except MemoryError:
+                pass
+        too_small = requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost
+        if too_small and len(records) == len(missing):
+            # Even the complete workload is too small to justify spawn.
+            break
         required = workers if fresh_2d else 2
         smallest = sorted(r['memory_gib'] for r in records)[:required]
-        if len(smallest) < required or sum(smallest) > available:
-            continue
-        if requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost:
-            # The entire sweep has already been priced and is too small to
-            # justify spawn. Omitted frequencies could emerge at a lower width.
-            if len(records) == len(missing):
-                return None
-            continue
-        break
-    else:
+        if not too_small and len(smallest) == required and sum(smallest) <= available:
+            funded = workers, available, records
+            low = workers + 1
+        else:
+            high = workers - 1
+        if not fresh_2d:
+            break
+        # Try small contiguous ranges widest-first, including 4, 3 and 2
+        # when large pools cannot be funded.
+        workers = high if high-low <= 2 else (low+high+1)//2
+    if funded is None:
         return None
+    workers, available, records = funded
     progress = arguments.get('progress_callback')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}
     context = mp.get_context('spawn')

@@ -119,7 +119,9 @@ Monostatic runs:
   particularly near the end of a sweep. These workers share the CPU budget.
   On macOS, each Automatic 2D frequency worker sets Accelerate's thread
   ceiling to its CPU share and honors a smaller explicit BLAS thread limit
-  or inherited `VECLIB_MAXIMUM_THREADS`.
+  or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has
+  already loaded Accelerate, the library uses its startup thread limit during
+  a single-frequency solve or a parent retry.
   Small sweeps and sweeps that cannot fit two frequencies run sequentially.
   BoR automatic sweeps use up to two frequency workers. Results retain the
   requested frequency order. The parent retries a frequency that outgrows its

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from threading import Event
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -17,11 +18,12 @@ def child_thread_environment():
 
 class TestFrequencyPoolWidth(unittest.TestCase):
     def run_scheduler(self, budget, *, cpus=8, physical=None, count=6, cost=10, workers='auto',
-                      solver='solve_monostatic_rcs_2d', store=None, options=None):
+                      solver='solve_monostatic_rcs_2d', store=None, options=None,
+                      memory_per_frequency=1., abort=None):
         # Use the production planner and CPU scopes; only numerical forecasts
         # and the worker processes are substituted.
         def dense_forecast(*args):
-            return dict(selected='dense', candidates={'dense': dict(peak_gb=.8, cost=cost)})
+            return dict(selected='dense', candidates={'dense': dict(peak_gb=memory_per_frequency/1.25, cost=cost)})
 
         def submit(_compute, payload):
             done = Future()
@@ -32,7 +34,8 @@ class TestFrequencyPoolWidth(unittest.TestCase):
         planner = '_plan_bor' if solver in sweep._BOR_SOLVERS else '_plan'
         profile = {} if solver in sweep._BOR_SOLVERS else execution_options.automatic_options()
         profile.update(options or {})
-        arguments = {'frequencies_ghz': list(range(1, count+1)), 'elevations_deg': [0.], 'geometry_snapshot': {}}
+        arguments = {'frequencies_ghz': list(range(1, count+1)), 'elevations_deg': [0.],
+                     'geometry_snapshot': {}, 'abort_event': abort}
         with patch.object(sweep, '_solver_name', return_value=solver), \
                 patch.object(sweep, planner, wraps=getattr(sweep, planner)) as forecast, \
                 patch('ghost_backend.execution.selection.select_backend', side_effect=dense_forecast), \
@@ -64,11 +67,44 @@ class TestFrequencyPoolWidth(unittest.TestCase):
                 if expected == 1:
                     self.assertIsNone(result)
                 else:
-                    self.assertEqual(widths[-1], expected)
+                    self.assertIn(expected, widths)
                     self.assertEqual(result['completed'], list(range(1, 7)))
                     self.assertEqual(result['details']['maximum_active_workers'], expected)
                     self.assertLessEqual(result['details']['peak_reserved_gib'], budget)
                     self.assertEqual(self.grants, {max(1, 8 // expected)})
+
+    def test_memory_bound_large_host_prices_few_widths(self):
+        for memory_per_frequency, expected_workers in [(8., 3), (7.5, 4), (3.5, 8)]:
+            with self.subTest(memory_per_frequency=memory_per_frequency):
+                result, priced = self.run_scheduler(32., cpus=128, count=80,
+                                                    memory_per_frequency=memory_per_frequency)
+                self.assertLessEqual(len(priced), 10, priced)
+                self.assertEqual(result['details']['maximum_active_workers'], expected_workers)
+                self.assertLessEqual(result['details']['peak_reserved_gib'], 32.)
+
+    def test_cancel_stops_repricing(self):
+        aborted = Event()
+
+        def cancel_during_forecast(*args):
+            aborted.set()
+            raise MemoryError('Width exceeds available RAM')
+
+        with patch.object(sweep, '_plan', side_effect=cancel_during_forecast) as plan:
+            with self.assertRaises(InterruptedError):
+                self.run_scheduler(32., cpus=128, count=80, abort=aborted)
+            plan.assert_called_once()
+
+    def test_nonmonotone_forecast_preserves_small_viable_width(self):
+        # A backend selection can change as its grant changes. Only one
+        # width fits in this example, including among the small widths.
+        original_plan = sweep._plan
+        def price(*args, **kwargs):
+            return original_plan(*args, **kwargs) if args[4] == 3 else []
+
+        with patch.object(sweep, '_plan', side_effect=price):
+            result, priced = self.run_scheduler(32., cpus=64, physical=8, count=80)
+        self.assertIn(3, priced)
+        self.assertEqual(result['details']['maximum_active_workers'], 3)
 
     def test_cpu_and_work_limits(self):
         result, widths = self.run_scheduler(100., cpus=2)
