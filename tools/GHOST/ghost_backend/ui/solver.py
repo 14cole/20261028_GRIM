@@ -656,7 +656,8 @@ class _SolveWorker(QObject):
                                          else 'failed', message)
                 except OSError:
                     pass
-            return str(message) + '\nCompleted frequencies are available in: ' + str(self.recovery.directory)
+            if self.recovery.completed():
+                return str(message) + '\nCompleted frequencies are available in: ' + str(self.recovery.directory)
         return str(message)
 
     def _execute_run(self):

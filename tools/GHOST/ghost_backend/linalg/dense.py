@@ -179,9 +179,10 @@ class DenseFactor:
         self.mixed = None
         self.hierarchical = None
         if rcs._SCIPY_LINALG is not None:
-            from ghost_backend.linalg.residual_spool import ResidualSpool, selected, require_copy_capacity, copy_for_lu
+            from ghost_backend.linalg.residual_spool import ResidualSpool, selected, copy_for_lu
             use_spool = (self._residual_spool is None and requested_precision() == 'double'
                          and selected(self.a, self._owned_matrix, self.factor_mode))
+            lu_buffer = None
             if use_spool:
                 from ghost_backend.execution.options import temporary_directory, option
                 scaling = self._condition_scaling
@@ -191,12 +192,16 @@ class DenseFactor:
                 admit_spool(self.a)
                 try:
                     spool = ResidualSpool(self.a, temporary_directory(), self.checkpoint)
-                except OSError:
-                    # An automatic disk choice was made because the copy did
-                    # not fit. Disk failure must not bypass RAM admission.
-                    if option('dense_residual_storage','auto') == 'disk':
+                except OSError as scratch_error:
+                    if (option('dense_residual_storage','auto') == 'disk'
+                            or not getattr(scratch_error, 'dense_residual_file_error', False)):
                         raise
-                    require_copy_capacity(self.a.nbytes)
+                    try:
+                        lu_buffer = copy_for_lu(self.a)
+                    except MemoryError as ram_error:
+                        # Automatic can still try another admitted backend.
+                        raise MemoryError('{} In-memory LU fallback also failed: {}'.format(
+                            scratch_error, ram_error)) from scratch_error
                 else:
                     original = self.a
                     try:
@@ -213,7 +218,8 @@ class DenseFactor:
                         original_matrix_buffer_bytes=spool.buffer_bytes)
                     self.event['factorizations'] += 1
                     return
-            lu_buffer = copy_for_lu(self.a)
+            if lu_buffer is None:
+                lu_buffer = copy_for_lu(self.a)
             self.lu, self.piv = timed_stage('factorization')(rcs._SCIPY_LINALG.lu_factor)(
                 self._scale_lu_buffer(lu_buffer), overwrite_a=True, check_finite=False)
             self.event['factorizations'] += 1

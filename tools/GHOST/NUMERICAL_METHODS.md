@@ -305,10 +305,15 @@ forecasts retain both matrices because remote scratch is not yet known.
 The spool reads every original row with one reusable buffer (4 MiB target,
 at least 64 rows). Both the copy and spool paths recheck live RAM, including
 the planned RHS workspace. An automatic disk failure can fall back to a copy
-only after RAM admission; explicit `disk` propagates the disk error. Scratch
-checks reject known RAM-backed filesystems (and unknown backing); they cannot
-guarantee future free space, so creation/write failures remain
-checked and fail safely. Every residual product re-reads the full file;
+only after RAM admission. For parallel 2D frequencies sharing a scratch
+directory, the scheduler budgets the forecast Dense spool sizes against free
+space with the existing 64 MiB headroom. Each spool checks space again before
+writing. A later mesh can need a larger file, or another application can
+consume space. If a worker runs out of space or exceeds its disk quota while
+creating the Dense spool, the frequency can retry in the parent after the
+workers finish. An explicit `disk` request retains its storage policy on retry
+and reports the error if the spool still cannot fit. Scratch checks reject
+known RAM-backed filesystems and unknown backing. Every residual product re-reads the full file;
 slower or network scratch can increase runtime. Non-owned arrays, mixed
 precision, GPU and hierarchical factors keep their conservative forecasts
 and existing ownership rules. Spools close on completion or failure. BoR

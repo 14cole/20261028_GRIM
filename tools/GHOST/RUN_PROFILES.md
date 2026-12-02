@@ -119,9 +119,13 @@ Monostatic runs:
   sweeps, the planner chooses the worker count from the requested frequencies,
   CPU budget and RAM needed by the solves and their worker processes. It tries
   smaller pools when needed. Windows supports up to 61 processes in this pool.
-  Higher-cost frequencies have priority and the scheduler starts other frequencies
-  as their reservations fit. The active count can fall below the pool size,
-  particularly near the end of a sweep. These workers share the CPU budget.
+  Higher-cost frequencies have priority. Before starting 2D Dense frequencies
+  together, the scheduler also accounts for their expected temporary matrix
+  files on the shared scratch volume. If only one file fits, those frequencies
+  can still finish sequentially. The active count can fall below the pool size,
+  particularly near the end of a sweep. Concurrent workers share the CPU budget.
+  They can finish the sweep sooner even when the first field takes longer to
+  appear. The effect depends on the geometry, frequencies and available CPUs.
   On macOS, each Automatic 2D frequency worker sets Accelerate's thread
   ceiling to its CPU share and honors a smaller explicit BLAS thread limit
   or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has
