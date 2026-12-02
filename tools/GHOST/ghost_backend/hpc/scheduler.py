@@ -607,6 +607,8 @@ def predict_2d_resources_many(
     """
 
     from ghost_backend.execution.options import current_options, execution_scope
+    if not math.isfinite(safety) or safety < 1 or not math.isfinite(floor_gb) or floor_gb < 0:
+        raise ValueError('Memory safety must be finite and at least 1. Memory floor must be finite and nonnegative.')
     settings = current_options()
     if solver_method == 'auto':
         solver_method = 'experimental_cpu'

@@ -10,7 +10,7 @@ from ghost_backend.hpc.scheduler import predict_2d_resources_many
 from ghost_backend.runs.batch import combine_channels
 
 
-def plans(storage='auto', factor='automatic'):
+def plans(storage='auto', factor='automatic', safety=1.35, floor=.6):
     geometry = """Title: PEC triangle
 Segment: outer 2
 properties: 2 24 0 0 0
@@ -27,7 +27,7 @@ Dielectrics:
         with execution_scope(dict(factorization=factor, dense_residual_storage=storage,
                                   mesh_strategy='global', basis_order=1), assembly_threads=1):
             return list(predict_2d_resources_many(str(path), [1.], ['TE', 'TM'], 'meters',
-                1024, fine_factor=1.5, n_angles=4, safety=1.35, floor_gb=.6,
+                1024, fine_factor=1.5, n_angles=4, safety=safety, floor_gb=floor,
                 solver_method='experimental_cpu').values())
 
 
@@ -48,6 +48,12 @@ class TestBatchDenseForecast(unittest.TestCase):
         group = combine_channels(both, 4, 1.5)
         self.assertEqual(group['backend_candidates']['dense']['peak_gb'],
                          max(row['backend_candidates']['dense']['peak_gb'] for row in both))
+
+    def test_reject_invalid_reservation_padding(self):
+        for safety, floor in ((.9, 0.), (math.nan, 0.), (math.inf, 0.), (1., -1.),
+                              (1., math.nan), (1., math.inf)):
+            with self.subTest(safety=safety, floor=floor), self.assertRaises(ValueError):
+                plans(factor='dense', safety=safety, floor=floor)
 
     def test_fixed_dense_remote_submission_prices_ram_even_for_disk_request(self):
         unit, _ = plans(storage='disk', factor='dense')
