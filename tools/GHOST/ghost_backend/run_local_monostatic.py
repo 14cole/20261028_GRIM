@@ -42,7 +42,7 @@ BASIS_ORDER = 1                   # 1 | 2 | 3; applies only to local/global mesh
 MESH_GRADING = True               # Recommended: grade corners, ends and junctions.
 
 # Optional resource caps. Threads and memory admission remain automatic.
-WORKERS = None                    # max concurrent solves; None = cpu_count() - 1
+WORKERS = None                    # max concurrent solves; None = all allocated logical CPUs, subject to CPU/RAM admission
 PLANNING_WORKERS = None           # processes for the mesh/storage planning; None = min(8, CPUs), 1 = serial
 MAX_SOLVE_GB = None               # per-solve RAM ceiling in GiB; None = from available RAM
 

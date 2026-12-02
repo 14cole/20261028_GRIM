@@ -638,7 +638,7 @@ def main() -> 'None':
     )
     by_threads = max(1, cores // max(1, int(_SETTINGS.WORKERS_PER_UNIT)))
     worker_cap = by_threads if _SETTINGS.WORKERS is None else int(_SETTINGS.WORKERS)
-    pool_size = max(1, min(by_threads, worker_cap, len(ordered)))
+    pool_size = hpc_scheduler.process_pool_width(max(1, min(by_threads, worker_cap, len(ordered))))
     # The planner prices decimal GB; the scheduler budgets GiB.
     reservations_gib = {
         _pair_name(unit): hpc_scheduler.decimal_gb_to_gib(

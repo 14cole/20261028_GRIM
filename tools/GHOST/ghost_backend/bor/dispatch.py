@@ -4,12 +4,12 @@ from ghost_backend.bor.options import (configured, current_options, compressed_r
 
 import cmath
 import math
-import os
 import threading
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 import numpy as np
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
+from ghost_backend.execution.options import fresh_cpu_budget
 
 from ghost_backend.bor.kernels import C0, FAR_GAUSS_ORDER
 from ghost_backend.bor.solver import (
@@ -696,7 +696,7 @@ def resolve_automatic_plan(
             material_base_dir=supplied.get('material_base_dir'),
             n_modes=supplied.get('n_modes'),
             max_elements=supplied.get('max_elements', MAX_ELEMENTS_DEFAULT),
-            workers=max(1, int(supplied.get('workers') or max(1, (os.cpu_count() or 2)-1))),
+            workers=max(1, int(supplied.get('workers') or fresh_cpu_budget())),
             table_precision=supplied.get('table_precision', 'auto'),
             assembly=assembly,
             stream_budget_gb=supplied.get('stream_budget_gb', BOR_STREAM_BUDGET_GB_DEFAULT),
@@ -2128,7 +2128,7 @@ def solve_monostatic_rcs_bor(
         geometry_snapshot, material_base_dir
     )
     if workers is None:
-        workers = max(1, (os.cpu_count() or 2) - 1)
+        workers = fresh_cpu_budget()
 
     def check_abort():
         if abort_event is not None and abort_event.is_set():

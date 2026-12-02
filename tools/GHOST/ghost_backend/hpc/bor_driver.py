@@ -1110,7 +1110,7 @@ def worker(run_dir_str, job_index, node_index):
     by_threads = max(1, cores // max(1, workers_per_unit))
     worker_cap = by_threads if _SETTINGS.MAX_WORKERS_PER_NODE is None else \
         max(1, min(by_threads, int(_SETTINGS.MAX_WORKERS_PER_NODE)))
-    pool_size = max(1, min(worker_cap, len(candidates))) if candidates else 1
+    pool_size = hpc_scheduler.process_pool_width(max(1, min(worker_cap, len(candidates))))
 
     print("=" * 70)
     print(f"  Slot {slot_id}/{n_slots - 1}  "

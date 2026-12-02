@@ -635,13 +635,16 @@ class _SolveWorker(QObject):
 
     @Slot()
     def run(self):
-        from ghost_backend.execution.options import execution_scope, validate_for_run
+        from ghost_backend.execution.options import (
+            cpu_allocation_scope, execution_scope, fresh_cpu_budget, validate_for_run,
+        )
         try:
-            if self.solver_kind == '2d':
-                validate_for_run(self.execution_options, self.solver_method, self.lu_precision, self.scattering_mode)
-                with execution_scope(self.execution_options, limit_blas=True):
-                    return self._execute_run()
-            return self._execute_run()
+            with cpu_allocation_scope(fresh_cpu_budget(interactive=True)):
+                if self.solver_kind == '2d':
+                    validate_for_run(self.execution_options, self.solver_method, self.lu_precision, self.scattering_mode)
+                    with execution_scope(self.execution_options, limit_blas=True):
+                        return self._execute_run()
+                return self._execute_run()
         except Exception as exc:
             self.error.emit(self._recovery_message(str(exc)))
 
