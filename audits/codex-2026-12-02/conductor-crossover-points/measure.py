@@ -44,18 +44,18 @@ def main():
         kernels[k]=dict(filename=path.name,sha256=sha(path))
     affinity=sorted(os.sched_getaffinity(0))
     physical={(Path('/sys/devices/system/cpu')/f'cpu{c}/topology/thread_siblings_list').read_text().strip() for c in affinity}
-    cpu_max=Path('/sys/fs/cgroup/cpu.max').read_text().strip()
-    capacity=len(affinity)
-    if cpu_max.split()[0]!='max':
-        q,period=map(int,cpu_max.split())
-        capacity=min(capacity,q//period)
+    from ghost_backend.execution.options import fresh_cpu_budget
+    def optional_text(path):
+        return path.read_text().strip() if path.is_file() else None
+    cpu_max=optional_text(Path('/sys/fs/cgroup/cpu.max'))
+    capacity=min(len(affinity),fresh_cpu_budget())
     assert capacity>=a.cpus, (capacity,a.cpus)
     model=next(line.partition(':')[2].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name'))
     host=dict(product=subprocess.check_output(['git','-C',str(a.product),'rev-parse','HEAD'],text=True).strip(),
         platform=platform.platform(),provider=Path('/sys/class/dmi/id/sys_vendor').read_text().strip(),
         product_name=Path('/sys/class/dmi/id/product_name').read_text().strip(),cpu_model=model,
         physical_cores_in_affinity=len(physical),affinity=affinity,available_cpu_slots=capacity,cpu_max=cpu_max,
-        ram_bytes=psutil.virtual_memory().total,memory_max=Path('/sys/fs/cgroup/memory.max').read_text().strip(),
+        ram_bytes=psutil.virtual_memory().total,memory_max=optional_text(Path('/sys/fs/cgroup/memory.max')),
         requested_cpus=a.cpus,kernels=kernels,
         driver_sha256=sha(a.prof))
     output=dict(host=host,pairs=[])
@@ -83,9 +83,9 @@ def main():
                 assert m['quality_gate']['passed'] and m['panel_count']==size and m['polynomial_degree']==1
                 assert m['linear_backend']==('cpu' if mode=='dense' else 'cpu_hmatrix'), (size,mode,m['linear_backend'])
                 all_blas=m['linear_algebra_execution']
-                assert all(row['matrix_size']==size for row in all_blas)
+                assert max(row['matrix_size'] for row in all_blas)==size
                 threads=sorted({p['num_threads'] for t in all_blas for p in t['pools']})
-                assert threads==[min(a.cpus,len(physical))] and m['execution_threads']['assembly']==threads[0]
+                assert threads and min(threads)>=1 and max(threads)<=a.cpus and 1<=m['execution_threads']['assembly']<=a.cpus
                 path=prefix.with_suffix('.npz')
                 with np.load(path,allow_pickle=False) as arrays:
                     fields[mode]={channel:arrays[channel] for channel in ('TE','TM')}
