@@ -1,0 +1,22 @@
+{
+  "linux-full-evidence.zip": {
+    "bytes": 991791,
+    "sha256": "231f953735103eb28d3acc4f2eefe152cf069e1dd740a06d5d47f7ea65af5e98",
+    "members": 21
+  },
+  "linux-short-evidence.zip": {
+    "bytes": 1684305,
+    "sha256": "9fe755b8680c7726bf96254dce19f233a972e767e902565091d10f13fab56b78",
+    "members": 89
+  },
+  "planning-evidence.zip": {
+    "bytes": 289261,
+    "sha256": "c31c595932b085dc9757b83ff29dd570363bee9eaf4da3abd4d1eb8b3131830e",
+    "members": 16
+  },
+  "windows-dense-width.zip": {
+    "bytes": 722874,
+    "sha256": "6e2473f53f15041b112ada7683534eee90fb05740ebb45d28447b5d3cfde6def",
+    "members": 38
+  }
+}

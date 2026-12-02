@@ -1,0 +1,158 @@
+{
+  "stock1": {
+    "run": "stock1",
+    "wall_s": 50.125,
+    "sampled_tree_peak_gib": 1.0954627990722656,
+    "count": 1086,
+    "ordered_frequencies_ghz": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "per_frequency_mesh_and_backend_matches": {
+      "1.0": true,
+      "2.0": true,
+      "3.0": true
+    },
+    "certification_and_quality_all_pass": true,
+    "field_bit_identical": true,
+    "max_normalized_field_change": 0.0,
+    "normalized_field_change_by_frequency_and_polarization": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "peak_active_distinct_worker_pids": 2,
+    "peak_concurrent_cpu_grants": 2,
+    "parent_solved_frequencies": [],
+    "worker_memory_retries": [],
+    "peak_concurrent_reserved_gib_including_pool": 3.550329267978668,
+    "recorded_budget_gib": 11.298363876342775
+  },
+  "wider1": {
+    "run": "wider1",
+    "wall_s": 32.31299999999999,
+    "sampled_tree_peak_gib": 1.0814933776855469,
+    "count": 1086,
+    "ordered_frequencies_ghz": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "per_frequency_mesh_and_backend_matches": {
+      "1.0": true,
+      "2.0": true,
+      "3.0": true
+    },
+    "certification_and_quality_all_pass": true,
+    "field_bit_identical": false,
+    "max_normalized_field_change": 1.806015513565266e-14,
+    "normalized_field_change_by_frequency_and_polarization": [
+      [
+        4.061028353894322e-15,
+        3.4607958442193043e-15
+      ],
+      [
+        1.806015513565266e-14,
+        1.3973562470180821e-14
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "peak_active_distinct_worker_pids": 2,
+    "peak_concurrent_cpu_grants": 2,
+    "parent_solved_frequencies": [],
+    "worker_memory_retries": [],
+    "peak_concurrent_reserved_gib_including_pool": 3.550329267978668,
+    "recorded_budget_gib": 11.768688583374024
+  },
+  "wider2": {
+    "run": "wider2",
+    "wall_s": 32.547000000000025,
+    "sampled_tree_peak_gib": 1.0775222778320312,
+    "count": 1086,
+    "ordered_frequencies_ghz": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "per_frequency_mesh_and_backend_matches": {
+      "1.0": true,
+      "2.0": true,
+      "3.0": true
+    },
+    "certification_and_quality_all_pass": true,
+    "field_bit_identical": false,
+    "max_normalized_field_change": 1.806015513565266e-14,
+    "normalized_field_change_by_frequency_and_polarization": [
+      [
+        4.061028353894322e-15,
+        3.4607958442193043e-15
+      ],
+      [
+        1.806015513565266e-14,
+        1.3973562470180821e-14
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "peak_active_distinct_worker_pids": 2,
+    "peak_concurrent_cpu_grants": 2,
+    "parent_solved_frequencies": [],
+    "worker_memory_retries": [],
+    "peak_concurrent_reserved_gib_including_pool": 3.550329267978668,
+    "recorded_budget_gib": 11.789068222045898
+  },
+  "stock2": {
+    "run": "stock2",
+    "wall_s": 50.56200000000001,
+    "sampled_tree_peak_gib": 1.0917396545410156,
+    "count": 1086,
+    "ordered_frequencies_ghz": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "per_frequency_mesh_and_backend_matches": {
+      "1.0": true,
+      "2.0": true,
+      "3.0": true
+    },
+    "certification_and_quality_all_pass": true,
+    "field_bit_identical": true,
+    "max_normalized_field_change": 0.0,
+    "normalized_field_change_by_frequency_and_polarization": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "peak_active_distinct_worker_pids": 2,
+    "peak_concurrent_cpu_grants": 2,
+    "parent_solved_frequencies": [],
+    "worker_memory_retries": [],
+    "peak_concurrent_reserved_gib_including_pool": 3.550329267978668,
+    "recorded_budget_gib": 11.825254440307617
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "/tmp/ghost-worker-study/candidate/analysis.json",
+    "seconds": {
+      "shipping_cost": 316.238,
+      "index": 316.238,
+      "largest_reservation": 310.871,
+      "cost_over_ram": 316.238,
+      "cost_times_ram": 316.238,
+      "longest_measured_oracle": 316.238,
+      "longest_by_measured_per_ram_oracle": 316.238
+    }
+  },
+  {
+    "path": "/tmp/ghost-worker-study/candidate2/analysis.json",
+    "seconds": {
+      "shipping_cost": 323.499,
+      "index": 323.499,
+      "largest_reservation": 297.849,
+      "cost_over_ram": 323.499,
+      "cost_times_ram": 323.499,
+      "longest_measured_oracle": 323.499,
+      "longest_by_measured_per_ram_oracle": 357.171
+    }
+  }
+]

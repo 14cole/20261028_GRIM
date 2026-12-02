@@ -1,0 +1,40 @@
+[
+  {
+    "file": "/tmp/ghost-worker-study/candidate/analysis.json",
+    "wall_secs": 325.53,
+    "cpu_seconds": 987.47,
+    "average_total_tree_cores": 3.033,
+    "pool_lifetime": 316.3,
+    "seconds": {
+      "eligible_or_in_dispatch": 0.194,
+      "all_grants_in_use": 109.475,
+      "no_waiting_frequency_fits_ram": 145.264,
+      "tail_no_more_to_launch": 61.367
+    },
+    "unassigned_core_seconds": {
+      "eligible_or_in_dispatch": 0.316,
+      "all_grants_in_use": 0.0,
+      "no_waiting_frequency_fits_ram": 145.264,
+      "tail_no_more_to_launch": 105.865
+    }
+  },
+  {
+    "file": "/tmp/ghost-worker-study/candidate2/analysis.json",
+    "wall_secs": 332.19,
+    "cpu_seconds": 1038.56,
+    "average_total_tree_cores": 3.126,
+    "pool_lifetime": 323.573,
+    "seconds": {
+      "eligible_or_in_dispatch": 0.231,
+      "all_grants_in_use": 102.905,
+      "no_waiting_frequency_fits_ram": 163.265,
+      "tail_no_more_to_launch": 57.172
+    },
+    "unassigned_core_seconds": {
+      "eligible_or_in_dispatch": 0.364,
+      "all_grants_in_use": 0.0,
+      "no_waiting_frequency_fits_ram": 163.265,
+      "tail_no_more_to_launch": 102.904
+    }
+  }
+]

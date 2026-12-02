@@ -1,0 +1,173 @@
+[
+  {
+    "case": "equal_10_seven_cores",
+    "cores": 7,
+    "budget_gib": 20,
+    "available_compute_gib": 18.0,
+    "selected_width": 4,
+    "maximum_in_flight": 4,
+    "peak_reserved_gib": 3.0,
+    "intervals": [
+      {
+        "start": 0,
+        "end": 1,
+        "frequencies": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "assigned_cores": 4
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "frequencies": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "assigned_cores": 4
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "frequencies": [
+          9,
+          10
+        ],
+        "assigned_cores": 2
+      }
+    ]
+  },
+  {
+    "case": "one_memory_heavy_five_small",
+    "cores": 8,
+    "budget_gib": 6.1,
+    "available_compute_gib": 4.1,
+    "selected_width": 4,
+    "maximum_in_flight": 4,
+    "peak_reserved_gib": 5.9,
+    "intervals": [
+      {
+        "start": 0,
+        "end": 5,
+        "frequencies": [
+          6
+        ],
+        "assigned_cores": 2
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "frequencies": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "assigned_cores": 8
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "frequencies": [
+          5
+        ],
+        "assigned_cores": 2
+      }
+    ]
+  },
+  {
+    "case": "widest_smallest_set_only",
+    "cores": 8,
+    "budget_gib": 6.1,
+    "available_compute_gib": 4.1,
+    "selected_width": 4,
+    "maximum_in_flight": 2,
+    "peak_reserved_gib": 6.05,
+    "intervals": [
+      {
+        "start": 0,
+        "end": 1,
+        "frequencies": [
+          1,
+          5
+        ],
+        "assigned_cores": 4
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "frequencies": [
+          2,
+          6
+        ],
+        "assigned_cores": 4
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "frequencies": [
+          3,
+          7
+        ],
+        "assigned_cores": 4
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "frequencies": [
+          4,
+          8
+        ],
+        "assigned_cores": 4
+      }
+    ]
+  },
+  {
+    "case": "four_cap_12_cores",
+    "cores": 12,
+    "budget_gib": 20,
+    "available_compute_gib": 18.0,
+    "selected_width": 4,
+    "maximum_in_flight": 4,
+    "peak_reserved_gib": 3.0,
+    "intervals": [
+      {
+        "start": 0,
+        "end": 1,
+        "frequencies": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "assigned_cores": 12
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "frequencies": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "assigned_cores": 12
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "frequencies": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "assigned_cores": 12
+      }
+    ]
+  }
+]
