@@ -914,7 +914,7 @@ def worker(run_dir_str, submission_index, task_index):
     # sweep. Sizing it from the total let one task claim every unit before the
     # others had started; it also left each solve with a sliver of the node
     # when the run was smaller than the cluster.
-    pool_size = max(1, min(cores, worker_cap, max(1, planned)))
+    pool_size = hpc_scheduler.process_pool_width(max(1, min(cores, worker_cap, planned)))
     batch_selections = {}
     if context['execution_options']['factorization'] in ('adaptive', 'automatic'):
         from ghost_backend.runs.batch import apply_batch_choices

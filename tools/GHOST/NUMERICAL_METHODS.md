@@ -1036,9 +1036,12 @@ of being sampled again. Run-owned spawned assembly workers refresh their
 coefficient data between operators and close on completion or cancellation;
 idle worker allowances remain in the memory forecast during factorization.
 
-Fresh 2D monostatic sweeps use up to four frequency workers when the predicted
-work justifies process startup. The scheduler tests whether the proposed pool
-can run that many frequency reservations simultaneously. It recalculates CPU
+Fresh 2D monostatic sweeps use independent frequency workers when the predicted
+work justifies process startup. The desktop budgets the available logical CPUs
+minus one (minimum one). Unattended runs can use the full allocation. A frequency
+can use one thread or receive a larger per-solve grant within the physical-core
+budget. The scheduler checks how many workers and frequency reservations fit
+within the CPU and RAM budgets. It recalculates CPU
 shares, interpreter overhead and solve forecasts for a smaller pool if needed.
 BoR and explicit-checkpoint sweeps use up to two automatic workers. Frequency
 workers disable nested assembly pools. Expensive frequencies run first, subject

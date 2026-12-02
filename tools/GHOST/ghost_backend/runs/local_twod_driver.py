@@ -461,8 +461,8 @@ def main() -> 'None':
     )
     if budget_gb <= 0:
         raise MemoryError('No RAM is currently available for the local solve reservation.')
-    worker_cap = max(1, cores - 1) if _SETTINGS.WORKERS is None else int(_SETTINGS.WORKERS)
-    pool_size = max(1, min(cores, worker_cap, len(ordered)))
+    worker_cap = cores if _SETTINGS.WORKERS is None else int(_SETTINGS.WORKERS)
+    pool_size = hpc_scheduler.process_pool_width(max(1, min(cores, worker_cap, len(ordered))))
     from ghost_backend.runs.batch import apply_batch_choices
     resolved, batch_selections, batch_summary = apply_batch_choices(
         planning_records, cores, pool_size, budget_gb, current_options())

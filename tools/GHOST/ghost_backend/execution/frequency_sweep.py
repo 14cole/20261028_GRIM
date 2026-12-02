@@ -6,6 +6,7 @@ The API also supports in-memory results and legacy explicit checkpoints.
 CPU reservations exclude nested tile pools; RAM includes idle interpreters,
 active solves and any retained results.
 """
+import math
 import multiprocessing as mp
 import os
 import queue
@@ -13,12 +14,10 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from concurrent.futures.process import BrokenProcessPool
-from pathlib import Path
 
 
 WORKER_GIB = .5
 AUTO_MAX_WORKERS = 2
-AUTO_MAX_FRESH_2D_WORKERS = 4
 AUTO_MIN_COST = 8.
 # The BoR score is N^2 times the modal cap, in millions, rather than the
 # 2-D selector's factorization cost. Four 128-panel frequencies score ~4.
@@ -29,45 +28,6 @@ _ALLOWED_SOLVERS = ('solve_monostatic_rcs_2d', 'solve_monostatic_rcs_2d_survey',
                     'solve_monostatic_rcs_2d_certified')
 _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
                 'solve_monostatic_rcs_bor_certified')
-
-
-def _quota_cpu_budget(cores, membership='/proc/self/cgroup', root='/sys/fs/cgroup'):
-    """Bound the fresh pool's total thread grants by Linux CPU bandwidth."""
-    if not sys.platform.startswith('linux'):
-        return cores
-    try:
-        groups = Path(membership).read_text().splitlines()
-    except OSError:
-        return cores
-    for group in groups:
-        fields = group.split(':', 2)
-        if len(fields) != 3:
-            continue
-        _, controllers, relative = fields
-        if controllers == '':
-            mounts = (Path(root),)
-        elif 'cpu' in controllers.split(','):
-            mounts = (Path(root, 'cpu'), Path(root, controllers))
-        else:
-            continue
-        for mount in mounts:
-            # Also inspect ancestors. A leaf may say "max" while its parent
-            # limits the whole group. Namespaced mounts expose the limit at root.
-            leaf = mount / os.path.normpath('/' + relative.lstrip('/')).lstrip('/')
-            for directory in (leaf, *leaf.parents):
-                try:
-                    if controllers:
-                        quota = int((directory / 'cpu.cfs_quota_us').read_text())
-                        period = int((directory / 'cpu.cfs_period_us').read_text())
-                    else:
-                        quota, period = map(int, (directory / 'cpu.max').read_text().split())
-                    if quota > 0 and period > 0:
-                        cores = min(cores, max(1, quota // period))
-                except (OSError, ValueError):
-                    pass
-                if directory == mount:
-                    break
-    return cores
 
 
 def _initialize(stop, progress, accelerate_threads=None):
@@ -175,7 +135,10 @@ def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores
     controls['fine_factor'] = validate_mesh_convergence_policy(
         arguments.get('mesh_convergence_policy'))['fine_factor']
     records = []
+    abort = arguments.get('abort_event')
     for frequency in frequencies:
+        if abort is not None and abort.is_set():
+            raise InterruptedError('Frequency sweep planning canceled.')
         try:
             with execution_scope({}, assembly_threads=cpus, memory_budget_gib=budget):
                 candidate = estimate_bor_resources(arguments['geometry_snapshot'], frequency,
@@ -258,28 +221,33 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     name = _solver_name(solve)
     if name is None:
         return None  # Custom API callables retain their existing in-process contract.
-    from ghost_backend.execution.options import blas_core_budget, validate_options
+    from ghost_backend.execution.options import blas_core_budget, fresh_cpu_budget, process_pool_width, validate_options
     is_bor = name in _BOR_SOLVERS
     if is_bor:
         from ghost_backend.bor.options import validate_options
     from ghost_backend.twod.checkpoints import _retained_bytes
     options = validate_options(options)
-    cores = blas_core_budget()
     # BoR permits duplicate requested frequencies: solve each once, then the
     # checkpoint merger restores every occurrence in the requested grid.
     frequencies = list(dict.fromkeys(arguments['frequencies_ghz']))
     fresh = store is None
     existing = [] if fresh else [f for f in frequencies if store.available(f)]
     missing = [f for f in frequencies if f not in existing]
-    auto_fresh_2d = requested_workers == 'auto' and fresh and not is_bor
-    if auto_fresh_2d:
-        cores = _quota_cpu_budget(cores)
-        limit = AUTO_MAX_FRESH_2D_WORKERS
-    elif requested_workers == 'auto':
-        limit = AUTO_MAX_WORKERS
-    else:
-        limit = requested_workers
-    max_workers = min(cores, len(missing), limit)
+    fresh_2d = fresh and not is_bor
+    # Independent single-thread jobs can use SMT. When a job gets a thread
+    # team, divide only the physical-core budget among those teams.
+    slots = fresh_cpu_budget()
+    team_cores = min(slots, blas_core_budget())
+    if not fresh_2d:
+        slots = team_cores
+    max_workers = process_pool_width(min(slots, len(missing)))
+    if requested_workers != 'auto':
+        max_workers = min(max_workers, requested_workers)
+    elif not fresh_2d:
+        max_workers = min(max_workers, AUTO_MAX_WORKERS)
+    if fresh_2d and budget <= max_workers * WORKER_GIB:
+        # Interpreters alone would exhaust RAM, even before pricing a solve.
+        max_workers = math.ceil(budget / WORKER_GIB) - 1
     if max_workers < 2:
         return None
     fallback_limit = (max(0., budget)*1024**3 if fresh
@@ -287,27 +255,44 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     planner = _plan_bor if is_bor else _plan
     planning = {'output_frequency_count': 1} if is_bor and recovery_directory is not None else {}
     minimum_cost = AUTO_MIN_BOR_COST if is_bor else AUTO_MIN_COST
-    # Reprice a narrower automatic pool when the wider one cannot fill: both
-    # interpreter overhead and the CPU share in each solve's forecast change.
-    widths = range(max_workers, 1, -1) if auto_fresh_2d else (max_workers,)
-    for workers in widths:
+    abort = arguments.get('abort_event')
+    # Probe the widest pool first. On large hosts, bisect the width range
+    # instead of repricing every frequency at every possible width. A change
+    # in per-job CPU grant can change the selected backend and its RAM price:
+    # keep a fully priced, funded plan at each successful probe.
+    low, high = 2, max_workers
+    workers = high
+    funded = None
+    while low <= high:
+        if abort is not None and abort.is_set():
+            raise InterruptedError('Frequency sweep planning canceled.')
         available = budget - workers*WORKER_GIB - (0. if fresh else fallback_limit/1024**3)
-        if available <= 0:
-            continue
-        try:
-            records = planner(arguments, options, certified, missing, workers, available, cores, **planning)
-        except MemoryError:
-            continue
-        required = workers if auto_fresh_2d else 2
+        records = []
+        if available > 0:
+            try:
+                records = planner(arguments, options, certified, missing, workers, available, team_cores, **planning)
+            except MemoryError:
+                pass
+        too_small = requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost
+        if too_small and len(records) == len(missing):
+            # Even the complete workload is too small to justify spawn.
+            break
+        required = workers if fresh_2d else 2
         smallest = sorted(r['memory_gib'] for r in records)[:required]
-        if len(smallest) < required or sum(smallest) > available:
-            continue
-        if requested_workers == 'auto' and sum(r['cost'] for r in records) < minimum_cost:
-            continue
-        break
-    else:
+        if not too_small and len(smallest) == required and sum(smallest) <= available:
+            funded = workers, available, records
+            low = workers + 1
+        else:
+            high = workers - 1
+        if not fresh_2d:
+            break
+        # Try small contiguous ranges widest-first, including 4, 3 and 2
+        # when large pools cannot be funded.
+        workers = high if high-low <= 2 else (low+high+1)//2
+    if funded is None:
         return None
-    progress, abort = arguments.get('progress_callback'), arguments.get('abort_event')
+    workers, available, records = funded
+    progress = arguments.get('progress_callback')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}
     context = mp.get_context('spawn')
     stop, messages = context.Event(), context.Queue(maxsize=256)
@@ -320,7 +305,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     lost_workers = 0
     failed = True
     accelerate_threads = None
-    if auto_fresh_2d and sys.platform == 'darwin':
+    if fresh_2d and sys.platform == 'darwin':
         accelerate_threads = records[0]['cpus']
         if options['blas_threads'] != 'auto':
             accelerate_threads = min(accelerate_threads, options['blas_threads'])
@@ -340,7 +325,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                 if retained > fallback_limit:
                     pending.clear()
                     break
-                if (len(running) >= workers or used_cpus+record['cpus'] > cores or
+                if (len(running) >= workers or used_cpus+record['cpus'] > slots or
                         used+record['memory_gib']+retained/1024**3 > available):
                     continue
                 payload = dict(record, solver=name, arguments=clean, frequencies=frequencies,
@@ -440,6 +425,6 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                                           'sampled_peak_process_tree_private_bytes')},
                 pending=[f for f in frequencies if f not in completed],
                 details=dict(mode='parallel', workers=workers, maximum_active_workers=peak_workers,
-                             cpu_budget=cores, memory_budget_gib=budget,
+                             cpu_budget=slots, memory_budget_gib=budget,
                              peak_reserved_gib=peak_reserved, interpreter_reservation_gib=workers*WORKER_GIB,
                              units_lost_to_worker_failure=lost_workers))

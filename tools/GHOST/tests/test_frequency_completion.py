@@ -4,7 +4,7 @@ from threading import Event
 import unittest
 from unittest.mock import Mock, patch
 
-from ghost_backend.execution import frequency_sweep
+from ghost_backend.execution import frequency_sweep, options
 from ghost_backend.execution.fresh_sweep import run_fresh
 
 
@@ -24,6 +24,21 @@ class TestFrequencyCompletion(unittest.TestCase):
                           on_frequency_complete=lambda f, r: events.append((f, r)))
         self.assertEqual(events, [(2., result)])
         self.assertIs(final, result)
+
+    def test_serial_headless_uses_full_allocation_and_honors_quota(self):
+        for quota in (1, 4, 12):
+            with self.subTest(quota=quota), \
+                    patch.object(options, '_usable_logical_cpus', return_value=8), \
+                    patch.object(options, '_quota_cpu_budget', side_effect=lambda n: min(n, quota)):
+                grants = []
+                def solve(**arguments):
+                    grants.append(options.allocated_cpu_budget())
+                    return {'metadata': {}}
+                with options.cpu_allocation_scope(6):
+                    run_fresh(solve, {'frequencies_ghz': [1.]}, {}, 'double', False,
+                              frequency_workers=1)
+                    self.assertEqual(grants, [min(6, quota)])
+                    self.assertEqual(options.allocated_cpu_budget(), 6)
 
     def test_failed_save_and_cancel(self):
         for cancel in (False, True):
@@ -54,7 +69,10 @@ class TestFrequencyCompletion(unittest.TestCase):
     def test_parallel_retry_emits_once_after_success(self):
         recovery = self.recovery()
         retried_result = {'metadata': {}}
-        solve = Mock(return_value=retried_result)
+        def solve_again(**kwargs):
+            self.assertEqual(options.allocated_cpu_budget(), 3)
+            return retried_result
+        solve = Mock(side_effect=solve_again)
         events = []
         records = [dict(frequency=f, cpus=1, memory_gib=.1, cost=1, selection=None)
                    for f in (3., 2.)]
@@ -70,13 +88,15 @@ class TestFrequencyCompletion(unittest.TestCase):
 
         with patch.object(frequency_sweep, '_solver_name', return_value='solve_monostatic_rcs_2d'), \
                 patch.object(frequency_sweep, '_plan', return_value=records), \
-                patch('ghost_backend.execution.options.blas_core_budget', return_value=2), \
+                patch.object(options, '_usable_logical_cpus', return_value=8), \
+                patch.object(options, '_quota_cpu_budget', side_effect=lambda n: min(n, 4)), \
                 patch('ghost_backend.twod.solver._solve_memory_limit_gb', return_value=4.), \
                 patch.object(frequency_sweep, 'ProcessPoolExecutor') as pool:
             pool.return_value.submit.side_effect = submit
-            run_fresh(solve, {'frequencies_ghz': [2., 3.]}, {}, 'double', False,
-                      frequency_workers=2, recovery=recovery,
-                      on_frequency_complete=lambda f, r: events.append((f, r)))
+            with options.cpu_allocation_scope(3):
+                run_fresh(solve, {'frequencies_ghz': [2., 3.]}, {}, 'double', False,
+                          frequency_workers=2, recovery=recovery,
+                          on_frequency_complete=lambda f, r: events.append((f, r)))
         self.assertEqual(events, [(3., None), (2., retried_result)])
         solve.assert_called_once()
         recovery.save.assert_called_once_with(2., retried_result)

@@ -28,6 +28,8 @@ except ImportError:  # pragma: no cover - exercised on POSIX
     msvcrt = None
 from typing import Any, Callable, Deque, Dict, List, Optional, Sequence, Tuple
 
+from ghost_backend.execution.options import process_pool_width
+
 
 _POLARIZATION_ALIASES = {
     "TM": "TM", "HH": "TM", "H": "TM", "HORIZONTAL": "TM",
@@ -102,9 +104,9 @@ def pin_blas_threads(count: 'int') -> 'None':
 
 
 def detect_cores() -> 'int':
-    """CPUs usable by this process, respecting both SLURM and affinity."""
-    from ghost_backend.execution.options import _usable_logical_cpus
-    return _usable_logical_cpus()
+    """Logical CPUs available for unattended work within the task and OS limits."""
+    from ghost_backend.execution.options import fresh_cpu_budget
+    return fresh_cpu_budget()
 
 
 # The scheduler's memory unit.  Every budget and every reservation handed to
@@ -796,7 +798,7 @@ PLANNING_SERIAL_BELOW = 4
 def planning_worker_count(requested: 'Any' = None, geometries: 'int' = 1) -> 'int':
     """Worker processes for resource planning: ``requested`` (a driver's
     PLANNING_WORKERS), else GHOST_PLANNING_WORKERS, else min(8, usable CPUs);
-    never more than the geometries, and 1 below four geometries."""
+    bounded by available CPUs and geometry count, and 1 below four geometries."""
     value = requested
     if value is None:
         raw = os.environ.get("GHOST_PLANNING_WORKERS", "").strip()
@@ -806,11 +808,11 @@ def planning_worker_count(requested: 'Any' = None, geometries: 'int' = 1) -> 'in
             except ValueError:
                 value = None
     if value is None:
-        value = min(PLANNING_WORKERS_MAX, detect_cores())
+        value = PLANNING_WORKERS_MAX
     geometries = max(1, int(geometries))
     if geometries < PLANNING_SERIAL_BELOW:
         return 1
-    return max(1, min(int(value), geometries))
+    return process_pool_width(max(1, min(int(value), geometries, detect_cores())))
 
 
 def _predict_batch_task(path, frequencies, options=None, **planning):

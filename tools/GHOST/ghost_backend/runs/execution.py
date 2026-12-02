@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from ghost_backend.execution.options import (
-    current_options, execution_scope, validate_for_run,
+    current_options, execution_scope, fresh_cpu_budget, validate_for_run,
 )
 from ghost_backend.runs.controls import CONTROL_FIELDS, run_control_options
 
@@ -43,7 +43,7 @@ def driver_execution(function):
                                            config.get('lu_precision', 'double'))
         if profile is None:
             profile = driver_options(_driver_settings(function))
-        with execution_scope(profile):
+        with execution_scope(profile, assembly_threads=fresh_cpu_budget()):
             return function(*args, **kwargs)
     return call
 

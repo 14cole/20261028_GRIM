@@ -98,24 +98,30 @@ Monostatic runs:
   retains its parallel BLAS policy. Explicit numeric BLAS settings remain honored.
   Assembly threads default to the physical cores of the solving
   machine (at most 16), or the per-unit allocation a batch driver computed for
-  a scheduled solve. Compressed tile operators are
-  assembled in worker processes instead: up to eight (half the host cores) for
-  a desktop solve, the CPU reservation for a scheduled solve, fewer when
-  memory is short, and none inside batch worker processes. Factorization and
+  a scheduled solve. Eligible Compressed tile operators can use up to eight
+  worker processes within the assembly and RAM allowances. Frequency workers
+  disable nested tile processes. Factorization and
   angle solves choose a BLAS pool by system size within the CPU reservation:
   one thread through 256 unknowns, up to four through 1024, up to eight through
   2048, then the available reservation. Explicit integer `blas_threads` values
   are caps and are never widened. `linear_algebra_execution` records the actual
   library pools used; these thresholds are a policy, not a speed guarantee.
-- **Frequency scheduling.** A fresh 2D monostatic sweep can solve up to four
-  frequencies at once. The planner tries smaller pools when fewer CPUs are
-  available or when the estimated solves and worker processes exceed the RAM
-  budget. It gives higher-cost frequencies priority and starts other frequencies
+- **Frequency scheduling.** The desktop leaves one available logical CPU for
+  other work, with at least one available to GHOST. Fresh headless runs and
+  unattended local or Slurm batch runs use the full CPU allocation. CPU affinity,
+  Slurm limits and Linux CPU quotas bound the allocation. These are total thread
+  budgets shared by concurrently running frequencies. For fresh 2D monostatic
+  sweeps, the planner chooses the worker count from the requested frequencies,
+  CPU budget and RAM needed by the solves and their worker processes. It tries
+  smaller pools when needed. Windows supports up to 61 processes in this pool.
+  Higher-cost frequencies have priority and the scheduler starts other frequencies
   as their reservations fit. The active count can fall below the pool size,
   particularly near the end of a sweep. These workers share the CPU budget.
   On macOS, each Automatic 2D frequency worker sets Accelerate's thread
   ceiling to its CPU share and honors a smaller explicit BLAS thread limit
-  or inherited `VECLIB_MAXIMUM_THREADS`.
+  or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has
+  already loaded Accelerate, the library uses its startup thread limit during
+  a single-frequency solve or a parent retry.
   Small sweeps and sweeps that cannot fit two frequencies run sequentially.
   BoR automatic sweeps use up to two frequency workers. Results retain the
   requested frequency order. The parent retries a frequency that outgrows its
