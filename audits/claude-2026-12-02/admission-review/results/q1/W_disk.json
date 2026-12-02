@@ -1,0 +1,811 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f",
+  "--geo",
+  "results/q1/dense.geo",
+  "--freqs",
+  "2.0,2.2",
+  "--out",
+  "results/q1/W_disk",
+  "--storage",
+  "disk",
+  "--tmp",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/big",
+  "--workers",
+  "2"
+ ],
+ "pid": 1349,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": 4233.71484375,
+ "options": {
+  "version": 1,
+  "factorization": "dense",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": null,
+  "temporary_directory": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ar/big",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "disk",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 3,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q1/W_disk.runs/run_20261202_074444_1bc964b5134e4bff926fd9d2ac599c1e",
+ "outcome": "returned",
+ "solve_seconds": 244.621646748,
+ "frequency_execution": {
+  "mode": "parallel",
+  "workers": 2,
+  "maximum_active_workers": 2,
+  "cpu_budget": 3,
+  "memory_budget_gib": 13.53962631225586,
+  "peak_reserved_gib": 6.302009582519531,
+  "interpreter_reservation_gib": 1.0,
+  "units_lost_to_worker_failure": 0,
+  "computed_frequencies": 2,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "metadata_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "frequency_metadata",
+  "frequency_worker",
+  "geometry_units_in",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "operator_cache_scope",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "polynomial_degree_max",
+  "polynomial_degree_min",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_nonfinite_count",
+  "residual_norm_max",
+  "reused_matrix_solve_count",
+  "run_recovery",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "residual_norm_max": 1.8021141564279969e-13,
+ "panel_count": 10000,
+ "dense_largest_system": 10000,
+ "linear_backend": "cpu",
+ "polynomial_degree": 1,
+ "quality_gate": {
+  "certification_scope": "discrete_linear_system_only",
+  "channels": {
+   "HH": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 203.03543646988894,
+     "condition_est_max": 203.03543646988894,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 6.014918677710415e-16,
+     "warnings_count": 0
+    },
+    "violations": []
+   },
+   "VV": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 1265.5281025054583,
+     "condition_est_max": 1265.5281025054583,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 1.8021141564279969e-13,
+     "warnings_count": 0
+    },
+    "violations": []
+   }
+  },
+  "mesh_convergence_certified": false,
+  "passed": true,
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "storage_metadata": {},
+ "result_frequencies": [],
+ "recovery_state": "completed",
+ "recovery_error": "",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [
+  "frequency_000001_2GHz.json",
+  "frequency_000001_2GHz.npz",
+  "frequency_000002_2.2GHz.json",
+  "frequency_000002_2.2GHz.npz"
+ ],
+ "recovery_completed_files": [
+  "frequency_000001_2GHz.grim",
+  "frequency_000002_2.2GHz.grim"
+ ],
+ "completed": [
+  [
+   2.0,
+   243.53,
+   true
+  ],
+  [
+   2.2,
+   244.88,
+   true
+  ]
+ ],
+ "wall_seconds": 245.314405383,
+ "peak_tree_rss_mib": 3951.61328125,
+ "peak_processes": 4,
+ "timeline": [
+  [
+   0.12,
+   1,
+   41,
+   4234
+  ],
+  [
+   4.98,
+   4,
+   183,
+   4234
+  ],
+  [
+   77.1,
+   4,
+   3508,
+   4202
+  ],
+  [
+   77.15,
+   4,
+   3508,
+   4148
+  ],
+  [
+   77.2,
+   4,
+   3508,
+   4087
+  ],
+  [
+   77.26,
+   4,
+   3508,
+   4029
+  ],
+  [
+   77.36,
+   4,
+   3508,
+   3914
+  ],
+  [
+   77.41,
+   4,
+   3512,
+   3833
+  ],
+  [
+   77.47,
+   4,
+   3512,
+   3736
+  ],
+  [
+   77.52,
+   4,
+   3512,
+   3621
+  ],
+  [
+   77.57,
+   4,
+   3512,
+   3515
+  ],
+  [
+   77.63,
+   4,
+   3512,
+   3396
+  ],
+  [
+   77.68,
+   4,
+   3512,
+   3286
+  ],
+  [
+   77.74,
+   4,
+   3512,
+   3169
+  ],
+  [
+   77.79,
+   4,
+   3512,
+   3052
+  ],
+  [
+   77.84,
+   4,
+   3512,
+   2948
+  ],
+  [
+   77.9,
+   4,
+   3512,
+   2831
+  ],
+  [
+   77.96,
+   4,
+   3512,
+   2712
+  ],
+  [
+   78.01,
+   4,
+   3512,
+   2619
+  ],
+  [
+   78.06,
+   4,
+   3512,
+   2520
+  ],
+  [
+   78.11,
+   4,
+   3512,
+   2439
+  ],
+  [
+   78.17,
+   4,
+   3512,
+   2360
+  ],
+  [
+   78.27,
+   4,
+   3512,
+   2242
+  ],
+  [
+   78.33,
+   4,
+   3512,
+   2154
+  ],
+  [
+   78.38,
+   4,
+   3512,
+   2078
+  ],
+  [
+   78.44,
+   4,
+   3512,
+   1988
+  ],
+  [
+   78.49,
+   4,
+   3512,
+   1915
+  ],
+  [
+   78.54,
+   4,
+   3512,
+   1841
+  ],
+  [
+   78.59,
+   4,
+   3512,
+   1764
+  ],
+  [
+   78.64,
+   4,
+   3512,
+   1684
+  ],
+  [
+   78.7,
+   4,
+   3512,
+   1610
+  ],
+  [
+   78.75,
+   4,
+   3512,
+   1570
+  ],
+  [
+   78.8,
+   4,
+   3512,
+   1536
+  ],
+  [
+   79.17,
+   4,
+   3512,
+   1466
+  ],
+  [
+   79.53,
+   4,
+   3512,
+   1399
+  ],
+  [
+   79.8,
+   4,
+   3532,
+   1336
+  ],
+  [
+   80.11,
+   4,
+   3532,
+   1278
+  ],
+  [
+   80.48,
+   4,
+   3532,
+   1214
+  ],
+  [
+   130.27,
+   4,
+   3596,
+   2708
+  ],
+  [
+   131.0,
+   4,
+   3517,
+   4234
+  ],
+  [
+   190.06,
+   4,
+   3573,
+   4186
+  ],
+  [
+   190.11,
+   4,
+   3573,
+   4144
+  ],
+  [
+   190.21,
+   4,
+   3574,
+   4048
+  ],
+  [
+   190.27,
+   4,
+   3574,
+   3999
+  ],
+  [
+   190.32,
+   4,
+   3574,
+   3960
+  ],
+  [
+   190.42,
+   4,
+   3574,
+   3863
+  ],
+  [
+   190.47,
+   4,
+   3574,
+   3814
+  ],
+  [
+   190.53,
+   4,
+   3574,
+   3760
+  ],
+  [
+   190.58,
+   4,
+   3574,
+   3700
+  ],
+  [
+   190.63,
+   4,
+   3574,
+   3646
+  ],
+  [
+   190.74,
+   4,
+   3574,
+   3540
+  ],
+  [
+   190.79,
+   4,
+   3574,
+   3488
+  ],
+  [
+   190.84,
+   4,
+   3574,
+   3433
+  ],
+  [
+   190.89,
+   4,
+   3574,
+   3390
+  ],
+  [
+   191.0,
+   4,
+   3578,
+   3292
+  ],
+  [
+   191.05,
+   4,
+   3578,
+   3247
+  ],
+  [
+   191.1,
+   4,
+   3578,
+   3194
+  ],
+  [
+   191.21,
+   4,
+   3578,
+   3082
+  ],
+  [
+   191.26,
+   4,
+   3578,
+   3033
+  ],
+  [
+   191.31,
+   4,
+   3578,
+   2982
+  ],
+  [
+   191.37,
+   4,
+   3578,
+   2928
+  ],
+  [
+   191.47,
+   4,
+   3578,
+   2827
+  ],
+  [
+   191.52,
+   4,
+   3578,
+   2772
+  ],
+  [
+   191.58,
+   4,
+   3578,
+   2720
+  ],
+  [
+   192.0,
+   4,
+   3578,
+   2666
+  ],
+  [
+   192.05,
+   4,
+   3578,
+   2612
+  ],
+  [
+   192.15,
+   4,
+   3578,
+   2522
+  ],
+  [
+   192.21,
+   4,
+   3578,
+   2468
+  ],
+  [
+   192.26,
+   4,
+   3578,
+   2425
+  ],
+  [
+   192.37,
+   4,
+   3578,
+   2324
+  ],
+  [
+   192.42,
+   4,
+   3578,
+   2268
+  ],
+  [
+   192.53,
+   4,
+   3578,
+   2229
+  ],
+  [
+   192.63,
+   4,
+   3578,
+   2151
+  ],
+  [
+   192.69,
+   4,
+   3578,
+   2102
+  ],
+  [
+   192.74,
+   4,
+   3578,
+   2044
+  ],
+  [
+   192.85,
+   4,
+   3578,
+   1932
+  ],
+  [
+   192.91,
+   4,
+   3578,
+   1878
+  ],
+  [
+   192.96,
+   4,
+   3578,
+   1826
+  ],
+  [
+   193.01,
+   4,
+   3578,
+   1774
+  ],
+  [
+   193.06,
+   4,
+   3578,
+   1726
+  ],
+  [
+   193.18,
+   4,
+   3578,
+   1656
+  ],
+  [
+   193.29,
+   4,
+   3578,
+   1595
+  ],
+  [
+   193.39,
+   4,
+   3578,
+   1516
+  ],
+  [
+   193.44,
+   4,
+   3578,
+   1470
+  ],
+  [
+   193.55,
+   4,
+   3578,
+   1380
+  ],
+  [
+   193.6,
+   4,
+   3578,
+   1341
+  ],
+  [
+   193.7,
+   4,
+   3578,
+   1253
+  ],
+  [
+   193.76,
+   4,
+   3578,
+   1204
+  ],
+  [
+   243.5,
+   4,
+   2202,
+   2708
+  ],
+  [
+   244.87,
+   4,
+   453,
+   4234
+  ],
+  [
+   244.97,
+   3,
+   298,
+   4234
+  ],
+  [
+   245.02,
+   2,
+   143,
+   4234
+  ]
+ ],
+ "progress": [
+  [
+   4.99,
+   "Frequency sweep: 0 of 2 complete; 2 workers active."
+  ],
+  [
+   243.53,
+   "Frequency sweep: 1 of 2 complete; 1 workers active."
+  ],
+  [
+   244.88,
+   "Frequency sweep: 2 of 2 complete; 0 workers active."
+  ]
+ ],
+ "progress_count": 3,
+ "scratch_free_after_mib": 4233.71484375,
+ "scratch_min_free_mib": 1181.94921875,
+ "scratch_files_after": [
+  "lost+found"
+ ],
+ "scratch_max_files": 1
+}
