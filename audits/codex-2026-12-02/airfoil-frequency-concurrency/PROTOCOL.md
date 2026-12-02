@@ -1,0 +1,11 @@
+# Airfoil frequency concurrency study
+
+Compare the fresh desktop 2D monostatic Run-button path on main at `9160d4d` and the scheduler candidate at `28f9c8d`. Use the repository's `airfoil.geo` in inches, integer frequencies 1–10 GHz, and 181 monostatic angles from −90° through 90°. Keep both polarizations, backend Automatic, the Standard mesh comparison, live per-frequency completion and final export.
+
+The primary measure is simultaneous numerical work. Track process IDs and record entry and exit around the production frequency solve. Also sample per-PID CPU time and process-tree RSS at roughly 250 ms intervals. Exclude mere pool membership and waiting parent futures from the observed worker count. For accuracy, compare every exported complex amplitude against the first released run, normalized to the released peak for that frequency and polarization. Check frequency and angle coordinates, certification, backend, published polynomial degree, and panel counts. Flag a maximum field discrepancy above 1e-8 for investigation. This compares scheduling variants on the same geometry and controls. It does not establish absolute scattering accuracy.
+
+At every observed worker transition, check total granted CPU slots and aggregate numerical reservations plus pooled interpreter allowances against the budget recorded for that run. A successful candidate must complete ten distinct frequencies, return ordered output, retain certification, and reach four simultaneous solving PIDs on a four-core allocation when predicted to fit. Small CPU or RAM budgets must still limit admission. Run a smaller numerical control with an explicit constrained solver allocation and compare the two schedulers' real cost forecasts across multiple modeled budgets.
+
+Use fresh processes in release/candidate/candidate/release order, timed separately. Report individual results. Worker count and correctness are the primary endpoint. More overlap need not reduce elapsed time on every machine. No change to physics, numerical tolerances, native libraries, or GUI controls is part of this study.
+
+This note records the field-comparison rule before the first candidate sweep completed. The released sweep and the first four candidate launches had been observed when this note was written.
