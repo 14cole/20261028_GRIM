@@ -1,0 +1,45 @@
+name: Cross-platform mixed-LU condition witness
+on:
+  push:
+    branches: [codex/ghost-improvement-cross-examination-2026-12-02]
+    paths: ['.github/workflows/ghost-condition-witness-research.yml', 'audits/codex-2026-12-02/improvement-cross-examination/condition_witness.py']
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: tools/GHOST
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Compare the stored-input synthetic witnesses
+        run: |
+          dir=audits/codex-2026-12-02/improvement-cross-examination
+          python "$dir/condition_witness.py" > stock.json
+          python - <<'PY'
+          from pathlib import Path
+          for name in ('dense', 'refined_lu'):
+              p = Path('tools/GHOST/ghost_backend/linalg') / (name+'.py')
+              p.write_bytes(p.read_bytes().replace(b'\r\n',b'\n'))
+          PY
+          git apply "$dir/condition-candidate.patch"
+          python "$dir/condition_witness.py" > relaxed.json
+          python - <<'PY'
+          import json, platform
+          for mode in ('stock','relaxed'):
+              with open(mode+'.json') as f:
+                  print('CONDITION_RESULT', json.dumps(dict(os=platform.system(), mode=mode, seeds=json.load(f))))
+          PY

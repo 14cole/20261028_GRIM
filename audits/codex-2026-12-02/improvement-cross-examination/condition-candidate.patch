@@ -1,0 +1,44 @@
+--- a/tools/GHOST/ghost_backend/linalg/refined_lu.py
++++ b/tools/GHOST/ghost_backend/linalg/refined_lu.py
+@@ -37,7 +37,7 @@
+             raise np.linalg.LinAlgError("Single-precision LU was nonfinite.")
+ 
+     @timed_stage("mixed_rhs_and_refinement")
+-    def solve(self, rhs, trans=0, return_residual=False):
++    def solve(self, rhs, trans=0, return_residual=False, tolerance=2e-12):
+         b = np.asarray(rhs, dtype=np.complex128)
+         op = self.matrix if trans == 0 else self.matrix.T
+         x = lu_solve((self.lu, self.piv), b.astype(np.complex64), trans=trans, check_finite=False).astype(np.complex128)
+@@ -49,7 +49,7 @@
+             applied = np.conjugate(op @ np.conjugate(x)) if trans == 2 else op @ x
+             residual = b - applied
+             error = float(np.max(np.max(np.abs(residual), axis=0) / scale))
+-            if np.isfinite(error) and error <= 2e-12:
++            if np.isfinite(error) and error <= tolerance:
+                 self.max_corrections = max(self.max_corrections, step)
+                 return (x, residual) if return_residual else x
+             if not np.isfinite(error) or error >= previous * .98:
+--- a/tools/GHOST/ghost_backend/linalg/dense.py
++++ b/tools/GHOST/ghost_backend/linalg/dense.py
+@@ -246,9 +246,20 @@
+                 failed = True
+         elif self.mixed is not None:
+             try:
++                # As for hierarchical factors above: probes only locate
++                # ||A^-1|| for the 1e6 gate, so they stop refining at 1e-6
++                # and repeat fully refined only when that could move the
++                # estimate by more than the accepted 1e-2.
++                from ghost_backend.compressed.factor import CONDITION_PROBE_ACCEPTED_PERTURBATION as accepted
++                probe = 1e-6
++                relaxed = lambda b, trans=0: self.mixed.solve(b, trans=trans, tolerance=probe)
+                 estimate = rcs._equilibrated_condition_from_lu(
+-                    self.a, self.mixed.lu, self.mixed.piv, self.mixed.solve,
++                    self.a, self.mixed.lu, self.mixed.piv, relaxed,
+                     scaling=self._condition_scaling)
++                if not math.isfinite(estimate) or estimate*probe > accepted:
++                    estimate = rcs._equilibrated_condition_from_lu(
++                        self.a, self.mixed.lu, self.mixed.piv, self.mixed.solve,
++                        scaling=self._condition_scaling)
+                 method = 'equilibrated_1norm_refined_inverse'
+             except (np.linalg.LinAlgError, ValueError, FloatingPointError, RuntimeWarning) as exc:
+                 self.fallback_reason = 'Mixed precision fell back to double LU: {}'.format(exc)
