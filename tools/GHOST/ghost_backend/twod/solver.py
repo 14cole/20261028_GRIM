@@ -2124,9 +2124,6 @@ def _dense_formulation_resources(
         "basis_width": len(mesh.elements[0].node_ids) if mesh.elements else 2,
         "n_regions": int(len(regions)),
         "formulation": formulation,
-        # Regional coefficient providers can be sent to tile processes. The
-        # other supported formulations build tiles with a native in-process provider.
-        "process_tiles": formulation == "multi_region",
         "system_dofs": int(system_dofs),
         "operator_matrices": int(operator_matrices),
         **storage,

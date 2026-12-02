@@ -291,8 +291,11 @@ The selected per-mesh storage and batch plan survives nested polarization solves
 and cached-forecast repricing. Execution rechecks scratch and live RAM; a missing
 selected disk plan rejects that backend attempt instead of silently spending its
 RAM saving. With constrained RAM and usable disk-backed scratch it prices one
-owned matrix plus bounded spool buffers,
-then reduces the angle batch if needed; all requested angles are still solved.
+owned matrix plus bounded spool buffers. If assembly already determines the
+peak, the solver keeps the widest requested angle batch that fits under that
+peak. Just before writing the original matrix to disk, it checks live RAM and
+shrinks the actual solve batch if necessary. If a single angle no longer fits,
+the attempt stops before writing the spool or modifying the matrix.
 A constrained or disk plan does not retain an optional second TE/TM matrix.
 Automatic assembly tiles are capped at 128 in a constrained plan, while the
 forecast retains the conservative original assembly workspace allowance.

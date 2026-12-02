@@ -72,7 +72,12 @@ Monostatic runs:
   unless an explicit hierarchical/launch or legacy timing override requests HODLR.
   BoR retains its existing factor policy.
   Within compressed solving, the planner prices operator storage, inverse
-  construction, assembly workspace and angle batches. Retained storage uses
+  construction, assembly workspace and angle batches. A tile build reserves RAM
+  for new worker processes only when the coefficient provider and execution
+  context allow them. A retry in the parent uses the parent's settings.
+  The planner continues to account for workers already resident in memory.
+  If hierarchical assembly fails, the tile retry must fit its own RAM forecast.
+  Retained storage uses
   the remaining reservation after phase workspace, without a 2-GiB minimum.
   Paired hierarchical assembly is used only when the active plan admits it;
   otherwise the polarizations are assembled separately. Eligible smaller
