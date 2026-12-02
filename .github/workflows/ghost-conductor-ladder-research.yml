@@ -28,7 +28,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: lscpu
-      - run: python audits/codex-2026-12-02/improvement-cross-examination/conductor_ladder.py . review-inputs/audits/claude-2026-12-02/improvement-study ${{ runner.temp }}/ladder --cores ${{ matrix.cores }}
+      - run: python audits/codex-2026-12-02/improvement-cross-examination/conductor_ladder.py . review-inputs/audits/claude-2026-12-02/improvement-study ${{ runner.temp }}/ladder --cores ${{ matrix.cores }} --reverse
       - uses: actions/upload-artifact@v4
         if: always()
         with:

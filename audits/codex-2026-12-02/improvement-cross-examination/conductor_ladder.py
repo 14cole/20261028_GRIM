@@ -1,4 +1,4 @@
-"""Run Claude's fixed-mesh conductor table at a specified number of physical cores."""
+"""Run Claude's fixed-mesh conductor table at a specified logical CPU budget."""
 import argparse
 import json
 import os
@@ -17,6 +17,8 @@ def main():
     parser.add_argument('study', type=Path, help='exported Claude improvement-study directory')
     parser.add_argument('out', type=Path)
     parser.add_argument('--cores', type=int, required=True)
+    parser.add_argument('--min-physical', type=int, default=1, help='required host physical core count')
+    parser.add_argument('--reverse', action='store_true', help='reverse each backend pair')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     available = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
@@ -30,11 +32,15 @@ def main():
     host = dict(os=platform.platform(), logical=os.cpu_count(), physical=psutil.cpu_count(logical=False),
                 cpu_max=quota, available_logical=available, memory_bytes=psutil.virtual_memory().total,
                 budget=args.cores)
+    if host['physical'] is None or host['physical'] < args.min_physical:
+        raise SystemExit(f'Host exposes {host["physical"]} physical cores, need {args.min_physical}')
     print(json.dumps(host), flush=True)
     rows = []
     for size in (3000, 6000, 10000):
         records, fields = {}, {}
         order = ('compressed', 'dense') if size == 6000 else ('dense', 'compressed')
+        if args.reverse:
+            order = order[::-1]
         for mode in order:
             prefix = args.out / f'{size}-{mode}'
             command = [sys.executable, str(args.study / 'prof.py'), '--root', str(args.root.resolve()),
@@ -43,7 +49,14 @@ def main():
                        '--noprofile', '--out', str(prefix)]
             subprocess.run(command, check=True)
             data = json.loads(prefix.with_suffix('.json').read_text())
-            records[mode] = dict(seconds=data['wall'], process_peak_mib=data['peak_rss_mib'])
+            meta = json.loads(prefix.with_suffix('.meta.json').read_text())
+            actual_blas = sorted({pool['num_threads'] for stage in meta.get('linear_algebra_execution', [])
+                                  for pool in stage.get('pools', []) if 'num_threads' in pool})
+            if not meta['quality_gate']['passed']:
+                raise RuntimeError(f'Quality gate refused {mode} at {size}')
+            records[mode] = dict(seconds=data['wall'], process_peak_mib=data['peak_rss_mib'],
+                                 assembly_threads=meta['execution_threads']['assembly'],
+                                 blas_threads_seen=actual_blas, residual=meta['residual_norm_max'])
             with np.load(prefix.with_suffix('.npz')) as sample:
                 fields[mode] = {k: sample[k] for k in ('TE', 'TM')}
             if any(a.shape != (180,) or not np.isfinite(a).all() for a in fields[mode].values()):
