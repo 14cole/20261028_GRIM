@@ -1,0 +1,92 @@
+name: Windows Dense angle batch experiment
+on:
+  push:
+    branches: [codex/ghost-compute-allocation-audit-2026-12-02]
+    paths: ['.github/workflows/allocation-dense-windows-research.yml']
+permissions:
+  contents: read
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  STUDY: harness/audits/codex-2026-12-02/airfoil-frequency-concurrency
+jobs:
+  measure:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b09d2f
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 3fef600ca1c6a9c038eba3db43dce4c4ec3342d4
+          path: stock
+      - uses: actions/checkout@v4
+        with:
+          ref: 3fef600ca1c6a9c038eba3db43dce4c4ec3342d4
+          path: wider
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare controlled solver and record host and packaged kernels
+        run: |
+          git -C wider apply --ignore-space-change ../audits/codex-2026-12-02/compute-allocation/dense-width.patch
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r stock/requirements.txt
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          New-Item -ItemType Directory measured
+          $env:PYTHONPATH=(Resolve-Path stock/tools/GHOST).Path
+          python "$env:STUDY/bench/native_status.py" > measured/native.json
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          python -c "import json,psutil,sys,platform; n=json.load(open('measured/native.json',encoding='utf-8-sig')); assert all(m['loaded'] for m in n['native'].values()); print(sys.version,platform.platform(),psutil.cpu_count(logical=False),psutil.cpu_count(),psutil.virtual_memory())" > measured/host.txt
+      - name: A B B A fresh desktop solves
+        run: |
+          foreach ($label in @('stock1','wider1','wider2','stock2')) {
+            $tree=$label.Substring(0,$label.Length-1)
+            $env:PYTHONPATH=(Resolve-Path "$tree/tools/GHOST").Path
+            python "$env:STUDY/bench/gui_sweep.py" $tree "measured/$label" --frequencies '1,2,3'
+            if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          }
+      - name: Check the complete fields and actual reservations
+        run: |
+          python "$env:STUDY/bench/analyze.py" measured/stock1 measured/wider1
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          python "$env:STUDY/bench/analyze.py" measured/stock2 measured/wider2
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          python "$env:STUDY/verify_study.py" measured/stock1 measured/stock1 measured/wider1 measured/wider2 measured/stock2 > measured/verified.json
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          python -c "import json; r=json.load(open('measured/verified.json',encoding='utf-8-sig')); assert all(s['count']==1086 and s['certification_and_quality_all_pass'] and s['max_normalized_field_change']<=1e-8 for s in r); print([(s['run'],s['wall_s'],s['sampled_tree_peak_gib'],s['max_normalized_field_change']) for s in r])"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-dense-width
+          path: measured/
+          retention-days: 15
+  archive:
+    needs: measure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-compute-allocation-audit-2026-12-02
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-dense-width
+          path: measured
+      - name: Record the raw fields and process observations on the research branch
+        run: |
+          set -eu
+          bundle=audits/codex-2026-12-02/compute-allocation/windows-dense-width.zip
+          python -m zipfile -c "$bundle" measured
+          git add -f "$bundle"
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git commit -m "Archive Windows Dense batch-size experiment"
+          git push origin HEAD:refs/heads/codex/ghost-compute-allocation-audit-2026-12-02

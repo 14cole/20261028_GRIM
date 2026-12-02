@@ -1,0 +1,25 @@
+--- a/tools/GHOST/ghost_backend/execution/dense_memory.py
++++ b/tools/GHOST/ghost_backend/execution/dense_memory.py
+@@ -118,11 +118,18 @@
+     if eligible and target is not None and peak > target and storage != 'memory' and scratch_ok:
+         chosen = 'disk'
+         phases, peak = price(chosen, batch)
+-        # Narrow batches only for a constrained disk plan. Never spend their
+-        # saving on an optional retained TE/TM partner matrix.
+-        while peak > target and batch > 1:
+-            batch = max(1, min(64, batch//2))
++        # Assembly is independent of RHS width. If it exceeds the target,
++        # keep the largest allowed disk batch at the achievable peak.
++        if phases['assembly'] > target:
++            excess = max(0, phases['solve'] - phases['assembly'])
++            bytes_per_column = 16*12*d
++            columns_to_drop = (excess + bytes_per_column - 1)//bytes_per_column
++            batch = max(1, batch - columns_to_drop)
+             phases, peak = price(chosen, batch)
++        else:
++            while peak > target and batch > 1:
++                batch = max(1, min(64, batch//2))
++                phases, peak = price(chosen, batch)
+     constrained = bool(carried) or target is not None and initial_peak > target
+     return dict(model=MODEL, system_dofs=d, matrix_bytes=matrix,
+         peak_bytes=int(math.ceil(peak)), phase_bytes={k:int(v) for k,v in phases.items()},
