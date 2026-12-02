@@ -1,0 +1,426 @@
+{
+  "automatic": {
+    "process": {
+      "returncode": 0,
+      "process_wall_s": 192.86005016700074,
+      "sampled_process_tree_rss_bytes": 3957506048,
+      "parent_and_waited_children_cpu_s": 679.6382530000001,
+      "poll_period_s": 0.1,
+      "samples": 1841
+    },
+    "job": {
+      "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+      "solve_wall_s": 191.97921441598737,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 2,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      },
+      "record": [
+        {
+          "frequency": 3.0,
+          "panels": 5184,
+          "order": 1,
+          "gate": true,
+          "residual": 9.903742543044554e-16,
+          "effective_backend": "dense",
+          "selection": "dense",
+          "special": true,
+          "failed_attempts": [],
+          "worker": null,
+          "dense_factorizations": 2,
+          "compressed_factor_count": 0,
+          "execution_threads": {
+            "assembly": 4,
+            "blas": "auto"
+          },
+          "linear_algebra": [
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            },
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "frequency": 3.06,
+          "panels": 5184,
+          "order": 1,
+          "gate": true,
+          "residual": 9.97813875856721e-16,
+          "effective_backend": "dense",
+          "selection": "dense",
+          "special": true,
+          "failed_attempts": [],
+          "worker": null,
+          "dense_factorizations": 2,
+          "compressed_factor_count": 0,
+          "execution_threads": {
+            "assembly": 4,
+            "blas": "auto"
+          },
+          "linear_algebra": [
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            },
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "fields_shape": [
+        2,
+        2,
+        180
+      ],
+      "profile": {
+        "version": 1,
+        "factorization": "automatic",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": null,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "full"
+      }
+    }
+  },
+  "compressed": {
+    "process": {
+      "returncode": 1,
+      "process_wall_s": 1002.3783323310054,
+      "sampled_process_tree_rss_bytes": 4499087360,
+      "parent_and_waited_children_cpu_s": 2207.56237,
+      "poll_period_s": 0.1,
+      "samples": 9535
+    },
+    "job": {
+      "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+      "solve_wall_s": 1001.3647940059891,
+      "execution": {
+        "mode": "parallel",
+        "workers": 2,
+        "maximum_active_workers": 2,
+        "cpu_budget": 4,
+        "memory_budget_gib": 9.0,
+        "peak_reserved_gib": 7.886528730392456,
+        "interpreter_reservation_gib": 1.0,
+        "peak_reserved_scratch_bytes": 0,
+        "units_deferred_for_scratch": 0,
+        "units_lost_to_worker_failure": 0,
+        "computed_frequencies": 2,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      },
+      "record": [
+        {
+          "frequency": 3.0,
+          "panels": 5184,
+          "order": 1,
+          "gate": true,
+          "residual": 1.4051423820739903e-14,
+          "effective_backend": "compressed",
+          "selection": null,
+          "special": false,
+          "failed_attempts": [],
+          "worker": null,
+          "dense_factorizations": 2,
+          "compressed_factor_count": 2,
+          "execution_threads": {
+            "assembly": 4,
+            "blas": "auto"
+          },
+          "linear_algebra": [
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            },
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "frequency": 3.06,
+          "panels": 5184,
+          "order": 1,
+          "gate": true,
+          "residual": 1.3044615423732028e-14,
+          "effective_backend": "compressed",
+          "selection": null,
+          "special": false,
+          "failed_attempts": [],
+          "worker": null,
+          "dense_factorizations": 2,
+          "compressed_factor_count": 2,
+          "execution_threads": {
+            "assembly": 4,
+            "blas": "auto"
+          },
+          "linear_algebra": [
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            },
+            {
+              "matrix_size": 10368,
+              "policy": "auto",
+              "requested_threads": 4,
+              "pools": [
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                },
+                {
+                  "internal_api": "openblas",
+                  "prefix": "libscipy_openblas",
+                  "num_threads": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "fields_shape": [
+        2,
+        2,
+        180
+      ],
+      "profile": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": null,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "full"
+      }
+    }
+  },
+  "field_comparison": {
+    "relative_to": "serial Automatic Dense",
+    "polarizations": [
+      "TE",
+      "TM"
+    ],
+    "freq_GHz": [
+      3.0,
+      3.06
+    ],
+    "angles_per_field": 180,
+    "maximum_error_per_channel_frequency": [
+      [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    ],
+    "maximum": 1.2820802285514687e-14
+  },
+  "preflight": {
+    "automatic": {
+      "cap": 9.0,
+      "total": 10.567680358886719,
+      "fits": false,
+      "available_cpus": 4,
+      "records": [
+        {
+          "frequency": 3.0,
+          "cpus": 2,
+          "memory_gib": 4.783840179443359,
+          "cost": 27.189584688127997,
+          "temporary_disk_bytes": 0,
+          "selected": "dense",
+          "dense": 3.8270721435546875,
+          "compressed": 2.7546114921569824,
+          "special": true,
+          "size": 10368
+        },
+        {
+          "frequency": 3.06,
+          "cpus": 2,
+          "memory_gib": 4.783840179443359,
+          "cost": 27.189584688127997,
+          "temporary_disk_bytes": 0,
+          "selected": "dense",
+          "dense": 3.8270721435546875,
+          "compressed": 2.7546114921569824,
+          "special": true,
+          "size": 10368
+        }
+      ]
+    },
+    "compressed": {
+      "cap": 9.0,
+      "total": 7.886528730392456,
+      "fits": true,
+      "available_cpus": 4,
+      "records": [
+        {
+          "frequency": 3.0,
+          "cpus": 2,
+          "memory_gib": 3.443264365196228,
+          "cost": 27.40973531648,
+          "temporary_disk_bytes": 0
+        },
+        {
+          "frequency": 3.06,
+          "cpus": 2,
+          "memory_gib": 3.443264365196228,
+          "cost": 27.40973531648,
+          "temporary_disk_bytes": 0
+        }
+      ]
+    }
+  },
+  "isolated_3ghz_worker": {
+    "cpu_grant": 2,
+    "ram_grant_gib": 3.443264365196228,
+    "frequency_ghz": 3.0,
+    "booked_width": 2,
+    "witness_live_workers": 1,
+    "remaining_run_budget_gib": 9.0,
+    "outcome": "raised",
+    "exception": "MemoryError",
+    "message": "Compressed operator exceeded its retained-storage cap: 1251277840 bytes required, 1251235200 bytes allowed (10368 unknowns, tile 13, 93).",
+    "elapsed_seconds": 329.894233487008,
+    "last_messages": [
+      [
+        3.0,
+        0,
+        362,
+        "VV: Initializing solver"
+      ],
+      [
+        3.0,
+        180,
+        362,
+        "VV: Experimental CPU: solved 180 of 180 angles at 3.0 GHz"
+      ]
+    ]
+  }
+}

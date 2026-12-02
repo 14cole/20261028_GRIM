@@ -38,3 +38,5 @@ done
 ```
 
 To examine the corrected batch forecasts, run verify_batch.py in the same way with PYTHONPATH pointing to tools/GHOST in a checkout at 71038f0. Compare the reported phase peak, final booked peak and model for both polarizations. The field-control and complete pool replays are described in the private archive.
+
+The final 9 GiB ring comparison and retained-tile failure can be reproduced from the private download, using desktop-throughput/reproduce.sh with the Git clone and an empty scratch directory. The full two-frequency arrays are in desktop-throughput/serial/fields.npz and desktop-throughput/compressed/fields.npz. The separate worker replay records its booked width, CPUs, memory, first rejected tile and original traceback. The public scalar copy is measurements/two-frequency-9gib.json.
