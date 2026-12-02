@@ -69,6 +69,8 @@ def unit_execution(function):
         selection=context.get('batch_backend_selection')
         reservation=(selection.get('candidates',{}).get(selection['selected'],{}).get('peak_gb')
                      if selection else None)
+        if selection is None and profile.get('factorization') == 'dense':
+            reservation = context.get('dense_reservation_gib') or None
         with execution_scope(profile, limit_blas=True,
                              assembly_threads=context.get('execution_assembly_threads'),memory_budget_gib=reservation), \
                 batch_selection_scope(selection):
