@@ -244,7 +244,9 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
     moment_cache = resources.get('moment_cache_bytes', MOMENT_CACHE_BYTES if resources.get('basis_width', 2) > 2 else 0)
     from ghost_backend.compressed.pilots import CACHE_BYTES as PILOT_BYTES
     from ghost_backend.compressed.worker_pool import forecast_bytes
-    worker_bytes = forecast_bytes(d, threads, groups=groups)
+    # A dimension-only estimate has no coefficient provider yet. Keep its
+    # conservative allowance until the actual formulation is known.
+    worker_bytes = forecast_bytes(d, threads, groups=groups, process_capable=resources.get('process_tiles', True))
     from ghost_backend.twod.assembly.polynomial_pair import retained_bytes as polynomial_retained_bytes
     polynomial_bytes=polynomial_retained_bytes('compressed')
     overhead = 128*MIB + 6144*n + count*4096 + tile_metadata + moment_cache + PILOT_BYTES + worker_bytes + polynomial_bytes

@@ -283,6 +283,7 @@ def admit_tile_fallback(oracle, xy, reason):
                 raise MemoryError('Tile fallback sampling does not fit the remaining solve RAM budget.')
         resources = dict(getattr(state, 'current_resources', {}))
         resources.pop('hmatrix_storage', None)
+        resources['process_tiles'] = getattr(oracle, 'process_tiles', False)
         resources.setdefault('basis_width', 4)
         if getattr(source, 'kind', '') == 'thin':
             resources['formulation'] = 'thin_dielectric_layer'

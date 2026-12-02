@@ -201,16 +201,11 @@ def _release_idle():
     return released
 
 
-def forecast_bytes(dofs, threads, groups=None):
-    """Price workers in every phase, including when idle during factorization."""
-    from ghost_backend.compressed.tile_processes import MIN_TILES, MAX_WORKERS, WORKER_BYTES
-    from ghost_backend.execution.options import environment_value
+def forecast_bytes(dofs, threads, groups=None, process_capable=True):
+    """Retain a live team's full allowance even when this traversal cannot start one."""
+    from ghost_backend.compressed.tile_processes import eligible_workers, WORKER_BYTES
     import math
     if groups is None:
         groups = 2**int(math.ceil(math.log(max(1., dofs/512.), 2)))
-    if mp.current_process().daemon or groups**2 < MIN_TILES:
-        return retained_bytes()
-    configured = environment_value('GHOST_TILE_PROCESSES', '').strip()
-    count = min(MAX_WORKERS, int(threads), int(configured) if configured else int(threads))
-    anticipated = max(0, count)*WORKER_BYTES if count >= 2 else 0
+    anticipated = eligible_workers(int(threads), groups, process_capable)*WORKER_BYTES
     return max(retained_bytes(), anticipated)
