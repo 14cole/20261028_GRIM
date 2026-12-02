@@ -33,3 +33,24 @@ python score_multishape.py shapes.log shape_scalars.json
 ```
 
 - Fixed-mesh comparisons https://github.com/14cole/20261028_GRIM/actions/runs/46974858925
+
+## Standard certified ring and actual experimental dispatch
+
+Run the same ring through the normal Standard Automatic mesh workflow. GHOST uses the qualified P1 base/fine pair for thin layers. It priced 5,184 panels / 10,368 unknowns at base and 7,776 / 15,552 at fine. Automatic retained the normal adaptive mesh controls and Standard gate. Dense forecast peaks were 3.83 and 8.00 GiB. Both backends fit, both polarizations required the nonlocal operator, and none of these runs created a residual spool.
+
+The finer ring failed GHOST's unchanged condition threshold. Every method on every revision reported condition 1.20024e6 against the 1.0e6 limit. No certified ring field was published. The fixed mesh on the same shape had condition 699,512. A successful fixed-mesh comparison must therefore not be interpreted as a certified ring result.
+
+| Product, Ubuntu runner | Automatic selection | Automatic wall s / peak GiB | Same-host forced Dense wall s / peak GiB | Certified outcome |
+|---|---|---:|---:|---|
+| Main 043e9c8 | Tile Compressed | 721.22 / 4.345 | 212.63 / 7.694 | Both refused |
+| Initial routing 004da15 | In-memory Dense | 240.05 / 7.681 | 236.71 / 7.680 | Both refused |
+| Final routing ca0efd9 | In-memory Dense | 140.98 / 7.682 | 138.12 / 7.756 | Both refused |
+
+Each row used a different host; the two revisions' elapsed times cannot establish a change in solver speed. The candidate dispatch workflows marked the ring publication test failed because the field comparison was impossible. This is separate from the final research SHA's tracked suite: 82 tests passed on native Windows and 82 on native Ubuntu.
+
+The initial routing candidate also completed a fixed-mesh ring public-entry check on Windows. Actual Automatic selected and executed Dense in 132.23 s / 3.534 GiB. Same-host explicit Dense took 130.22 s / 3.544 GiB. Both published 5,184 panels, passed the discrete gate, wrote no residual spool, and had zero numerical difference at all 180 angles in both polarizations. This pair verifies dispatch; the time advantage over tile comes from the separately measured matched main runs.
+
+- Main certified ring https://github.com/14cole/20261028_GRIM/actions/runs/46975796204
+- First routing candidate, Windows fixed and Ubuntu certified https://github.com/14cole/20261028_GRIM/actions/runs/46977101282
+- Final candidate, Ubuntu certified ring https://github.com/14cole/20261028_GRIM/actions/runs/46977999570
+- Final candidate, complete OS suites https://github.com/14cole/20261028_GRIM/actions/runs/46977998584

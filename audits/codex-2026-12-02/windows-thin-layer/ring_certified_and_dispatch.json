@@ -1,0 +1,1017 @@
+{
+  "main_product": "043e9c8ad97cc63ad45bbcf2dc9612b05ff69bd0",
+  "main_workflow_id": 46975796204,
+  "main": {
+    "numerical": {
+      "methods": {
+        "dense": {
+          "process": {
+            "fresh_wall_s": 212.634,
+            "label": "dense",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 7.694194793701172,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 416.32,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.179285049438477,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 15552
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 15552 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "cpu_budget": 3,
+            "mode": "dense",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 210.620903384
+          }
+        },
+        "automatic": {
+          "process": {
+            "fresh_wall_s": 721.22,
+            "label": "automatic",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 4.344890594482422,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 860.0,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.197309494018555,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": true,
+                "preferred": "compressed",
+                "selected": "compressed",
+                "unknowns": 15552
+              },
+              "reason": "Automatic memory-and-size policy selected compressed at 15552 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+              "selected": "compressed"
+            },
+            "cpu_budget": 3,
+            "mode": "automatic",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 719.612130591
+          }
+        }
+      },
+      "errors": {},
+      "outcomes": [
+        "one or both jobs did not certify"
+      ],
+      "host": {
+        "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "total_ram_gib": 15.608299255371094
+      }
+    }
+  },
+  "candidate_product": "004da15efba178cacf3f1f9a0f9e076476109e88",
+  "candidate_workflow_id": 46977101282,
+  "candidate": {
+    "numerical (ubuntu-24.04, certified)": {
+      "methods": {
+        "certified-automatic": {
+          "process": {
+            "fresh_wall_s": 240.049,
+            "label": "certified-automatic",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 7.681358337402344,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 472.12,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.136345672607423,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 15552
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "cpu_budget": 3,
+            "mode": "automatic",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 237.56359087599998
+          }
+        },
+        "certified-dense": {
+          "process": {
+            "fresh_wall_s": 236.712,
+            "label": "certified-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 7.6800689697265625,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 468.27000000000004,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.227968215942383,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 15552
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "cpu_budget": 3,
+            "mode": "dense",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 235.32523593200006
+          }
+        }
+      },
+      "errors": {},
+      "outcomes": [
+        "certified at least one method did not publish"
+      ],
+      "host": {
+        "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "total_ram_gib": 15.609264373779297
+      }
+    },
+    "numerical (windows-2025, fixed)": {
+      "methods": {
+        "fixed-automatic": {
+          "process": {
+            "fresh_wall_s": 132.234,
+            "label": "fixed-automatic",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 3.7248077392578125,
+            "peak_tree_rss_gib": 3.534320831298828,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 247.4375,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 27.40973531648,
+                  "peak_gb": 2.7546114921569824
+                },
+                "dense": {
+                  "cost": 27.189584688127997,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 3.8270721435546875
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 11.23747901916504,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 10368
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "backend": "cpu",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 699511.6132803248,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "automatic",
+            "observed_residual_spool_bytes": [],
+            "panels": 5184,
+            "residual": 1.1286050719947927e-15,
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              }
+            ],
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 10368,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 129.7688048
+          }
+        },
+        "fixed-dense": {
+          "process": {
+            "fresh_wall_s": 130.223,
+            "label": "fixed-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 4,
+            "peak_processes": 1,
+            "peak_tree_private_gib": 3.7244186401367188,
+            "peak_tree_rss_gib": 3.5437698364257812,
+            "peak_tree_threads": 13,
+            "sampled_cpu_seconds": 245.359375,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 27.40973531648,
+                  "peak_gb": 2.7546114921569824
+                },
+                "dense": {
+                  "cost": 27.189584688127997,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 3.8270721435546875
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 12.022692489624024,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 10368
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "backend": "cpu",
+            "blas_pools_inside_scope": [
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.31.188.0"
+              },
+              {
+                "internal_api": "openblas",
+                "num_threads": 2,
+                "user_api": "blas",
+                "version": "0.3.30"
+              }
+            ],
+            "condition": 699511.6132803248,
+            "cpu_budget": 3,
+            "fixed_mesh_gate_passed": true,
+            "mode": "dense",
+            "observed_residual_spool_bytes": [],
+            "panels": 5184,
+            "residual": 1.1286050719947927e-15,
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              }
+            ],
+            "shipped_dll_sha256": {
+              "far": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+              "near": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+              "table": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+            },
+            "solver_unknowns": 10368,
+            "threads": {
+              "assembly": 2,
+              "blas": "auto"
+            },
+            "time_inside_run_fresh_s": 128.59879279999996
+          }
+        }
+      },
+      "errors": {
+        "fixed-actual-automatic-vs-forced-dense": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      },
+      "outcomes": [
+        "fixed {\"automatic_selected\": \"dense\", \"actual_backend\": \"cpu\", \"reference_backend\": \"cpu\", \"identical_selected_mesh\": true, \"published_panel_counts\": [5184, 5184], \"actual_spool_bytes\": [], \"discrete_gate\": [true, true], \"published_mesh\": [null, null]}"
+      ],
+      "host": {
+        "system": "Windows-10-10.0.26100-SP0",
+        "physical": 2,
+        "logical": 4,
+        "total_ram_gib": 15.994869232177734
+      }
+    }
+  },
+  "final_product": "ca0efd96b43e724b633ad1d363b55e269fa03cfd",
+  "final_workflow_id": 46977999570,
+  "final": {
+    "numerical (ubuntu-24.04, certified)": {
+      "methods": {
+        "certified-automatic": {
+          "process": {
+            "fresh_wall_s": 140.979,
+            "label": "certified-automatic",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 7.682025909423828,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 276.09000000000003,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.197134399414063,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 15552
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "cpu_budget": 3,
+            "mode": "automatic",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 139.055882522
+          }
+        },
+        "certified-dense": {
+          "process": {
+            "fresh_wall_s": 138.122,
+            "label": "certified-dense",
+            "max_threads_using_31ms_cpu_per_400ms": 3,
+            "peak_processes": 1,
+            "peak_tree_private_gib": null,
+            "peak_tree_rss_gib": 7.755928039550781,
+            "peak_tree_threads": 10,
+            "sampled_cpu_seconds": 272.0,
+            "timed_out": false
+          },
+          "solver": {
+            "automatic": {
+              "candidates": {
+                "compressed": {
+                  "cost": 94.03444628070399,
+                  "peak_gb": 5.348568677902222
+                },
+                "dense": {
+                  "cost": 93.31895673855999,
+                  "nonlocal_layer_in_memory_lu": true,
+                  "peak_gb": 7.998443603515625
+                }
+              },
+              "model": "stage_work_v6",
+              "ranking": {
+                "admitted": [
+                  "dense",
+                  "compressed"
+                ],
+                "budget_gib": 13.211965942382813,
+                "cost_winner": "dense",
+                "dense_limit": 10000,
+                "dense_preference_applied": false,
+                "dense_preference_enabled": false,
+                "excluded": {},
+                "margin_applied": true,
+                "margin_fraction": 0.2,
+                "nonlocal_layer_lu_preference": true,
+                "policy": "memory_and_size_v1",
+                "preference_changed_winner": false,
+                "preferred": "dense",
+                "selected": "dense",
+                "unknowns": 15552
+              },
+              "reason": "Automatic selected in-memory Dense LU for a fully nonlocal thin layer because both backends fit with RAM headroom.",
+              "selected": "dense"
+            },
+            "cpu_budget": 3,
+            "mode": "dense",
+            "observed_residual_spool_bytes": [],
+            "reason": "ValueError: Quality gate failed: condition_est_max=1.20024e+06 exceeds limit 1e+06",
+            "selection_mesh_rows": [
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 2957741568,
+                "dense_peak_bytes": 4109287424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 10368,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 5184,
+                "panels": 5184,
+                "phase": "base",
+                "polarization": "TM"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TE"
+              },
+              {
+                "compressed_model": "compressed_phase_v2",
+                "compressed_peak_bytes": 5742981888,
+                "dense_peak_bytes": 8588263424,
+                "dense_residual": "memory",
+                "dense_scratch": 0,
+                "dofs": 15552,
+                "formulation": "thin_dielectric_layer",
+                "frequency": 3.0,
+                "hmatrix": false,
+                "nodes": 7776,
+                "panels": 7776,
+                "phase": "fine",
+                "polarization": "TM"
+              }
+            ],
+            "status": "refused",
+            "time_inside_run_fresh_s": 136.87371434899998
+          }
+        }
+      },
+      "errors": {},
+      "outcomes": [
+        "certified at least one method did not publish"
+      ],
+      "host": {
+        "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "total_ram_gib": 15.609264373779297
+      }
+    }
+  }
+}
