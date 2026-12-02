@@ -1,0 +1,247 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f",
+  "--geo",
+  "results/q2/mixed.geo",
+  "--freqs",
+  "17,18,19,20",
+  "--factorization",
+  "compressed",
+  "--basis",
+  "3",
+  "--budget",
+  "6",
+  "--no-interactive",
+  "--out",
+  "results/q2/control_serial_main",
+  "--workers",
+  "1"
+ ],
+ "pid": 19715,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": null,
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 3,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 6.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 4,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-02/admission-review/results/q2/control_serial_main.runs/run_20261202_115925_bfc000fb96e045489dad379d39105ac6",
+ "outcome": "raised",
+ "solve_seconds": 50.59845619299995,
+ "exception_type": "ValueError",
+ "exception_text": "Quality gate failed: condition_est_max=1.25892e+06 exceeds limit 1e+06",
+ "traceback": "kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/solver.py\", line 3504, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/options.py\", line 831, in call\n    return invoke_configured(args,kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/options.py\", line 778, in invoke_configured\n    result = invoke()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/options.py\", line 748, in invoke\n    result=function(*args,**kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5f/tools/GHOST/ghost_backend/twod/solver.py\", line 2941, in solve_monostatic_rcs_2d_single_polarization\n    raise ValueError(f\"Quality gate failed: {reason}\")\nValueError: Quality gate failed: condition_est_max=1.25892e+06 exceeds limit 1e+06\n",
+ "recovery_state": "failed",
+ "recovery_error": "Quality gate failed: condition_est_max=1.25892e+06 exceeds limit 1e+06",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "message",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [],
+ "recovery_completed_files": [],
+ "recover_exception": "ValueError: This run has no verified completed frequencies to recover.",
+ "completed": [],
+ "wall_seconds": 51.37712457999987,
+ "peak_tree_rss_mib": 1219.97265625,
+ "peak_processes": 1,
+ "timeline": [
+  [
+   0.12,
+   1,
+   45,
+   null
+  ]
+ ],
+ "progress": [
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 280 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 282 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 284 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 286 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 288 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 290 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 292 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 294 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 296 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 298 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 300 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 302 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 304 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 306 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 308 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 310 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 312 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 314 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 316 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 318 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 320 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 322 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 324 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 326 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 328 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 330 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 332 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 334 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 336 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 338 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 340 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 342 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 344 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 346 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 348 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 350 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 352 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 354 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 356 deg"
+  ],
+  [
+   51.01,
+   "VV: Multi-region solved 17 GHz at 358 deg"
+  ]
+ ],
+ "progress_count": 183
+}
