@@ -1036,11 +1036,13 @@ of being sampled again. Run-owned spawned assembly workers refresh their
 coefficient data between operators and close on completion or cancellation;
 idle worker allowances remain in the memory forecast during factorization.
 
-Desktop checkpointed sweeps use up to two frequency workers when CPU, RAM and
-predicted work permit, with nested assembly pools disabled. Expensive units
-run first and final samples retain request order. CPU reservations and worker
-interpreter memory are included in admission. This changes scheduling, not
-mesh certification or the equations solved.
+Fresh 2D monostatic sweeps use up to four frequency workers when the predicted
+work justifies process startup. The scheduler tests whether the proposed pool
+can run that many frequency reservations simultaneously. It recalculates CPU
+shares, interpreter overhead and solve forecasts for a smaller pool if needed.
+BoR and explicit-checkpoint sweeps use up to two automatic workers. Frequency
+workers disable nested assembly pools. Expensive frequencies run first, subject
+to the pooled RAM budget, and final samples retain request order.
 
 The stage cost model separates near/far assembly, compression, factorization
 and RHS work. Nearby calibration requires the same geometry, materials,
