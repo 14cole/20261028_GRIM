@@ -10,11 +10,11 @@ from ghost_backend.execution.runtime import ScopedValue
 _LAYER_LU_ATTEMPT = ScopedValue('ghost_required_in_memory_layer_lu', False)
 
 
-def layer_lu_attempt(selection, mode):
-    """Limit the special Automatic preference to the attempt that earned it."""
-    active = (_LAYER_LU_ATTEMPT.get() if selection is None else
-              selection.get('ranking', {}).get('nonlocal_layer_lu_preference', False))
-    return _LAYER_LU_ATTEMPT.override(mode == 'dense' and active)
+def layer_lu_attempt(selection, mode, *, refinement=False):
+    """Keep a selected Dense attempt, including its refinements, in memory."""
+    inherited = (selection is None or refinement) and _LAYER_LU_ATTEMPT.get()
+    selected = (selection or {}).get('ranking', {}).get('nonlocal_layer_lu_preference', False)
+    return _LAYER_LU_ATTEMPT.override(mode == 'dense' and (inherited or selected))
 
 
 def layer_lu_required():

@@ -83,6 +83,12 @@ class TestNonlocalLayerRouting(unittest.TestCase):
             for later in (dict(eligible, nonlocal_layer_in_memory_lu=False), dict(eligible, peak_bytes=81)):
                 with self.assertRaises(MemoryError):
                     policy.check_layer_lu_attempt(later)
+            # A freshly ranked hp mesh can lose the special marker while
+            # the controller retains the original Dense choice. Its actual
+            # execution still has to meet the original in-memory condition.
+            with policy.layer_lu_attempt({}, 'dense', refinement=True):
+                with self.assertRaises(MemoryError):
+                    policy.check_layer_lu_attempt(dict(eligible, nonlocal_layer_in_memory_lu=False))
             for ordinary, mode in [({}, 'dense'), (winning, 'compressed')]:
                 with policy.layer_lu_attempt(ordinary, mode):
                     self.assertFalse(policy.layer_lu_required())
@@ -97,6 +103,10 @@ class TestNonlocalLayerRouting(unittest.TestCase):
             with options.execution_scope(opts):
                 plans = list(predict_2d_resources_many(str(path), [2.], ['TE','TM'], 'meters', 1024,
                     fine_factor=1.5, n_angles=3, solver_method='experimental_cpu').values())
+                unpadded = list(predict_2d_resources_many(str(path), [2.], ['TE','TM'], 'meters', 1024,
+                    fine_factor=1.5, n_angles=3, solver_method='experimental_cpu', safety=1, floor_gb=0).values())
+            for plan in unpadded:
+                self.assertNotIn('nonlocal_layer_in_memory_lu', plan['backend_candidates']['dense']['memory_estimate'])
             for plan in plans:
                 self.assertTrue(plan['backend_candidates']['dense']['memory_estimate']['nonlocal_layer_in_memory_lu'])
             def pick(settings):

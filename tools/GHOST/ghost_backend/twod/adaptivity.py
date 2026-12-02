@@ -133,7 +133,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             notice = fallback_selection.get('resource_adjustment', {}).get('notice')
             if notice and progress_callback is not None:
                 progress_callback(0, 1, notice)
-        with execution_scope(fallback_options), layer_lu_attempt(fallback_selection, fallback_options['factorization']):
+        with execution_scope(fallback_options), layer_lu_attempt(
+                fallback_selection, fallback_options['factorization'], refinement=True):
             result = s._run_certified_2d_pair_impl(low_level_solver, geometry_snapshot, solver_kwargs,
                 policy, progress_callback, shared_discretization_caches)
             from ghost_backend.execution.cpu import configured_batch_size
@@ -230,7 +231,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             try:
                 # Only the cubic solution can drive the next refinement. The
                 # quadratic pass is retained solely for the full-field check.
-                with execution_scope(selected_options), layer_lu_attempt(selection, mode), \
+                with execution_scope(selected_options), layer_lu_attempt(selection, mode, refinement=True), \
                         _INDICATORS.override(indicators if degree > 2 else None):
                     result = low_level_solver(**kwargs)
                 break

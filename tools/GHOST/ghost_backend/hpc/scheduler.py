@@ -739,6 +739,7 @@ def _mesh_peak_estimates(solver, base, fine, n_angles, method, safety, floor):
     """
     from ghost_backend.compressed.runtime import planned_forecast
     from ghost_backend.execution.dense_memory import GIB, MODEL as DENSE_MODEL
+    from ghost_backend.execution.policy import AUTOMATIC_MEMORY_MARGIN
     from ghost_backend.execution.cpu import configured_batch_size
     from ghost_backend.twod.operators import get_assembly_threads
     results = []
@@ -763,7 +764,11 @@ def _mesh_peak_estimates(solver, base, fine, n_angles, method, safety, floor):
         results.append((memory['peak_bytes']/GIB if memory else floor+safety*estimate, memory))
     peak, memory = max(results, key=lambda value: value[0])
     if memory is not None:
-        if not all(plan and plan.get('nonlocal_layer_in_memory_lu') is True for _, plan in results):
+        # Workers receive the booked peak as their own RAM limit. A custom
+        # unpadded quote can fit the node but cannot run this in-memory route
+        # with its required margin inside that reservation.
+        if not (all(plan and plan.get('nonlocal_layer_in_memory_lu') is True for _, plan in results)
+                and memory['solver_peak_bytes'] <= (1.-AUTOMATIC_MEMORY_MARGIN)*memory['peak_bytes']):
             memory.pop('nonlocal_layer_in_memory_lu', None)
         memory['certification_mesh_peak_bytes'] = dict(base=int(results[0][0]*1024**3),
                                                      fine=int(results[1][0]*1024**3))
