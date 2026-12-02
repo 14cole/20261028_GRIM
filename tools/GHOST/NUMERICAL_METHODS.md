@@ -312,9 +312,11 @@ writing. A later mesh can need a larger file, or another application can
 consume space. If a worker runs out of space or exceeds its disk quota while
 creating the Dense spool, the frequency can retry in the parent after the
 workers finish. An explicit `disk` request retains its storage policy on retry
-and reports the error if the spool still cannot fit. Scratch checks reject
-known RAM-backed filesystems and unknown backing. Every residual product re-reads the full file;
-slower or network scratch can increase runtime. Non-owned arrays, mixed
+and reports the error if the spool still cannot fit. The RAM forecast takes
+credit for disk storage only on a verified disk-backed filesystem. A forced
+disk spool still counts toward the shared disk requirement on other volumes.
+Every residual product re-reads the full file, so slower or network scratch
+can increase runtime. Non-owned arrays, mixed
 precision, GPU and hierarchical factors keep their conservative forecasts
 and existing ownership rules. Spools close on completion or failure. BoR
 retains its existing policy; its shared residual spool uses the same bounded
