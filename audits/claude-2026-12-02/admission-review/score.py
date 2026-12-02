@@ -8,7 +8,7 @@ def load(p):
 def fe(j): return j.get("frequency_execution") or {}
 print("== 1. Dense, shared scratch")
 ref = {}
-for t in ("S_disk", "C_disk", "C_disk_2", "Ca_disk", "W_disk", "S_auto", "C_auto", "W_auto", "S_auto_b45", "C_auto_b45", "F_disk", "F_disk_2"):
+for t in ("S_disk", "C_disk", "C_disk_2", "Ca_disk", "W_disk", "S_auto", "C_auto", "W_auto", "S_auto_b45", "C_auto_b45", "S_auto_b35", "C_auto_b35", "F_disk", "F_disk_2"):
     j, f = load("results/q1/" + t)
     if j is None: continue
     if t.startswith("S_"): ref[t.split("_", 1)[1]] = f
@@ -21,7 +21,7 @@ for t in ("S_disk", "C_disk", "C_disk_2", "Ca_disk", "W_disk", "S_auto", "C_auto
     line += f"; scratch free before/min/after {j['scratch_free_before_mib']:.0f}/{j['scratch_min_free_mib']:.0f}/{j['scratch_free_after_mib']:.0f} MiB, files left {[x for x in j['scratch_files_after'] if x != 'lost+found']}"
     print(" ", line)
 print("\n== 2. Compressed, RAM estimate")
-for group, names, sref in (("thin layer, budget 11 GiB", ("serial_main", "serial_base", "base_1", "main_1", "main_2", "base_2"), "serial_"), ("control: mixed body, budget 6 GiB", ("control_serial_main", "control_base", "control_main"), "control_serial_")):
+for group, names, sref in (("thin layer, 1,500 panels, budget 3 GiB", ("serial_main", "serial_base", "base_1", "main_1", "main_2", "base_2"), "serial_"), ("control: mixed body, budget 6 GiB", ("control_serial_main", "control_base", "control_main"), "control_serial_")):
     print(" ", group); refs = {}
     for t in names:
         j, f = load("results/q2/" + t)
