@@ -1,0 +1,44 @@
+--- a/tools/GHOST/ghost_backend/compressed/runtime.py	2026-12-03 00:14:55.000000000 +0000
++++ b/tools/GHOST/ghost_backend/compressed/runtime.py	2026-12-03 01:15:37.328808181 +0000
+@@ -265,6 +265,10 @@
+     from ghost_backend.twod import solver
+     from ghost_backend.twod.operators import get_assembly_threads
+     checkpoint()
++    # The previous polarization's released operator must not be charged to
++    # this one as unexplained live residency.
++    from ghost_backend.execution.memory import release_free_heap
++    release_free_heap()
+     state, session = current_state(), current_session()
+     sources = list(getattr(oracle, 'oracles', [oracle]))
+     count = max(1, getattr(session, 'n_rhs', getattr(state, 'n_rhs', 256)))
+--- a/tools/GHOST/ghost_backend/execution/memory.py	2026-12-03 00:14:55.000000000 +0000
++++ b/tools/GHOST/ghost_backend/execution/memory.py	2026-12-03 01:15:37.329086259 +0000
+@@ -93,3 +93,28 @@
+         return None
+     return SimpleNamespace(rss=int(data.WorkingSetSize),private=int(data.PrivateUsage),
+                            peak_wset=int(data.PeakWorkingSetSize))
++
++
++def release_free_heap():
++    """Return freed allocator pages to the OS before resident memory is measured.
++
++    glibc keeps freed blocks below its mmap threshold (a completed tile
++    operator is thousands of such blocks) in the process heap, so resident
++    memory still counts an operator that no longer exists. No-op where the
++    allocator has no such call.
++    """
++    import gc
++    gc.collect()
++    try:
++        return bool(_glibc_trim()(0))
++    except Exception:
++        return False
++
++
++@lru_cache(maxsize=1)
++def _glibc_trim():
++    import ctypes
++    trim = ctypes.CDLL(None).malloc_trim
++    trim.argtypes = [ctypes.c_size_t]
++    trim.restype = ctypes.c_int
++    return trim

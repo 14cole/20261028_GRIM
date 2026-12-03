@@ -1,0 +1,17 @@
+--- a/tools/GHOST/ghost_backend/compressed/runtime.py	2026-12-03 00:14:55.000000000 +0000
++++ b/tools/GHOST/ghost_backend/compressed/runtime.py	2026-12-03 01:15:37.329370387 +0000
+@@ -305,6 +305,14 @@
+         if plan['peak_bytes'] > limit:
+             raise MemoryError('Hierarchical-to-tile fallback needs {:.3f} GiB; {:.3f} GiB allowed. '
+                 'Fallback workers and workspaces were not started.'.format(plan['peak_bytes']/memory.GIB, limit/memory.GIB))
++        # The phase forecast clamps the operator to its payload allowance, so
++        # an allowance smaller than the sampled operator still passes above.
++        # Decline before assembly when even the low side of the sample cannot fit.
++        low = 2*plan['operator_bytes']-plan['operator_allowance_bytes']
++        if plan.get('sampled') and low > plan['storage_limit_bytes']:
++            raise MemoryError('Compressed tile operator is forecast at {} bytes; {} bytes of retained storage '
++                'remain in this reservation ({} unknowns). Assembly was not started.'.format(
++                    plan['operator_bytes'], plan['storage_limit_bytes'], source.n))
+         plans.append(plan)
+     if plans:
+         from ghost_backend.execution.memory_budget import record_plan

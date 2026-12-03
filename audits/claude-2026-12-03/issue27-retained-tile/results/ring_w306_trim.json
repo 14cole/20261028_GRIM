@@ -1,0 +1,640 @@
+{
+ "argv": [
+  "--trim",
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36",
+  "--geo",
+  "results/ring.geo",
+  "--freqs",
+  "3.0,3.06",
+  "--replay",
+  "3.06",
+  "--out",
+  "results/ring_w306_trim"
+ ],
+ "trace": [
+  {
+   "t": 14.59,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TE",
+   "seconds": 13.363763008000092,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 14.59,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 14.59,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 398797952,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2120055936,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 14.59,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 14.59,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 398797952,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2120055936,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 14.67,
+   "event": "admission_probe",
+   "pol": "TE",
+   "rss_before": 167596032,
+   "gc_unreachable": 44,
+   "rss_after_gc": 167596032,
+   "live_operators": [],
+   "heap_arena": 72859648,
+   "heap_in_use": 49565712,
+   "heap_free": 23293936,
+   "mmapped": 2621440,
+   "trim_returned": 1,
+   "trim_seconds": 0.000519793999956164,
+   "rss_after_trim": 151384064
+  },
+  {
+   "t": 28.05,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TE",
+   "seconds": 13.345064932000014,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 28.05,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 398797952,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2120055936,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "live_residency_adjustment_bytes": 0,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 28.05,
+   "event": "storage_budget",
+   "planning": false,
+   "bytes": 2998478208,
+   "ledger": {
+    "stable_gib": 3.443264365196228,
+    "limits": {
+     "scheduler_reservation": 3.443264365196228,
+     "initial_physical_ram": 13.574401473999023,
+     "cohort_remaining_reservation": 13.574401473999023
+    },
+    "plan_model": "compressed_phase_v2",
+    "plan_nonstorage": {
+     "assembly": 398797952,
+     "factorization": 374165504,
+     "solve": 698698752
+    },
+    "plan_peak": 2957579776
+   }
+  },
+  {
+   "t": 136.64,
+   "event": "operator_finalized",
+   "cls": "StreamedOperator",
+   "pol": "TE",
+   "bytes": 1721257984,
+   "budget": 2998478208,
+   "true_budget": null,
+   "tiles": 16384,
+   "spool_bytes": null
+  },
+  {
+   "t": 136.64,
+   "event": "operator_created",
+   "planning": false,
+   "cls": "StreamedOperator",
+   "pol": "TE",
+   "budget": 2998478208,
+   "geometry_bytes": 1721257984,
+   "groups": 128
+  },
+  {
+   "t": 170.84,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TM",
+   "seconds": 15.27721365299999,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     0.8827,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 170.84,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 170.84,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 398797952,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2120055936,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 170.85,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 170.85,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 398797952,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2120055936,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 170.9,
+   "event": "admission_probe",
+   "pol": "TM",
+   "rss_before": 1999896576,
+   "gc_unreachable": 124,
+   "rss_after_gc": 1999896576,
+   "live_operators": [],
+   "heap_arena": 1884581888,
+   "heap_in_use": 56386368,
+   "heap_free": 1828195520,
+   "mmapped": 2621440,
+   "trim_returned": 1,
+   "trim_seconds": 0.04577377099997193,
+   "rss_after_trim": 179085312
+  },
+  {
+   "t": 185.63,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TM",
+   "seconds": 14.633092159000057,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     0.8827,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 185.64,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2969339392,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2986718592,
+   "nonstorage_phase_bytes": {
+    "assembly": 410557568,
+    "factorization": 385925120,
+    "solve": 710458368
+   },
+   "phase_bytes": {
+    "assembly": 2131815552,
+    "factorization": 2644806144,
+    "solve": 2969339392
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 233091072,
+   "live_residency_adjustment_bytes": 11759616,
+   "assembly_workspace_bytes": 177466496,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 185.64,
+   "event": "storage_budget",
+   "planning": false,
+   "bytes": 2986718592,
+   "ledger": {
+    "stable_gib": 3.443264365196228,
+    "limits": {
+     "scheduler_reservation": 3.443264365196228,
+     "initial_physical_ram": 13.574401473999023,
+     "cohort_remaining_reservation": 13.574401473999023
+    },
+    "plan_model": "compressed_phase_v2",
+    "plan_nonstorage": {
+     "assembly": 410557568,
+     "factorization": 385925120,
+     "solve": 710458368
+    },
+    "plan_peak": 2969339392
+   }
+  },
+  {
+   "t": 295.47,
+   "event": "operator_finalized",
+   "cls": "StreamedOperator",
+   "pol": "TM",
+   "bytes": 1719682048,
+   "budget": 2986718592,
+   "true_budget": null,
+   "tiles": 16384,
+   "spool_bytes": null
+  },
+  {
+   "t": 295.47,
+   "event": "operator_created",
+   "planning": false,
+   "cls": "StreamedOperator",
+   "pol": "TM",
+   "budget": 2986718592,
+   "geometry_bytes": 1719682048,
+   "groups": 128
+  }
+ ],
+ "cpus": 4,
+ "solve_limit_gib": 13.624063110351562,
+ "plan_seconds": 0.633251573999928,
+ "available_gib": 8.0,
+ "worker_plans": [
+  {
+   "frequency": 3.0,
+   "cpus": 2,
+   "memory_gib": 3.443264365196228,
+   "cost": 27.40973531648
+  },
+  {
+   "frequency": 3.06,
+   "cpus": 2,
+   "memory_gib": 3.443264365196228,
+   "cost": 27.40973531648
+  }
+ ],
+ "pool_funded": true,
+ "planned_grant_gib": 3.443264365196228,
+ "grant_gib": 3.443264365196228,
+ "last_progress": [
+  311.97,
+  "HH: Experimental CPU: solved 180 of 180 angles at 3.06 GHz"
+ ],
+ "outcome": "published",
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 3.5029013013140766e-16,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 711582.342055082,
+     "condition_est_gate_value": 711582.342055082,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.3044615423732028e-14,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 2023.881831373227,
+     "condition_est_gate_value": 2023.881831373227,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+  "mesh_convergence_certified": false,
+  "certification_scope": "discrete_linear_system_only"
+ },
+ "panel_count": 5184,
+ "worker_seconds": 311.10168178799995,
+ "VV_first_solved": 155.17,
+ "VV_all_solved": 155.17,
+ "HH_first_solved": 311.97,
+ "HH_all_solved": 311.97,
+ "wall_seconds": 312.0,
+ "peak_tree_rss_gib": 2.1218032836914062,
+ "measure_mode": false
+}

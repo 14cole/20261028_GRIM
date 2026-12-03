@@ -1,0 +1,103 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36",
+  "--geo",
+  "results/ring.geo",
+  "--freqs",
+  "3.0,3.06",
+  "--replay",
+  "3.0",
+  "--out",
+  "results/ring_w300"
+ ],
+ "trace": [
+  {
+   "t": 15.13,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TE",
+   "seconds": 13.328959671000007,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "cpus": 4,
+ "solve_limit_gib": 13.668962860107422,
+ "plan_seconds": 0.7440260330000115,
+ "available_gib": 8.0,
+ "worker_plans": [
+  {
+   "frequency": 3.0,
+   "cpus": 2,
+   "memory_gib": 3.443264365196228,
+   "cost": 27.40973531648
+  },
+  {
+   "frequency": 3.06,
+   "cpus": 2,
+   "memory_gib": 3.443264365196228,
+   "cost": 27.40973531648
+  }
+ ],
+ "pool_funded": true,
+ "planned_grant_gib": 3.443264365196228,
+ "grant_gib": 3.443264365196228,
+ "last_progress": [
+  1.28,
+  "VV: Initializing solver"
+ ],
+ "outcome": "driver error",
+ "exception_type": "TypeError",
+ "message": "argument of type 'NoneType' is not iterable",
+ "traceback": "_shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/twod/solver.py\", line 2585, in solve_monostatic_rcs_2d_single_polarization\n    est_gb = estimate_system_memory()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/twod/solver.py\", line 2578, in estimate_system_memory\n    return _estimate_memory_gb(\n        resources[\"nodes\"], use_cfie=False,\n    ...<3 lines>...\n        n_rhs=max(1, len(elevations)), solver_method=solver_method,\n        formulation=resources[\"formulation\"])\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m36/tools/GHOST/ghost_backend/twod/solver.py\", line 1645, in _estimate_memory_gb\n    record_plan(None)\n    ~~~~~~~~~~~^^^^^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-03/issue27-retained-tile/worker.py\", line 101, in record\n    trace.append(dict(t=now(), event=\"record_plan\", planning=planning[0], **plan_summary(plan))); return _record(plan)\n                                                                            ~~~~~~~~~~~~^^^^^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-03/issue27-retained-tile/worker.py\", line 87, in plan_summary\n    return {k: p.get(k) for k in keys if k in p}\n                                         ^^^^^^\nTypeError: argument of type 'NoneType' is not iterable\n",
+ "wall_seconds": 15.14,
+ "peak_tree_rss_gib": 0.172576904296875,
+ "measure_mode": false
+}
