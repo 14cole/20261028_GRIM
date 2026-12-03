@@ -1,0 +1,26 @@
+{
+  "commit": "2540a9eaf023eae65d836095adf3f17640255e56",
+  "tree": "698edf0cc24e9d971ed4b5d070e5f45fa00f9b96",
+  "ghost_tree": "6a929b324dbb09447954e24a7a196bcefc6665d7",
+  "platform": "Windows-10-10.0.26100-SP0",
+  "python": "3.11.9",
+  "native": {
+    "near": {
+      "filename": "ghost_near.dll",
+      "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2"
+    },
+    "far": {
+      "filename": "ghost_far.dll",
+      "sha256": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff"
+    },
+    "table": {
+      "filename": "ghost_table.dll",
+      "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+    },
+    "bor": {
+      "filename": "bor_stream_kernel.windows-amd64.dll",
+      "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b"
+    }
+  },
+  "qt_platform": "offscreen"
+}
