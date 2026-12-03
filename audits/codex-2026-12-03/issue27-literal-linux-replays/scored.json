@@ -1,0 +1,386 @@
+{
+  "ring_w30": {
+    "rerun": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1174218976 bytes required, 1174205824 bytes allowed (10368 unknowns, tile 46, 87).",
+      "cpu_grants": [
+        1,
+        1
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 12.824790573120117,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.12017822265625,
+      "worker_s": 264.374500645,
+      "whole_s": 265.85,
+      "all_vv_solved_s": 158.88,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1174205824
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 265.82,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            46,
+            87
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1174218976 bytes required, 1174205824 bytes allowed (10368 unknowns, tile 46, 87).",
+          "bytes_before": 1174114000,
+          "budget": 1174205824,
+          "tiles_stored": 11182,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": null
+    },
+    "archive": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1221618880 bytes required, 1221592448 bytes allowed (10368 unknowns, tile 114, 90).",
+      "cpu_grants": [
+        2,
+        2
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 13.64992561340332,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.1130638122558594,
+      "worker_s": 245.13355629900008,
+      "whole_s": 246.11,
+      "all_vv_solved_s": 149.34,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1221592448
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 246.08,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            114,
+            90
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1221618880 bytes required, 1221592448 bytes allowed (10368 unknowns, tile 114, 90).",
+          "bytes_before": 1221513904,
+          "budget": 1221592448,
+          "tiles_stored": 11634,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": null
+    }
+  },
+  "ring_w306": {
+    "rerun": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1174848832 bytes required, 1174832512 bytes allowed (10368 unknowns, tile 52, 87).",
+      "cpu_grants": [
+        1,
+        1
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 12.9047607421875,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.1043739318847656,
+      "worker_s": 203.309830926,
+      "whole_s": 204.63,
+      "all_vv_solved_s": 122.43,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1174832512
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 204.6,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            52,
+            87
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1174848832 bytes required, 1174832512 bytes allowed (10368 unknowns, tile 52, 87).",
+          "bytes_before": 1174743856,
+          "budget": 1174832512,
+          "tiles_stored": 11188,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": null
+    },
+    "archive": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1221933808 bytes required, 1221842304 bytes allowed (10368 unknowns, tile 117, 90).",
+      "cpu_grants": [
+        2,
+        2
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 13.64992561340332,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.1121177673339844,
+      "worker_s": 246.35514369200007,
+      "whole_s": 247.26,
+      "all_vv_solved_s": 150.26,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1221842304
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 247.22,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            117,
+            90
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1221933808 bytes required, 1221842304 bytes allowed (10368 unknowns, tile 117, 90).",
+          "bytes_before": 1221828832,
+          "budget": 1221842304,
+          "tiles_stored": 11637,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": null
+    }
+  },
+  "ring_w30_probe": {
+    "rerun": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1174638880 bytes required, 1174553984 bytes allowed (10368 unknowns, tile 50, 87).",
+      "cpu_grants": [
+        1,
+        1
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 12.910494232177735,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.111774444580078,
+      "worker_s": 204.384570302,
+      "whole_s": 205.77,
+      "all_vv_solved_s": 122.99,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1174553984
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 205.75,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            50,
+            87
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1174638880 bytes required, 1174553984 bytes allowed (10368 unknowns, tile 50, 87).",
+          "bytes_before": 1174533904,
+          "budget": 1174553984,
+          "tiles_stored": 11186,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": {
+        "t": 138.09,
+        "event": "admission_probe",
+        "pol": "TM",
+        "rss_before": 2045255680,
+        "gc_unreachable": 44,
+        "rss_after_gc": 2045255680,
+        "live_operators": [],
+        "heap_arena": 1920155648,
+        "heap_in_use": 56913552,
+        "heap_free": 1863242096,
+        "mmapped": 1658880
+      }
+    },
+    "archive": {
+      "outcome": "MemoryError",
+      "message": "Compressed operator exceeded its retained-storage cap: 1220254192 bytes required, 1220228480 bytes allowed (10368 unknowns, tile 101, 90).",
+      "cpu_grants": [
+        2,
+        2
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 13.631001663208009,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.112323760986328,
+      "worker_s": 265.97316795999996,
+      "whole_s": 266.93,
+      "all_vv_solved_s": 157.97,
+      "all_hh_solved_s": null,
+      "gate": null,
+      "operator_caps_bytes": [
+        2998478208,
+        1220228480
+      ],
+      "stored_bytes": [
+        1721257984
+      ],
+      "refused_tiles": [
+        {
+          "t": 266.9,
+          "event": "store_refused",
+          "pol": null,
+          "tile": [
+            101,
+            90
+          ],
+          "message": "Compressed operator exceeded its retained-storage cap: 1220254192 bytes required, 1220228480 bytes allowed (10368 unknowns, tile 101, 90).",
+          "bytes_before": 1220149216,
+          "budget": 1220228480,
+          "tiles_stored": 11621,
+          "tiles_total": 16384
+        }
+      ],
+      "hh_probe": {
+        "t": 173.22,
+        "event": "admission_probe",
+        "pol": "TM",
+        "rss_before": 1999556608,
+        "gc_unreachable": 124,
+        "rss_after_gc": 1999556608,
+        "live_operators": [],
+        "heap_arena": 1883934720,
+        "heap_in_use": 56283200,
+        "heap_free": 1827651520,
+        "mmapped": 2621440
+      }
+    }
+  },
+  "ring_w306_trim": {
+    "rerun": {
+      "outcome": "published",
+      "message": null,
+      "cpu_grants": [
+        1,
+        1
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 13.150064849853516,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.1230812072753906,
+      "worker_s": 422.2899061,
+      "whole_s": 423.99,
+      "all_vv_solved_s": 212.54,
+      "all_hh_solved_s": 423.95,
+      "gate": true,
+      "operator_caps_bytes": [
+        2998478208,
+        2991764864
+      ],
+      "stored_bytes": [
+        1721257984,
+        1719682048
+      ],
+      "refused_tiles": [],
+      "hh_probe": {
+        "t": 239.33,
+        "event": "admission_probe",
+        "pol": "TM",
+        "rss_before": 2045550592,
+        "gc_unreachable": 44,
+        "rss_after_gc": 2045550592,
+        "live_operators": [],
+        "heap_arena": 1920823296,
+        "heap_in_use": 57276256,
+        "heap_free": 1863547040,
+        "mmapped": 1363968,
+        "trim_returned": 1,
+        "trim_seconds": 0.0660291180000172,
+        "rss_after_trim": 182460416
+      }
+    },
+    "archive": {
+      "outcome": "published",
+      "message": null,
+      "cpu_grants": [
+        2,
+        2
+      ],
+      "pool_funded": true,
+      "scheduler_funds_after_worker_overheads_gib": 8.0,
+      "uncapped_policy_ram_reading_gib": 13.624063110351562,
+      "booking_bytes": 3697176960,
+      "peak_tree_rss_gib": 2.1218032836914062,
+      "worker_s": 311.10168178799995,
+      "whole_s": 312.0,
+      "all_vv_solved_s": 155.17,
+      "all_hh_solved_s": 311.97,
+      "gate": true,
+      "operator_caps_bytes": [
+        2998478208,
+        2986718592
+      ],
+      "stored_bytes": [
+        1721257984,
+        1719682048
+      ],
+      "refused_tiles": [],
+      "hh_probe": {
+        "t": 170.9,
+        "event": "admission_probe",
+        "pol": "TM",
+        "rss_before": 1999896576,
+        "gc_unreachable": 124,
+        "rss_after_gc": 1999896576,
+        "live_operators": [],
+        "heap_arena": 1884581888,
+        "heap_in_use": 56386368,
+        "heap_free": 1828195520,
+        "mmapped": 2621440,
+        "trim_returned": 1,
+        "trim_seconds": 0.04577377099997193,
+        "rss_after_trim": 179085312
+      }
+    },
+    "field_errors": {
+      "ring_serial": {
+        "TE": 2.182079514263592e-14,
+        "TM": 1.9369652415732067e-14
+      },
+      "ring_dense": {
+        "TE": 2.361896670086381e-14,
+        "TM": 1.758560616651448e-14
+      },
+      "ring_w306_trim": {
+        "TE": 2.182079514263592e-14,
+        "TM": 1.9369652415732067e-14
+      }
+    }
+  }
+}
