@@ -1,0 +1,37 @@
+name: Compare both conductor densities on one CPU
+on:
+  push:
+    branches: [codex/ghost-matched-conductor-ppw-2026-12-03]
+    paths: ['.github/workflows/ghost-matched-conductor-crossover.yml']
+permissions:
+  contents: write
+jobs:
+  crossover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Measure all four shape and density combinations on this VM
+        run: |
+          for ppw in 80 20; do
+            python audits/codex-2026-12-03/matched-conductor-ppw/measure.py . "$RUNNER_TEMP/conductor-$ppw" --ppw "$ppw"
+          done
+      - name: Preserve the recorded scalars
+        run: |
+          study=audits/codex-2026-12-03/matched-conductor-ppw/results
+          for ppw in 20 80; do
+            cp "$RUNNER_TEMP/conductor-$ppw/run-summary.json" "$study/crossover-$ppw-ppw.json"
+            git add -f "$study/crossover-$ppw-ppw.json"
+          done
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive same-host density crossover measurements [skip ci]"
+          git push origin HEAD:refs/heads/codex/ghost-matched-conductor-ppw-2026-12-03
