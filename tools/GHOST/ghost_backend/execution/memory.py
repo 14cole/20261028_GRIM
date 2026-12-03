@@ -1,5 +1,6 @@
 """Native current-process memory fallback when optional psutil is absent."""
 import os
+import sys
 from functools import lru_cache
 from types import SimpleNamespace
 
@@ -93,3 +94,26 @@ def windows_process_memory():
         return None
     return SimpleNamespace(rss=int(data.WorkingSetSize),private=int(data.PrivateUsage),
                            peak_wset=int(data.PeakWorkingSetSize))
+
+
+@lru_cache(maxsize=1)
+def _malloc_trim():
+    if sys.platform != 'linux':
+        return None
+    try:
+        import ctypes
+        trim = ctypes.CDLL(None).malloc_trim
+    except (AttributeError, ImportError, OSError):
+        return None
+    trim.argtypes = [ctypes.c_size_t]
+    trim.restype = ctypes.c_int
+    return trim
+
+
+def release_free_heap():
+    """Ask a supported allocator to return free pages before observing RSS."""
+    trim = _malloc_trim()
+    if trim is not None:
+        import gc
+        gc.collect()
+        trim(0)

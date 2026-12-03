@@ -265,6 +265,10 @@ def admit_tile_fallback(oracle, xy, reason):
     from ghost_backend.twod import solver
     from ghost_backend.twod.operators import get_assembly_threads
     checkpoint()
+    # Freed tiles from a previous polarization can still occupy heap pages.
+    # The usual admission checks below measure what is actually resident.
+    from ghost_backend.execution.memory import release_free_heap
+    release_free_heap()
     state, session = current_state(), current_session()
     sources = list(getattr(oracle, 'oracles', [oracle]))
     count = max(1, getattr(session, 'n_rhs', getattr(state, 'n_rhs', 256)))
