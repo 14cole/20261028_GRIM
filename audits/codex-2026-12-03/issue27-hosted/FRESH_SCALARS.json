@@ -1,0 +1,2237 @@
+{
+  "linux_run": 47027389308,
+  "windows_run": 47028736400,
+  "linux": {
+    "sweeps (ring)": {
+      "native": {
+        "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+        "libghost_far.so": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709",
+        "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+      },
+      "fresh": {
+        "ring_main": {
+          "wall": 637.1741349250001,
+          "first": 426.13,
+          "rss_gib": 4.244091033935547,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.886528730392456,
+          "completed": [
+            [
+              3.0,
+              426.13,
+              false
+            ],
+            [
+              3.06,
+              636.86,
+              false
+            ]
+          ],
+          "published_by": [
+            "parent",
+            "parent"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6141754991916623e-15,
+                  3.421033113448402e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.765680821739116e-15,
+                  1.2377639949331547e-14
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9712640785122135e-15,
+                  3.596024856421608e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.315593871284899e-15,
+                  1.2820802285514687e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            }
+          }
+        },
+        "ring_trim": {
+          "wall": 242.98232943699998,
+          "first": 242.09,
+          "rss_gib": 4.3069610595703125,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.886528730392456,
+          "completed": [
+            [
+              3.0,
+              242.09,
+              true
+            ],
+            [
+              3.06,
+              242.44,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.0681543793640474e-15,
+                  3.295244541657753e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.430259135164523e-15,
+                  1.2863928365907091e-14
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.7285920392886318e-15,
+                  2.9015122376158518e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.831925373610187e-15,
+                  3.0135211955091745e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1821755573999873e-15,
+                  4.149368194477813e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.769463773972366e-15,
+                  1.3365525789493523e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.7285920392886318e-15,
+                  2.9015122376158518e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.831925373610187e-15,
+                  3.0135211955091745e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "ring_decline": {
+          "wall": 570.8148136780001,
+          "first": 360.38,
+          "rss_gib": 4.243568420410156,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.886528730392456,
+          "completed": [
+            [
+              3.0,
+              360.38,
+              false
+            ],
+            [
+              3.06,
+              570.5,
+              false
+            ]
+          ],
+          "published_by": [
+            "parent",
+            "parent"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6141754991916623e-15,
+                  3.421033113448402e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.765680821739116e-15,
+                  1.2377639949331547e-14
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9712640785122135e-15,
+                  3.596024856421608e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.315593871284899e-15,
+                  1.2820802285514687e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            }
+          }
+        },
+        "ring_both": {
+          "wall": 243.49716028400007,
+          "first": 241.81,
+          "rss_gib": 4.299922943115234,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.886528730392456,
+          "completed": [
+            [
+              3.0,
+              241.81,
+              true
+            ],
+            [
+              3.06,
+              242.96,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.0681543793640474e-15,
+                  3.295244541657753e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.430259135164523e-15,
+                  1.2863928365907091e-14
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.7285920392886318e-15,
+                  2.9015122376158518e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.831925373610187e-15,
+                  3.0135211955091745e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1821755573999873e-15,
+                  4.149368194477813e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.769463773972366e-15,
+                  1.3365525789493523e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.7285920392886318e-15,
+                  2.9015122376158518e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.831925373610187e-15,
+                  3.0135211955091745e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "ring_serial": {
+          "wall": 412.330968558,
+          "first": 206.19,
+          "rss_gib": 2.1341934204101562,
+          "mode": "sequential",
+          "backend": "cpu_compressed",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              3.0,
+              206.19,
+              false
+            ],
+            [
+              3.06,
+              412.01,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6141754991916623e-15,
+                  3.421033113448402e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.765680821739116e-15,
+                  1.2377639949331547e-14
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9712640785122135e-15,
+                  3.596024856421608e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.315593871284899e-15,
+                  1.2820802285514687e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            }
+          }
+        },
+        "ring_dense": {
+          "wall": 118.84698785699993,
+          "first": 60.49,
+          "rss_gib": 3.5890541076660156,
+          "mode": "sequential",
+          "backend": "cpu",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              3.0,
+              60.49,
+              false
+            ],
+            [
+              3.06,
+              118.53,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6141754991916623e-15,
+                  3.4210331134484026e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.765680821739129e-15,
+                  1.2377639949331545e-14
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6344897676840812e-15,
+                  3.092508615571299e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.355092189719303e-15,
+                  4.075490762979817e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.6344897676840812e-15,
+                  3.092508615571299e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.355092189719303e-15,
+                  4.075490762979817e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        }
+      },
+      "original_score_rows": [
+        "ring_main          parallel/2    637.2    426.1      4.24  3:parent 3.06:parent               1.6e-15/7.8e-15 3.4e-15/1.2e-14  pool drained at 210 s",
+        "ring_trim          parallel/2    243.0    242.1      4.31  3:worker 3.06:worker               2.1e-15/7.4e-15 3.3e-15/1.3e-14",
+        "ring_decline       parallel/2    570.8    360.4      4.24  3:parent 3.06:parent               1.6e-15/7.8e-15 3.4e-15/1.2e-14  pool drained at 151 s",
+        "ring_both          parallel/2    243.5    241.8      4.30  3:worker 3.06:worker               2.1e-15/7.4e-15 3.3e-15/1.3e-14",
+        "ring_serial        sequential    412.3    206.2      2.13  3:serial 3.06:serial               1.6e-15/7.8e-15 3.4e-15/1.2e-14",
+        "ring_dense         sequential    118.8     60.5      3.59  3:serial 3.06:serial               0.0e+00/0.0e+00 0.0e+00/0.0e+00"
+      ],
+      "windows_workers": [],
+      "host": {
+        "base": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+        "study": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "ram_gib": 15.609260559082031,
+        "patch_sha256": {
+          "trim": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7",
+          "decline": "86d621d03383b3b80b0872c2987c6807dcc4c31360d6b5b5d030d0167f5bb992"
+        }
+      }
+    },
+    "sweeps (control2)": {
+      "native": {
+        "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+        "libghost_far.so": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709",
+        "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+      },
+      "fresh": {
+        "control_main_w2": {
+          "wall": 35.64335366500001,
+          "first": 34.81,
+          "rss_gib": 0.8037986755371094,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              34.81,
+              true
+            ],
+            [
+              9.5,
+              35.25,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.533883071913728e-15,
+                  1.4856488561741723e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  2.8928634538488555e-15,
+                  3.0533967070262015e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.111448161520975e-15,
+                  1.4875421302701466e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.0415651574770216e-15,
+                  2.8479410901665006e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  5.133100558736566e-16,
+                  5.691880106635133e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.471891602560852e-16,
+                  9.982709699205214e-16
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_both_w2": {
+          "wall": 34.74921164099999,
+          "first": 34.01,
+          "rss_gib": 0.8078117370605469,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              34.01,
+              true
+            ],
+            [
+              9.5,
+              34.36,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.533883071913728e-15,
+                  1.4856488561741723e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  2.8928634538488555e-15,
+                  3.0533967070262015e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.111448161520975e-15,
+                  1.4875421302701466e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.0415651574770216e-15,
+                  2.8479410901665006e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  5.133100558736566e-16,
+                  5.691880106635133e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.471891602560852e-16,
+                  9.982709699205214e-16
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_trim_w2": {
+          "wall": 34.68974920900001,
+          "first": 34.28,
+          "rss_gib": 0.8203926086425781,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.5,
+              34.28,
+              true
+            ],
+            [
+              9.0,
+              34.28,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.533883071913728e-15,
+                  1.4856488561741723e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  2.8928634538488555e-15,
+                  3.0533967070262015e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.111448161520975e-15,
+                  1.4875421302701466e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.0415651574770216e-15,
+                  2.8479410901665006e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  5.133100558736566e-16,
+                  5.691880106635133e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.471891602560852e-16,
+                  9.982709699205214e-16
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_main_w2b": {
+          "wall": 34.39333441499997,
+          "first": 33.59,
+          "rss_gib": 0.8000221252441406,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.5,
+              33.59,
+              true
+            ],
+            [
+              9.0,
+              34.0,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.533883071913728e-15,
+                  1.4856488561741723e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  2.8928634538488555e-15,
+                  3.0533967070262015e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.111448161520975e-15,
+                  1.4875421302701466e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.0415651574770216e-15,
+                  2.8479410901665006e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  5.133100558736566e-16,
+                  5.691880106635133e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.471891602560852e-16,
+                  9.982709699205214e-16
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_dense": {
+          "wall": 11.648904139999956,
+          "first": 5.9,
+          "rss_gib": 0.4533843994140625,
+          "mode": "sequential",
+          "backend": "cpu",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              9.0,
+              5.9,
+              false
+            ],
+            [
+              9.5,
+              11.33,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.5338830719137264e-15,
+                  1.4856488561741698e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  2.8928634538488476e-15,
+                  3.053396707026203e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  7.572794533552175e-16,
+                  8.287502530582714e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.027668965575104e-15,
+                  3.3623278525172046e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  7.572794533552175e-16,
+                  8.287502530582714e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.027668965575104e-15,
+                  3.3623278525172046e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        }
+      },
+      "original_score_rows": [
+        "control_main_w2    parallel/2     35.6     34.8      0.80  9:worker 9.5:worker                2.5e-15/2.9e-15 1.5e-14/3.1e-15",
+        "control_main_w2b   parallel/2     34.4     33.6      0.80  9.5:worker 9:worker                2.5e-15/2.9e-15 1.5e-14/3.1e-15",
+        "control_trim_w2    parallel/2     34.7     34.3      0.82  9.5:worker 9:worker                2.5e-15/2.9e-15 1.5e-14/3.1e-15",
+        "control_both_w2    parallel/2     34.7     34.0      0.81  9:worker 9.5:worker                2.5e-15/2.9e-15 1.5e-14/3.1e-15",
+        "control_dense      sequential     11.6      5.9      0.45  9:serial 9.5:serial                0.0e+00/0.0e+00 0.0e+00/0.0e+00"
+      ],
+      "windows_workers": [],
+      "host": {
+        "base": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+        "study": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "ram_gib": 15.333549499511719,
+        "patch_sha256": {
+          "trim": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7",
+          "decline": "86d621d03383b3b80b0872c2987c6807dcc4c31360d6b5b5d030d0167f5bb992"
+        }
+      }
+    },
+    "sweeps (spiral)": {
+      "native": {
+        "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+        "libghost_far.so": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709",
+        "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+      },
+      "fresh": {
+        "spiral_main": {
+          "wall": 677.983037287,
+          "first": 448.7,
+          "rss_gib": 4.25628662109375,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.718614473938942,
+          "completed": [
+            [
+              9.0,
+              448.7,
+              false
+            ],
+            [
+              9.18,
+              677.65,
+              false
+            ]
+          ],
+          "published_by": [
+            "parent",
+            "parent"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.924703232932905e-14,
+                  1.6939946872540915e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.5386507762585326e-13,
+                  5.670748307231816e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9106390923548063e-14,
+                  1.67628409101471e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.536994339082693e-13,
+                  5.994533896673747e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            }
+          }
+        },
+        "spiral_both": {
+          "wall": 258.8491837549999,
+          "first": 256.52,
+          "rss_gib": 4.262401580810547,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.718614473938942,
+          "completed": [
+            [
+              9.18,
+              256.52,
+              true
+            ],
+            [
+              9.0,
+              258.41,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.921111568529293e-14,
+                  1.685139383348837e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.538209199604895e-13,
+                  5.517224203856642e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  8.56308836909722e-16,
+                  1.094146742337068e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.3595058017001667e-15,
+                  1.3033690896571408e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.906434474980817e-14,
+                  1.6674288104360663e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.536549377774791e-13,
+                  5.529689672444763e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  8.56308836909722e-16,
+                  1.094146742337068e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.3595058017001667e-15,
+                  1.3033690896571408e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "spiral_serial": {
+          "wall": 456.15924885699997,
+          "first": 228.39,
+          "rss_gib": 2.1223182678222656,
+          "mode": "sequential",
+          "backend": "cpu_compressed",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              9.0,
+              228.39,
+              false
+            ],
+            [
+              9.18,
+              455.83,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.924703232932905e-14,
+                  1.6939946872540915e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.5386507762585326e-13,
+                  5.670748307231816e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9106390923548063e-14,
+                  1.67628409101471e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.536994339082693e-13,
+                  5.994533896673747e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            }
+          }
+        },
+        "spiral_dense": {
+          "wall": 126.13686806400005,
+          "first": 63.7,
+          "rss_gib": 3.5125198364257812,
+          "mode": "sequential",
+          "backend": "cpu",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              9.0,
+              63.7,
+              false
+            ],
+            [
+              9.18,
+              125.81,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.9247032329329168e-14,
+                  1.693994687254086e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.5386507762585364e-13,
+                  5.670748307231789e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  7.061303565457141e-16,
+                  7.303173731472957e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.684100668595987e-16,
+                  8.346984565036494e-16
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  7.061303565457141e-16,
+                  7.303173731472957e-16
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  9.684100668595987e-16,
+                  8.346984565036494e-16
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "spiral_trim": {
+          "wall": 255.93067567499997,
+          "first": 254.15,
+          "rss_gib": 4.324649810791016,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 7.718614473938942,
+          "completed": [
+            [
+              9.18,
+              254.15,
+              true
+            ],
+            [
+              9.0,
+              255.48,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.921111568529293e-14,
+                  1.685139383348837e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.538209199604895e-13,
+                  5.517224203856642e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  8.56308836909722e-16,
+                  1.094146742337068e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.3595058017001667e-15,
+                  1.3033690896571408e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  1.906434474980817e-14,
+                  1.6674288104360663e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  1.536549377774791e-13,
+                  5.529689672444763e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        }
+      },
+      "original_score_rows": [
+        "spiral_main        parallel/2    678.0    448.7      4.26  9:parent 9.18:parent               1.9e-14/1.5e-13 1.7e-14/5.7e-15  pool drained at 218 s",
+        "spiral_both        parallel/2    258.8    256.5      4.26  9.18:worker 9:worker               1.9e-14/1.5e-13 1.7e-14/5.5e-15",
+        "spiral_serial      sequential    456.2    228.4      2.12  9:serial 9.18:serial               1.9e-14/1.5e-13 1.7e-14/5.7e-15",
+        "spiral_dense       sequential    126.1     63.7      3.51  9:serial 9.18:serial               0.0e+00/0.0e+00 0.0e+00/0.0e+00"
+      ],
+      "windows_workers": [],
+      "host": {
+        "base": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+        "study": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+        "python": "3.11.18",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "physical": 2,
+        "logical": 4,
+        "ram_gib": 15.333549499511719,
+        "patch_sha256": {
+          "trim": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7",
+          "decline": "86d621d03383b3b80b0872c2987c6807dcc4c31360d6b5b5d030d0167f5bb992"
+        }
+      }
+    }
+  },
+  "windows": {
+    "windows (ring)": {
+      "native": {
+        "ghost_near.dll": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+        "ghost_far.dll": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+        "ghost_table.dll": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+      },
+      "fresh": {},
+      "original_score_rows": [],
+      "windows_workers": [
+        {
+          "physical": 2,
+          "logical": 4,
+          "libraries": [
+            "ghost_near.dll",
+            "ghost_far.dll",
+            "ghost_table.dll"
+          ],
+          "admissions": [
+            {
+              "t": 15.625,
+              "pol": "TE",
+              "rss_before": 120578048,
+              "private_before": 252329984,
+              "rss_after": 138149888,
+              "private_after": 270336000,
+              "plan": {
+                "storage_limit_bytes": 2998478208,
+                "operator_bytes": 1721257984,
+                "live_residency_adjustment_bytes": 0,
+                "peak_bytes": 2957579776
+              }
+            },
+            {
+              "t": 169.6400000000001,
+              "pol": "TM",
+              "rss_before": 149233664,
+              "private_before": 307855360,
+              "rss_after": 158859264,
+              "private_after": 316542976,
+              "plan": {
+                "storage_limit_bytes": 2998478208,
+                "operator_bytes": 1718130736,
+                "live_residency_adjustment_bytes": 0,
+                "peak_bytes": 2957579776
+              }
+            }
+          ],
+          "actual_native_plan": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 3.443264365196228
+            },
+            {
+              "frequency": 3.06,
+              "cpus": 1,
+              "memory_gib": 3.443264365196228
+            }
+          ],
+          "executed_record": {
+            "frequency": 3.0,
+            "cpus": 2,
+            "memory_gib": 3.443264365196228
+          },
+          "source_of_record": "four-core archived plan, one worker runs on the real two-core machine",
+          "outcome": "published",
+          "vv_completed": true,
+          "angles_per_channel": 180,
+          "peak_amplitude": {
+            "VV": 0.9667445564598299,
+            "HH": 0.9865642836703168
+          },
+          "quality_gate_passed": true,
+          "vs_archived_3ghz": {
+            "ring_dense": {
+              "TE": 2.2589701233640177e-14,
+              "TM": 1.3087403063352077e-14
+            },
+            "ring_serial": {
+              "TE": 2.281274638452941e-14,
+              "TM": 1.4236920900429144e-14
+            }
+          },
+          "wall_s": 310.422,
+          "peak_tree_bytes": {
+            "rss": 2261135360,
+            "private": 2437099520
+          }
+        },
+        {
+          "physical": 2,
+          "logical": 4,
+          "libraries": [
+            "ghost_near.dll",
+            "ghost_far.dll",
+            "ghost_table.dll"
+          ],
+          "admissions": [
+            {
+              "t": 15.1099999999999,
+              "pol": "TE",
+              "rss_before": 120094720,
+              "private_before": 252284928,
+              "rss_after": 131002368,
+              "private_after": 262340608,
+              "plan": {
+                "storage_limit_bytes": 2998478208,
+                "operator_bytes": 1721257984,
+                "live_residency_adjustment_bytes": 0,
+                "peak_bytes": 2957579776
+              }
+            },
+            {
+              "t": 169.125,
+              "pol": "TM",
+              "rss_before": 149622784,
+              "private_before": 307572736,
+              "rss_after": 170381312,
+              "private_after": 329117696,
+              "plan": {
+                "storage_limit_bytes": 2998478208,
+                "operator_bytes": 1718130736,
+                "live_residency_adjustment_bytes": 0,
+                "peak_bytes": 2957579776
+              }
+            }
+          ],
+          "actual_native_plan": [
+            {
+              "frequency": 3.0,
+              "cpus": 1,
+              "memory_gib": 3.443264365196228
+            },
+            {
+              "frequency": 3.06,
+              "cpus": 1,
+              "memory_gib": 3.443264365196228
+            }
+          ],
+          "executed_record": {
+            "frequency": 3.0,
+            "cpus": 2,
+            "memory_gib": 3.443264365196228
+          },
+          "source_of_record": "four-core archived plan, one worker runs on the real two-core machine",
+          "outcome": "published",
+          "vv_completed": true,
+          "angles_per_channel": 180,
+          "peak_amplitude": {
+            "VV": 0.9667445564598299,
+            "HH": 0.9865642836703168
+          },
+          "quality_gate_passed": true,
+          "vs_archived_3ghz": {
+            "ring_dense": {
+              "TE": 2.2589701233640177e-14,
+              "TM": 1.3087403063352077e-14
+            },
+            "ring_serial": {
+              "TE": 2.281274638452941e-14,
+              "TM": 1.4236920900429144e-14
+            }
+          },
+          "wall_s": 309.9689999999998,
+          "peak_tree_bytes": {
+            "rss": 2249420800,
+            "private": 2425290752
+          }
+        }
+      ],
+      "host": {
+        "base": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+        "study": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "physical": 2,
+        "logical": 4,
+        "ram_gib": 15.994869232177734,
+        "patch_sha256": {
+          "trim": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7",
+          "decline": "86d621d03383b3b80b0872c2987c6807dcc4c31360d6b5b5d030d0167f5bb992"
+        }
+      },
+      "literal_windows_outcomes": [
+        "unexpected_error",
+        "unexpected_error"
+      ],
+      "windows_fields_change": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "windows (control2)": {
+      "native": {
+        "ghost_near.dll": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+        "ghost_far.dll": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+        "ghost_table.dll": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+      },
+      "fresh": {
+        "control_main_w2": {
+          "wall": 45.35598999999996,
+          "first": 44.67,
+          "rss_gib": 0.719696044921875,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              44.67,
+              true
+            ],
+            [
+              9.5,
+              44.91,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1166604195826858e-15,
+                  1.5107445661721065e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.29457943114686e-15,
+                  2.8951770461027968e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.255307138842918e-15,
+                  1.5330882539194006e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.610256915406212e-15,
+                  7.268712567209368e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.196969013535904e-15,
+                  8.633969575695783e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.21689016164153e-15,
+                  7.279700873007288e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_both_w2": {
+          "wall": 43.601333599999975,
+          "first": 42.9,
+          "rss_gib": 0.7026100158691406,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              42.9,
+              true
+            ],
+            [
+              9.5,
+              43.17,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1166604195826858e-15,
+                  1.5107445661721065e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.29457943114686e-15,
+                  2.8951770461027968e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.255307138842918e-15,
+                  1.5330882539194006e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.610256915406212e-15,
+                  7.268712567209368e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.196969013535904e-15,
+                  8.633969575695783e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.21689016164153e-15,
+                  7.279700873007288e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_trim_w2": {
+          "wall": 42.98411090000002,
+          "first": 42.33,
+          "rss_gib": 0.7186851501464844,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              42.33,
+              true
+            ],
+            [
+              9.5,
+              42.56,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1166604195826858e-15,
+                  1.5107445661721065e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.29457943114686e-15,
+                  2.8951770461027968e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.255307138842918e-15,
+                  1.5330882539194006e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.610256915406212e-15,
+                  7.268712567209368e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.196969013535904e-15,
+                  8.633969575695783e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.21689016164153e-15,
+                  7.279700873007288e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_main_w2b": {
+          "wall": 42.568920400000025,
+          "first": 41.83,
+          "rss_gib": 0.707000732421875,
+          "mode": "parallel",
+          "backend": "cpu_compressed",
+          "actual_workers": 2,
+          "booking": 2.391565576195717,
+          "completed": [
+            [
+              9.0,
+              41.83,
+              true
+            ],
+            [
+              9.5,
+              42.16,
+              true
+            ]
+          ],
+          "published_by": [
+            "worker",
+            "worker"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1166604195826858e-15,
+                  1.5107445661721065e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.29457943114686e-15,
+                  2.8951770461027968e-15
+                ],
+                "equal": false
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.255307138842918e-15,
+                  1.5330882539194006e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.610256915406212e-15,
+                  7.268712567209368e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  9.196969013535904e-15,
+                  8.633969575695783e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  7.21689016164153e-15,
+                  7.279700873007288e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        },
+        "control_dense": {
+          "wall": 13.388509599999907,
+          "first": 6.8,
+          "rss_gib": 0.4261322021484375,
+          "mode": "sequential",
+          "backend": "cpu",
+          "actual_workers": 0,
+          "booking": null,
+          "completed": [
+            [
+              9.0,
+              6.8,
+              false
+            ],
+            [
+              9.5,
+              13.06,
+              false
+            ]
+          ],
+          "published_by": [
+            "serial",
+            "serial"
+          ],
+          "gate_passed": true,
+          "comparisons": {
+            "fresh_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  0.0,
+                  0.0
+                ],
+                "equal": true
+              }
+            },
+            "fresh_compressed": {
+              "TE": {
+                "relative_by_frequency": [
+                  2.1166604195826838e-15,
+                  1.510744566172103e-14
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  3.2945794311468595e-15,
+                  2.895177046102796e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_dense": {
+              "TE": {
+                "relative_by_frequency": [
+                  8.705153505469097e-15,
+                  9.166854198703932e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  8.70502987138696e-15,
+                  6.7300306881277515e-15
+                ],
+                "equal": false
+              }
+            },
+            "claude_same_variant": {
+              "TE": {
+                "relative_by_frequency": [
+                  8.705153505469097e-15,
+                  9.166854198703932e-15
+                ],
+                "equal": false
+              },
+              "TM": {
+                "relative_by_frequency": [
+                  8.70502987138696e-15,
+                  6.7300306881277515e-15
+                ],
+                "equal": false
+              }
+            }
+          }
+        }
+      },
+      "original_score_rows": [
+        "control_main_w2    parallel/2     45.4     44.7      0.72  9:worker 9.5:worker                2.1e-15/3.3e-15 1.5e-14/2.9e-15",
+        "control_main_w2b   parallel/2     42.6     41.8      0.71  9:worker 9.5:worker                2.1e-15/3.3e-15 1.5e-14/2.9e-15",
+        "control_trim_w2    parallel/2     43.0     42.3      0.72  9:worker 9.5:worker                2.1e-15/3.3e-15 1.5e-14/2.9e-15",
+        "control_both_w2    parallel/2     43.6     42.9      0.70  9:worker 9.5:worker                2.1e-15/3.3e-15 1.5e-14/2.9e-15",
+        "control_dense      sequential     13.4      6.8      0.43  9:serial 9.5:serial                0.0e+00/0.0e+00 0.0e+00/0.0e+00"
+      ],
+      "windows_workers": [],
+      "host": {
+        "base": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+        "study": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+        "python": "3.11.9",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "physical": 2,
+        "logical": 4,
+        "ram_gib": 15.994869232177734,
+        "patch_sha256": {
+          "trim": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7",
+          "decline": "86d621d03383b3b80b0872c2987c6807dcc4c31360d6b5b5d030d0167f5bb992"
+        }
+      },
+      "full_suite": "Ran 84 tests in 16.770s"
+    }
+  }
+}
