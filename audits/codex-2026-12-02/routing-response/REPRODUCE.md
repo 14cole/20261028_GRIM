@@ -40,3 +40,10 @@ done
 To examine the corrected batch forecasts, run verify_batch.py in the same way with PYTHONPATH pointing to tools/GHOST in a checkout at 71038f0. Compare the reported phase peak, final booked peak and model for both polarizations. The field-control and complete pool replays are described in the private archive.
 
 The final 9 GiB ring comparison and retained-tile failure can be reproduced from the private download, using desktop-throughput/reproduce.sh with the Git clone and an empty scratch directory. The full two-frequency arrays are in desktop-throughput/serial/fields.npz and desktop-throughput/compressed/fields.npz. The separate worker replay records its booked width, CPUs, memory, first rejected tile and original traceback. The public scalar copy is measurements/two-frequency-9gib.json.
+
+The standalone worker reproduction is now public at 653e7ef in audits/codex-2026-12-03/retained-tile-worker. For the earlier private fixed-validation packaged Slurm replay, use the generated script after the plan step instead of the direct smoke.py worker invocation. This runs the exact source snapshot named by the manifest.
+
+```sh
+SLURM_ARRAY_TASK_ID=0 SLURM_CPUS_PER_TASK=1 SLURM_MEM_PER_NODE=3072 bash e2e-plan-dense/run_*/submit_job0.slurm
+python controls.py
+```
