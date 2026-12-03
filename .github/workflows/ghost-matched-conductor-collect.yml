@@ -1,0 +1,33 @@
+name: Collect matched-conductor benchmark scalars
+on:
+  push:
+    branches: [codex/ghost-matched-conductor-ppw-2026-12-03]
+    paths: ['.github/workflows/ghost-matched-conductor-collect.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 46999738575
+          pattern: matched-ppw-*-scalars
+          path: ${{ runner.temp }}/matched-ppw
+      - name: Preserve the recorded JSON files on the research branch
+        run: |
+          dest=audits/codex-2026-12-03/matched-conductor-ppw/results
+          mkdir -p "$dest"
+          for ppw in 20 80; do
+            src="$RUNNER_TEMP/matched-ppw/matched-ppw-$ppw-scalars/run-summary.json"
+            jq -e '(.runs | length) == 8 and ([.runs[].exit_status] | all(. == 0)) and (.comparisons | length) == 2' "$src"
+            cp "$src" "$dest/$ppw-ppw.json"
+          done
+          git add -f "$dest/20-ppw.json" "$dest/80-ppw.json"
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive 16 matched conductor benchmark records [skip ci]"
+          git push origin HEAD:refs/heads/codex/ghost-matched-conductor-ppw-2026-12-03
