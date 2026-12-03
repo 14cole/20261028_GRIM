@@ -26,6 +26,7 @@ def main():
     for arg in ("baseline","candidate","claude","output"):
         p.add_argument(arg,type=Path)
     p.add_argument("--gap-only",action="store_true",help="Run the prespecified 1.71875 GiB follow-up with same-host controls")
+    p.add_argument("--compare-gap",action="store_true",help="Repeat only the narrow pair and compare the complex arrays directly")
     args=p.parse_args()
     a,b,donor,out=[path.resolve() for path in (args.baseline,args.candidate,args.claude,args.output)]
     source=donor/"audits/claude-2026-12-01/sparse-assembly"
@@ -63,6 +64,8 @@ def main():
         record.update(wall_s=time.monotonic()-start,peak_tree_gib=peak/2**30)
         if record["outcome"]=="published":
             references={"historical_hierarchical":archive,"fresh_dense":out/"dense.npz","funded_compressed":out/"baseline_funded.npz"}
+            if name.startswith("candidate_"):
+                references["matched_baseline"] = out/(name.replace("candidate_","baseline_",1)+".npz")
             record["errors"]={key:field_errors(prefix.with_suffix(".npz"),path)
                               for key,path in references.items() if path.exists()}
             assert record["panels"]==2784 and all(v<1e-8 for d in record["errors"].values() for v in d.values()),record
@@ -71,6 +74,12 @@ def main():
         print("REGIONAL",name,json.dumps(record,default=str),flush=True)
         return record
 
+    if args.compare_gap:
+        stock=attempt("baseline_gap",a,1.71875)
+        patched=attempt("candidate_gap",b,1.71875)
+        assert stock["outcome"]==patched["outcome"]=="published"
+        print("MATCHED_FIELDS",json.dumps(patched["errors"]["matched_baseline"]),flush=True)
+        return
     dense=attempt("dense",a,9.,"dense")
     baseline=attempt("baseline_funded",a,9.)
     if args.gap_only:
