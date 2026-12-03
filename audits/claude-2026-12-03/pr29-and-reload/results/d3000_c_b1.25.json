@@ -1,0 +1,182 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46",
+  "--geo",
+  "results/diel3000.geo",
+  "--freq",
+  "3.0",
+  "--budget",
+  "1.25",
+  "--out",
+  "results/d3000_c_b1.25"
+ ],
+ "trace": [
+  {
+   "t": 52.77,
+   "event": "build_pair",
+   "seconds": 52.21116601100016,
+   "budget": 861016960,
+   "operators": [
+    {
+     "cls": "StreamedOperator",
+     "bytes": 557625968,
+     "resident": 557625968,
+     "spool_bytes": null,
+     "tiles": 256,
+     "groups": 16
+    },
+    {
+     "cls": "SpooledOperator",
+     "bytes": 558306224,
+     "resident": 768256,
+     "spool_bytes": 557537968,
+     "tiles": 256,
+     "groups": 16
+    }
+   ]
+  },
+  {
+   "t": 68.34,
+   "event": "reload",
+   "spool_bytes": 557537968,
+   "operator_bytes": 558306224,
+   "rss_before": 761012224,
+   "gc_unreachable": 40,
+   "rss_after_gc": 761012224,
+   "heap_in_use": 25315312,
+   "heap_free": 632887312,
+   "mmapped": 2621440,
+   "live_tile_operators": [
+    {
+     "cls": "SpooledOperator",
+     "tiles": 256,
+     "bytes": 558306224,
+     "loaded": false
+    }
+   ],
+   "ledger": {
+    "stable_gib": 1.2499998807907104,
+    "baseline_rss": 73003008,
+    "shared_process": false,
+    "plan_overhead": 187262976,
+    "plan_peak": 1306346096,
+    "plan_model": "compressed_phase_v2"
+   },
+   "storage_budget": 861016960,
+   "reload_storage_budget": 861016960,
+   "outcome": "loaded",
+   "seconds": 0.8463877310000498,
+   "rss_after_load": 761012224
+  }
+ ],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 1.25,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "verified_cur"
+ },
+ "outcome": "published",
+ "solve_seconds": 84.23377192399994,
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 4.114591212151979e-10,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 13166.558526730158,
+     "condition_est_gate_value": 13166.558526730158,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 3.7755957389924616e-10,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 9202.066338715495,
+     "condition_est_gate_value": 9202.066338715495,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+  "mesh_convergence_certified": false,
+  "certification_scope": "discrete_linear_system_only"
+ },
+ "panel_count": 2999,
+ "residual_norm_max": 4.114591212151979e-10,
+ "linear_backend": "cpu_compressed",
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "assembled_system_reuses": 1,
+ "progress_tail": [
+  [
+   84.53,
+   "HH: Dielectric solved 3 GHz at 350 deg"
+  ],
+  [
+   84.53,
+   "HH: Dielectric solved 3 GHz at 352 deg"
+  ],
+  [
+   84.53,
+   "HH: Dielectric solved 3 GHz at 354 deg"
+  ],
+  [
+   84.53,
+   "HH: Dielectric solved 3 GHz at 356 deg"
+  ],
+  [
+   84.53,
+   "HH: Dielectric solved 3 GHz at 358 deg"
+  ],
+  [
+   84.54,
+   "Frequency 3 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "wall_seconds": 84.54,
+ "peak_rss_gib": 0.8631477355957031
+}

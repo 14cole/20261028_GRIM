@@ -1,0 +1,32 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: not certified
+Bound surface-wave sampling: resolved (minimum 47.6 polynomial intervals per wavelength; required 19.05, largest phase index 1.002).
+Maximum linear residual: 4.195e-13
+Condition estimate: 1.612e+04
+Thin layer: first-order thickness approximation. Mesh certification does not certify its difference from bulk material.
+Thin-layer local bulk checks: passed (largest planar reflection/transmission difference 0.03349% of incident amplitude; largest guided-wave propagation-index difference 0.0003702%). These checks do not bound the error of the full geometry.
+Thin-layer modes outside the checked thickness domain: up to 1 per comparison. These remain in the approximation and are not qualified by the local bulk checks; use explicit bulk geometry when short spatial scales matter.
+Linear backend: cpu_compressed
+Mesh sizing: global
+Fresh calculation: 3 frequencies computed; previous runs were not reused.
+Frequencies deferred to the parent after worker memory errors (1)
+  9.5 GHz  MemoryError — review injection: retained-storage cap exceeded at 9.5 GHz
+Run recovery: 3 of 3 frequencies saved in /home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_refuse95.runs/run_20261203_054305_c0e398412501496085c38a496a7f3c86.
+Survey: the mesh-refinement comparison was not run.
+Elapsed: 83.805 s
+  compressed assembly: 103.408 s
+  compressed coefficients: 0.954 s
+  compressed memory sampling: 0.004 s
+  compressed tile compression: 9.599 s
+  condition estimation: 2.309 s
+  excitation: 0.388 s
+  factorization: 2.696 s
+  far field: 0.054 s
+  linear solve: 13.920 s
+  near and hypersingular: 22.355 s
+  operators: 68.816 s
+  rhs compression: 14.179 s
+  thin layer operators and solve: 123.342 s
+Sampled peak process RAM: unavailable
+Stages may overlap. RAM includes other work in this process.

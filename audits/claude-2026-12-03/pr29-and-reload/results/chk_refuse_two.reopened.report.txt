@@ -1,0 +1,34 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: not certified
+Bound surface-wave sampling: resolved (minimum 47.6 polynomial intervals per wavelength; required 19.05, largest phase index 1.002).
+Maximum linear residual: 4.236e-13
+Condition estimate: 1.612e+04
+Thin layer: first-order thickness approximation. Mesh certification does not certify its difference from bulk material.
+Thin-layer local bulk checks: passed (largest planar reflection/transmission difference 0.03349% of incident amplitude; largest guided-wave propagation-index difference 0.0003702%). These checks do not bound the error of the full geometry.
+Thin-layer modes outside the checked thickness domain: up to 1 per comparison. These remain in the approximation and are not qualified by the local bulk checks; use explicit bulk geometry when short spatial scales matter.
+Linear backend: cpu_compressed
+Mesh sizing: global
+Fresh calculation: 3 frequencies computed; previous runs were not reused.
+Frequencies deferred to the parent after worker memory errors (2)
+  9.0 GHz  MemoryError — review injection: retained-storage cap exceeded at 9.0 GHz
+  10.0 GHz  MemoryError — review injection: retained-storage cap exceeded at 10.0 GHz
+Run recovery: 3 of 3 frequencies saved in /home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_refuse_two.runs/run_20261203_054552_6eef40d3c10a405890bea9fc0fee6213.
+Survey: the mesh-refinement comparison was not run.
+Elapsed: 39.770 s
+  compressed assembly: 33.581 s
+  compressed coefficients: 0.368 s
+  compressed memory sampling: 0.001 s
+  compressed tile compression: 3.303 s
+  condition estimation: 0.646 s
+  excitation: 0.161 s
+  factorization: 0.847 s
+  far field: 0.015 s
+  linear solve: 11.136 s
+  near and hypersingular: 7.029 s
+  operators: 22.751 s
+  rhs compression: 11.232 s
+  thin layer operators and solve: 39.581 s
+Sampled peak process RAM: 0.360 GiB
+Stages may overlap. RAM includes other work in this process.
+Sampled RAM including worker processes: 0.374 GiB (shared pages may be counted more than once).

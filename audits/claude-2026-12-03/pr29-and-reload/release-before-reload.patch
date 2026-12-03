@@ -1,0 +1,13 @@
+--- a/tools/GHOST/ghost_backend/compressed/polarization_cache.py	2026-12-03 04:50:31.000000000 +0000
++++ b/tools/GHOST/ghost_backend/compressed/polarization_cache.py	2026-12-03 05:56:23.197699268 +0000
+@@ -55,6 +55,10 @@
+             if self.bytes>allowance:
+                 raise MemoryError('Compressed spool reload exceeds retained-storage cap: '
+                     '{} bytes required, {} bytes allowed.'.format(self.bytes,allowance))
++            # The first polarization's released operator and inverse can still
++            # occupy heap pages that the reload admission would count as resident.
++            from ghost_backend.execution.memory import release_free_heap
++            release_free_heap()
+             admit_reload(self.spool_bytes)
+             self.file.flush()
+             for key,records in self.records.items():

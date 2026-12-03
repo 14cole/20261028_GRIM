@@ -1,0 +1,5 @@
+51a52,55
+>     import os, multiprocessing  # REVIEW INJECTION (not product): refuse the named frequencies inside pool workers
+>     if (repr(float(payload['frequency'])) in os.environ.get('REVIEW_REFUSE_GHZ', '').split(',')
+>             and multiprocessing.current_process().name != 'MainProcess'):
+>         raise MemoryError('review injection: retained-storage cap exceeded at {!r} GHz'.format(float(payload['frequency'])))

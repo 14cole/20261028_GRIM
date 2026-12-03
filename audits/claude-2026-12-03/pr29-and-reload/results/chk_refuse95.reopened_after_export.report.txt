@@ -1,0 +1,33 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: not certified
+Bound surface-wave sampling: resolved (minimum 47.6 polynomial intervals per wavelength; required 19.05, largest phase index 1.002).
+Maximum linear residual: 4.195e-13
+Condition estimate: 1.612e+04
+Thin layer: first-order thickness approximation. Mesh certification does not certify its difference from bulk material.
+Thin-layer local bulk checks: passed (largest planar reflection/transmission difference 0.03349% of incident amplitude; largest guided-wave propagation-index difference 0.0003702%). These checks do not bound the error of the full geometry.
+Thin-layer modes outside the checked thickness domain: up to 1 per comparison. These remain in the approximation and are not qualified by the local bulk checks; use explicit bulk geometry when short spatial scales matter.
+Linear backend: cpu_compressed
+Mesh sizing: global
+Fresh calculation: 3 frequencies computed; previous runs were not reused.
+Frequencies deferred to the parent after worker memory errors (1)
+  9.5 GHz  MemoryError — review injection: retained-storage cap exceeded at 9.5 GHz
+Run recovery: 3 of 3 frequencies saved in /home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_refuse95.runs/run_20261203_054305_c0e398412501496085c38a496a7f3c86.
+Survey: the mesh-refinement comparison was not run.
+Elapsed: 42.532 s
+  compressed assembly: 38.447 s
+  compressed coefficients: 0.356 s
+  compressed memory sampling: 0.001 s
+  compressed tile compression: 3.292 s
+  condition estimation: 1.094 s
+  excitation: 0.152 s
+  factorization: 1.007 s
+  far field: 0.022 s
+  linear solve: 10.656 s
+  near and hypersingular: 8.514 s
+  operators: 25.525 s
+  rhs compression: 10.808 s
+  thin layer operators and solve: 42.167 s
+Sampled peak process RAM: 0.354 GiB
+Stages may overlap. RAM includes other work in this process.
+Sampled RAM including worker processes: 0.364 GiB (shared pages may be counted more than once).

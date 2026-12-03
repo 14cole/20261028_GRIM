@@ -1,0 +1,138 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46",
+  "--geo",
+  "results/diel3000.geo",
+  "--freq",
+  "3.0",
+  "--budget",
+  "1.0625",
+  "--out",
+  "results/d3000_c_b1.0625"
+ ],
+ "trace": [
+  {
+   "t": 55.48,
+   "event": "build_pair",
+   "seconds": 54.96804948199997,
+   "budget": 659690368,
+   "operators": [
+    {
+     "cls": "StreamedOperator",
+     "bytes": 557625968,
+     "resident": 557625968,
+     "spool_bytes": null,
+     "tiles": 256,
+     "groups": 16
+    },
+    {
+     "cls": "SpooledOperator",
+     "bytes": 558306224,
+     "resident": 768256,
+     "spool_bytes": 557537968,
+     "tiles": 256,
+     "groups": 16
+    }
+   ]
+  },
+  {
+   "t": 72.23,
+   "event": "reload",
+   "spool_bytes": 557537968,
+   "operator_bytes": 558306224,
+   "rss_before": 730660864,
+   "gc_unreachable": 40,
+   "rss_after_gc": 730660864,
+   "heap_in_use": 25308784,
+   "heap_free": 603840912,
+   "mmapped": 2621440,
+   "live_tile_operators": [
+    {
+     "cls": "SpooledOperator",
+     "tiles": 256,
+     "bytes": 558306224,
+     "loaded": false
+    }
+   ],
+   "ledger": {
+    "stable_gib": 1.0624998807907104,
+    "baseline_rss": 72781824,
+    "shared_process": false,
+    "plan_overhead": 187262976,
+    "plan_peak": 1140850560,
+    "plan_model": "compressed_phase_v2"
+   },
+   "storage_budget": 659690368,
+   "reload_storage_budget": 659690368,
+   "outcome": "refused",
+   "error": "MemoryError",
+   "message": "Compressed spool reload requires 0.535 GiB additional allocation; 0.450 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 14.574974060058594).",
+   "ledger_last": {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 0.4498022794723511,
+    "stable_reservation_gib": 1.0624998807907104,
+    "owned_numeric_gib": 0.0007154941558837891,
+    "credited_resident_gib": 0.06849884986877441,
+    "limits_gib": {
+     "stable_reservation": 0.4498022794723511,
+     "live_physical_ram": 13.0583065032959
+    },
+    "available_gib": 14.574974060058594
+   }
+  }
+ ],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 1.0625,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "verified_cur"
+ },
+ "outcome": "raised",
+ "solve_seconds": 72.27522097899987,
+ "error": "MemoryError",
+ "message": "Compressed spool reload requires 0.535 GiB additional allocation; 0.450 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 14.574974060058594).",
+ "traceback": "261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/twod/formulations/dielectric.py\", line 33, in assemble_system\n    if enabled():return native(mesh,infos,pol,k0,'dielectric',obs_order,src_order)[0]\n                        ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/runtime.py\", line 362, in native\n    previous.load()\n    ~~~~~~~~~~~~~^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/reload.py\", line 71, in load\n    try: r = _load(self); e.update(outcome=\"loaded\", seconds=time.perf_counter() - t, rss_after_load=rss())\n             ~~~~~^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/polarization_cache.py\", line 58, in load\n    admit_reload(self.spool_bytes)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/execution/memory_budget.py\", line 544, in admit_reload\n    state.require_reload(payload+workspace)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/execution/memory_budget.py\", line 332, in require_reload\n    self._check(extra, limits[reason], context,\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        additional_allocation_gib=extra, reserved_usage_after_reload_gib=resident+extra)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/execution/memory_budget.py\", line 287, in _check\n    raise MemoryError('{} requires {:.3f} GiB {}; {:.3f} GiB is admitted '\n    ...<2 lines>...\n            self.last['owned_numeric_gib'],self.last['available_gib']))\nMemoryError: Compressed spool reload requires 0.535 GiB additional allocation; 0.450 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 14.574974060058594).\n",
+ "progress_tail": [
+  [
+   72.17,
+   "VV: Dielectric solved 3 GHz at 352 deg"
+  ],
+  [
+   72.17,
+   "VV: Dielectric solved 3 GHz at 354 deg"
+  ],
+  [
+   72.17,
+   "VV: Dielectric solved 3 GHz at 356 deg"
+  ],
+  [
+   72.17,
+   "VV: Dielectric solved 3 GHz at 358 deg"
+  ],
+  [
+   72.17,
+   "HH: Initializing solver"
+  ],
+  [
+   72.19,
+   "HH: Assembled linear/Galerkin coupled operators at 3 GHz"
+  ]
+ ],
+ "wall_seconds": 72.55,
+ "peak_rss_gib": 0.7998275756835938
+}

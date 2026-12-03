@@ -1,0 +1,77 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46",
+  "--geo",
+  "results/diel3000.geo",
+  "--freq",
+  "3.0",
+  "--budget",
+  "1.0",
+  "--out",
+  "results/d3000_c_b1.0"
+ ],
+ "trace": [
+  {
+   "t": 55.03,
+   "event": "build_pair",
+   "seconds": 54.297706558999835,
+   "budget": 592581504,
+   "operators": [
+    {
+     "cls": "StreamedOperator",
+     "bytes": 557625968,
+     "resident": 557625968,
+     "spool_bytes": null,
+     "tiles": 256,
+     "groups": 16
+    },
+    {
+     "cls": "SpooledOperator",
+     "bytes": 558306224,
+     "resident": 768256,
+     "spool_bytes": 557537968,
+     "tiles": 256,
+     "groups": 16
+    }
+   ]
+  }
+ ],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 1.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "verified_cur"
+ },
+ "outcome": "raised",
+ "solve_seconds": 59.13873282099985,
+ "error": "MemoryError",
+ "message": "Compressed inverse exceeded its retained-storage cap.",
+ "traceback": "-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/factor.py\", line 93, in _build\n    self.factor=CompressedSystem(self.a,self.a.coordinates,tolerance=tolerance,\n                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        budget=self.budget,checkpoint=self.checkpoint,inverse_only=True)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 143, in __init__\n    self.root=self.build(access,self.permutation)\n              ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 261, in build\n    node.left,node.right=self.build(oracle,left),self.build(oracle,right)\n                                                 ~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 261, in build\n    node.left,node.right=self.build(oracle,left),self.build(oracle,right)\n                                                 ~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 261, in build\n    node.left,node.right=self.build(oracle,left),self.build(oracle,right)\n                         ~~~~~~~~~~^^^^^^^^^^^^^\n  [Previous line repeated 2 more times]\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 232, in build\n    self.reserve(node.u21.nbytes+node.v21.nbytes)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 162, in reserve\n    self.check_storage(count)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m46/tools/GHOST/ghost_backend/compressed/inverse.py\", line 166, in check_storage\n    raise MemoryError('Compressed inverse exceeded its retained-storage cap.')\nMemoryError: Compressed inverse exceeded its retained-storage cap.\n",
+ "progress_tail": [
+  [
+   0.35,
+   "VV: Initializing solver"
+  ],
+  [
+   0.62,
+   "VV: Assembled linear/Galerkin coupled operators at 3 GHz"
+  ]
+ ],
+ "wall_seconds": 59.63,
+ "peak_rss_gib": 0.6937980651855469
+}

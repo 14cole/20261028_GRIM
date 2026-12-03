@@ -1,0 +1,162 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p29_inj",
+  "--geo",
+  "results/thin1500.geo",
+  "--out",
+  "results/chk_refuse_two"
+ ],
+ "refuse": "10.0,9.0",
+ "wall_seconds": 113.94401510400007,
+ "published": [
+  [
+   9.5,
+   37.4,
+   "worker"
+  ],
+  [
+   9.0,
+   74.1,
+   "parent"
+  ],
+  [
+   10.0,
+   113.9,
+   "parent"
+  ]
+ ],
+ "mode": "parallel",
+ "computed_frequencies": 3,
+ "live": {
+  "header_lines": 1,
+  "block": [
+   "Frequencies deferred to the parent after worker memory errors (2)",
+   "  9.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 9.0 GHz",
+   "  10.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 10.0 GHz"
+  ],
+  "units_deferred_for_memory": 2,
+  "memory_deferrals": [
+   {
+    "frequency_ghz": 9.0,
+    "error": "MemoryError",
+    "message": "review injection: retained-storage cap exceeded at 9.0 GHz"
+   },
+   {
+    "frequency_ghz": 10.0,
+    "error": "MemoryError",
+    "message": "review injection: retained-storage cap exceeded at 10.0 GHz"
+   }
+  ],
+  "has_frequency_execution": true,
+  "message_occurrences": {
+   "review injection: retained-storage cap exceeded at 9.0 GHz": 1,
+   "review injection: retained-storage cap exceeded at 10.0 GHz": 1
+  }
+ },
+ "recovery_folder": "/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_refuse_two.runs/run_20261203_054552_6eef40d3c10a405890bea9fc0fee6213",
+ "manifest_state": "completed",
+ "manifest_has_frequency_execution": true,
+ "reopened": {
+  "header_lines": 1,
+  "block": [
+   "Frequencies deferred to the parent after worker memory errors (2)",
+   "  9.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 9.0 GHz",
+   "  10.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 10.0 GHz"
+  ],
+  "units_deferred_for_memory": 2,
+  "memory_deferrals": [
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 9.0,
+    "message": "review injection: retained-storage cap exceeded at 9.0 GHz"
+   },
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 10.0,
+    "message": "review injection: retained-storage cap exceeded at 10.0 GHz"
+   }
+  ],
+  "has_frequency_execution": true,
+  "message_occurrences": {
+   "review injection: retained-storage cap exceeded at 9.0 GHz": 1,
+   "review injection: retained-storage cap exceeded at 10.0 GHz": 1
+  }
+ },
+ "export_paths": [
+  "/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_refuse_two.combined.grim"
+ ],
+ "grim_members": 22,
+ "grim_metadata_top_keys": [
+  "amplitude_convention",
+  "amplitude_version",
+  "metadata",
+  "polarization",
+  "polarization_export",
+  "polarization_mapping",
+  "polarizations",
+  "rcs_linear_quantity",
+  "rcs_log_unit",
+  "sample_diagnostics",
+  "scattering_mode",
+  "schema"
+ ],
+ "grim_metadata_member": "solver_metadata_json.npy",
+ "grim": {
+  "header_lines": 1,
+  "block": [
+   "Frequencies deferred to the parent after worker memory errors (2)",
+   "  9.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 9.0 GHz",
+   "  10.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 10.0 GHz"
+  ],
+  "units_deferred_for_memory": 2,
+  "memory_deferrals": [
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 9.0,
+    "message": "review injection: retained-storage cap exceeded at 9.0 GHz"
+   },
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 10.0,
+    "message": "review injection: retained-storage cap exceeded at 10.0 GHz"
+   }
+  ],
+  "has_frequency_execution": true,
+  "message_occurrences": {
+   "review injection: retained-storage cap exceeded at 9.0 GHz": 1,
+   "review injection: retained-storage cap exceeded at 10.0 GHz": 1
+  }
+ },
+ "grim_raw_message_occurrences": {
+  "review injection: retained-storage cap exceeded at 9.0 GHz": 1,
+  "review injection: retained-storage cap exceeded at 10.0 GHz": 1
+ },
+ "manifest_state_after_export": "exported",
+ "reopened_after_export": {
+  "header_lines": 1,
+  "block": [
+   "Frequencies deferred to the parent after worker memory errors (2)",
+   "  9.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 9.0 GHz",
+   "  10.0 GHz  MemoryError \u2014 review injection: retained-storage cap exceeded at 10.0 GHz"
+  ],
+  "units_deferred_for_memory": 2,
+  "memory_deferrals": [
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 9.0,
+    "message": "review injection: retained-storage cap exceeded at 9.0 GHz"
+   },
+   {
+    "error": "MemoryError",
+    "frequency_ghz": 10.0,
+    "message": "review injection: retained-storage cap exceeded at 10.0 GHz"
+   }
+  ],
+  "has_frequency_execution": true,
+  "message_occurrences": {
+   "review injection: retained-storage cap exceeded at 9.0 GHz": 1,
+   "review injection: retained-storage cap exceeded at 10.0 GHz": 1
+  }
+ }
+}

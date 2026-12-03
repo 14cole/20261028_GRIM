@@ -1,0 +1,59 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p29",
+  "--open",
+  "/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/old_main.runs/run_20261203_053936_e93ac320e88c45ba8ae2d0b178f5de61",
+  "--out",
+  "results/chk_old_folder"
+ ],
+ "refuse": "",
+ "recovery_folder": "/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/old_main.runs/run_20261203_053936_e93ac320e88c45ba8ae2d0b178f5de61",
+ "manifest_state": "completed",
+ "manifest_has_frequency_execution": false,
+ "reopened": {
+  "header_lines": 0,
+  "block": [],
+  "units_deferred_for_memory": null,
+  "memory_deferrals": null,
+  "has_frequency_execution": false,
+  "message_occurrences": {}
+ },
+ "export_paths": [
+  "/home/user/20261028_GRIM/audits/claude-2026-12-03/pr29-and-reload/results/chk_old_folder.combined.grim"
+ ],
+ "grim_members": 22,
+ "grim_metadata_top_keys": [
+  "amplitude_convention",
+  "amplitude_version",
+  "metadata",
+  "polarization",
+  "polarization_export",
+  "polarization_mapping",
+  "polarizations",
+  "rcs_linear_quantity",
+  "rcs_log_unit",
+  "sample_diagnostics",
+  "scattering_mode",
+  "schema"
+ ],
+ "grim_metadata_member": "solver_metadata_json.npy",
+ "grim": {
+  "header_lines": 0,
+  "block": [],
+  "units_deferred_for_memory": null,
+  "memory_deferrals": null,
+  "has_frequency_execution": false,
+  "message_occurrences": {}
+ },
+ "grim_raw_message_occurrences": {},
+ "manifest_state_after_export": "exported",
+ "reopened_after_export": {
+  "header_lines": 0,
+  "block": [],
+  "units_deferred_for_memory": null,
+  "memory_deferrals": null,
+  "has_frequency_execution": false,
+  "message_occurrences": {}
+ }
+}
