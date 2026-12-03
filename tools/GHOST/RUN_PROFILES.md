@@ -126,8 +126,9 @@ Monostatic runs:
   particularly near the end of a sweep. Concurrent workers share the CPU budget.
   Pooling can finish the sweep sooner even when the first field takes longer
   to appear. With a few large Dense systems, serial frequencies can finish
-  sooner because each factorization can use more BLAS threads. To compare
-  schedules in the Python API, use `run_fresh(..., frequency_workers=1)`.
+  sooner because each factorization can use more BLAS threads.
+  This also applies to thin magnetic films when Automatic selects in-memory Dense.
+  To compare schedules in the Python API, use `run_fresh(..., frequency_workers=1)`.
   On macOS, each Automatic 2D frequency worker sets Accelerate's thread
   ceiling to its CPU share and honors a smaller explicit BLAS thread limit
   or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has

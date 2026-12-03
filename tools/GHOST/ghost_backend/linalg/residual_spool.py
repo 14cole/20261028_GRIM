@@ -227,6 +227,13 @@ def selected(matrix, owned, factor_mode):
                 and matrix.flags.f_contiguous and matrix.flags.writeable)
     from ghost_backend.execution.dense_memory import current as dense_plan
     plan = dense_plan(len(matrix))
+    from ghost_backend.execution.policy import layer_lu_required
+    if layer_lu_required():
+        # A RAM shortage goes through the usual admitted backend retry. Never
+        # silently turn this geometry-specific LU preference into a disk solve.
+        if policy == 'disk' or (plan and plan['residual_storage'] == 'disk'):
+            raise MemoryError('Automatic thin-layer Dense preference requires an in-memory residual.')
+        return False
     if plan and plan['residual_storage'] == 'disk':
         if not eligible:
             raise MemoryError('Admitted disk residual plan requires an owned writable Fortran matrix.')

@@ -26,6 +26,9 @@ def combine_channels(plans, n_angles, fine_factor):
                        cost*(COMPRESSED_COST_RATIO if mode == 'compressed' else 1.),
                        peak_gb=max(p['backend_candidates'][mode]['peak_gb'] for p in plans))
             for mode in modes}
+        if 'dense' in modes and all((p['backend_candidates']['dense'].get('memory_estimate') or {})
+                                     .get('nonlocal_layer_in_memory_lu') is True for p in plans):
+            result['backend_candidates']['dense']['nonlocal_layer_in_memory_lu'] = True
     elif all((p.get('memory_estimate') or {}).get('model') == DENSE_MEMORY_MODEL
              and p['memory_estimate'].get('submission_planning') for p in plans):
         result['peak_model'] = DENSE_MEMORY_MODEL
@@ -101,6 +104,8 @@ def select_batch_backends(records, cores, workers, budget_gb, options):
         for record in records:
             decision = {}
             candidates = record['backend_candidates']
+            if options.get('dense_residual_storage') == 'disk':
+                candidates.get('dense', {}).pop('nonlocal_layer_in_memory_lu', None)
             ranked = rank_automatic(candidates, cap, record['automatic_unknowns'], diagnostics=decision)
             mode = ranked[0]
             selections[record['unit']] = dict(requested='adaptive', automatic_policy=True,
