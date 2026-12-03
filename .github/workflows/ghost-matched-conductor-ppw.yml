@@ -1,0 +1,31 @@
+name: Matched comb and pentagon conductor surveys
+on:
+  push:
+    branches: [codex/ghost-matched-conductor-ppw-2026-12-03]
+    paths: ['.github/workflows/ghost-matched-conductor-ppw.yml', 'audits/codex-2026-12-03/matched-conductor-ppw/*.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        ppw: [20, 80]
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python audits/codex-2026-12-03/matched-conductor-ppw/measure.py . "$RUNNER_TEMP/conductor" --ppw ${{ matrix.ppw }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matched-ppw-${{ matrix.ppw }}-scalars
+          path: ${{ runner.temp }}/conductor/run-summary.json
