@@ -194,6 +194,14 @@ def solver_report_text(metadata):
     if execution.get('persistent_solve_cache') is False:
         lines.append('Fresh calculation: {} frequencies computed; previous runs were not reused.'.format(
             execution.get('computed_frequencies', 0)))
+    deferrals = execution.get('memory_deferrals')
+    if deferrals:
+        lines.append(f"Frequencies deferred to the parent after worker memory errors ({len(deferrals)})")
+        for record in deferrals:
+            reason = record['error']
+            if record['message']:
+                reason += " — " + record['message']
+            lines.append(f"  {record['frequency_ghz']} GHz  {reason}")
     recovery = metadata.get('run_recovery')
     if recovery:
         lines.append('Run recovery: {} of {} frequencies saved in {}.'.format(

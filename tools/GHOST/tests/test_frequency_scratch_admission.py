@@ -14,6 +14,7 @@ import numpy as np
 from ghost_backend.execution import frequency_sweep, options, selection
 from ghost_backend.execution.fresh_sweep import run_fresh
 from ghost_backend.linalg import residual_spool
+from ghost_backend.runs.quality import solver_report_text
 from ghost_backend.twod import solver
 
 
@@ -116,6 +117,11 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         execution = self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB)
         self.assertEqual(execution['units_deferred_for_memory'], 0)
         self.assertEqual(execution['memory_deferrals'], [])
+        legacy = dict(execution)
+        legacy.pop('units_deferred_for_memory')
+        legacy.pop('memory_deferrals')
+        self.assertEqual(solver_report_text({'frequency_execution': execution}),
+                         solver_report_text({'frequency_execution': legacy}))
         self.assertTrue(any(len(group) == 2 for group in self.groups))
         self.assertCountEqual(self.attempts, [(1., 'worker'), (2., 'worker')])
 
@@ -157,6 +163,10 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         self.assertEqual(execution['units_deferred_for_scratch'], 1)
         self.assertEqual(execution['units_lost_to_worker_failure'], 0)
         self.assertCountEqual((f for f, where in self.attempts if where == 'parent'), failures)
+        report = solver_report_text({'frequency_execution': execution})
+        self.assertIn('Frequencies deferred to the parent after worker memory errors (2)\n'
+                      '  3.0 GHz  TileMemoryError — tile (17, 3) needs 320 bytes\n'
+                      '  1.0 GHz  MemoryError\n', report + '\n')
 
     def test_unconfirmed_worker_loss_is_not_a_memory_deferral(self):
         execution = self.run_sweep({1.: 0, 2.: 0}, 0, worker_failure=BrokenProcessPool('worker exited'))
