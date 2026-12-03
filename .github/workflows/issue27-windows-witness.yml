@@ -1,0 +1,129 @@
+name: Measure retained Compressed worker admission on native Windows
+on:
+  push:
+    branches: [codex/ghost-retained-sweep-evidence-2026-12-03]
+    paths: ['.github/workflows/issue27-windows-witness.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        measure: [ring, control2]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      HARNESS: lab/audits/codex-2026-12-03/issue27-hosted
+      STUDY: claude/audits/claude-2026-12-03/issue27-retained-tile
+      WITNESS: witness/audits/codex-2026-12-03/retained-tile-worker
+    steps:
+      - name: Preserve exact published Git blob contents
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+          sparse-checkout: audits/codex-2026-12-03/issue27-hosted
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: 36cbcfe7c8429722e7329578eae655de9ba6d451
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          path: claude
+          ref: b179bce88e5c62dcc87416a71153e74e3cdb9ccb
+          sparse-checkout: |
+            audits/claude-2026-12-03/issue27-retained-tile
+            audits/claude-2026-12-02/admission-review
+      - uses: actions/checkout@v4
+        with:
+          path: witness
+          ref: 653e7efc45351081a6333690a0ca38c0982c0351
+          sparse-checkout: audits/codex-2026-12-03/retained-tile-worker
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install committed requirements and verify pristine products
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt
+          python "$HARNESS/prepare.py" product "$STUDY" exports
+      - name: Run unmodified published witness on stock and Claude trim
+        if: matrix.measure == 'ring'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C product fetch --filter=blob:none --depth=1 origin 969d6aff8ecb84ecd3b9b616faf88ab5a4f75860
+          test "$(git -C product rev-parse HEAD)" = "36cbcfe7c8429722e7329578eae655de9ba6d451"
+          cp exports/m36_trim/tools/GHOST/ghost_backend/compressed/runtime.py product/tools/GHOST/ghost_backend/compressed/runtime.py
+          cp exports/m36_trim/tools/GHOST/ghost_backend/execution/memory.py product/tools/GHOST/ghost_backend/execution/memory.py
+          git -C product add tools/GHOST/ghost_backend/compressed/runtime.py tools/GHOST/ghost_backend/execution/memory.py
+          git -C product -c user.name="Ephemeral validation" -c user.email="validation@localhost" commit -m "Apply original trim patch on the disposable runner"
+          for tree in m36 m36_trim; do
+            revision=36cbcfe7c8429722e7329578eae655de9ba6d451
+            if [ "$tree" = "m36_trim" ]; then revision=$(git -C product rev-parse HEAD); fi
+            echo "Literal $tree commit $revision"
+            set +e
+            python "$WITNESS/witness.py" --repo product --product "$revision" > "literal-$tree.json"
+            rc=$?
+            set -e
+            cat "literal-$tree.json"
+            python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['outcome'] in ('published','retained_tile_refusal') or (r['outcome']=='unexpected_error' and 'four-core allowance' in r['message'])" "literal-$tree.json"
+            echo "Original witness exit code: $rc"
+          done
+      - name: Replay original booking on real Windows worker, stock then Claude trim
+        if: matrix.measure == 'ring'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for tree in m36 m36_trim; do
+            python "$HARNESS/windows_worker.py" --root "$PWD/exports/$tree" --study "$PWD/$STUDY" --witness "$PWD/$WITNESS" --out "windows-$tree"
+          done
+          python - <<'PY'
+          import json
+          import numpy as np
+          from pathlib import Path
+          paths=list(Path('.').glob('windows-*.npz'))
+          if len(paths)==2:
+              with np.load(paths[0]) as a,np.load(paths[1]) as b:
+                  d={p:float(max(abs(a[p]-b[p]))/max(abs(b[p]))) for p in ('TE','TM')}
+              print('FRESH_WINDOWS_MATCH',json.dumps(d))
+              assert max(d.values())<1e-9
+          PY
+      - name: Execute actual two-frequency Windows control in fresh processes
+        if: matrix.measure == 'control2'
+        shell: bash
+        run: |
+          set -euo pipefail
+          driver="$PWD/$HARNESS/windows_sweep.py"
+          score="$PWD/$HARNESS/score_hosted.py"
+          study="$PWD/$STUDY"
+          trees="$PWD/exports"
+          cd "$study"
+          script=../../claude-2026-12-02/admission-review/sweep.py
+          for spec in 'main_w2:m36:compressed:2' 'both_w2:m36_both:compressed:2' 'trim_w2:m36_trim:compressed:2' 'main_w2b:m36:compressed:2' 'dense:m36:dense:1'; do
+            IFS=: read -r label tree factor width <<< "$spec"
+            python "$driver" "$script" --root "$trees/$tree" --geo results/thin1500.geo --freqs 9.0,9.5 --budget 3 --factorization "$factor" --workers "$width" --no-interactive --out "results/control_$label"
+          done
+          python score.py
+          python "$score" . control2 "$GITHUB_WORKSPACE/windows-control.json"
+      - name: Full native Windows suite on Claude's combined tree
+        if: matrix.measure == 'control2'
+        shell: bash
+        run: |
+          cp product/airfoil.geo exports/m36_both/airfoil.geo
+          cd exports/m36_both
+          PYTHONPATH=tools/GHOST python -m unittest discover -s tools/GHOST/tests -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue27-windows-${{ matrix.measure }}-scalars
+          path: |
+            windows-*.json
+            literal-*.json
+          retention-days: 14
