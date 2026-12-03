@@ -1,0 +1,82 @@
+name: Issue 27 literal Compressed worker and heap replays
+on:
+  push:
+    branches: [codex/issue27-literal-linux-replays-2026-12-03]
+    paths: ['.github/workflows/issue27-literal-linux-replays.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [ring_w30, ring_w306, ring_w30_probe, ring_w306_trim]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/checkout@v4
+        with:
+          ref: b179bce88e5c62dcc87416a71153e74e3cdb9ccb
+          path: claude-archive
+          sparse-checkout: audits/claude-2026-12-03/issue27-retained-tile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt psutil
+      - name: Run the original commands in fresh processes on the original product
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          product="$RUNNER_TEMP/m36"
+          mkdir -p "$product" "$RUNNER_TEMP/replay/results" "$RUNNER_TEMP/records"
+          git archive HEAD tools/GHOST | tar -x -C "$product"
+          git diff --exit-code 36cbcfe7c8429722e7329578eae655de9ba6d451 HEAD -- tools/GHOST
+          study=claude-archive/audits/claude-2026-12-03/issue27-retained-tile
+          cp "$study/worker.py" "$study/heap_demo.py" "$RUNNER_TEMP/replay"
+          cp "$study/results/ring.geo" "$RUNNER_TEMP/replay/results"
+          cd "$RUNNER_TEMP/replay"
+          python -V > "$RUNNER_TEMP/records/environment.txt"
+          lscpu >> "$RUNNER_TEMP/records/environment.txt"
+          ldd --version >> "$RUNNER_TEMP/records/environment.txt"
+          free -b >> "$RUNNER_TEMP/records/environment.txt"
+          sha256sum results/ring.geo >> "$RUNNER_TEMP/records/environment.txt"
+          python -m pip list >> "$RUNNER_TEMP/records/environment.txt"
+          case "$CASE" in
+            ring_w30)
+              python heap_demo.py > "$RUNNER_TEMP/records/heap_demo.txt"
+              python worker.py --root "$product" --geo results/ring.geo --freqs 3.0,3.06 --replay 3.0 --out results/ring_w30 ;;
+            ring_w306)
+              python worker.py --root "$product" --geo results/ring.geo --freqs 3.0,3.06 --replay 3.06 --out results/ring_w306 ;;
+            ring_w30_probe)
+              python worker.py --probe --root "$product" --geo results/ring.geo --freqs 3.0,3.06 --replay 3.0 --out results/ring_w30_probe ;;
+            ring_w306_trim)
+              python worker.py --trim --root "$product" --geo results/ring.geo --freqs 3.0,3.06 --replay 3.06 --out results/ring_w306_trim ;;
+          esac
+          cp results/"$CASE".* "$RUNNER_TEMP/records"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.case }}
+          path: ${{ runner.temp }}/records
+          if-no-files-found: error
+  collect:
+    needs: replay
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: audits/codex-2026-12-03/issue27-literal-linux-replays/results
+      - name: Preserve the raw results on the research branch
+        run: |
+          git add -f audits/codex-2026-12-03/issue27-literal-linux-replays/results
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Archive the literal worker and heap reruns [skip ci]"
+          git push origin HEAD:refs/heads/codex/issue27-literal-linux-replays-2026-12-03
