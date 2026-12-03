@@ -1,0 +1,10 @@
+ring_product wall 309.1 (mine 312.2) peak 4.34 GiB parallel saved by worker: [True, True] first 308.5 vs my patched run [0.0, 0.0] vs Dense [1.9712640785122135e-15, 7.315593871284899e-15]
+spiral_product wall 280.8 (mine 286.2) peak 4.25 GiB parallel saved by worker: [True, True] first 279.1 vs my patched run [0.0, 0.0] vs Dense [1.9106390923548063e-14, 1.536994339082693e-13]
+control_product wall 41.7 (mine 38.7) peak 0.75 GiB parallel saved by worker: [True, True] first 40.3 vs my patched run [0.0, 0.0] vs Dense [1.486832094539567e-14, 3.0867582991019043e-15]
+worker replay published 293.26 peak 2.13
+  {'t': 13.22, 'event': 'admission_probe', 'pol': 'TE', 'rss_before': 167186432, 'live_operators': [], 'heap_free': 22938256}
+  {'t': 25.29, 'event': 'storage_budget', 'bytes': 2998478208}
+  {'t': 127.91, 'event': 'operator_finalized', 'pol': 'TE', 'bytes': 1721257984, 'budget': 2998478208}
+  {'t': 156.13, 'event': 'admission_probe', 'pol': 'TM', 'rss_before': 1997479936, 'live_operators': [], 'heap_free': 1825707056}
+  {'t': 168.19, 'event': 'storage_budget', 'bytes': 2987074944}
+  {'t': 276.57, 'event': 'operator_finalized', 'pol': 'TM', 'bytes': 1719682048, 'budget': 2987074944}

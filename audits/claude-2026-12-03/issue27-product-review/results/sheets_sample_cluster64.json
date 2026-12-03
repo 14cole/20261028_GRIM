@@ -1,0 +1,42 @@
+{
+  "fixture": "cluster64",
+  "k_m_inv": 20.0,
+  "panels": 1980,
+  "n": 2048,
+  "tile": 256,
+  "shipping_tile": 256,
+  "groups": 8,
+  "total_tiles": 64,
+  "native": true,
+  "sampled": 12,
+  "bands": [
+    {
+      "first_gap": 1,
+      "last_gap": 1,
+      "samples": 4,
+      "mean_ratio": 0.6171875,
+      "allowance_ratio": 0.709765625
+    },
+    {
+      "first_gap": 2,
+      "last_gap": 3,
+      "samples": 4,
+      "mean_ratio": 0.0234375,
+      "allowance_ratio": 0.026953124999999998
+    },
+    {
+      "first_gap": 4,
+      "last_gap": 7,
+      "samples": 4,
+      "mean_ratio": 0.0234375,
+      "allowance_ratio": 0.026953124999999998
+    }
+  ],
+  "expected": 18743552,
+  "allowance": 20257434,
+  "reflected_low": 17229670,
+  "full_operator_bytes": 14352640,
+  "comparison_cap": 16777216,
+  "built_at_cap_bytes": 14352640,
+  "wall_s": 86.655883813
+}

@@ -1,0 +1,11 @@
+{
+  "fixture": "cluster64",
+  "k_m_inv": 20.0,
+  "panels": 1980,
+  "n": 2048,
+  "cap": 16777216,
+  "far_method": "verified_cur",
+  "outcome": "refused",
+  "message": "Compressed tile operator is forecast at 18743552 bytes; 16777216 bytes of retained storage remain in this reservation (2048 unknowns). Assembly was not started.",
+  "wall_s": 8.289882074000005
+}

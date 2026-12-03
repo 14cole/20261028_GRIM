@@ -1,0 +1,274 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p2540",
+  "--geo",
+  "../issue27-retained-tile/results/ring.geo",
+  "--freqs",
+  "3.0,3.06",
+  "--budget",
+  "9",
+  "--factorization",
+  "compressed",
+  "--workers",
+  "auto",
+  "--no-interactive",
+  "--out",
+  "results/ring_product"
+ ],
+ "pid": 250,
+ "cpus": 4,
+ "affinity": 4,
+ "scratch_free_before_mib": null,
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": false,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 9.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "cpu_budget": 4,
+ "recovery_directory": "/home/user/20261028_GRIM/audits/claude-2026-12-03/issue27-product-review/results/ring_product.runs/run_20261203_042427_8e2677a43b6d495291a10580cd4330ec",
+ "outcome": "returned",
+ "solve_seconds": 303.008614156,
+ "frequency_execution": {
+  "mode": "parallel",
+  "workers": 2,
+  "maximum_active_workers": 2,
+  "cpu_budget": 4,
+  "memory_budget_gib": 9.0,
+  "peak_reserved_gib": 7.886528730392456,
+  "interpreter_reservation_gib": 1.0,
+  "peak_reserved_scratch_bytes": 0,
+  "units_deferred_for_scratch": 0,
+  "units_lost_to_worker_failure": 0,
+  "computed_frequencies": 2,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "metadata_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "frequency_metadata",
+  "frequency_worker",
+  "geometry_units_in",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "operator_cache_scope",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "polynomial_degree_max",
+  "polynomial_degree_min",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_nonfinite_count",
+  "residual_norm_max",
+  "reused_matrix_solve_count",
+  "run_recovery",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "residual_norm_max": 1.4051423820739903e-14,
+ "panel_count": 5184,
+ "dense_largest_system": 10368,
+ "linear_backend": "cpu_compressed",
+ "polynomial_degree": 1,
+ "quality_gate": {
+  "certification_scope": "discrete_linear_system_only",
+  "channels": {
+   "HH": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 2023.881831373227,
+     "condition_est_max": 2023.881831373227,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 1.4051423820739903e-14,
+     "warnings_count": 0
+    },
+    "violations": []
+   },
+   "VV": {
+    "certification_scope": "discrete_linear_system_residual_and_condition",
+    "mesh_convergence_certified": false,
+    "passed": true,
+    "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow",
+    "thresholds": {
+     "condition_est_max": 1000000.0,
+     "constraint_residual_norm_max": 1e-08,
+     "residual_norm_max": 1e-06,
+     "warnings_max": 10
+    },
+    "values": {
+     "condition_est_computed": true,
+     "condition_est_gate_value": 711582.342055082,
+     "condition_est_max": 711582.342055082,
+     "constraint_residual_norm_max": 0.0,
+     "residual_nonfinite_count": 0,
+     "residual_norm_max": 3.5029013013140766e-16,
+     "warnings_count": 0
+    },
+    "violations": []
+   }
+  },
+  "mesh_convergence_certified": false,
+  "passed": true,
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "storage_metadata": {},
+ "result_frequencies": [],
+ "recovery_state": "completed",
+ "recovery_error": "",
+ "recovery_manifest_keys": [
+  "certified",
+  "completed_frequencies_ghz",
+  "created_utc",
+  "exports",
+  "frequencies_ghz",
+  "input_files",
+  "input_sha256",
+  "run_id",
+  "schema",
+  "solver_kind",
+  "source_path",
+  "state"
+ ],
+ "recovery_frequency_files": [
+  "frequency_000001_3GHz.json",
+  "frequency_000001_3GHz.npz",
+  "frequency_000002_3.06GHz.json",
+  "frequency_000002_3.06GHz.npz"
+ ],
+ "recovery_completed_files": [
+  "frequency_000001_3GHz.grim",
+  "frequency_000002_3.06GHz.grim"
+ ],
+ "completed": [
+  [
+   3.0,
+   308.49,
+   true
+  ],
+  [
+   3.06,
+   308.68,
+   true
+  ]
+ ],
+ "wall_seconds": 309.149195533,
+ "peak_tree_rss_mib": 4439.95703125,
+ "peak_processes": 4,
+ "timeline": [
+  [
+   2.68,
+   1,
+   35,
+   null
+  ],
+  [
+   8.65,
+   4,
+   169,
+   null
+  ],
+  [
+   308.87,
+   2,
+   125,
+   null
+  ]
+ ],
+ "progress": [
+  [
+   8.66,
+   "Frequency sweep: 0 of 2 complete; 2 workers active."
+  ],
+  [
+   308.49,
+   "Frequency sweep: 1 of 2 complete; 1 workers active."
+  ],
+  [
+   308.68,
+   "Frequency sweep: 2 of 2 complete; 0 workers active."
+  ]
+ ],
+ "progress_count": 3
+}
