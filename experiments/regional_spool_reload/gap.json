@@ -1,0 +1,338 @@
+{
+  "run": 47053238355,
+  "job": 144070139820,
+  "host": {
+    "physical": 2,
+    "logical": 4,
+    "ram_gib": 15.333553314208984
+  },
+  "base": "b78da1fb830657bbc7eb55b3f19b343a4c6eec63",
+  "candidate": "cee12dacabe85c145a142050e3a20168aa7b3ef7",
+  "runs": {
+    "dense": {
+      "backend": "dense",
+      "budget": 9.0,
+      "methods": {
+        "version": 1,
+        "factorization": "dense",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 9.0,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "full"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [],
+      "reloads": [],
+      "outcome": "published",
+      "solver_backend": "cpu",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 4.898398805067321e-12,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 9.106907965000005,
+      "wall_s": 10.026091224999988,
+      "peak_tree_gib": 1.0796585083007812,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9086731972933028e-11,
+          "TM": 3.758524253822846e-11
+        },
+        "fresh_dense": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "baseline_funded": {
+      "backend": "compressed",
+      "budget": 9.0,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 9.0,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "assembly_budget_bytes": 8210068352,
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 529473536,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 529473536,
+          "modeled_process_geometry_bytes": 1243930612,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 7.840972315520048,
+            "stable_reservation_gib": 8.99999988079071,
+            "limits_gib": {
+              "stable_reservation": 7.840972315520048,
+              "live_physical_ram": 12.272467803955077
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 746295296
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.311533643846341e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 22.467648808999996,
+      "wall_s": 22.882312617000025,
+      "peak_tree_gib": 1.1392707824707031,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.757784294295628e-11
+        },
+        "fresh_dense": {
+          "TE": 9.587593824601435e-13,
+          "TM": 6.868192555796883e-14
+        },
+        "funded_compressed": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "baseline_gap": {
+      "backend": "compressed",
+      "budget": 1.71875,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.71875,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "assembly_budget_bytes": 391885696,
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 458170368,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 458170368,
+          "modeled_process_geometry_bytes": 1243930612,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 0.5597223155200481,
+            "stable_reservation_gib": 1.7187498807907104,
+            "limits_gib": {
+              "stable_reservation": 0.5597223155200481,
+              "live_physical_ram": 12.31191177368164
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 616488960
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.3428383314615946e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 25.20110435799998,
+      "wall_s": 25.56372442899999,
+      "peak_tree_gib": 1.0112228393554688,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.7574414036471674e-11
+        },
+        "fresh_dense": {
+          "TE": 9.587593824601435e-13,
+          "TM": 1.0985549979569254e-13
+        },
+        "funded_compressed": {
+          "TE": 0.0,
+          "TM": 1.1557397234895793e-13
+        }
+      }
+    },
+    "candidate_gap": {
+      "backend": "compressed",
+      "budget": 1.71875,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.71875,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "assembly_budget_bytes": 391885696,
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 457674752,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 151937024,
+          "modeled_process_geometry_bytes": 1243930612,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 0.5597223155200481,
+            "stable_reservation_gib": 1.7187498807907104,
+            "limits_gib": {
+              "stable_reservation": 0.5597223155200481,
+              "live_physical_ram": 12.564812850952148
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 466595840
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.3428383314615946e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 25.235652122999966,
+      "wall_s": 25.74150180500004,
+      "peak_tree_gib": 0.8966560363769531,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.7574414036471674e-11
+        },
+        "fresh_dense": {
+          "TE": 9.587593824601435e-13,
+          "TM": 1.0985549979569254e-13
+        },
+        "funded_compressed": {
+          "TE": 0.0,
+          "TM": 1.1557397234895793e-13
+        }
+      }
+    }
+  }
+}
