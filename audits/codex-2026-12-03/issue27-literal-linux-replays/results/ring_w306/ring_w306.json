@@ -1,0 +1,547 @@
+{
+ "argv": [
+  "--root",
+  "/home/runner/work/_temp/m36",
+  "--geo",
+  "results/ring.geo",
+  "--freqs",
+  "3.0,3.06",
+  "--replay",
+  "3.06",
+  "--out",
+  "results/ring_w306"
+ ],
+ "trace": [
+  {
+   "t": 16.4,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TE",
+   "seconds": 14.785528645,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 16.4,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 16.4,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 364590656,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2085848640,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 16.4,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 16.4,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 364590656,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2085848640,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 31.36,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TE",
+   "seconds": 14.912898516000013,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 31.36,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1721257984,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 364590656,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2085848640,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "live_residency_adjustment_bytes": 0,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 31.36,
+   "event": "storage_budget",
+   "planning": false,
+   "bytes": 2998478208,
+   "ledger": {
+    "stable_gib": 3.443264365196228,
+    "limits": {
+     "scheduler_reservation": 3.443264365196228,
+     "initial_physical_ram": 12.886066818237305,
+     "cohort_remaining_reservation": 12.886066818237305
+    },
+    "plan_model": "compressed_phase_v2",
+    "plan_nonstorage": {
+     "assembly": 364590656,
+     "factorization": 374165504,
+     "solve": 698698752
+    },
+    "plan_peak": 2957579776
+   }
+  },
+  {
+   "t": 107.87,
+   "event": "operator_finalized",
+   "cls": "StreamedOperator",
+   "pol": "TE",
+   "bytes": 1721257984,
+   "budget": 2998478208,
+   "true_budget": null,
+   "tiles": 16384,
+   "spool_bytes": null
+  },
+  {
+   "t": 107.87,
+   "event": "operator_created",
+   "planning": false,
+   "cls": "StreamedOperator",
+   "pol": "TE",
+   "budget": 2998478208,
+   "geometry_bytes": 1721257984,
+   "groups": 128
+  },
+  {
+   "t": 137.42,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TM",
+   "seconds": 14.694249727999988,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     0.8827,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 137.42,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 137.42,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 364590656,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2085848640,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 137.42,
+   "event": "record_plan",
+   "planning": false,
+   "cleared": true
+  },
+  {
+   "t": 137.42,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 2957579776,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 2998478208,
+   "nonstorage_phase_bytes": {
+    "assembly": 364590656,
+    "factorization": 374165504,
+    "solve": 698698752
+   },
+   "phase_bytes": {
+    "assembly": 2085848640,
+    "factorization": 2633046528,
+    "solve": 2957579776
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 221331456,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 152.22,
+   "event": "sample_operator",
+   "planning": false,
+   "pol": "TM",
+   "seconds": 14.753022670000007,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "samples": 28,
+   "groups": 128,
+   "bands": [
+    [
+     1,
+     4,
+     0.8827,
+     1.0
+    ],
+    [
+     2,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     4,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     8,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     16,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     32,
+     4,
+     1.0,
+     1.0
+    ],
+    [
+     64,
+     4,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "t": 152.22,
+   "event": "record_plan",
+   "planning": false,
+   "model": "compressed_phase_v2",
+   "peak_bytes": 3697176960,
+   "operator_bytes": 1718130736,
+   "operator_allowance_bytes": 1721257984,
+   "inverse_ceiling_bytes": 537623040,
+   "storage_limit_bytes": 1174832512,
+   "nonstorage_phase_bytes": {
+    "assembly": 2188236352,
+    "factorization": 2197811200,
+    "solve": 2522344448
+   },
+   "phase_bytes": {
+    "assembly": 3363068864,
+    "factorization": 3372643712,
+    "solve": 3697176960
+   },
+   "storage_method": "sampled_spatial_tiles",
+   "sampled": true,
+   "samples": 28,
+   "safety": 1.0,
+   "storage_policy": "reservation_minus_phase_workspace",
+   "process_geometry_bytes": 2044977152,
+   "live_residency_adjustment_bytes": 1823645696,
+   "assembly_workspace_bytes": 143259200,
+   "retained_worker_allowance_bytes": 0
+  },
+  {
+   "t": 152.22,
+   "event": "storage_budget",
+   "planning": false,
+   "bytes": 1174832512,
+   "ledger": {
+    "stable_gib": 3.443264365196228,
+    "limits": {
+     "scheduler_reservation": 3.443264365196228,
+     "initial_physical_ram": 12.886066818237305,
+     "cohort_remaining_reservation": 12.886066818237305
+    },
+    "plan_model": "compressed_phase_v2",
+    "plan_nonstorage": {
+     "assembly": 2188236352,
+     "factorization": 2197811200,
+     "solve": 2522344448
+    },
+    "plan_peak": 3697176960
+   }
+  },
+  {
+   "t": 204.6,
+   "event": "store_refused",
+   "pol": null,
+   "tile": [
+    52,
+    87
+   ],
+   "message": "Compressed operator exceeded its retained-storage cap: 1174848832 bytes required, 1174832512 bytes allowed (10368 unknowns, tile 52, 87).",
+   "bytes_before": 1174743856,
+   "budget": 1174832512,
+   "tiles_stored": 11188,
+   "tiles_total": 16384
+  }
+ ],
+ "cpus": 2,
+ "solve_limit_gib": 12.9047607421875,
+ "plan_seconds": 0.591655271999997,
+ "available_gib": 8.0,
+ "worker_plans": [
+  {
+   "frequency": 3.0,
+   "cpus": 1,
+   "memory_gib": 3.443264365196228,
+   "cost": 54.769470632959994
+  },
+  {
+   "frequency": 3.06,
+   "cpus": 1,
+   "memory_gib": 3.443264365196228,
+   "cost": 54.769470632959994
+  }
+ ],
+ "pool_funded": true,
+ "planned_grant_gib": 3.443264365196228,
+ "grant_gib": 3.443264365196228,
+ "last_progress": [
+  122.43,
+  "VV: Experimental CPU: solved 180 of 180 angles at 3.06 GHz"
+ ],
+ "outcome": "MemoryError",
+ "message": "Compressed operator exceeded its retained-storage cap: 1174848832 bytes required, 1174832512 bytes allowed (10368 unknowns, tile 52, 87).",
+ "traceback": "home/runner/work/_temp/m36/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/twod/formulations/thin_layer.py\", line 282, in solve_thin_layer_fields\n    matrix,rhs_builder=thin(mesh,k0,pol,eps,mu,d,order)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/runtime.py\", line 582, in thin\n    operator,oracle=native(mesh,None,pol,k0,'thin',order,order,(eps,mu,d))\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/runtime.py\", line 385, in native\n    operator=build(oracle,coordinates(mesh,oracle.n))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/runtime.py\", line 339, in build\n    operator=StreamedOperator(oracle,xy,tile=min(512,getattr(oracle,'maximum_tile',512)),\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/replay/worker.py\", line 120, in init\n    _init(self, oracle, coordinates, *args, **kw)\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/operator.py\", line 283, in __init__\n    self.assemble_tiles(oracle)\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/operator.py\", line 301, in assemble_tiles\n    else:writer.submit(self.compress_tile,self.store_tile,i,j,*value[0])\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/operator.py\", line 198, in submit\n    store(compress(*args))\n  File \"/home/runner/work/_temp/replay/worker.py\", line 133, in store\n    try: return _store(self, compressed)\n                ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/m36/tools/GHOST/ghost_backend/compressed/operator.py\", line 368, in store_tile\n    raise MemoryError('Compressed operator exceeded its retained-storage cap: '\nMemoryError: Compressed operator exceeded its retained-storage cap: 1174848832 bytes required, 1174832512 bytes allowed (10368 unknowns, tile 52, 87).\n",
+ "worker_seconds": 203.309830926,
+ "VV_first_solved": 122.43,
+ "VV_all_solved": 122.43,
+ "wall_seconds": 204.63,
+ "peak_tree_rss_gib": 2.1043739318847656,
+ "measure_mode": false
+}
