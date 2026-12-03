@@ -108,10 +108,12 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
                                frequency_workers=2, recovery=recovery, on_frequency_complete=published)
         self.assertCountEqual(self.published, frequencies)
         self.assertEqual(self.saved, {f: f for f in frequencies})
-        recovery.status.assert_called_once_with('completed')
+        execution = result['metadata']['frequency_execution']
+        saved = {'frequency_execution': execution} if execution.get('memory_deferrals') else {}
+        recovery.status.assert_called_once_with('completed', **saved)
         for group in self.groups:
             self.assertLessEqual(sum(sizes[f] for f in group if f not in compressed), available)
-        return result['metadata']['frequency_execution']
+        return execution
 
     def test_both_spools_fit_exactly(self):
         execution = self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB)
