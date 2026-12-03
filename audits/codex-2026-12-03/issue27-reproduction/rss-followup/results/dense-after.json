@@ -1,0 +1,13 @@
+{
+  "after_gc": 274608128,
+  "at_gate": 69488640,
+  "cap": 283115520,
+  "actual_matrix": 9437184,
+  "live_anchors": 3359232,
+  "outcome": "admitted",
+  "final_batch": 180,
+  "workspace": 102031360,
+  "trim": true,
+  "cap_mib": 270,
+  "elapsed": 0.15514868099126033
+}

@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "process_wall_s": 411.6172377280018,
+  "peak_sum_tree_rss_bytes": 2258178048,
+  "interval_s": 0.1,
+  "samples": 3896,
+  "cpu_user_plus_system_s": 508.430875
+}

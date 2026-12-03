@@ -1,0 +1,53 @@
+{
+  "product_commit": "46ad4c9319bce4d3089b911233b7faac5629aef7",
+  "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+  "planned_frequencies_ghz": [
+    3.0,
+    3.06
+  ],
+  "replay_frequency_ghz": 3.0,
+  "pool_width": 2,
+  "live_workers": 1,
+  "run_budget_gib": 9.0,
+  "worker_plans": [
+    {
+      "frequency": 3.0,
+      "cpus": 2,
+      "memory_gib": 3.443264365196228
+    },
+    {
+      "frequency": 3.06,
+      "cpus": 2,
+      "memory_gib": 3.443264365196228
+    }
+  ],
+  "outcome": "published",
+  "angles_per_channel": 180,
+  "peak_amplitude": {
+    "VV": 0.9667445564598313,
+    "HH": 0.9865642836703163
+  },
+  "quality_gate_passed": true,
+  "elapsed_seconds": 411.2493423130072,
+  "vv_completed": true,
+  "last_progress": [
+    [
+      3.0,
+      0,
+      362,
+      "VV: Initializing solver"
+    ],
+    [
+      3.0,
+      180,
+      362,
+      "VV: Experimental CPU: solved 180 of 180 angles at 3.0 GHz"
+    ],
+    [
+      3.0,
+      361,
+      362,
+      "HH: Experimental CPU: solved 180 of 180 angles at 3.0 GHz"
+    ]
+  ]
+}

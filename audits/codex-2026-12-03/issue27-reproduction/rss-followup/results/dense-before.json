@@ -1,0 +1,13 @@
+{
+  "after_gc": 275275776,
+  "at_gate": 275275776,
+  "cap": 283115520,
+  "actual_matrix": 9437184,
+  "live_anchors": 3359232,
+  "outcome": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+  "final_batch": 180,
+  "workspace": 102031360,
+  "trim": false,
+  "cap_mib": 270,
+  "elapsed": 0.18724890501471236
+}

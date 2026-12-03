@@ -1,0 +1,31 @@
+{
+  "fixture": "type3_bulk_dielectric.geo",
+  "frequency_GHz": 1,
+  "angle_count": 180,
+  "polarizations": [
+    "TE",
+    "TM"
+  ],
+  "reloads": [
+    {
+      "spool_bytes": 200704,
+      "entered_with_rss": 81530880,
+      "already_loaded": false,
+      "alive_before": [
+        "SpooledOperator"
+      ],
+      "finalized_types": [
+        "StreamedOperator",
+        "SpooledOperator"
+      ],
+      "grant": 13.110167312622071,
+      "loaded_bytes": 200704,
+      "completed": true
+    }
+  ],
+  "panels": 56,
+  "system_dofs": 112,
+  "gate": true,
+  "max_residual": 2.6900757442179277e-15,
+  "native": true
+}
