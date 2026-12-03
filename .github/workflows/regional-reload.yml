@@ -38,8 +38,8 @@ jobs:
       - name: Install pinned native requirements
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r baseline/requirements.txt
-      - name: Run same-host matched full solves with charged wall time
-        run: python harness/experiments/regional_spool_reload/run.py baseline candidate claude results
+      - name: Run matched 1.71875 GiB solves between one and two stored payloads
+        run: python harness/experiments/regional_spool_reload/run.py baseline candidate claude results --gap-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:

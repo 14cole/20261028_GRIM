@@ -25,6 +25,7 @@ def main():
     p=argparse.ArgumentParser()
     for arg in ("baseline","candidate","claude","output"):
         p.add_argument(arg,type=Path)
+    p.add_argument("--gap-only",action="store_true",help="Run the prespecified 1.71875 GiB follow-up with same-host controls")
     args=p.parse_args()
     a,b,donor,out=[path.resolve() for path in (args.baseline,args.candidate,args.claude,args.output)]
     source=donor/"audits/claude-2026-12-01/sparse-assembly"
@@ -37,6 +38,7 @@ def main():
     report=dict(base=BASE,candidate=CAND,
         hardware=dict(physical=psutil.cpu_count(logical=False),logical=psutil.cpu_count(),ram_gib=psutil.virtual_memory().total/2**30),
         runs=observations)
+    print("HOST",json.dumps(report["hardware"]),flush=True)
     def attempt(name,root,limit,method="compressed"):
         prefix=out/name
         start=time.monotonic()
@@ -71,6 +73,11 @@ def main():
 
     dense=attempt("dense",a,9.,"dense")
     baseline=attempt("baseline_funded",a,9.)
+    if args.gap_only:
+        assert dense["outcome"]==baseline["outcome"]=="published"
+        attempt("baseline_gap",a,1.71875)
+        attempt("candidate_gap",b,1.71875)
+        return
     candidate=attempt("candidate_funded",b,9.)
     assert dense["outcome"]==baseline["outcome"]==candidate["outcome"]=="published"
     for data in (baseline,candidate):

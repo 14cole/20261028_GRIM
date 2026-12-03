@@ -46,7 +46,7 @@ def main():
 
     def pair(oracle, *args, **kwargs):
         entry = dict(polarization=phase[-1] if phase else None, oracle=type(oracle).__module__+"."+type(oracle).__name__,
-                     unknowns=[o.n for o in oracle.oracles])
+                     unknowns=[o.n for o in oracle.oracles],assembly_budget_bytes=kwargs.get("budget"))
         pairs.append(entry)
         result = native_pair(oracle, *args, **kwargs)
         entry.update(classes=[type(o).__name__ for o in result],
@@ -82,6 +82,7 @@ def main():
             state = memory_budget.current()
             if state and state.last:
                 values = state.last
+                entry["modeled_process_geometry_bytes"]=(state.plan or {}).get("process_geometry_bytes")
                 entry["initial_check"] = {k:values.get(k) for k in (
                     "binding_constraint","check_units","limit_gib","stable_reservation_gib","limits_gib","owned_numeric_gib")}
 
