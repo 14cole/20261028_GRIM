@@ -95,17 +95,52 @@ def main():
     reopened = RecoveryRun.open(rec.directory)
     assert reopened.manifest["state"] == "completed" and reopened.completed() == F
     assert len(list((rec.directory / "completed").glob("*.grim"))) == len(F)
+    from ghost_backend.execution.recovery_export import export_run, GRID_KEYS
+    from ghost_backend.io.solver_export import export_solver_result
+    recovered = reopened.result()
     full_fields = fields(final)
-    for ch, array in fields(reopened.result()).items():
+    for ch, array in fields(recovered).items():
         assert np.array_equal(array, full_fields[ch])
         assert np.array_equal(array, np.concatenate([fields(reopened.load(f))[ch] for f in F]))
+    # This is the recovery-specific streamed writer that the GUI uses for a combined GRIM.
+    restored_fx = recovered["metadata"].get("frequency_execution", {})
+    def require_saved_diagnostic(metadata):
+        saved = metadata.get("frequency_execution", {})
+        text = solver_report_text(metadata)
+        expected_saved = expected if version == "candidate" else []
+        assert saved.get("memory_deferrals", []) == expected_saved, saved
+        assert saved.get("units_deferred_for_memory", 0) == len(expected_saved)
+        assert (inject.MESSAGE in text) == bool(expected_saved)
+        assert ("Frequencies deferred to the parent after worker memory errors" in text) == bool(expected_saved)
+        if expected_saved:
+            assert "2.45 GHz  MemoryError" in text
+        return text
+    (output/"reopened-report.txt").write_text(require_saved_diagnostic(recovered["metadata"]), encoding="utf-8")
+    combined = output/"aggregate.grim"
+    assert export_run(recovered, [str(combined)], export_solver_result) == [str(combined)]
+    with np.load(combined, allow_pickle=False) as archive:
+        sorted_frequencies = sorted(F)
+        assert np.array_equal(archive["frequencies"], sorted_frequencies)
+        saved_metadata = json.loads(str(archive["solver_metadata_json"]))["metadata"]
+        # Verify all exported complex/power/phase arrays against both published frequency files.
+        keys = sorted(GRID_KEYS.intersection(archive.files))
+        assert "rcs_complex" in keys or {"rcs_amp_real", "rcs_amp_imag"}.issubset(keys), keys
+        for i, freq in enumerate(sorted_frequencies):
+            filename = next((reopened.directory/"completed").glob("*_"+str(freq)+"GHz.grim"))
+            with np.load(filename, allow_pickle=False) as single:
+                for key in keys:
+                    assert np.array_equal(archive[key][:, :, i:i+1, :], single[key], equal_nan=True), key
+    (output/"export-report.txt").write_text(require_saved_diagnostic(saved_metadata), encoding="utf-8")
+    assert RecoveryRun.open(rec.directory).manifest["state"] == "exported"
     workers = [json.loads(w.read_text()) for w in output.glob("worker-*.json")]
     assert sorted(w["frequency"] for w in workers) == sorted(F)
     assert all(w["entered_numerical_dispatch"] and w["pid"] != os.getpid() for w in workers)
     assert sorted(w["frequency"] for w in workers if w["injected"]) == ([inject.TARGET] if fail else [])
     run = dict(version=version, fault=fail, parent_pid=os.getpid(), workers=workers, events=events,
                frequency_execution=fx, recovery_frequencies=reopened.completed(), state=reopened.manifest["state"], visible_in_report=visible,
-               has_aggregate_telemetry_after_reopen="frequency_execution" in reopened.result()["metadata"])
+               has_aggregate_telemetry_after_reopen="frequency_execution" in recovered["metadata"],
+               reopened_execution=restored_fx, exported_execution=saved_metadata.get("frequency_execution", {}),
+               verified_export_fields=keys, verified_export_order=sorted_frequencies)
     (output/"observations.json").write_text(json.dumps(run, indent=2))
     np.savez(output/"fields.npz", **full_fields)
     print(json.dumps(run))

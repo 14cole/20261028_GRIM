@@ -13,7 +13,7 @@ jobs:
       matrix:
         runner: [windows-2025, ubuntu-24.04]
         revision:
-          - 91680f43653e72fd19c9e5831bb65df7337e127c
+          - 6d1b4e87609bd2c40b3fa4f56027002f77ba0b86
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     env:
@@ -54,7 +54,7 @@ jobs:
 
           assert git_id('HEAD') == os.environ['GHOST_TEST_REVISION']
           expected_trees = {
-              '91680f43653e72fd19c9e5831bb65df7337e127c': 'fcf6593f06628f247b09008d4ac0c45dcb67065f',
+              '6d1b4e87609bd2c40b3fa4f56027002f77ba0b86': 'cf1f7b8a776d2f735c088bc38276340b9de91eda',
           }
           assert git_id('HEAD^{tree}') == expected_trees[git_id('HEAD')]
           assert near.available() and far.tile_library() and table.library()
@@ -70,7 +70,7 @@ jobs:
           report = dict(commit=git_id("HEAD"), tree=git_id("HEAD^{tree}"), ghost_tree=git_id("HEAD:tools/GHOST"),
                         platform=platform.platform(), python=platform.python_version(), native=libraries,
                         qt_platform=os.environ["QT_QPA_PLATFORM"])
-          assert report["ghost_tree"] == "3a1eb06952d42e9f14d468eaf97d8b5714d1c0e4"
+          assert report["ghost_tree"] == "3c05686927429b310da7139606367e6a1d99133c"
           Path("validation").mkdir(exist_ok=True)
           Path("validation/native.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
           print("VERIFIED_PRODUCT", json.dumps(report))
@@ -99,13 +99,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ghost-full-suite-${{ matrix.runner }}-91680f4
+          name: ghost-full-suite-${{ matrix.runner }}-6d1b4e8
           path: |
             validation/tests.txt
             validation/native.json
             validation/witness/errors.json
             validation/witness/*/observations.json
-            validation/witness/*/report.txt
+            validation/witness/*/*report.txt
+            validation/witness/*/aggregate.grim
             validation/witness/*/worker-*.json
             validation/witness/*/fields.npz
           if-no-files-found: error
@@ -125,5 +126,5 @@ jobs:
           git add -f audits/codex-2026-12-03/worker-memory-telemetry/results
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Archive full Linux and Windows regression logs for 91680f4 [skip ci]'
+          git commit -m 'Archive full Linux and Windows regression logs for 6d1b4e8 [skip ci]'
           git push origin HEAD:refs/heads/codex/ghost-memory-deferral-evidence-2026-12-03
