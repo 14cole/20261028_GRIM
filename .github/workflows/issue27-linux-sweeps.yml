@@ -1,0 +1,68 @@
+name: Reproduce retained-tile desktop sweeps on Linux
+on:
+  push:
+    branches: [codex/ghost-retained-sweep-evidence-2026-12-03]
+    paths: ['.github/workflows/issue27-linux-sweeps.yml']
+permissions:
+  contents: read
+jobs:
+  sweeps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        shape: [ring, spiral, control2]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUNBUFFERED: '1'
+      T: ${{ github.workspace }}/exports
+      STUDY: claude/audits/claude-2026-12-03/issue27-retained-tile
+      HARNESS: lab/audits/codex-2026-12-03/issue27-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lab
+          sparse-checkout: audits/codex-2026-12-03/issue27-hosted
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: 36cbcfe7c8429722e7329578eae655de9ba6d451
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          path: claude
+          ref: b179bce88e5c62dcc87416a71153e74e3cdb9ccb
+          sparse-checkout: |
+            audits/claude-2026-12-03/issue27-retained-tile
+            audits/claude-2026-12-02/admission-review
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt
+      - name: Verify source and fresh exports
+        run: python "$HARNESS/prepare.py" product "$STUDY" "$T"
+      - name: Run the original group unmodified in its prescribed order
+        run: |
+          cd "$STUDY"
+          bash run_sweeps.sh ${{ matrix.shape }}
+      - name: Fresh supplemental comparison
+        run: |
+          cd "$STUDY"
+          w=../../claude-2026-12-02/admission-review/sweep.py
+          case ${{ matrix.shape }} in
+            spiral) python "$w" --root "$T/m36_trim" --geo results/spiral.geo --freqs 9.0,9.18 --budget 9 --factorization compressed --workers auto --no-interactive --out results/spiral_trim ;;
+            control2) python "$w" --root "$T/m36" --geo results/thin1500.geo --freqs 9.0,9.5 --budget 3 --factorization dense --workers 1 --no-interactive --out results/control_dense ;;
+          esac
+      - name: Validate measured publications, compare all fields and original score
+        if: always()
+        run: |
+          python "$STUDY/score.py"
+          python "$HARNESS/score_hosted.py" "$STUDY" ${{ matrix.shape }} hosted-scores.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue27-linux-${{ matrix.shape }}-scalars
+          path: hosted-scores.json
+          retention-days: 14
