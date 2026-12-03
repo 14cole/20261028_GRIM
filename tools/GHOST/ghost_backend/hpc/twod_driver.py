@@ -784,9 +784,8 @@ def submit():
 
 # --- worker mode (invoked by SLURM) ----------------------------------------
 
-def _read_schedule(run_dir):
-    # type: (Path) -> Tuple[Dict[str, float], Dict[str, float], Dict[str, int]]
-    """Return (cost, peak_gb, slot), failing closed without a valid plan."""
+def _read_schedule_records(run_dir):
+    """Read unit records, failing closed without a valid dispatch plan."""
 
     path = run_dir / "schedule.json"
     if not path.is_file():
@@ -810,10 +809,7 @@ def _read_schedule(run_dir):
             f"Unreadable or incomplete {path}; refusing to run without "
             f"per-unit memory reservations: {exc}"
         ) from exc
-    costs = {str(r["unit"]): float(r.get("cost", 1.0)) for r in records}
-    peaks = {str(r["unit"]): float(r.get("peak_gb", 0.0)) for r in records}
-    slots = {str(r["unit"]): int(r.get("slot", 0)) for r in records}
-    return costs, peaks, slots
+    return records
 
 
 def _planned_names(units, slots, slot, n_slots):
@@ -895,7 +891,10 @@ def worker(run_dir_str, submission_index, task_index):
     n_slots = max(1, n_nodes * n_jobs)
     slot    = int(submission_index) * n_nodes + int(task_index)
 
-    costs, peaks, slots = _read_schedule(run_dir)
+    records = _read_schedule_records(run_dir)
+    costs = {str(r["unit"]): float(r.get("cost", 1.0)) for r in records}
+    peaks = {str(r["unit"]): float(r.get("peak_gb", 0.0)) for r in records}
+    slots = {str(r["unit"]): int(r.get("slot", 0)) for r in records}
     planned_units, steal_units = _ordered_candidates(
         units, costs, slots, slot, n_slots
     )
@@ -915,10 +914,10 @@ def worker(run_dir_str, submission_index, task_index):
     # others had started; it also left each solve with a sliver of the node
     # when the run was smaller than the cluster.
     pool_size = hpc_scheduler.process_pool_width(max(1, min(cores, worker_cap, planned)))
+    from ghost_backend.runs.batch import apply_batch_choices, fixed_dense_reservations
+    dense_reservations = fixed_dense_reservations(records, budget_gb)
     batch_selections = {}
     if context['execution_options']['factorization'] in ('adaptive', 'automatic'):
-        from ghost_backend.runs.batch import apply_batch_choices
-        records = json.loads((run_dir / 'schedule.json').read_text())['units']
         if any('backend_candidates' not in r for r in records):
             raise ValueError('Automatic batch selection requires backend forecasts; regenerate the run.')
         for share in (planned_units, steal_units):
@@ -998,7 +997,7 @@ def worker(run_dir_str, submission_index, task_index):
             name, peak_gb,
             (_solve_and_export_star,
              ((unit, dict(context, batch_backend_selection=batch_selections.get(name),
-                          forecast_peak_gib=peak_gb),
+                          dense_reservation_gib=dense_reservations.get(name), forecast_peak_gib=peak_gb),
                str(run_dir), assembly_threads),)),
         )
         if _unit_output_path(run_dir, unit).is_file():

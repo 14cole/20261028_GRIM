@@ -463,9 +463,10 @@ def main() -> 'None':
         raise MemoryError('No RAM is currently available for the local solve reservation.')
     worker_cap = cores if _SETTINGS.WORKERS is None else int(_SETTINGS.WORKERS)
     pool_size = hpc_scheduler.process_pool_width(max(1, min(cores, worker_cap, len(ordered))))
-    from ghost_backend.runs.batch import apply_batch_choices
+    from ghost_backend.runs.batch import apply_batch_choices, fixed_dense_reservations
     resolved, batch_selections, batch_summary = apply_batch_choices(
         planning_records, cores, pool_size, budget_gb, current_options())
+    dense_reservations = fixed_dense_reservations(resolved, budget_gb)
     for record in resolved:
         costs[record['unit']], peaks[record['unit']] = record['cost'], record['peak_gb']
     ordered = sorted(units, key=lambda u: (-costs[_unit_name(u)], _unit_name(u)))
@@ -531,7 +532,7 @@ def main() -> 'None':
             name, peak_gb,
             (_solve_and_export_star,
              ((unit, dict(context, batch_backend_selection=batch_selections.get(name),
-                          forecast_peak_gib=peak_gb),
+                          dense_reservation_gib=dense_reservations.get(name), forecast_peak_gib=peak_gb),
                str(results_dir), assembly_threads),)),
         )
 
