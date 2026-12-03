@@ -1,0 +1,566 @@
+{
+  "control_both": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.5": "parent"
+    },
+    "first_result_seconds": 38.75,
+    "wall_seconds": 74.969073385,
+    "peak_tree_gib": 0.3576507568359375,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.262438198642454e-15,
+        1.4826944816114074e-14
+      ],
+      "TM": [
+        2.5925664811974207e-15,
+        2.379270651898328e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {
+      "TE": false,
+      "TM": false
+    },
+    "certified": false,
+    "mode": "sequential"
+  },
+  "control_both_w2": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "worker",
+      "9.5": "worker"
+    },
+    "first_result_seconds": 38.94,
+    "wall_seconds": 39.579805248999946,
+    "peak_tree_gib": 0.7925186157226562,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.0481030553488486e-15,
+        1.486832094539567e-14
+      ],
+      "TM": [
+        3.0680454487096944e-15,
+        3.0867582991019043e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {
+      "TE": true,
+      "TM": true
+    },
+    "certified": false,
+    "mode": "parallel"
+  },
+  "control_dense": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.5": "parent"
+    },
+    "first_result_seconds": 5.49,
+    "wall_seconds": 10.685289038000064,
+    "peak_tree_gib": 0.4462547302246094,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        0.0,
+        0.0
+      ],
+      "TM": [
+        0.0,
+        0.0
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {
+      "TE": false,
+      "TM": false
+    },
+    "certified": false,
+    "mode": "sequential"
+  },
+  "control_main": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.5": "parent"
+    },
+    "first_result_seconds": 36.75,
+    "wall_seconds": 76.034286393,
+    "peak_tree_gib": 0.3547401428222656,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.262438198642454e-15,
+        1.4826944816114074e-14
+      ],
+      "TM": [
+        2.5925664811974207e-15,
+        2.379270651898328e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {
+      "TE": false,
+      "TM": false
+    },
+    "certified": false,
+    "mode": "sequential"
+  },
+  "control_main2": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.5": "parent"
+    },
+    "first_result_seconds": 37.37,
+    "wall_seconds": 77.42685681900002,
+    "peak_tree_gib": 0.35294342041015625,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.262438198642454e-15,
+        1.4826944816114074e-14
+      ],
+      "TM": [
+        2.5925664811974207e-15,
+        2.379270651898328e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {
+      "TE": false,
+      "TM": false
+    },
+    "certified": false,
+    "mode": "sequential"
+  },
+  "control_main_w2": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.0": "worker",
+      "9.5": "worker"
+    },
+    "first_result_seconds": 38.45,
+    "wall_seconds": 39.69247088600059,
+    "peak_tree_gib": 0.7500495910644531,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.0481030553488486e-15,
+        1.486832094539567e-14
+      ],
+      "TM": [
+        3.0680454487096944e-15,
+        3.0867582991019043e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {
+      "TE": true,
+      "TM": true
+    },
+    "certified": false,
+    "mode": "parallel"
+  },
+  "control_main_w2b": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.5": "worker",
+      "9.0": "worker"
+    },
+    "first_result_seconds": 39.31,
+    "wall_seconds": 40.25181180600066,
+    "peak_tree_gib": 0.7652511596679688,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.0481030553488486e-15,
+        1.486832094539567e-14
+      ],
+      "TM": [
+        3.0680454487096944e-15,
+        3.0867582991019043e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {
+      "TE": true,
+      "TM": true
+    },
+    "certified": false,
+    "mode": "parallel"
+  },
+  "control_trim_w2": {
+    "frequencies": [
+      9.0,
+      9.5
+    ],
+    "published": {
+      "9.5": "worker",
+      "9.0": "worker"
+    },
+    "first_result_seconds": 37.79,
+    "wall_seconds": 38.65062750299967,
+    "peak_tree_gib": 0.7659225463867188,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        2.0481030553488486e-15,
+        1.486832094539567e-14
+      ],
+      "TM": [
+        3.0680454487096944e-15,
+        3.0867582991019043e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {
+      "TE": true,
+      "TM": true
+    },
+    "certified": false,
+    "mode": "parallel"
+  },
+  "ring_both": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.06": "worker",
+      "3.0": "worker"
+    },
+    "first_result_seconds": 288.22,
+    "wall_seconds": 289.8734873839999,
+    "peak_tree_gib": 4.278472900390625,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "ring_decline": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.0": "parent",
+      "3.06": "parent"
+    },
+    "first_result_seconds": 458.15,
+    "wall_seconds": 726.6301003120002,
+    "peak_tree_gib": 4.311302185058594,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "ring_dense": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.0": "parent",
+      "3.06": "parent"
+    },
+    "first_result_seconds": 53.42,
+    "wall_seconds": 104.51074450299984,
+    "peak_tree_gib": 3.7220993041992188,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        0.0,
+        0.0
+      ],
+      "TM": [
+        0.0,
+        0.0
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "sequential"
+  },
+  "ring_main": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.0": "parent",
+      "3.06": "parent"
+    },
+    "first_result_seconds": 517.26,
+    "wall_seconds": 789.3273024040002,
+    "peak_tree_gib": 4.31512451171875,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "ring_serial": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.0": "parent",
+      "3.06": "parent"
+    },
+    "first_result_seconds": 260.64,
+    "wall_seconds": 525.2889306530001,
+    "peak_tree_gib": 2.1283950805664062,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "sequential"
+  },
+  "ring_trim": {
+    "frequencies": [
+      3.0,
+      3.06
+    ],
+    "published": {
+      "3.06": "worker",
+      "3.0": "worker"
+    },
+    "first_result_seconds": 311.66,
+    "wall_seconds": 312.1824299929999,
+    "peak_tree_gib": 4.3349456787109375,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "spiral_both": {
+    "frequencies": [
+      9.0,
+      9.18
+    ],
+    "published": {
+      "9.0": "worker",
+      "9.18": "worker"
+    },
+    "first_result_seconds": 284.44,
+    "wall_seconds": 286.15015665600004,
+    "peak_tree_gib": 4.2516021728515625,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9106390923548063e-14,
+        1.67628409101471e-14
+      ],
+      "TM": [
+        1.536994339082693e-13,
+        5.994533896673747e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "spiral_dense": {
+    "frequencies": [
+      9.0,
+      9.18
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.18": "parent"
+    },
+    "first_result_seconds": 52.41,
+    "wall_seconds": 106.07098953399964,
+    "peak_tree_gib": 3.615856170654297,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        0.0,
+        0.0
+      ],
+      "TM": [
+        0.0,
+        0.0
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": false,
+      "TM": false
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "sequential"
+  },
+  "spiral_main": {
+    "frequencies": [
+      9.0,
+      9.18
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.18": "parent"
+    },
+    "first_result_seconds": 491.8,
+    "wall_seconds": 749.024431418,
+    "peak_tree_gib": 4.245975494384766,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9106390923548063e-14,
+        1.67628409101471e-14
+      ],
+      "TM": [
+        1.536994339082693e-13,
+        5.994533896673747e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "parallel"
+  },
+  "spiral_serial": {
+    "frequencies": [
+      9.0,
+      9.18
+    ],
+    "published": {
+      "9.0": "parent",
+      "9.18": "parent"
+    },
+    "first_result_seconds": 277.18,
+    "wall_seconds": 538.3378007840001,
+    "peak_tree_gib": 2.1177444458007812,
+    "max_relative_errors_per_frequency": {
+      "TE": [
+        1.9106390923548063e-14,
+        1.67628409101471e-14
+      ],
+      "TM": [
+        1.536994339082693e-13,
+        5.994533896673747e-15
+      ]
+    },
+    "equal_serial_compressed": {
+      "TE": true,
+      "TM": true
+    },
+    "equal_unpatched_control_pool": {},
+    "certified": false,
+    "mode": "sequential"
+  }
+}

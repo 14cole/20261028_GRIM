@@ -1,0 +1,16 @@
+{
+  "fixture": "cluster64",
+  "k_m_inv": 20.0,
+  "panels": 1980,
+  "n": 2048,
+  "cap": 16777216,
+  "far_method": "verified_cur",
+  "outcome": "assembled",
+  "full_operator_bytes": 14352640,
+  "reason": "experimental compressed_far_method requested",
+  "expected": 18743552,
+  "allowance": 20257434,
+  "groups": 8,
+  "tiles": 64,
+  "wall_s": 69.26454076898517
+}

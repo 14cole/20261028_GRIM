@@ -1,0 +1,101 @@
+{
+  "source": {
+    "witness_commit": "653e7efc45351081a6333690a0ca38c0982c0351",
+    "witness_path": "audits/codex-2026-12-03/retained-tile-worker/witness.py",
+    "product_base_commit": "36cbcfe7c8429722e7329578eae655de9ba6d451",
+    "patch_source_commit": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+    "patch_path": "audits/claude-2026-12-03/issue27-retained-tile/trim-before-admission.patch",
+    "patch_sha256": "b3b5b8fe07587b27d970de1032ed7bb1afe25a8efe928137f1c844aba713a2f7"
+  },
+  "host": {
+    "os": "Linux x86_64",
+    "cpu_quota": 4,
+    "cgroup_memory_limit_gib": 16
+  },
+  "run": {
+    "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+    "planned_frequencies_ghz": [
+      3.0,
+      3.06
+    ],
+    "replayed_frequency_ghz": 3.0,
+    "planned_pool_width": 2,
+    "executed_worker_count": 1,
+    "planned_run_budget_gib": 9.0,
+    "worker_ram_grant_gib": 3.443264365196228,
+    "worker_cpu_grant": 2,
+    "backend": "compressed",
+    "assembly_threads": 2,
+    "basis_order": 1,
+    "panels": 5184,
+    "unknowns": 10368,
+    "monostatic_angles_per_polarization": 180
+  },
+  "publication": {
+    "outcome": "published",
+    "quality_gate_passed": true,
+    "max_linear_residual": 1.4051423820739903e-14,
+    "channel_peak_amplitude": {
+      "TE": 0.9667445564598313,
+      "TM": 0.9865642836703163
+    },
+    "tile_operator": {
+      "TE": {
+        "unknowns": 10368,
+        "tiles": 16384,
+        "compressed_tiles": 0,
+        "retained_bytes": 1721257984
+      },
+      "TM": {
+        "unknowns": 10368,
+        "tiles": 16384,
+        "compressed_tiles": 64,
+        "retained_bytes": 1719682048
+      }
+    }
+  },
+  "field_agreement": {
+    "metric": "max absolute difference over 180 complex samples divided by that reference channel peak",
+    "local_serial_dense": {
+      "TE": 1.9712640785122135e-15,
+      "TM": 7.315593871284899e-15
+    },
+    "local_compressed_parent": {
+      "TE": 9.227597950609216e-16,
+      "TM": 7.922485324444634e-16
+    },
+    "claude_patch_sweep_at_b179bce": {
+      "TE": 8.050425445355706e-16,
+      "TM": 5.916416921396926e-16
+    },
+    "values_bit_identical_between_local_patch_and_release": true
+  },
+  "measurement": {
+    "external_process_wall_seconds": 406.8053759809991,
+    "public_witness_wall_seconds": 406.4382410820108,
+    "cpu_seconds_including_waited_children": 499.956921,
+    "peak_process_rss_bytes": 2243796992,
+    "sampled_peak_sum_process_tree_rss_bytes": 2254254080,
+    "sample_count": 3895,
+    "nominal_rss_sample_period_seconds": 0.1,
+    "vv_completion_seconds": 206.47127853002166,
+    "process_rss_around_vv_completion": {
+      "window_before_seconds": [
+        -25,
+        5
+      ],
+      "window_after_seconds": [
+        5,
+        65
+      ],
+      "first_window_peak": {
+        "elapsed_seconds": 201.76832565898076,
+        "bytes": 2209427456
+      },
+      "second_window_minimum": {
+        "elapsed_seconds": 223.3424149210041,
+        "bytes": 176365568
+      }
+    }
+  }
+}

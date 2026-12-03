@@ -1,0 +1,150 @@
+{
+  "product_commit": "2540a9eaf023eae65d836095adf3f17640255e56",
+  "script_source_commit": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+  "script_path": "audits/claude-2026-12-02/admission-review/sweep.py",
+  "script_sha256": "22bc2995abe90287deae59f4f559502719fe141c9d0acfeef4969fff0da1703d",
+  "geometry_path": "audits/claude-2026-12-03/issue27-retained-tile/results/ring.geo",
+  "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+  "host": "Linux x86-64 KVM guest; pinned to guest cores 0,1,2,3. The four assigned guest CPUs have distinct core IDs and one thread each. Host hardware topology behind KVM is unverified.",
+  "cgroup_cpu_slots": 4,
+  "cgroup_memory_limit_gib": 16,
+  "settings": {
+    "requested_backend": "compressed",
+    "frequency_workers": "auto",
+    "noninteractive": true,
+    "basis_order": 1,
+    "frequency_ghz": [
+      3.0,
+      3.06
+    ],
+    "monostatic_angles": 180,
+    "polarizations": [
+      "TE",
+      "TM"
+    ],
+    "complex_samples": 720,
+    "memory_budget_gib": 9.0
+  },
+  "frequency_execution": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 4,
+    "peak_reserved_gib": 7.886528730392456,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_lost_to_worker_failure": 0,
+    "units_deferred_for_scratch": 0,
+    "computed_frequencies": 2,
+    "reused_frequencies": 0
+  },
+  "verified_recovery_frequency_count": 2,
+  "recovery_state": "completed",
+  "published": [
+    {
+      "frequency_ghz": 3.0,
+      "completion_seconds": 445.53,
+      "publishing_process": "frequency_worker",
+      "booked_cpus": 2,
+      "booked_gib": 3.443264365196228,
+      "assembly_threads": 2,
+      "tile_operator_retained_bytes": [
+        1721257984,
+        1719682048
+      ],
+      "quality_gate_passed": true,
+      "maximum_linear_residual": 1.4051423820739903e-14,
+      "panels": 5184,
+      "compressed_factor_count": 2
+    },
+    {
+      "frequency_ghz": 3.06,
+      "completion_seconds": 446.63,
+      "publishing_process": "frequency_worker",
+      "booked_cpus": 2,
+      "booked_gib": 3.443264365196228,
+      "assembly_threads": 2,
+      "tile_operator_retained_bytes": [
+        1721257984,
+        1719682048
+      ],
+      "quality_gate_passed": true,
+      "maximum_linear_residual": 1.3044615423732028e-14,
+      "panels": 5184,
+      "compressed_factor_count": 2
+    }
+  ],
+  "elapsed_seconds": 447.2706986700068,
+  "wall_clock_origin": "The archived driver starts its timer before NumPy/solver imports. It stops after reopening recovery and capturing both fields.",
+  "solve_seconds": 446.06641477299854,
+  "first_field_seconds": 445.53,
+  "peak_tree_rss_mib": 4310.86328125,
+  "peak_tree_rss_gib": 4.209827423095703,
+  "max_residual": 1.4051423820739903e-14,
+  "returned_fields_match_reopened_recovery_bitwise": true,
+  "public_reference_commit": "b179bce88e5c62dcc87416a71153e74e3cdb9ccb",
+  "public_reference_directory": "audits/claude-2026-12-03/issue27-retained-tile/results",
+  "metric": "max angle absolute complex-field difference divided by the peak of that reference frequency and polarization",
+  "comparisons": {
+    "independent_dense": {
+      "TE_per_frequency": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM_per_frequency": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ],
+      "max": 1.2820802285514687e-14,
+      "array_equal": false
+    },
+    "independent_parent_retried_compressed": {
+      "TE_per_frequency": [
+        9.227597950609216e-16,
+        1.6498853456249038e-15
+      ],
+      "TM_per_frequency": [
+        7.922485324444634e-16,
+        3.5097939359410526e-15
+      ],
+      "max": 3.5097939359410526e-15,
+      "array_equal": false
+    },
+    "public_ring_serial": {
+      "TE_per_frequency": [
+        8.050425445355706e-16,
+        2.3053870788595887e-15
+      ],
+      "TM_per_frequency": [
+        5.916416921396926e-16,
+        2.4689006649502097e-15
+      ],
+      "max": 2.4689006649502097e-15,
+      "array_equal": false
+    },
+    "public_ring_dense": {
+      "TE_per_frequency": [
+        1.9712640785122135e-15,
+        3.596024856421608e-15
+      ],
+      "TM_per_frequency": [
+        7.315593871284899e-15,
+        1.2820802285514687e-14
+      ],
+      "max": 1.2820802285514687e-14,
+      "array_equal": false
+    },
+    "public_ring_trim": {
+      "TE_per_frequency": [
+        8.050425445355706e-16,
+        2.3053870788595887e-15
+      ],
+      "TM_per_frequency": [
+        5.916416921396926e-16,
+        2.4689006649502097e-15
+      ],
+      "max": 2.4689006649502097e-15,
+      "array_equal": false
+    }
+  }
+}

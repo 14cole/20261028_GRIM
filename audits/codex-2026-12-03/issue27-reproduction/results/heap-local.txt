@@ -1,0 +1,5 @@
+start                              rss    20.9 MiB
+16,384 tiles resident (1.72 GB)    rss  1665.9 MiB
+after release and gc.collect()     rss  1664.3 MiB
+malloc_trim(0) returned 1
+after malloc_trim(0)               rss    23.2 MiB

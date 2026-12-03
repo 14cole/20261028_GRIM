@@ -1,0 +1,45 @@
+{
+  "seed": 0,
+  "unknowns": 1536,
+  "groups": 16,
+  "tile": 96,
+  "sampled": 16,
+  "hard_cap_bytes": 25559552,
+  "operator_expected": 32195072,
+  "upper": 37945856,
+  "heuristic_low": 26444288,
+  "true_retained": 24674816,
+  "assembled_tiles": 256,
+  "compressed": 90,
+  "positive_definite_by": "block diagonal dominance, diagonal 17 I, each off-diagonal 0 or I",
+  "bands": [
+    {
+      "first_gap": 1,
+      "last_gap": 1,
+      "samples": 4,
+      "mean_ratio": 1.0,
+      "allowance_ratio": 1.0
+    },
+    {
+      "first_gap": 2,
+      "last_gap": 3,
+      "samples": 4,
+      "mean_ratio": 1.0,
+      "allowance_ratio": 1.0
+    },
+    {
+      "first_gap": 4,
+      "last_gap": 7,
+      "samples": 4,
+      "mean_ratio": 0.75,
+      "allowance_ratio": 1.0
+    },
+    {
+      "first_gap": 8,
+      "last_gap": 15,
+      "samples": 4,
+      "mean_ratio": 0.75,
+      "allowance_ratio": 1.0
+    }
+  ]
+}

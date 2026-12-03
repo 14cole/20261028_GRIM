@@ -1,0 +1,98 @@
+{
+  "source": {
+    "witness_commit": "653e7efc45351081a6333690a0ca38c0982c0351",
+    "witness_path": "audits/codex-2026-12-03/retained-tile-worker/witness.py",
+    "product_commit": "2540a9eaf023eae65d836095adf3f17640255e56"
+  },
+  "host": {
+    "os": "Linux x86_64",
+    "cpu_quota": 4,
+    "cgroup_memory_limit_gib": 16
+  },
+  "run": {
+    "geometry_sha256": "856010849afe0ce11619515bc2706a57fc2c6e86bd9bfc8bf47a7cb13066b7cf",
+    "planned_frequencies_ghz": [
+      3.0,
+      3.06
+    ],
+    "replayed_frequency_ghz": 3.0,
+    "planned_pool_width": 2,
+    "executed_worker_count": 1,
+    "planned_run_budget_gib": 9.0,
+    "worker_ram_grant_gib": 3.443264365196228,
+    "worker_cpu_grant": 2,
+    "backend": "compressed",
+    "assembly_threads": 2,
+    "basis_order": 1,
+    "panels": 5184,
+    "unknowns": 10368,
+    "monostatic_angles_per_polarization": 180
+  },
+  "publication": {
+    "outcome": "published",
+    "quality_gate_passed": true,
+    "max_linear_residual": 1.4051423820739903e-14,
+    "channel_peak_amplitude": {
+      "TE": 0.9667445564598313,
+      "TM": 0.9865642836703163
+    },
+    "tile_operator": {
+      "TE": {
+        "unknowns": 10368,
+        "tiles": 16384,
+        "compressed_tiles": 0,
+        "retained_bytes": 1721257984
+      },
+      "TM": {
+        "unknowns": 10368,
+        "tiles": 16384,
+        "compressed_tiles": 64,
+        "retained_bytes": 1719682048
+      }
+    }
+  },
+  "field_agreement": {
+    "metric": "max absolute difference over 180 complex samples divided by that reference channel peak",
+    "local_serial_dense": {
+      "TE": 1.9712640785122135e-15,
+      "TM": 7.315593871284899e-15
+    },
+    "local_compressed_parent": {
+      "TE": 9.227597950609216e-16,
+      "TM": 7.922485324444634e-16
+    },
+    "claude_patch_sweep_at_b179bce": {
+      "TE": 8.050425445355706e-16,
+      "TM": 5.916416921396926e-16
+    },
+    "values_bit_identical_between_local_patch_and_release": true
+  },
+  "measurement": {
+    "external_process_wall_seconds": 418.4691779849818,
+    "public_witness_wall_seconds": 418.1195044880151,
+    "cpu_seconds_including_waited_children": 513.788311,
+    "peak_process_rss_bytes": 2244222976,
+    "sampled_peak_sum_process_tree_rss_bytes": 2254684160,
+    "sample_count": 4000,
+    "nominal_rss_sample_period_seconds": 0.1,
+    "vv_completion_seconds": 212.00226539798314,
+    "process_rss_around_vv_completion": {
+      "window_before_seconds": [
+        -25,
+        5
+      ],
+      "window_after_seconds": [
+        5,
+        65
+      ],
+      "first_window_peak": {
+        "elapsed_seconds": 207.1742210589873,
+        "bytes": 2219003904
+      },
+      "second_window_minimum": {
+        "elapsed_seconds": 229.71696077799425,
+        "bytes": 177442816
+      }
+    }
+  }
+}
