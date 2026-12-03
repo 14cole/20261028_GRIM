@@ -1,0 +1,26 @@
+
+== ring (reference ring_dense)
+run                mode         wall s  first s  peak GiB  publisher by frequency             TE / TM vs reference, per frequency
+ring_main          parallel/2    789.3    517.3      4.32  3:parent 3.06:parent               2.0e-15/7.3e-15 3.6e-15/1.3e-14  pool drained at 242 s
+ring_trim          parallel/2    312.2    311.7      4.33  3.06:worker 3:worker               2.0e-15/7.3e-15 3.6e-15/1.3e-14
+ring_decline       parallel/2    726.6    458.1      4.31  3:parent 3.06:parent               2.0e-15/7.3e-15 3.6e-15/1.3e-14  pool drained at 177 s
+ring_both          parallel/2    289.9    288.2      4.28  3.06:worker 3:worker               2.0e-15/7.3e-15 3.6e-15/1.3e-14
+ring_serial        sequential    525.3    260.6      2.13  3:serial 3.06:serial               2.0e-15/7.3e-15 3.6e-15/1.3e-14
+ring_dense         sequential    104.5     53.4      3.72  3:serial 3.06:serial               0.0e+00/0.0e+00 0.0e+00/0.0e+00
+
+== spiral (reference spiral_dense)
+run                mode         wall s  first s  peak GiB  publisher by frequency             TE / TM vs reference, per frequency
+spiral_main        parallel/2    749.0    491.8      4.25  9:parent 9.18:parent               1.9e-14/1.5e-13 1.7e-14/6.0e-15  pool drained at 231 s
+spiral_both        parallel/2    286.2    284.4      4.25  9:worker 9.18:worker               1.9e-14/1.5e-13 1.7e-14/6.0e-15
+spiral_serial      sequential    538.3    277.2      2.12  9:serial 9.18:serial               1.9e-14/1.5e-13 1.7e-14/6.0e-15
+spiral_dense       sequential    106.1     52.4      3.62  9:serial 9.18:serial               0.0e+00/0.0e+00 0.0e+00/0.0e+00
+
+== control (reference control_dense)
+run                mode         wall s  first s  peak GiB  publisher by frequency             TE / TM vs reference, per frequency
+control_main_w2    parallel/2     39.7     38.5      0.75  9:worker 9.5:worker                2.0e-15/3.1e-15 1.5e-14/3.1e-15
+control_main_w2b   parallel/2     40.3     39.3      0.77  9.5:worker 9:worker                2.0e-15/3.1e-15 1.5e-14/3.1e-15
+control_trim_w2    parallel/2     38.7     37.8      0.77  9.5:worker 9:worker                2.0e-15/3.1e-15 1.5e-14/3.1e-15
+control_both_w2    parallel/2     39.6     38.9      0.79  9:worker 9.5:worker                2.0e-15/3.1e-15 1.5e-14/3.1e-15
+control_main       sequential     76.0     36.8      0.35  9:serial 9.5:serial                2.3e-15/2.6e-15 1.5e-14/2.4e-15
+control_both       sequential     75.0     38.8      0.36  9:serial 9.5:serial                2.3e-15/2.6e-15 1.5e-14/2.4e-15
+control_dense      sequential     10.7      5.5      0.45  9:serial 9.5:serial                0.0e+00/0.0e+00 0.0e+00/0.0e+00
