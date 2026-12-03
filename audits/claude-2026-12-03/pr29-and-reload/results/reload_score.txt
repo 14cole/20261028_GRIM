@@ -1,0 +1,20 @@
+== 3000 panels; funded Compressed vs Dense 6.7e-15
+d3000_c_b9             published wall   83.9 peak 0.89 GiB | reload loaded  rss 784764928 heap_free 656323008 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_dense            published wall   16.1 peak 1.31 GiB | reload -       rss None heap_free None after_trim None live_first_op - | vsDense 0.0e+00 vsFunded 6.7e-15 | 
+d3000_c_b2.25          published wall   85.5 peak 0.87 GiB | reload loaded  rss 768704512 heap_free 640114064 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.5           published wall   86.7 peak 0.88 GiB | reload loaded  rss 775442432 heap_free 646925296 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.375         published wall   89.0 peak 0.88 GiB | reload loaded  rss 779579392 heap_free 651091216 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.25          published wall   84.5 peak 0.86 GiB | reload loaded  rss 761012224 heap_free 632887312 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.1875        published wall   89.6 peak 0.88 GiB | reload loaded  rss 773099520 heap_free 644547024 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.125         raised    wall   67.9 peak 0.86 GiB | reload refused rss 748142592 heap_free 619600288 after_trim None live_first_op 0 | vsDense - vsFunded - | Compressed spool reload requires 0.535 GiB additional allocation; 0.496 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned pa
+d3000_c_b1.125_trim    published wall   84.2 peak 0.87 GiB | reload loaded  rss 756117504 heap_free 627301248 after_trim 146808832 live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_patch_b1.125     published wall   84.7 peak 0.88 GiB | reload loaded  rss 777699328 heap_free 647866272 after_trim None live_first_op 0 | vsDense 6.7e-15 vsFunded 0.0e+00 | 
+d3000_c_b1.0625        raised    wall   72.5 peak 0.80 GiB | reload refused rss 730660864 heap_free 603840912 after_trim None live_first_op 0 | vsDense - vsFunded - | Compressed spool reload requires 0.535 GiB additional allocation; 0.450 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned pa
+d3000_patch_b1.0625    published wall   91.3 peak 0.84 GiB | reload loaded  rss 732004352 heap_free 603710032 after_trim None live_first_op 0 | vsDense 1.5e-14 vsFunded 1.4e-14 | 
+d3000_c_b1.0           raised    wall   59.6 peak 0.69 GiB | reload -       rss None heap_free None after_trim None live_first_op - | vsDense - vsFunded - | Compressed inverse exceeded its retained-storage cap.
+d3000_patch_b1.0       raised    wall   57.3 peak 0.70 GiB | reload -       rss None heap_free None after_trim None live_first_op - | vsDense - vsFunded - | Compressed inverse exceeded its retained-storage cap.
+== 6000 panels; funded Compressed vs Dense 1.6e-13
+d6000_c_b9             published wall  309.2 peak 2.69 GiB | reload loaded  rss 2585645056 heap_free 2436071664 after_trim None live_first_op 0 | vsDense 1.6e-13 vsFunded 0.0e+00 | 
+d6000_dense            published wall   69.7 peak 4.65 GiB | reload -       rss None heap_free None after_trim None live_first_op - | vsDense 0.0e+00 vsFunded 1.6e-13 | 
+d6000_c_b4.0           raised    wall  257.2 peak 2.69 GiB | reload refused rss 2640289792 heap_free 2492286336 after_trim None live_first_op 0 | vsDense - vsFunded - | Compressed spool reload requires 2.137 GiB additional allocation; 1.609 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned pa
+d6000_patch_b4.0       published wall  320.6 peak 2.75 GiB | reload loaded  rss 2636263424 heap_free 2487610912 after_trim None live_first_op 0 | vsDense 1.6e-13 vsFunded 0.0e+00 | 
