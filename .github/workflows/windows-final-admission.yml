@@ -1,0 +1,129 @@
+name: Validate packaged GHOST natively on Windows and Linux
+on:
+  push:
+    branches: [codex/ghost-memory-deferral-evidence-2026-12-03]
+    paths: ['.github/workflows/windows-final-admission.yml', 'audits/codex-2026-12-03/worker-memory-telemetry/*.py']
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, ubuntu-24.04]
+        revision:
+          - 91680f43653e72fd19c9e5831bb65df7337e127c
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONPATH: tools/GHOST
+      PYTHONUTF8: '1'
+      GHOST_TEST_REVISION: ${{ matrix.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install the Linux Qt runtime dependency
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libegl1
+      - name: Install the shipped Python requirements
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements.txt
+      - name: Verify the pinned product commit and shipped native kernels
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          from ghost_backend.twod.assembly.native import far, near, table, library_path
+          from ghost_backend.bor.streaming import _NATIVE
+
+          def git_id(ref):
+              return subprocess.check_output(['git', 'rev-parse', ref], text=True).strip()
+
+          assert git_id('HEAD') == os.environ['GHOST_TEST_REVISION']
+          expected_trees = {
+              '91680f43653e72fd19c9e5831bb65df7337e127c': 'fcf6593f06628f247b09008d4ac0c45dcb67065f',
+          }
+          assert git_id('HEAD^{tree}') == expected_trees[git_id('HEAD')]
+          assert near.available() and far.tile_library() and table.library()
+          libraries = {}
+          for name in ('near', 'far', 'table'):
+              path = Path(library_path(name))
+              assert path.is_file()
+              libraries[name] = dict(filename=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+          assert _NATIVE and all(hasattr(_NATIVE, n) for n in ("sample_g", "sample_mfie", "sample_ibc"))
+          bor = Path(_NATIVE._name)
+          assert bor.is_file() and bor.resolve().is_relative_to(Path("tools/GHOST").resolve())
+          libraries["bor"] = dict(filename=bor.name, sha256=hashlib.sha256(bor.read_bytes()).hexdigest())
+          report = dict(commit=git_id("HEAD"), tree=git_id("HEAD^{tree}"), ghost_tree=git_id("HEAD:tools/GHOST"),
+                        platform=platform.platform(), python=platform.python_version(), native=libraries,
+                        qt_platform=os.environ["QT_QPA_PLATFORM"])
+          assert report["ghost_tree"] == "3a1eb06952d42e9f14d468eaf97d8b5714d1c0e4"
+          Path("validation").mkdir(exist_ok=True)
+          Path("validation/native.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print("VERIFIED_PRODUCT", json.dumps(report))
+      - name: Run the full tracked GHOST regression suite
+        shell: python
+        run: |
+          import os, subprocess, sys
+          from pathlib import Path
+          out = Path("validation/tests.txt")
+          with out.open("wb") as stream:
+              proc = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tools/GHOST/tests", "-v"],
+                                    stdout=stream, stderr=subprocess.STDOUT)
+          print(out.read_text(encoding="utf-8", errors="replace"))
+          sys.exit(proc.returncode)
+      - uses: actions/checkout@v4
+        with:
+          ref: 46ad4c9319bce4d3089b911233b7faac5629aef7
+          path: peer
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          path: witness
+          sparse-checkout: audits/codex-2026-12-03/worker-memory-telemetry
+      - name: Compare real pool faults and matched recovery controls
+        run: python witness/audits/codex-2026-12-03/worker-memory-telemetry/run.py peer . validation/witness
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ghost-full-suite-${{ matrix.runner }}-91680f4
+          path: |
+            validation/tests.txt
+            validation/native.json
+            validation/witness/errors.json
+            validation/witness/*/observations.json
+            validation/witness/*/report.txt
+            validation/witness/*/worker-*.json
+            validation/witness/*/fields.npz
+          if-no-files-found: error
+  collect:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: audits/codex-2026-12-03/worker-memory-telemetry/results
+      - name: Preserve both native manifests and test transcripts
+        run: |
+          git add -f audits/codex-2026-12-03/worker-memory-telemetry/results
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive full Linux and Windows regression logs for 91680f4 [skip ci]'
+          git push origin HEAD:refs/heads/codex/ghost-memory-deferral-evidence-2026-12-03
