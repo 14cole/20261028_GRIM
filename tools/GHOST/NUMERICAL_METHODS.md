@@ -1056,6 +1056,13 @@ shares, interpreter overhead and solve forecasts for a smaller pool if needed.
 BoR and explicit-checkpoint sweeps use up to two automatic workers. Frequency
 workers disable nested assembly pools. Expensive frequencies run first, subject
 to the pooled RAM budget, and final samples retain request order.
+When a worker raises a memory exception and its frequency is deferred to the
+parent, the parallel run records it in `metadata.frequency_execution`.
+`units_deferred_for_memory` counts these frequencies. `memory_deferrals`
+lists the frequency in GHz, exception class and original message in request
+order. The Solve report displays the entries for affected sweeps and restores them
+when all frequencies from a completed run folder verify. Scratch-capacity deferrals
+and lost worker processes have separate counts.
 
 On a four-core Linux host with a three-CPU desktop budget, two fixed-mesh
 Dense solves of a 10,000-unknown PEC pentagon (2.0 and 2.2 GHz) took 147 s

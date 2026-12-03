@@ -1,6 +1,7 @@
 """Shared Dense residual scratch in the public fresh frequency sweep."""
 from collections import Counter
 from concurrent.futures import Future, wait
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import ExitStack
 import errno
 import os
@@ -13,6 +14,7 @@ import numpy as np
 from ghost_backend.execution import frequency_sweep, options, selection
 from ghost_backend.execution.fresh_sweep import run_fresh
 from ghost_backend.linalg import residual_spool
+from ghost_backend.runs.quality import solver_report_text
 from ghost_backend.twod import solver
 
 
@@ -101,22 +103,34 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
             pool._processes = {}
             pool._executor_manager_thread = None
             pool.submit.side_effect = submit
-            run_fresh(solve_monostatic_rcs_2d, dict(frequencies_ghz=frequencies, elevations_deg=[0.]),
-                      dict(options.automatic_options(), temporary_directory=directory), 'double', True,
-                      frequency_workers=2, recovery=recovery, on_frequency_complete=published)
+            result = run_fresh(solve_monostatic_rcs_2d, dict(frequencies_ghz=frequencies, elevations_deg=[0.]),
+                               dict(options.automatic_options(), temporary_directory=directory), 'double', True,
+                               frequency_workers=2, recovery=recovery, on_frequency_complete=published)
         self.assertCountEqual(self.published, frequencies)
         self.assertEqual(self.saved, {f: f for f in frequencies})
-        recovery.status.assert_called_once_with('completed')
+        execution = result['metadata']['frequency_execution']
+        saved = {'frequency_execution': execution} if execution.get('memory_deferrals') else {}
+        recovery.status.assert_called_once_with('completed', **saved)
         for group in self.groups:
             self.assertLessEqual(sum(sizes[f] for f in group if f not in compressed), available)
+        return execution
 
     def test_both_spools_fit_exactly(self):
-        self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB)
+        execution = self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB)
+        self.assertEqual(execution['units_deferred_for_memory'], 0)
+        self.assertEqual(execution['memory_deferrals'], [])
+        legacy = dict(execution)
+        legacy.pop('units_deferred_for_memory')
+        legacy.pop('memory_deferrals')
+        self.assertEqual(solver_report_text({'frequency_execution': execution}),
+                         solver_report_text({'frequency_execution': legacy}))
         self.assertTrue(any(len(group) == 2 for group in self.groups))
         self.assertCountEqual(self.attempts, [(1., 'worker'), (2., 'worker')])
 
     def test_one_byte_short_keeps_both_results(self):
-        self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB - 1)
+        execution = self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB - 1)
+        self.assertEqual(execution['mode'], 'sequential')
+        self.assertNotIn('memory_deferrals', execution)
         self.assertEqual(Counter(frequency for frequency, _ in self.attempts), {1.: 1, 2.: 1})
 
     def test_zero_disk_job_can_overlap_either_spool(self):
@@ -133,6 +147,34 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         failure = residual_spool.DenseScratchCapacityError(errno.ENOSPC, 'full residual volume')
         self.run_sweep({1.: 120*MIB, 2.: 120*MIB}, 240*MIB, worker_failure=failure)
         self.assertCountEqual(self.attempts, [(1., 'worker'), (1., 'parent'), (2., 'worker')])
+
+    def test_worker_memory_errors_keep_request_order_and_original_messages(self):
+        class TileMemoryError(MemoryError):
+            pass
+        failures = {3.: TileMemoryError('tile (17, 3) needs 320 bytes'),
+                    1.: MemoryError(''),
+                    2.: residual_spool.DenseScratchCapacityError(errno.ENOSPC, 'full residual volume')}
+        def fail(frequency, in_worker, _directory):
+            if in_worker and frequency in failures:
+                raise failures[frequency]
+        execution = self.run_sweep({3.: 0, 1.: 0, 2.: 0, 4.: 0}, 0, storage_action=fail)
+        self.assertEqual(execution['units_deferred_for_memory'], 2)
+        self.assertEqual(execution['memory_deferrals'], [
+            dict(frequency_ghz=3., error='TileMemoryError', message='tile (17, 3) needs 320 bytes'),
+            dict(frequency_ghz=1., error='MemoryError', message='')])
+        self.assertEqual(execution['units_deferred_for_scratch'], 1)
+        self.assertEqual(execution['units_lost_to_worker_failure'], 0)
+        self.assertCountEqual((f for f, where in self.attempts if where == 'parent'), failures)
+        report = solver_report_text({'frequency_execution': execution})
+        self.assertIn('Frequencies deferred to the parent after worker memory errors (2)\n'
+                      '  3.0 GHz  TileMemoryError — tile (17, 3) needs 320 bytes\n'
+                      '  1.0 GHz  MemoryError\n', report + '\n')
+
+    def test_unconfirmed_worker_loss_is_not_a_memory_deferral(self):
+        execution = self.run_sweep({1.: 0, 2.: 0}, 0, worker_failure=BrokenProcessPool('worker exited'))
+        self.assertEqual(execution['units_lost_to_worker_failure'], 1)
+        self.assertEqual(execution['units_deferred_for_memory'], 0)
+        self.assertEqual(execution['memory_deferrals'], [])
 
     def test_growing_worker_spool_succeeds_after_sibling_closes(self):
         reserved = 256  # Four complex128 unknowns per side, per frequency.

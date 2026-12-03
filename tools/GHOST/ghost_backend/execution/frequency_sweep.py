@@ -366,6 +366,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     running, fractions = {}, {}
     scratch_capacity = None
     deferred = set()
+    memory_deferrals = {}
     completed = set(existing)
     unsaved, warnings, profiles = {}, [], []
     peak_workers, peak_reserved, retained = 0, 0., 0
@@ -457,6 +458,10 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                         if is_bor:
                             raise
                         scratch_failures += 1
+                    else:
+                        frequency = record['frequency']
+                        memory_deferrals[frequency] = dict(frequency_ghz=float(frequency),
+                                                           error=type(exc).__name__, message=str(exc))
                     fractions.pop(record['frequency'], None)
                     deferred.add(record['frequency'])
                     continue
@@ -515,4 +520,6 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                              cpu_budget=slots, memory_budget_gib=budget,
                              peak_reserved_gib=peak_reserved, interpreter_reservation_gib=workers*WORKER_GIB,
                              peak_reserved_scratch_bytes=peak_scratch, units_deferred_for_scratch=scratch_failures,
-                             units_lost_to_worker_failure=lost_workers))
+                             units_lost_to_worker_failure=lost_workers,
+                             units_deferred_for_memory=len(memory_deferrals),
+                             memory_deferrals=[memory_deferrals[f] for f in frequencies if f in memory_deferrals]))

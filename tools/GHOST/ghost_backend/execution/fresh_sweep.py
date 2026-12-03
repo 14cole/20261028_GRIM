@@ -33,7 +33,9 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
             result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,
                           recovery, on_frequency_complete)
             if recovery is not None:
-                recovery.status('completed')
+                execution = result['metadata']['frequency_execution']
+                details = {'frequency_execution': execution} if execution.get('memory_deferrals') else {}
+                recovery.status('completed', **details)
             return result
         except BaseException as exc:
             if recovery is not None:

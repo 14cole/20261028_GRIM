@@ -274,6 +274,8 @@ class RecoveryRun:
         if missing:
             result['metadata'].update(partial_result=True, remaining_frequencies_ghz=missing,
                 requested_frequency_count=len(self.manifest['frequencies_ghz']))
+        elif self.manifest['state'] in ('completed', 'exported') and 'frequency_execution' in self.manifest:
+            result['metadata']['frequency_execution'] = copy.deepcopy(self.manifest['frequency_execution'])
         return result
 
 

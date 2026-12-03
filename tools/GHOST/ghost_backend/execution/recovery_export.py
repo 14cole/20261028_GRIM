@@ -54,6 +54,9 @@ def _metadata_file(paths, result, path, bor):
                         if file_index or entry_index: stream.write(',')
                         write(frequency);stream.write(':');write(value)
                 stream.write('},"run_recovery":');write(result['metadata']['run_recovery'])
+                execution = result['metadata'].get('frequency_execution', {})
+                if execution.get('memory_deferrals'):
+                    stream.write(',"frequency_execution":');write(execution)
                 for extra in ('partial_result','remaining_frequencies_ghz','requested_frequency_count'):
                     if extra in result['metadata']:
                         stream.write(',');write(extra);stream.write(':');write(result['metadata'][extra])
