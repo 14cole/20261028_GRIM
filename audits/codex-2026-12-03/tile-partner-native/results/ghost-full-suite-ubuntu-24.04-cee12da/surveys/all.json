@@ -1,0 +1,350 @@
+{
+  "runs": [
+    {
+      "name": "base-0",
+      "process_wall_s": 1.1272913709999557,
+      "pid": 2986,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [],
+          "allowance": 9291086464,
+          "before_rss": 133193728,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 135421952
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.6870961129999955,
+      "job_s": 1.0409545649999927,
+      "peak_rss_bytes": 135421952,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "cand-1",
+      "process_wall_s": 0.8893081950000123,
+      "pid": 2994,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [
+            14.201112000023386
+          ],
+          "allowance": 9291086464,
+          "before_rss": 140451840,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "rss_at_release": 140451840,
+          "rss_after_release": 126435328,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 131158016
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5973538989999838,
+      "job_s": 0.8180380790000186,
+      "peak_rss_bytes": 140451840,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "cand-2",
+      "process_wall_s": 0.8907521620000125,
+      "pid": 3003,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [
+            14.789804999963962
+          ],
+          "allowance": 9291086464,
+          "before_rss": 140468224,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "rss_at_release": 140468224,
+          "rss_after_release": 126455808,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 131182592
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5987279299999955,
+      "job_s": 0.8193694799999776,
+      "peak_rss_bytes": 140410880,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "base-3",
+      "process_wall_s": 0.8713664940000285,
+      "pid": 3011,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [],
+          "allowance": 9291086464,
+          "before_rss": 140529664,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 140529664
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5781656670000075,
+      "job_s": 0.7979248799999823,
+      "peak_rss_bytes": 140529664,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "cand-4",
+      "process_wall_s": 0.8846987239999748,
+      "pid": 3019,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [
+            15.21997999998348
+          ],
+          "allowance": 9291086464,
+          "before_rss": 140337152,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "rss_at_release": 140337152,
+          "rss_after_release": 126324736,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 131051520
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5948403250000069,
+      "job_s": 0.8158348599999954,
+      "peak_rss_bytes": 140337152,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "base-5",
+      "process_wall_s": 0.8834681110000133,
+      "pid": 3027,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [],
+          "allowance": 9291086464,
+          "before_rss": 140238848,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 140238848
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5797691509999936,
+      "job_s": 0.7993748150000215,
+      "peak_rss_bytes": 140238848,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "base-6",
+      "process_wall_s": 0.8994569170000091,
+      "pid": 3035,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [],
+          "allowance": 9291086464,
+          "before_rss": 140410880,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 140410880
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.593206011999996,
+      "job_s": 0.8158252689999586,
+      "peak_rss_bytes": 140410880,
+      "platform_heap_release_supported": true
+    },
+    {
+      "name": "cand-7",
+      "process_wall_s": 0.88772400900001,
+      "pid": 3043,
+      "far": "full",
+      "mode": "compressed",
+      "budget_gib": 9.0,
+      "reloads": [
+        {
+          "spool_bytes": 2359296,
+          "retained_bytes": 2408480,
+          "tile_count": 1,
+          "original_cap": 9291086464,
+          "ledger_calls": 2,
+          "release_ms": [
+            14.229387000000315
+          ],
+          "allowance": 9291086464,
+          "before_rss": 140341248,
+          "last_requested": 2359296,
+          "nonincreasing": true,
+          "rss_at_release": 140341248,
+          "rss_after_release": 126324736,
+          "first_requested": 2359296,
+          "loaded": true,
+          "after_rss": 131051520
+        }
+      ],
+      "native": true,
+      "outcome": "published",
+      "gate": true,
+      "residual": 9.868112531236022e-16,
+      "backend": "cpu_compressed",
+      "panels": 192,
+      "solve_s": 0.5942811140000117,
+      "job_s": 0.817304815,
+      "peak_rss_bytes": 140341248,
+      "platform_heap_release_supported": true
+    }
+  ],
+  "errors": {
+    "base-0": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "cand-1": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "cand-2": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "base-3": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "cand-4": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "base-5": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "base-6": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    },
+    "cand-7": {
+      "baseline": {
+        "TE": 0.0,
+        "TM": 0.0
+      }
+    }
+  }
+}

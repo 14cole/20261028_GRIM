@@ -1,0 +1,19 @@
+{
+  "pid": 836,
+  "far": "full",
+  "mode": "dense",
+  "budget_gib": 9.0,
+  "reloads": [],
+  "native": true,
+  "outcome": "published",
+  "gate": true,
+  "residual": 3.879958200409068e-15,
+  "backend": "cpu",
+  "panels": 2999,
+  "solve_s": 33.323766999999975,
+  "job_s": 33.80865979999999,
+  "peak_rss_bytes": 1397116928,
+  "platform_heap_release_supported": false,
+  "peak_working_set_bytes": 1397403648,
+  "peak_pagefile_bytes": 1509203968
+}

@@ -1,0 +1,33 @@
+{
+  "pid": 3011,
+  "far": "full",
+  "mode": "compressed",
+  "budget_gib": 9.0,
+  "reloads": [
+    {
+      "spool_bytes": 2359296,
+      "retained_bytes": 2408480,
+      "tile_count": 1,
+      "original_cap": 9291086464,
+      "ledger_calls": 2,
+      "release_ms": [],
+      "allowance": 9291086464,
+      "before_rss": 140529664,
+      "last_requested": 2359296,
+      "nonincreasing": true,
+      "first_requested": 2359296,
+      "loaded": true,
+      "after_rss": 140529664
+    }
+  ],
+  "native": true,
+  "outcome": "published",
+  "gate": true,
+  "residual": 9.868112531236022e-16,
+  "backend": "cpu_compressed",
+  "panels": 192,
+  "solve_s": 0.5781656670000075,
+  "job_s": 0.7979248799999823,
+  "peak_rss_bytes": 140529664,
+  "platform_heap_release_supported": true
+}
