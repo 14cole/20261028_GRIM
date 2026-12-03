@@ -1,0 +1,261 @@
+{
+  "host": {
+    "model": "AMD EPYC 7763 64-Core Processor",
+    "kernel": "7.0.0-1020-azure",
+    "physical_before_affinity": 2,
+    "cpu_max": null,
+    "pinned_cpus": [
+      0,
+      2
+    ]
+  },
+  "fixtures": {
+    "pentagon": {
+      "panels": 6000,
+      "perimeter_wavelengths": 74.99999999999999,
+      "mean_ppw": 80.00000000000001,
+      "min_ppw": 79.95501938753871,
+      "max_ppw": 80.02550604861199,
+      "bbox_wavelengths": [
+        31.776137255550132,
+        13.084291811108878
+      ]
+    },
+    "comb": {
+      "panels": 6000,
+      "perimeter_wavelengths": 75.0,
+      "mean_ppw": 80.0,
+      "min_ppw": 77.71833333333333,
+      "max_ppw": 85.3377777777777,
+      "bbox_wavelengths": [
+        2.283084214363835,
+        6.398104265402844
+      ],
+      "min_mouth_mm": 2.049255773787823,
+      "min_mouth_wavelengths": 0.0820269777615749,
+      "min_mouth_in_mean_panels": 6.562158220925992
+    }
+  },
+  "runs": [
+    {
+      "shape": "pentagon",
+      "mode": "dense",
+      "phase": 1,
+      "process_wall_s": 37.625528315000004,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 1.6581018495322044e-15,
+      "max_condition": 327.19815602935495,
+      "peak_mib": 1959.05859375
+    },
+    {
+      "shape": "comb",
+      "mode": "compressed",
+      "phase": 1,
+      "process_wall_s": 36.836069706,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 6.438432086513937e-15,
+      "max_condition": 8055.401356336535,
+      "peak_mib": 831.640625
+    },
+    {
+      "shape": "pentagon",
+      "mode": "compressed",
+      "phase": 1,
+      "process_wall_s": 24.25119740999999,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 1.7696227552942211e-15,
+      "max_condition": 327.19815602934773,
+      "peak_mib": 559.1484375
+    },
+    {
+      "shape": "comb",
+      "mode": "dense",
+      "phase": 1,
+      "process_wall_s": 37.16385199300001,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 5.049734412121655e-15,
+      "max_condition": 8055.401356350604,
+      "peak_mib": 1959.1796875
+    },
+    {
+      "shape": "comb",
+      "mode": "dense",
+      "phase": 2,
+      "process_wall_s": 37.323725773999996,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 5.049734412121655e-15,
+      "max_condition": 8055.401356350604,
+      "peak_mib": 1959.45703125
+    },
+    {
+      "shape": "pentagon",
+      "mode": "compressed",
+      "phase": 2,
+      "process_wall_s": 23.804511491,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 1.7696227552942211e-15,
+      "max_condition": 327.19815602934773,
+      "peak_mib": 561.26953125
+    },
+    {
+      "shape": "comb",
+      "mode": "compressed",
+      "phase": 2,
+      "process_wall_s": 36.989575994000006,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 6.438432086513937e-15,
+      "max_condition": 8055.401356336535,
+      "peak_mib": 835.39453125
+    },
+    {
+      "shape": "pentagon",
+      "mode": "dense",
+      "phase": 2,
+      "process_wall_s": 36.82835693300001,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 1.6581018495322044e-15,
+      "max_condition": 327.19815602935495,
+      "peak_mib": 1957.015625
+    }
+  ],
+  "comparisons": {
+    "pentagon": {
+      "outcome": "complete",
+      "ppw": 80,
+      "ratio_by_round": [
+        0.6445410468916093,
+        0.6463636576105298
+      ],
+      "compressed_over_dense": 0.6454425949825213,
+      "peak_normalized_complex_error": {
+        "TE": 2.6722554961466977e-13,
+        "TM": 1.4694856771686568e-13
+      }
+    },
+    "comb": {
+      "outcome": "complete",
+      "ppw": 80,
+      "ratio_by_round": [
+        0.9911800776985726,
+        0.9910472555172195
+      ],
+      "compressed_over_dense": 0.9911135240687978,
+      "peak_normalized_complex_error": {
+        "TE": 1.805113340084626e-12,
+        "TM": 4.811769658985271e-13
+      }
+    }
+  }
+}

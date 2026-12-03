@@ -1,0 +1,261 @@
+{
+  "host": {
+    "model": "Intel(R) Xeon(R) 6975P-C",
+    "kernel": "7.0.0-1018-aws",
+    "physical_before_affinity": 2,
+    "cpu_max": null,
+    "pinned_cpus": [
+      0,
+      1
+    ]
+  },
+  "fixtures": {
+    "pentagon": {
+      "panels": 6000,
+      "perimeter_wavelengths": 299.99999999999994,
+      "mean_ppw": 20.000000000000004,
+      "min_ppw": 19.988754846884678,
+      "max_ppw": 20.006376512152997,
+      "bbox_wavelengths": [
+        127.10454902220053,
+        52.33716724443551
+      ]
+    },
+    "comb": {
+      "panels": 6000,
+      "perimeter_wavelengths": 300.0,
+      "mean_ppw": 20.0,
+      "min_ppw": 19.429583333333333,
+      "max_ppw": 21.334444444444426,
+      "bbox_wavelengths": [
+        9.13233685745534,
+        25.592417061611375
+      ],
+      "min_mouth_mm": 8.197023095151293,
+      "min_mouth_wavelengths": 0.3281079110462996,
+      "min_mouth_in_mean_panels": 6.562158220925992
+    }
+  },
+  "runs": [
+    {
+      "shape": "pentagon",
+      "mode": "dense",
+      "phase": 1,
+      "process_wall_s": 23.89488157599999,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 8.193604473466173e-16,
+      "max_condition": 689.8320357492587,
+      "peak_mib": 1948.8203125
+    },
+    {
+      "shape": "comb",
+      "mode": "compressed",
+      "phase": 1,
+      "process_wall_s": 29.127647386000007,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 2.081420767188486e-15,
+      "max_condition": 23084.857884832138,
+      "peak_mib": 975.890625
+    },
+    {
+      "shape": "pentagon",
+      "mode": "compressed",
+      "phase": 1,
+      "process_wall_s": 26.52311264299999,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 3.260166020553932e-14,
+      "max_condition": 689.8320357487465,
+      "peak_mib": 753.80859375
+    },
+    {
+      "shape": "comb",
+      "mode": "dense",
+      "phase": 1,
+      "process_wall_s": 23.440253138999992,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 2.4065554282395305e-15,
+      "max_condition": 23084.857884885583,
+      "peak_mib": 1949.296875
+    },
+    {
+      "shape": "comb",
+      "mode": "dense",
+      "phase": 2,
+      "process_wall_s": 23.49462874400001,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 2.4065554282395305e-15,
+      "max_condition": 23084.857884885583,
+      "peak_mib": 1948.5625
+    },
+    {
+      "shape": "pentagon",
+      "mode": "compressed",
+      "phase": 2,
+      "process_wall_s": 26.610078465999948,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 3.260166020553932e-14,
+      "max_condition": 689.8320357487465,
+      "peak_mib": 710.265625
+    },
+    {
+      "shape": "comb",
+      "mode": "compressed",
+      "phase": 2,
+      "process_wall_s": 29.416423984000005,
+      "exit_status": 0,
+      "solver": "cpu_hmatrix",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 2.081420767188486e-15,
+      "max_condition": 23084.857884832138,
+      "peak_mib": 982.33984375
+    },
+    {
+      "shape": "pentagon",
+      "mode": "dense",
+      "phase": 2,
+      "process_wall_s": 23.39255706,
+      "exit_status": 0,
+      "solver": "cpu",
+      "passed": true,
+      "panels": 6000,
+      "n": 6000,
+      "angles": 180,
+      "native": {
+        "far": true,
+        "near": true,
+        "table": true
+      },
+      "assembly_threads": 2,
+      "blas_threads": [
+        2
+      ],
+      "residual": 8.193604473466173e-16,
+      "max_condition": 689.8320357492587,
+      "peak_mib": 1947.8125
+    }
+  ],
+  "comparisons": {
+    "pentagon": {
+      "outcome": "complete",
+      "ppw": 20,
+      "ratio_by_round": [
+        1.1099913828256758,
+        1.1375446642172238
+      ],
+      "compressed_over_dense": 1.12362167716459,
+      "peak_normalized_complex_error": {
+        "TE": 2.0733751301702793e-13,
+        "TM": 1.722316438092277e-13
+      }
+    },
+    "comb": {
+      "outcome": "complete",
+      "ppw": 20,
+      "ratio_by_round": [
+        1.242633653027292,
+        1.2520488961338572
+      ],
+      "compressed_over_dense": 1.247346728515043,
+      "peak_normalized_complex_error": {
+        "TE": 9.120271995051124e-13,
+        "TM": 5.717017492747379e-13
+      }
+    }
+  }
+}
