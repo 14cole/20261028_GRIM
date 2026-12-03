@@ -1,0 +1,270 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d",
+ "freq": "3",
+ "hmin": null,
+ "lowest_paired_gib": 0.9140625,
+ "highest_unpaired_gib": 0.90966796875,
+ "rows": [
+  {
+   "budget_gib": 1.125,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 12.42,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.5625,
+   "outcome": "published",
+   "actions": [],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 37.74,
+   "steps": [
+    [
+     2,
+     "compressed",
+     "failed"
+    ],
+    [
+     2,
+     "compressed",
+     "failed"
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.84375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 11.66,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.984375,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 11.76,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.9140625,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 12.44,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.87890625,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 13.25,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.896484375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 13.5,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.9052734375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 10.8,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.90966796875,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 10.54,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  }
+ ]
+}

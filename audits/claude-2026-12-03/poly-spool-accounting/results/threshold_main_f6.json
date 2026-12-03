@@ -1,0 +1,244 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d",
+ "freq": "6",
+ "hmin": "100000",
+ "lowest_paired_gib": 1.004150390625,
+ "highest_unpaired_gib": 0.9964599609375,
+ "rows": [
+  {
+   "budget_gib": 2.25,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 14.2,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.28125,
+   "outcome": "raised",
+   "actions": [],
+   "reasons": [],
+   "restore_refused": [],
+   "message": "The multi_region 2-D solve requires an estimated 0.42 GiB, but 14.97 GiB is currently available; the safe allocation limit is 0.28 GiB. Planned system: 2574 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.67 GiB, but 14.97 GiB is currently available; the safe allocation limit is 0.28 GiB. Planned system: 1304 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 14.97 GiB is currently available; the safe allocation limit is 0.28 GiB. Planned system: 944 DOFs across 3 region(s). ",
+   "wall": 0.46,
+   "steps": []
+  },
+  {
+   "budget_gib": 1.265625,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 16.14,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.7734375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 16.55,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 1.01953125,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 16.72,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.896484375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 16.87,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.9580078125,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 17.29,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.98876953125,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 14.91,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 1.004150390625,
+   "outcome": "published",
+   "actions": [
+    "project_quadratic",
+    "reuse_cubic_operator",
+    "reuse_cubic_operator"
+   ],
+   "reasons": [],
+   "restore_refused": [],
+   "message": null,
+   "wall": 17.28,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  },
+  {
+   "budget_gib": 0.9964599609375,
+   "outcome": "published",
+   "actions": [
+    "independent_assembly"
+   ],
+   "reasons": [
+    "joint polynomial storage exceeds reservation"
+   ],
+   "restore_refused": [],
+   "message": null,
+   "wall": 16.69,
+   "steps": [
+    [
+     2,
+     "compressed",
+     null
+    ],
+    [
+     3,
+     "compressed",
+     null
+    ]
+   ]
+  }
+ ]
+}

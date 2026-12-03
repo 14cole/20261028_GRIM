@@ -1,0 +1,229 @@
+{
+ "argv": [
+  "--geo",
+  "results/nested_auto.geo",
+  "--freq",
+  "3",
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix",
+  "--budget",
+  "0.28125",
+  "--pair",
+  "auto",
+  "--out",
+  "results/f3_m5d_fix_auto_0.28125"
+ ],
+ "trace": [],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "adaptive",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 0.28125,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "outcome": "published",
+ "solve_seconds": 39.78844599299998,
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 2.2905835068514197e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 107542.7177551426,
+     "condition_est_gate_value": 107542.7177551426,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_and_mesh_convergence",
+    "mesh_convergence_certified": true,
+    "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 2.122391163452911e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 61349.4963784763,
+     "condition_est_gate_value": 61349.4963784763,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_and_mesh_convergence",
+    "mesh_convergence_certified": true,
+    "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "panel_count": 977,
+ "residual_norm_max": 2.2905835068514197e-13,
+ "linear_backend": "cpu_hmatrix",
+ "warnings": [],
+ "polynomial_pair": [],
+ "adaptive_steps": [
+  {
+   "polynomial_degree": 2,
+   "panels": null,
+   "nodes": null,
+   "backend": "compressed",
+   "seconds": 0.12208816299994396,
+   "status": "failed",
+   "failed_backends": null
+  },
+  {
+   "polynomial_degree": 2,
+   "panels": null,
+   "nodes": null,
+   "backend": "compressed",
+   "seconds": 0.011960647999899265,
+   "status": "failed",
+   "failed_backends": null
+  }
+ ],
+ "memory_checks": [],
+ "metadata_keys": [
+  "adaptive_mesh",
+  "amplitude_version",
+  "angle_batch_recovery",
+  "assembled_system_reuses",
+  "certification_phase_counters",
+  "certification_solve_order",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_norm_max",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "adaptive_mesh": {
+  "used": false,
+  "strategy": "hp",
+  "fallback": true,
+  "reason": "Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.28 GiB. Planned system: 664 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+  "initial_coarsening": 8.0,
+  "final_backend": "compressed",
+  "angle_batch_size": 1,
+  "elapsed_seconds": 39.76071871800002,
+  "conservative_retry": {
+   "from_coarsening": 8.0,
+   "to_coarsening": 4.0,
+   "reason": "Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.28 GiB. Planned system: 480 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+   "seconds": 0.12287846100002753,
+   "completed_steps": 1
+  }
+ },
+ "progress_tail": [
+  [
+   40.1,
+   "Fine mesh: HH: Multi-region solved 3 GHz at 350 deg"
+  ],
+  [
+   40.1,
+   "Fine mesh: HH: Multi-region solved 3 GHz at 352 deg"
+  ],
+  [
+   40.1,
+   "Fine mesh: HH: Multi-region solved 3 GHz at 354 deg"
+  ],
+  [
+   40.1,
+   "Fine mesh: HH: Multi-region solved 3 GHz at 356 deg"
+  ],
+  [
+   40.1,
+   "Fine mesh: HH: Multi-region solved 3 GHz at 358 deg"
+  ],
+  [
+   40.11,
+   "Frequency 3 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "wall_seconds": 40.11,
+ "max_rss_gib": 0.2861175537109375
+}

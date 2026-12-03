@@ -1,0 +1,70 @@
+{
+ "argv": [
+  "--geo",
+  "results/nested_auto.geo",
+  "--freq",
+  "3",
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix",
+  "--budget",
+  "0.140625",
+  "--pair",
+  "auto",
+  "--out",
+  "results/f3_m5d_fix_auto_0.140625"
+ ],
+ "trace": [],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "adaptive",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 0.140625,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "outcome": "raised",
+ "solve_seconds": 0.2083347909999702,
+ "error": "MemoryError",
+ "message": "The multi_region 2-D solve requires an estimated 0.21 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 1302 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 664 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 480 DOFs across 3 region(s). C",
+ "traceback": "or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 480 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch.\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 480 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 8.0, \"backend\": \"compressed\", \"seconds\": 0.10916134800004329, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 480 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\"}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 664 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\", \"transition\": \"reference_fallback\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 4.0, \"backend\": \"compressed\", \"seconds\": 0.01155370000003586, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"The multi_region 2-D solve requires an estimated 0.66 GiB, but 15.14 GiB is currently available; the safe allocation limit is 0.14 GiB. Planned system: 664 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\"}]}]}\n",
+ "progress_tail": [
+  [
+   0.32,
+   "VV: Initializing solver"
+  ],
+  [
+   0.42,
+   "Adaptive candidate rejected; retrying conservative polynomial mesh"
+  ],
+  [
+   0.42,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.43,
+   "VV: Initializing solver"
+  ],
+  [
+   0.44,
+   "Adaptive candidate rejected; checking the reference mesh"
+  ],
+  [
+   0.44,
+   "Base mesh: VV: Initializing solver"
+  ]
+ ],
+ "wall_seconds": 0.51,
+ "max_rss_gib": 0.090057373046875
+}

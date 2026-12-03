@@ -1,0 +1,89 @@
+{
+ "kind": "spooled",
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d",
+ "unknowns": 4096,
+ "tiles": 1024,
+ "metadata_bytes": 525312,
+ "payload_bytes": 268435456,
+ "grant_mib": null,
+ "trim": false,
+ "restore": "loaded",
+ "identical_product": true,
+ "stages": [
+  {
+   "stage": "0 empty",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 696320,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "0b built, first spool on disk (never loaded)",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 1708032,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "A loaded, before the second save",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 268435456,
+   "ledger_numeric": 268960768,
+   "rss_growth": 262438912,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "B tiles on disk",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 268960768,
+   "rss_growth": -1941504,
+   "charged_minus_metadata_minus_live": 268435456
+  },
+  {
+   "stage": "C restore, 256 tiles back",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 67108864,
+   "ledger_numeric": 268960768,
+   "rss_growth": 61116416,
+   "charged_minus_metadata_minus_live": 201326592,
+   "reload_request": 201326592
+  },
+  {
+   "stage": "C restore, 512 tiles back",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 134217728,
+   "ledger_numeric": 268960768,
+   "rss_growth": 128245760,
+   "charged_minus_metadata_minus_live": 134217728,
+   "reload_request": 134217728
+  },
+  {
+   "stage": "C restore, 768 tiles back",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 201326592,
+   "ledger_numeric": 268960768,
+   "rss_growth": 195362816,
+   "charged_minus_metadata_minus_live": 67108864,
+   "reload_request": 67108864
+  },
+  {
+   "stage": "D restored",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 268435456,
+   "ledger_numeric": 268960768,
+   "rss_growth": 262475776,
+   "charged_minus_metadata_minus_live": 0
+  }
+ ]
+}

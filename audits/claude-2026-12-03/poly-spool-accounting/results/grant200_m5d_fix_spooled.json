@@ -1,0 +1,68 @@
+{
+ "kind": "spooled",
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix",
+ "unknowns": 4096,
+ "tiles": 1024,
+ "metadata_bytes": 525312,
+ "payload_bytes": 268435456,
+ "grant_mib": 200.0,
+ "trim": false,
+ "restore": "refused",
+ "message": "Compressed spool reload requires 0.266 GiB additional allocation; 0.000 GiB is admitted by stable_reservation (set by explicit_ram_budget) (owned payload 0.000 GiB, available RAM 14.938148498535156).",
+ "refused_after_tiles": 0,
+ "check": {
+  "additional_allocation_gib": 0.265625,
+  "limit_gib": 0.0,
+  "owned_numeric_gib": 0.0004892349243164062,
+  "binding_constraint": "stable_reservation",
+  "stable_reservation_gib": 0.1953125,
+  "reserved_usage_after_reload_gib": 0.5198822021484375
+ },
+ "stages": [
+  {
+   "stage": "0 empty",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 1060864,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "0b built, first spool on disk (never loaded)",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 3969024,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "A loaded, before the second save",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 268435456,
+   "ledger_numeric": 268960768,
+   "rss_growth": 272674816,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "B tiles on disk",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 273006592,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "refused",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 273006592,
+   "charged_minus_metadata_minus_live": 0
+  }
+ ]
+}

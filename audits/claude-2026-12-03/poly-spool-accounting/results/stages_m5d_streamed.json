@@ -1,0 +1,80 @@
+{
+ "kind": "streamed",
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d",
+ "unknowns": 4096,
+ "tiles": 1024,
+ "metadata_bytes": 525312,
+ "payload_bytes": 268435456,
+ "grant_mib": null,
+ "trim": false,
+ "restore": "loaded",
+ "identical_product": true,
+ "stages": [
+  {
+   "stage": "0 empty",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 1060864,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "A loaded, before the second save",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 268435456,
+   "ledger_numeric": 268960768,
+   "rss_growth": 271659008,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "B tiles on disk",
+   "charged": 525312,
+   "metadata": 525312,
+   "live_tile_bytes": 0,
+   "ledger_numeric": 525312,
+   "rss_growth": 272445440,
+   "charged_minus_metadata_minus_live": 0
+  },
+  {
+   "stage": "C restore, 256 tiles back",
+   "charged": 67634176,
+   "metadata": 525312,
+   "live_tile_bytes": 67108864,
+   "ledger_numeric": 67634176,
+   "rss_growth": 272625664,
+   "charged_minus_metadata_minus_live": 0,
+   "reload_request": 201326592
+  },
+  {
+   "stage": "C restore, 512 tiles back",
+   "charged": 134743040,
+   "metadata": 525312,
+   "live_tile_bytes": 134217728,
+   "ledger_numeric": 134743040,
+   "rss_growth": 272674816,
+   "charged_minus_metadata_minus_live": 0,
+   "reload_request": 134217728
+  },
+  {
+   "stage": "C restore, 768 tiles back",
+   "charged": 201851904,
+   "metadata": 525312,
+   "live_tile_bytes": 201326592,
+   "ledger_numeric": 201851904,
+   "rss_growth": 272723968,
+   "charged_minus_metadata_minus_live": 0,
+   "reload_request": 67108864
+  },
+  {
+   "stage": "D restored",
+   "charged": 268960768,
+   "metadata": 525312,
+   "live_tile_bytes": 268435456,
+   "ledger_numeric": 268960768,
+   "rss_growth": 272773120,
+   "charged_minus_metadata_minus_live": 0
+  }
+ ]
+}

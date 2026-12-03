@@ -1,0 +1,409 @@
+{
+ "argv": [
+  "--geo",
+  "results/nested_auto.geo",
+  "--freq",
+  "3",
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix",
+  "--budget",
+  "9",
+  "--pair",
+  "auto",
+  "--out",
+  "results/f3_m5d_fix_auto_9"
+ ],
+ "trace": [
+  {
+   "t": 1.47,
+   "event": "before save",
+   "cls": "StreamedOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 8386624,
+   "live_tile_bytes": 8294400,
+   "spooled_payload_bytes": null,
+   "rss": 211656704,
+   "ledger_numeric": 12226720,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 1.48,
+   "event": "on disk",
+   "cls": "StreamedOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 92224,
+   "live_tile_bytes": 0,
+   "spooled_payload_bytes": 8294400,
+   "rss": 183881728,
+   "disk_bytes": 8294400,
+   "ledger_numeric": 3932320,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 1.56,
+   "event": "before save",
+   "cls": "SpooledOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 8386624,
+   "live_tile_bytes": 8294400,
+   "spooled_payload_bytes": null,
+   "rss": 184729600,
+   "ledger_numeric": 12288192,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 1.57,
+   "event": "on disk",
+   "cls": "SpooledOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 92224,
+   "live_tile_bytes": 0,
+   "spooled_payload_bytes": 8294400,
+   "rss": 185192448,
+   "disk_bytes": 8294400,
+   "ledger_numeric": 3993792,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 2.78,
+   "event": "before restore",
+   "cls": "StreamedOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 92224,
+   "live_tile_bytes": 0,
+   "spooled_payload_bytes": 8294400,
+   "rss": 195850240,
+   "disk_bytes": 8294400,
+   "ledger_numeric": 184448,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 2.81,
+   "event": "restored",
+   "cls": "StreamedOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 8386624,
+   "live_tile_bytes": 8294400,
+   "spooled_payload_bytes": 0,
+   "rss": 195928064,
+   "ledger_numeric": 8478848,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 4.91,
+   "event": "before restore",
+   "cls": "SpooledOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 92224,
+   "live_tile_bytes": 0,
+   "spooled_payload_bytes": 8294400,
+   "rss": 189014016,
+   "disk_bytes": 8294400,
+   "ledger_numeric": 92224,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  },
+  {
+   "t": 4.93,
+   "event": "restored",
+   "cls": "SpooledOperator",
+   "unknowns": 720,
+   "operator_bytes": 8386624,
+   "charged": 8386624,
+   "live_tile_bytes": 8294400,
+   "spooled_payload_bytes": 0,
+   "rss": 190955520,
+   "ledger_numeric": 8386624,
+   "reservation_gib": 8.99999988079071,
+   "baseline_rss": 72015872
+  }
+ ],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "adaptive",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 9.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "outcome": "published",
+ "solve_seconds": 11.066140044000008,
+ "quality_gate": {
+  "passed": true,
+  "channels": {
+   "VV": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 9.738490812166531e-14,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 107522.12183738827,
+     "condition_est_gate_value": 107522.12183738827,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_and_mesh_convergence",
+    "mesh_convergence_certified": true,
+    "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+   },
+   "HH": {
+    "passed": true,
+    "thresholds": {
+     "residual_norm_max": 1e-06,
+     "constraint_residual_norm_max": 1e-08,
+     "condition_est_max": 1000000.0,
+     "warnings_max": 10
+    },
+    "values": {
+     "residual_norm_max": 1.2489295283004627e-13,
+     "residual_nonfinite_count": 0,
+     "constraint_residual_norm_max": 0.0,
+     "condition_est_max": 60574.84783306396,
+     "condition_est_gate_value": 60574.84783306396,
+     "condition_est_computed": true,
+     "warnings_count": 0
+    },
+    "violations": [],
+    "certification_scope": "discrete_linear_system_and_mesh_convergence",
+    "mesh_convergence_certified": true,
+    "reason": "discrete linear-system quality thresholds and production mesh-convergence certification satisfied"
+   }
+  },
+  "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed"
+ },
+ "panel_count": 138,
+ "residual_norm_max": 1.2489295283004627e-13,
+ "linear_backend": "cpu_compressed",
+ "warnings": [],
+ "polynomial_pair": [
+  [
+   {
+    "backend": "compressed",
+    "action": "project_quadratic",
+    "fine_dofs": 720,
+    "coarse_dofs": 480,
+    "retained_fine_bytes": 0,
+    "retained_fine_disk_bytes": 16588800,
+    "projection_workspace_bytes": 234881024,
+    "required_gib": 0.9109570980072021,
+    "budget_gib": 8.99999988079071,
+    "propagated_fine_errors": true
+   },
+   {
+    "backend": "compressed",
+    "polarization": "TE",
+    "action": "reuse_cubic_operator"
+   },
+   {
+    "backend": "compressed",
+    "polarization": "TM",
+    "action": "reuse_cubic_operator"
+   }
+  ]
+ ],
+ "adaptive_steps": [
+  {
+   "polynomial_degree": 2,
+   "panels": 120,
+   "nodes": 240,
+   "backend": "compressed",
+   "seconds": 2.4209848400000737,
+   "status": null,
+   "failed_backends": []
+  },
+  {
+   "polynomial_degree": 3,
+   "panels": 120,
+   "nodes": 360,
+   "backend": "compressed",
+   "seconds": 4.438112441000044,
+   "status": null,
+   "failed_backends": []
+  },
+  {
+   "polynomial_degree": 3,
+   "panels": 138,
+   "nodes": 414,
+   "backend": "compressed",
+   "seconds": 4.15999505100001,
+   "status": null,
+   "failed_backends": []
+  }
+ ],
+ "memory_checks": [],
+ "metadata_keys": [
+  "adaptive_mesh",
+  "amplitude_version",
+  "assembled_system_reuses",
+  "certification_phase_counters",
+  "certification_solve_order",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_norm_max",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "adaptive_mesh": {
+  "used": true,
+  "strategy": "hp",
+  "initial_coarsening": 8.0,
+  "elapsed_seconds": 11.02837990699993,
+  "accepted_degree": 3,
+  "final_backend": "compressed",
+  "angle_batch_size": 256,
+  "acceptance_policy": {
+   "fine_factor": 1.5,
+   "rms_limit_db": 0.05,
+   "max_abs_limit_db": 0.25,
+   "complex_rms_limit": 0.001,
+   "complex_max_limit": 0.002,
+   "phase_rms_limit_deg": 0.5,
+   "phase_max_limit_deg": 2.0,
+   "phase_floor_relative": 0.03,
+   "db_floor_relative": 0.03
+  },
+  "polynomial_pair": [
+   {
+    "backend": "compressed",
+    "action": "project_quadratic",
+    "fine_dofs": 720,
+    "coarse_dofs": 480,
+    "retained_fine_bytes": 0,
+    "retained_fine_disk_bytes": 16588800,
+    "projection_workspace_bytes": 234881024,
+    "required_gib": 0.9109570980072021,
+    "budget_gib": 8.99999988079071,
+    "propagated_fine_errors": true
+   },
+   {
+    "backend": "compressed",
+    "polarization": "TE",
+    "action": "reuse_cubic_operator"
+   },
+   {
+    "backend": "compressed",
+    "polarization": "TM",
+    "action": "reuse_cubic_operator"
+   }
+  ],
+  "estimator": "normalized Legendre tail marking; full-field convergence acceptance",
+  "geometry_preserved": true,
+  "fallback": false
+ },
+ "progress_tail": [
+  [
+   11.36,
+   "HH: Multi-region solved 3 GHz at 350 deg"
+  ],
+  [
+   11.36,
+   "HH: Multi-region solved 3 GHz at 352 deg"
+  ],
+  [
+   11.36,
+   "HH: Multi-region solved 3 GHz at 354 deg"
+  ],
+  [
+   11.36,
+   "HH: Multi-region solved 3 GHz at 356 deg"
+  ],
+  [
+   11.36,
+   "HH: Multi-region solved 3 GHz at 358 deg"
+  ],
+  [
+   11.38,
+   "Frequency 3 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "wall_seconds": 11.38,
+ "max_rss_gib": 0.22779083251953125
+}

@@ -1,0 +1,58 @@
+{
+ "argv": [
+  "--root",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix",
+  "--geo",
+  "results/nested_auto.geo",
+  "--freq",
+  "6",
+  "--budget",
+  "9",
+  "--pair",
+  "auto",
+  "--out",
+  "results/try_f6_fix"
+ ],
+ "trace": [],
+ "options": {
+  "version": 1,
+  "factorization": "compressed",
+  "mesh_strategy": "adaptive",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 9.0,
+  "temporary_directory": "",
+  "assembly_threads": "auto",
+  "blas_threads": "auto",
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "outcome": "raised",
+ "solve_seconds": 2.6853645299999584,
+ "error": "AttributeError",
+ "message": "'HMatrixOperator' object has no attribute 'projection_plan'",
+ "traceback": "tchpad/m5d_fix/tools/GHOST/ghost_backend/twod/solver.py\", line 2763, in solve_monostatic_rcs_2d_single_polarization\n    rcs_lin_vec, amp_vec, multi_residual, _ = _solve_multi_region_indirect(\n                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<6 lines>...\n        return_density=False,\n        ^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/twod/solver.py\", line 2178, in _solve_multi_region_indirect\n    matrix, layout = assemble_system(mesh, infos, pol, obs_order, src_order)\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/twod/formulations/regions.py\", line 418, in assemble_system\n    if enabled():return regional(mesh,infos,pol,obs_order,src_order)\n                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/compressed/runtime.py\", line 395, in regional\n    shared=_projected_regional(mesh,infos,pol,obs_order,src_order)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/compressed/runtime.py\", line 474, in _projected_regional\n    coarse_te=project_operator(fine_te,plans[0]['prolongation'],\n        dof_coordinates(mesh,plans[0]['coarse_layout']),storage-retained-inverse,checkpoint)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/compressed/projection.py\", line 115, in project_operator\n    _assemble_projection(operator,oracle)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/compressed/projection.py\", line 69, in _assemble_projection\n    oracle.prepare_groups(operator.groups)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m5d_fix/tools/GHOST/ghost_backend/compressed/projection.py\", line 35, in prepare_groups\n    self.plans={key:(mapping,self.fine.projection_plan(mapping))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'HMatrixOperator' object has no attribute 'projection_plan'\n",
+ "progress_tail": [
+  [
+   0.36,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.36,
+   "VV: Initializing solver"
+  ],
+  [
+   0.54,
+   "VV: Assembled linear/Galerkin coupled operators at 6 GHz"
+  ]
+ ],
+ "wall_seconds": 2.98,
+ "max_rss_gib": 0.28586578369140625
+}

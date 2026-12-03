@@ -1,0 +1,38 @@
+m5d test_batch_cpu_allocation.py :: 3 passed, 2 subtests passed in 0.04s
+m5d test_batch_dense_forecast.py :: 5 passed, 10 subtests passed in 2.80s
+m5d test_compressed_worker_reservation.py :: 5 passed, 4 subtests passed in 0.62s
+m5d test_dense_angle_workspace.py :: 4 passed, 9 subtests passed in 0.51s
+m5d test_dense_residual_capacity.py :: 6 passed, 16 subtests passed in 0.34s
+m5d test_frequency_completion.py :: 4 passed, 5 subtests passed in 0.35s
+m5d test_frequency_pool_width.py :: 13 passed, 20 subtests passed in 0.77s
+m5d test_frequency_scratch_admission.py :: 10 passed, 3 subtests passed in 0.41s
+m5d test_geometry_material_choices.py :: 2 passed in 0.72s
+m5d test_geometry_validation_report.py :: ....
+m5d test_legacy_auto_pairing.py :: 2 passed, 8 subtests passed in 2.38s
+m5d test_nonlocal_layer_routing.py :: 5 passed, 5 subtests passed in 1.38s
+m5d test_p1_near_quadrature.py :: 3 passed, 18 subtests passed in 0.37s
+m5d test_recovery_memory_deferrals.py :: 2 passed in 0.60s
+m5d test_solver_recovery_message.py :: 5 passed in 1.12s
+m5d test_spooled_partner_reload.py :: 3 passed in 0.36s
+m5d test_thin_gap_quadrature.py :: 5 passed, 26 subtests passed in 0.44s
+m5d test_thin_layer_column_strip.py :: 2 passed in 0.31s
+m5d test_tile_heap_release.py :: 2 passed, 4 subtests passed in 0.34s
+m5d_fix test_batch_cpu_allocation.py :: 3 passed, 2 subtests passed in 0.02s
+m5d_fix test_batch_dense_forecast.py :: 5 passed, 10 subtests passed in 2.88s
+m5d_fix test_compressed_worker_reservation.py :: 5 passed, 4 subtests passed in 0.54s
+m5d_fix test_dense_angle_workspace.py :: 4 passed, 9 subtests passed in 0.47s
+m5d_fix test_dense_residual_capacity.py :: 6 passed, 16 subtests passed in 0.36s
+m5d_fix test_frequency_completion.py :: 4 passed, 5 subtests passed in 0.26s
+m5d_fix test_frequency_pool_width.py :: 13 passed, 20 subtests passed in 0.73s
+m5d_fix test_frequency_scratch_admission.py :: 10 passed, 3 subtests passed in 0.44s
+m5d_fix test_geometry_material_choices.py :: 2 passed in 0.82s
+m5d_fix test_geometry_validation_report.py :: ....
+m5d_fix test_legacy_auto_pairing.py :: 2 passed, 8 subtests passed in 2.90s
+m5d_fix test_nonlocal_layer_routing.py :: 5 passed, 5 subtests passed in 1.66s
+m5d_fix test_p1_near_quadrature.py :: 3 passed, 18 subtests passed in 0.38s
+m5d_fix test_recovery_memory_deferrals.py :: 2 passed in 0.40s
+m5d_fix test_solver_recovery_message.py :: 5 passed in 1.07s
+m5d_fix test_spooled_partner_reload.py :: 3 passed in 0.32s
+m5d_fix test_thin_gap_quadrature.py :: 5 passed, 26 subtests passed in 0.48s
+m5d_fix test_thin_layer_column_strip.py :: 2 passed in 0.33s
+m5d_fix test_tile_heap_release.py :: 2 passed, 4 subtests passed in 0.48s
