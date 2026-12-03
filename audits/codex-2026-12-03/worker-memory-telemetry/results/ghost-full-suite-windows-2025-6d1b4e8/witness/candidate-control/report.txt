@@ -1,0 +1,22 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: not certified
+Maximum linear residual: 3.808e-15
+Condition estimate: 37.03
+Linear backend: cpu
+Mesh sizing: global
+Fresh calculation: 2 frequencies computed; previous runs were not reused.
+Run recovery: 2 of 2 frequencies saved in D:\a\20261028_GRIM\20261028_GRIM\validation\witness\candidate-control\recovery\run_20261203_050349_d20a21c1633b4246b2756dd5067e89d4.
+Survey: the mesh-refinement comparison was not run.
+Elapsed: 1.536 s
+  condition estimation: 0.004 s
+  condition scaling: 0.000 s
+  excitation: 0.003 s
+  factorization: 0.001 s
+  far field: 0.001 s
+  linear solve: 0.002 s
+  operators: 0.182 s
+  rhs compression: 0.003 s
+  rhs solve: 0.000 s
+Sampled peak process RAM: unavailable
+Stages may overlap. RAM includes other work in this process.
