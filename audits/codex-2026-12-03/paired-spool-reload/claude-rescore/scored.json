@@ -1,0 +1,1314 @@
+{
+  "pr29": {
+    "chk_clean": {
+      "expected_memory_deferrals_ghz": [],
+      "live_vs_clean": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "publication_log": [
+        [
+          9.0,
+          43.6,
+          "worker"
+        ],
+        [
+          9.5,
+          43.8,
+          "worker"
+        ],
+        [
+          10.0,
+          81.6,
+          "worker"
+        ]
+      ],
+      "reopened_vs_live": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "reopened_vs_reference": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "report_counts": {
+        "grim": [
+          0,
+          0
+        ],
+        "live": [
+          0,
+          0
+        ],
+        "reopened": [
+          0,
+          0
+        ],
+        "reopened_after_export": [
+          0,
+          0
+        ]
+      }
+    },
+    "chk_old_folder": {
+      "expected_memory_deferrals_ghz": [],
+      "reopened_vs_reference": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "report_counts": {
+        "grim": [
+          0,
+          0
+        ],
+        "reopened": [
+          0,
+          0
+        ],
+        "reopened_after_export": [
+          0,
+          0
+        ]
+      }
+    },
+    "chk_refuse95": {
+      "expected_memory_deferrals_ghz": [
+        9.5
+      ],
+      "live_vs_clean": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            1.1884994585048252e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 1.113004994313926e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            2.310205993614904e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 2.2150073379477616e-15
+        }
+      },
+      "publication_log": [
+        [
+          10.0,
+          42.1,
+          "worker"
+        ],
+        [
+          9.0,
+          43.3,
+          "worker"
+        ],
+        [
+          9.5,
+          83.8,
+          "parent"
+        ]
+      ],
+      "reopened_vs_live": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "reopened_vs_reference": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            1.1884994585048252e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 1.113004994313926e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            2.310205993614904e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 2.2150073379477616e-15
+        }
+      },
+      "report_counts": {
+        "grim": [
+          1,
+          1
+        ],
+        "live": [
+          1,
+          1
+        ],
+        "reopened": [
+          1,
+          1
+        ],
+        "reopened_after_export": [
+          1,
+          1
+        ]
+      }
+    },
+    "chk_refuse_two": {
+      "expected_memory_deferrals_ghz": [
+        9.0,
+        10.0
+      ],
+      "live_vs_clean": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.1273590039349214e-15,
+            0.0,
+            1.1516043612560932e-15
+          ],
+          "peak_relative_pooled": 1.1516043612560932e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            3.3101672545862464e-15,
+            0.0,
+            2.4979393382410834e-15
+          ],
+          "peak_relative_pooled": 2.7537834565168542e-15
+        }
+      },
+      "publication_log": [
+        [
+          9.5,
+          37.4,
+          "worker"
+        ],
+        [
+          9.0,
+          74.1,
+          "parent"
+        ],
+        [
+          10.0,
+          113.9,
+          "parent"
+        ]
+      ],
+      "reopened_vs_live": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "reopened_vs_reference": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.1273590039349214e-15,
+            0.0,
+            1.1516043612560932e-15
+          ],
+          "peak_relative_pooled": 1.1516043612560932e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            3.3101672545862464e-15,
+            0.0,
+            2.4979393382410834e-15
+          ],
+          "peak_relative_pooled": 2.7537834565168542e-15
+        }
+      },
+      "report_counts": {
+        "grim": [
+          1,
+          2
+        ],
+        "live": [
+          1,
+          2
+        ],
+        "reopened": [
+          1,
+          2
+        ],
+        "reopened_after_export": [
+          1,
+          2
+        ]
+      }
+    },
+    "clean": {
+      "preliminary_vs_clean": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "publication_log": [
+        [
+          9.0,
+          45.21,
+          true
+        ],
+        [
+          9.5,
+          45.59,
+          true
+        ],
+        [
+          10.0,
+          82.34,
+          true
+        ]
+      ]
+    },
+    "old_main": {
+      "preliminary_vs_clean": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "publication_log": [
+        [
+          9.0,
+          46.08,
+          true
+        ],
+        [
+          9.5,
+          46.31,
+          true
+        ],
+        [
+          10.0,
+          83.26,
+          true
+        ]
+      ]
+    },
+    "refuse95": {
+      "preliminary_vs_clean": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            1.1884994585048252e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 1.113004994313926e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            0.0,
+            2.310205993614904e-15,
+            0.0
+          ],
+          "peak_relative_pooled": 2.2150073379477616e-15
+        }
+      },
+      "publication_log": [
+        [
+          9.0,
+          43.22,
+          true
+        ],
+        [
+          10.0,
+          43.92,
+          true
+        ],
+        [
+          9.5,
+          85.27,
+          false
+        ]
+      ]
+    },
+    "refuse_two": {
+      "preliminary_vs_clean": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.1273590039349214e-15,
+            0.0,
+            1.1516043612560932e-15
+          ],
+          "peak_relative_pooled": 1.1516043612560932e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            3.3101672545862464e-15,
+            0.0,
+            2.4979393382410834e-15
+          ],
+          "peak_relative_pooled": 2.7537834565168542e-15
+        }
+      },
+      "publication_log": [
+        [
+          9.5,
+          41.2,
+          true
+        ],
+        [
+          9.0,
+          82.22,
+          false
+        ],
+        [
+          10.0,
+          123.32,
+          false
+        ]
+      ]
+    }
+  },
+  "reload": {
+    "d3000_c_b1.0": {
+      "budget_gib": 1.0,
+      "failure": "Compressed inverse exceeded its retained-storage cap.",
+      "far_method": "verified_cur",
+      "outcome": "raised",
+      "reload": null,
+      "sampled_process_peak_gib": 0.6937980651855469,
+      "wall_s": 59.63
+    },
+    "d3000_c_b1.0625": {
+      "budget_gib": 1.0625,
+      "failure": "Compressed spool reload requires 0.535 GiB additional allocation; 0.450 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 14.574974060058594).",
+      "far_method": "verified_cur",
+      "outcome": "raised",
+      "reload": {
+        "heap_free": 603840912,
+        "heap_in_use": 25308784,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "refused",
+        "rss_after_gc": 730660864,
+        "rss_after_trim": null,
+        "rss_before": 730660864,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.7998275756835938,
+      "wall_s": 72.55
+    },
+    "d3000_c_b1.125": {
+      "budget_gib": 1.125,
+      "failure": "Compressed spool reload requires 0.535 GiB additional allocation; 0.496 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 14.561866760253906).",
+      "far_method": "verified_cur",
+      "outcome": "raised",
+      "reload": {
+        "heap_free": 619600288,
+        "heap_in_use": 25310816,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "refused",
+        "rss_after_gc": 748142592,
+        "rss_after_trim": null,
+        "rss_before": 748142592,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8601646423339844,
+      "wall_s": 67.91
+    },
+    "d3000_c_b1.125_trim": {
+      "budget_gib": 1.125,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 627301248,
+        "heap_in_use": 25310336,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 756117504,
+        "rss_after_trim": 146808832,
+        "rss_before": 756117504,
+        "spool_bytes": 557537968,
+        "trim_seconds": 0.032107837000012296
+      },
+      "sampled_process_peak_gib": 0.8719367980957031,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 84.17
+    },
+    "d3000_c_b1.1875": {
+      "budget_gib": 1.1875,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 644547024,
+        "heap_in_use": 25349680,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 773099520,
+        "rss_after_trim": null,
+        "rss_before": 773099520,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8793830871582031,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 89.63
+    },
+    "d3000_c_b1.25": {
+      "budget_gib": 1.25,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 632887312,
+        "heap_in_use": 25315312,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 761012224,
+        "rss_after_trim": null,
+        "rss_before": 761012224,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8631477355957031,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 84.54
+    },
+    "d3000_c_b1.375": {
+      "budget_gib": 1.375,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 651091216,
+        "heap_in_use": 25318128,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 779579392,
+        "rss_after_trim": null,
+        "rss_before": 779579392,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8813629150390625,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 88.95
+    },
+    "d3000_c_b1.5": {
+      "budget_gib": 1.5,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 646925296,
+        "heap_in_use": 25322512,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 775442432,
+        "rss_after_trim": null,
+        "rss_before": 775442432,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.884033203125,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 86.68
+    },
+    "d3000_c_b2.25": {
+      "budget_gib": 2.25,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 640114064,
+        "heap_in_use": 25309808,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 768704512,
+        "rss_after_trim": null,
+        "rss_before": 768704512,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8734817504882812,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 85.5
+    },
+    "d3000_c_b9": {
+      "budget_gib": 9.0,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 656323008,
+        "heap_in_use": 25361984,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 784764928,
+        "rss_after_trim": null,
+        "rss_before": 784764928,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8868827819824219,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 83.94
+    },
+    "d3000_dense": {
+      "budget_gib": 9.0,
+      "far_method": "full",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": null,
+      "sampled_process_peak_gib": 1.3133506774902344,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001137e-15
+          ],
+          "peak_relative_pooled": 4.647973386001137e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.6522423125535275e-15
+          ],
+          "peak_relative_pooled": 6.6522423125535275e-15
+        }
+      },
+      "wall_s": 16.1
+    },
+    "d3000_patch_b1.0": {
+      "budget_gib": 1.0,
+      "failure": "Compressed inverse exceeded its retained-storage cap.",
+      "far_method": "verified_cur",
+      "outcome": "raised",
+      "reload": null,
+      "sampled_process_peak_gib": 0.6964607238769531,
+      "wall_s": 57.3
+    },
+    "d3000_patch_b1.0625": {
+      "budget_gib": 1.0625,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 603710032,
+        "heap_in_use": 25308592,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 732004352,
+        "rss_after_trim": null,
+        "rss_before": 732004352,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8420295715332031,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.379224310854427e-15
+          ],
+          "peak_relative_pooled": 4.379224310854427e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.468926974516166e-14
+          ],
+          "peak_relative_pooled": 1.468926974516166e-14
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.8580110467563596e-15
+          ],
+          "peak_relative_pooled": 1.8580110467563596e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.4016388500947129e-14
+          ],
+          "peak_relative_pooled": 1.4016388500947129e-14
+        }
+      },
+      "wall_s": 91.3
+    },
+    "d3000_patch_b1.125": {
+      "budget_gib": 1.125,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 647866272,
+        "heap_in_use": 26101856,
+        "live_tile_operators": [
+          {
+            "bytes": 558306224,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 256
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 777699328,
+        "rss_after_trim": null,
+        "rss_before": 777699328,
+        "spool_bytes": 557537968,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 0.8792457580566406,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            4.647973386001131e-15
+          ],
+          "peak_relative_pooled": 4.647973386001131e-15
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            6.652242312553522e-15
+          ],
+          "peak_relative_pooled": 6.652242312553522e-15
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 84.74
+    },
+    "d6000_c_b4.0": {
+      "budget_gib": 4.0,
+      "failure": "Compressed spool reload requires 2.137 GiB additional allocation; 1.609 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 12.732803344726562).",
+      "far_method": "verified_cur",
+      "outcome": "raised",
+      "reload": {
+        "heap_free": 2492286336,
+        "heap_in_use": 28838528,
+        "live_tile_operators": [
+          {
+            "bytes": 2278915024,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 1024
+          }
+        ],
+        "outcome": "refused",
+        "rss_after_gc": 2640289792,
+        "rss_after_trim": null,
+        "rss_before": 2640289792,
+        "spool_bytes": 2277378000,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 2.688751220703125,
+      "wall_s": 257.21
+    },
+    "d6000_c_b9": {
+      "budget_gib": 9.0,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 2436071664,
+        "heap_in_use": 28839696,
+        "live_tile_operators": [
+          {
+            "bytes": 2278915024,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 1024
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 2585645056,
+        "rss_after_trim": null,
+        "rss_before": 2585645056,
+        "spool_bytes": 2277378000,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 2.6928634643554688,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.4640222427243663e-13
+          ],
+          "peak_relative_pooled": 1.4640222427243663e-13
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.6074607744965035e-13
+          ],
+          "peak_relative_pooled": 1.6074607744965035e-13
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 309.16
+    },
+    "d6000_dense": {
+      "budget_gib": 9.0,
+      "far_method": "full",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": null,
+      "sampled_process_peak_gib": 4.649906158447266,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.46402224272429e-13
+          ],
+          "peak_relative_pooled": 1.46402224272429e-13
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.60746077449661e-13
+          ],
+          "peak_relative_pooled": 1.60746077449661e-13
+        }
+      },
+      "wall_s": 69.7
+    },
+    "d6000_patch_b4.0": {
+      "budget_gib": 4.0,
+      "far_method": "verified_cur",
+      "mesh_convergence_certified": false,
+      "outcome": "published",
+      "reload": {
+        "heap_free": 2487610912,
+        "heap_in_use": 28803552,
+        "live_tile_operators": [
+          {
+            "bytes": 2278915024,
+            "cls": "SpooledOperator",
+            "loaded": false,
+            "tiles": 1024
+          }
+        ],
+        "outcome": "loaded",
+        "rss_after_gc": 2636263424,
+        "rss_after_trim": null,
+        "rss_before": 2636263424,
+        "spool_bytes": 2277378000,
+        "trim_seconds": null
+      },
+      "sampled_process_peak_gib": 2.7478294372558594,
+      "vs_dense": {
+        "TE": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.4640222427243663e-13
+          ],
+          "peak_relative_pooled": 1.4640222427243663e-13
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_relative_by_frequency": [
+            1.6074607744965035e-13
+          ],
+          "peak_relative_pooled": 1.6074607744965035e-13
+        }
+      },
+      "vs_funded": {
+        "TE": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_relative_by_frequency": [
+            0.0
+          ],
+          "peak_relative_pooled": 0.0
+        }
+      },
+      "wall_s": 320.65
+    }
+  }
+}

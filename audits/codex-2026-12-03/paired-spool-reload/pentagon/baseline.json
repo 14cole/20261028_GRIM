@@ -1,0 +1,37 @@
+{
+  "budget_gib": 1.125,
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry_sha256": "be5316ee634fa76f9530484bba4ec485c88d6ace10411716d079b15c14634b3a",
+  "reloads": [
+    {
+      "spool_bytes": 557537968,
+      "bytes_before": 755523584,
+      "admit_calls": 1,
+      "first_admit_rss": 755523584,
+      "error": "Compressed spool reload requires 0.535 GiB additional allocation; 0.488 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 13.699966430664062)."
+    }
+  ],
+  "blas_teams": [
+    2,
+    2
+  ],
+  "outcome": "refused",
+  "message": "Compressed spool reload requires 0.535 GiB additional allocation; 0.488 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.001 GiB, available RAM 13.699966430664062).",
+  "wall_seconds": 94.47215807100292,
+  "max_rss_bytes": 912912384,
+  "native_libraries": [
+    "libghost_far.so",
+    "libghost_table.so"
+  ],
+  "last_messages": [
+    "VV: Dielectric solved 3 GHz at 356 deg",
+    "VV: Dielectric solved 3 GHz at 358 deg",
+    "HH: Initializing solver",
+    "HH: Assembled linear/Galerkin coupled operators at 3 GHz"
+  ]
+}

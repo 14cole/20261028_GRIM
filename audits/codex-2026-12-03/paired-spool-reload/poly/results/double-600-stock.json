@@ -1,0 +1,45 @@
+{
+  "cap_mib": 600,
+  "dofs": 4096,
+  "disk": 268435456,
+  "total": 268961792,
+  "resident_before": 268961792,
+  "ledger_before": 268961792,
+  "expected_resident": 526336,
+  "heap_return_attempted": true,
+  "outcome": "refused",
+  "message": "Compressed spool reload requires 0.266 GiB additional allocation; 0.210 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.250 GiB, available RAM 13.644660949707031).",
+  "remaining_tiles": 0,
+  "gate": {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 0.2104473114013672,
+    "stable_reservation_gib": 0.5859375,
+    "available_gib": 13.644660949707031,
+    "reservation_constraints_gib": {
+      "scheduler_reservation": 0.5859375,
+      "initial_physical_ram": 12.612019729614259,
+      "cohort_remaining_reservation": 12.612019729614259
+    },
+    "reservation_binding_constraint": "scheduler_reservation",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.2504901885986328,
+    "credited_resident_gib": 0.06543731689453125,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+      "stable_reservation": 0.2104473114013672,
+      "live_physical_ram": 12.243325424194335
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Compressed spool reload",
+    "required_peak_gib": 0.265625,
+    "admitted": false,
+    "additional_allocation_gib": 0.265625,
+    "reserved_usage_after_reload_gib": 0.6411151885986328
+  },
+  "elapsed_s": 9.322399497003062
+}

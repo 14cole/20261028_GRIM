@@ -1,0 +1,28 @@
+{
+  "fixture": "type4_pec_backed_coating.geo",
+  "frequency_GHz": 8.0,
+  "angles": 180,
+  "field_sha256": "60a00f1b0bb181ae2ba55be24bcd16bd7046205b84da368c1c9fea51d71dad95",
+  "native": true,
+  "paired": "auto",
+  "requested_grant_gib": 0.64,
+  "panels": 161,
+  "max_dofs": 714,
+  "quality_passed": true,
+  "certified": true,
+  "max_residual": 3.6617021850512926e-13,
+  "elapsed_s": 5.851921144989319,
+  "created": [],
+  "restored": [],
+  "pair_evidence": [
+    {
+      "backend": "compressed",
+      "action": "independent_assembly",
+      "reason": "joint polynomial storage exceeds reservation",
+      "required_gib": 0.6466395854949951,
+      "budget_gib": 0.64,
+      "retained_storage_required": 15138816,
+      "retained_storage_budget": 96042383
+    }
+  ]
+}

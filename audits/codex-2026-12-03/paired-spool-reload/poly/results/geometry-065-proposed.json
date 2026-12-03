@@ -1,0 +1,117 @@
+{
+  "fixture": "type4_pec_backed_coating.geo",
+  "frequency_GHz": 8.0,
+  "angles": 180,
+  "field_sha256": "60a00f1b0bb181ae2ba55be24bcd16bd7046205b84da368c1c9fea51d71dad95",
+  "native": true,
+  "paired": "auto",
+  "requested_grant_gib": 0.65,
+  "panels": 161,
+  "max_dofs": 714,
+  "quality_passed": true,
+  "certified": true,
+  "max_residual": 3.6617021850512926e-13,
+  "elapsed_s": 4.539478844002588,
+  "created": [
+    {
+      "bytes": 4460544,
+      "dofs": 528,
+      "tile_records": 4,
+      "after_spooling": {
+        "operator_type": "StreamedOperator",
+        "total": 4528192,
+        "resident_property": 67648,
+        "spooled": 4460544,
+        "registered_here": true,
+        "ledger_owned": 2162848
+      }
+    },
+    {
+      "bytes": 4460544,
+      "dofs": 528,
+      "tile_records": 4,
+      "after_spooling": {
+        "operator_type": "SpooledOperator",
+        "total": 4528192,
+        "resident_property": 67648,
+        "spooled": 4460544,
+        "registered_here": true,
+        "ledger_owned": 2207936
+      }
+    }
+  ],
+  "restored": [
+    {
+      "bytes": 4460544,
+      "rss": 101220352,
+      "dofs": 528,
+      "entering": {
+        "operator_type": "StreamedOperator",
+        "total": 4528192,
+        "resident_property": 67648,
+        "spooled": 4460544,
+        "registered_here": true,
+        "ledger_owned": 135296
+      },
+      "loaded": true,
+      "retained": 4528192,
+      "tiles": 4,
+      "after_restore": {
+        "operator_type": "StreamedOperator",
+        "total": 4528192,
+        "resident_property": 4528192,
+        "spooled": 0,
+        "registered_here": true,
+        "ledger_owned": 4595840
+      }
+    },
+    {
+      "bytes": 4460544,
+      "rss": 109871104,
+      "dofs": 528,
+      "entering": {
+        "operator_type": "SpooledOperator",
+        "total": 4528192,
+        "resident_property": 67648,
+        "spooled": 4460544,
+        "registered_here": true,
+        "ledger_owned": 67648
+      },
+      "loaded": true,
+      "retained": 4528192,
+      "tiles": 4,
+      "after_restore": {
+        "operator_type": "SpooledOperator",
+        "total": 4528192,
+        "resident_property": 4528192,
+        "spooled": 0,
+        "registered_here": true,
+        "ledger_owned": 4528192
+      }
+    }
+  ],
+  "pair_evidence": [
+    {
+      "backend": "compressed",
+      "action": "project_quadratic",
+      "fine_dofs": 528,
+      "coarse_dofs": 352,
+      "retained_fine_bytes": 0,
+      "retained_fine_disk_bytes": 8921088,
+      "projection_workspace_bytes": 83886080,
+      "required_gib": 0.6466395854949951,
+      "budget_gib": 0.65,
+      "propagated_fine_errors": true
+    },
+    {
+      "backend": "compressed",
+      "polarization": "TE",
+      "action": "reuse_cubic_operator"
+    },
+    {
+      "backend": "compressed",
+      "polarization": "TM",
+      "action": "reuse_cubic_operator"
+    }
+  ]
+}

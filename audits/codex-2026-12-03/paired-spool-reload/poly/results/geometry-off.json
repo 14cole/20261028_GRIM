@@ -1,0 +1,18 @@
+{
+  "fixture": "type4_pec_backed_coating.geo",
+  "frequency_GHz": 8.0,
+  "angles": 180,
+  "field_sha256": "60a00f1b0bb181ae2ba55be24bcd16bd7046205b84da368c1c9fea51d71dad95",
+  "native": true,
+  "paired": "off",
+  "model_nodes": null,
+  "panels": 161,
+  "max_dofs": 714,
+  "quality_passed": true,
+  "certified": true,
+  "max_residual": 3.6617021850512926e-13,
+  "elapsed_s": 9.783335084008286,
+  "created": [],
+  "restored": [],
+  "pair_evidence": []
+}

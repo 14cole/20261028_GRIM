@@ -1,0 +1,49 @@
+{
+  "budget_gib": 1.125,
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry_sha256": "be5316ee634fa76f9530484bba4ec485c88d6ace10411716d079b15c14634b3a",
+  "reloads": [
+    {
+      "spool_bytes": 557537968,
+      "bytes_before": 733507584,
+      "admit_calls": 257,
+      "first_admit_rss": 133165056,
+      "bytes_after_load": 694317056
+    }
+  ],
+  "blas_teams": [
+    2,
+    2
+  ],
+  "outcome": "published",
+  "panels": 2999,
+  "samples": 360,
+  "channels": [
+    "TE",
+    "TM"
+  ],
+  "solver": "cpu_compressed",
+  "max_residual": 4.114591274976227e-10,
+  "gates": {
+    "VV": true,
+    "HH": true
+  },
+  "mesh_certified": false,
+  "wall_seconds": 107.29051936799078,
+  "max_rss_bytes": 919502848,
+  "native_libraries": [
+    "libghost_far.so",
+    "libghost_table.so"
+  ],
+  "last_messages": [
+    "HH: Dielectric solved 3 GHz at 354 deg",
+    "HH: Dielectric solved 3 GHz at 356 deg",
+    "HH: Dielectric solved 3 GHz at 358 deg",
+    "Frequency 3 GHz computed; 1 of 1 complete."
+  ]
+}

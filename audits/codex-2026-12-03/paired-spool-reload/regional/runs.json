@@ -1,0 +1,524 @@
+{
+  "run": 47052654946,
+  "job": 144068163958,
+  "base": "b78da1fb830657bbc7eb55b3f19b343a4c6eec63",
+  "candidate": "cee12dacabe85c145a142050e3a20168aa7b3ef7",
+  "runs": {
+    "dense": {
+      "backend": "dense",
+      "budget": 9.0,
+      "methods": {
+        "version": 1,
+        "factorization": "dense",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 9.0,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "full"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [],
+      "reloads": [],
+      "outcome": "published",
+      "solver_backend": "cpu",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 4.898398805067321e-12,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 9.383419085,
+      "wall_s": 10.449736139999999,
+      "peak_tree_gib": 1.0746231079101562,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9086731972933028e-11,
+          "TM": 3.758524253822846e-11
+        },
+        "fresh_dense": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "baseline_funded": {
+      "backend": "compressed",
+      "budget": 9.0,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 9.0,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 393687040,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 393687040,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 7.840972315520048,
+            "stable_reservation_gib": 8.99999988079071,
+            "limits_gib": {
+              "stable_reservation": 7.840972315520048,
+              "live_physical_ram": 12.288856506347656
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 482025472
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.311533643846341e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 22.444398785000004,
+      "wall_s": 22.860601695,
+      "peak_tree_gib": 0.905120849609375,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.757784294295628e-11
+        },
+        "fresh_dense": {
+          "TE": 9.587593824601435e-13,
+          "TM": 6.868192555796883e-14
+        },
+        "funded_compressed": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "candidate_funded": {
+      "backend": "compressed",
+      "budget": 9.0,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 9.0,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 409501696,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 151912448,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 7.840972315520048,
+            "stable_reservation_gib": 8.99999988079071,
+            "limits_gib": {
+              "stable_reservation": 7.840972315520048,
+              "live_physical_ram": 12.541472244262696
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 465461248
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.311533643846341e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 22.659115823999997,
+      "wall_s": 23.127291109000012,
+      "peak_tree_gib": 0.9141082763671875,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.757784294295628e-11
+        },
+        "fresh_dense": {
+          "TE": 9.587593824601435e-13,
+          "TM": 6.868192555796883e-14
+        },
+        "funded_compressed": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    },
+    "baseline_tight": {
+      "backend": "compressed",
+      "budget": 1.453125,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.453125,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ]
+        }
+      ],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "Compressed operator exceeded its retained-storage cap: 105383936 bytes required, 104888448 bytes allowed (4416 unknowns, tile 5, 5).",
+      "trace": [
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/compressed/polarization_cache.py\", line 36, in store_tile",
+        "    try:super().store_tile(compressed)",
+        "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/compressed/operator.py\", line 368, in store_tile",
+        "    raise MemoryError('Compressed operator exceeded its retained-storage cap: '",
+        "MemoryError: Compressed operator exceeded its retained-storage cap: 105383936 bytes required, 104888448 bytes allowed (4416 unknowns, tile 5, 5)."
+      ],
+      "solver_wall_s": 5.807010187000003,
+      "wall_s": 6.226204647999992,
+      "peak_tree_gib": 0.5301895141601562
+    },
+    "candidate_tight": {
+      "backend": "compressed",
+      "budget": 1.453125,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.453125,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ]
+        }
+      ],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "Compressed operator exceeded its retained-storage cap: 105383936 bytes required, 104888448 bytes allowed (4416 unknowns, tile 5, 5).",
+      "trace": [
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/compressed/polarization_cache.py\", line 36, in store_tile",
+        "    try:super().store_tile(compressed)",
+        "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/compressed/operator.py\", line 368, in store_tile",
+        "    raise MemoryError('Compressed operator exceeded its retained-storage cap: '",
+        "MemoryError: Compressed operator exceeded its retained-storage cap: 105383936 bytes required, 104888448 bytes allowed (4416 unknowns, tile 5, 5)."
+      ],
+      "solver_wall_s": 5.7980008400000145,
+      "wall_s": 6.151278222000002,
+      "peak_tree_gib": 0.5484085083007812
+    },
+    "baseline_neighbor": {
+      "backend": "compressed",
+      "budget": 1.5,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.5,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ]
+        }
+      ],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "Compressed operator exceeded its retained-storage cap: 155355392 bytes required, 155220096 bytes allowed (4416 unknowns, tile 14, 7).",
+      "trace": [
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/compressed/polarization_cache.py\", line 36, in store_tile",
+        "    try:super().store_tile(compressed)",
+        "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/compressed/operator.py\", line 368, in store_tile",
+        "    raise MemoryError('Compressed operator exceeded its retained-storage cap: '",
+        "MemoryError: Compressed operator exceeded its retained-storage cap: 155355392 bytes required, 155220096 bytes allowed (4416 unknowns, tile 14, 7)."
+      ],
+      "solver_wall_s": 7.778805123000012,
+      "wall_s": 8.144878329000022,
+      "peak_tree_gib": 0.5764503479003906
+    },
+    "candidate_neighbor": {
+      "backend": "compressed",
+      "budget": 1.5,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.5,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ]
+        }
+      ],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "Compressed operator exceeded its retained-storage cap: 155355392 bytes required, 155220096 bytes allowed (4416 unknowns, tile 14, 7).",
+      "trace": [
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/compressed/polarization_cache.py\", line 36, in store_tile",
+        "    try:super().store_tile(compressed)",
+        "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/compressed/operator.py\", line 368, in store_tile",
+        "    raise MemoryError('Compressed operator exceeded its retained-storage cap: '",
+        "MemoryError: Compressed operator exceeded its retained-storage cap: 155355392 bytes required, 155220096 bytes allowed (4416 unknowns, tile 14, 7)."
+      ],
+      "solver_wall_s": 7.78937409400001,
+      "wall_s": 8.150334843999985,
+      "peak_tree_gib": 0.5768013000488281
+    },
+    "baseline_underfunded": {
+      "backend": "compressed",
+      "budget": 0.2,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 0.2,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "The multi_region 2-D solve requires an estimated 1.34 GiB, but 14.09 GiB is currently available; the safe allocation limit is 0.20 GiB. Planned system: 4416 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+      "trace": [
+        "    return invoke_with_failure_evidence(function, args, kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke",
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/baseline/tools/GHOST/ghost_backend/twod/solver.py\", line 2620, in solve_monostatic_rcs_2d_single_polarization",
+        "    raise MemoryError(",
+        "MemoryError: The multi_region 2-D solve requires an estimated 1.34 GiB, but 14.09 GiB is currently available; the safe allocation limit is 0.20 GiB. Planned system: 4416 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying."
+      ],
+      "solver_wall_s": 0.34056168799997977,
+      "wall_s": 0.7535584480000068,
+      "peak_tree_gib": 0.10951995849609375
+    },
+    "candidate_underfunded": {
+      "backend": "compressed",
+      "budget": 0.2,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 0.2,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [],
+      "reloads": [],
+      "outcome": "refused",
+      "message": "The multi_region 2-D solve requires an estimated 1.34 GiB, but 14.08 GiB is currently available; the safe allocation limit is 0.20 GiB. Planned system: 4416 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+      "trace": [
+        "    return invoke_with_failure_evidence(function, args, kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke",
+        "    return function(*args, **kwargs)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/twod/solver.py\", line 2620, in solve_monostatic_rcs_2d_single_polarization",
+        "    raise MemoryError(",
+        "MemoryError: The multi_region 2-D solve requires an estimated 1.34 GiB, but 14.08 GiB is currently available; the safe allocation limit is 0.20 GiB. Planned system: 4416 DOFs across 3 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying."
+      ],
+      "solver_wall_s": 0.34125055999999176,
+      "wall_s": 0.7437676520000025,
+      "peak_tree_gib": 0.10961532592773438
+    }
+  }
+}

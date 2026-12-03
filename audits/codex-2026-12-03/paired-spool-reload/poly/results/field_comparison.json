@@ -1,0 +1,30 @@
+{
+  "auto-fields": {
+    "identical": true,
+    "errors": [
+      0.0,
+      0.0
+    ]
+  },
+  "065-stock": {
+    "identical": true,
+    "errors": [
+      0.0,
+      0.0
+    ]
+  },
+  "065-proposed": {
+    "identical": true,
+    "errors": [
+      0.0,
+      0.0
+    ]
+  },
+  "064-stock": {
+    "identical": true,
+    "errors": [
+      0.0,
+      0.0
+    ]
+  }
+}

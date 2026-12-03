@@ -1,0 +1,48 @@
+{
+  "dofs": 4096,
+  "cap_mib": 460,
+  "tile_width": 64,
+  "disk_bytes": 268435456,
+  "before_restore_tile_count": 0,
+  "resident_operator_bytes": 526336,
+  "entry_rss": 70258688,
+  "released_rss": 72151040,
+  "gate_rss": 72151040,
+  "external_release": false,
+  "stage_before": "stored complete operator; cleared tiles",
+  "outcome": "restored",
+  "tile_count": 4096,
+  "resident_restored": 268961792,
+  "last_gate": {
+    "binding_constraint": "stable_reservation",
+    "limit_gib": 0.07378959655761719,
+    "stable_reservation_gib": 0.44921875,
+    "available_gib": 14.214241027832031,
+    "reservation_constraints_gib": {
+      "scheduler_reservation": 0.44921875,
+      "initial_physical_ram": 13.383826446533204,
+      "cohort_remaining_reservation": 13.383826446533204
+    },
+    "reservation_binding_constraint": "scheduler_reservation",
+    "available_commit_gib": null,
+    "system_commit": null,
+    "owned_numeric_gib": 0.2504291534423828,
+    "credited_resident_gib": 0.31156158447265625,
+    "owned_worker_resident_gib": 0.0,
+    "owned_worker_commit_gib": 0.0,
+    "worker_measurement": "live_incremental_charge",
+    "credited_commit_gib": 0.0,
+    "limits_gib": {
+      "stable_reservation": 0.07378959655761719,
+      "live_physical_ram": 12.727149200439452
+    },
+    "check_units": "additional_allocation_gib",
+    "worker_charge_refined": false,
+    "context": "Compressed spool reload",
+    "required_peak_gib": 0.01568603515625,
+    "admitted": true,
+    "additional_allocation_gib": 0.01568603515625,
+    "reserved_usage_after_reload_gib": 0.3911151885986328
+  },
+  "elapsed_s": 10.50293635801063
+}

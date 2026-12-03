@@ -1,0 +1,190 @@
+{
+  "run": 47053733509,
+  "host": {
+    "physical": 2,
+    "logical": 4,
+    "ram_gib": 15.333553314208984
+  },
+  "base": "b78da1fb830657bbc7eb55b3f19b343a4c6eec63",
+  "candidate": "cee12dacabe85c145a142050e3a20168aa7b3ef7",
+  "runs": {
+    "baseline_gap": {
+      "backend": "compressed",
+      "budget": 1.71875,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.71875,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "assembly_budget_bytes": 391885696,
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 483938304,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 483938304,
+          "modeled_process_geometry_bytes": 1243930612,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 0.5597223155200481,
+            "stable_reservation_gib": 1.7187498807907104,
+            "limits_gib": {
+              "stable_reservation": 0.5597223155200481,
+              "live_physical_ram": 12.213816452026368
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 577658880
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.3428383314615946e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 25.433269473999985,
+      "wall_s": 26.20292731899997,
+      "peak_tree_gib": 0.9764022827148438,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.7574414036471674e-11
+        }
+      }
+    },
+    "candidate_gap": {
+      "backend": "compressed",
+      "budget": 1.71875,
+      "methods": {
+        "version": 1,
+        "factorization": "compressed",
+        "mesh_strategy": "global",
+        "basis_order": 1,
+        "mesh_grading": false,
+        "enforce_mesh_density": true,
+        "compressed_storage_mib": 0,
+        "ram_budget_gib": 1.71875,
+        "temporary_directory": "",
+        "assembly_threads": "auto",
+        "blas_threads": "auto",
+        "rhs_compression": "auto",
+        "angle_batch_size": 256,
+        "assembly_tile": 0,
+        "far_quadrature_order": 0,
+        "far_grading": true,
+        "dense_residual_storage": "auto",
+        "compressed_far_method": "verified_cur"
+      },
+      "geometry_sha256": "5ab9967b042193073a85fbd54ffadc3b5cae7cdbc721c24e2d2494764871a2ae",
+      "pairs": [
+        {
+          "polarization": "TE",
+          "oracle": "ghost_backend.compressed.regional_coefficients.PairedOracle",
+          "unknowns": [
+            4416,
+            4416
+          ],
+          "assembly_budget_bytes": 391885696,
+          "classes": [
+            "StreamedOperator",
+            "SpooledOperator"
+          ],
+          "operator_bytes": [
+            312582656,
+            312582656
+          ],
+          "spool_bytes": 312016896
+        }
+      ],
+      "reloads": [
+        {
+          "polarization": "TM",
+          "spool_bytes": 312016896,
+          "rss_before": 307539968,
+          "admissions": 257,
+          "first_request_bytes": 328794112,
+          "rss_at_first_admission": 149741568,
+          "modeled_process_geometry_bytes": 1243930612,
+          "initial_check": {
+            "binding_constraint": "stable_reservation",
+            "check_units": "additional_allocation_gib",
+            "limit_gib": 0.5597223155200481,
+            "stable_reservation_gib": 1.7187498807907104,
+            "limits_gib": {
+              "stable_reservation": 0.5597223155200481,
+              "live_physical_ram": 12.543390274047852
+            },
+            "owned_numeric_gib": 0.0005269050598144531
+          },
+          "outcome": "loaded",
+          "loaded": true,
+          "rss_after": 463007744
+        }
+      ],
+      "outcome": "published",
+      "solver_backend": "cpu_compressed",
+      "discrete_gate": true,
+      "panels": 2784,
+      "residual": 3.3428383314615946e-14,
+      "actual_unknowns": 4416,
+      "solver_wall_s": 24.937091064000015,
+      "wall_s": 25.417238830999963,
+      "peak_tree_gib": 0.9121246337890625,
+      "errors": {
+        "historical_hierarchical": {
+          "TE": 1.9071036357872417e-11,
+          "TM": 3.7574414036471674e-11
+        },
+        "matched_baseline": {
+          "TE": 0.0,
+          "TM": 0.0
+        }
+      }
+    }
+  },
+  "matched": {
+    "TE": 0.0,
+    "TM": 0.0
+  }
+}

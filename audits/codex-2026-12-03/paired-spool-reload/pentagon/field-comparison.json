@@ -1,0 +1,34 @@
+{
+  "d3000_dense": {
+    "TE": {
+      "samples": 180,
+      "normalized_max": 4.454342073365891e-15,
+      "absolute_max": 3.862555096046189e-14,
+      "angle_of_max_deg": 86,
+      "byte_identical": false
+    },
+    "TM": {
+      "samples": 180,
+      "normalized_max": 6.652242312553522e-15,
+      "absolute_max": 5.6096043986422216e-14,
+      "angle_of_max_deg": 62,
+      "byte_identical": false
+    }
+  },
+  "d3000_c_b9": {
+    "TE": {
+      "samples": 180,
+      "normalized_max": 2.0485147293177108e-16,
+      "absolute_max": 1.7763568394002505e-15,
+      "angle_of_max_deg": 86,
+      "byte_identical": false
+    },
+    "TM": {
+      "samples": 180,
+      "normalized_max": 1.1775817018817222e-16,
+      "absolute_max": 9.930136612989092e-16,
+      "angle_of_max_deg": 134,
+      "byte_identical": false
+    }
+  }
+}

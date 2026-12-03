@@ -1,0 +1,10 @@
+diff --git a/tools/GHOST/ghost_backend/compressed/polarization_cache.py b/tools/GHOST/ghost_backend/compressed/polarization_cache.py
+--- a/tools/GHOST/ghost_backend/compressed/polarization_cache.py
++++ b/tools/GHOST/ghost_backend/compressed/polarization_cache.py
+@@ -13,5 +13,5 @@ class SpooledOperator(StreamedOperator):
+     """Keep finalized compressed tiles on disk until this polarization is needed."""
+     @property
+     def resident_bytes(self):
+-        return self.bytes if getattr(self,'loaded',False) else max(0,
++        return super().resident_bytes if getattr(self,'loaded',False) else max(0,
+             self.bytes-getattr(self,'spool_bytes',0)+getattr(self,'loaded_bytes',0))

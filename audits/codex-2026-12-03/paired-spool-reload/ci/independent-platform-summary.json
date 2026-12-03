@@ -1,0 +1,421 @@
+{
+  "ubuntu-24.04": {
+    "suite_tests": 93,
+    "suite_seconds": 5.996,
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.11.18",
+    "qt": "offscreen",
+    "tree": "317b623c141b878bb357001ad373282a391ab05c",
+    "libraries": {
+      "near": {
+        "filename": "libghost_near.so",
+        "sha256": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"
+      },
+      "far": {
+        "filename": "libghost_far.so",
+        "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709"
+      },
+      "table": {
+        "filename": "libghost_table.so",
+        "sha256": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+      },
+      "bor": {
+        "filename": "bor_stream_kernel.linux-x86_64.so",
+        "sha256": "cf05635e0dad323d065befe0d29c2a86f400835d968f686593bf3ace1801d287"
+      }
+    },
+    "surveys": [
+      {
+        "id": "base-0",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 135421952,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 1.1272913709999557,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [],
+        "rss_at_release": null,
+        "rss_after_release": null,
+        "before_rss": 133193728,
+        "after_rss": 135421952,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "base-3",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140529664,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8713664940000285,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [],
+        "rss_at_release": null,
+        "rss_after_release": null,
+        "before_rss": 140529664,
+        "after_rss": 140529664,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "base-5",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140238848,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8834681110000133,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [],
+        "rss_at_release": null,
+        "rss_after_release": null,
+        "before_rss": 140238848,
+        "after_rss": 140238848,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "base-6",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140410880,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8994569170000091,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [],
+        "rss_at_release": null,
+        "rss_after_release": null,
+        "before_rss": 140410880,
+        "after_rss": 140410880,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "cand-1",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140451840,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8893081950000123,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [
+          14.201112000023386
+        ],
+        "rss_at_release": 140451840,
+        "rss_after_release": 126435328,
+        "before_rss": 140451840,
+        "after_rss": 131158016,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "cand-2",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140410880,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8907521620000125,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [
+          14.789804999963962
+        ],
+        "rss_at_release": 140468224,
+        "rss_after_release": 126455808,
+        "before_rss": 140468224,
+        "after_rss": 131182592,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "cand-4",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140337152,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.8846987239999748,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [
+          15.21997999998348
+        ],
+        "rss_at_release": 140337152,
+        "rss_after_release": 126324736,
+        "before_rss": 140337152,
+        "after_rss": 131051520,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      },
+      {
+        "id": "cand-7",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 140341248,
+        "residual": 9.868112531236022e-16,
+        "gate": true,
+        "panels": 192,
+        "platform_heap_release_supported": true,
+        "wall_s": 0.88772400900001,
+        "loaded": true,
+        "spool_bytes": 2359296,
+        "retained_bytes": 2408480,
+        "allowance": 9291086464,
+        "tile_count": 1,
+        "ledger_calls": 2,
+        "release_ms": [
+          14.229387000000315
+        ],
+        "rss_at_release": 140341248,
+        "rss_after_release": 126324736,
+        "before_rss": 140341248,
+        "after_rss": 131051520,
+        "refused": null,
+        "errors": {
+          "baseline": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "windows-2025": {
+    "suite_tests": 93,
+    "suite_seconds": 14.612,
+    "platform": "Windows-10-10.0.26100-SP0",
+    "python": "3.11.9",
+    "qt": "offscreen",
+    "tree": "317b623c141b878bb357001ad373282a391ab05c",
+    "libraries": {
+      "near": {
+        "filename": "ghost_near.dll",
+        "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2"
+      },
+      "far": {
+        "filename": "ghost_far.dll",
+        "sha256": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff"
+      },
+      "table": {
+        "filename": "ghost_table.dll",
+        "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+      },
+      "bor": {
+        "filename": "bor_stream_kernel.windows-amd64.dll",
+        "sha256": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b"
+      }
+    },
+    "surveys": [
+      {
+        "id": "base-tight",
+        "outcome": "published",
+        "budget_gib": 1.125,
+        "far": "verified_cur",
+        "reason": null,
+        "peak_rss_bytes": 838369280,
+        "residual": 4.06176515787741e-10,
+        "gate": true,
+        "panels": 2999,
+        "platform_heap_release_supported": false,
+        "wall_s": 90.889702,
+        "loaded": true,
+        "spool_bytes": 558710496,
+        "retained_bytes": 559478752,
+        "allowance": 726799232,
+        "tile_count": 256,
+        "ledger_calls": 257,
+        "release_ms": [],
+        "rss_at_release": null,
+        "rss_after_release": null,
+        "before_rss": 118476800,
+        "after_rss": 678178816,
+        "refused": null,
+        "errors": {
+          "archived_dense": {
+            "TE": 5.268955501989432e-15,
+            "TM": 7.357200260578477e-15
+          },
+          "archived_compressed": {
+            "TE": 4.603464305386722e-15,
+            "TM": 4.3299152353691585e-15
+          },
+          "windows_dense": {
+            "TE": 5.482647898450304e-15,
+            "TM": 6.981778531166187e-15
+          }
+        }
+      },
+      {
+        "id": "cand-tight",
+        "outcome": "published",
+        "budget_gib": 1.125,
+        "far": "verified_cur",
+        "reason": null,
+        "peak_rss_bytes": 829140992,
+        "residual": 4.06176515787741e-10,
+        "gate": true,
+        "panels": 2999,
+        "platform_heap_release_supported": false,
+        "wall_s": 88.7572151,
+        "loaded": true,
+        "spool_bytes": 558710496,
+        "retained_bytes": 559478752,
+        "allowance": 726799232,
+        "tile_count": 256,
+        "ledger_calls": 257,
+        "release_ms": [
+          0.0036000000136482413
+        ],
+        "rss_at_release": 116621312,
+        "rss_after_release": 116621312,
+        "before_rss": 116621312,
+        "after_rss": 677793792,
+        "refused": null,
+        "errors": {
+          "archived_dense": {
+            "TE": 5.268955501989432e-15,
+            "TM": 7.357200260578477e-15
+          },
+          "archived_compressed": {
+            "TE": 4.603464305386722e-15,
+            "TM": 4.3299152353691585e-15
+          },
+          "windows_dense": {
+            "TE": 5.482647898450304e-15,
+            "TM": 6.981778531166187e-15
+          }
+        }
+      },
+      {
+        "id": "dense",
+        "outcome": "published",
+        "budget_gib": 9.0,
+        "far": "full",
+        "reason": null,
+        "peak_rss_bytes": 1397116928,
+        "residual": 3.879958200409068e-15,
+        "gate": true,
+        "panels": 2999,
+        "platform_heap_release_supported": false,
+        "wall_s": 33.94621019999994,
+        "errors": {
+          "archived_dense": {
+            "TE": 2.687089954465798e-15,
+            "TM": 3.4244148780844504e-15
+          },
+          "archived_compressed": {
+            "TE": 4.5806181876639835e-15,
+            "TM": 7.786299866856072e-15
+          },
+          "windows_dense": {
+            "TE": 0.0,
+            "TM": 0.0
+          }
+        }
+      }
+    ]
+  }
+}

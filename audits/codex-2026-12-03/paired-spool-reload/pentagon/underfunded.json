@@ -1,0 +1,27 @@
+{
+  "budget_gib": 1.0,
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "geometry_sha256": "be5316ee634fa76f9530484bba4ec485c88d6ace10411716d079b15c14634b3a",
+  "reloads": [],
+  "blas_teams": [
+    2,
+    2
+  ],
+  "outcome": "refused",
+  "message": "Compressed inverse exceeded its retained-storage cap.",
+  "wall_seconds": 81.22775462898426,
+  "max_rss_bytes": 757563392,
+  "native_libraries": [
+    "libghost_far.so",
+    "libghost_table.so"
+  ],
+  "last_messages": [
+    "VV: Initializing solver",
+    "VV: Assembled linear/Galerkin coupled operators at 3 GHz"
+  ]
+}
