@@ -1,0 +1,57 @@
+{
+  "version": "candidate",
+  "fault": false,
+  "parent_pid": 9940,
+  "workers": [
+    {
+      "pid": 1252,
+      "frequency": 2.15,
+      "injected": false,
+      "entered_numerical_dispatch": true,
+      "gate": true
+    },
+    {
+      "pid": 796,
+      "frequency": 2.45,
+      "injected": false,
+      "entered_numerical_dispatch": true,
+      "gate": true
+    }
+  ],
+  "events": [
+    {
+      "frequency": 2.45,
+      "parent_retry": false,
+      "completed_grim": "frequency_000001_2.45GHz.grim"
+    },
+    {
+      "frequency": 2.15,
+      "parent_retry": false,
+      "completed_grim": "frequency_000002_2.15GHz.grim"
+    }
+  ],
+  "frequency_execution": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 2,
+    "memory_budget_gib": 11.758759689331056,
+    "peak_reserved_gib": 1.7233858108520508,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_deferred_for_scratch": 0,
+    "units_lost_to_worker_failure": 0,
+    "units_deferred_for_memory": 0,
+    "memory_deferrals": [],
+    "computed_frequencies": 2,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "recovery_frequencies": [
+    2.45,
+    2.15
+  ],
+  "state": "completed",
+  "visible_in_report": false,
+  "has_aggregate_telemetry_after_reopen": false
+}

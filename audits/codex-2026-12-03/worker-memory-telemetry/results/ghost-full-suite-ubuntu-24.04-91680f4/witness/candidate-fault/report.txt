@@ -1,0 +1,24 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: not certified
+Maximum linear residual: 2.418e-15
+Condition estimate: 37.03
+Linear backend: cpu
+Mesh sizing: global
+Fresh calculation: 2 frequencies computed; previous runs were not reused.
+Frequencies deferred to the parent after worker memory errors (1)
+  2.45 GHz  MemoryError — validation: injected worker RAM deferral 85b3, frequency 2.45 GHz
+Run recovery: 2 of 2 frequencies saved in /home/runner/work/20261028_GRIM/20261028_GRIM/validation/witness/candidate-fault/recovery/run_20261203_045611_063daf545edb4acebaaf898aebe62009.
+Survey: the mesh-refinement comparison was not run.
+Elapsed: 0.697 s
+  condition estimation: 0.002 s
+  condition scaling: 0.000 s
+  excitation: 0.001 s
+  factorization: 0.000 s
+  far field: 0.001 s
+  linear solve: 0.001 s
+  operators: 0.086 s
+  rhs compression: 0.001 s
+  rhs solve: 0.000 s
+Sampled peak process RAM: unavailable
+Stages may overlap. RAM includes other work in this process.

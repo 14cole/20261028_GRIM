@@ -1,0 +1,118 @@
+test_one_cpu_quota_reaches_upfront_blas_reservation (test_batch_cpu_allocation.TestBatchCpuAllocation.test_one_cpu_quota_reaches_upfront_blas_reservation) ... ok
+test_unattended_uses_all_granted_cpus (test_batch_cpu_allocation.TestBatchCpuAllocation.test_unattended_uses_all_granted_cpus) ... ok
+test_windows_process_cap_leaves_total_cpu_grant_available (test_batch_cpu_allocation.TestBatchCpuAllocation.test_windows_process_cap_leaves_total_cpu_grant_available) ... ok
+test_backend_peaks_and_certified_channel_combination (test_batch_dense_forecast.TestBatchDenseForecast.test_backend_peaks_and_certified_channel_combination) ... ok
+test_fixed_dense_pool_worker_enforces_booking_and_lower_site_cap (test_batch_dense_forecast.TestBatchDenseForecast.test_fixed_dense_pool_worker_enforces_booking_and_lower_site_cap) ... ======================================================================
+Local monostatic RCS sweep
+======================================================================
+  Run dir       : C:\Users\runneradmin\AppData\Local\Temp\tmpfkjqd5i8\output\run_20261203_045605_676303
+  Geometries    : 1
+  Polarizations : VV, HH (co-solved)
+  Frequencies   : 1  (1-1 GHz)
+  Azimuths      : 2
+  Units total   : 1  (geometry x frequency)
+  Mesh check    : base only (no mesh comparison)
+  Run policy    : Linear solver: Dense. Mesh: Global; polynomial order: P1. Corner grading: Off. Workflow: Solve specified mesh — mesh convergence not checked.
+  Workers       : 1 of 4 cpus  (CPU reservation per solve, assembly and BLAS alike; BLAS team at most 2, assembly threads/solve: 4)
+  Memory        : 16.0 GiB installed, 12.7 GiB available, 11.4 GiB schedulable
+  Mesh comparison is off: downstream use remains enabled; the
+  user owns the mesh-resolution decision.
+======================================================================
+  C:\Users\runneradmin\AppData\Local\Temp\tmpfkjqd5i8\FRD\triangle.geo | Preparing geometry | 0.0s; RSS 0.07 GiB
+      memory 1.000GHz_triangle.grim: forecast 0.99 GiB, measured peak 0.10 GiB (worker_process_lifetime, 0.10 of forecast)
+  [   1/1] written  1.000GHz_triangle.grim
+
+  Done. wrote=1, skipped=0, failed=0.  1.4 s elapsed.
+  Outputs: C:\Users\runneradmin\AppData\Local\Temp\tmpfkjqd5i8\output\run_20261203_045605_676303\results/
+ok
+test_fixed_dense_remote_submission_prices_ram_even_for_disk_request (test_batch_dense_forecast.TestBatchDenseForecast.test_fixed_dense_remote_submission_prices_ram_even_for_disk_request) ... ok
+test_only_funded_fixed_dense_plans_receive_a_worker_reservation (test_batch_dense_forecast.TestBatchDenseForecast.test_only_funded_fixed_dense_plans_receive_a_worker_reservation) ... ok
+test_reject_invalid_reservation_padding (test_batch_dense_forecast.TestBatchDenseForecast.test_reject_invalid_reservation_padding) ... ok
+test_fallback_uses_traversal_oracle_even_if_cached_resources_disagree (test_compressed_worker_reservation.TestCompressedWorkerReservation.test_fallback_uses_traversal_oracle_even_if_cached_resources_disagree) ... ok
+test_forecast_scope_is_thread_local_and_restores_on_exception (test_compressed_worker_reservation.TestCompressedWorkerReservation.test_forecast_scope_is_thread_local_and_restores_on_exception) ... ok
+test_geometry_and_parent_retry_share_only_geometry_cache (test_compressed_worker_reservation.TestCompressedWorkerReservation.test_geometry_and_parent_retry_share_only_geometry_cache) ... ok
+test_live_allowance_and_unknown_geometry_remain_conservative (test_compressed_worker_reservation.TestCompressedWorkerReservation.test_live_allowance_and_unknown_geometry_remain_conservative) ... ok
+test_rejected_hmatrix_cannot_readmit_an_unfunded_tile_fallback (test_compressed_worker_reservation.TestCompressedWorkerReservation.test_rejected_hmatrix_cannot_readmit_an_unfunded_tile_fallback) ... ok
+test_actual_rhs_batches_follow_live_budget (test_dense_angle_workspace.TestDenseAngleWorkspace.test_actual_rhs_batches_follow_live_budget) ... ok
+test_forecast_assembly_floor_and_column_boundaries (test_dense_angle_workspace.TestDenseAngleWorkspace.test_forecast_assembly_floor_and_column_boundaries) ... ok
+test_single_column_shortfall_precedes_spool_and_factor (test_dense_angle_workspace.TestDenseAngleWorkspace.test_single_column_shortfall_precedes_spool_and_factor) ... ok
+test_unplanned_spool_keeps_its_existing_rhs_width (test_dense_angle_workspace.TestDenseAngleWorkspace.test_unplanned_spool_keeps_its_existing_rhs_width) ... ok
+test_automatic_can_recover_from_an_unwritable_spool (test_dense_residual_capacity.TestResidualCapacity.test_automatic_can_recover_from_an_unwritable_spool) ... ok
+test_creation_write_and_flush_failures (test_dense_residual_capacity.TestResidualCapacity.test_creation_write_and_flush_failures) ... ok
+test_exact_space_and_serializable_one_byte_shortage (test_dense_residual_capacity.TestResidualCapacity.test_exact_space_and_serializable_one_byte_shortage) ... ok
+test_explicit_disk_and_automatic_ram_fallback (test_dense_residual_capacity.TestResidualCapacity.test_explicit_disk_and_automatic_ram_fallback) ... ok
+test_explicit_spool_reports_disk_even_without_ram_discount (test_dense_residual_capacity.TestResidualCapacity.test_explicit_spool_reports_disk_even_without_ram_discount) ... ok
+test_external_checkpoint_no_space_is_not_a_residual_failure (test_dense_residual_capacity.TestResidualCapacity.test_external_checkpoint_no_space_is_not_a_residual_failure) ... ok
+test_failed_save_and_cancel (test_frequency_completion.TestFrequencyCompletion.test_failed_save_and_cancel) ... ok
+test_parallel_retry_emits_once_after_success (test_frequency_completion.TestFrequencyCompletion.test_parallel_retry_emits_once_after_success) ... ok
+test_serial_headless_uses_full_allocation_and_honors_quota (test_frequency_completion.TestFrequencyCompletion.test_serial_headless_uses_full_allocation_and_honors_quota) ... ok
+test_single_frequency (test_frequency_completion.TestFrequencyCompletion.test_single_frequency) ... ok
+test_accelerate_grant (test_frequency_pool_width.TestFrequencyPoolWidth.test_accelerate_grant) ... ok
+test_cancel_stops_repricing (test_frequency_pool_width.TestFrequencyPoolWidth.test_cancel_stops_repricing) ... ok
+test_checkpoint_bor_and_explicit_workers (test_frequency_pool_width.TestFrequencyPoolWidth.test_checkpoint_bor_and_explicit_workers) ... ok
+test_cpu_and_work_limits (test_frequency_pool_width.TestFrequencyPoolWidth.test_cpu_and_work_limits) ... ok
+test_desktop_allocation_is_consumed_once (test_frequency_pool_width.TestFrequencyPoolWidth.test_desktop_allocation_is_consumed_once) ... ok
+test_downshift_and_reprice (test_frequency_pool_width.TestFrequencyPoolWidth.test_downshift_and_reprice) ... ok
+test_large_windows_pool_obeys_executor_limit (test_frequency_pool_width.TestFrequencyPoolWidth.test_large_windows_pool_obeys_executor_limit) ... ok
+test_linux_quota (test_frequency_pool_width.TestFrequencyPoolWidth.test_linux_quota) ... ok
+test_logical_slots_and_physical_thread_teams (test_frequency_pool_width.TestFrequencyPoolWidth.test_logical_slots_and_physical_thread_teams) ... ok
+test_memory_bound_large_host_prices_few_widths (test_frequency_pool_width.TestFrequencyPoolWidth.test_memory_bound_large_host_prices_few_widths) ... ok
+test_nonmonotone_forecast_preserves_small_viable_width (test_frequency_pool_width.TestFrequencyPoolWidth.test_nonmonotone_forecast_preserves_small_viable_width) ... ok
+test_scratch_and_ram_must_fund_the_same_starting_group (test_frequency_pool_width.TestFrequencyPoolWidth.test_scratch_and_ram_must_fund_the_same_starting_group) ... ok
+test_spawned_accelerate_environment (test_frequency_pool_width.TestFrequencyPoolWidth.test_spawned_accelerate_environment) ... ok
+test_both_spools_fit_exactly (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_both_spools_fit_exactly) ... ok
+test_growing_worker_spool_succeeds_after_sibling_closes (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_growing_worker_spool_succeeds_after_sibling_closes) ... ok
+test_one_byte_short_keeps_both_results (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_one_byte_short_keeps_both_results) ... ok
+test_persistent_scratch_shortage_reaches_caller_after_one_parent_retry (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_persistent_scratch_shortage_reaches_caller_after_one_parent_retry) ... ok
+test_typed_no_space_error_retries_only_failed_frequency (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_typed_no_space_error_retries_only_failed_frequency) ... ok
+test_unconfirmed_worker_loss_is_not_a_memory_deferral (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_unconfirmed_worker_loss_is_not_a_memory_deferral) ... ok
+test_unrelated_filesystem_errors_propagate_without_retry (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_unrelated_filesystem_errors_propagate_without_retry) ... ok
+test_unselected_dense_retry_uses_no_spool_until_needed (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_unselected_dense_retry_uses_no_spool_until_needed) ... ok
+test_worker_memory_errors_keep_request_order_and_original_messages (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_worker_memory_errors_keep_request_order_and_original_messages) ... ok
+test_zero_disk_job_can_overlap_either_spool (test_frequency_scratch_admission.TestFrequencyScratchAdmission.test_zero_disk_job_can_overlap_either_spool) ... ok
+test_material_menu_does_linear_work_on_a_conductor (test_geometry_material_choices.GeometryMaterialChoicesTest.test_material_menu_does_linear_work_on_a_conductor) ... ok
+test_reload_mode_switch_and_type_edits_update_other_rows (test_geometry_material_choices.GeometryMaterialChoicesTest.test_reload_mode_switch_and_type_edits_update_other_rows) ... ok
+test_split_boundary_and_missing_edge (test_geometry_validation_report.SegmentJoinTest.test_split_boundary_and_missing_edge) ... ok
+test_clean_with_join_information (test_geometry_validation_report.ValidationPopupTest.test_clean_with_join_information) ... ok
+test_empty_report (test_geometry_validation_report.ValidationPopupTest.test_empty_report) ... ok
+test_long_mixed_report_keeps_all_messages_in_their_own_tabs (test_geometry_validation_report.ValidationPopupTest.test_long_mixed_report_keeps_all_messages_in_their_own_tabs) ... ok
+test_warning_precedes_information_and_locates_segment (test_geometry_validation_report.ValidationPopupTest.test_warning_precedes_information_and_locates_segment) ... ok
+test_disk_and_exact_memory_cutoff (test_legacy_auto_pairing.TestLegacyAutoPairing.test_disk_and_exact_memory_cutoff) ... ok
+test_public_solve_pairs_the_selected_factor (test_legacy_auto_pairing.TestLegacyAutoPairing.test_public_solve_pairs_the_selected_factor) ... ok
+test_batch_requires_all_channels_and_current_in_memory_policy (test_nonlocal_layer_routing.TestNonlocalLayerRouting.test_batch_requires_all_channels_and_current_in_memory_policy) ... ok
+test_disk_hierarchical_and_missing_headroom_exclusions (test_nonlocal_layer_routing.TestNonlocalLayerRouting.test_disk_hierarchical_and_missing_headroom_exclusions) ... ok
+test_exact_material_all_meshes_and_refreshed_and_legacy_forecasts (test_nonlocal_layer_routing.TestNonlocalLayerRouting.test_exact_material_all_meshes_and_refreshed_and_legacy_forecasts) ... ok
+test_later_mesh_or_live_headroom_can_revoke_dense_attempt (test_nonlocal_layer_routing.TestNonlocalLayerRouting.test_later_mesh_or_live_headroom_can_revoke_dense_attempt) ... ok
+test_public_fixed_and_certified_attempts_keep_existing_retry (test_nonlocal_layer_routing.TestNonlocalLayerRouting.test_public_fixed_and_certified_attempts_keep_existing_retry) ... ok
+test_native_batch (test_p1_near_quadrature.TestP1NearQuadrature.test_native_batch) ... ok
+test_numpy_batch (test_p1_near_quadrature.TestP1NearQuadrature.test_numpy_batch) ... ok
+test_scalar (test_p1_near_quadrature.TestP1NearQuadrature.test_scalar) ... ok
+test_cancellation_before_first_frequency (test_solver_recovery_message.SolverRecoveryMessageTest.test_cancellation_before_first_frequency) ... ok
+test_damaged_checkpoint_overrides_stale_completion_list (test_solver_recovery_message.SolverRecoveryMessageTest.test_damaged_checkpoint_overrides_stale_completion_list) ... ok
+test_failure_before_first_frequency_keeps_both_failure_details (test_solver_recovery_message.SolverRecoveryMessageTest.test_failure_before_first_frequency_keeps_both_failure_details) ... ok
+test_partial_cancellation_after_child_saved_frequency (test_solver_recovery_message.SolverRecoveryMessageTest.test_partial_cancellation_after_child_saved_frequency) ... ok
+test_saved_frequency_overrides_stale_empty_manifest (test_solver_recovery_message.SolverRecoveryMessageTest.test_saved_frequency_overrides_stale_empty_manifest) ... ok
+test_canceled_preview_is_distinct_from_an_earlier_exportable_result (test_solver_tab_sweep.SolverTabSweepTest.test_canceled_preview_is_distinct_from_an_earlier_exportable_result) ... Ignoring fixed x limits to fulfill fixed data aspect with adjustable data limits.
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\matplotlib\backends\backend_qt.py:726: DeprecationWarning: Enum value 'Qt::ApplicationAttribute.AA_UseHighDpiPixmaps' is marked as deprecated, please check the documentation for more information.
+  use_high_dpi_pixmaps = app.testAttribute(QtCore.Qt.AA_UseHighDpiPixmaps)
+ok
+test_desktop_cpu_reserve_covers_preflight_and_serial_solve (test_solver_tab_sweep.SolverTabSweepTest.test_desktop_cpu_reserve_covers_preflight_and_serial_solve) ... ok
+test_mesh_controls_are_advanced_and_keep_their_values (test_solver_tab_sweep.SolverTabSweepTest.test_mesh_controls_are_advanced_and_keep_their_values) ... ok
+test_only_completed_frequencies_appear_and_counter_survives_finish (test_solver_tab_sweep.SolverTabSweepTest.test_only_completed_frequencies_appear_and_counter_survives_finish) ... ok
+test_partial_result_keeps_the_actual_count (test_solver_tab_sweep.SolverTabSweepTest.test_partial_result_keeps_the_actual_count) ... ok
+test_real_worker_plots_each_saved_frequency_before_automatic_export (test_solver_tab_sweep.SolverTabSweepTest.test_real_worker_plots_each_saved_frequency_before_automatic_export) ... ok
+test_single_frequency_count_survives_a_busy_bar_without_text (test_solver_tab_sweep.SolverTabSweepTest.test_single_frequency_count_survives_a_busy_bar_without_text) ... ok
+test_electrical_length (test_thin_gap_quadrature.TestThinGapQuadrature.test_electrical_length) ... ok
+test_length_limit_matches_the_mesh_scalar_norm (test_thin_gap_quadrature.TestThinGapQuadrature.test_length_limit_matches_the_mesh_scalar_norm) ... ok
+test_near_contact (test_thin_gap_quadrature.TestThinGapQuadrature.test_near_contact) ... ok
+test_translated_pairs_native (test_thin_gap_quadrature.TestThinGapQuadrature.test_translated_pairs_native) ... ok
+test_translated_pairs_numpy (test_thin_gap_quadrature.TestThinGapQuadrature.test_translated_pairs_numpy) ... ok
+test_owned_ordered_columns_and_distinct_row_tiles (test_thin_layer_column_strip.TestThinLayerColumnStrip.test_owned_ordered_columns_and_distinct_row_tiles) ... ok
+test_paired_material_laws_and_failed_replacement (test_thin_layer_column_strip.TestThinLayerColumnStrip.test_paired_material_laws_and_failed_replacement) ... ok
+test_fallback_prices_observed_residency_and_preserves_the_cap (test_tile_heap_release.TestTileHeapRelease.test_fallback_prices_observed_residency_and_preserves_the_cap) ... ok
+test_optional_allocator_is_resolved_once_and_only_collected_when_supported (test_tile_heap_release.TestTileHeapRelease.test_optional_allocator_is_resolved_once_and_only_collected_when_supported) ... ok
+
+----------------------------------------------------------------------
+Ran 88 tests in 11.542s
+
+OK

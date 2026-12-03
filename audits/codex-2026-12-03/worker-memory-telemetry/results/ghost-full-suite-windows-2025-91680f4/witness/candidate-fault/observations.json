@@ -1,0 +1,62 @@
+{
+  "version": "candidate",
+  "fault": true,
+  "parent_pid": 3344,
+  "workers": [
+    {
+      "pid": 9108,
+      "frequency": 2.15,
+      "injected": false,
+      "entered_numerical_dispatch": true,
+      "gate": true
+    },
+    {
+      "pid": 1688,
+      "frequency": 2.45,
+      "injected": true,
+      "entered_numerical_dispatch": true
+    }
+  ],
+  "events": [
+    {
+      "frequency": 2.15,
+      "parent_retry": false,
+      "completed_grim": "frequency_000002_2.15GHz.grim"
+    },
+    {
+      "frequency": 2.45,
+      "parent_retry": true,
+      "completed_grim": "frequency_000001_2.45GHz.grim"
+    }
+  ],
+  "frequency_execution": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 2,
+    "memory_budget_gib": 11.765354919433594,
+    "peak_reserved_gib": 1.7233858108520508,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_deferred_for_scratch": 0,
+    "units_lost_to_worker_failure": 0,
+    "units_deferred_for_memory": 1,
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 2.45,
+        "error": "MemoryError",
+        "message": "validation: injected worker RAM deferral 85b3, frequency 2.45 GHz"
+      }
+    ],
+    "computed_frequencies": 2,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "recovery_frequencies": [
+    2.45,
+    2.15
+  ],
+  "state": "completed",
+  "visible_in_report": true,
+  "has_aggregate_telemetry_after_reopen": false
+}

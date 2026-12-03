@@ -1,0 +1,18 @@
+{
+  "baseline-control": {
+    "VV": 0.0,
+    "HH": 0.0
+  },
+  "baseline-fault": {
+    "VV": 0.0,
+    "HH": 0.0
+  },
+  "candidate-control": {
+    "VV": 0.0,
+    "HH": 0.0
+  },
+  "candidate-fault": {
+    "VV": 0.0,
+    "HH": 0.0
+  }
+}
