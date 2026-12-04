@@ -1,0 +1,68 @@
+{
+ "argv": [
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/pec4000.geo",
+  "--freq",
+  "31.25",
+  "--budget",
+  "13",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/a_pec4k_low_dense"
+ ],
+ "operators": [],
+ "factors": [],
+ "outcome": "published",
+ "solve_seconds": 7.485223316999964,
+ "quality_gate": true,
+ "panel_count": 4000,
+ "residual_norm_max": 9.183199119045849e-16,
+ "condition_est_max": 311.34872670081666,
+ "linear_backend": "cpu",
+ "warnings": [
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "runtime_profile": {
+  "wall_seconds": 7.481330390000039,
+  "stage_seconds": {
+   "far_field": 0.05152378399952795,
+   "linear_solve": 1.1797339869999632,
+   "rhs_solve": 0.5130706719992304,
+   "excitation": 0.22866667499965843,
+   "rhs_compression": 1.1823792729996967,
+   "operators": 3.4745176470000843,
+   "condition_scaling": 0.05985371099995973,
+   "condition_estimation": 0.24396949099991616,
+   "factorization": 1.1299201629999516
+  },
+  "stage_calls": {
+   "far_field": 8,
+   "linear_solve": 2,
+   "rhs_solve": 4,
+   "excitation": 2,
+   "rhs_compression": 2,
+   "operators": 1,
+   "condition_scaling": 2,
+   "condition_estimation": 2,
+   "factorization": 2
+  },
+  "process_tree_incomplete_samples": 0,
+  "stage_semantics": "Fresh execution only. Nested stages may overlap.",
+  "memory_semantics": "Process samples from this run; includes other work in the process.",
+  "process_tree_memory_semantics": "Process-tree RSS may count shared pages more than once.",
+  "sampled_peak_process_rss_bytes": 1008197632,
+  "sampled_peak_process_tree_rss_bytes": 973090816,
+  "sampled_peak_process_tree_private_bytes": null
+ },
+ "hierarchical_factors": {
+  "VV": [],
+  "HH": []
+ },
+ "compressed_factors": [],
+ "dense_largest_system": 4000,
+ "wall_seconds": 7.7,
+ "max_rss_gib": 0.9434356689453125
+}
