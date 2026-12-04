@@ -1,0 +1,54 @@
+name: Certified remaining-Dense study on Linux
+on:
+  push:
+    branches: [codex/ghost-certified-dense-rerank-linux-2026-12-04]
+permissions:
+  contents: read
+jobs:
+  study:
+    name: ${{ matrix.fixture }} 6 GiB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fixture: pentagon
+            frequency: 500
+          - fixture: strip_p30
+            frequency: 382
+          - fixture: strip_0
+            frequency: 382
+    env:
+      FIXTURE: ${{ matrix.fixture }}
+      FREQ: ${{ matrix.frequency }}
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5d39208da8635c4390de291b92991aed0ff39937
+          path: subject
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b25a308068135c79c6cefb19c9472f11920cb38e
+          path: claude
+          sparse-checkout: audits/claude-2026-12-04/certified-retry
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - run: bash audits/codex-2026-12-04/certified-dense-rerank-linux/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dense-rerank-${{ matrix.fixture }}
+          path: results/
+          retention-days: 14
