@@ -1,7 +1,7 @@
-name: Public finer-quadratic Dense 4.00 GiB boundary
+name: Public first-matrix guard on original and finer recovery
 on:
   push:
-    branches: [codex/ghost-dense-reprice-finer-boundary-2026-12-04]
+    branches: [codex/ghost-dense-reprice-first-matrix-measure-2026-12-04]
 concurrency:
   group: ghost-dense-margin-${{ github.sha }}
   cancel-in-progress: true
@@ -9,15 +9,16 @@ permissions:
   contents: read
 jobs:
   test:
-    name: Quadratic strip with ${{ matrix.storage }} residual
+    name: First-matrix guard at ${{ matrix.grant }} GiB
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
         storage: ['auto']
+        grant: ['4.00','5.25']
     env:
-      GRANT: '4.00'
+      GRANT: ${{ matrix.grant }}
       DENSE_STORAGE: ${{ matrix.storage }}
       OPENBLAS_NUM_THREADS: '4'
       OMP_NUM_THREADS: '4'
@@ -30,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: be90297af42a85abd40644fa5adbff9c865e777d
+          ref: dd04f00737e2e5032a0b5bbcd03b5b24d7923c6e
           path: subject
       - uses: actions/setup-python@v5
         with:
@@ -40,6 +41,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: finer-${{ matrix.storage }}
+          name: guard-${{ matrix.grant }}
           path: results/
           retention-days: 14

@@ -80,6 +80,22 @@ def qualify(mesh, infos, notices):
     emit("mesh", panels=len(mesh.elements), nodes=len(mesh.nodes), sha256=digest.hexdigest())
     return value
 solver._qualify_panel_lengths = qualify
+# Record each actual pre-allocation decision in the experimental product, including
+# a failed first check and the second decision after the optional heap release.
+base_reload = memory_budget.MemoryBudget.require_reload
+@wraps(base_reload)
+def trace_reload(ledger, amount, context="Compressed spool reload", *args, **kwargs):
+    if context != "New Dense recovery matrix allocation":
+        return base_reload(ledger, amount, context, *args, **kwargs)
+    emit("matrix_guard_check", bytes=int(amount), whole_process=kwargs.get("whole_process",False))
+    try:
+        result=base_reload(ledger, amount, context, *args, **kwargs)
+    except MemoryError as exc:
+        emit("matrix_guard_refused", bytes=int(amount), reason=str(exc))
+        raise
+    emit("matrix_guard_admitted", bytes=int(amount))
+    return result
+memory_budget.MemoryBudget.require_reload = trace_reload
 emit("runner_start")
 sys.argv = [driver, product, *args]
 try:
