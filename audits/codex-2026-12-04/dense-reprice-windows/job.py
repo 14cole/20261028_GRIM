@@ -113,15 +113,15 @@ def main(case):
     attempts = json.loads(attempts_file.read_text()) if attempts_file.exists() else []
     retries = [r['dense_retry'] for r in attempts if r.get('dense_retry')]
     summary['reprice_admissions'] = retries
-    if os.environ['RELEASE_LABEL'] in ('first-matrix','owned-first-matrix'):
+    if os.environ['RELEASE_LABEL'] in ('first-matrix','owned-first-matrix','release-first-matrix'):
         trace = OUT/'job.matrix-checks.jsonl'
         summary['matrix_checks'] = [json.loads(line) for line in trace.read_text().splitlines()] if trace.exists() else []
     write('summary.json',summary)
     # Input and predictions set before the first Windows job completed.
-    if os.environ['RELEASE_LABEL'] in ('candidate', 'final', 'reviewed', 'public-entry', 'first-matrix','owned-first-matrix'):
+    if os.environ['RELEASE_LABEL'] in ('candidate', 'final', 'reviewed', 'public-entry', 'first-matrix','owned-first-matrix','release-first-matrix'):
         assert job['outcome'] == 'published', job.get('message')
         assert same and max(summary['reference_errors'].values()) < 1e-9, summary
-        if os.environ['RELEASE_LABEL'] in ('first-matrix','owned-first-matrix'):
+        if os.environ['RELEASE_LABEL'] in ('first-matrix','owned-first-matrix','release-first-matrix'):
             assert {check['degree'] for check in summary['matrix_checks']} == {2,3}
         if case == 'strip525':
             assert any(r.get('status')=='admitted' for r in retries), 'Candidate fallback did not activate'

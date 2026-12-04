@@ -68,15 +68,15 @@ def measured_run(*args, **kwargs):
 fresh_sweep.run_fresh = measured_run
 # Observe the new check itself; preserve all return and exception semantics.
 from ghost_backend.execution.memory_budget import MemoryBudget
-original_admission = MemoryBudget.require_reload
+original_admission = MemoryBudget.require_additional
 
 @functools.wraps(original_admission)
-def counted_allocation(ledger, additional_bytes, context="Compressed spool reload", exact_workers=False, *, include_priced_baseline=False):
-    if not include_priced_baseline:
-        return original_admission(ledger, additional_bytes, context, exact_workers, include_priced_baseline=False)
+def counted_allocation(ledger, additional_bytes, context, *, exact_workers=False, include_priced_baseline=False):
+    if context != "New regional Dense recovery matrix allocation":
+        return original_admission(ledger, additional_bytes, context, exact_workers=exact_workers, include_priced_baseline=include_priced_baseline)
     result = "admitted"
     try:
-        return original_admission(ledger, additional_bytes, context, exact_workers, include_priced_baseline=True)
+        return original_admission(ledger, additional_bytes, context, exact_workers=exact_workers, include_priced_baseline=include_priced_baseline)
     except MemoryError as exc:
         result = str(exc)
         raise
@@ -89,6 +89,18 @@ def counted_allocation(ledger, additional_bytes, context="Compressed spool reloa
         with out.with_suffix(".matrix-checks.jsonl").open("a") as stream:
             print(json.dumps(payload, default=str), file=stream)
 
-MemoryBudget.require_reload = counted_allocation
+MemoryBudget.require_additional = counted_allocation
+from ghost_backend.execution import dense_memory
+from ghost_backend.execution.selection import dense_retry_active
+original_matrix = dense_memory.admit_regional_retry_matrices
+
+@functools.wraps(original_matrix)
+def matrix_request(dofs, count=1):
+    if dense_retry_active():
+        with out.with_suffix(".regional-inputs.jsonl").open("a") as stream:
+            print(json.dumps(dict(dofs=dofs, count=count, time_ns=time.time_ns())), file=stream)
+    return original_matrix(dofs,count)
+
+dense_memory.admit_regional_retry_matrices = matrix_request
 sys.argv = [harness, product, *args]
 runpy.run_path(harness, run_name="__main__")

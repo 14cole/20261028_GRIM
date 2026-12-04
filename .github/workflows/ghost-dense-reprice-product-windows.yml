@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: 92096b328eb95032889672323f3278a7798de2b3
-  RELEASE_LABEL: owned-first-matrix
+  PRODUCT_SHA: 1f64447df3246497b1f5747174db188a50bbd279
+  RELEASE_LABEL: release-first-matrix
   QT_QPA_PLATFORM: offscreen
   OPENBLAS_NUM_THREADS: '4'
   MKL_NUM_THREADS: '4'
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [strip525]
+        case: [strip525, suite]
     steps:
       - uses: actions/checkout@v4
         with:
