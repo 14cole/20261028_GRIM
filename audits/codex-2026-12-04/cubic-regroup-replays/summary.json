@@ -1,0 +1,1839 @@
+{
+  "trials": {
+    "1": {
+      "records": {
+        "host": 1,
+        "before_assembly": 2,
+        "assembly": 2,
+        "near": 512,
+        "far": 912,
+        "dense_far": 96,
+        "inverse_node": 1022,
+        "fresh_inverse": 1,
+        "probe_error": 33,
+        "upgrade": 15,
+        "gmres": 2,
+        "outcome": 1
+      },
+      "returncode": 0,
+      "assembled": [
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TE"
+        },
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TM"
+        }
+      ],
+      "upgrade_decisions": [
+        {
+          "kind": "upgrade",
+          "accepted": true,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        }
+      ],
+      "inverse_build": [
+        {
+          "kind": "fresh_inverse",
+          "tol": 1e-08,
+          "evidence": {}
+        }
+      ],
+      "assembly_evidence": [
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TE",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "0c6ea5c8e94749bd4c50c9ab",
+          "norm": 34.20647455379507
+        },
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TM",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "ccab80413865f14ee6e33aa7",
+          "norm": 64.28206023743608
+        }
+      ],
+      "gmres_inputs": [
+        {
+          "kind": "gmres",
+          "rhs": "506d14e6c081275282bde641",
+          "x": "2fd3c0c69c818e0e4eea6137",
+          "cols": 2,
+          "trans": 0,
+          "tol": 1e-10
+        },
+        {
+          "kind": "gmres",
+          "rhs": "ae0d8116ac8a996497f03d43",
+          "x": "a31d4c20c63faa1dd77324f4",
+          "cols": 2,
+          "trans": 2,
+          "tol": 1e-10
+        }
+      ],
+      "probe_history": [
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 0.00010721312697116734
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.742109319431685e-07
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.67536727450205e-10
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 1.4031229311359132e-12
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.012457542848873888
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.006552051054318489
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.00264482247138613
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0016174085952148406
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0006557196923279356
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0002914740884514559
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0001445268261082915
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 7.460821271190126e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.437965713990823e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 2.1894579577297635e-08
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 9.607655644507259e-09
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.294117858946227e-11
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.340727990061711e-13
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.819580387312214e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.6560296810988052e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.01124587120617778
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.006409866524529284
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0027022897349617578
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0010354494496193425
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0002844822651093216
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0003043422690882658
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.00010153380695838589
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 6.261169846545206e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 2.3272878100085652e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 7.043068479581823e-06
+        }
+      ],
+      "outcome": {
+        "kind": "outcome",
+        "outcome": "exception",
+        "error": "HierarchicalRejected('Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.')",
+        "stack": "Traceback (most recent call last):\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 97, in <module>\n    result=run_fresh(solve_monostatic_rcs_2d_survey,kwargs,opts,'double',False,frequency_workers=1)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 91, in _run\n    result = solve(**dict(arguments, frequencies_ghz=[frequency], progress_callback=report))\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 839, in call\n    return invoke_configured(args,kwargs,admission)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 246, in measured\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 231, in call\n    result = invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 4403, in solve_monostatic_rcs_2d_survey\n    result = solve_monostatic_rcs_2d(\n        geometry_snapshot=geometry_snapshot,\n    ...<12 lines>...\n        solver_method=solver_method,\n    )\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 3512, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2822, in solve_monostatic_rcs_2d_single_polarization\n    rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(\n                                           ~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        operator_cache=shared_operator_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2018, in _solve_robin_bie\n    return _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        obs_order, src_order, condition_diagnostics=condition_diagnostics,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        return_density=False)[:3]\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2188, in _solve_multi_region_indirect\n    return _solve_fields(mesh, matrix, k0, elevations_deg,\n        lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,\n    ...<5 lines>...\n        second_element_mask=mask,\n        adaptive_routes=[(layout['ifaces'][mi]['nodes'], offset) for (mi, _), (offset, _) in layout['dof_map'].items()])\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 1850, in _solve_fields\n    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 154, in __init__\n    super().__init__(operator, *args, storage_budget_bytes=storage_budget_bytes, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 59, in __init__\n    try:self._condition()\n        ~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 255, in _condition\n    return super()._condition()\n           ~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 353, in _condition\n    estimate=norm*float(onenormest(inverse))\n                        ~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/linalg/onenorm.py\", line 89, in onenormest\n    z = np.asarray(operator.rmatmat(signs))\n                   ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 416, in rmatmat\n    Y = self._rmatmat(X)\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 630, in _rmatmat\n    return self.__rmatmat_impl(X)\n           ~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 352, in <lambda>\n    rmatmat=lambda z:rows[:,None]*self.inverse(columns[:,None]*np.asarray(z),trans=2,limit=probe),dtype=complex)\n                                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 225, in inverse\n    x, residual = super().inverse(b, trans, True, limit)\n                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 303, in inverse\n    try:x,residual=self._refine(b,trans)\n                   ~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 212, in _refine\n    x[:,chunk]=self._gmres(b[:,chunk],x[:,chunk],trans)\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 59, in gmres_trace\n    return gmres(self,b,x,trans)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 234, in _gmres\n    raise HierarchicalRejected('Compressed GMRES did not converge within its cap.')\nghost_backend.linalg.hierarchical.HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 7.123553402721882, \"available_limit_gib\": 5.9999998807907104, \"fits\": false, \"system_dofs\": 20079, \"nodes\": 20079, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+        "wall": 268.663443161
+      },
+      "external_peak_gib": 3.5633544921875
+    },
+    "2": {
+      "records": {
+        "host": 1,
+        "before_assembly": 2,
+        "assembly": 2,
+        "near": 512,
+        "far": 912,
+        "dense_far": 96,
+        "inverse_node": 1022,
+        "fresh_inverse": 1,
+        "probe_error": 33,
+        "upgrade": 15,
+        "gmres": 2,
+        "outcome": 1
+      },
+      "returncode": 0,
+      "assembled": [
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TE"
+        },
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TM"
+        }
+      ],
+      "upgrade_decisions": [
+        {
+          "kind": "upgrade",
+          "accepted": true,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        }
+      ],
+      "inverse_build": [
+        {
+          "kind": "fresh_inverse",
+          "tol": 1e-08,
+          "evidence": {}
+        }
+      ],
+      "assembly_evidence": [
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TE",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "0c6ea5c8e94749bd4c50c9ab",
+          "norm": 34.20647455379507
+        },
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TM",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "ccab80413865f14ee6e33aa7",
+          "norm": 64.28206023743608
+        }
+      ],
+      "gmres_inputs": [
+        {
+          "kind": "gmres",
+          "rhs": "506d14e6c081275282bde641",
+          "x": "2fd3c0c69c818e0e4eea6137",
+          "cols": 2,
+          "trans": 0,
+          "tol": 1e-10
+        },
+        {
+          "kind": "gmres",
+          "rhs": "ae0d8116ac8a996497f03d43",
+          "x": "a31d4c20c63faa1dd77324f4",
+          "cols": 2,
+          "trans": 2,
+          "tol": 1e-10
+        }
+      ],
+      "probe_history": [
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 0.00010721312697116734
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.742109319431685e-07
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.67536727450205e-10
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 1.4031229311359132e-12
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.012457542848873888
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.006552051054318489
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.00264482247138613
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0016174085952148406
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0006557196923279356
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0002914740884514559
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0001445268261082915
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 7.460821271190126e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.437965713990823e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 2.1894579577297635e-08
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 9.607655644507259e-09
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.294117858946227e-11
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.340727990061711e-13
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.819580387312214e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.6560296810988052e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.01124587120617778
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.006409866524529284
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0027022897349617578
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0010354494496193425
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0002844822651093216
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0003043422690882658
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.00010153380695838589
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 6.261169846545206e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 2.3272878100085652e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 7.043068479581823e-06
+        }
+      ],
+      "outcome": {
+        "kind": "outcome",
+        "outcome": "exception",
+        "error": "HierarchicalRejected('Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.')",
+        "stack": "Traceback (most recent call last):\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 97, in <module>\n    result=run_fresh(solve_monostatic_rcs_2d_survey,kwargs,opts,'double',False,frequency_workers=1)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 91, in _run\n    result = solve(**dict(arguments, frequencies_ghz=[frequency], progress_callback=report))\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 839, in call\n    return invoke_configured(args,kwargs,admission)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 246, in measured\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 231, in call\n    result = invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 4403, in solve_monostatic_rcs_2d_survey\n    result = solve_monostatic_rcs_2d(\n        geometry_snapshot=geometry_snapshot,\n    ...<12 lines>...\n        solver_method=solver_method,\n    )\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 3512, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2822, in solve_monostatic_rcs_2d_single_polarization\n    rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(\n                                           ~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        operator_cache=shared_operator_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2018, in _solve_robin_bie\n    return _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        obs_order, src_order, condition_diagnostics=condition_diagnostics,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        return_density=False)[:3]\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2188, in _solve_multi_region_indirect\n    return _solve_fields(mesh, matrix, k0, elevations_deg,\n        lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,\n    ...<5 lines>...\n        second_element_mask=mask,\n        adaptive_routes=[(layout['ifaces'][mi]['nodes'], offset) for (mi, _), (offset, _) in layout['dof_map'].items()])\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 1850, in _solve_fields\n    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 154, in __init__\n    super().__init__(operator, *args, storage_budget_bytes=storage_budget_bytes, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 59, in __init__\n    try:self._condition()\n        ~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 255, in _condition\n    return super()._condition()\n           ~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 353, in _condition\n    estimate=norm*float(onenormest(inverse))\n                        ~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/linalg/onenorm.py\", line 89, in onenormest\n    z = np.asarray(operator.rmatmat(signs))\n                   ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 416, in rmatmat\n    Y = self._rmatmat(X)\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 630, in _rmatmat\n    return self.__rmatmat_impl(X)\n           ~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 352, in <lambda>\n    rmatmat=lambda z:rows[:,None]*self.inverse(columns[:,None]*np.asarray(z),trans=2,limit=probe),dtype=complex)\n                                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 225, in inverse\n    x, residual = super().inverse(b, trans, True, limit)\n                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 303, in inverse\n    try:x,residual=self._refine(b,trans)\n                   ~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 212, in _refine\n    x[:,chunk]=self._gmres(b[:,chunk],x[:,chunk],trans)\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 59, in gmres_trace\n    return gmres(self,b,x,trans)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 234, in _gmres\n    raise HierarchicalRejected('Compressed GMRES did not converge within its cap.')\nghost_backend.linalg.hierarchical.HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 7.123553402721882, \"available_limit_gib\": 5.9999998807907104, \"fits\": false, \"system_dofs\": 20079, \"nodes\": 20079, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+        "wall": 262.03328911799997
+      },
+      "external_peak_gib": 3.930469512939453
+    },
+    "3": {
+      "records": {
+        "host": 1,
+        "before_assembly": 2,
+        "assembly": 2,
+        "near": 512,
+        "far": 912,
+        "dense_far": 96,
+        "inverse_node": 1022,
+        "fresh_inverse": 1,
+        "probe_error": 33,
+        "upgrade": 15,
+        "gmres": 2,
+        "outcome": 1
+      },
+      "returncode": 0,
+      "assembled": [
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TE"
+        },
+        {
+          "kind": "before_assembly",
+          "size": 20079,
+          "order": "ef593c086700e48389ef63d7",
+          "coordinates": "0f1c2516ea409bcd8b2259a2",
+          "tol": 1e-12,
+          "pol": "TM"
+        }
+      ],
+      "upgrade_decisions": [
+        {
+          "kind": "upgrade",
+          "accepted": true,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        {
+          "kind": "upgrade",
+          "accepted": false,
+          "tolerance": 1e-10,
+          "pol": "TE",
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3586129792,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        }
+      ],
+      "inverse_build": [
+        {
+          "kind": "fresh_inverse",
+          "tol": 1e-08,
+          "evidence": {}
+        }
+      ],
+      "assembly_evidence": [
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TE",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "0c6ea5c8e94749bd4c50c9ab",
+          "norm": 34.20647455379507
+        },
+        {
+          "kind": "assembly",
+          "n": 20079,
+          "pol": "TM",
+          "tol": 1e-12,
+          "order": "ef593c086700e48389ef63d7",
+          "sampleids": "fa4eb7c66909c533eb9bae48",
+          "samples": "ccab80413865f14ee6e33aa7",
+          "norm": 64.28206023743608
+        }
+      ],
+      "gmres_inputs": [
+        {
+          "kind": "gmres",
+          "rhs": "506d14e6c081275282bde641",
+          "x": "2fd3c0c69c818e0e4eea6137",
+          "cols": 2,
+          "trans": 0,
+          "tol": 1e-10
+        },
+        {
+          "kind": "gmres",
+          "rhs": "ae0d8116ac8a996497f03d43",
+          "x": "a31d4c20c63faa1dd77324f4",
+          "cols": 2,
+          "trans": 2,
+          "tol": 1e-10
+        }
+      ],
+      "probe_history": [
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 0.00010721312697116734
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.742109319431685e-07
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 3.67536727450205e-10
+        },
+        {
+          "tol": 1e-08,
+          "trans": 0,
+          "error": 1.4031229311359132e-12
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.012457542848873888
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.006552051054318489
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.00264482247138613
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0016174085952148406
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0006557196923279356
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0002914740884514559
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 0.0001445268261082915
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 7.460821271190126e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.437965713990823e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.5795176025091872e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 2.1894579577297635e-08
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 9.607655644507259e-09
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 3.294117858946227e-11
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.340727990061711e-13
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 6.819580387312214e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 0,
+          "error": 1.6560296810988052e-15
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.01124587120617778
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.006409866524529284
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0027022897349617578
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0010354494496193425
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0002844822651093216
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.0003043422690882658
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 0.00010153380695838589
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 6.261169846545206e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 2.3272878100085652e-05
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 9.158306564009995e-06
+        },
+        {
+          "tol": 1e-10,
+          "trans": 2,
+          "error": 7.043068479581823e-06
+        }
+      ],
+      "outcome": {
+        "kind": "outcome",
+        "outcome": "exception",
+        "error": "HierarchicalRejected('Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.')",
+        "stack": "Traceback (most recent call last):\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 97, in <module>\n    result=run_fresh(solve_monostatic_rcs_2d_survey,kwargs,opts,'double',False,frequency_workers=1)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 91, in _run\n    result = solve(**dict(arguments, frequencies_ghz=[frequency], progress_callback=report))\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 839, in call\n    return invoke_configured(args,kwargs,admission)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 246, in measured\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 231, in call\n    result = invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 4403, in solve_monostatic_rcs_2d_survey\n    result = solve_monostatic_rcs_2d(\n        geometry_snapshot=geometry_snapshot,\n    ...<12 lines>...\n        solver_method=solver_method,\n    )\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 3512, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2822, in solve_monostatic_rcs_2d_single_polarization\n    rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(\n                                           ~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<5 lines>...\n        operator_cache=shared_operator_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2018, in _solve_robin_bie\n    return _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        obs_order, src_order, condition_diagnostics=condition_diagnostics,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        return_density=False)[:3]\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2188, in _solve_multi_region_indirect\n    return _solve_fields(mesh, matrix, k0, elevations_deg,\n        lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,\n    ...<5 lines>...\n        second_element_mask=mask,\n        adaptive_routes=[(layout['ifaces'][mi]['nodes'], offset) for (mi, _), (offset, _) in layout['dof_map'].items()])\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 1850, in _solve_fields\n    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 154, in __init__\n    super().__init__(operator, *args, storage_budget_bytes=storage_budget_bytes, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 59, in __init__\n    try:self._condition()\n        ~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 255, in _condition\n    return super()._condition()\n           ~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 353, in _condition\n    estimate=norm*float(onenormest(inverse))\n                        ~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/linalg/onenorm.py\", line 89, in onenormest\n    z = np.asarray(operator.rmatmat(signs))\n                   ~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 416, in rmatmat\n    Y = self._rmatmat(X)\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy/sparse/linalg/_interface.py\", line 630, in _rmatmat\n    return self.__rmatmat_impl(X)\n           ~~~~~~~~~~~~~~~~~~~^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 352, in <lambda>\n    rmatmat=lambda z:rows[:,None]*self.inverse(columns[:,None]*np.asarray(z),trans=2,limit=probe),dtype=complex)\n                                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 601, in call\n    return function(factor, *args, **kwargs)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 225, in inverse\n    x, residual = super().inverse(b, trans, True, limit)\n                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 303, in inverse\n    try:x,residual=self._refine(b,trans)\n                   ~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 212, in _refine\n    x[:,chunk]=self._gmres(b[:,chunk],x[:,chunk],trans)\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-04/cubic-regroup-replays/cubic.py\", line 59, in gmres_trace\n    return gmres(self,b,x,trans)\n  File \"/home/runner/work/20261028_GRIM/20261028_GRIM/tools/GHOST/ghost_backend/compressed/factor.py\", line 234, in _gmres\n    raise HierarchicalRejected('Compressed GMRES did not converge within its cap.')\nghost_backend.linalg.hierarchical.HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 7.123553402721882, \"available_limit_gib\": 5.9999998807907104, \"fits\": false, \"system_dofs\": 20079, \"nodes\": 20079, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 7.12 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+        "wall": 258.80108433400005
+      },
+      "external_peak_gib": 3.604076385498047
+    }
+  },
+  "pairs": {
+    "1-2": {
+      "first_differing_record": {
+        "index": 2552,
+        "a_kind": "upgrade",
+        "b_kind": "upgrade",
+        "differing_keys": [
+          "event"
+        ],
+        "a": {
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3584049024,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        },
+        "b": {
+          "event": {
+            "trigger": "more_than_three_refinements",
+            "old_inverse_bytes": 723366248,
+            "phase": "condition_probe",
+            "construction_allowance_bytes": 2170098744,
+            "available_bytes": 3255824256,
+            "accepted": true,
+            "new_inverse_bytes": 750492104,
+            "tolerance": 1e-10
+          }
+        }
+      },
+      "by_kind": {
+        "assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "before_assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "dense_far": {
+          "records_a": 96,
+          "records_b": 96,
+          "differing_records": 0
+        },
+        "far": {
+          "records_a": 912,
+          "records_b": 912,
+          "differing_records": 0
+        },
+        "fresh_inverse": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "gmres": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "host": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "inverse_node": {
+          "records_a": 1022,
+          "records_b": 1022,
+          "differing_records": 0
+        },
+        "near": {
+          "records_a": 512,
+          "records_b": 512,
+          "differing_records": 0
+        },
+        "outcome": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "probe_error": {
+          "records_a": 33,
+          "records_b": 33,
+          "differing_records": 0
+        },
+        "upgrade": {
+          "records_a": 15,
+          "records_b": 15,
+          "differing_records": 15
+        }
+      }
+    },
+    "1-3": {
+      "first_differing_record": {
+        "index": 0,
+        "a_kind": "host",
+        "b_kind": "host",
+        "differing_keys": [
+          "blas"
+        ],
+        "a": {
+          "blas": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+              "version": "0.3.31.188.0",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+              "version": "0.3.30",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            }
+          ]
+        },
+        "b": {
+          "blas": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+              "version": "0.3.30",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+              "version": "0.3.31.188.0",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            }
+          ]
+        }
+      },
+      "by_kind": {
+        "assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "before_assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "dense_far": {
+          "records_a": 96,
+          "records_b": 96,
+          "differing_records": 0
+        },
+        "far": {
+          "records_a": 912,
+          "records_b": 912,
+          "differing_records": 0
+        },
+        "fresh_inverse": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "gmres": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "host": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 1
+        },
+        "inverse_node": {
+          "records_a": 1022,
+          "records_b": 1022,
+          "differing_records": 0
+        },
+        "near": {
+          "records_a": 512,
+          "records_b": 512,
+          "differing_records": 0
+        },
+        "outcome": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "probe_error": {
+          "records_a": 33,
+          "records_b": 33,
+          "differing_records": 0
+        },
+        "upgrade": {
+          "records_a": 15,
+          "records_b": 15,
+          "differing_records": 15
+        }
+      }
+    },
+    "2-3": {
+      "first_differing_record": {
+        "index": 0,
+        "a_kind": "host",
+        "b_kind": "host",
+        "differing_keys": [
+          "blas"
+        ],
+        "a": {
+          "blas": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+              "version": "0.3.31.188.0",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+              "version": "0.3.30",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            }
+          ]
+        },
+        "b": {
+          "blas": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+              "version": "0.3.30",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 4,
+              "prefix": "libscipy_openblas",
+              "filepath": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+              "version": "0.3.31.188.0",
+              "threading_layer": "pthreads",
+              "architecture": "SkylakeX"
+            }
+          ]
+        }
+      },
+      "by_kind": {
+        "assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "before_assembly": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "dense_far": {
+          "records_a": 96,
+          "records_b": 96,
+          "differing_records": 0
+        },
+        "far": {
+          "records_a": 912,
+          "records_b": 912,
+          "differing_records": 0
+        },
+        "fresh_inverse": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "gmres": {
+          "records_a": 2,
+          "records_b": 2,
+          "differing_records": 0
+        },
+        "host": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 1
+        },
+        "inverse_node": {
+          "records_a": 1022,
+          "records_b": 1022,
+          "differing_records": 0
+        },
+        "near": {
+          "records_a": 512,
+          "records_b": 512,
+          "differing_records": 0
+        },
+        "outcome": {
+          "records_a": 1,
+          "records_b": 1,
+          "differing_records": 0
+        },
+        "probe_error": {
+          "records_a": 33,
+          "records_b": 33,
+          "differing_records": 0
+        },
+        "upgrade": {
+          "records_a": 15,
+          "records_b": 15,
+          "differing_records": 15
+        }
+      }
+    }
+  }
+}
