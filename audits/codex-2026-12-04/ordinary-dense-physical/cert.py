@@ -54,8 +54,10 @@ try:
             steps=[dict({k: s.get(k) for k in ("polynomial_degree", "panels", "nodes", "backend", "seconds", "status", "failed_backends", "dense_retry", "error_type", "reason")}, selection=sel(s.get("backend_selection"))) for s in ad.get("steps", [])]),
         selections={k: (sel(v) if isinstance(v, dict) else v) for k, v in m.items() if "select" in k}, certification_solve_order=m.get("certification_solve_order"),
         dense_largest_system=m.get("dense_largest_system"), warnings=m.get("warnings"))
+    rec["dense_mesh_rejections"] = m.get("dense_mesh_rejections")
     np.savez(a.out + ".npz", **{c: np.array([complex(r["rcs_amp_real"], r["rcs_amp_imag"]) for r in result["co_solved_samples"][ch]]) for c, ch in (("TE", "VV"), ("TM", "HH"))})
 except BaseException as exc:
+    rec["dense_mesh_rejections"] = getattr(exc, "dense_mesh_rejections", None)
     rec.update(outcome="raised", error=type(exc).__name__, message=str(exc)[:2500], traceback=traceback.format_exc()[-3500:], diagnostics=getattr(exc, "solver_diagnostics", {}))
 rec["wall_seconds"] = time.monotonic() - T
 Path(a.out + ".json").write_text(json.dumps(rec, indent=1, default=str))
