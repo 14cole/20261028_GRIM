@@ -1,0 +1,9 @@
+# Certified Automatic recovery on the current mesh
+
+Baseline 5d39208. Claude review 7e986f4. Product and validation use the same geometry, frequency, angle set and mesh limits across comparisons. The study starts with knowledge of Claude's reported outcomes.
+
+1. Recompute every stored complex-field comparison for the three 6 GiB recoveries, both successful controls and both refusal controls from the archived files. Record field count, final mesh identity, outcome and any mismatch.
+2. Exercise the production controller on Linux and Windows. Record initial selection, failed stage, actual Dense admission or decline, external process-tree high-water mark, phase at its occurrence, and agreement with a funded same-mesh reference. Count an actual recovery only when the initial mesh has exhausted its admitted Compressed choice and the new code executes Dense. A stock ordinary Dense fallback or an untriggered run is a control.
+3. Near the grant, count every result, including ordinary runs that bypass the new path and refusals after admission. Flag any measured whole-process or Dense-phase memory above the configured grant and distinguish RSS/working set from private commit. Use live guard decisions, observed pressure and accuracy to decide whether to release. Per-mesh forecasts need not equal whole-job peaks.
+4. Trace the hierarchical study separately on repeated commands, with a fresh process for each solve, at least three repeats per new grouping configuration. Record mesh and ordering identity, matrix and inverse fingerprints when available, end result and any same-host variation. Attribute a cause of a publish/stall flip only if controlled evidence distinguishes it. Isolated last-mesh replays omit earlier allocation history.
+5. Keep the candidate out of main pending the platform and memory checks. Preserve explicit backend requests, worker reservations, convergence certification, residual and condition checks.
