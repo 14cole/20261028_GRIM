@@ -1,0 +1,22 @@
+{
+  "files": 73,
+  "bytes": 929447,
+  "sha256": "e04bc79e3be7f4c56da15ea079fe5e5ff8c816cbfd379945cbb1bd73d111f9fa",
+  "original_ordinary_rss_study": "d1a336d",
+  "unguarded_retry_proof": "d7573e8",
+  "whole_process": {
+    "subject": "dd04f00",
+    "study": "be66c36",
+    "run": 47404225153
+  },
+  "request_owned": {
+    "subject": "92096b3",
+    "study": "b0fa315",
+    "run": 47404955963
+  },
+  "product": {
+    "subject": "1f64447",
+    "study": "92fdbd3",
+    "run": 47405382375
+  }
+}

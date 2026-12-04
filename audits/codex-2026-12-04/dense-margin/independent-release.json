@@ -1,0 +1,107 @@
+{
+  "release-5.25": [
+    {
+      "degree": 2,
+      "family": 8.0,
+      "channel": "TE",
+      "external_raw_tree_peak": 4.112255096435547,
+      "external_owned_rss_peak": 4.112255096435547,
+      "decisions": [
+        {
+          "result": "matrix_guard_admitted",
+          "new_gib": 1.4032068252563477,
+          "raw_root_at_check": 1.1213912963867188,
+          "sampled_root": 1.1213912963867188,
+          "baseline": 0.08781051635742188,
+          "priced_baseline": 0.08781051635742188,
+          "owned_rss_plus_new": 2.5245981216430664,
+          "ledger_owned_plus_new": 2.5245981216430664,
+          "charged_beyond_owned_rss_gib": 0.0,
+          "available_for_increment": 4.128608584403992,
+          "stable_ceiling": 5.2499998807907104
+        }
+      ]
+    },
+    {
+      "degree": 3,
+      "family": 8.0,
+      "channel": "TE",
+      "external_raw_tree_peak": 4.9858245849609375,
+      "external_owned_rss_peak": 4.9858245849609375,
+      "decisions": [
+        {
+          "result": "matrix_guard_admitted",
+          "new_gib": 3.1572153568267822,
+          "raw_root_at_check": 1.8147315979003906,
+          "sampled_root": 1.8147315979003906,
+          "baseline": 0.08781051635742188,
+          "priced_baseline": 0.08781051635742188,
+          "owned_rss_plus_new": 4.971946954727173,
+          "ledger_owned_plus_new": 4.971946954727173,
+          "charged_beyond_owned_rss_gib": 0.0,
+          "available_for_increment": 3.43526828289032,
+          "stable_ceiling": 5.2499998807907104
+        }
+      ]
+    }
+  ],
+  "release-4.00": [
+    {
+      "degree": 2,
+      "family": 8.0,
+      "channel": "TE",
+      "external_raw_tree_peak": 2.6779022216796875,
+      "external_owned_rss_peak": 2.6779022216796875,
+      "decisions": [
+        {
+          "result": "matrix_guard_admitted",
+          "new_gib": 1.4032068252563477,
+          "raw_root_at_check": 1.1816673278808594,
+          "sampled_root": 1.1816673278808594,
+          "baseline": 0.08588790893554688,
+          "priced_baseline": 0.08588790893554688,
+          "owned_rss_plus_new": 2.584874153137207,
+          "ledger_owned_plus_new": 2.584874153137207,
+          "charged_beyond_owned_rss_gib": 0.0,
+          "available_for_increment": 2.818332552909851,
+          "stable_ceiling": 3.9999998807907104
+        }
+      ]
+    },
+    {
+      "degree": 2,
+      "family": 4.0,
+      "channel": "TE",
+      "external_raw_tree_peak": 3.62713623046875,
+      "external_owned_rss_peak": 3.62713623046875,
+      "decisions": [
+        {
+          "result": "matrix_guard_refused",
+          "new_gib": 2.669266700744629,
+          "raw_root_at_check": 1.5767593383789062,
+          "sampled_root": 1.5767593383789062,
+          "baseline": 0.08588790893554688,
+          "priced_baseline": 0.08588790893554688,
+          "owned_rss_plus_new": 4.246026039123535,
+          "ledger_owned_plus_new": 4.246026039123535,
+          "charged_beyond_owned_rss_gib": 0.0,
+          "available_for_increment": 2.423240542411804,
+          "stable_ceiling": 3.9999998807907104
+        },
+        {
+          "result": "matrix_guard_admitted",
+          "new_gib": 2.669266700744629,
+          "raw_root_at_check": 0.4327583312988281,
+          "sampled_root": 0.4327545166015625,
+          "baseline": 0.08588790893554688,
+          "priced_baseline": 0.08588790893554688,
+          "owned_rss_plus_new": 3.1020212173461914,
+          "ledger_owned_plus_new": 3.1387033462524414,
+          "charged_beyond_owned_rss_gib": 0.03668212890625,
+          "available_for_increment": 3.530563235282898,
+          "stable_ceiling": 3.9999998807907104
+        }
+      ]
+    }
+  ]
+}
