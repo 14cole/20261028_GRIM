@@ -1,0 +1,63 @@
+"""One certified monostatic job through the shipping entry point. Holds no solver objects; measure RAM from outside.
+
+  python cert.py <root> <geo> <GHz> <out prefix> --budget <GiB> [--mode automatic] [--recovery] [--fixed] [--order-deg D] [--start-coarsening C]
+--recovery  root must be an overlay built by build_overlay*.py; installs its research_recovery module
+--fixed     fixed-mesh survey entry instead (mesh_strategy global, P1), for the spot checks
+"""
+import argparse, json, sys, time, traceback
+from pathlib import Path
+p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
+p.add_argument("--budget", type=float, required=True); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
+p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--start-coarsening", type=float, default=None)
+a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
+import numpy as np
+from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
+from ghost_backend.execution import options as opt
+from ghost_backend.execution.fresh_sweep import run_fresh
+from ghost_backend.linalg.refined_lu import linear_precision
+from ghost_backend.twod.samples import compact_samples
+from ghost_backend.twod import solver as S
+rec = dict(root=a.root, geometry=a.geo, frequency_ghz=a.freq, budget=a.budget, mode=a.mode, recovery=a.recovery, fixed=a.fixed, start_coarsening=a.start_coarsening, progress=[])
+if a.recovery:
+    import research_recovery; research_recovery.install(rec)
+if a.order_deg is not None:                       # explicit regrouped control, same rule as regroup.py
+    from types import FunctionType
+    from ghost_backend.linalg import hierarchical as h
+    from ghost_backend.compressed import hmatrix as hm
+    old = h.spatial_order; g = dict(old.__globals__); split = FunctionType(old.__code__, g, old.__name__, old.__defaults__, old.__closure__); g["spatial_order"] = split
+    def rot(xy, ids, leaf=128):
+        c = np.array(xy, copy=True); t = np.deg2rad(a.order_deg); c[:, :2] = c[:, :2] @ np.array([[np.cos(t), np.sin(t)], [-np.sin(t), np.cos(t)]]); return split(c, ids, leaf)
+    hm.spatial_order = h.spatial_order = rot
+if a.start_coarsening is not None:               # reference runs only: start the controller on the mesh family a recovered job ended on
+    from ghost_backend.twod import adaptive_geometry as ag
+    ag.initial_coarsening = lambda snapshot: float(a.start_coarsening)
+T = time.monotonic()
+def progress(done, total, message):
+    m = str(message)
+    if not any(k in m for k in ("solved", "deg")) and (not rec["progress"] or rec["progress"][-1][1] != m[:160]): rec["progress"].append([round(time.monotonic() - T, 1), m[:160]])
+kwargs = dict(geometry_snapshot=build_geometry_snapshot(*parse_geometry(Path(a.geo).read_text())), frequencies_ghz=[a.freq] + ([a.extra_freq] if a.extra_freq else []), elevations_deg=[float(x) for x in range(0, 360, 2)],
+              geometry_units="meters", progress_callback=progress)
+base = dict(opt.EFFICIENT_DEFAULTS, factorization=a.mode, ram_budget_gib=a.budget)
+if a.fixed: base.update(mesh_strategy="global", basis_order=1, mesh_grading=False)
+options = opt.validate_options(base); solve = S.solve_monostatic_rcs_2d_survey if a.fixed else S.solve_monostatic_rcs_2d_certified
+try:
+    with opt.cpu_allocation_scope(4), opt.execution_scope(options, limit_blas=True), linear_precision("double"), compact_samples():
+        result = run_fresh(solve, kwargs, options, "double", not a.fixed, frequency_workers=1)
+    m = result["metadata"]; ad = m.get("adaptive_mesh") or {}
+    def sel(s):
+        s = s or {}; return {k: s.get(k) for k in ("selected", "initial_selection", "retry_order", "failed_attempts", "selection_context", "reason", "dense_peak_gib", "admission_budget_gib") if k in s}
+    rec.update(outcome="published", quality_gate=(m.get("quality_gate") or {}).get("passed"), condition_est_max=m.get("condition_est_max"), residual_norm_max=m.get("residual_norm_max"),
+        linear_backend=m.get("linear_backend"), panel_count=m.get("panel_count"), linear_node_count=m.get("linear_node_count"), polynomial_degree=m.get("polynomial_degree"),
+        published_mesh=m.get("published_mesh"), mesh_strategy_used=m.get("mesh_strategy_used"), mesh_convergence_certified=m.get("mesh_convergence_certified"),
+        mesh_convergence={k: (m.get("mesh_convergence") or {}).get(k) for k in ("passed", "reason", "max_abs_db", "complex_max_normalized", "violations")},
+        adaptive=dict(used=ad.get("used"), reason=ad.get("reason"), strategy=ad.get("strategy"), fallback=ad.get("fallback"), final_backend=ad.get("final_backend"),
+            steps=[dict({k: s.get(k) for k in ("polynomial_degree", "panels", "nodes", "backend", "seconds", "status", "failed_backends", "error_type", "reason", "dense_retry")}, selection=sel(s.get("backend_selection"))) for s in ad.get("steps", [])]),
+        selections={k: (sel(v) if isinstance(v, dict) else v) for k, v in m.items() if "select" in k}, certification_solve_order=m.get("certification_solve_order"),
+        dense_largest_system=m.get("dense_largest_system"), warnings=m.get("warnings"))
+    np.savez(a.out + ".npz", **{c: np.array([complex(r["rcs_amp_real"], r["rcs_amp_imag"]) for r in result["co_solved_samples"][ch]]) for c, ch in (("TE", "VV"), ("TM", "HH"))}, freq=np.array([r.get("frequency_ghz", np.nan) for r in result["co_solved_samples"]["VV"]], float))
+except BaseException as exc:
+    rec.update(outcome="raised", error=type(exc).__name__, message=str(exc)[:2500], traceback=traceback.format_exc()[-3500:], diagnostics=getattr(exc, "solver_diagnostics", {}))
+rec["wall_seconds"] = time.monotonic() - T
+Path(a.out + ".json").write_text(json.dumps(rec, indent=1, default=str))
+steps = [(s["polynomial_degree"], s["panels"], s["nodes"], s["backend"], s["status"], [f.get("backend") for f in s["failed_backends"] or []]) for s in (rec.get("adaptive") or {}).get("steps", [])]
+print(a.out, rec["outcome"], rec.get("error", ""), str(rec.get("message", ""))[:260], "| %.0f s" % rec["wall_seconds"], rec.get("linear_backend"), "panels", rec.get("panel_count"), "cert", rec.get("mesh_convergence_certified"), steps)
