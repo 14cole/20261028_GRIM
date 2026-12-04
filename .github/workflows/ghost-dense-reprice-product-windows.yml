@@ -1,0 +1,63 @@
+name: Certified Dense recovery on Windows
+on:
+  push:
+    branches: [codex/ghost-certified-dense-reprice-windows-2026-12-04]
+    paths:
+      - .github/workflows/ghost-dense-reprice-product-windows.yml
+      - audits/codex-2026-12-04/dense-reprice-windows/*.py
+permissions:
+  contents: read
+env:
+  PRODUCT_SHA: 5d39208da8635c4390de291b92991aed0ff39937
+  RELEASE_LABEL: stock
+  QT_QPA_PLATFORM: offscreen
+  OPENBLAS_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  OMP_NUM_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTHONUTF8: '1'
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+jobs:
+  native:
+    name: ${{ matrix.case }} Windows
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [strip525, chevron6, suite, funded-strip]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          sparse-checkout: audits/codex-2026-12-04/dense-reprice-windows
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: ${{ env.PRODUCT_SHA }}
+      - uses: actions/checkout@v4
+        with:
+          path: study
+          ref: b25a308068135c79c6cefb19c9472f11920cb38e
+          sparse-checkout: audits/claude-2026-12-04/certified-retry
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: product/requirements.txt
+      - name: Install pinned Windows requirements
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r product/requirements.txt
+      - name: Run packaged Windows product
+        run: python evidence/audits/codex-2026-12-04/dense-reprice-windows/job.py ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dense-reprice-${{ env.RELEASE_LABEL }}-${{ matrix.case }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
