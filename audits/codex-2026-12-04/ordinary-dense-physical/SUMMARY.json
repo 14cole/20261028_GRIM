@@ -1,0 +1,317 @@
+[
+  {
+    "stage": "PR 31 before ordinary fix",
+    "case": "stock-pentagon525",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "refused",
+    "panels": null,
+    "wall": 2264.059457096,
+    "peak": 5.366710662841797,
+    "commit": null,
+    "te": null,
+    "tm": null,
+    "condition": null,
+    "residual": null,
+    "release": [],
+    "spool_fail": [
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TM"
+        },
+        5.159088134765625,
+        "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        5.366603851318359,
+        "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      ]
+    ]
+  },
+  {
+    "stage": "Ordinary guard A",
+    "case": "candidate-pentagon525-a",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "certified",
+    "panels": 4856,
+    "wall": 475.744042428,
+    "peak": 4.978725433349609,
+    "commit": null,
+    "te": 6.4496944693325985e-16,
+    "tm": 1.1198641296402992e-15,
+    "condition": 7940.632000357812,
+    "residual": 1.0170746942484492e-15,
+    "release": [],
+    "spool_fail": []
+  },
+  {
+    "stage": "Ordinary guard B",
+    "case": "candidate-pentagon525-b",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "certified",
+    "panels": 4856,
+    "wall": 465.9378105,
+    "peak": 4.3180084228515625,
+    "commit": null,
+    "te": 6.4496944693325985e-16,
+    "tm": 1.1198641296402992e-15,
+    "condition": 7940.632000357812,
+    "residual": 9.242593133604186e-16,
+    "release": [
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        2.044536590576172
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        0.35015869140625
+      ]
+    ],
+    "spool_fail": []
+  },
+  {
+    "stage": "Integrated",
+    "case": "final-pentagon525",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "certified",
+    "panels": 4856,
+    "wall": 618.172568274,
+    "peak": 5.015617370605469,
+    "commit": null,
+    "te": 6.4496944693325985e-16,
+    "tm": 1.1198641296402992e-15,
+    "condition": 7940.632000357812,
+    "residual": 1.0613684703178415e-15,
+    "release": [],
+    "spool_fail": []
+  },
+  {
+    "stage": "Ordinary guard, Windows",
+    "case": "windows-pentagon525",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "certified",
+    "panels": 4856,
+    "wall": 802.359,
+    "peak": 3.7137107849121094,
+    "commit": 4.096343994140625,
+    "te": 2.807094351298706e-14,
+    "tm": 2.8195202640617503e-14,
+    "condition": 7940.632000358568,
+    "residual": 1.2317138585466931e-15,
+    "release": [],
+    "spool_fail": []
+  },
+  {
+    "stage": "Integrated, Windows",
+    "case": "windows-final-pentagon525",
+    "shape": "pentagon",
+    "grant": 5.25,
+    "outcome": "certified",
+    "panels": 4856,
+    "wall": 676.656,
+    "peak": 3.7087669372558594,
+    "commit": 4.095760345458984,
+    "te": 2.7869220164056923e-14,
+    "tm": 2.795194796526908e-14,
+    "condition": 7940.632000357696,
+    "residual": 9.28306484359977e-16,
+    "release": [],
+    "spool_fail": []
+  },
+  {
+    "stage": "PR 31 before ordinary fix",
+    "case": "stock-strip495",
+    "shape": "strip",
+    "grant": 4.95,
+    "outcome": "refused",
+    "panels": null,
+    "wall": 1228.492252995,
+    "peak": 5.295799255371094,
+    "commit": null,
+    "te": null,
+    "tm": null,
+    "condition": null,
+    "residual": null,
+    "release": [],
+    "spool_fail": [
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        5.12481689453125,
+        "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        5.295692443847656,
+        "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 2,
+          "hp": 4.0,
+          "pol": "TE"
+        },
+        4.9367523193359375,
+        "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      ]
+    ]
+  },
+  {
+    "stage": "Ordinary guard",
+    "case": "candidate-strip495",
+    "shape": "strip",
+    "grant": 4.95,
+    "outcome": "certified",
+    "panels": 4852,
+    "wall": 500.326632887,
+    "peak": 4.172168731689453,
+    "commit": null,
+    "te": 1.6066988565707617e-16,
+    "tm": 5.679990968969989e-16,
+    "condition": 10227.126967836166,
+    "residual": 1.351780972261217e-15,
+    "release": [
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        1.8829536437988281
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 3,
+          "hp": 8.0,
+          "pol": "TE"
+        },
+        0.38234710693359375
+      ]
+    ],
+    "spool_fail": []
+  },
+  {
+    "stage": "Ordinary guard",
+    "case": "candidate-strip400",
+    "shape": "strip",
+    "grant": 4.0,
+    "outcome": "refused",
+    "panels": null,
+    "wall": 560.104807833,
+    "peak": 3.6531143188476562,
+    "commit": null,
+    "te": null,
+    "tm": null,
+    "condition": null,
+    "residual": null,
+    "release": [
+      [
+        {
+          "mode": "dense",
+          "p": 2,
+          "hp": 4.0,
+          "pol": "TE"
+        },
+        1.462371826171875
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 2,
+          "hp": 4.0,
+          "pol": "TE"
+        },
+        0.4459419250488281
+      ]
+    ],
+    "spool_fail": []
+  },
+  {
+    "stage": "Integrated",
+    "case": "final-strip400",
+    "shape": "strip",
+    "grant": 4.0,
+    "outcome": "refused",
+    "panels": null,
+    "wall": 559.122586989,
+    "peak": 3.648590087890625,
+    "commit": null,
+    "te": null,
+    "tm": null,
+    "condition": null,
+    "residual": null,
+    "release": [
+      [
+        {
+          "mode": "dense",
+          "p": 2,
+          "hp": 4.0,
+          "pol": "TE"
+        },
+        1.6258811950683594
+      ],
+      [
+        {
+          "mode": "dense",
+          "p": 2,
+          "hp": 4.0,
+          "pol": "TE"
+        },
+        0.428985595703125
+      ]
+    ],
+    "spool_fail": []
+  },
+  {
+    "stage": "Ordinary guard",
+    "case": "candidate-chev600",
+    "shape": "chevron",
+    "grant": 6.0,
+    "outcome": "certified",
+    "panels": 4824,
+    "wall": 254.306099709,
+    "peak": 2.3419342041015625,
+    "commit": null,
+    "te": 1.0112199780526717e-13,
+    "tm": 5.045710208865392e-13,
+    "condition": 10504.592974971785,
+    "residual": 2.647365398250489e-13,
+    "release": [],
+    "spool_fail": []
+  }
+]
