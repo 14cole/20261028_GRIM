@@ -4,6 +4,7 @@
 --recovery  root must be an overlay built by build_overlay*.py; installs its research_recovery module
 --fixed     fixed-mesh survey entry instead (mesh_strategy global, P1), for the spot checks
 """
+import os
 import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
@@ -37,7 +38,7 @@ def progress(done, total, message):
     if not any(k in m for k in ("solved", "deg")) and (not rec["progress"] or rec["progress"][-1][1] != m[:160]): rec["progress"].append([round(time.monotonic() - T, 1), m[:160]])
 kwargs = dict(geometry_snapshot=build_geometry_snapshot(*parse_geometry(Path(a.geo).read_text())), frequencies_ghz=[a.freq], elevations_deg=[float(x) for x in range(0, 360, 2)],
               geometry_units="meters", progress_callback=progress)
-base = dict(opt.EFFICIENT_DEFAULTS, factorization=a.mode, ram_budget_gib=a.budget,assembly_threads=4)
+base = dict(opt.EFFICIENT_DEFAULTS, factorization=a.mode, ram_budget_gib=a.budget,assembly_threads=4,dense_residual_storage=os.environ['DENSE_STORAGE'])
 if a.fixed: base.update(mesh_strategy="global", basis_order=1, mesh_grading=False)
 options = opt.validate_options(base); solve = S.solve_monostatic_rcs_2d_survey if a.fixed else S.solve_monostatic_rcs_2d_certified
 try:

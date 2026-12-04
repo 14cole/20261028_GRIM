@@ -1,4 +1,5 @@
 """Rebuild request and exact-mesh forecasts without allocating field operators."""
+import os
 import argparse
 import json
 from pathlib import Path
@@ -17,11 +18,14 @@ from ghost_backend.execution.selection import select_backend
 from ghost_backend.linalg.refined_lu import linear_precision
 from ghost_backend.twod.samples import compact_samples
 snapshot=build_geometry_snapshot(*parse_geometry(a.geometry.read_text()))
-options=opt.validate_options(dict(opt.EFFICIENT_DEFAULTS,factorization='automatic',ram_budget_gib=a.budget,assembly_threads=4))
+options=opt.validate_options(dict(opt.EFFICIENT_DEFAULTS,factorization='automatic',ram_budget_gib=a.budget,assembly_threads=4,dense_residual_storage=os.environ['DENSE_STORAGE']))
 args=dict(geometry_snapshot=snapshot, frequencies_ghz=[a.ghz],elevations_deg=list(range(0,360,2)), geometry_units='meters')
 def run(snapshot,degree):
     xs=options if not degree else dict(options,mesh_strategy='local',basis_order=degree)
-    f=select_backend(dict(args,geometry_snapshot=snapshot),xs,certified=not degree)
+    try:
+        f=select_backend(dict(args,geometry_snapshot=snapshot),xs,certified=not degree)
+    except MemoryError as error:
+        return dict(refused=str(error))
     rows=[]
     for row in f['meshes']:
         d=row['backend_memory_plans']['dense']
@@ -37,4 +41,6 @@ with opt.cpu_allocation_scope(4),opt.execution_scope(options,limit_blas=True),li
             snapresults[f'coarsening{int(c)}_p{d}']=run(snap,d)
 if a.out: a.out.write_text(json.dumps(snapresults,indent=2))
 for label,f in snapresults.items():
+    if 'refused' in f:
+        print(label, f);continue
     print(label,f['selected'],f['retry_order'],f['ranking'],[(row['degree'],row['pol'],row['unknowns'],row['peaks'],row['storage']) for row in f['rows']])
