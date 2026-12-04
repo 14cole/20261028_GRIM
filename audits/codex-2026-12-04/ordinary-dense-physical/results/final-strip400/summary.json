@@ -1,0 +1,11 @@
+{
+  "outcome": "raised",
+  "message": "No compatible backend fits the 4.00 GiB solve budget (dense 24.73 GiB, compressed 8.24 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: No compatible backend fits the 4.00 GiB solve budget (dense 7.74 GiB, compressed 4.31 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 8): Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap.",
+  "panel_count": null,
+  "linear_node_count": null,
+  "polynomial_degree": null,
+  "quality_gate": null,
+  "mesh_convergence_certified": null,
+  "tree_peak_gib": 3.648590087890625,
+  "seconds": 559.122586989
+}
