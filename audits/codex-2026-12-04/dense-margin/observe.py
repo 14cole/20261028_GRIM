@@ -82,10 +82,10 @@ def qualify(mesh, infos, notices):
 solver._qualify_panel_lengths = qualify
 # Record each actual pre-allocation decision in the experimental product, including
 # a failed first check and the second decision after the optional heap release.
-base_reload = memory_budget.MemoryBudget.require_reload
+base_reload = memory_budget.MemoryBudget.require_additional
 @wraps(base_reload)
-def trace_reload(ledger, amount, context="Compressed spool reload", *args, **kwargs):
-    if context != "New Dense recovery matrix allocation":
+def trace_reload(ledger, amount, context, *args, **kwargs):
+    if context != "New regional Dense recovery matrix allocation":
         return base_reload(ledger, amount, context, *args, **kwargs)
     def ledger_receipt():
         # Read the actual completed check; do not query live admission again.
@@ -95,7 +95,7 @@ def trace_reload(ledger, amount, context="Compressed spool reload", *args, **kwa
                     process_sample=list(ledger.last_process_sample),
                     shared_process=ledger.shared_process,worker_physical_commit_gib=list(ledger.worker_ownership),
                     numeric_gib=ledger.last.get("owned_numeric_gib"),
-                    owned_plus_new_gib=decision.get("reserved_usage_after_reload_gib"),
+                    owned_plus_new_gib=decision.get("reserved_usage_after_allocation_gib"),
                     ceiling_gib=ledger.last.get("stable_reservation_gib"),
                     additional_allowed_gib=decision.get("limit_gib"),context=decision.get("context"))
     emit("matrix_guard_check", bytes=int(amount), include_priced_baseline=kwargs.get("include_priced_baseline",False),
@@ -107,7 +107,7 @@ def trace_reload(ledger, amount, context="Compressed spool reload", *args, **kwa
         raise
     emit("matrix_guard_admitted", bytes=int(amount),ledger=ledger_receipt())
     return result
-memory_budget.MemoryBudget.require_reload = trace_reload
+memory_budget.MemoryBudget.require_additional = trace_reload
 emit("runner_start")
 sys.argv = [driver, product, *args]
 try:

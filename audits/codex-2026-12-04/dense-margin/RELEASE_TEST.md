@@ -1,0 +1,3 @@
+# Product checkout acceptance test
+
+Test exactly 1f64447df3246497b1f5747174db188a50bbd279. Full fresh-process public certified Automatic runs, previously specified strip, grants 4.00 and 5.25 GiB, no injected stall or outcome. Observe the release's require_additional call under New regional Dense recovery matrix allocation, record the actual reserved_usage_after_allocation_gib decision and its process/accounted baseline. Keep the predeclared 1e-9 threshold against the same-mesh, same-angle funded fields for both channels. Compare with the original 4.00 GiB product that exceeded its grant and report any attempt, refusal, or remaining RSS overshoot.

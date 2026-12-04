@@ -1,7 +1,7 @@
-name: Public request-owned matrix residency on original and finer recovery
+name: Public product matrix-admission acceptance on original and finer recovery
 on:
   push:
-    branches: [codex/ghost-dense-reprice-owned-matrix-measure-2026-12-04]
+    branches: [codex/ghost-dense-reprice-integration-validation-2026-12-04]
 concurrency:
   group: ghost-dense-margin-${{ github.sha }}
   cancel-in-progress: true
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 92096b328eb95032889672323f3278a7798de2b3
+          ref: 1f64447df3246497b1f5747174db188a50bbd279
           path: subject
       - uses: actions/setup-python@v5
         with:
@@ -41,6 +41,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: owned-${{ matrix.grant }}
+          name: release-${{ matrix.grant }}
           path: results/
           retention-days: 14
