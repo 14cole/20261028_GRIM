@@ -7,6 +7,7 @@ from ghost_backend.execution.options import execution_scope, validate_options
 from ghost_backend.execution.runtime import ScopedValue
 from ghost_backend.execution.policy import MODEL, BACKENDS, relative_cost, rank_candidates, ranking_reason, work_threads
 
+DENSE_RETRY_CONTEXT = 'remaining_dense_on_stalled_mesh'
 _BATCH_SELECTION = ScopedValue('ghost_batch_backend_selection', default=None)
 _REQUEST_SELECTION = ScopedValue('ghost_request_backend_selection', default=None)
 
@@ -44,6 +45,11 @@ def batch_selection_scope(value):
     return _BATCH_SELECTION.override(value)
 
 
+def dense_retry_active():
+    forecast = _REQUEST_SELECTION.get()
+    return forecast is not None and forecast.get('selection_context') == DENSE_RETRY_CONTEXT
+
+
 def current_batch_selection():
     value = _BATCH_SELECTION.get()
     return dict(value) if value is not None else None
@@ -79,7 +85,7 @@ def dense_retry_selection(arguments, options):
             if not writable:
                 raise MemoryError(f'Explicit Dense disk residual storage is unavailable: {reason}')
     retry.update(selected='dense', retry_order=[], ranking=ranking,
-                 selection_context='remaining_dense_on_stalled_mesh')
+                 selection_context=DENSE_RETRY_CONTEXT)
     return retry
 
 

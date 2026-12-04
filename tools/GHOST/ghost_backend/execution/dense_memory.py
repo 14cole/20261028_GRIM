@@ -181,6 +181,27 @@ def factor_workspace(dofs):
     return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
 
 
+def admit_regional_retry_matrices(dofs, count=1):
+    """Admit newly allocated regional system arrays on the current-mesh Dense recovery."""
+    from ghost_backend.execution.selection import dense_retry_active
+    if not dense_retry_active():
+        return
+    from ghost_backend.execution.memory_budget import current
+    from ghost_backend.execution.memory import release_free_heap
+    ledger = current()
+    if ledger is None:
+        raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
+    size = 16 * dofs * dofs * count
+    context = 'New regional Dense recovery matrix allocation'
+    try:
+        ledger.require_additional(size, context, include_priced_baseline=True)
+        return
+    except MemoryError:
+        pass
+    release_free_heap()
+    ledger.require_additional(size, context, include_priced_baseline=True)
+
+
 def admit_spool(matrix):
     """Recheck current RAM before overwriting the only in-memory original."""
     plan = current(len(matrix))
