@@ -1,0 +1,2 @@
+Starting one research recovery after Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 2
+results/pent500_6_codex published   | 2150 s cpu_hmatrix panels 6693 cert True [(2, None, None, 'compressed', 'failed', []), (2, 6693, 13386, 'compressed', None, []), (3, 6693, 20079, 'compressed', None, [])]

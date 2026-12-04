@@ -1,0 +1,2 @@
+Starting one research regrouped retry after Compressed GMRES did not converge within its cap. Dense override for this mesh at angle ba
+results/pent500_6_inner published   | 1236 s cpu_hmatrix panels 6693 cert True [(2, None, None, 'compressed', 'failed', []), (2, 6693, 13386, 'dense', None, ['compressed']), (3, 6693, 20079, 'compressed', None, ['compressed'])]
