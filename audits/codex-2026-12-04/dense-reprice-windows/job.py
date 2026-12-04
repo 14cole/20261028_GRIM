@@ -45,32 +45,36 @@ def observe(command):
     proc = psutil.Process(process.pid)
     with (OUT/'tree-rss.csv').open('w', newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(('time_ns','rss_bytes'))
+        writer.writerow(('time_ns','working_set_bytes','private_committed_bytes'))
         while process.poll() is None:
-            total = 0
+            total = private = 0
             try:
                 for child in [proc] + proc.children(recursive=True):
                     try:
-                        total += child.memory_info().rss
+                        m = child.memory_info()
+                        total += m.rss
+                        private += m.private
                     except psutil.Error:
                         pass
             except psutil.Error:
                 pass
-            point = (time.time_ns(), total)
+            point = (time.time_ns(), total, private)
             writer.writerow(point)
             rows.append(point)
             time.sleep(0.05)
     info = dict(exit_code=process.returncode, wall_seconds=time.perf_counter()-started,
-                peak_tree_gib=max(r for _,r in rows) / 2**30)
+                peak_tree_gib=max(r for _,r,_ in rows) / 2**30,
+                peak_private_committed_gib=max(p for _,_,p in rows) / 2**30)
     phase_file = OUT/'job.phases.jsonl'
     if phase_file.exists():
         phases = [json.loads(l) for l in phase_file.read_text().splitlines()]
         info['phases'] = []
         for start,end in zip(phases[::2], phases[1::2]):
             assert start['event']=='start' and end['event']=='end'
-            samples = [r for t,r in rows if start['time_ns'] <= t <= end['time_ns']]
+            samples = [(r,p) for t,r,p in rows if start['time_ns'] <= t <= end['time_ns']]
             info['phases'].append(dict(**start, seconds=(end['time_ns']-start['time_ns'])/1e9,
-                                       peak_tree_gib=max(samples, default=0)/2**30))
+                                       peak_tree_gib=max((r for r,_ in samples), default=0)/2**30,
+                                       peak_private_committed_gib=max((p for _,p in samples), default=0)/2**30))
     write('cost.json', info)
     assert process.returncode==0
 
@@ -105,7 +109,19 @@ def main(case):
                 assert all(a[k].shape==b[k].shape==(180,) for k in ('TE','TM'))
                 summary['reference_errors']={k:float(np.max(np.abs(a[k]-b[k]))/np.max(np.abs(b[k]))) for k in ('TE','TM')}
         assert job['quality_gate'] and job['mesh_convergence_certified']
+    attempts_file = OUT/'job.attempts.json'
+    attempts = json.loads(attempts_file.read_text()) if attempts_file.exists() else []
+    retries = [r['dense_retry'] for r in attempts if r.get('dense_retry')]
+    summary['reprice_admissions'] = retries
     write('summary.json',summary)
+    # Input and predictions set before the first Windows job completed.
+    if os.environ['RELEASE_LABEL'] == 'candidate':
+        assert job['outcome'] == 'published', job.get('message')
+        assert same and max(summary['reference_errors'].values()) < 1e-9, summary
+        if case == 'strip525':
+            assert any(r.get('status')=='admitted' for r in retries), 'Candidate fallback did not activate'
+        elif case == 'chevron6':
+            assert not retries, 'Unexpected Dense reprice on already-successful control'
 
 if __name__ == '__main__':
     main(sys.argv[1])

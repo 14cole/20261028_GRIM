@@ -50,5 +50,21 @@ def measured_solve(*args, **kwargs):
         record("end", info)
 
 solver.solve_monostatic_rcs_2d = measured_solve
+# Claude's cert.py deliberately retains only a subset of public metadata.
+# Capture the product's new per-mesh recovery diagnostics alongside it.
+from ghost_backend.execution import fresh_sweep
+original_run = fresh_sweep.run_fresh
+
+@functools.wraps(original_run)
+def measured_run(*args, **kwargs):
+    result = original_run(*args, **kwargs)
+    ad = result["metadata"].get("adaptive_mesh") or {}
+    rows = [{k: row.get(k) for k in ("polynomial_degree", "coarsening","panels", "nodes", "backend", "status",
+                                      "dense_retry", "angle_batch_size", "failed_backends")}
+            for row in ad.get("steps", [])]
+    out.with_suffix(".attempts.json").write_text(json.dumps(rows, indent=2, default=str))
+    return result
+
+fresh_sweep.run_fresh = measured_run
 sys.argv = [harness, product, *args]
 runpy.run_path(harness, run_name="__main__")
