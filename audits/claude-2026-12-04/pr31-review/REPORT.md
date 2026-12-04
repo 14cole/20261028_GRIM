@@ -72,7 +72,7 @@ No refusal became a publication.
 On this job Dense is already in the admitted list, so the new recovery is not involved. Every lost run failed in the
 ordinary cubic Dense fallback with "Dense disk residual workspace no longer fits the remaining solve RAM budget"
 (recorded by `--trace`). The controller then restarted finer, and the request ran a second time, which is why lost
-runs take three times as long. Published runs are bit-identical to each other in outcome and mesh.
+runs take three times as long. The two published runs (one stock, one product) end on the same 4,856-panel mesh and agree to 4.1e-16.
 
 Two consequences:
 
