@@ -87,13 +87,25 @@ base_reload = memory_budget.MemoryBudget.require_reload
 def trace_reload(ledger, amount, context="Compressed spool reload", *args, **kwargs):
     if context != "New Dense recovery matrix allocation":
         return base_reload(ledger, amount, context, *args, **kwargs)
-    emit("matrix_guard_check", bytes=int(amount), whole_process=kwargs.get("whole_process",False))
+    def ledger_receipt():
+        # Read the actual completed check; do not query live admission again.
+        decision = ledger.events[-1] if ledger.events and ledger.events[-1].get("context")==context else {}
+        return dict(baseline_rss=ledger.baseline_rss, baseline_private=ledger.baseline_private,
+                    priced_baseline=(ledger.plan or {}).get("process_baseline_bytes",0),
+                    process_sample=list(ledger.last_process_sample),
+                    shared_process=ledger.shared_process,worker_physical_commit_gib=list(ledger.worker_ownership),
+                    numeric_gib=ledger.last.get("owned_numeric_gib"),
+                    owned_plus_new_gib=decision.get("reserved_usage_after_reload_gib"),
+                    ceiling_gib=ledger.last.get("stable_reservation_gib"),
+                    additional_allowed_gib=decision.get("limit_gib"),context=decision.get("context"))
+    emit("matrix_guard_check", bytes=int(amount), include_priced_baseline=kwargs.get("include_priced_baseline",False),
+         baseline_rss=ledger.baseline_rss,priced_baseline=(ledger.plan or {}).get("process_baseline_bytes",0))
     try:
         result=base_reload(ledger, amount, context, *args, **kwargs)
     except MemoryError as exc:
-        emit("matrix_guard_refused", bytes=int(amount), reason=str(exc))
+        emit("matrix_guard_refused", bytes=int(amount), reason=str(exc), ledger=ledger_receipt())
         raise
-    emit("matrix_guard_admitted", bytes=int(amount))
+    emit("matrix_guard_admitted", bytes=int(amount),ledger=ledger_receipt())
     return result
 memory_budget.MemoryBudget.require_reload = trace_reload
 emit("runner_start")
