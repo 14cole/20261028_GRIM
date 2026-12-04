@@ -1,0 +1,77 @@
+{
+  "product": "be90297af42a85abd40644fa5adbff9c865e777d",
+  "head": "5726e794da333d6af8dca69161e5a12f1479df0d",
+  "archive_sha256": "5f2d61c7af33ee359c738c86ebab533809736b921cb093706642bff945540728",
+  "artifacts": [
+    {
+      "file": "dense-reprice-candidate-chevron6.zip",
+      "sha256": "sha256:b950c06e7977c199aef01a858b7086d24420d1705496cee3f1637940241fc7a6",
+      "actions_run": 47397899313
+    },
+    {
+      "file": "dense-reprice-candidate-strip525.zip",
+      "sha256": "sha256:3e817849fa5feb930e46a225bdc7db992bb9fb328c8107a3b308e15c9b06fdc0",
+      "actions_run": 47397899313
+    },
+    {
+      "file": "dense-reprice-candidate-suite.zip",
+      "sha256": "sha256:0f45312084e58495c5862fe7015ee6fe0c56f73b4c60984a2c60ea3f2aa542a8",
+      "actions_run": 47397899313
+    },
+    {
+      "file": "dense-reprice-final-strip525.zip",
+      "sha256": "sha256:2b62dba2a89b7c637fe2d7cd4db1a56298a64a3e53185f2c41268e4cfa0692fe",
+      "actions_run": 47398170874
+    },
+    {
+      "file": "dense-reprice-final-suite.zip",
+      "sha256": "sha256:66a1e4f86b8443409e5a8971dfe4d43af9a9b698a81d353d1ac016795394eda6",
+      "actions_run": 47398170874
+    },
+    {
+      "file": "dense-reprice-public-entry-chevron6.zip",
+      "sha256": "sha256:df9b10094c20c8fd76c7dec44364afbb12a23b561c42ca0298112f0036bdfb64",
+      "actions_run": 47399372323
+    },
+    {
+      "file": "dense-reprice-public-entry-strip525.zip",
+      "sha256": "sha256:62e50134de85b38f27966b15139cbeedf3f7b67d81b6add5cc4d5924f4cbd366",
+      "actions_run": 47399372323
+    },
+    {
+      "file": "dense-reprice-public-entry-suite.zip",
+      "sha256": "sha256:4e0d7d2491ef50af050047bd062a64f90d967e0646be053ecb10788f6ca3a52e",
+      "actions_run": 47399372323
+    },
+    {
+      "file": "dense-reprice-reviewed-strip525.zip",
+      "sha256": "sha256:6e0d8c84773b5ca8dd2948570aa961e02c43ebb5937c568656ca9f29d6fd2c3d",
+      "actions_run": 47398655902
+    },
+    {
+      "file": "dense-reprice-reviewed-suite.zip",
+      "sha256": "sha256:ad5276f86fe498943df312d859e6d35d7be23beae09e84b708db5acb6c9628bb",
+      "actions_run": 47398655902
+    },
+    {
+      "file": "dense-reprice-stock-chevron6.zip",
+      "sha256": "sha256:a35f35e969d002346f6eba24a7cc766ca92f5c0423a3d55e31a3cf5ec4bfab92",
+      "actions_run": 47397577438
+    },
+    {
+      "file": "dense-reprice-stock-funded-strip.zip",
+      "sha256": "sha256:a65deb9144d271915850e2490fbd1ac73003f3aaeff93128a708bc62eed7dcc6",
+      "actions_run": 47397577438
+    },
+    {
+      "file": "dense-reprice-stock-strip525.zip",
+      "sha256": "sha256:555b61a81b86efd0e1448297655abf7be3836bb3f20f76eee4c1f6c2c244f12e",
+      "actions_run": 47397577438
+    },
+    {
+      "file": "dense-reprice-stock-suite.zip",
+      "sha256": "sha256:84e8da5bc8cd576489abfecbb25f97f2cc8a3c82fb6aaf7c9cacccd202b096ee",
+      "actions_run": 47397577438
+    }
+  ]
+}
