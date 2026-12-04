@@ -1,0 +1,170 @@
+"""Certified Automatic can admit Dense on the same stalled mesh after cleanup."""
+from contextlib import ExitStack, contextmanager
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import weakref
+
+import numpy as np
+
+from ghost_backend.compressed import factor
+from ghost_backend.compressed.hmatrix_factor import HMatrixFactor
+from ghost_backend.execution import options, selection
+from ghost_backend.linalg.hierarchical import HierarchicalProbeStall, HierarchicalRejected
+from ghost_backend.twod import adaptivity, solver
+
+
+def forecast(degree, dense_peak=5.):
+    return dict(requested='adaptive', automatic_policy=True, selected='compressed', retry_order=[],
+                dense_peak_gib=dense_peak, admission_budget_gib=6., angle_batch_size=16,
+                candidates={'compressed': dict(cost=1., peak_gb=2.),
+                            'dense': dict(cost=2., peak_gb=dense_peak)},
+                meshes=[dict(unknowns=degree * 5000, polarization=pol,
+                             backend_memory_plans={'dense': {'residual_storage': 'disk'}})
+                        for pol in ('TE', 'TM')])
+
+
+@contextmanager
+def certified_context(requested='automatic', frequencies=(3.,), booking=None):
+    kwargs = dict(frequencies_ghz=list(frequencies), elevations_deg=[0., 90.])
+    with ExitStack() as stack:
+        stack.enter_context(patch('ghost_backend.twod.preparation.prepare_geometry', return_value=(None, None, {}, 1.)))
+        stack.enter_context(patch('ghost_backend.twod.adaptive_geometry.eligible_snapshot', return_value=(True, '')))
+        stack.enter_context(patch.object(solver, '_finish_certified_2d_pair', side_effect=lambda base, fine, policy: fine))
+        stack.enter_context(options.execution_scope(dict(options.EFFICIENT_DEFAULTS, factorization=requested),
+                                                     memory_budget_gib=booking))
+        stack.enter_context(options.execution_scope(dict(options.current_options(), factorization='compressed')))
+        stack.enter_context(options._AUTOMATIC_REQUEST.override(requested in ('automatic', 'adaptive')))
+        yield lambda solve: adaptivity._run_certified(solve, {}, kwargs, None, None, initial_coarsening=4.)
+
+
+class DenseRetryTests(unittest.TestCase):
+    def test_finite_prefield_hierarchical_probe_only(self):
+        # Exhaust the GMRES cap immediately to isolate classification from iteration.
+        b = np.ones((1, 1))
+        cases = [(HMatrixFactor, 'condition_probe', 0, .1, HierarchicalProbeStall),
+                 (HMatrixFactor, 'condition_probe', 1, .1, HierarchicalRejected),
+                 (HMatrixFactor, 'field_solve', 0, .1, HierarchicalRejected),
+                 (HMatrixFactor, 'condition_probe', 0, np.nan, HierarchicalRejected),
+                 (factor.CompressedFactor, 'condition_probe', 0, .1, HierarchicalRejected)]
+        for cls, phase, batches, error, expected in cases:
+            with self.subTest(cls=cls, phase=phase, batches=batches, error=error):
+                instance = cls.__new__(cls)
+                instance.checkpoint = lambda: None
+                instance.a = SimpleNamespace(matmul=lambda x, trans: x)
+                instance._backward_errors = lambda *unused: (np.array([error]), b)
+                instance._solve_phase = phase
+                instance.event = {'rhs_batches': batches}
+                with patch.object(factor, 'GMRES_ITERATION_CAP', 0), self.assertRaises(HierarchicalRejected) as raised:
+                    instance._gmres(b, np.zeros_like(b), 0)
+                self.assertIs(type(raised.exception), expected)
+
+    def test_same_mesh_admission_after_traceback_released(self):
+        attempts = []
+        factors = []
+
+        def plan(kwargs, opts, certified):
+            if opts['factorization'] == 'automatic':
+                self.assertIsNone(factors[-1]())
+            return forecast(opts['basis_order'])
+
+        def solve(**kwargs):
+            opts = options.current_options()
+            degree, mode = opts['basis_order'], opts['factorization']
+            attempts.append((degree, mode))
+            if mode == 'compressed':
+                work = np.empty(1)
+                factors.append(weakref.ref(work))
+                raise HierarchicalProbeStall('capped')
+            admitted = selection.current_request_selection()
+            self.assertEqual(admitted['selected'], 'dense')
+            self.assertEqual(admitted['meshes'][0]['unknowns'], degree * 5000)
+            self.assertEqual(opts['angle_batch_size'], 16)
+            return {'metadata': {}}
+
+        with certified_context() as run, patch.object(selection, 'select_backend', side_effect=plan):
+            steps = run(solve)['metadata']['adaptive_mesh']['steps']
+        self.assertEqual(attempts, [(2, 'compressed'), (2, 'dense'), (3, 'compressed'), (3, 'dense')])
+        for step in steps:
+            retry = step['dense_retry']
+            self.assertEqual((retry['status'], retry['dense_peak_gib'], retry['budget_gib']), ('admitted', 5., 6.))
+            self.assertFalse(retry['margin_applied'])  # Dense is the sole remaining candidate.
+            self.assertEqual(retry['residual_storage'], {'TE': 'disk', 'TM': 'disk'})
+            self.assertEqual(step['failed_backends'], [{'backend': 'compressed', 'reason': 'capped'}])
+        self.assertIsNone(selection.current_request_selection())
+
+    def test_unfunded_or_cancelled_reprice_does_not_start_dense(self):
+        for cancel in (False, True):
+            def plan(kwargs, opts, certified):
+                if cancel and opts['factorization'] == 'automatic':
+                    raise InterruptedError('planning cancelled')
+                return forecast(opts['basis_order'], dense_peak=7.)
+
+            def solve(**kwargs):
+                self.assertEqual(options.current_options()['factorization'], 'compressed')
+                raise HierarchicalProbeStall('capped')
+
+            expected = InterruptedError if cancel else HierarchicalProbeStall
+            with self.subTest(cancel=cancel), certified_context() as run, \
+                    patch.object(selection, 'select_backend', side_effect=plan), self.assertRaises(expected) as caught:
+                run(solve)
+            if not cancel:
+                step = caught.exception.solver_diagnostics['adaptive_failures'][0]['steps'][0]
+                self.assertEqual(step['dense_retry']['status'], 'declined')
+                self.assertIn('6.00 GiB', step['dense_retry']['admission_reason'])
+
+    def test_existing_dense_retry_or_batch_plan_is_authoritative(self):
+        for booked in (False, True):
+            prior = forecast(2)
+            prior['retry_order'] = [] if booked else ['dense']
+
+            def solve(**kwargs):
+                if options.current_options()['factorization'] == 'compressed':
+                    raise HierarchicalProbeStall('capped')
+                return {'metadata': {}}
+
+            with self.subTest(booked=booked), certified_context() as run, \
+                    selection.batch_selection_scope(prior if booked else None), \
+                    patch.object(selection, 'select_backend', return_value=prior), \
+                    patch.object(selection, 'dense_retry_selection') as reprice:
+                if booked:
+                    with self.assertRaises(HierarchicalProbeStall):
+                        run(solve)
+                else:
+                    steps = run(solve)['metadata']['adaptive_mesh']['steps']
+                    self.assertTrue(all(step['backend'] == 'dense' for step in steps))
+                    self.assertTrue(all('dense_retry' not in step for step in steps))
+                reprice.assert_not_called()
+
+    def test_repriced_dense_can_still_fail(self):
+        def solve(**kwargs):
+            if options.current_options()['factorization'] == 'compressed':
+                raise HierarchicalProbeStall('capped')
+            raise HierarchicalRejected('Dense rejected')
+
+        with certified_context() as run, patch.object(selection, 'select_backend', return_value=forecast(2)), \
+                self.assertRaisesRegex(HierarchicalRejected, 'Dense rejected') as caught:
+            run(solve)
+        step = caught.exception.solver_diagnostics['adaptive_failures'][0]['steps'][0]
+        self.assertEqual((step['backend'], step['status']), ('dense', 'failed'))
+        self.assertEqual(step['dense_retry']['reason'], 'capped')
+
+    def test_other_failures_policies_and_worker_bookings_keep_existing_path(self):
+        cases = [('automatic', (3.,), None, HierarchicalRejected),
+                 ('adaptive', (3.,), None, HierarchicalProbeStall),
+                 ('compressed', (3.,), None, HierarchicalProbeStall),
+                 ('automatic', (3., 4.), None, HierarchicalProbeStall),
+                 ('automatic', (3.,), 6., HierarchicalProbeStall)]
+        for requested, frequencies, booking, error in cases:
+            def solve(**kwargs):
+                raise error('no new attempt')
+            with self.subTest(requested=requested, frequencies=frequencies, booking=booking, error=error), \
+                    certified_context(requested, frequencies, booking) as run, \
+                    patch.object(selection, 'select_backend', return_value=forecast(2)), \
+                    patch.object(selection, 'dense_retry_selection') as reprice, self.assertRaises(error):
+                run(solve)
+            reprice.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

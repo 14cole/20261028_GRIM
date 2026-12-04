@@ -28,6 +28,8 @@ UPGRADED_PRECONDITIONER_TOLERANCE=1e-10
 
 
 class CompressedFactor:
+    _condition_stall_error = HierarchicalRejected
+
     def __init__(self,operator,diagnostics=None,label='compressed system',evidence=None,checkpoint=None,
                  storage_budget_bytes=None, check_precision=True):
         from ghost_backend.compressed.runtime import storage_budget
@@ -231,7 +233,11 @@ class CompressedFactor:
             if not len(active):return x
             worst=float(np.max(errors))
             if iterations>=iteration_cap or not np.isfinite(worst) or worst>previous/2:
-                raise HierarchicalRejected('Compressed GMRES did not converge within its cap.')
+                error = HierarchicalRejected
+                if (np.isfinite(worst) and getattr(self, '_solve_phase', None) == 'condition_probe'
+                        and self.event['rhs_batches'] == 0):
+                    error = self._condition_stall_error
+                raise error('Compressed GMRES did not converge within its cap.')
             previous=worst
             beta=np.linalg.norm(residual[:,active],axis=0)
             c,m=len(active),min(GMRES_RESTART,iteration_cap-iterations)

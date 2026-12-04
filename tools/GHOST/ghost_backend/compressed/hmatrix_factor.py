@@ -135,6 +135,7 @@ class HMatrixFactor(CompressedFactor):
     """CompressedFactor for ``HMatrixOperator`` with the exact sample-row gate."""
 
     small_product_blas_threads = 1
+    _condition_stall_error = hf.HierarchicalProbeStall
 
     @factor_blas_threads
     def __init__(self, operator, *args, storage_budget_bytes=None, **kwargs):

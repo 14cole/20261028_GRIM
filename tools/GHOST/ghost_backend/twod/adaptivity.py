@@ -4,7 +4,9 @@ Modal tails guide where to spend work; they are not rigorous error bounds.
 Acceptance uses every requested complex far field and the existing residual,
 condition and mesh-convergence gates. Geometry and material values are unchanged.
 """
+from contextlib import nullcontext
 import copy
+import gc
 import time
 from functools import lru_cache
 import numpy as np
@@ -106,6 +108,10 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     from ghost_backend.twod.adaptive_geometry import (eligible_snapshot, HP_COARSENING,
         initial_coarsening as choose_initial_coarsening)
     from ghost_backend.execution.errors import BackendNumericalError
+    from ghost_backend.linalg.hierarchical import HierarchicalProbeStall
+    from ghost_backend.execution.options import automatic_policy_requested, allocated_memory_budget
+    from ghost_backend.execution.selection import (current_batch_selection, dense_retry_selection,
+                                                    request_selection_scope)
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
     options = current_options()
     _, _, materials, scale = prepare_geometry(geometry_snapshot, solver_kwargs.get('material_base_dir'),
@@ -175,8 +181,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         selected_options = dict(options, mesh_strategy='local', basis_order=degree)
         selection = None
         if automatic_backend_requested():
-            from ghost_backend.execution.selection import (select_backend, current_batch_selection,
-                                                            current_request_selection)
+            from ghost_backend.execution.selection import select_backend, current_request_selection
             prior = None
             if len(steps) < 2 and not forced_initial_coarsening:
                 # The two initial candidates are exactly the meshes the request
@@ -222,29 +227,68 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 progress_callback(0, 1, notice)
         modes = [selected_options['factorization']] + (selection.get('retry_order', []) if selection else [])
         failures = []
+        retry_forecast = None
+        retry_diagnostics = {}
+
+        def record_failure(error):
+            steps.append(dict(polynomial_degree=degree, coarsening=snapshot['_2d_hp_coarsening'],
+                backend=mode, seconds=time.perf_counter()-before, status='failed',
+                error_type=type(error).__name__, reason=str(error), **retry_diagnostics))
+
         for index, mode in enumerate(modes):
+            stalled = None
             selected_options['factorization'] = mode
             indicators = Indicators()
             try:
                 # Only the cubic solution can drive the next refinement. The
                 # quadratic pass is retained solely for the full-field check.
-                with execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None):
+                with (request_selection_scope(retry_forecast) if retry_forecast is not None else nullcontext(),
+                      execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None)):
                     result = low_level_solver(**kwargs)
                 break
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:
                 from ghost_backend.twod.assembly.polynomial_pair import discard_backend
                 discard_backend(mode)
-                if index == len(modes)-1:
-                    steps.append(dict(polynomial_degree=degree, coarsening=snapshot['_2d_hp_coarsening'],
-                        backend=mode, seconds=time.perf_counter()-before, status='failed',
-                        error_type=type(exc).__name__, reason=str(exc)))
+                if (isinstance(exc, HierarchicalProbeStall) and modes == ['compressed']
+                        and selection is not None and automatic_policy_requested()
+                        and len(kwargs['frequencies_ghz']) == 1 and current_batch_selection() is None
+                        and allocated_memory_budget() is None):
+                    # The traceback owns the failed factor. End its lifetime before the
+                    # live memory check, retaining the original error and scalar evidence.
+                    stalled = exc.with_traceback(None)
+                    stalled.__cause__ = stalled.__context__ = None
+                elif index == len(modes)-1:
+                    record_failure(exc)
                     raise
                 failures.append(dict(backend=mode, reason=str(exc)))
-            import gc
             gc.collect()
+            if stalled is not None:
+                retry = dict(trigger='hierarchical_condition_probe_stall', reason=str(stalled))
+                retry_diagnostics['dense_retry'] = retry
+                try:
+                    retry_forecast = dense_retry_selection(kwargs, selected_options)
+                except MemoryError as denied:
+                    retry.update(status='declined', admission_reason=str(denied))
+                if retry_forecast is None:
+                    record_failure(stalled)
+                    raise stalled
+                ranking = retry_forecast['ranking']
+                retry.update(status='admitted', unknowns=ranking['unknowns'],
+                    dense_peak_gib=retry_forecast['dense_peak_gib'],
+                    budget_gib=retry_forecast['admission_budget_gib'], margin_applied=ranking['margin_applied'],
+                    residual_storage={row['polarization']: row['backend_memory_plans']['dense'].get('residual_storage')
+                                      for row in retry_forecast['meshes']})
+                modes.append('dense')
+                selected_options['angle_batch_size'] = min(selected_options['angle_batch_size'],
+                                                           retry_forecast['angle_batch_size'])
+                if progress_callback is not None:
+                    progress_callback(0, 1, f"Dense retry on mesh P{degree}: {retry['unknowns']} unknowns, "
+                        f"forecast {retry['dense_peak_gib']:.2f} GiB under {retry['budget_gib']:.2f} GiB")
         metadata = result['metadata']
         if failures:
-            selection = dict(selection, initial_selection=selection['selected'], selected=mode,
+            selected_forecast = selection if retry_forecast is None else {
+                key: value for key, value in retry_forecast.items() if key != 'meshes'}
+            selection = dict(selected_forecast, initial_selection=selection['selected'], selected=mode,
                 failed_attempts=failures, retry_order=modes[index+1:],
                 reason='Selected after an admitted backend retry on the adaptive mesh.')
         # Co-polarized metadata preserves the per-channel discretization counts.
@@ -256,7 +300,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                               metadata.get('execution_options', {}).get('angle_batch_size', 256),
                               angle_batch_limit()),
                           failed_backends=failures, marked_primitives=len(indicators.marked()),
-                          indicators_computed=degree > 2))
+                          indicators_computed=degree > 2, **retry_diagnostics))
         return result, indicators
 
     snapshot = copy.deepcopy(geometry_snapshot)
@@ -266,7 +310,6 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     try:
         # One frequency bounds retained cubic storage. Every shared operator is
         # released before h refinement or a conservative restart can begin.
-        from contextlib import nullcontext
         from ghost_backend.twod.assembly.polynomial_pair import polynomial_pair_scope
         sharing = (polynomial_pair_scope(len(common['elevations_deg']), common.get('solver_method', 'experimental_cpu'))
                    if len(common['frequencies_ghz']) == 1 else nullcontext(None))

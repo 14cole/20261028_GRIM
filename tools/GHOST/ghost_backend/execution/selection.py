@@ -55,6 +55,22 @@ def select_backend(arguments, options, certified=False, checkpoint=None):
         return _select_backend(arguments, options, certified, checkpoint)
 
 
+def dense_retry_selection(arguments, options):
+    """Reprice this mesh after the sole admitted Compressed candidate failed."""
+    forecast = select_backend(arguments, dict(options, factorization='automatic'), certified=False)
+    candidate = forecast['candidates'].get('dense')
+    if candidate is None:
+        raise MemoryError('Dense is incompatible with this mesh: ' + str(forecast.get('exclusions', {}).get('dense', 'unavailable')))
+    # Automatic prefers candidates inside the RAM margin, then considers the
+    # hard limit if none remain. The failed backend is no longer a candidate.
+    retry = dict(forecast, candidates={'dense': candidate})
+    ranking = {}
+    rank_forecast(retry, retry['admission_budget_gib'], diagnostics=ranking)
+    retry.update(selected='dense', retry_order=[], ranking=ranking,
+                 selection_context='remaining_dense_on_stalled_mesh')
+    return retry
+
+
 def _select_backend(arguments, options, certified=False, checkpoint=None):
     """Reuse immutable run forecasts, but make every admission against live RAM."""
     from ghost_backend.twod.preparation import forecast_cache, mesh_frequencies
