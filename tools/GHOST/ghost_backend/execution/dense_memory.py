@@ -49,12 +49,13 @@ def disk_backed_scratch(directory):
         return False
 
 
-def scratch_available(required):
+def scratch_available(required, *, require_disk_backing=True):
+    """Check writable spool capacity; a RAM discount also requires disk backing."""
     from ghost_backend.execution.options import temporary_directory
     from ghost_backend.linalg.residual_spool import require_spool_space
     try:
         directory = temporary_directory()
-        if not disk_backed_scratch(directory):
+        if require_disk_backing and not disk_backed_scratch(directory):
             return False, 'scratch is RAM-backed or its backing filesystem is unknown'
         require_spool_space(required, directory)
         # A directory can exist but be unwritable. Recheck when creating the
@@ -178,6 +179,27 @@ def factor_workspace(dofs):
     if plan is None:
         return 0
     return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
+
+
+def admit_regional_retry_matrices(dofs, count=1):
+    """Admit newly allocated regional system arrays on the current-mesh Dense recovery."""
+    from ghost_backend.execution.selection import dense_retry_active
+    if not dense_retry_active():
+        return
+    from ghost_backend.execution.memory_budget import current
+    from ghost_backend.execution.memory import release_free_heap
+    ledger = current()
+    if ledger is None:
+        raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
+    size = 16 * dofs * dofs * count
+    context = 'New regional Dense recovery matrix allocation'
+    try:
+        ledger.require_additional(size, context, include_priced_baseline=True)
+        return
+    except MemoryError:
+        pass
+    release_free_heap()
+    ledger.require_additional(size, context, include_priced_baseline=True)
 
 
 def admit_spool(matrix):

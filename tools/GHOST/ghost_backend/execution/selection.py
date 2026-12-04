@@ -7,6 +7,7 @@ from ghost_backend.execution.options import execution_scope, validate_options
 from ghost_backend.execution.runtime import ScopedValue
 from ghost_backend.execution.policy import MODEL, BACKENDS, relative_cost, rank_candidates, ranking_reason, work_threads
 
+DENSE_RETRY_CONTEXT = 'remaining_dense_on_stalled_mesh'
 _BATCH_SELECTION = ScopedValue('ghost_batch_backend_selection', default=None)
 _REQUEST_SELECTION = ScopedValue('ghost_request_backend_selection', default=None)
 
@@ -44,6 +45,11 @@ def batch_selection_scope(value):
     return _BATCH_SELECTION.override(value)
 
 
+def dense_retry_active():
+    forecast = _REQUEST_SELECTION.get()
+    return forecast is not None and forecast.get('selection_context') == DENSE_RETRY_CONTEXT
+
+
 def current_batch_selection():
     value = _BATCH_SELECTION.get()
     return dict(value) if value is not None else None
@@ -53,6 +59,34 @@ def select_backend(arguments, options, certified=False, checkpoint=None):
     from ghost_backend.twod.preparation import sweep_mesh_scope
     with execution_scope(options), sweep_mesh_scope(arguments['frequencies_ghz']):
         return _select_backend(arguments, options, certified, checkpoint)
+
+
+def dense_retry_selection(arguments, options):
+    """Reprice this mesh after the sole admitted Compressed candidate failed."""
+    forecast = select_backend(arguments, dict(options, factorization='automatic'), certified=False)
+    candidate = forecast['candidates'].get('dense')
+    if candidate is None:
+        reason = forecast.get('exclusions', {}).get('dense', 'unavailable')
+        raise MemoryError(f'Dense is incompatible with this mesh: {reason}')
+    # Automatic prefers candidates inside the RAM margin, then considers the
+    # hard limit if none remain. The failed backend is no longer a candidate.
+    retry = dict(forecast, candidates={'dense': candidate})
+    ranking = {}
+    rank_forecast(retry, retry['admission_budget_gib'], diagnostics=ranking)
+    if options.get('dense_residual_storage') == 'disk':
+        from ghost_backend.execution.dense_memory import scratch_available
+        # An unknown or RAM-backed volume can still hold an explicit spool. Its
+        # two-matrix RAM quote alone cannot establish free space or writability.
+        plans = (row['backend_memory_plans']['dense'] for row in retry['meshes'])
+        required = max((p.get('temporary_disk_bytes', 0) for p in plans if not p.get('scratch_available')), default=0)
+        if required:
+            with execution_scope(options):
+                writable, reason = scratch_available(required, require_disk_backing=False)
+            if not writable:
+                raise MemoryError(f'Explicit Dense disk residual storage is unavailable: {reason}')
+    retry.update(selected='dense', retry_order=[], ranking=ranking,
+                 selection_context=DENSE_RETRY_CONTEXT)
+    return retry
 
 
 def _select_backend(arguments, options, certified=False, checkpoint=None):

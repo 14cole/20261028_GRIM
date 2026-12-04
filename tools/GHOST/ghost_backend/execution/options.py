@@ -49,6 +49,7 @@ AUTOMATIC_ASSEMBLY_THREAD_LIMIT = 16
 _ACTIVE = ScopedValue('ghost_execution_options', default=None)
 _ASSEMBLY_ALLOCATION = ScopedValue('ghost_assembly_allocation', default=None)
 _MEMORY_ALLOCATION = ScopedValue('ghost_memory_allocation', default=None)
+_SERIAL_RESULT_ALLOWANCE = ScopedValue('ghost_serial_result_allowance', default=False)
 _BLAS_LOCK = threading.RLock()
 _BLAS_HOLD = threading.local()
 _BLAS_EVENTS = ScopedValue('ghost_blas_events', default=None)
@@ -336,6 +337,11 @@ def allocated_memory_budget():
     return _MEMORY_ALLOCATION.get()
 
 
+def has_memory_booking():
+    """A worker or caller owns this grant. Serial result accounting does not book a worker."""
+    return allocated_memory_budget() is not None and not _SERIAL_RESULT_ALLOWANCE.get()
+
+
 def allocated_cpu_budget():
     """Usable affinity/SLURM CPUs, bounded by this solve's reservation."""
     usable = _usable_logical_cpus()
@@ -401,8 +407,8 @@ def cpu_allocation_scope(cpus):
 
 
 @contextmanager
-def memory_allocation_scope(memory_gib):
-    """Bound one solve's RAM without changing its execution profile."""
+def memory_allocation_scope(memory_gib, *, serial_result_allowance=False):
+    """Bound one solve's RAM; accounting for retained results preserves any outer booking."""
     if memory_gib is None:
         yield allocated_memory_budget()
         return
@@ -412,7 +418,8 @@ def memory_allocation_scope(memory_gib):
     inherited = allocated_memory_budget()
     if inherited is not None:
         memory = min(memory, inherited)
-    with _MEMORY_ALLOCATION.override(memory):
+    serial = serial_result_allowance and not has_memory_booking()
+    with _MEMORY_ALLOCATION.override(memory), _SERIAL_RESULT_ALLOWANCE.override(serial):
         yield memory
 
 
@@ -549,8 +556,9 @@ def execution_scope(value, limit_blas=False, assembly_threads=None, memory_budge
     inherited_memory=_MEMORY_ALLOCATION.get()
     if inherited_memory is not None:
         memory=min(memory,inherited_memory)
+    serial = _SERIAL_RESULT_ALLOWANCE.get() and memory_budget_gib is None
     with _ACTIVE.override(checked), _ASSEMBLY_ALLOCATION.override(allocation), _MEMORY_ALLOCATION.override(memory), \
-            _AUTOMATIC_POLICY.override(_AUTOMATIC_POLICY.get() or checked['factorization'] == 'automatic'):
+            _SERIAL_RESULT_ALLOWANCE.override(serial), _AUTOMATIC_POLICY.override(_AUTOMATIC_POLICY.get() or checked['factorization'] == 'automatic'):
         if not limit_blas:
             yield checked
             return

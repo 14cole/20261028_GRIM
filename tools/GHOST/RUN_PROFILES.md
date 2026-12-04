@@ -66,6 +66,13 @@ Monostatic runs:
   at or above that size, using an admitted alternative if the preference cannot
   fit. This conservative policy is not a universal speed crossover. It does not
   read or write timing history. Adaptive refinements are admitted again.
+  When a frequency runs serially in a certified solve, Automatic rechecks Dense RAM and scratch
+  requirements on the current mesh if only Compressed was admitted and its hierarchical
+  condition estimate stalls before solving for fields. A funded Dense retry uses the
+  existing settings and goes through the usual quality and mesh checks.
+  Before allocating a new regional system matrix, this Dense retry checks the
+  additional bytes against its current RAM allowance. The check covers that
+  allocation. Later assembly and solve work can still raise the process peak.
   Automatic compressed execution permits H-matrix from 1,024 unknowns, retaining
   tile support for small systems, excluded formulations and rejected assembly.
   Explicit Compressed keeps its existing 8,192-unknown threshold. Dense uses LU

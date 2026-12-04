@@ -87,7 +87,7 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
         if remaining <= 0:
             raise MemoryError('Completed results leave insufficient RAM for the remaining frequencies. '
                               'Run a smaller frequency or angle range.')
-        with memory_allocation_scope(remaining):
+        with memory_allocation_scope(remaining, serial_result_allowance=True):
             result = solve(**dict(arguments, frequencies_ghz=[frequency], progress_callback=report))
         if recovery is None:
             completed[frequency] = result

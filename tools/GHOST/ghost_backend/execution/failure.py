@@ -21,7 +21,7 @@ def attach(exc, key, value):
 def adaptive_failure(exc, coarsening, reason, steps, transition):
     compact = [{k: v for k, v in step.items() if k in (
         'polynomial_degree', 'panels', 'nodes', 'seconds', 'backend', 'coarsening',
-        'angle_batch_size', 'status', 'error_type', 'reason')} for step in steps]
+        'angle_batch_size', 'status', 'error_type', 'reason', 'dense_retry')} for step in steps]
     record = dict(initial_coarsening=coarsening, reason=reason,
                   transition=transition, steps=compact)
     previous = getattr(exc, 'solver_diagnostics', {}).get('adaptive_failures', [])

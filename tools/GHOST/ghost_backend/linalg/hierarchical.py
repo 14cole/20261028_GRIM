@@ -18,6 +18,10 @@ class HierarchicalRejected(BackendNumericalError):
     pass
 
 
+class HierarchicalProbeStall(HierarchicalRejected):
+    """Finite GMRES stall while estimating condition before the first field batch."""
+
+
 class HierarchicalCapacityRejected(HierarchicalRejected):
     """Rank/storage capacity exhausted; a stricter tolerance adds no capacity."""
 

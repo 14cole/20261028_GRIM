@@ -293,6 +293,9 @@ class MemoryBudget:
         self._check(total_gib, self.limit(), context)
 
     def require_reload(self, additional_bytes, context='Compressed spool reload', exact_workers=False):
+        self.require_additional(additional_bytes, context, exact_workers=exact_workers)
+
+    def require_additional(self, additional_bytes, context, *, exact_workers=False, include_priced_baseline=False):
         """Check new physical/commit allocations separately from total ownership."""
         self.limit(incremental=not exact_workers)
         numeric = self.last['owned_numeric_gib']
@@ -300,9 +303,12 @@ class MemoryBudget:
         worker_physical, worker_commit = self.worker_ownership
         resident = numeric+max(overhead, worker_physical, worker_commit)
         if not self.shared_process:
+            # Exclude pre-existing GUI and prior-frequency output residency. The
+            # Dense forecast explicitly prices only this much of the process baseline.
+            base_ram, base_commit = self.baseline_credit() if include_priced_baseline else (0., 0.)
             rss, private = self.last_process_sample
-            resident = max(resident, max(0, rss-self.baseline_rss)/GIB+worker_physical,
-                max(0, (private or 0)-(self.baseline_private or 0))/GIB+worker_commit)
+            resident = max(resident, base_ram+max(0, rss-self.baseline_rss)/GIB+worker_physical,
+                base_commit+max(0, (private or 0)-(self.baseline_private or 0))/GIB+worker_commit)
         extra = additional_bytes/GIB
         pending = self.pending_construction_bytes/GIB
         with _LOCK:
@@ -325,12 +331,14 @@ class MemoryBudget:
             # pay for a unique-residency reading and refresh all live limits.
             # Parent RSS growth can dominate even when worker commit or the
             # modeled overhead exceeds worker RSS, so do not shortcut on those.
-            return self.require_reload(additional_bytes, context, exact_workers=True)
+            return self.require_additional(additional_bytes, context, exact_workers=True,
+                                           include_priced_baseline=include_priced_baseline)
         self.last.update(binding_constraint=reason, limit_gib=limits[reason],
             limits_gib=limits, check_units='additional_allocation_gib',
             worker_charge_refined=exact_workers)
-        self._check(extra, limits[reason], context,
-            additional_allocation_gib=extra, reserved_usage_after_reload_gib=resident+extra)
+        usage_key = 'reserved_usage_after_allocation_gib' if include_priced_baseline else 'reserved_usage_after_reload_gib'
+        self._check(extra, limits[reason], context, additional_allocation_gib=extra,
+                    **{usage_key: resident+extra})
 
     def construction_numeric(self):
         """Cheap ownership and idle-worker identities, without OS queries."""
