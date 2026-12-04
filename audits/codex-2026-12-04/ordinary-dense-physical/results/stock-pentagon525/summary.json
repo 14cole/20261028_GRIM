@@ -1,0 +1,11 @@
+{
+  "outcome": "raised",
+  "message": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.74 GiB; does not fit the currently estimated 5.25 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap.",
+  "panel_count": null,
+  "linear_node_count": null,
+  "polynomial_degree": null,
+  "quality_gate": null,
+  "mesh_convergence_certified": null,
+  "tree_peak_gib": 5.366710662841797,
+  "seconds": 2264.059457096
+}
