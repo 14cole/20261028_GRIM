@@ -27,3 +27,11 @@ done
 ```
 
 The files in `baseline/` include both controls, the corrected result and the Linux test log. The witness injects the exception at the controller boundary. The physical geometry experiments use the normal numerical implementation.
+
+## A genuine multi-region recovery
+
+An independently constructed 15 GHz case used a PEC pentagon beside a detached lossy magnetic dielectric. On product `1f64447` with 6 GiB, Compressed hit its condition-probe iteration cap at 9,832 quadratic unknowns and again at 14,748 cubic unknowns. The actual regional guard admitted each same-mesh Dense retry. Both polarizations completed in 754 s with 4.979 GiB peak process-tree RSS. The original 4,896-panel mesh passed certification and the numerical quality gate.
+
+A separate Linux machine ran stock explicit Dense with 13 GiB. Its measured mesh coordinates, connectivity and primitive IDs matched those reconstructed for the recovery mesh. Scoring all 180 complex monostatic fields per polarization gave 2.50e-16 TE and 7.19e-16 TM relative to each reference peak. The comparison establishes algebraic agreement on the same discretization. The explicit Dense job used 10.543 GiB and a different host. Stock Automatic's eventual result on the mixed geometry at 6 GiB was not measured.
+
+The raw fields, literal geometry, mesh fingerprints, event and RSS traces, and scoring scripts are at commit `d10924c` on `codex/ghost-multiregion-recovery-witness-2026-12-04` in `audits/codex-2026-12-04/multiregion-recovery/`.
