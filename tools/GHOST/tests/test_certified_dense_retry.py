@@ -90,7 +90,8 @@ class DenseRetryTests(unittest.TestCase):
             retry = step['dense_retry']
             self.assertEqual((retry['status'], retry['dense_peak_gib'], retry['budget_gib']), ('admitted', 5., 6.))
             self.assertFalse(retry['margin_applied'])  # Dense is the sole remaining candidate.
-            self.assertEqual(retry['residual_storage'], {'TE': 'disk', 'TM': 'disk'})
+            self.assertEqual(retry['requested_residual_storage'], 'auto')
+            self.assertEqual(retry['forecast_residual_storage'], {'TE': 'disk', 'TM': 'disk'})
             self.assertEqual(step['failed_backends'], [{'backend': 'compressed', 'reason': 'capped'}])
         self.assertIsNone(selection.current_request_selection())
 

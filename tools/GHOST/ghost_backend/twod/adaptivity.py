@@ -284,8 +284,9 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 retry.update(status='admitted', unknowns=ranking['unknowns'],
                     dense_peak_gib=retry_forecast['dense_peak_gib'],
                     budget_gib=retry_forecast['admission_budget_gib'], margin_applied=ranking['margin_applied'],
-                    residual_storage={row['polarization']: row['backend_memory_plans']['dense'].get('residual_storage')
-                                      for row in retry_forecast['meshes']})
+                    requested_residual_storage=selected_options['dense_residual_storage'],
+                    forecast_residual_storage={row['polarization']: row['backend_memory_plans']['dense'].get('residual_storage')
+                                               for row in retry_forecast['meshes']})
                 modes.append('dense')
                 selected_options['angle_batch_size'] = min(selected_options['angle_batch_size'],
                                                            retry_forecast['angle_batch_size'])
