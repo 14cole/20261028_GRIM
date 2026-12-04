@@ -217,6 +217,7 @@ class DenseRetryTests(unittest.TestCase):
 
             with self.subTest(frequencies=frequencies, booking=booking), ExitStack() as stack:
                 stack.enter_context(options.execution_scope(profile, memory_budget_gib=booking))
+                stack.enter_context(patch.object(solver, '_detect_available_gb', return_value=16.))
                 stack.enter_context(patch('ghost_backend.twod.preparation.prepare_geometry', return_value=(None, None, {}, 1.)))
                 stack.enter_context(patch('ghost_backend.twod.adaptive_geometry.eligible_snapshot', return_value=(True, '')))
                 stack.enter_context(patch('ghost_backend.twod.adaptive_geometry.initial_coarsening', return_value=4.))
