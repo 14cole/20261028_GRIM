@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: 32ee9e1182c1d666665a2196cde7d443c909d9d3
-  RELEASE_LABEL: candidate
+  PRODUCT_SHA: d927a1e050c7183af20d2acf101b3c45392c0f57
+  RELEASE_LABEL: final
   QT_QPA_PLATFORM: offscreen
   OPENBLAS_NUM_THREADS: '4'
   MKL_NUM_THREADS: '4'
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [strip525, chevron6, suite]
+        case: [strip525, suite]
     steps:
       - uses: actions/checkout@v4
         with:

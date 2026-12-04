@@ -115,7 +115,7 @@ def main(case):
     summary['reprice_admissions'] = retries
     write('summary.json',summary)
     # Input and predictions set before the first Windows job completed.
-    if os.environ['RELEASE_LABEL'] == 'candidate':
+    if os.environ['RELEASE_LABEL'] in ('candidate', 'final'):
         assert job['outcome'] == 'published', job.get('message')
         assert same and max(summary['reference_errors'].values()) < 1e-9, summary
         if case == 'strip525':
