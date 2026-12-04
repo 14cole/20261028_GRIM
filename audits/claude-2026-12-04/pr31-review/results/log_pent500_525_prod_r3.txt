@@ -1,0 +1,1 @@
+results/pent500_525_prod_r3 raised HierarchicalProbeStall Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.74 GiB; does not fit the currently estimated 5.25 GiB allowance after releasing the failed solve. A dense retry is not currently estimated  | 1794 s None panels None cert None []
