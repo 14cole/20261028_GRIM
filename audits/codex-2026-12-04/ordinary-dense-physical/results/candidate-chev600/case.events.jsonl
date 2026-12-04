@@ -1,0 +1,10 @@
+{"t": 33051339284, "name": "start", "channel": {}, "working_set": 93855744, "private_commit": null}
+{"t": 35092672728, "name": "phase_enter", "channel": {"mode": "compressed", "p": 2, "hp": 8.0, "pol": "TE"}, "working_set": 137367552, "private_commit": null}
+{"t": 122042801513, "name": "phase_exit", "channel": {"mode": "compressed", "p": 2, "hp": 8.0, "pol": "TE"}, "working_set": 1497464832, "private_commit": null}
+{"t": 122042975536, "name": "phase_enter", "channel": {"mode": "compressed", "p": 2, "hp": 8.0, "pol": "TM"}, "working_set": 1497464832, "private_commit": null}
+{"t": 140877137342, "name": "phase_exit", "channel": {"mode": "compressed", "p": 2, "hp": 8.0, "pol": "TM"}, "working_set": 1156186112, "private_commit": null}
+{"t": 140890229400, "name": "phase_enter", "channel": {"mode": "compressed", "p": 3, "hp": 8.0, "pol": "TE"}, "working_set": 1156186112, "private_commit": null}
+{"t": 260013695176, "name": "phase_exit", "channel": {"mode": "compressed", "p": 3, "hp": 8.0, "pol": "TE"}, "working_set": 1913847808, "private_commit": null}
+{"t": 260013866665, "name": "phase_enter", "channel": {"mode": "compressed", "p": 3, "hp": 8.0, "pol": "TM"}, "working_set": 1913847808, "private_commit": null}
+{"t": 286212246223, "name": "phase_exit", "channel": {"mode": "compressed", "p": 3, "hp": 8.0, "pol": "TM"}, "working_set": 1732812800, "private_commit": null}
+{"t": 286290922240, "name": "end", "channel": {}, "working_set": 1732792320, "private_commit": null, "native": ["/home/runner/work/20261028_GRIM/20261028_GRIM/product/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so", "/home/runner/work/20261028_GRIM/20261028_GRIM/product/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so", "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so", "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so"]}
