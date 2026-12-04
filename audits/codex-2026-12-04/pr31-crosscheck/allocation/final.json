@@ -1,0 +1,80 @@
+[
+  {
+    "baseline_mib": 100,
+    "initial_live_mib": 215,
+    "grant_mib": 445,
+    "floor_mib": 128,
+    "matrix_mib": 64.0,
+    "min_workspace_mib": 72.375,
+    "preflight": "admitted",
+    "predicted_rss_after_matrix_mib": 279.0,
+    "spool": "admitted",
+    "trim_calls": 0,
+    "preflight_checks": [
+      true
+    ]
+  },
+  {
+    "baseline_mib": 280,
+    "initial_live_mib": 395,
+    "grant_mib": 445,
+    "floor_mib": 128,
+    "matrix_mib": 64.0,
+    "min_workspace_mib": 72.375,
+    "preflight": "New regional Dense matrix allocation requires 0.062 GiB additional allocation; 0.049 GiB is available before disk-backed LU.",
+    "predicted_rss_after_matrix_mib": 459.0,
+    "spool": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "trim_calls": 1,
+    "preflight_checks": [
+      true,
+      true
+    ]
+  },
+  {
+    "baseline_mib": 280,
+    "initial_live_mib": 395,
+    "grant_mib": 445,
+    "floor_mib": 128,
+    "matrix_mib": 64.0,
+    "min_workspace_mib": 72.375,
+    "preflight": "admitted",
+    "predicted_rss_after_matrix_mib": 331.0,
+    "spool": "admitted",
+    "trim_calls": 1,
+    "preflight_checks": [
+      true,
+      true
+    ]
+  },
+  {
+    "baseline_mib": 100,
+    "initial_live_mib": 280,
+    "grant_mib": 415,
+    "floor_mib": 128,
+    "matrix_mib": 64.0,
+    "min_workspace_mib": 72.375,
+    "preflight": "admitted",
+    "predicted_rss_after_matrix_mib": 248.0,
+    "spool": "admitted",
+    "trim_calls": 1,
+    "preflight_checks": [
+      true,
+      true
+    ]
+  },
+  {
+    "baseline_mib": 280,
+    "initial_live_mib": 280,
+    "grant_mib": 490,
+    "floor_mib": 384,
+    "matrix_mib": 64.0,
+    "min_workspace_mib": 72.375,
+    "preflight": "admitted",
+    "predicted_rss_after_matrix_mib": 344.0,
+    "spool": "admitted",
+    "trim_calls": 0,
+    "preflight_checks": [
+      true
+    ]
+  }
+]

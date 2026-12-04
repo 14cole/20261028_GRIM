@@ -1,0 +1,10 @@
+{
+  "baseline_mib": 300.03515625,
+  "grant_mib": 448.00390625,
+  "live_before_mib": 400.04296875,
+  "matrix_mib": 64.0,
+  "min_workspace_mib": 72.375,
+  "preflight": "admitted",
+  "rss_after_matrix_mib": 464.09765625,
+  "final_spool": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+}

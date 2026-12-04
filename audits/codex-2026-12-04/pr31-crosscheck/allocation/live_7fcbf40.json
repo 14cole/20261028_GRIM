@@ -1,0 +1,8 @@
+{
+  "baseline_mib": 300.03515625,
+  "grant_mib": 448.00390625,
+  "live_before_mib": 400.04296875,
+  "matrix_mib": 64.0,
+  "min_workspace_mib": 72.375,
+  "preflight": "New regional Dense matrix allocation requires 0.062 GiB additional allocation; 0.046 GiB is available before disk-backed LU."
+}

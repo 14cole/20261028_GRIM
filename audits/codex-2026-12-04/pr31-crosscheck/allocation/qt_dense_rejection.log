@@ -1,0 +1,2 @@
+Reference mesh is too large
+Dense P3 (3 GHz, coarsening 8) was rejected. MemoryError: Original Dense workspace reason
