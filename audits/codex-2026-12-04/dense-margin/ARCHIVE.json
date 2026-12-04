@@ -1,0 +1,11 @@
+{
+  "files": 108,
+  "bytes": 1513976,
+  "sha256": "3885da976c892cc9cd8db2f1f3612469a286942f7ff80bf47febcbb0b1c3cc3e",
+  "control_job": 47398033819,
+  "corrected_job": 47399330517,
+  "quadratic_job": 47401275909,
+  "corrected_product": "be90297af42a85abd40644fa5adbff9c865e777d",
+  "measured_reference": "cubic mesh SHA-256 312c8fa2aeb0f815a68634fa263e8cf0f594e1d58d82f7f9a7908ba831352b46; 180 VV and HH amplitudes",
+  "note": "Control branch is 32ee9e1 with monitoring and local patch verified; corrected is a direct product checkout. Each row is one fresh process."
+}
