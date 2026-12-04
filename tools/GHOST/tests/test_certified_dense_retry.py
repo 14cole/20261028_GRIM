@@ -1,5 +1,6 @@
 """Certified Automatic can admit Dense on the same stalled mesh after cleanup."""
 from contextlib import ExitStack, contextmanager
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -146,6 +147,35 @@ class DenseRetryTests(unittest.TestCase):
                 self.assertRaisesRegex(HierarchicalRejected, 'Dense rejected') as caught:
             run(solve)
         step = caught.exception.solver_diagnostics['adaptive_failures'][0]['steps'][0]
+        self.assertEqual((step['backend'], step['status']), ('dense', 'failed'))
+        self.assertEqual(step['dense_retry']['reason'], 'capped')
+
+    def test_explicit_disk_needs_space_even_on_a_memory_priced_filesystem(self):
+        prior = forecast(2)
+        for row in prior['meshes']:
+            row['backend_memory_plans']['dense'].update(residual_storage='memory', temporary_disk_bytes=100,
+                                                       scratch_available=False)
+        with TemporaryDirectory() as directory, patch.object(selection, 'select_backend', return_value=prior), \
+                patch('ghost_backend.execution.dense_memory.disk_backed_scratch', return_value=False):
+            opts = dict(options.EFFICIENT_DEFAULTS, dense_residual_storage='disk', temporary_directory=directory)
+            with patch('ghost_backend.linalg.residual_spool.available_spool_bytes', return_value=99), \
+                    self.assertRaisesRegex(MemoryError, 'Explicit Dense disk residual storage is unavailable'):
+                selection.dense_retry_selection({}, opts)
+            with patch('ghost_backend.linalg.residual_spool.available_spool_bytes', return_value=100):
+                self.assertEqual(selection.dense_retry_selection({}, opts)['selected'], 'dense')
+
+    def test_explicit_spool_write_failure_keeps_its_os_error_and_mesh_record(self):
+        def solve(**kwargs):
+            if options.current_options()['factorization'] == 'compressed':
+                raise HierarchicalProbeStall('capped')
+            exc = OSError('scratch filled after preflight')
+            exc.dense_residual_file_error = True
+            raise exc
+
+        with certified_context() as run, patch.object(selection, 'select_backend', return_value=forecast(2)), \
+                self.assertRaisesRegex(OSError, 'scratch filled') as caught:
+            run(solve)
+        step = caught.exception.solver_diagnostics['dense_retry_failure']
         self.assertEqual((step['backend'], step['status']), ('dense', 'failed'))
         self.assertEqual(step['dense_retry']['reason'], 'capped')
 

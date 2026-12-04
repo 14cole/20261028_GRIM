@@ -49,12 +49,13 @@ def disk_backed_scratch(directory):
         return False
 
 
-def scratch_available(required):
+def scratch_available(required, *, require_disk_backing=True):
+    """Check writable spool capacity; a RAM discount also requires disk backing."""
     from ghost_backend.execution.options import temporary_directory
     from ghost_backend.linalg.residual_spool import require_spool_space
     try:
         directory = temporary_directory()
-        if not disk_backed_scratch(directory):
+        if require_disk_backing and not disk_backed_scratch(directory):
             return False, 'scratch is RAM-backed or its backing filesystem is unknown'
         require_spool_space(required, directory)
         # A directory can exist but be unwritable. Recheck when creating the

@@ -246,6 +246,14 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                       execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None)):
                     result = low_level_solver(**kwargs)
                 break
+            except OSError as exc:
+                if retry_forecast is not None and getattr(exc, 'dense_residual_file_error', False):
+                    # Explicit disk can lose capacity after preflight. Keep its OS
+                    # error and the mesh/attempt evidence when it ends the solve.
+                    from ghost_backend.execution.failure import attach
+                    record_failure(exc)
+                    attach(exc, 'dense_retry_failure', steps[-1])
+                raise
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:
                 from ghost_backend.twod.assembly.polynomial_pair import discard_backend
                 discard_backend(mode)

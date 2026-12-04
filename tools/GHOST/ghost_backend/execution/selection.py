@@ -60,12 +60,24 @@ def dense_retry_selection(arguments, options):
     forecast = select_backend(arguments, dict(options, factorization='automatic'), certified=False)
     candidate = forecast['candidates'].get('dense')
     if candidate is None:
-        raise MemoryError('Dense is incompatible with this mesh: ' + str(forecast.get('exclusions', {}).get('dense', 'unavailable')))
+        reason = forecast.get('exclusions', {}).get('dense', 'unavailable')
+        raise MemoryError(f'Dense is incompatible with this mesh: {reason}')
     # Automatic prefers candidates inside the RAM margin, then considers the
     # hard limit if none remain. The failed backend is no longer a candidate.
     retry = dict(forecast, candidates={'dense': candidate})
     ranking = {}
     rank_forecast(retry, retry['admission_budget_gib'], diagnostics=ranking)
+    if options.get('dense_residual_storage') == 'disk':
+        from ghost_backend.execution.dense_memory import scratch_available
+        # An unknown or RAM-backed volume can still hold an explicit spool. Its
+        # two-matrix RAM quote alone cannot establish free space or writability.
+        plans = (row['backend_memory_plans']['dense'] for row in retry['meshes'])
+        required = max((p.get('temporary_disk_bytes', 0) for p in plans if not p.get('scratch_available')), default=0)
+        if required:
+            with execution_scope(options):
+                writable, reason = scratch_available(required, require_disk_backing=False)
+            if not writable:
+                raise MemoryError(f'Explicit Dense disk residual storage is unavailable: {reason}')
     retry.update(selected='dense', retry_order=[], ranking=ranking,
                  selection_context='remaining_dense_on_stalled_mesh')
     return retry
