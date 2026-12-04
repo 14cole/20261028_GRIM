@@ -204,6 +204,9 @@ def solver_report_text(metadata):
             if record['message']:
                 reason += " — " + record['message']
             lines.append(f"  {record['frequency_ghz']} GHz  {reason}")
+            earlier = (row for row in record.get('dense_mesh_rejections', ())
+                       if row['reason'] not in record['message'])
+            lines.extend('    ' + line for line in dense_rejection_lines(earlier))
     recovery = metadata.get('run_recovery')
     if recovery:
         lines.append('Run recovery: {} of {} frequencies saved in {}.'.format(

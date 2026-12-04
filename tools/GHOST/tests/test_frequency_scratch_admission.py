@@ -154,6 +154,9 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         failures = {3.: TileMemoryError('tile (17, 3) needs 320 bytes'),
                     1.: MemoryError(''),
                     2.: residual_spool.DenseScratchCapacityError(errno.ENOSPC, 'full residual volume')}
+        rejected = [dict(polynomial_degree=3, frequency_ghz=1., coarsening=4.,
+                         error_type='MemoryError', reason='Dense disk workspace no longer fits')]
+        failures[1.].dense_mesh_rejections = rejected
         def fail(frequency, in_worker, _directory):
             if in_worker and frequency in failures:
                 raise failures[frequency]
@@ -161,7 +164,7 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         self.assertEqual(execution['units_deferred_for_memory'], 2)
         self.assertEqual(execution['memory_deferrals'], [
             dict(frequency_ghz=3., error='TileMemoryError', message='tile (17, 3) needs 320 bytes'),
-            dict(frequency_ghz=1., error='MemoryError', message='')])
+            dict(frequency_ghz=1., error='MemoryError', message='', dense_mesh_rejections=rejected)])
         self.assertEqual(execution['units_deferred_for_scratch'], 1)
         self.assertEqual(execution['units_lost_to_worker_failure'], 0)
         self.assertCountEqual((f for f, where in self.attempts if where == 'parent'), failures)
@@ -169,6 +172,10 @@ class TestFrequencyScratchAdmission(unittest.TestCase):
         self.assertIn('Frequencies deferred to the parent after worker memory errors (2)\n'
                       '  3.0 GHz  TileMemoryError — tile (17, 3) needs 320 bytes\n'
                       '  1.0 GHz  MemoryError\n', report + '\n')
+        self.assertEqual(report.count('Dense disk workspace no longer fits'), 1)
+        # The terminal worker message can already contain the same rejection.
+        execution['memory_deferrals'][1]['message'] = rejected[0]['reason']
+        self.assertEqual(solver_report_text({'frequency_execution': execution}).count(rejected[0]['reason']), 1)
 
     def test_unconfirmed_worker_loss_is_not_a_memory_deferral(self):
         execution = self.run_sweep({1.: 0, 2.: 0}, 0, worker_failure=BrokenProcessPool('worker exited'))
