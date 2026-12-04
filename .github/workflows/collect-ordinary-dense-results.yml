@@ -1,0 +1,49 @@
+name: Collect the reviewed Dense measurements
+on:
+  push:
+    branches: [codex/ghost-ordinary-dense-results-2026-12-04]
+    paths: ['.github/workflows/collect-ordinary-dense-results.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 92
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive the completed physical cases on this results branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dest=audits/codex-2026-12-04/ordinary-dense-physical/results
+          mkdir -p "$dest"
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          declare -a runs=(47443278751 47443669589 47444196907)
+          for ((pass=0; pass<125; pass++)); do
+            active=0
+            for id in "${runs[@]}"; do
+              state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq .status)
+              if [[ "$state" != completed ]]; then active=1; fi
+              while IFS= read -r name; do
+                [[ "$name" =~ ^(stock|candidate|windows|final)-[a-zA-Z0-9-]+$ ]] || continue
+                [[ -f "$dest/$name/summary.json" ]] && continue
+                mkdir -p "$dest/$name"
+                gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$name" -D "$dest/$name"
+                if [[ -f "$dest/$name/summary.json" ]]; then
+                  cat "$dest/$name/summary.json"
+                  git add -f "$dest/$name"
+                fi
+              done < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name')
+            done
+            if ! git diff --cached --quiet; then
+              git commit -m 'Record completed physical Dense measurements [skip ci]'
+              git push origin HEAD:refs/heads/codex/ghost-ordinary-dense-results-2026-12-04
+            fi
+            if ((active==0)); then break; fi
+            sleep 40
+          done
+          find "$dest" -name summary.json | sort
+          test "$(find "$dest" -name summary.json | wc -l)" -eq 11
