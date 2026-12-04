@@ -1,0 +1,1 @@
+results/strip0_382_6_dense published   | 420 s cpu panels 4852 cert True [(2, 4852, 9704, 'compressed', None, []), (3, 4852, 14556, 'dense', None, ['compressed'])]

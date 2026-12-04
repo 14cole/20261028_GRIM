@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_dense",
+  "results/coated_auto.geo",
+  "120",
+  "--budget",
+  "4",
+  "results/coated120_4_dense"
+ ],
+ "wall_seconds": 295.72735486400006,
+ "peak_tree_rss_gib": 2.177387237548828,
+ "returncode": 0
+}

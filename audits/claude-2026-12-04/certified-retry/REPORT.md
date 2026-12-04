@@ -3,6 +3,10 @@
 Date 2026-12-04. Baseline `main` at `5d39208`, run from a `git archive` export (not my working tree, which is stale).
 Plan and decision rule: `PLAN.md`, committed in `88fe620` before any run. Main is unchanged; nothing here is integrated.
 
+> **Correction, same day.** The pentagon recovery below did not repeat: the identical command stalled on the regrouped
+> build in a second run on this host, and Codex saw the same on theirs. Dense repricing on the stalled mesh recovered all
+> three lost jobs. The recommendation below is withdrawn; see `../dense-reprice-check/REPORT.md`.
+
 ## Recommendation
 
 **Integrate, in the per-mesh form, with Windows coverage as a condition of release.**

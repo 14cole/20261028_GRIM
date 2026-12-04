@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_dense",
+  "results/pentagon.geo",
+  "500",
+  "--budget",
+  "6",
+  "results/pent500_6_dense"
+ ],
+ "wall_seconds": 628.074680699,
+ "peak_tree_rss_gib": 5.3779754638671875,
+ "returncode": 0
+}

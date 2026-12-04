@@ -1,0 +1,682 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_dense",
+ "geometry": "results/strip_p30.geo",
+ "frequency_ghz": 382.0,
+ "budget": 6.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.5,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.5,
+   "VV: Initializing solver"
+  ],
+  [
+   2.2,
+   "VV: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   74.4,
+   "Dense retry on mesh P2: 9704 unknowns, forecast 3.6585 GiB under 6.0000 GiB"
+  ],
+  [
+   74.4,
+   "VV: Initializing solver"
+  ],
+  [
+   75.1,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   75.1,
+   "VV: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   118.1,
+   "HH: Initializing solver"
+  ],
+  [
+   118.2,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   118.2,
+   "HH: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   160.6,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   160.6,
+   "VV: Initializing solver"
+  ],
+  [
+   161.1,
+   "VV: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   259.0,
+   "Dense retry on mesh P3: 14556 unknowns, forecast 4.8873 GiB under 6.0000 GiB"
+  ],
+  [
+   259.0,
+   "VV: Initializing solver"
+  ],
+  [
+   259.5,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   259.5,
+   "VV: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   363.0,
+   "HH: Initializing solver"
+  ],
+  [
+   363.1,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   363.2,
+   "HH: Assembled linear/Galerkin coupled operators at 382 GHz"
+  ],
+  [
+   452.7,
+   "Frequency 382 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 10227.126967836448,
+ "residual_norm_max": 1.3601657596853502e-15,
+ "linear_backend": "cpu",
+ "panel_count": 4852,
+ "linear_node_count": 14556,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.06346575733329196,
+  "complex_max_normalized": 0.00029606218444278026,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 4852,
+    "nodes": 9704,
+    "backend": "dense",
+    "seconds": 159.044299487,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "remaining_dense_admission": {
+       "unknowns": 9704,
+       "per_mesh_admission": {
+        "cost_winner": "dense",
+        "selected": "dense",
+        "admitted": [
+         "dense",
+         "compressed"
+        ],
+        "budget_gib": 5.9999998807907104,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {},
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 9704,
+        "dense_limit": 10000,
+        "preferred": "dense"
+       },
+       "remaining_admission": {
+        "cost_winner": "dense",
+        "selected": "dense",
+        "admitted": [
+         "dense"
+        ],
+        "budget_gib": 5.9999998807907104,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {},
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 9704,
+        "dense_limit": 10000,
+        "preferred": "dense"
+       },
+       "budget_gib": 5.9999998807907104,
+       "dense_peak_gib": 3.6585006713867188,
+       "angle_batch_size": 256,
+       "plans": [
+        {
+         "polarization": "TE",
+         "degree": 2,
+         "plan": {
+          "model": "dense_phase_v1",
+          "system_dofs": 9704,
+          "matrix_bytes": 1506681856,
+          "peak_bytes": 3928285184,
+          "phase_bytes": {
+           "assembly": 2781471528,
+           "factorization": 3928285184,
+           "solve": 3928285184
+          },
+          "process_baseline_bytes": 134217728,
+          "process_geometry_bytes": 504053760,
+          "angle_batch_size": 180,
+          "requested_angle_batch_size": 180,
+          "residual_storage": "memory",
+          "residual_storage_requested": "auto",
+          "residual_spool_workspace_bytes": 0,
+          "temporary_disk_bytes": 0,
+          "scratch_checked": true,
+          "scratch_available": true,
+          "scratch_failure": null,
+          "submission_planning": false,
+          "capacity_bytes": 6442450816,
+          "selection_target_bytes": 5153960652,
+          "selection_margin_fraction": 0.2,
+          "selected_plan_carried": false,
+          "memory_recovery": false,
+          "assembly_tile": 0,
+          "paired_assembly": false,
+          "partner_matrix_bytes": 0,
+          "allow_optional_partner": true,
+          "forecast_is_hard_limit": false
+         }
+        },
+        {
+         "polarization": "TM",
+         "degree": 2,
+         "plan": {
+          "model": "dense_phase_v1",
+          "system_dofs": 9704,
+          "matrix_bytes": 1506681856,
+          "peak_bytes": 3928285184,
+          "phase_bytes": {
+           "assembly": 2781471528,
+           "factorization": 3928285184,
+           "solve": 3928285184
+          },
+          "process_baseline_bytes": 134217728,
+          "process_geometry_bytes": 504053760,
+          "angle_batch_size": 180,
+          "requested_angle_batch_size": 180,
+          "residual_storage": "memory",
+          "residual_storage_requested": "auto",
+          "residual_spool_workspace_bytes": 0,
+          "temporary_disk_bytes": 0,
+          "scratch_checked": true,
+          "scratch_available": true,
+          "scratch_failure": null,
+          "submission_planning": false,
+          "capacity_bytes": 6442450816,
+          "selection_target_bytes": 5153960652,
+          "selection_margin_fraction": 0.2,
+          "selected_plan_carried": false,
+          "memory_recovery": false,
+          "assembly_tile": 0,
+          "paired_assembly": false,
+          "partner_matrix_bytes": 0,
+          "allow_optional_partner": true,
+          "forecast_is_hard_limit": false
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+       "remaining_dense_admission": {
+        "unknowns": 9704,
+        "per_mesh_admission": {
+         "cost_winner": "dense",
+         "selected": "dense",
+         "admitted": [
+          "dense",
+          "compressed"
+         ],
+         "budget_gib": 5.9999998807907104,
+         "margin_fraction": 0.2,
+         "margin_applied": true,
+         "excluded": {},
+         "dense_preference_applied": false,
+         "dense_preference_enabled": false,
+         "preference_changed_winner": false,
+         "policy": "memory_and_size_v1",
+         "unknowns": 9704,
+         "dense_limit": 10000,
+         "preferred": "dense"
+        },
+        "remaining_admission": {
+         "cost_winner": "dense",
+         "selected": "dense",
+         "admitted": [
+          "dense"
+         ],
+         "budget_gib": 5.9999998807907104,
+         "margin_fraction": 0.2,
+         "margin_applied": true,
+         "excluded": {},
+         "dense_preference_applied": false,
+         "dense_preference_enabled": false,
+         "preference_changed_winner": false,
+         "policy": "memory_and_size_v1",
+         "unknowns": 9704,
+         "dense_limit": 10000,
+         "preferred": "dense"
+        },
+        "budget_gib": 5.9999998807907104,
+        "dense_peak_gib": 3.6585006713867188,
+        "angle_batch_size": 256,
+        "plans": [
+         {
+          "polarization": "TE",
+          "degree": 2,
+          "plan": {
+           "model": "dense_phase_v1",
+           "system_dofs": 9704,
+           "matrix_bytes": 1506681856,
+           "peak_bytes": 3928285184,
+           "phase_bytes": {
+            "assembly": 2781471528,
+            "factorization": 3928285184,
+            "solve": 3928285184
+           },
+           "process_baseline_bytes": 134217728,
+           "process_geometry_bytes": 504053760,
+           "angle_batch_size": 180,
+           "requested_angle_batch_size": 180,
+           "residual_storage": "memory",
+           "residual_storage_requested": "auto",
+           "residual_spool_workspace_bytes": 0,
+           "temporary_disk_bytes": 0,
+           "scratch_checked": true,
+           "scratch_available": true,
+           "scratch_failure": null,
+           "submission_planning": false,
+           "capacity_bytes": 6442450816,
+           "selection_target_bytes": 5153960652,
+           "selection_margin_fraction": 0.2,
+           "selected_plan_carried": false,
+           "memory_recovery": false,
+           "assembly_tile": 0,
+           "paired_assembly": false,
+           "partner_matrix_bytes": 0,
+           "allow_optional_partner": true,
+           "forecast_is_hard_limit": false
+          }
+         },
+         {
+          "polarization": "TM",
+          "degree": 2,
+          "plan": {
+           "model": "dense_phase_v1",
+           "system_dofs": 9704,
+           "matrix_bytes": 1506681856,
+           "peak_bytes": 3928285184,
+           "phase_bytes": {
+            "assembly": 2781471528,
+            "factorization": 3928285184,
+            "solve": 3928285184
+           },
+           "process_baseline_bytes": 134217728,
+           "process_geometry_bytes": 504053760,
+           "angle_batch_size": 180,
+           "requested_angle_batch_size": 180,
+           "residual_storage": "memory",
+           "residual_storage_requested": "auto",
+           "residual_spool_workspace_bytes": 0,
+           "temporary_disk_bytes": 0,
+           "scratch_checked": true,
+           "scratch_available": true,
+           "scratch_failure": null,
+           "submission_planning": false,
+           "capacity_bytes": 6442450816,
+           "selection_target_bytes": 5153960652,
+           "selection_margin_fraction": 0.2,
+           "selected_plan_carried": false,
+           "memory_recovery": false,
+           "assembly_tile": 0,
+           "paired_assembly": false,
+           "partner_matrix_bytes": 0,
+           "allow_optional_partner": true,
+           "forecast_is_hard_limit": false
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 4.887316174805164,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 4852,
+    "nodes": 14556,
+    "backend": "dense",
+    "seconds": 292.059251279,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.89 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "remaining_dense_admission": {
+       "unknowns": 14556,
+       "per_mesh_admission": {
+        "cost_winner": "compressed",
+        "selected": "compressed",
+        "admitted": [
+         "compressed"
+        ],
+        "budget_gib": 5.9999998807907104,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {
+         "dense": "outside_memory_margin"
+        },
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 14556,
+        "dense_limit": 10000,
+        "preferred": "compressed"
+       },
+       "remaining_admission": {
+        "cost_winner": "dense",
+        "selected": "dense",
+        "admitted": [
+         "dense"
+        ],
+        "budget_gib": 5.9999998807907104,
+        "margin_fraction": 0.2,
+        "margin_applied": false,
+        "excluded": {},
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 14556,
+        "dense_limit": 10000,
+        "preferred": "compressed"
+       },
+       "budget_gib": 5.9999998807907104,
+       "dense_peak_gib": 4.887316174805164,
+       "angle_batch_size": 256,
+       "plans": [
+        {
+         "polarization": "TE",
+         "degree": 3,
+         "plan": {
+          "model": "dense_phase_v1",
+          "system_dofs": 14556,
+          "matrix_bytes": 3390034176,
+          "peak_bytes": 5247715784,
+          "phase_bytes": {
+           "assembly": 5247715784,
+           "factorization": 4502451456,
+           "solve": 4502451456
+          },
+          "process_baseline_bytes": 134217728,
+          "process_geometry_bytes": 504053760,
+          "angle_batch_size": 180,
+          "requested_angle_batch_size": 180,
+          "residual_storage": "disk",
+          "residual_storage_requested": "auto",
+          "residual_spool_workspace_bytes": 29810688,
+          "temporary_disk_bytes": 3390034176,
+          "scratch_checked": true,
+          "scratch_available": true,
+          "scratch_failure": null,
+          "submission_planning": false,
+          "capacity_bytes": 6442450816,
+          "selection_target_bytes": 5153960652,
+          "selection_margin_fraction": 0.2,
+          "selected_plan_carried": false,
+          "memory_recovery": true,
+          "assembly_tile": 128,
+          "paired_assembly": false,
+          "partner_matrix_bytes": 0,
+          "allow_optional_partner": false,
+          "forecast_is_hard_limit": false
+         }
+        },
+        {
+         "polarization": "TM",
+         "degree": 3,
+         "plan": {
+          "model": "dense_phase_v1",
+          "system_dofs": 14556,
+          "matrix_bytes": 3390034176,
+          "peak_bytes": 5247715784,
+          "phase_bytes": {
+           "assembly": 5247715784,
+           "factorization": 4502451456,
+           "solve": 4502451456
+          },
+          "process_baseline_bytes": 134217728,
+          "process_geometry_bytes": 504053760,
+          "angle_batch_size": 180,
+          "requested_angle_batch_size": 180,
+          "residual_storage": "disk",
+          "residual_storage_requested": "auto",
+          "residual_spool_workspace_bytes": 29810688,
+          "temporary_disk_bytes": 3390034176,
+          "scratch_checked": true,
+          "scratch_available": true,
+          "scratch_failure": null,
+          "submission_planning": false,
+          "capacity_bytes": 6442450816,
+          "selection_target_bytes": 5153960652,
+          "selection_margin_fraction": 0.2,
+          "selected_plan_carried": false,
+          "memory_recovery": true,
+          "assembly_tile": 128,
+          "paired_assembly": false,
+          "partner_matrix_bytes": 0,
+          "allow_optional_partner": false,
+          "forecast_is_hard_limit": false
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.89 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+       "remaining_dense_admission": {
+        "unknowns": 14556,
+        "per_mesh_admission": {
+         "cost_winner": "compressed",
+         "selected": "compressed",
+         "admitted": [
+          "compressed"
+         ],
+         "budget_gib": 5.9999998807907104,
+         "margin_fraction": 0.2,
+         "margin_applied": true,
+         "excluded": {
+          "dense": "outside_memory_margin"
+         },
+         "dense_preference_applied": false,
+         "dense_preference_enabled": false,
+         "preference_changed_winner": false,
+         "policy": "memory_and_size_v1",
+         "unknowns": 14556,
+         "dense_limit": 10000,
+         "preferred": "compressed"
+        },
+        "remaining_admission": {
+         "cost_winner": "dense",
+         "selected": "dense",
+         "admitted": [
+          "dense"
+         ],
+         "budget_gib": 5.9999998807907104,
+         "margin_fraction": 0.2,
+         "margin_applied": false,
+         "excluded": {},
+         "dense_preference_applied": false,
+         "dense_preference_enabled": false,
+         "preference_changed_winner": false,
+         "policy": "memory_and_size_v1",
+         "unknowns": 14556,
+         "dense_limit": 10000,
+         "preferred": "compressed"
+        },
+        "budget_gib": 5.9999998807907104,
+        "dense_peak_gib": 4.887316174805164,
+        "angle_batch_size": 256,
+        "plans": [
+         {
+          "polarization": "TE",
+          "degree": 3,
+          "plan": {
+           "model": "dense_phase_v1",
+           "system_dofs": 14556,
+           "matrix_bytes": 3390034176,
+           "peak_bytes": 5247715784,
+           "phase_bytes": {
+            "assembly": 5247715784,
+            "factorization": 4502451456,
+            "solve": 4502451456
+           },
+           "process_baseline_bytes": 134217728,
+           "process_geometry_bytes": 504053760,
+           "angle_batch_size": 180,
+           "requested_angle_batch_size": 180,
+           "residual_storage": "disk",
+           "residual_storage_requested": "auto",
+           "residual_spool_workspace_bytes": 29810688,
+           "temporary_disk_bytes": 3390034176,
+           "scratch_checked": true,
+           "scratch_available": true,
+           "scratch_failure": null,
+           "submission_planning": false,
+           "capacity_bytes": 6442450816,
+           "selection_target_bytes": 5153960652,
+           "selection_margin_fraction": 0.2,
+           "selected_plan_carried": false,
+           "memory_recovery": true,
+           "assembly_tile": 128,
+           "paired_assembly": false,
+           "partner_matrix_bytes": 0,
+           "allow_optional_partner": false,
+           "forecast_is_hard_limit": false
+          }
+         },
+         {
+          "polarization": "TM",
+          "degree": 3,
+          "plan": {
+           "model": "dense_phase_v1",
+           "system_dofs": 14556,
+           "matrix_bytes": 3390034176,
+           "peak_bytes": 5247715784,
+           "phase_bytes": {
+            "assembly": 5247715784,
+            "factorization": 4502451456,
+            "solve": 4502451456
+           },
+           "process_baseline_bytes": 134217728,
+           "process_geometry_bytes": 504053760,
+           "angle_batch_size": 180,
+           "requested_angle_batch_size": 180,
+           "residual_storage": "disk",
+           "residual_storage_requested": "auto",
+           "residual_spool_workspace_bytes": 29810688,
+           "temporary_disk_bytes": 3390034176,
+           "scratch_checked": true,
+           "scratch_available": true,
+           "scratch_failure": null,
+           "submission_planning": false,
+           "capacity_bytes": 6442450816,
+           "selection_target_bytes": 5153960652,
+           "selection_margin_fraction": 0.2,
+           "selected_plan_carried": false,
+           "memory_recovery": true,
+           "assembly_tile": 128,
+           "paired_assembly": false,
+           "partner_matrix_bytes": 0,
+           "allow_optional_partner": false,
+           "forecast_is_hard_limit": false
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 4.887316174805164,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "initial_selection": "compressed",
+   "retry_order": [],
+   "reason": "Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.",
+   "dense_peak_gib": 4.887316174805164,
+   "admission_budget_gib": 5.9999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14556,
+ "warnings": [],
+ "wall_seconds": 452.65851149499997
+}

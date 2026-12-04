@@ -1,0 +1,24 @@
+== results/chev410_6_dense.json | published | condition 10504.592974971469 | residual 2.4848833644558043e-13 | regroup events 0
+   coarsening None P2 unknowns 9648: compressed, 116 s
+   coarsening None P3 unknowns 14472: compressed, 155 s
+== results/coated120_4_dense.json | raised | condition None | residual None | regroup events 0
+== results/nested18_13_dense.json | raised | condition None | residual None | regroup events 0
+== results/pent500_13_dense.json | published | condition 7940.632000357783 | residual 9.386489617798459e-16 | regroup events 0
+   coarsening None P2 unknowns 9712: dense, 197 s (after failed: compressed)
+   coarsening None P3 unknowns 14568: dense, 387 s (after failed: compressed)
+== results/pent500_6_dense.json | published | condition 7940.632000357783 | residual 9.386489617798459e-16 | regroup events 0
+   coarsening None P2 unknowns 9712: dense, 190 s (after failed: compressed)
+   coarsening None P3 unknowns 14568: dense, 428 s (after failed: compressed)
+== results/pent500_6_inner_repeat.json | raised | condition None | residual None | regroup events 1
+   coarsening 8.0 P2 unknowns None: compressed FAILED, 115 s
+   coarsening 4.0 P2 unknowns 13386: dense, 357 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 773 s
+== results/strip0_382_13.json | published | condition 10227.126967836077 | residual 1.3499142944959485e-15 | regroup events 0
+   coarsening None P2 unknowns 9704: compressed, 109 s
+   coarsening None P3 unknowns 14556: dense, 322 s (after failed: compressed)
+== results/strip0_382_6_dense.json | published | condition 10227.126967836077 | residual 1.3499142944959485e-15 | regroup events 0
+   coarsening None P2 unknowns 9704: compressed, 110 s
+   coarsening None P3 unknowns 14556: dense, 308 s (after failed: compressed)
+== results/strip382_6_dense.json | published | condition 10227.126967836448 | residual 1.3601657596853502e-15 | regroup events 0
+   coarsening None P2 unknowns 9704: dense, 159 s (after failed: compressed)
+   coarsening None P3 unknowns 14556: dense, 292 s (after failed: compressed)

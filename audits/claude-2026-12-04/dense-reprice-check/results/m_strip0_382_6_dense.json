@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_dense",
+  "results/strip_0.geo",
+  "382",
+  "--budget",
+  "6",
+  "results/strip0_382_6_dense"
+ ],
+ "wall_seconds": 420.8033787669999,
+ "peak_tree_rss_gib": 4.967464447021484,
+ "returncode": 0
+}

@@ -1,0 +1,1 @@
+results/coated120_4_dense raised MemoryError No compatible backend fits the 4.00 GiB solve budget (dense 78.59 GiB, compressed 8.96 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06. Earl | 295 s None panels None cert None []
