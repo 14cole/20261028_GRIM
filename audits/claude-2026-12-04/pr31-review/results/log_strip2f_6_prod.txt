@@ -1,0 +1,1 @@
+results/strip2f_6_prod published   | 802 s cpu panels 4864 cert True [(2, 4852, 9704, 'dense', None, ['compressed']), (3, 4852, 14556, 'dense', None, ['compressed']), (2, 4864, 9728, 'dense', None, ['compressed']), (3, 4864, 14592, 'dense', None, ['compressed'])]
