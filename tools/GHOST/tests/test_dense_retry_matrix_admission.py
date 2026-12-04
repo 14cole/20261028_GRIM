@@ -1,4 +1,4 @@
-"""Live admission at newly allocated regional matrices during same-mesh Dense recovery."""
+"""Live admission of new regional Dense matrices for recovery and planned disk LU."""
 from contextlib import ExitStack
 from contextvars import Context
 import unittest
@@ -39,7 +39,7 @@ class DenseRetryMatrixAdmission(unittest.TestCase):
         # budgeted share is 128 MiB. Another 80 MiB accumulated before Dense.
         self.rss += 80*MIB
         with patch.object(memory, 'release_free_heap', side_effect=lambda: setattr(self, 'rss', 400*MIB)) as trim:
-            dense_memory.admit_regional_retry_matrices(N)
+            dense_memory.admit_regional_matrices(N)
         trim.assert_called_once_with()
         checks = self.ledger.events
         self.assertEqual([e['admitted'] for e in checks], [False, True])
@@ -83,22 +83,80 @@ class DenseRetryMatrixAdmission(unittest.TestCase):
         try:
             self.assertTrue(self.ledger.shared_process)
             self.rss += 192*MIB
-            dense_memory.admit_regional_retry_matrices(N)
+            dense_memory.admit_regional_matrices(N)
             with patch.object(memory, 'release_free_heap'), self.assertRaises(MemoryError):
-                dense_memory.admit_regional_retry_matrices(N, count=2)
+                dense_memory.admit_regional_matrices(N, count=2)
         finally:
             other.run(resources.close)
         self.assertEqual(self.ledger.events[0]['limit_gib']*1024, 96.)
 
-    def test_ordinary_selection_and_legacy_reload_keep_their_accounting(self):
+    def test_explicit_dense_and_legacy_reload_keep_their_accounting(self):
         self.rss += 80*MIB
         for existing in (None, {'selected': 'dense'}, {'selected': 'dense', 'failed_attempts': ['compressed']}):
             with self.subTest(existing=existing), selection.request_selection_scope(existing):
-                dense_memory.admit_regional_retry_matrices(N)
+                dense_memory.admit_regional_matrices(N)
         self.assertEqual(self.ledger.events, [])
         self.ledger.require_reload(64*MIB)
         self.assertEqual(self.ledger.events[0]['context'], 'Compressed spool reload')
         self.assertEqual(self.ledger.events[0]['reserved_usage_after_reload_gib']*1024, 192.)
+
+
+    def ordinary_disk_plan(self, n):
+        # Public Automatic keeps its policy while the low-level solver runs as Dense.
+        self.stack.enter_context(options.execution_scope(options.EFFICIENT_DEFAULTS))
+        self.stack.enter_context(options.execution_scope({'factorization': 'dense'}))
+        self.stack.enter_context(selection.request_selection_scope({'selected': 'compressed',
+            'retry_order': ['dense']}))
+        from ghost_backend.linalg.residual_spool import ResidualSpool
+        rows = min(n, max(ResidualSpool.min_block_rows, ResidualSpool.block_bytes // (16*n)))
+        plan = dict(self.ledger.plan, model=dense_memory.MODEL, system_dofs=n,
+            residual_storage='disk', residual_spool_workspace_bytes=32*n*rows, angle_batch_size=180)
+        memory_budget.record_plan(plan)
+        return plan
+
+    def test_ordinary_disk_refuses_before_first_matrix_if_one_rhs_cannot_fit(self):
+        n = 1024
+        self.ordinary_disk_plan(n)
+        required = 16*n*n + dense_memory.factor_workspace(n, width=1)
+        # Leave room for the whole matrix but one byte too little for the
+        # matrix plus two spool buffers and one RHS block of width one.
+        self.rss += 96*MIB - required + 1
+        with patch.object(scatter.np, 'zeros') as allocate, patch.object(memory, 'release_free_heap') as trim, \
+                self.assertRaisesRegex(MemoryError, 'matrix and minimum disk residual workspace'):
+            scatter._prepare_system(None, None, 'TE', layout={'n_dof': n, 'ifaces': []})
+        trim.assert_called_once_with()
+        allocate.assert_not_called()
+        last = self.ledger.events[-1]
+        self.assertEqual(last['additional_allocation_gib']*1024**3, required)
+        self.assertEqual(last['limit_gib']*1024**3, required-1)
+
+    def test_ordinary_disk_remeasures_and_keeps_live_batch_adjustment(self):
+        n = 1024
+        plan = self.ordinary_disk_plan(n)
+        required = 16*n*n + dense_memory.factor_workspace(n, width=1)
+        self.rss += 96*MIB - required + 1
+        with patch.object(memory, 'release_free_heap', side_effect=lambda: setattr(self, 'rss', self.rss-1)):
+            dense_memory.admit_regional_matrices(n)
+        self.assertEqual([e['admitted'] for e in self.ledger.events], [False, True])
+        self.assertEqual(plan['angle_batch_size'], 180)
+
+    def test_ordinary_disk_reused_destination_and_unrelated_plans(self):
+        n = 16
+        plan = self.ordinary_disk_plan(n)
+        self.rss += 200*MIB
+        with patch.object(regions, '_sparse_mass', return_value=None), \
+                patch('ghost_backend.twod.formulations.combined_regions.fused_outputs', return_value={}):
+            destination = np.empty((n, n), dtype=complex, order='F')
+            result, _, _ = scatter._prepare_system(None, None, 'TM', destination=destination,
+                                                    layout={'n_dof': n, 'ifaces': []})
+        self.assertIs(result, destination)
+        dense_memory.admit_regional_matrices(n+1)  # another mesh's forecast
+        plan['residual_storage'] = 'memory'
+        dense_memory.admit_regional_matrices(n)
+        plan['residual_storage'] = 'disk'
+        with options._AUTOMATIC_POLICY.override(False):
+            dense_memory.admit_regional_matrices(n)
+        self.assertEqual(self.ledger.events, [])
 
 
 if __name__ == '__main__':

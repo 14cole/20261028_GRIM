@@ -173,26 +173,37 @@ def pair(dofs, allowed):
     return allowed
 
 
-def factor_workspace(dofs):
+def factor_workspace(dofs, width=None):
     """Bound the next RHS/residual work when a live factor allocation is admitted."""
     plan = current(dofs)
     if plan is None:
         return 0
-    return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
+    width = plan['angle_batch_size'] if width is None else width
+    return 64*MIB + RHS_BYTES_PER_DOF*dofs*width + plan['residual_spool_workspace_bytes']
 
 
-def admit_regional_retry_matrices(dofs, count=1):
-    """Admit newly allocated regional system arrays on the current-mesh Dense recovery."""
+def admit_regional_matrices(dofs, count=1):
+    """Check live headroom before allocating new regional Dense system arrays."""
+    from ghost_backend.execution.options import automatic_policy_requested
     from ghost_backend.execution.selection import dense_retry_active
-    if not dense_retry_active():
+    recovery = dense_retry_active()
+    plan = current(dofs) if automatic_policy_requested() else None
+    planned_spool = plan is not None and plan['residual_storage'] == 'disk'
+    if not recovery and not planned_spool:
         return
-    from ghost_backend.execution.memory_budget import current
+    from ghost_backend.execution.memory_budget import current as current_ledger
     from ghost_backend.execution.memory import release_free_heap
-    ledger = current()
+    ledger = current_ledger()
     if ledger is None:
         raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
     size = 16 * dofs * dofs * count
-    context = 'New regional Dense recovery matrix allocation'
+    if planned_spool:
+        # One original matrix survives through disk-backed LU. The final spool
+        # check can narrow the angle batch, but it must still fund one RHS.
+        size += factor_workspace(dofs, width=1)
+        context = 'New regional Dense matrix and minimum disk residual workspace'
+    else:
+        context = 'New regional Dense recovery matrix allocation'
     try:
         ledger.require_additional(size, context, include_priced_baseline=True)
         return

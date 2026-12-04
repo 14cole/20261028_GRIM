@@ -310,8 +310,8 @@ def _prepare_system(mesh, infos, pol, destination=None, layout=None):
     )
     layout = build_layout(mesh, infos, pol) if layout is None else layout
     if destination is None:
-        from ghost_backend.execution.dense_memory import admit_regional_retry_matrices
-        admit_regional_retry_matrices(layout['n_dof'])
+        from ghost_backend.execution.dense_memory import admit_regional_matrices
+        admit_regional_matrices(layout['n_dof'])
         matrix = np.zeros((layout['n_dof'], layout['n_dof']), complex, order='F')
     else:
         matrix = destination
