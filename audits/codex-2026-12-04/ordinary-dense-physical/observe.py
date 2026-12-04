@@ -61,6 +61,8 @@ def trace(module, name, context):
         except BaseException as exc:
             emit(name+'_refusal', error=type(exc).__name__, why=str(exc), **info)
             raise
+        if name=='_spool_headroom':
+            info=dict(info,available_bytes=int(value))
         emit(name+'_pass', **info)
         return value
     setattr(module,name,call)
@@ -76,6 +78,7 @@ for key in ('admit_regional_retry_matrices','admit_regional_matrices','admit_reg
     trace(dense_memory,key,allocation)
 trace(dense_memory,'admit_spool',lambda a,k:dict(n=len(a[0]),matrix_bytes=a[0].nbytes))
 trace(memory,'release_free_heap',lambda a,k:{})
+trace(dense_memory,'_spool_headroom',lambda a,k:dict(matrix_floor=a[0]))
 trace(scatter,'_prepare_system',lambda a,k:dict(destination=bool(k.get('destination') is not None or len(a)>3 and a[3] is not None)))
 trace(memory_budget.MemoryBudget,'require_additional',
       lambda a,k:dict(bytes=a[1],context=a[2]) if any(w in str(a[2]).lower() for w in ('regional','residual workspace')) else None)

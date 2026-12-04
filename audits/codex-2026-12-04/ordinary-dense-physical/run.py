@@ -10,7 +10,7 @@ out=Path('results').resolve()
 out.mkdir(exist_ok=True)
 p=Path('product').resolve()
 shape,grant,mode=sys.argv[1:]
-reference={'strip':'strip382_13','pentagon':'pent500_13'}[shape]
+reference={'strip':'strip382_13','pentagon':'pent500_13','chevron':'chev410_6'}[shape]
 geom=d/(shape+'.geo')
 commit=subprocess.check_output(['git','-C',str(p),'rev-parse','HEAD'],text=True).strip()
 host=dict(product=commit,geometry=shape,sha256=hashlib.sha256(geom.read_bytes()).hexdigest(),grant_GiB=float(grant),host=platform.platform(),
@@ -18,7 +18,7 @@ host=dict(product=commit,geometry=shape,sha256=hashlib.sha256(geom.read_bytes())
           python=sys.version,numpy=np.__version__,scipy=scipy.__version__)
 (out/'host.json').write_text(json.dumps(host,indent=2))
 case=out/'case'
-ghz={'strip':'382','pentagon':'500'}[shape]
+ghz={'strip':'382','pentagon':'500','chevron':'410'}[shape]
 subprocess.run([sys.executable,str(d/'measure.py'),str(case),sys.executable,str(d/'observe.py'),str(p),str(geom),ghz,str(case),'--budget',grant,'--mode',mode],check=True)
 r=json.loads(case.with_suffix('.json').read_text())
 ref=json.loads((d/(reference+'.json')).read_text())
