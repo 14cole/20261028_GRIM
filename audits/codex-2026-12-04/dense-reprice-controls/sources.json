@@ -1,0 +1,22 @@
+{
+  "nested_auto.geo": {
+    "blob": "a8543db4d49b3bd0b31a65fd7f6b0837ad1114bb",
+    "sha256": "2026bc58502dfea0832d2d7911dbe853f9892b788d56226ab07d1e52e7313070",
+    "size": 1255
+  },
+  "coated_auto.geo": {
+    "blob": "c26a48e9fed086a91e289f409efe446e8514a6a5",
+    "sha256": "b593a3f709fdcc713546d98a68f157564b8f583ac2ac7c155219ce28ab17b818",
+    "size": 1155
+  },
+  "coated120_4.json": {
+    "blob": "35b1069bec2ee4e856ba115f938bdac48b375d67",
+    "sha256": "4a10b9b8bfe48bb19891ec8d7f57350a5c5e5bd1b02ababf28e2eb48f084c3ab",
+    "size": 5317
+  },
+  "nested18_13.json": {
+    "blob": "411eb0a3561e3c787bc4014ea52b1752c7505d89",
+    "sha256": "28661751ebae0335aaf0cb9851b2a85fca7fa2499a4938b4a8a5dd9a700e1d9c",
+    "size": 5625
+  }
+}

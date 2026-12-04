@@ -1,0 +1,65 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d",
+ "geometry": "results/coated_auto.geo",
+ "frequency_ghz": 120.0,
+ "budget": 4.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.2,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.2,
+   "VV: Initializing solver"
+  ],
+  [
+   1.5,
+   "VV: Assembled linear/Galerkin coupled operators at 120 GHz"
+  ],
+  [
+   146.3,
+   "Adaptive candidate rejected; retrying conservative polynomial mesh"
+  ],
+  [
+   146.3,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   147.5,
+   "VV: Initializing solver"
+  ],
+  [
+   147.9,
+   "VV: Assembled linear/Galerkin coupled operators at 120 GHz"
+  ],
+  [
+   299.0,
+   "Adaptive candidate rejected; checking the reference mesh"
+  ]
+ ],
+ "outcome": "raised",
+ "error": "MemoryError",
+ "message": "No compatible backend fits the 4.00 GiB solve budget (dense 78.59 GiB, compressed 8.96 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06.",
+ "traceback": "ogress_callback)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/twod/solver.py\", line 3972, in _run_certified_2d_pair\n    return run_certified(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 97, in run_certified\n    return _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,\n                          mesh_convergence_policy, progress_callback, shared_discretization_caches)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 330, in _run_certified\n    result = _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,\n        mesh_convergence_policy, progress_callback, shared_discretization_caches,\n        initial_coarsening=HP_COARSENING)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 345, in _run_certified\n    result, fallback_options = reference_solve(True)\n                               ~~~~~~~~~~~~~~~^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 127, in reference_solve\n    fallback_selection = select_backend(arguments, fallback_options, certified=True)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/execution/selection.py\", line 55, in select_backend\n    return _select_backend(arguments, options, certified, checkpoint)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/execution/selection.py\", line 126, in _select_backend\n    result = _forecast_backend(arguments, normalized, certified, checkpoint, resource_records)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/execution/selection.py\", line 353, in _forecast_backend\n    _recover_memory_forecast(result, repricing, arguments, options, checkpoint)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d/tools/GHOST/ghost_backend/execution/selection.py\", line 219, in _recover_memory_forecast\n    raise MemoryError('{} Formulations: {}. Final angle batch: {}.'.format(\n        exc, ', '.join(formulations), result.get('angle_batch_size', requested))) from exc\nMemoryError: No compatible backend fits the 4.00 GiB solve budget (dense 78.59 GiB, compressed 8.96 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06.\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06\", \"transition\": \"conservative_retry\", \"steps\": []}, {\"initial_coarsening\": 4.0, \"reason\": \"Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06\", \"transition\": \"reference_fallback\", \"steps\": []}]}\n",
+ "diagnostics": {
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06",
+    "transition": "conservative_retry",
+    "steps": []
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06",
+    "transition": "reference_fallback",
+    "steps": []
+   }
+  ]
+ },
+ "wall_seconds": 308.7095323119993
+}
