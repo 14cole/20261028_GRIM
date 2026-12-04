@@ -11,8 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: stock-pentagon525, os: ubuntu-24.04, shape: pentagon, grant: '5.25'}
-          - {name: stock-strip495, os: ubuntu-24.04, shape: strip, grant: '4.95'}
+          - {name: candidate-pentagon525-a, os: ubuntu-24.04, shape: pentagon, grant: '5.25'}
+          - {name: candidate-pentagon525-b, os: ubuntu-24.04, shape: pentagon, grant: '5.25'}
+          - {name: candidate-strip495, os: ubuntu-24.04, shape: strip, grant: '4.95'}
+          - {name: candidate-strip400, os: ubuntu-24.04, shape: strip, grant: '4.00'}
+          - {name: candidate-chev600, os: ubuntu-24.04, shape: chevron, grant: '6.00'}
+          - {name: windows-pentagon525, os: windows-2025, shape: pentagon, grant: '5.25'}
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 100
@@ -31,7 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: product
-          ref: 1f64447df3246497b1f5747174db188a50bbd279
+          ref: 17d397d8eaa925e06b405cac9cd58f3fe09cc51e
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
