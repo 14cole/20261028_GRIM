@@ -71,19 +71,20 @@ from ghost_backend.execution.memory_budget import MemoryBudget
 original_admission = MemoryBudget.require_reload
 
 @functools.wraps(original_admission)
-def counted_allocation(ledger, additional_bytes, context="Compressed spool reload", exact_workers=False, *, whole_process=False):
-    if not whole_process:
-        return original_admission(ledger, additional_bytes, context, exact_workers, whole_process=False)
+def counted_allocation(ledger, additional_bytes, context="Compressed spool reload", exact_workers=False, *, include_priced_baseline=False):
+    if not include_priced_baseline:
+        return original_admission(ledger, additional_bytes, context, exact_workers, include_priced_baseline=False)
     result = "admitted"
     try:
-        return original_admission(ledger, additional_bytes, context, exact_workers, whole_process=True)
+        return original_admission(ledger, additional_bytes, context, exact_workers, include_priced_baseline=True)
     except MemoryError as exc:
         result = str(exc)
         raise
     finally:
         payload = dict(time_ns=time.time_ns(), context=context, additional_bytes=additional_bytes,
                        result=result, rss_bytes=ledger.last_process_sample[0],
-                       private_bytes=ledger.last_process_sample[1], event=ledger.events[-1],
+                       private_bytes=ledger.last_process_sample[1], baseline_rss=ledger.baseline_rss,
+                       baseline_private=ledger.baseline_private, event=ledger.events[-1],
                        degree=(current_options() or {}).get("basis_order"))
         with out.with_suffix(".matrix-checks.jsonl").open("a") as stream:
             print(json.dumps(payload, default=str), file=stream)

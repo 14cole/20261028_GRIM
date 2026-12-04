@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: dd04f00737e2e5032a0b5bbcd03b5b24d7923c6e
-  RELEASE_LABEL: first-matrix
+  PRODUCT_SHA: 92096b328eb95032889672323f3278a7798de2b3
+  RELEASE_LABEL: owned-first-matrix
   QT_QPA_PLATFORM: offscreen
   OPENBLAS_NUM_THREADS: '4'
   MKL_NUM_THREADS: '4'
