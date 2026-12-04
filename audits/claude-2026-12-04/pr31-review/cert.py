@@ -8,7 +8,7 @@ import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
 p.add_argument("--budget", type=float, required=True); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
-p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--start-coarsening", type=float, default=None)
+p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
 from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
@@ -32,6 +32,16 @@ if a.start_coarsening is not None:               # reference runs only: start th
     from ghost_backend.twod import adaptive_geometry as ag
     ag.initial_coarsening = lambda snapshot: float(a.start_coarsening)
 T = time.monotonic()
+if a.trace:                                       # observer only: record every abandoned adaptive path as it happens
+    from ghost_backend.execution import failure as _f
+    from ghost_backend.twod import adaptivity as _ad
+    _orig = _f.adaptive_failure
+    def _spy(exc, coarsening, reason, steps, transition):
+        rec.setdefault("trace", []).append(dict(t=round(time.monotonic() - T, 1), transition=transition, coarsening=coarsening, error=type(exc).__name__, reason=str(reason)[:600],
+            steps=[{k: (v if isinstance(v, (int, float, str, type(None))) else str(v)[:900]) for k, v in s.items() if k != "backend_selection"} for s in steps]))
+        return _orig(exc, coarsening, reason, steps, transition)
+    _f.adaptive_failure = _spy
+    if hasattr(_ad, "adaptive_failure"): _ad.adaptive_failure = _spy
 def progress(done, total, message):
     m = str(message)
     if not any(k in m for k in ("solved", "deg")) and (not rec["progress"] or rec["progress"][-1][1] != m[:160]): rec["progress"].append([round(time.monotonic() - T, 1), m[:160]])

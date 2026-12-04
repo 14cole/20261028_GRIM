@@ -1,0 +1,1 @@
+results/diel200_6_stock raised MemoryError No compatible backend fits the 6.00 GiB solve budget (dense 13.33 GiB, compressed 11.65 GiB). Formulations: single_dielectric. Final angle batch: 1. | 1 s None panels None cert None []
