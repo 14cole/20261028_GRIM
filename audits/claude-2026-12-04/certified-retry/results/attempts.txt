@@ -8,8 +8,47 @@
 == results/coated120_4_inner.json | raised | condition None | residual None | regroup events 0
 == results/coated200_6.json | raised | condition None | residual None | regroup events 0
 == results/coated200_6_inner.json | raised | condition None | residual None | regroup events 0
-Traceback (most recent call last):
-  File "/home/user/20261028_GRIM/audits/claude-2026-12-04/certified-retry/attempts.py", line 10, in <module>
-    r = json.load(open(f)); print("==", f, "|", r["outcome"], "| condition", r.get("condition_est_max"), "| residual", r.get("residual_norm_max"), "| regroup events", len(r.get("regroup_events", [])))
-                                                ~^^^^^^^^^^^
-KeyError: 'outcome'
+== results/nested18_13.json | raised | condition None | residual None | regroup events 0
+== results/nested18_13_inner.json | raised | condition None | residual None | regroup events 0
+== results/pent500_13.json | published | condition 7940.632000357783 | residual 9.386489617798459e-16 | regroup events 0
+   coarsening None P2 unknowns 9712: dense, 183 s (after failed: compressed)
+   coarsening None P3 unknowns 14568: dense, 402 s (after failed: compressed)
+== results/pent500_13_inner.json | published | condition 7940.632000357783 | residual 9.386489617798459e-16 | regroup events 0
+   coarsening None P2 unknowns 9712: dense, 185 s (after failed: compressed)
+   coarsening None P3 unknowns 14568: dense, 399 s (after failed: compressed)
+== results/pent500_6.json | raised | condition None | residual None | regroup events 0
+   coarsening 8.0 P2 unknowns None: compressed FAILED, 116 s
+   coarsening 4.0 P2 unknowns 13386: dense, 360 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 239 s
+== results/pent500_6_codex.json | published | condition 10498.64308132027 | residual 1.56773763173344e-13 | regroup events 0
+   coarsening None P2 unknowns None: compressed FAILED, 116 s
+   coarsening None P2 unknowns 13386: compressed, 469 s
+   coarsening None P3 unknowns 20079: compressed, 829 s
+== results/pent500_6_inner.json | published | condition 10498.643081320743 | residual 1.56773763173344e-13 | regroup events 1
+   coarsening None P2 unknowns None: compressed FAILED, 120 s
+   coarsening None P2 unknowns 13386: dense, 403 s (after failed: compressed)
+   coarsening None P3 unknowns 20079: compressed, 710 s (after failed: compressed)
+== results/pent500_ref_dense.json | published | condition 10498.64308130918 | residual 1.1566363907674603e-15 | regroup events 0
+   coarsening None P2 unknowns 13386: dense, 164 s
+   coarsening None P3 unknowns 20079: dense, 515 s
+== results/strip0_382_6.json | raised | condition None | residual None | regroup events 0
+   coarsening 8.0 P2 unknowns 9704: compressed, 115 s
+   coarsening 8.0 P3 unknowns None: compressed FAILED, 132 s
+   coarsening 4.0 P2 unknowns 13384: dense, 292 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 170 s
+== results/strip0_382_6_inner.json | raised | condition None | residual None | regroup events 1
+   coarsening 8.0 P2 unknowns 9704: compressed, 121 s
+   coarsening 8.0 P3 unknowns None: compressed FAILED, 146 s
+   coarsening 4.0 P2 unknowns 13384: dense, 284 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 308 s
+== results/strip382_13.json | published | condition 10227.126967836448 | residual 1.3601657596853502e-15 | regroup events 0
+   coarsening None P2 unknowns 9704: dense, 137 s (after failed: compressed)
+   coarsening None P3 unknowns 14556: dense, 303 s (after failed: compressed)
+== results/strip382_6.json | raised | condition None | residual None | regroup events 0
+   coarsening 8.0 P2 unknowns None: compressed FAILED, 72 s
+   coarsening 4.0 P2 unknowns 13384: dense, 294 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 122 s
+== results/strip382_6_inner.json | raised | condition None | residual None | regroup events 1
+   coarsening 8.0 P2 unknowns None: compressed FAILED, 68 s
+   coarsening 4.0 P2 unknowns 13384: dense, 278 s
+   coarsening 4.0 P3 unknowns None: compressed FAILED, 227 s

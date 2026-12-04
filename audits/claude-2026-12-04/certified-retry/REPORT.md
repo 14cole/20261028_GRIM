@@ -130,7 +130,7 @@ python poly.py strip 1 0 results/strip_0.geo;     python poly.py chevron 0.4 0 r
 python measure.py results/m_pent500_13.json python cert.py $S/main5d results/pentagon.geo 500 results/pent500_13 --budget 13
 python measure.py results/m_pent500_6.json  python cert.py $S/main5d results/pentagon.geo 500 results/pent500_6  --budget 6
 S=$S ./run_retry.sh; S=$S ./run_ref.sh; S=$S ./run_own.sh; S=$S ./run_more.sh
-python attempts.py results/*.json; python score.py results/pent500_ref_dense.npz results/pent500_6_inner.npz results/pent500_6_codex.npz
+python attempts.py $(ls results/*.json | grep -v /m_); python score.py results/pent500_ref_dense.npz results/pent500_6_inner.npz results/pent500_6_codex.npz
 python score.py results/pent500_13.npz results/pent500_13_inner.npz; python score.py results/chev410_6.npz results/chev410_6_inner.npz
 ```
 
