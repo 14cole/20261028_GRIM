@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "audits/codex-2026-12-04/certified-dense-rerank-linux/observe.py",
+  "/home/runner/work/20261028_GRIM/20261028_GRIM/claude/audits/claude-2026-12-04/certified-retry/cert.py",
+  "/home/runner/work/_temp/base",
+  "/home/runner/work/20261028_GRIM/20261028_GRIM/results/input.geo",
+  "382",
+  "/home/runner/work/20261028_GRIM/20261028_GRIM/results/reference",
+  "--budget",
+  "13",
+  "--mode",
+  "dense"
+ ],
+ "wall_seconds": 222.23577675899992,
+ "peak_tree_rss_gib": 10.161685943603516,
+ "returncode": 0
+}

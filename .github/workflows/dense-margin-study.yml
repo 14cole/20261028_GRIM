@@ -2,6 +2,9 @@ name: Original cubic mesh Dense resource boundary
 on:
   push:
     branches: [codex/ghost-dense-reprice-margin-2026-12-04]
+concurrency:
+  group: ghost-dense-margin-four-grants
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

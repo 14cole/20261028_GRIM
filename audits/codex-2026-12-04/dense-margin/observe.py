@@ -63,7 +63,7 @@ dense_memory.admit_spool = spool
 original_record = memory_budget.record_plan
 @wraps(original_record)
 def record(plan):
-    if plan.get("model") == dense_memory.MODEL:
+    if plan and plan.get("model") == dense_memory.MODEL:
         emit("plan", plan=summary(plan))
     return original_record(plan)
 memory_budget.record_plan = record
