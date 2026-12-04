@@ -196,21 +196,36 @@ def admit_regional_matrices(dofs, count=1):
     ledger = current_ledger()
     if ledger is None:
         raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
-    size = 16 * dofs * dofs * count
-    if planned_spool:
-        # One original matrix survives through disk-backed LU. The final spool
-        # check can narrow the angle batch, but it must still fund one RHS.
-        size += factor_workspace(dofs, width=1)
-        context = 'New regional Dense matrix and minimum disk residual workspace'
-    else:
-        context = 'New regional Dense recovery matrix allocation'
+    matrix_bytes = 16 * dofs * dofs * count
+    context = ('New regional Dense matrix allocation' if planned_spool else
+               'New regional Dense recovery matrix allocation')
+
+    def check(anticipate_spool):
+        ledger.require_additional(matrix_bytes, context, include_priced_baseline=True)
+        if planned_spool and not ledger.shared_process:
+            # Trim early if the final spool would lack room even at one RHS.
+            # Assembly may release temporary pages. After trim, only refuse an
+            # actual matrix allocation here; the final gate prices the spool.
+            needed = matrix_bytes + (factor_workspace(dofs, width=1) if anticipate_spool else 0)
+            available = _spool_headroom(0)
+            if needed > available:
+                raise MemoryError(f'{context} requires {needed/GIB:.3f} GiB additional allocation; '
+                                  f'{available/GIB:.3f} GiB is available before disk-backed LU.')
+
     try:
-        ledger.require_additional(size, context, include_priced_baseline=True)
+        check(anticipate_spool=True)
         return
     except MemoryError:
         pass
     release_free_heap()
-    ledger.require_additional(size, context, include_priced_baseline=True)
+    check(anticipate_spool=False)
+
+
+def _spool_headroom(matrix_floor):
+    from ghost_backend.twod.solver import _process_rss_bytes, _solve_memory_limit_gb
+    from ghost_backend.compressed.worker_pool import retained_bytes
+    resident = max(matrix_floor, _process_rss_bytes()) + retained_bytes()
+    return _solve_memory_limit_gb(resident/GIB)*GIB-resident
 
 
 def admit_spool(matrix):
@@ -218,10 +233,7 @@ def admit_spool(matrix):
     plan = current(len(matrix))
     if plan is None:
         return
-    from ghost_backend.twod.solver import _process_rss_bytes, _solve_memory_limit_gb
-    from ghost_backend.compressed.worker_pool import retained_bytes
-    resident = max(matrix.nbytes, _process_rss_bytes()) + retained_bytes()
-    available = _solve_memory_limit_gb(resident/GIB)*GIB-resident
+    available = _spool_headroom(matrix.nbytes)
     from ghost_backend.linalg.residual_spool import ResidualSpool
     n = len(matrix)
     rows = min(n, max(ResidualSpool.min_block_rows, ResidualSpool.block_bytes//(16*n)))
