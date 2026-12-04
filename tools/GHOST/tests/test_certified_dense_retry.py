@@ -196,6 +196,60 @@ class DenseRetryTests(unittest.TestCase):
         self.assertIn('Quality gate failed', step['reason'])
         self.assertEqual(step['dense_retry']['reason'], 'capped')
 
+    def test_fresh_serial_sweep_reprices_with_remaining_ram_and_preserves_outer_bookings(self):
+        from ghost_backend.execution.fresh_sweep import run_fresh
+        profile = dict(options.EFFICIENT_DEFAULTS, ram_budget_gib=6.)
+
+        for frequencies, booking in (([3.], None), ([3., 4.], None), ([3.], 4.5)):
+            attempts = []
+            def plan(kwargs, opts, certified=False, checkpoint=None):
+                result = forecast(opts['basis_order'])
+                result['admission_budget_gib'] = options.allocated_memory_budget()
+                return result
+
+            def phase(**kwargs):
+                setting = options.current_options()
+                attempts.append((kwargs['frequencies_ghz'][0], setting['basis_order'], setting['factorization'],
+                                 options.allocated_memory_budget()))
+                if setting['factorization'] == 'compressed':
+                    raise HierarchicalProbeStall('synthetic pre-field stall')
+                return dict(samples=[], co_solved_samples={'VV': [], 'HH': []}, metadata={})
+
+            with self.subTest(frequencies=frequencies, booking=booking), ExitStack() as stack:
+                stack.enter_context(options.execution_scope(profile, memory_budget_gib=booking))
+                stack.enter_context(patch('ghost_backend.twod.preparation.prepare_geometry', return_value=(None, None, {}, 1.)))
+                stack.enter_context(patch('ghost_backend.twod.adaptive_geometry.eligible_snapshot', return_value=(True, '')))
+                stack.enter_context(patch('ghost_backend.twod.adaptive_geometry.initial_coarsening', return_value=4.))
+                stack.enter_context(patch.object(selection, 'select_backend', side_effect=plan))
+                stack.enter_context(patch.object(solver, 'solve_monostatic_rcs_2d', side_effect=phase))
+                stack.enter_context(patch.object(solver, '_finish_certified_2d_pair', side_effect=lambda base, fine, policy: fine))
+                arguments = dict(geometry_snapshot={}, frequencies_ghz=frequencies, elevations_deg=[0., 90.])
+                if booking is not None:
+                    with self.assertRaises(HierarchicalProbeStall):
+                        run_fresh(solver.solve_monostatic_rcs_2d_certified, arguments, profile, 'double', True,
+                                  frequency_workers=1)
+                    self.assertEqual([(freq, mode) for freq, _, mode, _ in attempts], [(3., 'compressed')])
+                    self.assertLessEqual(attempts[0][-1], booking)
+                    continue
+                result = run_fresh(solver.solve_monostatic_rcs_2d_certified, arguments, profile, 'double', True,
+                                   frequency_workers=1)
+            self.assertEqual(result['metadata']['frequency_execution']['computed_frequencies'], len(frequencies))
+            expected = [(freq, degree, mode) for freq in frequencies for degree in (2, 3) for mode in ('compressed', 'dense')]
+            self.assertEqual([row[:3] for row in attempts], expected)
+            self.assertTrue(all(0 < row[3] <= 6. for row in attempts))
+            if len(frequencies) == 2:
+                self.assertLess(attempts[-1][3], attempts[0][3])  # Fields retained from the first frequency.
+
+    def test_booking_nested_inside_serial_result_allowance_remains_authoritative(self):
+        with options.memory_allocation_scope(5., serial_result_allowance=True):
+            self.assertFalse(options.has_memory_booking())
+            for booking in (options.memory_allocation_scope(4.), options.execution_scope({}, memory_budget_gib=4.)):
+                with booking, options.memory_allocation_scope(4.5, serial_result_allowance=True):
+                    self.assertTrue(options.has_memory_booking())
+                    self.assertEqual(options.allocated_memory_budget(), 4.)
+            self.assertFalse(options.has_memory_booking())
+        self.assertIsNone(options.allocated_memory_budget())
+
     def test_other_failures_policies_and_worker_bookings_keep_existing_path(self):
         cases = [('automatic', (3.,), None, HierarchicalRejected),
                  ('adaptive', (3.,), None, HierarchicalProbeStall),

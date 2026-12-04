@@ -66,7 +66,7 @@ Monostatic runs:
   at or above that size, using an admitted alternative if the preference cannot
   fit. This conservative policy is not a universal speed crossover. It does not
   read or write timing history. Adaptive refinements are admitted again.
-  In a standalone single-frequency certified solve, Automatic rechecks Dense RAM and scratch
+  When a frequency runs serially in a certified solve, Automatic rechecks Dense RAM and scratch
   requirements on the current mesh if only Compressed was admitted and its hierarchical
   condition estimate stalls before solving for fields. A funded Dense retry uses the
   existing settings and goes through the usual quality and mesh checks.

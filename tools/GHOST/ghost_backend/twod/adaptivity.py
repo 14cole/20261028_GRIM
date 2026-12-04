@@ -109,7 +109,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         initial_coarsening as choose_initial_coarsening)
     from ghost_backend.execution.errors import BackendNumericalError
     from ghost_backend.linalg.hierarchical import HierarchicalProbeStall
-    from ghost_backend.execution.options import automatic_policy_requested, allocated_memory_budget
+    from ghost_backend.execution.options import automatic_policy_requested, has_memory_booking
     from ghost_backend.execution.selection import (current_batch_selection, dense_retry_selection,
                                                     request_selection_scope)
     from ghost_backend.runs.quality import validate_mesh_convergence_policy
@@ -260,7 +260,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 if (isinstance(exc, HierarchicalProbeStall) and modes == ['compressed']
                         and selection is not None and automatic_policy_requested()
                         and len(kwargs['frequencies_ghz']) == 1 and current_batch_selection() is None
-                        and allocated_memory_budget() is None):
+                        and not has_memory_booking()):
                     # The traceback owns the failed factor. End its lifetime before the
                     # live memory check, retaining the original error and scalar evidence.
                     stalled = exc.with_traceback(None)
