@@ -443,11 +443,11 @@ def assemble_system(mesh, infos, pol, obs_order=8, src_order=8):
                  and pol == 'TE' and obs_order == src_order else None)
     build_pair = te_layout is not None and _tm_would_assemble_fresh(mesh, te_layout)
     if build_pair:
-        from ghost_backend.execution.dense_memory import admit_regional_retry_matrices, pair
+        from ghost_backend.execution.dense_memory import admit_regional_matrices, pair
         # Both arrays are allocated before the traversal touches all their pages.
         # Regional unknown counts depend on topology, independent of polarization.
         try:
-            admit_regional_retry_matrices(te_layout['n_dof'], count=2)
+            admit_regional_matrices(te_layout['n_dof'], count=2)
         except MemoryError:
             build_pair = session.pair_dense = pair(te_layout['n_dof'], False)
     if build_pair:
