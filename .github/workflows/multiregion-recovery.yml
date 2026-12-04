@@ -1,0 +1,44 @@
+name: Funded reference for multi-region Dense recovery
+on:
+  push:
+    branches: [codex/ghost-multiregion-recovery-witness-2026-12-04]
+    paths: ['.github/workflows/multiregion-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 5d39208da8635c4390de291b92991aed0ff39937
+          path: product
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - name: Solve funded Dense on the stock product
+        env:
+          OPENBLAS_NUM_THREADS: '4'
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          tree="$PWD/product"
+          cd audits/codex-2026-12-04/multiregion-recovery
+          mkdir -p results
+          lscpu > results/host.txt
+          cat /proc/meminfo >> results/host.txt
+          python -m pip list >> results/host.txt
+          python measure.py results/funded python reference_observe.py cert.py "$tree" "$PWD/mixed15.geo" 15 "$PWD/results/funded" --budget 13 --mode dense
+          python -c "import json; s=json.load(open('results/funded.json')); assert s['outcome']=='published' and s['mesh_convergence_certified'] and s['quality_gate'],s.get('message')"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: multi-funded
+          retention-days: 14
+          path: audits/codex-2026-12-04/multiregion-recovery/results
