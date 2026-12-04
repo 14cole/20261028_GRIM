@@ -1,0 +1,13 @@
+{
+  "product": "6d716b359032236c4d7db86ac662942306de3abb",
+  "geometry": "pentagon",
+  "sha256": "1e6be327c7acd1544e39d85543dfd334de941aa905d92044116cc8504182df6b",
+  "grant_GiB": 5.25,
+  "host": "Windows-10-10.0.26100-SP0",
+  "cpus": 4,
+  "physical_cpus": 2,
+  "physical_total": 17174360064,
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1"
+}
