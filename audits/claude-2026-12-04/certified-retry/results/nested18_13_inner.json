@@ -1,0 +1,81 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner",
+ "geometry": "results/nested_auto.geo",
+ "frequency_ghz": 18.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": true,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.3,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.3,
+   "VV: Initializing solver"
+  ],
+  [
+   0.4,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.4,
+   "VV: Assembled linear/Galerkin coupled operators at 18 GHz"
+  ],
+  [
+   4.0,
+   "Adaptive candidate rejected; retrying conservative polynomial mesh"
+  ],
+  [
+   4.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   4.2,
+   "VV: Initializing solver"
+  ],
+  [
+   4.3,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   4.3,
+   "VV: Assembled linear/Galerkin coupled operators at 18 GHz"
+  ],
+  [
+   9.8,
+   "Adaptive candidate rejected; checking the reference mesh"
+  ],
+  [
+   11.5,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   11.9,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 18 GHz"
+  ]
+ ],
+ "outcome": "raised",
+ "error": "ValueError",
+ "message": "Quality gate failed: condition_est_max=3.54471e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06.",
+ "traceback": "\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/twod/solver.py\", line 3512, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/options.py\", line 832, in call\n    return invoke_configured(args,kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/options.py\", line 779, in invoke_configured\n    result = invoke()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/options.py\", line 749, in invoke\n    result=function(*args,**kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner/tools/GHOST/ghost_backend/twod/solver.py\", line 2949, in solve_monostatic_rcs_2d_single_polarization\n    raise ValueError(f\"Quality gate failed: {reason}\")\nValueError: Quality gate failed: condition_est_max=3.54471e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06.\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06\", \"transition\": \"conservative_retry\", \"steps\": []}, {\"initial_coarsening\": 4.0, \"reason\": \"Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06\", \"transition\": \"reference_fallback\", \"steps\": []}]}\n",
+ "diagnostics": {
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06",
+    "transition": "conservative_retry",
+    "steps": []
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06",
+    "transition": "reference_fallback",
+    "steps": []
+   }
+  ]
+ },
+ "wall_seconds": 60.480957552999826
+}

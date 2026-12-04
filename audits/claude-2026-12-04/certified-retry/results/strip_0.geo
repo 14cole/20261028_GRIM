@@ -1,0 +1,16 @@
+Title: strip conductor, automatic density
+Segment: side0 2
+properties: 2 0 0 0 0
+-0.25 -0.012500000000000001 -0.25 0.012500000000000001
+Segment: side1 2
+properties: 2 0 0 0 0
+-0.25 0.012500000000000001 0.25 0.012500000000000001
+Segment: side2 2
+properties: 2 0 0 0 0
+0.25 0.012500000000000001 0.25 -0.012500000000000001
+Segment: side3 2
+properties: 2 0 0 0 0
+0.25 -0.012500000000000001 -0.25 -0.012500000000000001
+IBCS_Resistances:
+
+Dielectrics:

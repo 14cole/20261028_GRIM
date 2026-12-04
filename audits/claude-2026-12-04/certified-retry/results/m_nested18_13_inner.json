@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_inner",
+  "results/nested_auto.geo",
+  "18",
+  "--budget",
+  "13",
+  "--recovery",
+  "results/nested18_13_inner"
+ ],
+ "wall_seconds": 61.08030257500104,
+ "peak_tree_rss_gib": 1.2684516906738281,
+ "returncode": 0
+}

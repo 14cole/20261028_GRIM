@@ -1,0 +1,15 @@
+== results/chev410_6.json | published | condition 10504.592974971469 | residual 2.4848833644558043e-13 | regroup events 0
+   coarsening None P2 unknowns 9648: compressed, 109 s
+   coarsening None P3 unknowns 14472: compressed, 149 s
+== results/chev410_6_inner.json | published | condition 10504.592974971469 | residual 2.4848833644558043e-13 | regroup events 0
+   coarsening None P2 unknowns 9648: compressed, 112 s
+   coarsening None P3 unknowns 14472: compressed, 153 s
+== results/coated120_4.json | raised | condition None | residual None | regroup events 0
+== results/coated120_4_inner.json | raised | condition None | residual None | regroup events 0
+== results/coated200_6.json | raised | condition None | residual None | regroup events 0
+== results/coated200_6_inner.json | raised | condition None | residual None | regroup events 0
+Traceback (most recent call last):
+  File "/home/user/20261028_GRIM/audits/claude-2026-12-04/certified-retry/attempts.py", line 10, in <module>
+    r = json.load(open(f)); print("==", f, "|", r["outcome"], "| condition", r.get("condition_est_max"), "| residual", r.get("residual_norm_max"), "| regroup events", len(r.get("regroup_events", [])))
+                                                ~^^^^^^^^^^^
+KeyError: 'outcome'
