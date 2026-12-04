@@ -1,0 +1,84 @@
+{
+ "root": "/tmp/ghost-cert-retry-review/claude-overlay",
+ "geometry": "repo/audits/codex-2026-12-04/cubic-regroup-replays/pentagon500.geo",
+ "frequency_ghz": 7.0,
+ "budget": 6.0,
+ "mode": "compressed",
+ "recovery": true,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.1,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   0.5,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 7 GHz"
+  ],
+  [
+   2.9,
+   "Base mesh: HH: Initializing solver"
+  ],
+  [
+   3.0,
+   "Base mesh: HH: Assembled linear/Galerkin coupled operators at 7 GHz"
+  ],
+  [
+   3.3,
+   "Fine mesh: VV: Initializing solver"
+  ],
+  [
+   3.3,
+   "Fine mesh: VV: Assembled linear/Galerkin coupled operators at 7 GHz"
+  ],
+  [
+   7.1,
+   "Fine mesh: HH: Initializing solver"
+  ],
+  [
+   7.1,
+   "Fine mesh: HH: Assembled linear/Galerkin coupled operators at 7 GHz"
+  ],
+  [
+   8.3,
+   "Frequency 7 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 138.45033848153514,
+ "residual_norm_max": 8.273090653363268e-16,
+ "linear_backend": "cpu_hmatrix",
+ "panel_count": 590,
+ "linear_node_count": 590,
+ "polynomial_degree": 1,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "global",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.006617593366309293,
+  "complex_max_normalized": 6.612533729479528e-05,
+  "violations": null
+ },
+ "adaptive": {
+  "used": false,
+  "reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "strategy": null,
+  "fallback": null,
+  "final_backend": null,
+  "steps": []
+ },
+ "selections": {},
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 590,
+ "warnings": [],
+ "wall_seconds": 8.293758399027865
+}

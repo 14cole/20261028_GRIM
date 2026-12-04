@@ -1,0 +1,37 @@
+{
+  "traced": "published",
+  "clean": "published",
+  "per_channel_identical": {
+    "TE": true,
+    "TM": true
+  },
+  "wall_traced": 7.786600961000659,
+  "wall_clean": 8.293758399027865,
+  "certification_traced": true,
+  "certification_clean": true,
+  "event_counts": {
+    "assembled": 4,
+    "build_requested": 4,
+    "build_completed": 4,
+    "fresh_inverse": 4,
+    "condition_residual": 32
+  },
+  "operator_sizes": [
+    [
+      400,
+      "TE"
+    ],
+    [
+      400,
+      "TM"
+    ],
+    [
+      590,
+      "TE"
+    ],
+    [
+      590,
+      "TM"
+    ]
+  ]
+}
