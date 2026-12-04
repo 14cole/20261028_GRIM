@@ -840,11 +840,29 @@ def configured_execution(function):
                 return invoke_configured(args,kwargs)
         from ghost_backend.linalg.crossover import scope
         from ghost_backend.execution.angle_batch import scope as batch_scope
+        from ghost_backend.execution.errors import BackendNumericalError
+        from ghost_backend.execution.failure import dense_mesh_rejections
+        from numpy.linalg import LinAlgError
+        rejections = []
         # Resolve/validate options before enrolling, then retain the resulting
         # memory scope through the full request, including any numerical retry.
         with _PUBLIC_DEPTH.override(1), scope({}), _FACTOR_EVIDENCE.override({}), batch_scope(), \
-                ExitStack() as admission:
-            return invoke_configured(args,kwargs,admission)
+                dense_mesh_rejections.override(rejections), ExitStack() as admission:
+            try:
+                result = invoke_configured(args, kwargs, admission)
+            except (MemoryError, BackendNumericalError, LinAlgError, ValueError, OSError) as exc:
+                if rejections and not isinstance(exc, InterruptedError):
+                    # No traceback, array or prior exception enters this record.
+                    exc.dense_mesh_rejections = rejections
+                    details = getattr(exc, 'solver_diagnostics', None)
+                    if details is None:
+                        exc.solver_diagnostics = {'dense_mesh_rejections': rejections}
+                    elif isinstance(details, dict):
+                        details['dense_mesh_rejections'] = rejections
+                raise
+            if rejections:
+                result['metadata']['dense_mesh_rejections'] = rejections
+            return result
     parameters = list(signature.parameters.values())
     parameters.append(inspect.Parameter('execution_options', inspect.Parameter.KEYWORD_ONLY, default=None))
     call.__signature__ = signature.replace(parameters=parameters)

@@ -177,6 +177,8 @@ def solver_report_text(metadata):
             metadata['polynomial_degree_min'], metadata['polynomial_degree_max']))
     elif metadata.get('polynomial_degree', 1) > 1:
         lines.append('Boundary polynomial degree: ' + str(metadata['polynomial_degree']))
+    from ghost_backend.execution.failure import dense_rejection_lines
+    lines.extend(dense_rejection_lines(metadata.get('dense_mesh_rejections', [])))
     adaptation = metadata.get('adaptive_mesh', {})
     if adaptation.get('steps'):
         lines.append('Adaptive accuracy checks: ' + str(len(adaptation['steps'])))

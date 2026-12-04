@@ -3,6 +3,28 @@ import copy
 import json
 import math
 
+from ghost_backend.execution.runtime import ScopedValue
+
+# One list per public solve, shared by its mesh and whole-request retries.
+dense_mesh_rejections = ScopedValue('ghost_dense_mesh_rejections', None)
+
+
+def record_dense_rejection(degree, coarsening, frequencies, exc):
+    records = dense_mesh_rejections.get()
+    if records is not None and not isinstance(exc, InterruptedError):
+        records.append(dict(polynomial_degree=degree, coarsening=float(coarsening),
+                            frequency_ghz=float(frequencies[0]) if len(frequencies) == 1 else None,
+                            error_type=type(exc).__name__, reason=str(exc)))
+
+
+def dense_rejection_lines(records):
+    for row in records:
+        frequency = row['frequency_ghz']
+        location = f'{frequency:g} GHz, ' if frequency is not None else ''
+        yield (f"Dense P{row['polynomial_degree']} ({location}coarsening {row['coarsening']:g}) "
+               f"was rejected. {row['error_type']}: {row['reason']}")
+
+
 NOTE_PREFIX = 'Solver diagnostics: '
 
 

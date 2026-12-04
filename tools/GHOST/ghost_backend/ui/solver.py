@@ -703,7 +703,9 @@ class _SolveWorker(QObject):
             if self.abort_event is not None and self.abort_event.is_set():
                 self.canceled.emit(self._recovery_message("Solve canceled by user."))
                 return
-            self.error.emit(self._recovery_message(str(exc)))
+            from ghost_backend.execution.failure import dense_rejection_lines
+            details = dense_rejection_lines(getattr(exc, 'dense_mesh_rejections', ()))
+            self.error.emit(self._recovery_message('\n'.join([str(exc), *details])))
             return
         metadata = dict(result.get("metadata", {}) or {})
         metadata.setdefault("geometry_units_in", self.units)

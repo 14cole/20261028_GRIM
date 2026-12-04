@@ -14,7 +14,7 @@ from ghost_backend.execution.runtime import ScopedValue
 from ghost_backend.execution.options import current_options, execution_scope, automatic_backend_requested
 from ghost_backend.execution.angle_batch import limit as angle_batch_limit
 from ghost_backend.twod.basis import abscissae
-from ghost_backend.execution.failure import adaptive_failure
+from ghost_backend.execution.failure import adaptive_failure, record_dense_rejection
 
 _INDICATORS = ScopedValue('ghost_hp_indicators', None)
 
@@ -248,6 +248,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 break
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:
                 from ghost_backend.twod.assembly.polynomial_pair import discard_backend
+                if mode == 'dense' and selection is not None:
+                    record_dense_rejection(degree, snapshot['_2d_hp_coarsening'], kwargs['frequencies_ghz'], exc)
                 discard_backend(mode)
                 if (isinstance(exc, HierarchicalProbeStall) and modes == ['compressed']
                         and selection is not None and automatic_policy_requested()
@@ -262,6 +264,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                     raise
                 failures.append(dict(backend=mode, reason=str(exc)))
             except (ValueError, OSError) as exc:
+                if mode == 'dense' and selection is not None:
+                    record_dense_rejection(degree, snapshot['_2d_hp_coarsening'], kwargs['frequencies_ghz'], exc)
                 if retry_forecast is not None and not isinstance(exc, InterruptedError):
                     # A quality refusal can trigger the reference workflow, and
                     # scratch can fill after planning. Preserve the attempt in both.
@@ -375,7 +379,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         # factor-four path. This retry is bounded: its initial factor equals
         # HP_COARSENING, so it falls back to the reference mesh as before.
         if progress_callback is not None:
-            progress_callback(0, 1, 'Adaptive candidate rejected; retrying conservative polynomial mesh')
+            progress_callback(0, 1, f"Adaptive candidate rejected: {reason.rstrip('.')}. Retrying conservative polynomial mesh.")
         rejected = dict(from_coarsening=initial_coarsening, to_coarsening=HP_COARSENING,
                         reason=reason, seconds=time.perf_counter()-start, completed_steps=len(steps))
         try:
@@ -392,7 +396,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         adaptation['initial_coarsening'] = initial_coarsening
         adaptation['elapsed_seconds'] = time.perf_counter()-start
         return result
-    if progress_callback is not None: progress_callback(0, 1, 'Adaptive candidate rejected; checking the reference mesh')
+    if progress_callback is not None:
+        progress_callback(0, 1, f"Adaptive candidate rejected: {reason.rstrip('.')}. Checking the reference mesh.")
     try:
         result, fallback_options = reference_solve(True)
     except Exception as exc:
