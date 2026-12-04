@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: d927a1e050c7183af20d2acf101b3c45392c0f57
-  RELEASE_LABEL: final
+  PRODUCT_SHA: 2383da4ba35a56a7b415f7d0d22a7b9fccd2c3d1
+  RELEASE_LABEL: reviewed
   QT_QPA_PLATFORM: offscreen
   OPENBLAS_NUM_THREADS: '4'
   MKL_NUM_THREADS: '4'
