@@ -1,7 +1,7 @@
-name: Public quadratic Dense 4.13 GiB resource boundary
+name: Public finer-quadratic Dense 4.00 GiB boundary
 on:
   push:
-    branches: [codex/ghost-dense-reprice-quadratic-margin-2026-12-04]
+    branches: [codex/ghost-dense-reprice-finer-boundary-2026-12-04]
 concurrency:
   group: ghost-dense-margin-${{ github.sha }}
   cancel-in-progress: true
@@ -15,9 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        storage: ['auto','memory']
+        storage: ['auto']
     env:
-      GRANT: '4.13'
+      GRANT: '4.00'
       DENSE_STORAGE: ${{ matrix.storage }}
       OPENBLAS_NUM_THREADS: '4'
       OMP_NUM_THREADS: '4'
@@ -40,6 +40,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quadratic-${{ matrix.storage }}
+          name: finer-${{ matrix.storage }}
           path: results/
           retention-days: 14

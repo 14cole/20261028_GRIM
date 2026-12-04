@@ -1,0 +1,3 @@
+# One 4.00 GiB test of the finer quadratic retry
+
+The 4.13 GiB Automatic storage run reached 4.112 GiB on the newly repriced finer quadratic mesh, against its 3.861 GiB forecast, and the live disk workspace guard refused after assembly. Before any 4.00 GiB run, set the same certified Automatic 4-thread job to 4.00 GiB. Retain its actual request and per-mesh decisions. If the normal route reaches the same 13,384-unknown system, detect any observed peak above the grant on that newly admitted attempt. If the route changes, record the actual outcome. This one extra grant runs without forced backends, hard-quota changes, or injected failures.
