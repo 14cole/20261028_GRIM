@@ -1,0 +1,26 @@
+E
+======================================================================
+ERROR: test_linalg_error_uses_already_admitted_dense (test_certified_dense_retry.DenseRetryTests.test_linalg_error_uses_already_admitted_dense)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/ghost-dense-reprice-integration/product/tools/GHOST/tests/test_certified_dense_retry.py", line 154, in test_linalg_error_uses_already_admitted_dense
+    steps = run(solve)['metadata']['adaptive_mesh']['steps']
+            ^^^^^^^^^^
+  File "/tmp/ghost-dense-reprice-integration/product/tools/GHOST/tests/test_certified_dense_retry.py", line 39, in <lambda>
+    yield lambda solve: adaptivity._run_certified(solve, {}, kwargs, None, None, initial_coarsening=4.)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ghost-dense-reprice-integration/product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 326, in _run_certified
+    base, indicators = solve(snapshot, 2, 'Adaptive mesh: quadratic candidate')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ghost-dense-reprice-integration/product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 247, in solve
+    result = low_level_solver(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ghost-dense-reprice-integration/product/tools/GHOST/tests/test_certified_dense_retry.py", line 149, in solve
+    raise np.linalg.LinAlgError('singular block')
+numpy.linalg.LinAlgError: singular block
+Solver diagnostics: {"adaptive_failures": [{"initial_coarsening": 4.0, "reason": "singular block", "transition": "numerical_failure", "steps": []}]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (errors=1)

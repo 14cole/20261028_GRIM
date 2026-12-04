@@ -1,0 +1,313 @@
+{
+  "evidence_sha256": "06807135fdf3793eec5ea736148d7586f7d90c1042d82c4d96f20f654bc3bc73",
+  "evidence_bytes": 5708246,
+  "release": {
+    "4.00": {
+      "members": [
+        "memory/release/release-4.00/case.events.jsonl",
+        "memory/release/release-4.00/case.external.json",
+        "memory/release/release-4.00/case.json",
+        "memory/release/release-4.00/case.rss.csv.gz",
+        "memory/release/release-4.00/case.summary.json",
+        "memory/release/release-4.00/forecast.json",
+        "memory/release/release-4.00/forecast.txt",
+        "memory/release/release-4.00/host.txt"
+      ],
+      "outcome": "raised",
+      "tree_peak_GiB": 3.62713623046875,
+      "wall_s": 399.934568976,
+      "panels": null,
+      "has_fields": false
+    },
+    "5.25": {
+      "members": [
+        "memory/release/release-5.25/case.events.jsonl",
+        "memory/release/release-5.25/case.external.json",
+        "memory/release/release-5.25/case.json",
+        "memory/release/release-5.25/case.npz",
+        "memory/release/release-5.25/case.rss.csv.gz",
+        "memory/release/release-5.25/case.summary.json",
+        "memory/release/release-5.25/forecast.json",
+        "memory/release/release-5.25/forecast.txt",
+        "memory/release/release-5.25/host.txt"
+      ],
+      "outcome": "published",
+      "tree_peak_GiB": 4.985923767089844,
+      "wall_s": 580.41536626,
+      "panels": 4852,
+      "has_fields": true
+    }
+  },
+  "verified_evidence_members": 697,
+  "comparisons": {
+    "codex_5_25_vs_its_reference": {
+      "TE": {
+        "max_peak_relative": 5.8422455336607355e-16,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 1.8328439003305387e-14,
+        "bit_identical": false
+      }
+    },
+    "claude_5_25_vs_codex_5_25": {
+      "TE": {
+        "max_peak_relative": 6.60257584105678e-16,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 1.8082418717832072e-14,
+        "bit_identical": false
+      }
+    },
+    "claude_5_25_vs_funded_baseline": {
+      "TE": {
+        "max_peak_relative": 1.5766052331565786e-16,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 9.645977156483946e-15,
+        "bit_identical": false
+      }
+    },
+    "claude_5_25_vs_earlier_dense_reprice": {
+      "TE": {
+        "max_peak_relative": 1.5766052331565786e-16,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 9.645977156483946e-15,
+        "bit_identical": false
+      }
+    },
+    "claude_two_freq_382_vs_funded_baseline": {
+      "TE": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      },
+      "TM": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      }
+    },
+    "claude_diel100_6": {
+      "TE": {
+        "max_peak_relative": 1.0561356479385795e-15,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 5.127518130158005e-16,
+        "bit_identical": false
+      }
+    },
+    "claude_pent500_5_25_successes": {
+      "TE": {
+        "max_peak_relative": 4.1006148824880075e-16,
+        "bit_identical": false
+      },
+      "TM": {
+        "max_peak_relative": 3.5906715573212973e-16,
+        "bit_identical": false
+      }
+    },
+    "claude_chev410_6": {
+      "TE": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      },
+      "TM": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      }
+    },
+    "claude_pent500_13": {
+      "TE": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      },
+      "TM": {
+        "max_peak_relative": 0.0,
+        "bit_identical": true
+      }
+    }
+  },
+  "multi_frequency_counts_per_polarization": {
+    "382.0": 180,
+    "383.0": 180
+  },
+  "claude_jobs": {
+    "chev410_6_prod": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 4824,
+      "mesh_certified": true,
+      "peak_GiB": 2.4339637756347656,
+      "wall_s": 241.64757858800021,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "diel100_6_prod": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 2384,
+      "mesh_certified": true,
+      "peak_GiB": 1.8428764343261719,
+      "wall_s": 147.12998319799954,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "diel100_6_stock": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 2384,
+      "mesh_certified": true,
+      "peak_GiB": 1.8373260498046875,
+      "wall_s": 141.14926503900097,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "diel200_6_prod": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 0.1181793212890625,
+      "wall_s": 1.6044647500002611,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "diel200_6_stock": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 0.11797714233398438,
+      "wall_s": 1.610923293000269,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "nested18_13_prod": {
+      "outcome": "raised",
+      "error": "ValueError",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 1.2993698120117188,
+      "wall_s": 54.154395916999874,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_13_prod": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 4856,
+      "mesh_certified": true,
+      "peak_GiB": 8.287120819091797,
+      "wall_s": 544.5554434209998,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_525_prod": {
+      "outcome": "raised",
+      "error": "HierarchicalProbeStall",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 5.33917236328125,
+      "wall_s": 1628.9671841870002,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_525_prod_r2": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 4856,
+      "mesh_certified": true,
+      "peak_GiB": 4.988323211669922,
+      "wall_s": 561.0580674140001,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_525_prod_r3": {
+      "outcome": "raised",
+      "error": "HierarchicalProbeStall",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 5.572597503662109,
+      "wall_s": 1794.3963114220005,
+      "original_disk_refusal_in_trace": true,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_525_stock": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [],
+      "panels": 4856,
+      "mesh_certified": true,
+      "peak_GiB": 5.0559844970703125,
+      "wall_s": 544.3571637349999,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "pent500_525_stock_r2": {
+      "outcome": "raised",
+      "error": "HierarchicalRejected",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 5.533863067626953,
+      "wall_s": 1749.0192964999997,
+      "original_disk_refusal_in_trace": true,
+      "original_disk_refusal_in_public_record": false
+    },
+    "strip2f_6_prod": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [
+        "admitted",
+        "admitted",
+        "admitted",
+        "admitted"
+      ],
+      "panels": 4864,
+      "mesh_certified": true,
+      "peak_GiB": 5.350643157958984,
+      "wall_s": 802.9905773449996,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "strip382_400_prod": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "new_retry_records_in_published_steps": [],
+      "panels": null,
+      "mesh_certified": null,
+      "peak_GiB": 3.6371192932128906,
+      "wall_s": 493.1299814209997,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    },
+    "strip382_525_prod": {
+      "outcome": "published",
+      "error": null,
+      "new_retry_records_in_published_steps": [
+        "admitted",
+        "admitted"
+      ],
+      "panels": 4852,
+      "mesh_certified": true,
+      "peak_GiB": 5.080295562744141,
+      "wall_s": 452.160688386999,
+      "original_disk_refusal_in_trace": false,
+      "original_disk_refusal_in_public_record": false
+    }
+  }
+}
