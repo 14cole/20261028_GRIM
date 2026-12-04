@@ -138,6 +138,25 @@ class DenseRetryTests(unittest.TestCase):
                     self.assertTrue(all('dense_retry' not in step for step in steps))
                 reprice.assert_not_called()
 
+    def test_linalg_error_uses_already_admitted_dense(self):
+        attempts = []
+        prior = dict(forecast(2), retry_order=['dense'])
+
+        def solve(**kwargs):
+            opts = options.current_options()
+            attempts.append((opts['basis_order'], opts['factorization']))
+            if opts['factorization'] == 'compressed':
+                raise np.linalg.LinAlgError('singular block')
+            return {'metadata': {}}
+
+        with certified_context() as run, patch.object(selection, 'select_backend', return_value=prior), \
+                patch.object(selection, 'dense_retry_selection') as reprice:
+            steps = run(solve)['metadata']['adaptive_mesh']['steps']
+        self.assertEqual(attempts, [(2, 'compressed'), (2, 'dense'), (3, 'compressed'), (3, 'dense')])
+        for step in steps:
+            self.assertEqual(step['failed_backends'], [{'backend': 'compressed', 'reason': 'singular block'}])
+        reprice.assert_not_called()
+
     def test_repriced_dense_can_still_fail(self):
         def solve(**kwargs):
             if options.current_options()['factorization'] == 'compressed':

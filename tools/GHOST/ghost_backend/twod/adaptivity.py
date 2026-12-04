@@ -246,14 +246,6 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                       execution_scope(selected_options), _INDICATORS.override(indicators if degree > 2 else None)):
                     result = low_level_solver(**kwargs)
                 break
-            except (ValueError, OSError) as exc:
-                if retry_forecast is not None and not isinstance(exc, InterruptedError):
-                    # A quality refusal can trigger the reference workflow, and
-                    # scratch can fill after planning. Preserve the attempt in both.
-                    from ghost_backend.execution.failure import attach
-                    record_failure(exc)
-                    attach(exc, 'dense_retry_failure', steps[-1])
-                raise
             except (MemoryError, BackendNumericalError, np.linalg.LinAlgError) as exc:
                 from ghost_backend.twod.assembly.polynomial_pair import discard_backend
                 discard_backend(mode)
@@ -269,6 +261,14 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                     record_failure(exc)
                     raise
                 failures.append(dict(backend=mode, reason=str(exc)))
+            except (ValueError, OSError) as exc:
+                if retry_forecast is not None and not isinstance(exc, InterruptedError):
+                    # A quality refusal can trigger the reference workflow, and
+                    # scratch can fill after planning. Preserve the attempt in both.
+                    from ghost_backend.execution.failure import attach
+                    record_failure(exc)
+                    attach(exc, 'dense_retry_failure', steps[-1])
+                raise
             gc.collect()
             if stalled is not None:
                 retry = dict(trigger='hierarchical_condition_probe_stall', reason=str(stalled))
