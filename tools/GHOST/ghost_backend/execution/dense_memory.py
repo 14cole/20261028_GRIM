@@ -181,6 +181,28 @@ def factor_workspace(dofs):
     return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
 
 
+def admit_retry_matrix(dofs, count=1):
+    """Check newly allocated system arrays only on the current-mesh Dense recovery."""
+    from ghost_backend.execution.selection import current_request_selection
+    selection = current_request_selection()
+    if selection is None or selection.get('selection_context') != 'remaining_dense_on_stalled_mesh':
+        return
+    from ghost_backend.execution.memory_budget import current
+    from ghost_backend.execution.memory import release_free_heap
+    ledger = current()
+    if ledger is None:
+        raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
+    size = 16 * dofs * dofs * count
+    context = 'New Dense recovery matrix allocation'
+    try:
+        ledger.require_reload(size, context, whole_process=True)
+        return
+    except MemoryError:
+        pass
+    release_free_heap()
+    ledger.require_reload(size, context, whole_process=True)
+
+
 def admit_spool(matrix):
     """Recheck current RAM before overwriting the only in-memory original."""
     plan = current(len(matrix))

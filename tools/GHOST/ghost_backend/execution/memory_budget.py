@@ -292,14 +292,19 @@ class MemoryBudget:
     def require(self, total_gib, context):
         self._check(total_gib, self.limit(), context)
 
-    def require_reload(self, additional_bytes, context='Compressed spool reload', exact_workers=False):
+    def require_reload(self, additional_bytes, context='Compressed spool reload', exact_workers=False, *, whole_process=False):
         """Check new physical/commit allocations separately from total ownership."""
         self.limit(incremental=not exact_workers)
         numeric = self.last['owned_numeric_gib']
         overhead = (self.plan or {}).get('process_geometry_bytes', 0)/GIB
         worker_physical, worker_commit = self.worker_ownership
         resident = numeric+max(overhead, worker_physical, worker_commit)
-        if not self.shared_process:
+        if whole_process:
+            # The fresh Dense matrix has no committed backing yet. Charge the
+            # measured process to this retry's hard cap, including its interpreter.
+            rss, private = self.last_process_sample
+            resident = max(resident, rss/GIB+worker_physical, (private or 0)/GIB+worker_commit)
+        elif not self.shared_process:
             rss, private = self.last_process_sample
             resident = max(resident, max(0, rss-self.baseline_rss)/GIB+worker_physical,
                 max(0, (private or 0)-(self.baseline_private or 0))/GIB+worker_commit)
@@ -325,7 +330,7 @@ class MemoryBudget:
             # pay for a unique-residency reading and refresh all live limits.
             # Parent RSS growth can dominate even when worker commit or the
             # modeled overhead exceeds worker RSS, so do not shortcut on those.
-            return self.require_reload(additional_bytes, context, exact_workers=True)
+            return self.require_reload(additional_bytes, context, exact_workers=True, whole_process=whole_process)
         self.last.update(binding_constraint=reason, limit_gib=limits[reason],
             limits_gib=limits, check_units='additional_allocation_gib',
             worker_charge_refined=exact_workers)

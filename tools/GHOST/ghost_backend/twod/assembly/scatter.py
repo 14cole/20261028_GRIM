@@ -309,9 +309,12 @@ def _prepare_system(mesh, infos, pol, destination=None, layout=None):
         _inverse_beta,
     )
     layout = build_layout(mesh, infos, pol) if layout is None else layout
-    matrix = (np.zeros((layout['n_dof'], layout['n_dof']), complex, order='F')
-              if destination is None else destination)
-    if destination is not None:
+    if destination is None:
+        from ghost_backend.execution.dense_memory import admit_retry_matrix
+        admit_retry_matrix(layout['n_dof'])
+        matrix = np.zeros((layout['n_dof'], layout['n_dof']), complex, order='F')
+    else:
+        matrix = destination
         if matrix.shape != (layout['n_dof'],layout['n_dof']):
             raise ValueError('Reusable regional matrix has a different DOF layout.')
         matrix.fill(0)

@@ -58,6 +58,8 @@ def assemble_system(mesh, infos, pol, k0, obs_order=8, src_order=8, operator_cac
             operator_cache['_hits'] = int(operator_cache.get('_hits', 0)) + 1
     else:
         weights = alpha
+        from ghost_backend.execution.dense_memory import admit_retry_matrix
+        admit_retry_matrix(n)
         matrix = np.zeros((n, n), complex, order='F')
         add_mass(matrix, mesh, -.5)
     need_s = bool(np.any(weights != 0))

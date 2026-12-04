@@ -51,6 +51,8 @@ def assemble_system(mesh, infos, pol, k0, obs_order=8, src_order=8):
     if not k1_vals:
         raise ValueError('Dielectric indirect solver requires a dielectric region.')
     k1 = k1_vals.pop()
+    from ghost_backend.execution.dense_memory import admit_retry_matrix
+    admit_retry_matrix(2*n)
     matrix = np.zeros((2*n, 2*n), complex, order='F')
     eta = coupling(k0)
     fused = assembly_resources(n, obs_order, src_order)['assembly_direct_destinations']

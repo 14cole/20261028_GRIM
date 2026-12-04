@@ -441,7 +441,16 @@ def assemble_system(mesh, infos, pol, obs_order=8, src_order=8):
     from ghost_backend.twod.assembly.scatter import assemble_multi, assemble_pair
     te_layout = (build_layout(mesh, infos, pol) if session is not None and session.pair_dense
                  and pol == 'TE' and obs_order == src_order else None)
-    if te_layout is not None and _tm_would_assemble_fresh(mesh, te_layout):
+    build_pair = te_layout is not None and _tm_would_assemble_fresh(mesh, te_layout)
+    if build_pair:
+        from ghost_backend.execution.dense_memory import admit_retry_matrix, pair
+        # Both arrays are allocated before the traversal touches all their pages.
+        # Regional unknown counts depend on topology, independent of polarization.
+        try:
+            admit_retry_matrix(te_layout['n_dof'], count=2)
+        except MemoryError:
+            build_pair = session.pair_dense = pair(te_layout['n_dof'], False)
+    if build_pair:
         # The combined equation needs S, K', D and W where the former one needed
         # a single operator, and a conductor's TM system cannot be derived from
         # the TE one. Both share every kernel evaluation instead: measured 1.2x
