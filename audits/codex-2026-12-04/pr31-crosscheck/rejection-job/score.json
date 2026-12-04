@@ -1,0 +1,130 @@
+{
+  "clean": {
+    "outcome": "published",
+    "sys_peak_gib": 0.22398757934570312,
+    "entry_mib": 73.24609375,
+    "external_live_mib": 0.0,
+    "elapsed_s": 7.851976400997955,
+    "certified": true,
+    "quality_passed": true,
+    "panels": 586,
+    "field_count_per_channel": [
+      180,
+      180
+    ],
+    "relative_to_clean": {
+      "VV": 0.0,
+      "HH": 0.0
+    },
+    "choices": [
+      [
+        2,
+        1172,
+        "dense"
+      ],
+      [
+        3,
+        1758,
+        "dense"
+      ]
+    ],
+    "rejections": []
+  },
+  "occupied": {
+    "outcome": "published",
+    "sys_peak_gib": 1.6651115417480469,
+    "entry_mib": 1524.00390625,
+    "external_live_mib": 1450.765625,
+    "elapsed_s": 11.542611529992428,
+    "certified": true,
+    "quality_passed": true,
+    "panels": 586,
+    "field_count_per_channel": [
+      180,
+      180
+    ],
+    "relative_to_clean": {
+      "VV": 1.0052963069908771e-13,
+      "HH": 2.0979537669192282e-13
+    },
+    "choices": [
+      [
+        2,
+        1172,
+        "compressed"
+      ],
+      [
+        3,
+        1758,
+        "compressed"
+      ]
+    ],
+    "rejections": [
+      {
+        "polynomial_degree": 2,
+        "coarsening": 8.0,
+        "frequency_ghz": 60.0,
+        "error_type": "MemoryError",
+        "reason": "New regional Dense matrix allocation requires 0.020 GiB additional allocation; 0.012 GiB is available before disk-backed LU."
+      },
+      {
+        "polynomial_degree": 3,
+        "coarsening": 8.0,
+        "frequency_ghz": 60.0,
+        "error_type": "MemoryError",
+        "reason": "New regional Dense matrix allocation requires 0.046 GiB additional allocation; 0.000 GiB is available before disk-backed LU."
+      }
+    ]
+  },
+  "occupied-reopened": {
+    "outcome": "published",
+    "sys_peak_gib": 1.6574249267578125,
+    "entry_mib": 1524.00390625,
+    "external_live_mib": 1450.7421875,
+    "elapsed_s": 12.935268819972407,
+    "certified": true,
+    "quality_passed": true,
+    "panels": 586,
+    "field_count_per_channel": [
+      180,
+      180
+    ],
+    "relative_to_clean": {
+      "VV": 1.0052963069908771e-13,
+      "HH": 2.0979537669192282e-13
+    },
+    "choices": [
+      [
+        2,
+        1172,
+        "compressed"
+      ],
+      [
+        3,
+        1758,
+        "compressed"
+      ]
+    ],
+    "rejections": [
+      {
+        "coarsening": 8.0,
+        "error_type": "MemoryError",
+        "frequency_ghz": 60.0,
+        "polynomial_degree": 2,
+        "reason": "New regional Dense matrix allocation requires 0.020 GiB additional allocation; 0.012 GiB is available before disk-backed LU."
+      },
+      {
+        "coarsening": 8.0,
+        "error_type": "MemoryError",
+        "frequency_ghz": 60.0,
+        "polynomial_degree": 3,
+        "reason": "New regional Dense matrix allocation requires 0.046 GiB additional allocation; 0.000 GiB is available before disk-backed LU."
+      }
+    ],
+    "reopen_exact": true,
+    "report_reason_counts": [
+      1,
+      1
+    ]
+  }
+}
