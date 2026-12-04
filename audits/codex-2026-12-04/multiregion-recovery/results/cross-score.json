@@ -1,0 +1,26 @@
+{
+  "recovered": {
+    "outcome": "published",
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "polynomial_degree": 3,
+    "panel_count": 4896,
+    "linear_node_count": 14688,
+    "condition_est_max": 49177.687609486304,
+    "residual_norm_max": 1.2161160885409885e-14
+  },
+  "reference": {
+    "outcome": "published",
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "polynomial_degree": 3,
+    "panel_count": 4896,
+    "linear_node_count": 14688,
+    "condition_est_max": 49177.68760948606,
+    "residual_norm_max": 9.227570988251475e-15
+  },
+  "max_relative_complex_field_error": {
+    "TE": 2.4964092016385285e-16,
+    "TM": 7.186075599782452e-16
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "pol": "TE",
+    "degree": 2,
+    "panels": 4896,
+    "nodes": 9792,
+    "digest": "72e43b39a2c102d8f605724207a53e8ef0d5dac3172645b5e721b8dd7c54c769"
+  },
+  {
+    "pol": "TM",
+    "degree": 2,
+    "panels": 4896,
+    "nodes": 9792,
+    "digest": "72e43b39a2c102d8f605724207a53e8ef0d5dac3172645b5e721b8dd7c54c769"
+  },
+  {
+    "pol": "TE",
+    "degree": 3,
+    "panels": 4896,
+    "nodes": 14688,
+    "digest": "f803d8ed5cd5b9f40966b8506e31bf80aacb48d596b8cb221c5749f7ce71fe0b"
+  },
+  {
+    "pol": "TM",
+    "degree": 3,
+    "panels": 4896,
+    "nodes": 14688,
+    "digest": "f803d8ed5cd5b9f40966b8506e31bf80aacb48d596b8cb221c5749f7ce71fe0b"
+  }
+]

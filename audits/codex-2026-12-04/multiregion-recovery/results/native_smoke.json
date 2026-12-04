@@ -1,0 +1,110 @@
+{
+ "root": "/tmp/ghost-pr31-review-2/multi/product",
+ "geometry": "/tmp/ghost-pr31-review-2/multi/mixed15.geo",
+ "frequency_ghz": 0.1,
+ "budget": 6.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.3,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   0.3,
+   "Base mesh: VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.3,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 0.1 GHz"
+  ],
+  [
+   0.9,
+   "Base mesh: HH: Initializing solver"
+  ],
+  [
+   0.9,
+   "Base mesh: HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.9,
+   "Base mesh: HH: Assembled linear/Galerkin coupled operators at 0.1 GHz"
+  ],
+  [
+   0.9,
+   "Fine mesh: VV: Initializing solver"
+  ],
+  [
+   0.9,
+   "Fine mesh: VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.9,
+   "Fine mesh: VV: Assembled linear/Galerkin coupled operators at 0.1 GHz"
+  ],
+  [
+   1.3,
+   "Fine mesh: HH: Initializing solver"
+  ],
+  [
+   1.3,
+   "Fine mesh: HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   1.3,
+   "Fine mesh: HH: Assembled linear/Galerkin coupled operators at 0.1 GHz"
+  ],
+  [
+   1.4,
+   "Frequency 0.1 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 3017.6738371557276,
+ "residual_norm_max": 7.948796722055675e-16,
+ "linear_backend": "cpu",
+ "panel_count": 315,
+ "linear_node_count": 315,
+ "polynomial_degree": 1,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "global",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.009522866111174588,
+  "complex_max_normalized": 8.484118838746253e-05,
+  "violations": null
+ },
+ "adaptive": {
+  "used": false,
+  "reason": "Small reference mesh retains linear basis to avoid polynomial quadrature overhead.",
+  "strategy": null,
+  "fallback": null,
+  "final_backend": null,
+  "steps": []
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "retry_order": [
+    "compressed"
+   ],
+   "reason": "Automatic memory-and-size policy selected dense at 335 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 0.37475452572107315,
+   "admission_budget_gib": 5.9999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 335,
+ "warnings": [],
+ "wall_seconds": 1.3949544110218994
+}
