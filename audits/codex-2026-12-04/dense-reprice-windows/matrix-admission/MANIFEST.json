@@ -1,0 +1,47 @@
+{
+  "archive_sha256": "4c6edac019675f6e1f452cae9ee3e9f108ad0e17bff066e51c197e456b3d41b3",
+  "artifacts": [
+    {
+      "file": "dense-reprice-first-matrix-strip525.zip",
+      "sha256": "sha256:7b6eeea2de3daf47330ba3e88008461e4f2fe0ad936e8955c5744368777fd52d",
+      "run": 47404289374,
+      "commit": "dd04f00",
+      "role": "exploratory whole-process"
+    },
+    {
+      "file": "dense-reprice-owned-first-matrix-strip525.zip",
+      "sha256": "sha256:01eb6787bd477e1a564fff41ae0d3e75f953ccf9cc457374f20fdf87e75adfd9",
+      "run": 47404940141,
+      "commit": "92096b3",
+      "role": "exploratory request-owned"
+    },
+    {
+      "file": "dense-reprice-release-first-matrix-strip525.zip",
+      "sha256": "sha256:3c7beeced67c24b1213d4aceeba30a5d19e6d781b5a6a485d3bdfa46a6b0e3ee",
+      "run": 47405457917,
+      "commit": "1f64447",
+      "role": "release"
+    },
+    {
+      "file": "dense-reprice-release-first-matrix-suite.zip",
+      "sha256": "sha256:49e3b6b3fc5f9ac229b41d07a9e544a3c404e59b03bad251798a6542fdff2241",
+      "run": 47405457917,
+      "commit": "1f64447",
+      "role": "release suite"
+    },
+    {
+      "file": "dense-reprice-public-entry-strip525.zip",
+      "sha256": "sha256:62e50134de85b38f27966b15139cbeedf3f7b67d81b6add5cc4d5924f4cbd366",
+      "run": 47399372323,
+      "commit": "be90297",
+      "role": "previous production candidate"
+    },
+    {
+      "file": "dense-reprice-stock-funded-strip.zip",
+      "sha256": "sha256:a65deb9144d271915850e2490fbd1ac73003f3aaeff93128a708bc62eed7dcc6",
+      "run": 47397577438,
+      "commit": "5d39208",
+      "role": "funded stock Dense reference"
+    }
+  ]
+}
