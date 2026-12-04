@@ -1,15 +1,15 @@
-name: Certified Dense recovery on Windows
+name: First-matrix admission on one certified Windows strip
 on:
   push:
-    branches: [codex/ghost-certified-dense-reprice-windows-2026-12-04]
+    branches: [codex/research-dense-first-matrix-windows-2026-12-04]
     paths:
       - .github/workflows/ghost-dense-reprice-product-windows.yml
       - audits/codex-2026-12-04/dense-reprice-windows/*.py
 permissions:
   contents: read
 env:
-  PRODUCT_SHA: be90297af42a85abd40644fa5adbff9c865e777d
-  RELEASE_LABEL: public-entry
+  PRODUCT_SHA: dd04f00737e2e5032a0b5bbcd03b5b24d7923c6e
+  RELEASE_LABEL: first-matrix
   QT_QPA_PLATFORM: offscreen
   OPENBLAS_NUM_THREADS: '4'
   MKL_NUM_THREADS: '4'
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [strip525, chevron6, suite]
+        case: [strip525]
     steps:
       - uses: actions/checkout@v4
         with:
