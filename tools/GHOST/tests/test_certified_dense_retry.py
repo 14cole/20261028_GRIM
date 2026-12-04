@@ -179,6 +179,22 @@ class DenseRetryTests(unittest.TestCase):
         self.assertEqual((step['backend'], step['status']), ('dense', 'failed'))
         self.assertEqual(step['dense_retry']['reason'], 'capped')
 
+    def test_dense_quality_refusal_is_visible_after_reference_fallback(self):
+        def solve(**kwargs):
+            if options.current_options()['factorization'] == 'compressed':
+                raise HierarchicalProbeStall('capped')
+            raise ValueError('Quality gate failed: condition estimate exceeds limit')
+
+        with certified_context() as run, patch.object(selection, 'select_backend', return_value=forecast(2)), \
+                patch.object(solver, '_run_certified_2d_pair_impl', return_value={'metadata': {}}) as reference:
+            adaptation = run(solve)['metadata']['adaptive_mesh']
+        reference.assert_called_once()
+        step, = adaptation['steps']
+        self.assertTrue(adaptation['fallback'])
+        self.assertEqual((step['backend'], step['status']), ('dense', 'failed'))
+        self.assertIn('Quality gate failed', step['reason'])
+        self.assertEqual(step['dense_retry']['reason'], 'capped')
+
     def test_other_failures_policies_and_worker_bookings_keep_existing_path(self):
         cases = [('automatic', (3.,), None, HierarchicalRejected),
                  ('adaptive', (3.,), None, HierarchicalProbeStall),
