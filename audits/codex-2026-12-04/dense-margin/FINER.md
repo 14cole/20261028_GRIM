@@ -1,0 +1,7 @@
+# The newly repriced quadratic Dense build exceeded the grant
+
+**Hold the unguarded recovery at be90297.** With a 4.00 GiB grant, the public certified Automatic job admitted Dense for the finer quadratic confirmation family at a 3.860680 GiB quote. The process-tree reading reached **4.189060 GiB**, and Linux recorded 4.188622 GiB in the solver process. This is 194 MiB above the grant before the disk residual workspace check.
+
+The original quadratic Dense retry completed. The original cubic Dense plan, 4.887316 GiB, was declined. On the finer family the original Compressed choice stalled before a field solve. The saved exception history explicitly records a new remaining-Dense admission for 13,384 unknowns. The TE matrix became resident, the residual-spool admission read 4.188961 GiB and refused, then the reference forecast declined both backends. No field was published. Wall time was 309.3 s including all failed attempts. The ordinary pre-admitted 4.95 GiB overrun was a separate case. This run directly exercises the new retry with Automatic residual storage.
+
+Use the original input, branch and scripts at 0b0d7db50e44ef6b37cf00e79388b0a1b7364aaf. The subject was the unmodified be90297af42a85abd40644fa5adbff9c865e777d checkout from GitHub. Actions run 47403359017. FINER_EVIDENCE.zip contains the complete callbacks, plans, externally sampled RSS, signed-off decision records and Linux host details. The stricter resource check on dd04f00 is a separate experiment.
