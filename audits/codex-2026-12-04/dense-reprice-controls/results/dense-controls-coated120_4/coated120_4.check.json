@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "same_refusal": true,
+    "same_quality_estimates": true,
+    "all_conditions_over_limit": true,
+    "no_reprice_call": true,
+    "no_reprice_evidence": true,
+    "no_reprice_progress": true,
+    "no_fields_published": true,
+    "native_loaded": true,
+    "failed_reference_admission": true
+  },
+  "outcome": "raised",
+  "error": "MemoryError",
+  "message": "No compatible backend fits the 4.00 GiB solve budget (dense 39.66 GiB, compressed 8.96 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06.",
+  "conditions": [
+    308672000.0,
+    337191000.0
+  ],
+  "stock_conditions": [
+    308672000.0,
+    337191000.0
+  ],
+  "reprice_calls": [],
+  "native_mapped": [
+    "libghost_far.so",
+    "libghost_table.so"
+  ],
+  "peak_process_rss_gib": 2.0078697204589844,
+  "wall_seconds": 223.677783979
+}

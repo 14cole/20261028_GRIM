@@ -1,0 +1,128 @@
+[
+  {
+    "outer_limit": null,
+    "outcome": "published",
+    "records": [
+      {
+        "frequency": 3.0,
+        "grant": 1.9999998807907104,
+        "attempts": [
+          [
+            2,
+            "compressed"
+          ],
+          [
+            2,
+            "dense"
+          ],
+          [
+            3,
+            "compressed"
+          ],
+          [
+            3,
+            "dense"
+          ]
+        ],
+        "receipts": [
+          {
+            "trigger": "hierarchical_condition_probe_stall",
+            "reason": "declared test stall",
+            "status": "admitted",
+            "unknowns": 2000,
+            "dense_peak_gib": 1.0,
+            "budget_gib": 1.9999998807907104,
+            "margin_applied": true,
+            "requested_residual_storage": "auto",
+            "forecast_residual_storage": {
+              "TE": "memory",
+              "TM": "memory"
+            }
+          },
+          {
+            "trigger": "hierarchical_condition_probe_stall",
+            "reason": "declared test stall",
+            "status": "admitted",
+            "unknowns": 2000,
+            "dense_peak_gib": 1.0,
+            "budget_gib": 1.9999998807907104,
+            "margin_applied": true,
+            "requested_residual_storage": "auto",
+            "forecast_residual_storage": {
+              "TE": "memory",
+              "TM": "memory"
+            }
+          }
+        ]
+      },
+      {
+        "frequency": 3.1,
+        "grant": 1.9980450253933668,
+        "attempts": [
+          [
+            2,
+            "compressed"
+          ],
+          [
+            2,
+            "dense"
+          ],
+          [
+            3,
+            "compressed"
+          ],
+          [
+            3,
+            "dense"
+          ]
+        ],
+        "receipts": [
+          {
+            "trigger": "hierarchical_condition_probe_stall",
+            "reason": "declared test stall",
+            "status": "admitted",
+            "unknowns": 2000,
+            "dense_peak_gib": 1.0,
+            "budget_gib": 1.9980450253933668,
+            "margin_applied": true,
+            "requested_residual_storage": "auto",
+            "forecast_residual_storage": {
+              "TE": "memory",
+              "TM": "memory"
+            }
+          },
+          {
+            "trigger": "hierarchical_condition_probe_stall",
+            "reason": "declared test stall",
+            "status": "admitted",
+            "unknowns": 2000,
+            "dense_peak_gib": 1.0,
+            "budget_gib": 1.9980450253933668,
+            "margin_applied": true,
+            "requested_residual_storage": "auto",
+            "forecast_residual_storage": {
+              "TE": "memory",
+              "TM": "memory"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "outer_limit": 1.5,
+    "outcome": "refused",
+    "records": [
+      {
+        "frequency": 3.0,
+        "grant": 1.4999998807907104,
+        "attempts": [
+          [
+            2,
+            "compressed"
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+4
+               total        used        free      shared     buffers       cache   available
+Mem:            15Gi       929Mi        13Gi        44Mi        66Mi       1.2Gi        14Gi
+Swap:          3.0Gi          0B       3.0Gi
+6d7597d7378d4195f544766858cac39010ba8747

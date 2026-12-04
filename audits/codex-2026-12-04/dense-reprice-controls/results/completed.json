@@ -1,0 +1,121 @@
+[
+  {
+    "case": "coated120_4",
+    "metadata": "raised",
+    "refusal": "MemoryError",
+    "expected": "MemoryError",
+    "condition_estimates": [
+      308672000.0,
+      337191000.0
+    ],
+    "stock_conditions": [
+      308672000.0,
+      337191000.0
+    ],
+    "progress_retries": [],
+    "direct_retry_calls": 0,
+    "gates": {
+      "same_refusal": true,
+      "same_quality_estimates": true,
+      "all_conditions_over_limit": true,
+      "no_reprice_call": true,
+      "no_reprice_evidence": true,
+      "no_reprice_progress": true,
+      "no_fields_published": true,
+      "native_loaded": true,
+      "failed_reference_admission": true
+    },
+    "mapped_native": [
+      "libghost_far.so",
+      "libghost_table.so"
+    ],
+    "attempts": {
+      "adaptive_failures": [
+        {
+          "initial_coarsening": 8.0,
+          "reason": "Quality gate failed: condition_est_max=3.37191e+08 exceeds limit 1e+06",
+          "transition": "conservative_retry",
+          "steps": []
+        },
+        {
+          "initial_coarsening": 4.0,
+          "reason": "Quality gate failed: condition_est_max=3.08672e+08 exceeds limit 1e+06",
+          "transition": "reference_fallback",
+          "steps": []
+        }
+      ]
+    },
+    "wall_s": 223.677783979,
+    "peak_process_gib": 2.0078697204589844,
+    "stock_wall_s": 308.7095323119993,
+    "logical_cpus": "4",
+    "host": [
+      "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "4",
+      "               total        used        free      shared     buffers       cache   available",
+      "Mem:            15Gi       940Mi        13Gi        46Mi        66Mi       1.2Gi        14Gi",
+      "Swap:          3.0Gi          0B       3.0Gi",
+      "6d7597d7378d4195f544766858cac39010ba8747"
+    ]
+  },
+  {
+    "case": "nested18_13",
+    "metadata": "raised",
+    "refusal": "ValueError",
+    "expected": "ValueError",
+    "condition_estimates": [
+      3544710.0,
+      2805280.0,
+      2972480.0
+    ],
+    "stock_conditions": [
+      3544710.0,
+      2805280.0,
+      2972480.0
+    ],
+    "progress_retries": [],
+    "direct_retry_calls": 0,
+    "gates": {
+      "same_refusal": true,
+      "same_quality_estimates": true,
+      "all_conditions_over_limit": true,
+      "no_reprice_call": true,
+      "no_reprice_evidence": true,
+      "no_reprice_progress": true,
+      "no_fields_published": true,
+      "native_loaded": true
+    },
+    "mapped_native": [
+      "libghost_far.so",
+      "libghost_table.so"
+    ],
+    "attempts": {
+      "adaptive_failures": [
+        {
+          "initial_coarsening": 8.0,
+          "reason": "Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06",
+          "transition": "conservative_retry",
+          "steps": []
+        },
+        {
+          "initial_coarsening": 4.0,
+          "reason": "Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06",
+          "transition": "reference_fallback",
+          "steps": []
+        }
+      ]
+    },
+    "wall_s": 53.87759586499999,
+    "peak_process_gib": 1.2687606811523438,
+    "stock_wall_s": 56.797954694999135,
+    "logical_cpus": "4",
+    "host": [
+      "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "4",
+      "               total        used        free      shared     buffers       cache   available",
+      "Mem:            15Gi       929Mi        13Gi        44Mi        66Mi       1.2Gi        14Gi",
+      "Swap:          3.0Gi          0B       3.0Gi",
+      "6d7597d7378d4195f544766858cac39010ba8747"
+    ]
+  }
+]

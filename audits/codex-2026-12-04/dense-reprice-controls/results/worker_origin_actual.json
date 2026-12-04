@@ -1,0 +1,24 @@
+[
+  {
+    "preselected": false,
+    "events": [
+      [
+        "compressed",
+        2.0,
+        true
+      ]
+    ],
+    "dense_retry_calls": 0
+  },
+  {
+    "preselected": true,
+    "events": [
+      [
+        "compressed",
+        2.0,
+        true
+      ]
+    ],
+    "dense_retry_calls": 0
+  }
+]

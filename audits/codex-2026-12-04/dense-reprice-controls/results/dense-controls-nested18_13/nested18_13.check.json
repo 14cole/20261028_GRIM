@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "same_refusal": true,
+    "same_quality_estimates": true,
+    "all_conditions_over_limit": true,
+    "no_reprice_call": true,
+    "no_reprice_evidence": true,
+    "no_reprice_progress": true,
+    "no_fields_published": true,
+    "native_loaded": true
+  },
+  "outcome": "raised",
+  "error": "ValueError",
+  "message": "Quality gate failed: condition_est_max=3.54471e+06 exceeds limit 1e+06 Earlier adaptive attempt (coarsening 4): Quality gate failed: condition_est_max=2.80528e+06 exceeds limit 1e+06. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=2.97248e+06 exceeds limit 1e+06.",
+  "conditions": [
+    3544710.0,
+    2805280.0,
+    2972480.0
+  ],
+  "stock_conditions": [
+    3544710.0,
+    2805280.0,
+    2972480.0
+  ],
+  "reprice_calls": [],
+  "native_mapped": [
+    "libghost_far.so",
+    "libghost_table.so"
+  ],
+  "peak_process_rss_gib": 1.2687606811523438,
+  "wall_seconds": 53.87759586499999
+}
