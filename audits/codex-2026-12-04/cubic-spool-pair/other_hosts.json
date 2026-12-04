@@ -1,0 +1,28 @@
+{
+  "earlier_published": {
+    "system_dofs": 14556,
+    "single_complex128_matrix_gib": 3.1572153568267822,
+    "entry_rss_gib": 1.6241874694824219,
+    "entry_plus_one_matrix_gib": 4.781402826309204,
+    "rss_at_spool_gib": 4.791618347167969,
+    "actual_delta_gib": 3.167430877685547,
+    "peak_tree_before_first_original_spool_gib": 4.791717529296875,
+    "crossed_before_spool": false,
+    "first_cross_seconds_before_spool": null,
+    "gap_between_actual_spool_and_entry_plus_one_matrix_gib": 0.010215520858764648,
+    "gate": "passed"
+  },
+  "current_refusal": {
+    "system_dofs": 14556,
+    "single_complex128_matrix_gib": 3.1572153568267822,
+    "entry_rss_gib": 1.9547805786132812,
+    "entry_plus_one_matrix_gib": 5.1119959354400635,
+    "rss_at_spool_gib": 5.112007141113281,
+    "actual_delta_gib": 3.1572265625,
+    "peak_tree_before_first_original_spool_gib": 5.1121063232421875,
+    "crossed_before_spool": true,
+    "first_cross_seconds_before_spool": 40.173597585,
+    "gap_between_actual_spool_and_entry_plus_one_matrix_gib": 1.1205673217773438e-05,
+    "gate": "refused"
+  }
+}

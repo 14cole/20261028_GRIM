@@ -1,0 +1,174 @@
+{
+  "stock": {
+    "grant_gib": 4.95,
+    "request_order": [
+      "compressed",
+      "dense"
+    ],
+    "live_spool_gate_outcome": "refused",
+    "live_spool_gate_error": "MemoryError",
+    "live_spool_gate_message": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "system_dofs": 14556,
+    "peak_forecast_gib": 4.887316174805164,
+    "external_P3_peak_before_gate_gib": 4.95635986328125,
+    "root_hwm_at_gate_gib": 4.956180572509766,
+    "absolute_RSS_at_gate_gib": 4.956256866455078,
+    "root_hwm_at_P3_start_gib": 4.175498962402344,
+    "absolute_RSS_at_P3_start_gib": 1.799041748046875,
+    "external_before_gate_over_grant": true,
+    "elapsed_P3_start_to_gate_s": 30.904037265000003,
+    "first_cross_seconds_before_gate": 30.044560927000003,
+    "peak_seconds_before_gate": 28.308911994000002,
+    "mesh_signatures": [
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        14556,
+        "312c8fa2aeb0f815a68634fa263e8cf0f594e1d58d82f7f9a7908ba831352b46"
+      ],
+      [
+        4852,
+        14556,
+        "312c8fa2aeb0f815a68634fa263e8cf0f594e1d58d82f7f9a7908ba831352b46"
+      ]
+    ],
+    "prior_attempts": [
+      [
+        2,
+        8.0,
+        "compressed",
+        "TE"
+      ],
+      [
+        2,
+        8.0,
+        "dense",
+        "TE"
+      ],
+      [
+        2,
+        8.0,
+        "dense",
+        "TM"
+      ],
+      [
+        3,
+        8.0,
+        "compressed",
+        "TE"
+      ],
+      [
+        3,
+        8.0,
+        "dense",
+        "TE"
+      ]
+    ],
+    "new_retry_calls": 0,
+    "external": {
+      "returncode": 0,
+      "seconds": 243.800440317,
+      "peak_tree_bytes": 5321850880
+    }
+  },
+  "product": {
+    "grant_gib": 4.95,
+    "request_order": [
+      "compressed",
+      "dense"
+    ],
+    "live_spool_gate_outcome": "refused",
+    "live_spool_gate_error": "MemoryError",
+    "live_spool_gate_message": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "system_dofs": 14556,
+    "peak_forecast_gib": 4.887316174805164,
+    "external_P3_peak_before_gate_gib": 5.140907287597656,
+    "root_hwm_at_gate_gib": 5.140651702880859,
+    "absolute_RSS_at_gate_gib": 5.084323883056641,
+    "root_hwm_at_P3_start_gib": 4.224452972412109,
+    "absolute_RSS_at_P3_start_gib": 1.9846115112304688,
+    "external_before_gate_over_grant": true,
+    "elapsed_P3_start_to_gate_s": 31.299952954000002,
+    "first_cross_seconds_before_gate": 30.424289498,
+    "peak_seconds_before_gate": 30.402648298000003,
+    "mesh_signatures": [
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        9704,
+        "cce11b454f756583c969f706440d9c8c9d6fa9903d8bdb49459fce5ba2372d1e"
+      ],
+      [
+        4852,
+        14556,
+        "312c8fa2aeb0f815a68634fa263e8cf0f594e1d58d82f7f9a7908ba831352b46"
+      ],
+      [
+        4852,
+        14556,
+        "312c8fa2aeb0f815a68634fa263e8cf0f594e1d58d82f7f9a7908ba831352b46"
+      ]
+    ],
+    "prior_attempts": [
+      [
+        2,
+        8.0,
+        "compressed",
+        "TE"
+      ],
+      [
+        2,
+        8.0,
+        "dense",
+        "TE"
+      ],
+      [
+        2,
+        8.0,
+        "dense",
+        "TM"
+      ],
+      [
+        3,
+        8.0,
+        "compressed",
+        "TE"
+      ],
+      [
+        3,
+        8.0,
+        "dense",
+        "TE"
+      ]
+    ],
+    "new_retry_calls": 0,
+    "external": {
+      "returncode": 0,
+      "seconds": 247.815216676,
+      "peak_tree_bytes": 5520007168
+    }
+  }
+}

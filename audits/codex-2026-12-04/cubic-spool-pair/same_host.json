@@ -1,0 +1,28 @@
+{
+  "stock": {
+    "system_dofs": 14556,
+    "single_complex128_matrix_gib": 3.1572153568267822,
+    "entry_rss_gib": 1.799041748046875,
+    "entry_plus_one_matrix_gib": 4.956257104873657,
+    "rss_at_spool_gib": 4.956256866455078,
+    "actual_delta_gib": 3.157215118408203,
+    "peak_tree_before_first_original_spool_gib": 4.95635986328125,
+    "crossed_before_spool": true,
+    "first_cross_seconds_before_spool": 30.044560927,
+    "gap_between_actual_spool_and_entry_plus_one_matrix_gib": -2.384185791015625e-07,
+    "gate": "refused"
+  },
+  "product": {
+    "system_dofs": 14556,
+    "single_complex128_matrix_gib": 3.1572153568267822,
+    "entry_rss_gib": 1.9846115112304688,
+    "entry_plus_one_matrix_gib": 5.141826868057251,
+    "rss_at_spool_gib": 5.084323883056641,
+    "actual_delta_gib": 3.099712371826172,
+    "peak_tree_before_first_original_spool_gib": 5.140907287597656,
+    "crossed_before_spool": true,
+    "first_cross_seconds_before_spool": 30.424289498,
+    "gap_between_actual_spool_and_entry_plus_one_matrix_gib": -0.05750298500061035,
+    "gate": "refused"
+  }
+}
