@@ -1,0 +1,25 @@
+{
+ "argv": [
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/pec16000.geo",
+  "--freq",
+  "500",
+  "--budget",
+  "4",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/pec16k_4g_dense"
+ ],
+ "operators": [],
+ "factors": [],
+ "outcome": "raised",
+ "solve_seconds": 1.0263304990003235,
+ "error": "MemoryError",
+ "message": "The multi_region 2-D solve requires an estimated 4.38 GiB, but 15.06 GiB is currently available; the safe allocation limit is 4.00 GiB. Planned system: 15999 DOFs across 1 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+ "traceback": "args,kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 727, in invoke_configured\n    result = invoke()\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 697, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 3541, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 780, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 727, in invoke_configured\n    result = invoke()\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 697, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2641, in solve_monostatic_rcs_2d_single_polarization\n    raise MemoryError(\n    ...<15 lines>...\n    )\nMemoryError: The multi_region 2-D solve requires an estimated 4.38 GiB, but 15.06 GiB is currently available; the safe allocation limit is 4.00 GiB. Planned system: 15999 DOFs across 1 region(s). Current angle batch: 1. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\n",
+ "wall_seconds": 1.32,
+ "max_rss_gib": 0.1370849609375
+}

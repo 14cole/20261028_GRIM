@@ -1,0 +1,25 @@
+{
+ "argv": [
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/nested1200.geo",
+  "--freq",
+  "18",
+  "--budget",
+  "13",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/refuse18_dense"
+ ],
+ "operators": [],
+ "factors": [],
+ "outcome": "raised",
+ "solve_seconds": 2.0897437239999874,
+ "error": "ValueError",
+ "message": "Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06",
+ "traceback": "       geometry_snapshot=geometry_snapshot,\n    ...<12 lines>...\n        solver_method=solver_method,\n    )\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 780, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 727, in invoke_configured\n    result = invoke()\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 697, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 3541, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 780, in call\n    return invoke_configured(args,kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 727, in invoke_configured\n    result = invoke()\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/options.py\", line 697, in invoke\n    result=function(*args,**kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/execution/failure.py\", line 86, in invoke\n    return function(*args, **kwargs)\n  File \"/home/user/20261028_GRIM/tools/GHOST/ghost_backend/twod/solver.py\", line 2978, in solve_monostatic_rcs_2d_single_polarization\n    raise ValueError(f\"Quality gate failed: {reason}\")\nValueError: Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06\n",
+ "wall_seconds": 2.39,
+ "max_rss_gib": 0.32816314697265625
+}

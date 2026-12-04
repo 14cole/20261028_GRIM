@@ -1,0 +1,64 @@
+fixture    mode       outcome    wall s     GiB    TE err    TM err       cond     resid   gate  message
+refuse18   dense      raised          3    0.32       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06
+refuse18   stock      raised         10    0.40       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06
+refuse18   regroup30  raised          7    0.39       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06
+
+refuse24   dense      raised          2    0.32       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06
+refuse24   stock      raised          8    0.41       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06
+refuse24   regroup30  raised          7    0.40       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06
+
+coated     dense      raised         25    3.90       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06
+coated     stock      raised         57    1.62       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06
+coated     regroup30  raised         55    1.49       nan       nan        nan       nan   None   Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06
+
+pec8k      dense      published      33    3.22   0.0e+00   0.0e+00   1.35e+03   8.3e-16   True  cpu 
+pec8k      stock      raised         43    1.15       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+pec8k      regroup30  published      44    1.24   3.1e-13   4.2e-13   1.35e+03   5.9e-14   True  cpu_hmatrix 
+pec8k      automatic  published      34    3.22   0.0e+00   0.0e+00   1.35e+03   8.3e-16   True  cpu 
+pec8k      regroup15  published      83    1.34   3.6e-13   4.1e-13   1.35e+03   6.4e-14   True  cpu_hmatrix 
+pec8k      regroup45  published      47    1.25   9.9e-13   3.3e-13   1.35e+03   7.5e-14   True  cpu_hmatrix 
+pec8k      regroup60  published      61    1.30   2.8e-13   3.1e-13   1.35e+03   5.9e-14   True  cpu_hmatrix 
+pec8k      regroup90  raised         43    1.26       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+
+pec16k     dense      published     169   12.04   0.0e+00   0.0e+00   2.46e+03   9.5e-16   True  cpu 
+pec16k     stock      raised        195    2.97       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+pec16k     regroup30  published     223    3.48   4.6e-13   4.7e-13   2.46e+03   9.8e-14   True  cpu_hmatrix 
+pec16k     automatic  published     427   10.53   0.0e+00   1.5e-15   2.46e+03   9.5e-16   True  cpu 
+pec16k     regroup15  raised        159    2.99       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+pec16k     regroup45  published     216    3.17   6.1e-13   4.0e-13   2.46e+03   9.0e-14   True  cpu_hmatrix 
+pec16k     regroup60  published     233    3.37   4.2e-13   8.7e-13   2.46e+03   1.0e-13   True  cpu_hmatrix 
+pec16k     regroup90  raised        155    3.30       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+
+pec16k_6g  dense      published     243    4.45   1.8e-15   1.5e-15   2.46e+03   9.5e-16   True  cpu 
+pec16k_6g  stock      raised        194    2.97       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+pec16k_6g  regroup30  published     223    3.52   4.6e-13   4.7e-13   2.46e+03   9.8e-14   True  cpu_hmatrix 
+pec16k_6g  automatic  raised        259    6.44       nan       nan        nan       nan   None   Dense disk residual workspace no longer fits the remaining solve RAM budget
+
+pec16k_4g  dense      raised          1    0.13       nan       nan        nan       nan   None   The multi_region 2-D solve requires an estimated 4.38 GiB, but 15.06 GiB is
+pec16k_4g  regroup30  published     299    3.07   4.6e-13   4.5e-13   2.46e+03   9.1e-14   True  cpu_hmatrix 
+pec16k_4g  automatic  raised        164    2.29       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+
+strip      dense      published      35    3.22   0.0e+00   0.0e+00   1.73e+03   1.2e-15   True  cpu 
+strip      stock      published      49    1.09   7.9e-14   3.4e-14   1.73e+03   1.3e-13   True  cpu_hmatrix 
+strip      regroup30  raised         33    0.94       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+
+strip_p30  dense      published      34    3.22   0.0e+00   0.0e+00   1.73e+03   1.2e-15   True  cpu 
+strip_p30  stock      raised         33    0.93       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+strip_p30  regroup30  raised         37    0.91       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+
+strip_m30  dense      published      35    3.22   0.0e+00   0.0e+00   1.73e+03   1.2e-15   True  cpu 
+strip_m30  stock      raised         33    0.91       nan       nan        nan       nan   None   Compressed GMRES did not converge within its cap. Dense override for this m
+strip_m30  regroup30  published      55    1.11   6.8e-14   9.7e-14   1.73e+03   4.4e-14   True  cpu_hmatrix 
+
+chevron    dense      published      55    4.90   0.0e+00   0.0e+00   2.43e+03   9.8e-16   True  cpu 
+chevron    stock      published      74    1.81   9.2e-13   1.8e-12   2.43e+03   1.7e-13   True  cpu_hmatrix 
+chevron    regroup30  published      90    1.98   2.4e-12   1.4e-12   2.43e+03   8.2e-14   True  cpu_hmatrix 
+
+pec8k_low  dense      published      33    3.22   0.0e+00   0.0e+00        495   9.6e-16   True  cpu 
+pec8k_low  stock      published      26    0.90   2.0e-13   2.0e-13        495   4.4e-15   True  cpu_hmatrix 
+pec8k_low  regroup30  published      26    0.85   2.9e-13   1.4e-13        495   4.2e-15   True  cpu_hmatrix 
+
+diel12k    dense      published      65    4.71   0.0e+00   0.0e+00   4.16e+03   5.6e-16   True  cpu 
+diel12k    stock      published      50    1.70   3.8e-13   3.2e-13   4.16e+03   3.2e-15   True  cpu_hmatrix 
+diel12k    regroup30  published      45    1.60   7.5e-13   4.0e-13   4.16e+03   6.4e-16   True  cpu_hmatrix 
+

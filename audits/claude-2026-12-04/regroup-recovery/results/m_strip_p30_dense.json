@@ -1,0 +1,21 @@
+{
+ "command": [
+  "python",
+  "tol.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/strip8000_p30.geo",
+  "--freq",
+  "228.41",
+  "--budget",
+  "13",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/strip_p30_dense"
+ ],
+ "wall_seconds": 34.416730533999726,
+ "peak_tree_rss_gib": 3.220623016357422,
+ "returncode": 0
+}

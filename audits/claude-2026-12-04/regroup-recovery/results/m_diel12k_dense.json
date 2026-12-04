@@ -1,0 +1,21 @@
+{
+ "command": [
+  "python",
+  "tol.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/diel6000.geo",
+  "--freq",
+  "94",
+  "--budget",
+  "13",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/diel12k_dense"
+ ],
+ "wall_seconds": 65.27258557100004,
+ "peak_tree_rss_gib": 4.710960388183594,
+ "returncode": 0
+}

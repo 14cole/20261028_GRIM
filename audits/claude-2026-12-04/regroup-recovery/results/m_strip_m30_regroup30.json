@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "regroup.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/strip8000_m30.geo",
+  "--freq",
+  "228.41",
+  "--budget",
+  "13",
+  "--out",
+  "results/strip_m30_regroup30"
+ ],
+ "wall_seconds": 55.209003056000256,
+ "peak_tree_rss_gib": 1.107421875,
+ "returncode": 0
+}

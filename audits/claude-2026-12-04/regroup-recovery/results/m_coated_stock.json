@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "tol.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/coated3000.geo",
+  "--freq",
+  "65",
+  "--budget",
+  "13",
+  "--out",
+  "results/coated_stock"
+ ],
+ "wall_seconds": 56.61275792299989,
+ "peak_tree_rss_gib": 1.6162071228027344,
+ "returncode": 0
+}

@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "tol.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/pec16000.geo",
+  "--freq",
+  "500",
+  "--budget",
+  "13",
+  "--out",
+  "results/pec16k_stock"
+ ],
+ "wall_seconds": 195.30827581599988,
+ "peak_tree_rss_gib": 2.9679641723632812,
+ "returncode": 0
+}

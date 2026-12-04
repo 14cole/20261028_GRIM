@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "regroup.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/pec16000.geo",
+  "--freq",
+  "500",
+  "--budget",
+  "13",
+  "--out",
+  "results/pec16k_regroup15"
+ ],
+ "wall_seconds": 158.5084078530001,
+ "peak_tree_rss_gib": 2.9907493591308594,
+ "returncode": 0
+}

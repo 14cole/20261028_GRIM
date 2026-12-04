@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "regroup.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/coated3000.geo",
+  "--freq",
+  "65",
+  "--budget",
+  "13",
+  "--out",
+  "results/coated_regroup30"
+ ],
+ "wall_seconds": 55.102397310000015,
+ "peak_tree_rss_gib": 1.4930076599121094,
+ "returncode": 0
+}

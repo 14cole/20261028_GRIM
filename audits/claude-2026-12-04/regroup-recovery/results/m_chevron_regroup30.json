@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "regroup.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/chevron10000.geo",
+  "--freq",
+  "123.38",
+  "--budget",
+  "13",
+  "--out",
+  "results/chevron_regroup30"
+ ],
+ "wall_seconds": 90.37278993400002,
+ "peak_tree_rss_gib": 1.9829826354980469,
+ "returncode": 0
+}

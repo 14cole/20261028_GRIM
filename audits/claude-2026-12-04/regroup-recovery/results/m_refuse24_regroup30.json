@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "regroup.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/nested1200.geo",
+  "--freq",
+  "24",
+  "--budget",
+  "13",
+  "--out",
+  "results/refuse24_regroup30"
+ ],
+ "wall_seconds": 7.265787915999965,
+ "peak_tree_rss_gib": 0.39873504638671875,
+ "returncode": 0
+}

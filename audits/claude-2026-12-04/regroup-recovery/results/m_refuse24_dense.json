@@ -1,0 +1,21 @@
+{
+ "command": [
+  "python",
+  "tol.py",
+  "--root",
+  "/home/user/20261028_GRIM",
+  "--geo",
+  "results/nested1200.geo",
+  "--freq",
+  "24",
+  "--budget",
+  "13",
+  "--factorization",
+  "dense",
+  "--out",
+  "results/refuse24_dense"
+ ],
+ "wall_seconds": 2.322520056999963,
+ "peak_tree_rss_gib": 0.32122802734375,
+ "returncode": 0
+}

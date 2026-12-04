@@ -1,0 +1,35 @@
+results/refuse18_dense raised ValueError Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06 | wall 2.39 rss 0.33 GiB None []
+results/refuse18_stock raised ValueError Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06 | wall 10.09 rss 0.40 GiB None [(2402, 82.0, 1e-12, 1.0377208836366752e-12), (2402, 82.0
+results/refuse18_regroup30 raised ValueError Quality gate failed: condition_est_max=1.13077e+06 exceeds limit 1e+06 | wall 6.96 rss 0.39 GiB None [(2402, 78.8, 1e-12, 8.491195730663792e-13), (2402, 78
+results/refuse24_dense raised ValueError Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06 | wall 2.19 rss 0.33 GiB None []
+results/refuse24_stock raised ValueError Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06 | wall 8.13 rss 0.41 GiB None [(2402, 82.7, 1e-12, 1.1069111586138853e-12), (2402, 82.6, 
+results/refuse24_regroup30 raised ValueError Quality gate failed: condition_est_max=1.6114e+06 exceeds limit 1e+06 | wall 6.98 rss 0.40 GiB None [(2402, 81.4, 1e-12, 1.0026178881206617e-12), (2402, 81
+results/pec8k_dense published   | wall 32.63 rss 3.22 GiB cpu []
+results/pec8k_stock raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.45 GiB; fits the currently esti
+results/pec8k_regroup30 published   | wall 43.87 rss 1.24 GiB cpu_hmatrix [(8000, 209.6, 1e-12, 1.1714310903895796e-12), (8000, 210.1, 1e-12, 1.2118282892047632e-12)]
+results/strip_dense published   | wall 34.41 rss 3.22 GiB cpu []
+results/strip_stock published   | wall 48.99 rss 1.09 GiB cpu_hmatrix [(8000, 214.2, 1e-12, 1.3664805104601073e-12), (8000, 216.2, 1e-12, 9.038484905791537e-13)]
+results/strip_regroup30 raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.45 GiB; fits the currently 
+results/chevron_dense published   | wall 54.75 rss 4.90 GiB cpu []
+results/chevron_stock published   | wall 73.68 rss 1.81 GiB cpu_hmatrix [(10000, 358.2, 1e-12, 1.3745460745892505e-12), (10000, 359.6, 1e-12, 1.327386357783518e-12)]
+results/chevron_regroup30 published   | wall 89.97 rss 1.98 GiB cpu_hmatrix [(10000, 356.1, 1e-12, 1.4592364160524718e-12), (10000, 357.4, 1e-12, 1.4236103244379393e-12)]
+results/coated_dense raised ValueError Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06 | wall 24.6 rss 3.92 GiB None []
+results/coated_stock raised ValueError Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06 | wall 56.41 rss 1.62 GiB None [(8997, 366.5, 1e-12, 2.1382170021812462e-12), (8997, 366.3,
+results/coated_regroup30 raised ValueError Quality gate failed: condition_est_max=5.7404e+07 exceeds limit 1e+06 | wall 54.72 rss 1.49 GiB None [(8997, 331.1, 1e-12, 2.177191105308557e-12), (8997, 330
+results/pec8k_low_dense published   | wall 32.48 rss 3.22 GiB cpu []
+results/pec8k_low_stock published   | wall 25.76 rss 0.91 GiB cpu_hmatrix [(8000, 153.1, 1e-12, 3.157600266788166e-12), (8000, 153.8, 1e-12, 1.2849201296044185e-12)]
+results/pec8k_low_regroup30 published   | wall 25.7 rss 0.85 GiB cpu_hmatrix [(8000, 142.7, 1e-12, 1.6120693254236157e-12), (8000, 142.9, 1e-12, 9.139264587891138e-13)]
+results/diel12k_dense published   | wall 65.09 rss 4.71 GiB cpu []
+results/diel12k_stock published   | wall 49.45 rss 1.70 GiB cpu_hmatrix [(12000, 354.3, 1e-12, 1.681983637874475e-12), (12000, 354.7, 1e-12, 1.6803941677950416e-12)]
+results/diel12k_regroup30 published   | wall 44.68 rss 1.60 GiB cpu_hmatrix [(12000, 322.0, 1e-12, 2.568399989308192e-12), (12000, 322.6, 1e-12, 2.5684194476374556e-12)]
+results/pec8k_regroup15 published   | wall 82.78 rss 1.34 GiB cpu_hmatrix [(8000, 227.4, 1e-12, 1.1923973777284627e-12), (8000, 227.9, 1e-12, 1.3441590042517631e-12)]
+results/pec8k_regroup45 published   | wall 46.67 rss 1.25 GiB cpu_hmatrix [(8000, 211.2, 1e-12, 1.217882457790894e-12), (8000, 211.8, 1e-12, 1.2391048117626824e-12)]
+results/pec8k_regroup60 published   | wall 60.98 rss 1.30 GiB cpu_hmatrix [(8000, 206.9, 1e-12, 1.191021115473323e-12), (8000, 207.5, 1e-12, 1.3516150403740704e-12)]
+results/pec8k_regroup90 raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.45 GiB; fits the currently 
+results/pec16k_dense published   | wall 169.25 rss 12.04 GiB cpu []
+results/pec16k_stock raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 8.43 GiB; fits the currently est
+results/pec16k_regroup30 published   | wall 222.44 rss 3.48 GiB cpu_hmatrix [(15999, 614.3, 1e-12, 1.567199761079773e-12), (15999, 617.1, 1e-12, 1.7091620704848752e-12)]
+results/pec16k_regroup15 raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 8.43 GiB; fits the currently
+results/pec16k_regroup45 published   | wall 216.0 rss 3.17 GiB cpu_hmatrix [(15999, 618.4, 1e-12, 1.5920020994518806e-12), (15999, 621.7, 1e-12, 1.460183338033138e-12)]
+results/pec16k_regroup60 published   | wall 232.29 rss 3.37 GiB cpu_hmatrix [(15999, 593.4, 1e-12, 1.7576635113531613e-12), (15999, 596.7, 1e-12, 1.4171991089379276e-12)]
+results/pec16k_regroup90 raised HierarchicalRejected Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 8.43 GiB; fits the currently
