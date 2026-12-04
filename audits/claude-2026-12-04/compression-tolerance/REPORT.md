@@ -1,5 +1,12 @@
 # Compression at 1e-6 and alternative formats: findings
 
+> **Correction (added later the same day).** This study did not run on main `5d39208` as stated below. It ran on my branch's
+> working copy, whose `tools/GHOST` equals main at `95f8719` (2026-11-27), 77 commits older. Codex has reproduced the stall and
+> the regrouping results on a true `5d39208` export; timings, memory figures and Automatic behaviour here belong to the older
+> tree. My harness `tol.py` also kept failed operators alive, so the "Automatic fails at 6 GiB" observation is withdrawn.
+> See `audits/claude-2026-12-04/certified-retry/`.
+
+
 **Bottom line.** A 1e-6 tolerance is accurate enough but buys little: operator storage falls 15-23% and run time does not
 improve reliably. The reason is that most of what GHOST's hierarchical operator stores is not compressed at all. The larger
 gains are in the layout, not the tolerance: smaller leaves plus shared (nested) bases would cut operator storage by about

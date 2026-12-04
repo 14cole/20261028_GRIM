@@ -1,5 +1,12 @@
 # Regrouping as a recovery when Compressed stalls: independent check
 
+> **Correction (added later the same day).** This study did not run on main `5d39208` as stated below. It ran on my branch's
+> working copy, whose `tools/GHOST` equals main at `95f8719` (2026-11-27), 77 commits older. Codex has reproduced the stall and
+> the regrouping results on a true `5d39208` export; timings, memory figures and Automatic behaviour here belong to the older
+> tree. My harness `tol.py` also kept failed operators alive, so the "Automatic fails at 6 GiB" observation is withdrawn.
+> See `audits/claude-2026-12-04/certified-retry/`.
+
+
 **Recommendation: restrict it to cases where Dense cannot fit. Do not adopt it as the general first retry.**
 
 - It is **safe**: none of three ill-conditioned cases turned into a publication, and every published field matches
