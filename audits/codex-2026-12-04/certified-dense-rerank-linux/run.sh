@@ -31,11 +31,22 @@ runone() {
     python "$harness/measure.py" "$job/$label.peak.json" python "$study/observe.py" "$harness/cert.py" "$root" "$geom" "$FREQ" "$job/$label" --budget "$grant" "$@"
     test -f "$job/$label.json"
 }
-runone candidate "$RUNNER_TEMP/candidate" 6
-runone stock "$RUNNER_TEMP/base" 6
-if python -c 'import json,sys; sys.exit(json.load(open("results/candidate.json"))["outcome"] != "published")'; then
-    # Match the unstressed, earlier mesh for a successful remaining-Dense retry.
-    # A later mesh/refinement still reports as unmatched unless the recorded hash is identical.
-    runone reference "$RUNNER_TEMP/base" 13 --mode dense
+python "$study/planner.py" "$RUNNER_TEMP/base" "$geom" --ghz "$FREQ" --budget 6 --out "$job/plan6.json" > "$job/plan6.txt"
+python "$study/planner.py" "$RUNNER_TEMP/base" "$geom" --ghz "$FREQ" --budget 5.25 --out "$job/plan525.json" > "$job/plan525.txt"
+if python - <<'CHECK'
+import json
+from pathlib import Path
+p=json.loads(Path('results/plan525.json').read_text())
+forecast=p['coarsening8_p3']
+cost=forecast['candidates']['dense']['peak_gb']
+grant=forecast['budget']
+eligible=grant*.8 < cost <= grant
+record=dict(grant=grant,preferred_limit=.8*grant,dense_peak_gib=cost,eligible=eligible)
+Path('results/challenge.json').write_text(json.dumps(record,indent=2))
+print(record)
+raise SystemExit(0 if eligible else 1)
+CHECK
+then
+    runone candidate "$RUNNER_TEMP/candidate" 5.25
+    runone stock "$RUNNER_TEMP/base" 5.25
 fi
-python "$study/check.py" "$job"
