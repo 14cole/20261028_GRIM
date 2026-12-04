@@ -8,7 +8,7 @@ import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
 p.add_argument("--budget", type=float, required=True); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
-p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None)
+p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None); p.add_argument("--ballast-late", type=float, default=0.0)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
 from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
@@ -44,8 +44,25 @@ if a.trace:                                       # observer only: record every 
         return _orig(exc, coarsening, reason, steps, transition)
     _f.adaptive_failure = _spy
     if hasattr(_ad, "adaptive_failure"): _ad.adaptive_failure = _spy
+try:                                              # observer only: every regional Dense matrix admission check, with process RSS at the time
+    from ghost_backend.execution import dense_memory as _dm
+    from ghost_backend.twod.solver import _process_rss_bytes as _rss
+    _admit = _dm.admit_regional_matrices
+    def _admit_spy(dofs, count=1):
+        plan = _dm.current(dofs); row = dict(t=round(time.monotonic() - T, 1), dofs=int(dofs), count=int(count), new_matrix_gib=16 * dofs * dofs * count / 2**30,
+            rss_before_gib=_rss() / 2**30, plan_storage=(plan or {}).get("residual_storage"), plan_batch=(plan or {}).get("angle_batch_size"))
+        rec.setdefault("admissions", []).append(row)
+        try: _admit(dofs, count)
+        except BaseException as exc: row.update(outcome="refused", error=type(exc).__name__, reason=str(exc), rss_after_gib=_rss() / 2**30); raise
+        row.update(outcome="admitted", rss_after_gib=_rss() / 2**30)
+    _dm.admit_regional_matrices = _admit_spy
+except (ImportError, AttributeError):
+    pass
+_late = []
 def progress(done, total, message):
     m = str(message)
+    if a.ballast_late and not _late:               # unrelated memory that appears after the request has started
+        _late.append(np.ones(int(a.ballast_late * 2**30 / 8))); rec["ballast_late_gib"] = a.ballast_late
     if not any(k in m for k in ("solved", "deg")) and (not rec["progress"] or rec["progress"][-1][1] != m[:160]): rec["progress"].append([round(time.monotonic() - T, 1), m[:160]])
 kwargs = dict(geometry_snapshot=build_geometry_snapshot(*parse_geometry(Path(a.geo).read_text())), frequencies_ghz=[a.freq] + ([a.extra_freq] if a.extra_freq else []), elevations_deg=[float(x) for x in range(0, 360, 2)],
               geometry_units="meters", progress_callback=progress)
