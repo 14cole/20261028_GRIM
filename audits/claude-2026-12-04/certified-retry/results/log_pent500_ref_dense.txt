@@ -1,0 +1,1 @@
+results/pent500_ref_dense published   | 679 s cpu panels 6693 cert True [(2, 6693, 13386, 'dense', None, []), (3, 6693, 20079, 'dense', None, [])]

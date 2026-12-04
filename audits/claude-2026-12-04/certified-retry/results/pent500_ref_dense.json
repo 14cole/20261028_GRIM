@@ -1,0 +1,133 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main5d",
+ "geometry": "results/pentagon.geo",
+ "frequency_ghz": 500.0,
+ "budget": 13.0,
+ "mode": "dense",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": 4.0,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.8,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   110.6,
+   "HH: Initializing solver"
+  ],
+  [
+   111.0,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   111.0,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   164.1,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   164.1,
+   "VV: Initializing solver"
+  ],
+  [
+   164.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   164.8,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   445.1,
+   "HH: Initializing solver"
+  ],
+  [
+   445.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   445.4,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   679.2,
+   "Frequency 500 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 10498.64308130918,
+ "residual_norm_max": 1.1566363907674603e-15,
+ "linear_backend": "cpu",
+ "panel_count": 6693,
+ "linear_node_count": 20079,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.019059922346889024,
+  "complex_max_normalized": 0.00010147196411795242,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 6693,
+    "nodes": 13386,
+    "backend": "dense",
+    "seconds": 164.08000031700067,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "selection": {}
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 6693,
+    "nodes": 20079,
+    "backend": "dense",
+    "seconds": 515.088530907,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "selection": {}
+   }
+  ]
+ },
+ "selections": {},
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 20079,
+ "warnings": [],
+ "wall_seconds": 679.2493144629998
+}
