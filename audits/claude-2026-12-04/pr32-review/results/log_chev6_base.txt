@@ -1,0 +1,1 @@
+results/chev6_base published   | 217 s cpu_hmatrix panels 4824 cert True [(2, 4824, 9648, 'compressed', None, []), (3, 4824, 14472, 'compressed', None, [])]

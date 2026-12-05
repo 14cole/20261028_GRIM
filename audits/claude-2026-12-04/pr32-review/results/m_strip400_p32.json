@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+  "results/strip_p30.geo",
+  "382",
+  "--budget",
+  "4.00",
+  "--trace",
+  "results/strip400_p32"
+ ],
+ "wall_seconds": 434.46442220799963,
+ "peak_tree_rss_gib": 3.5626373291015625,
+ "returncode": 0
+}

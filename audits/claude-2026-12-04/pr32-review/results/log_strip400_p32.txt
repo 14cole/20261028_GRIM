@@ -1,0 +1,1 @@
+results/strip400_p32 raised MemoryError No compatible backend fits the 4.00 GiB solve budget (dense 24.73 GiB, compressed 8.24 GiB). Formulations: multi_region. Final angle batch: 1. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: No compatible backen | 434 s None panels None cert None []
