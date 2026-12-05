@@ -1,0 +1,19 @@
+{
+  "source": "Claude physical c_fail_p32.json at 9e2fd3b; GUI and recovery replay on 56940a9 using the archived scalar data",
+  "terminal_chars": 601,
+  "dialog_chars": 1287,
+  "dense_rows": 4,
+  "distinct_dense_rows": 3,
+  "terminal_primary": "Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started.",
+  "each_reason_count_in_dialog": {
+    "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).": 2,
+    "Dense disk residual workspace no longer fits the remaining solve RAM budget.": 4
+  },
+  "reason_first_appearance_precedes_tagged_reasons": true,
+  "empty_reopen_message": "This run has no verified completed frequencies to recover.",
+  "manifest_equal": true,
+  "partially_recovered_remaining_frequencies": [
+    100.0
+  ],
+  "partial_report_includes_failed_frequency_history": false
+}

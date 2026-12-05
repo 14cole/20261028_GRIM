@@ -1,0 +1,247 @@
+{
+  "mode": "concurrent",
+  "results": {
+    "A": {
+      "frequency": 48.0,
+      "grant": 1.25,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 470,
+      "linear": "cpu_hmatrix",
+      "rejections": [],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "compressed",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "compressed",
+          "panels": 470
+        }
+      ]
+    },
+    "B": {
+      "frequency": 60.0,
+      "grant": 1.625,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 586,
+      "linear": "cpu",
+      "rejections": [],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "t": 0.002789414022117853,
+      "name": "B",
+      "event": "begin",
+      "rss": 71847936
+    },
+    {
+      "t": 0.0030361880199052393,
+      "name": "A",
+      "event": "begin",
+      "rss": 71856128
+    },
+    {
+      "t": 0.03360033204080537,
+      "name": "A",
+      "event": "enrolled",
+      "rss": 73613312,
+      "ledger": 139865375589872,
+      "shared": false
+    },
+    {
+      "t": 0.06354479800211266,
+      "name": "B",
+      "event": "enrolled",
+      "rss": 76193792,
+      "ledger": 139865375591120,
+      "shared": true
+    },
+    {
+      "t": 1.0331348740146495,
+      "name": "A",
+      "event": "matrix",
+      "rss": 170569728,
+      "n": 940,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 139865375589872,
+      "live": {
+        "A": 139865375589872,
+        "B": 139865375591120
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": []
+    },
+    {
+      "t": 1.402156966039911,
+      "name": "B",
+      "event": "peer_ballast_allocated",
+      "rss": 1422712832,
+      "bytes": 1291845632,
+      "ledger": 139865375591120
+    },
+    {
+      "t": 1.4719440610497259,
+      "name": "B",
+      "event": "matrix",
+      "rss": 1420677120,
+      "n": 1172,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 139865375591120,
+      "live": {
+        "A": 139865375589872,
+        "B": 139865375591120
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": []
+    },
+    {
+      "t": 3.115911066008266,
+      "name": "A",
+      "event": "factor_spool_refused",
+      "rss": 1491390464,
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+      "n": 940,
+      "matrix_bytes": 14137600,
+      "shared": true,
+      "ledger": 139865375589872
+    },
+    {
+      "t": 4.028370677027851,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1522511872,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 139865375591120
+    },
+    {
+      "t": 5.90126809902722,
+      "name": "A",
+      "event": "matrix",
+      "rss": 1499840512,
+      "n": 1410,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 139865375589872,
+      "live": {
+        "A": 139865375589872,
+        "B": 139865375591120
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": []
+    },
+    {
+      "t": 5.906682933040429,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1520893952,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 139865375591120
+    },
+    {
+      "t": 6.375002990011126,
+      "name": "B",
+      "event": "matrix",
+      "rss": 1511378944,
+      "n": 1758,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 139865375591120,
+      "live": {
+        "A": 139865375589872,
+        "B": 139865375591120
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": []
+    },
+    {
+      "t": 7.276069528015796,
+      "name": "A",
+      "event": "factor_spool_refused",
+      "rss": 1571213312,
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+      "n": 1410,
+      "matrix_bytes": 31809600,
+      "shared": true,
+      "ledger": 139865375589872
+    },
+    {
+      "t": 8.359032208041754,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1540112384,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 139865375591120
+    },
+    {
+      "t": 10.67868188302964,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1561825280,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 139865375591120
+    },
+    {
+      "t": 11.635057313018478,
+      "name": "B",
+      "event": "end",
+      "rss": 1530847232,
+      "ballast_bytes": 1291845632
+    },
+    {
+      "t": 13.419479619013146,
+      "name": "A",
+      "event": "end",
+      "rss": 275742720,
+      "ballast_bytes": 0
+    }
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "wall": 13.422604844032321,
+  "host_cpu_quota": "400000 100000",
+  "host_ram_limit": "17179869184",
+  "native": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-fdde5778.so",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+    "/tmp/pr32-claude-peerjobs/stock-tree/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+    "/tmp/pr32-claude-peerjobs/stock-tree/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so"
+  ]
+}

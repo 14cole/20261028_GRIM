@@ -1,0 +1,389 @@
+{
+  "mode": "concurrent",
+  "results": {
+    "A": {
+      "frequency": 48.0,
+      "grant": 1.25,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 470,
+      "linear": "cpu",
+      "rejections": [],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 470
+        }
+      ]
+    },
+    "B": {
+      "frequency": 60.0,
+      "grant": 1.625,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 586,
+      "linear": "cpu",
+      "rejections": [],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "t": 0.0017701839678920805,
+      "name": "B",
+      "event": "begin",
+      "rss": 56815616
+    },
+    {
+      "t": 0.0019387739594094455,
+      "name": "A",
+      "event": "begin",
+      "rss": 56823808
+    },
+    {
+      "t": 0.017567887960467488,
+      "name": "A",
+      "event": "enrolled",
+      "rss": 59105280,
+      "ledger": 139744089263328,
+      "shared": false
+    },
+    {
+      "t": 0.02913364494452253,
+      "name": "B",
+      "event": "enrolled",
+      "rss": 59715584,
+      "ledger": 139744078942992,
+      "shared": true
+    },
+    {
+      "t": 0.7938570459955372,
+      "name": "A",
+      "event": "matrix",
+      "rss": 80756736,
+      "n": 940,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 139744089263328,
+      "live": {
+        "A": 139744089263328,
+        "B": 139744078942992
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 0.780563235282898,
+          "stable_reservation_gib": 1.2499998807907104,
+          "available_gib": 14.806331634521484,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.25,
+            "scheduler_reservation": 1.2499998807907104,
+            "initial_physical_ram": 13.340581512451172,
+            "cohort_remaining_reservation": 11.715581631660461
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 0.780563235282898,
+            "live_physical_ram": 13.324044799804687
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.013166666030883789,
+          "admitted": true,
+          "additional_allocation_gib": 0.013166666030883789,
+          "reserved_usage_after_allocation_gib": 0.4826033115386963
+        }
+      ]
+    },
+    {
+      "t": 0.9140442379866727,
+      "name": "B",
+      "event": "matrix",
+      "rss": 97136640,
+      "n": 1172,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 139744078942992,
+      "live": {
+        "A": 139744089263328,
+        "B": 139744078942992
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 1.155563235282898,
+          "stable_reservation_gib": 1.6249998807907104,
+          "available_gib": 14.791526794433594,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.625,
+            "scheduler_reservation": 1.6249998807907104,
+            "initial_physical_ram": 13.340361785888673,
+            "cohort_remaining_reservation": 12.090581631660461
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 1.155563235282898,
+            "live_physical_ram": 13.309239959716797
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.02046799659729004,
+          "admitted": true,
+          "additional_allocation_gib": 0.02046799659729004,
+          "reserved_usage_after_allocation_gib": 0.48990464210510254
+        }
+      ]
+    },
+    {
+      "t": 3.1282468749559484,
+      "name": "A",
+      "event": "factor_spool_passed",
+      "rss": 185643008,
+      "n": 940,
+      "matrix_bytes": 14137600,
+      "shared": true,
+      "ledger": 139744089263328
+    },
+    {
+      "t": 3.5519370479742065,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 191819776,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 139744078942992
+    },
+    {
+      "t": 4.062318559968844,
+      "name": "A",
+      "event": "factor_spool_passed",
+      "rss": 183291904,
+      "n": 940,
+      "matrix_bytes": 14137600,
+      "shared": true,
+      "ledger": 139744089263328
+    },
+    {
+      "t": 4.314114868990146,
+      "name": "A",
+      "event": "matrix",
+      "rss": 185696256,
+      "n": 1410,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 139744089263328,
+      "live": {
+        "A": 139744089263328,
+        "B": 139744078942992
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 0.780563235282898,
+          "stable_reservation_gib": 1.2499998807907104,
+          "available_gib": 14.709678649902344,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.25,
+            "scheduler_reservation": 1.2499998807907104,
+            "initial_physical_ram": 13.340581512451172,
+            "cohort_remaining_reservation": 11.715581631660461
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 0.780563235282898,
+            "live_physical_ram": 13.227391815185547
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.029624998569488525,
+          "admitted": true,
+          "additional_allocation_gib": 0.029624998569488525,
+          "reserved_usage_after_allocation_gib": 0.499061644077301
+        }
+      ]
+    },
+    {
+      "t": 4.807756798982155,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 235130880,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 139744078942992
+    },
+    {
+      "t": 5.284322279971093,
+      "name": "B",
+      "event": "matrix",
+      "rss": 200638464,
+      "n": 1758,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 139744078942992,
+      "live": {
+        "A": 139744089263328,
+        "B": 139744078942992
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 1.155563235282898,
+          "stable_reservation_gib": 1.6249998807907104,
+          "available_gib": 14.695606231689453,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.625,
+            "scheduler_reservation": 1.6249998807907104,
+            "initial_physical_ram": 13.340361785888673,
+            "cohort_remaining_reservation": 12.090581631660461
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 1.155563235282898,
+            "live_physical_ram": 13.213319396972656
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.04605299234390259,
+          "admitted": true,
+          "additional_allocation_gib": 0.04605299234390259,
+          "reserved_usage_after_allocation_gib": 0.5154896378517151
+        }
+      ]
+    },
+    {
+      "t": 5.789478742983192,
+      "name": "A",
+      "event": "factor_spool_passed",
+      "rss": 252428288,
+      "n": 1410,
+      "matrix_bytes": 31809600,
+      "shared": true,
+      "ledger": 139744089263328
+    },
+    {
+      "t": 6.944400837994181,
+      "name": "A",
+      "event": "factor_spool_passed",
+      "rss": 268877824,
+      "n": 1410,
+      "matrix_bytes": 31809600,
+      "shared": true,
+      "ledger": 139744089263328
+    },
+    {
+      "t": 7.372337205975782,
+      "name": "A",
+      "event": "end",
+      "rss": 237121536,
+      "ballast_bytes": 0
+    },
+    {
+      "t": 7.392948581953533,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 237121536,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 139744078942992
+    },
+    {
+      "t": 9.036666823958512,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 241487872,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 139744078942992
+    },
+    {
+      "t": 9.65300747094443,
+      "name": "B",
+      "event": "end",
+      "rss": 192032768,
+      "ballast_bytes": 0
+    }
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "wall": 9.655787514988333,
+  "host_cpu_quota": "400000 100000",
+  "host_ram_limit": "17179869184",
+  "native": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-fdde5778.so",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+    "/tmp/ghost-pr31-review-2/followup/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+    "/tmp/ghost-pr31-review-2/followup/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so"
+  ]
+}

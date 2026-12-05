@@ -1,0 +1,394 @@
+{
+  "mode": "concurrent",
+  "results": {
+    "A": {
+      "frequency": 48.0,
+      "grant": 1.25,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 470,
+      "linear": "cpu_hmatrix",
+      "rejections": [
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 48.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 48.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "compressed",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "compressed",
+          "panels": 470
+        }
+      ]
+    },
+    "B": {
+      "frequency": 60.0,
+      "grant": 1.625,
+      "outcome": "published",
+      "certified": true,
+      "quality": true,
+      "panels": 586,
+      "linear": "cpu",
+      "rejections": [],
+      "steps": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "t": 0.00198591296793893,
+      "name": "B",
+      "event": "begin",
+      "rss": 56815616
+    },
+    {
+      "t": 0.002183598990086466,
+      "name": "A",
+      "event": "begin",
+      "rss": 56819712
+    },
+    {
+      "t": 0.020388135977555066,
+      "name": "B",
+      "event": "enrolled",
+      "rss": 59097088,
+      "ledger": 140332372615696,
+      "shared": false
+    },
+    {
+      "t": 0.032022597966715693,
+      "name": "A",
+      "event": "enrolled",
+      "rss": 59445248,
+      "ledger": 140332353900944,
+      "shared": true
+    },
+    {
+      "t": 0.7685926479753107,
+      "name": "A",
+      "event": "matrix",
+      "rss": 134033408,
+      "n": 940,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 140332353900944,
+      "live": {
+        "B": 140332372615696,
+        "A": 140332353900944
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 0.780563235282898,
+          "stable_reservation_gib": 1.2499998807907104,
+          "available_gib": 14.759254455566406,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.25,
+            "scheduler_reservation": 1.2499998807907104,
+            "initial_physical_ram": 13.342981338500977,
+            "cohort_remaining_reservation": 11.717981457710266
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 0.780563235282898,
+            "live_physical_ram": 13.276700973510742
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.013166666030883789,
+          "admitted": true,
+          "additional_allocation_gib": 0.013166666030883789,
+          "reserved_usage_after_allocation_gib": 0.4826033115386963
+        }
+      ]
+    },
+    {
+      "t": 1.2350505989743397,
+      "name": "B",
+      "event": "peer_ballast_allocated",
+      "rss": 1411665920,
+      "bytes": 1291845632,
+      "ledger": 140332372615696
+    },
+    {
+      "t": 1.3099299249588512,
+      "name": "B",
+      "event": "matrix",
+      "rss": 1409777664,
+      "n": 1172,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 140332372615696,
+      "live": {
+        "B": 140332372615696,
+        "A": 140332353900944
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 1.155563235282898,
+          "stable_reservation_gib": 1.6249998807907104,
+          "available_gib": 13.569812774658203,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.625,
+            "scheduler_reservation": 1.6249998807907104,
+            "initial_physical_ram": 13.342981338500977,
+            "cohort_remaining_reservation": 12.092981457710266
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 1.155563235282898,
+            "live_physical_ram": 12.087259292602539
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.02046799659729004,
+          "admitted": true,
+          "additional_allocation_gib": 0.02046799659729004,
+          "reserved_usage_after_allocation_gib": 0.48990464210510254
+        }
+      ]
+    },
+    {
+      "t": 2.9998330979724415,
+      "name": "A",
+      "event": "factor_spool_refused",
+      "rss": 1480732672,
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+      "n": 940,
+      "matrix_bytes": 14137600,
+      "shared": true,
+      "ledger": 140332353900944
+    },
+    {
+      "t": 3.9151534769916907,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1511362560,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 140332372615696
+    },
+    {
+      "t": 5.778602527978364,
+      "name": "A",
+      "event": "matrix",
+      "rss": 1467707392,
+      "n": 1410,
+      "count": 1,
+      "shared": true,
+      "booked": 1.2499998807907104,
+      "ledger": 140332353900944,
+      "live": {
+        "B": 140332372615696,
+        "A": 140332353900944
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 0.780563235282898,
+          "stable_reservation_gib": 1.2499998807907104,
+          "available_gib": 13.516582489013672,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.25,
+            "scheduler_reservation": 1.2499998807907104,
+            "initial_physical_ram": 13.342981338500977,
+            "cohort_remaining_reservation": 11.717981457710266
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 0.780563235282898,
+            "live_physical_ram": 12.034029006958008
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.029624998569488525,
+          "admitted": true,
+          "additional_allocation_gib": 0.029624998569488525,
+          "reserved_usage_after_allocation_gib": 0.499061644077301
+        }
+      ]
+    },
+    {
+      "t": 5.783830592990853,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1480384512,
+      "n": 1172,
+      "matrix_bytes": 21977344,
+      "shared": true,
+      "ledger": 140332372615696
+    },
+    {
+      "t": 6.261995653971098,
+      "name": "B",
+      "event": "matrix",
+      "rss": 1512923136,
+      "n": 1758,
+      "count": 1,
+      "shared": true,
+      "booked": 1.6249998807907104,
+      "ledger": 140332372615696,
+      "live": {
+        "B": 140332372615696,
+        "A": 140332353900944
+      },
+      "storage": "disk",
+      "repriced": false,
+      "checks": [
+        {
+          "binding_constraint": "stable_reservation",
+          "limit_gib": 1.155563235282898,
+          "stable_reservation_gib": 1.6249998807907104,
+          "available_gib": 13.474464416503906,
+          "reservation_constraints_gib": {
+            "explicit_ram_budget": 1.625,
+            "scheduler_reservation": 1.6249998807907104,
+            "initial_physical_ram": 13.342981338500977,
+            "cohort_remaining_reservation": 12.092981457710266
+          },
+          "reservation_binding_constraint": "scheduler_reservation",
+          "available_commit_gib": null,
+          "system_commit": null,
+          "owned_numeric_gib": 0.0,
+          "credited_resident_gib": 0.0,
+          "owned_worker_resident_gib": 0.0,
+          "owned_worker_commit_gib": 0.0,
+          "worker_measurement": "live_incremental_charge",
+          "credited_commit_gib": 0.0,
+          "limits_gib": {
+            "stable_reservation": 1.155563235282898,
+            "live_physical_ram": 11.991910934448242
+          },
+          "check_units": "additional_allocation_gib",
+          "worker_charge_refined": false,
+          "context": "New regional Dense matrix allocation",
+          "required_peak_gib": 0.04605299234390259,
+          "admitted": true,
+          "additional_allocation_gib": 0.04605299234390259,
+          "reserved_usage_after_allocation_gib": 0.5154896378517151
+        }
+      ]
+    },
+    {
+      "t": 7.181439529987983,
+      "name": "A",
+      "event": "factor_spool_refused",
+      "rss": 1568456704,
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+      "n": 1410,
+      "matrix_bytes": 31809600,
+      "shared": true,
+      "ledger": 140332353900944
+    },
+    {
+      "t": 8.457155842974316,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1537351680,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 140332372615696
+    },
+    {
+      "t": 10.253417986968998,
+      "name": "B",
+      "event": "factor_spool_passed",
+      "rss": 1563324416,
+      "n": 1758,
+      "matrix_bytes": 49449024,
+      "shared": true,
+      "ledger": 140332372615696
+    },
+    {
+      "t": 11.020834841008764,
+      "name": "B",
+      "event": "end",
+      "rss": 1514442752,
+      "ballast_bytes": 1291845632
+    },
+    {
+      "t": 12.832027570984792,
+      "name": "A",
+      "event": "end",
+      "rss": 258609152,
+      "ballast_bytes": 0
+    }
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.3.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "wall": 12.834832682972774,
+  "host_cpu_quota": "400000 100000",
+  "host_ram_limit": "17179869184",
+  "native": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-fdde5778.so",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+    "/tmp/ghost-pr31-review-2/followup/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+    "/tmp/ghost-pr31-review-2/followup/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so"
+  ]
+}

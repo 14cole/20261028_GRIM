@@ -1,0 +1,629 @@
+{
+  "serial": {
+    "A": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.25,
+      "final_panels": 470,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 470
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 2,
+      "matrices": [
+        {
+          "unknowns": 940,
+          "MiB": 72.484,
+          "storage": "disk",
+          "live_ledger_count": 1,
+          "shared_process": false,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.4826033115386963
+          ]
+        },
+        {
+          "unknowns": 1410,
+          "MiB": 109.195,
+          "storage": "disk",
+          "live_ledger_count": 1,
+          "shared_process": false,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.499061644077301
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 940,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 940,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    },
+    "B": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.625,
+      "final_panels": 586,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 2,
+      "matrices": [
+        {
+          "unknowns": 1172,
+          "MiB": 120.504,
+          "storage": "disk",
+          "live_ledger_count": 1,
+          "shared_process": false,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.48990464210510254
+          ]
+        },
+        {
+          "unknowns": 1758,
+          "MiB": 141.789,
+          "storage": "disk",
+          "live_ledger_count": 1,
+          "shared_process": false,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.5154896378517151
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    }
+  },
+  "concurrent": {
+    "A": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.25,
+      "final_panels": 470,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 470
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 940,
+          "MiB": 77.016,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.4826033115386963
+          ]
+        },
+        {
+          "unknowns": 1410,
+          "MiB": 177.094,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.499061644077301
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 940,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 940,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    },
+    "B": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.625,
+      "final_panels": 586,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 1172,
+          "MiB": 92.637,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.48990464210510254
+          ]
+        },
+        {
+          "unknowns": 1758,
+          "MiB": 191.344,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.5154896378517151
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    }
+  },
+  "pressure": {
+    "A": {
+      "metrics": {
+        "TE": {
+          "bit_identical": false,
+          "peak_normalized_difference": 1.4214126090904192e-13
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_normalized_difference": 1.813667659172884e-13
+        }
+      },
+      "grant_gib": 1.25,
+      "final_panels": 470,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "compressed",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "compressed",
+          "panels": 470
+        }
+      ],
+      "rejections": [
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 48.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 48.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 940,
+          "MiB": 127.824,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.4826033115386963
+          ]
+        },
+        {
+          "unknowns": 1410,
+          "MiB": 1399.715,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.499061644077301
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 940,
+          "status": "factor_spool_refused",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_refused",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ]
+    },
+    "B": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.625,
+      "final_panels": 586,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 1172,
+          "MiB": 1344.469,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.48990464210510254
+          ]
+        },
+        {
+          "unknowns": 1758,
+          "MiB": 1442.836,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [
+            true
+          ],
+          "request_charge_after_gib": [
+            0.5154896378517151
+          ]
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    }
+  },
+  "stock-pressure": {
+    "A": {
+      "metrics": {
+        "TE": {
+          "bit_identical": false,
+          "peak_normalized_difference": 1.4214126090904192e-13
+        },
+        "TM": {
+          "bit_identical": false,
+          "peak_normalized_difference": 1.813667659172884e-13
+        }
+      },
+      "grant_gib": 1.25,
+      "final_panels": 470,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "compressed",
+          "panels": 470
+        },
+        {
+          "degree": 3,
+          "backend": "compressed",
+          "panels": 470
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 940,
+          "MiB": 162.668,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [],
+          "request_charge_after_gib": []
+        },
+        {
+          "unknowns": 1410,
+          "MiB": 1430.359,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [],
+          "request_charge_after_gib": []
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 940,
+          "status": "factor_spool_refused",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "unknowns": 1410,
+          "status": "factor_spool_refused",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ]
+    },
+    "B": {
+      "metrics": {
+        "TE": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        },
+        "TM": {
+          "bit_identical": true,
+          "peak_normalized_difference": 0.0
+        }
+      },
+      "grant_gib": 1.625,
+      "final_panels": 586,
+      "backend_sequence": [
+        {
+          "degree": 2,
+          "backend": "dense",
+          "panels": 586
+        },
+        {
+          "degree": 3,
+          "backend": "dense",
+          "panels": 586
+        }
+      ],
+      "rejections": [],
+      "raw_process_prechecks": 0,
+      "matrices": [
+        {
+          "unknowns": 1172,
+          "MiB": 1354.863,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [],
+          "request_charge_after_gib": []
+        },
+        {
+          "unknowns": 1758,
+          "MiB": 1441.363,
+          "storage": "disk",
+          "live_ledger_count": 2,
+          "shared_process": true,
+          "repriced": false,
+          "actually_admitted": [],
+          "request_charge_after_gib": []
+        }
+      ],
+      "spool": [
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1172,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        },
+        {
+          "unknowns": 1758,
+          "status": "factor_spool_passed",
+          "reason": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1091 @@
+{
+  "git_blobs_verified": 119,
+  "rows": {
+    "c_clean_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 1.2,
+      "measured_wall_s": 50.870771924999985,
+      "measured_tree_peak_GiB": 0.5371513366699219,
+      "panels": 1176,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          2352,
+          1176
+        ],
+        [
+          3,
+          "dense",
+          3528,
+          1176
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "admitted",
+          "before": 0.23962783813476562,
+          "after": 0.23962783813476562,
+          "new_matrix_GiB": 0.1854715347290039
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "c_fail_base": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "grant": 1.2,
+      "measured_wall_s": 157.62794385899997,
+      "measured_tree_peak_GiB": 1.4108428955078125,
+      "panels": null,
+      "certified": null,
+      "quality": null,
+      "selections": [],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": null
+    },
+    "c_fail_p32": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "grant": 1.2,
+      "measured_wall_s": 140.244225776,
+      "measured_tree_peak_GiB": 1.3556861877441406,
+      "panels": null,
+      "certified": null,
+      "quality": null,
+      "selections": [],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "refused",
+          "before": 1.1242523193359375,
+          "after": 1.0765953063964844,
+          "new_matrix_GiB": 0.1854715347290039
+        }
+      ],
+      "rejections": [
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 2,
+          "coarsening": 4.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812)."
+        },
+        {
+          "polynomial_degree": 2,
+          "coarsening": 4.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ],
+      "execution": null
+    },
+    "c_interrupt_p32": {
+      "outcome": "raised",
+      "error": "InterruptedError",
+      "grant": 1.2,
+      "measured_wall_s": null,
+      "measured_tree_peak_GiB": null,
+      "panels": null,
+      "certified": null,
+      "quality": null,
+      "selections": [],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "admitted",
+          "before": 1.0073127746582031,
+          "after": 0.9085350036621094,
+          "new_matrix_GiB": 0.1854715347290039
+        }
+      ],
+      "rejections": null,
+      "execution": null
+    },
+    "c_reject_2f_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 1.2,
+      "measured_wall_s": 67.043761905,
+      "measured_tree_peak_GiB": 1.2741928100585938,
+      "panels": 1224,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "compressed",
+          2352,
+          1176
+        ],
+        [
+          3,
+          "compressed",
+          3528,
+          1176
+        ],
+        [
+          2,
+          "compressed",
+          2448,
+          1224
+        ],
+        [
+          3,
+          "compressed",
+          3672,
+          1224
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "admitted",
+          "before": 1.0067520141601562,
+          "after": 0.9034996032714844,
+          "new_matrix_GiB": 0.1854715347290039
+        },
+        {
+          "dofs": 3672,
+          "verdict": "admitted",
+          "before": 1.0179252624511719,
+          "after": 0.8923606872558594,
+          "new_matrix_GiB": 0.20092105865478516
+        }
+      ],
+      "rejections": [
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 104.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 104.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ],
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 2,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "c_reject_ok_base": {
+      "outcome": "published",
+      "error": null,
+      "grant": 1.2,
+      "measured_wall_s": 33.29276560699998,
+      "measured_tree_peak_GiB": 1.2492218017578125,
+      "panels": 1176,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "compressed",
+          2352,
+          1176
+        ],
+        [
+          3,
+          "compressed",
+          3528,
+          1176
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "c_reject_ok_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 1.2,
+      "measured_wall_s": 39.49150826599998,
+      "measured_tree_peak_GiB": 1.2577781677246094,
+      "panels": 1176,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "compressed",
+          2352,
+          1176
+        ],
+        [
+          3,
+          "compressed",
+          3528,
+          1176
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "admitted",
+          "before": 0.9997596740722656,
+          "after": 0.9082756042480469,
+          "new_matrix_GiB": 0.1854715347290039
+        }
+      ],
+      "rejections": [
+        {
+          "polynomial_degree": 2,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        },
+        {
+          "polynomial_degree": 3,
+          "coarsening": 8.0,
+          "frequency_ghz": 100.0,
+          "error_type": "MemoryError",
+          "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+        }
+      ],
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "c_workers2_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 1.2,
+      "measured_wall_s": null,
+      "measured_tree_peak_GiB": null,
+      "panels": 1224,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          2352,
+          1176
+        ],
+        [
+          3,
+          "dense",
+          3528,
+          1176
+        ],
+        [
+          2,
+          "dense",
+          2448,
+          1224
+        ],
+        [
+          3,
+          "dense",
+          3672,
+          1224
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 3528,
+          "verdict": "admitted",
+          "before": 0.23615646362304688,
+          "after": 0.23615646362304688,
+          "new_matrix_GiB": 0.1854715347290039
+        },
+        {
+          "dofs": 3672,
+          "verdict": "admitted",
+          "before": 0.22763824462890625,
+          "after": 0.22763824462890625,
+          "new_matrix_GiB": 0.20092105865478516
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 2,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "chev6_base": {
+      "outcome": "published",
+      "error": null,
+      "grant": 6.0,
+      "measured_wall_s": 217.3729153690001,
+      "measured_tree_peak_GiB": 2.3268966674804688,
+      "panels": 4824,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "compressed",
+          9648,
+          4824
+        ],
+        [
+          3,
+          "compressed",
+          14472,
+          4824
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "chev6_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 6.0,
+      "measured_wall_s": 221.4894145820008,
+      "measured_tree_peak_GiB": 2.3402252197265625,
+      "panels": 4824,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "compressed",
+          9648,
+          4824
+        ],
+        [
+          3,
+          "compressed",
+          14472,
+          4824
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent13_base": {
+      "outcome": "published",
+      "error": null,
+      "grant": 13.0,
+      "measured_wall_s": 494.95949143300004,
+      "measured_tree_peak_GiB": 8.541515350341797,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent13_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 13.0,
+      "measured_wall_s": 491.2396102570001,
+      "measured_tree_peak_GiB": 8.245357513427734,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14568,
+          "verdict": "admitted",
+          "before": 1.8423500061035156,
+          "after": 1.8423500061035156,
+          "new_matrix_GiB": 3.1624231338500977
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent525_base": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.25,
+      "measured_wall_s": 536.7043162639998,
+      "measured_tree_peak_GiB": 5.043933868408203,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent525_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.25,
+      "measured_wall_s": 529.9827421229998,
+      "measured_tree_peak_GiB": 4.906810760498047,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14568,
+          "verdict": "admitted",
+          "before": 1.7373275756835938,
+          "after": 1.7373275756835938,
+          "new_matrix_GiB": 3.1624231338500977
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent525_p32_r2": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.25,
+      "measured_wall_s": 523.032531719,
+      "measured_tree_peak_GiB": 4.909641265869141,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14568,
+          "verdict": "admitted",
+          "before": 1.7401885986328125,
+          "after": 1.7401885986328125,
+          "new_matrix_GiB": 3.1624231338500977
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent525_p32_r3": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.25,
+      "measured_wall_s": 528.5230203599999,
+      "measured_tree_peak_GiB": 4.425830841064453,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14568,
+          "verdict": "admitted",
+          "before": 2.2231483459472656,
+          "after": 0.3844871520996094,
+          "new_matrix_GiB": 3.1624231338500977
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent55_base": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.5,
+      "measured_wall_s": 515.0726084589996,
+      "measured_tree_peak_GiB": 5.071510314941406,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "pent55_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 5.5,
+      "measured_wall_s": 523.0029858819998,
+      "measured_tree_peak_GiB": 5.2447662353515625,
+      "panels": 4856,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9712,
+          4856
+        ],
+        [
+          3,
+          "dense",
+          14568,
+          4856
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14568,
+          "verdict": "admitted",
+          "before": 2.0752487182617188,
+          "after": 2.0752487182617188,
+          "new_matrix_GiB": 3.1624231338500977
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "strip400_p32": {
+      "outcome": "raised",
+      "error": "MemoryError",
+      "grant": 4.0,
+      "measured_wall_s": 434.46442220799963,
+      "measured_tree_peak_GiB": 3.5626373291015625,
+      "panels": null,
+      "certified": null,
+      "quality": null,
+      "selections": [],
+      "disk_checks": [
+        {
+          "dofs": 9704,
+          "verdict": "admitted",
+          "before": 1.2812461853027344,
+          "after": 1.2812461853027344,
+          "new_matrix_GiB": 1.4032068252563477
+        },
+        {
+          "dofs": 13384,
+          "verdict": "admitted",
+          "before": 1.4602241516113281,
+          "after": 0.4060249328613281,
+          "new_matrix_GiB": 2.669266700744629
+        }
+      ],
+      "rejections": null,
+      "execution": null
+    },
+    "strip495_base": {
+      "outcome": "raised",
+      "error": "HierarchicalProbeStall",
+      "grant": 4.95,
+      "measured_wall_s": 1429.495477446,
+      "measured_tree_peak_GiB": 5.343875885009766,
+      "panels": null,
+      "certified": null,
+      "quality": null,
+      "selections": [],
+      "disk_checks": [],
+      "rejections": null,
+      "execution": null
+    },
+    "strip495_p32": {
+      "outcome": "published",
+      "error": null,
+      "grant": 4.95,
+      "measured_wall_s": 368.52176493599995,
+      "measured_tree_peak_GiB": 4.135707855224609,
+      "panels": 4852,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9704,
+          4852
+        ],
+        [
+          3,
+          "dense",
+          14556,
+          4852
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14556,
+          "verdict": "admitted",
+          "before": 1.8326568603515625,
+          "after": 0.3008537292480469,
+          "new_matrix_GiB": 3.1572153568267822
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "strip495_p32_r2": {
+      "outcome": "published",
+      "error": null,
+      "grant": 4.95,
+      "measured_wall_s": 369.2942766850001,
+      "measured_tree_peak_GiB": 4.18597412109375,
+      "panels": 4852,
+      "certified": true,
+      "quality": true,
+      "selections": [
+        [
+          2,
+          "dense",
+          9704,
+          4852
+        ],
+        [
+          3,
+          "dense",
+          14556,
+          4852
+        ]
+      ],
+      "disk_checks": [
+        {
+          "dofs": 14556,
+          "verdict": "admitted",
+          "before": 1.8536911010742188,
+          "after": 0.34308624267578125,
+          "new_matrix_GiB": 3.1572153568267822
+        }
+      ],
+      "rejections": null,
+      "execution": {
+        "mode": "sequential",
+        "computed_frequencies": 1,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    }
+  },
+  "comparisons": {
+    "c_clean_p32 vs clean Dense at 100": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "c_reject_2f_p32 vs clean Dense at 100": {
+      "TE": {
+        "error": 6.529013436678265e-13,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.4963749308676956e-12,
+        "bitwise": false
+      }
+    },
+    "c_reject_2f_p32 vs clean Dense at 104": {
+      "TE": {
+        "error": 7.544550120359911e-13,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.0254175105637746e-12,
+        "bitwise": false
+      }
+    },
+    "c_reject_ok_base vs clean Dense at 100": {
+      "TE": {
+        "error": 6.529013436678265e-13,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.4963749308676956e-12,
+        "bitwise": false
+      }
+    },
+    "c_reject_ok_p32 vs clean Dense at 100": {
+      "TE": {
+        "error": 6.529013436678265e-13,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.4963749308676956e-12,
+        "bitwise": false
+      }
+    },
+    "c_reject_ok_p32 vs same-ballast base at 100": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "c_workers2_p32 vs clean Dense at 100": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "c_workers2_p32 vs clean Dense at 104": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "chev6_base vs same-grant base at 410": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "chev6_p32 vs same-grant base at 410": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "pent13_base vs pentagon funded at 500": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "pent13_p32 vs pentagon funded at 500": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "pent13_p32 vs same-grant base at 500": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "pent525_base vs pentagon funded at 500": {
+      "TE": {
+        "error": 4.100614882488008e-16,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.3888688072360516e-14,
+        "bitwise": false
+      }
+    },
+    "pent525_p32 vs pentagon funded at 500": {
+      "TE": {
+        "error": 5.174888181204232e-17,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 8.965809923469921e-17,
+        "bitwise": false
+      }
+    },
+    "pent525_p32_r2 vs pentagon funded at 500": {
+      "TE": {
+        "error": 5.174888181204232e-17,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 6.982413080091185e-18,
+        "bitwise": false
+      }
+    },
+    "pent525_p32_r3 vs pentagon funded at 500": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "pent55_base vs pentagon funded at 500": {
+      "TE": {
+        "error": 1.8438769496211221e-16,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.0422813383667278e-15,
+        "bitwise": false
+      }
+    },
+    "pent55_p32 vs pentagon funded at 500": {
+      "TE": {
+        "error": 3.80124971196479e-16,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 1.0422813383667278e-15,
+        "bitwise": false
+      }
+    },
+    "pent55_p32 vs same-grant base at 500": {
+      "TE": {
+        "error": 3.8012497119647894e-16,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 5.796731886334884e-16,
+        "bitwise": false
+      }
+    },
+    "strip495_p32 vs strip funded at 382": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "strip495_p32 vs Codex strip at 382": {
+      "TE": {
+        "error": 6.108229751388514e-17,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 6.782254693363562e-17,
+        "bitwise": false
+      }
+    },
+    "strip495_p32_r2 vs strip funded at 382": {
+      "TE": {
+        "error": 0.0,
+        "bitwise": true
+      },
+      "TM": {
+        "error": 0.0,
+        "bitwise": true
+      }
+    },
+    "strip495_p32_r2 vs Codex strip at 382": {
+      "TE": {
+        "error": 6.108229751388514e-17,
+        "bitwise": false
+      },
+      "TM": {
+        "error": 6.782254693363562e-17,
+        "bitwise": false
+      }
+    }
+  }
+}
