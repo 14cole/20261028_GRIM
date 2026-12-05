@@ -1,0 +1,1 @@
+results/strip495_p32_r2 published   | 369 s cpu panels 4852 cert True [(2, 4852, 9704, 'dense', None, ['compressed']), (3, 4852, 14556, 'dense', None, ['compressed'])]

@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+  "results/pentagon.geo",
+  "500",
+  "--budget",
+  "5.25",
+  "--trace",
+  "results/pent525_p32_r3"
+ ],
+ "wall_seconds": 528.5230203599999,
+ "peak_tree_rss_gib": 4.425830841064453,
+ "returncode": 0
+}
