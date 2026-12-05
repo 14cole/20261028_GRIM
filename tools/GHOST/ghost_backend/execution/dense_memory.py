@@ -173,33 +173,60 @@ def pair(dofs, allowed):
     return allowed
 
 
-def factor_workspace(dofs):
+def factor_workspace(dofs, width=None):
     """Bound the next RHS/residual work when a live factor allocation is admitted."""
     plan = current(dofs)
     if plan is None:
         return 0
-    return 64*MIB + RHS_BYTES_PER_DOF*dofs*plan['angle_batch_size'] + plan['residual_spool_workspace_bytes']
+    width = plan['angle_batch_size'] if width is None else width
+    return 64*MIB + RHS_BYTES_PER_DOF*dofs*width + plan['residual_spool_workspace_bytes']
 
 
-def admit_regional_retry_matrices(dofs, count=1):
-    """Admit newly allocated regional system arrays on the current-mesh Dense recovery."""
+def admit_regional_matrices(dofs, count=1):
+    """Check live headroom before allocating new regional Dense system arrays."""
+    from ghost_backend.execution.options import automatic_policy_requested
     from ghost_backend.execution.selection import dense_retry_active
-    if not dense_retry_active():
+    recovery = dense_retry_active()
+    plan = current(dofs) if not recovery and automatic_policy_requested() else None
+    ordinary_spool = plan is not None and plan['residual_storage'] == 'disk'
+    if not recovery and not ordinary_spool:
         return
-    from ghost_backend.execution.memory_budget import current
+    from ghost_backend.execution.memory_budget import current as current_ledger
     from ghost_backend.execution.memory import release_free_heap
-    ledger = current()
+    ledger = current_ledger()
     if ledger is None:
         raise MemoryError('Dense recovery matrix allocation requires an active solve reservation.')
-    size = 16 * dofs * dofs * count
-    context = 'New regional Dense recovery matrix allocation'
+    matrix_bytes = 16 * dofs * dofs * count
+    context = ('New regional Dense matrix allocation' if ordinary_spool else
+               'New regional Dense recovery matrix allocation')
+
+    def check(anticipate_spool):
+        ledger.require_additional(matrix_bytes, context, include_priced_baseline=True)
+        if ordinary_spool and not ledger.shared_process:
+            # Trim early if the final spool would lack room even at one RHS.
+            # Assembly may release temporary pages. After trim, only refuse an
+            # actual matrix allocation here; the final gate prices the spool.
+            needed = matrix_bytes + (factor_workspace(dofs, width=1) if anticipate_spool else 0)
+            available = _spool_headroom(0)
+            # A peer can enrol while the OS is sampling the resident process.
+            if needed > available and not ledger.shared_process:
+                raise MemoryError(f'{context} requires {needed/GIB:.3f} GiB additional allocation; '
+                                  f'{max(0., available/GIB):.3f} GiB is available before disk-backed LU.')
+
     try:
-        ledger.require_additional(size, context, include_priced_baseline=True)
+        check(anticipate_spool=True)
         return
     except MemoryError:
         pass
     release_free_heap()
-    ledger.require_additional(size, context, include_priced_baseline=True)
+    check(anticipate_spool=False)
+
+
+def _spool_headroom(matrix_floor):
+    from ghost_backend.twod.solver import _process_rss_bytes, _solve_memory_limit_gb
+    from ghost_backend.compressed.worker_pool import retained_bytes
+    resident = max(matrix_floor, _process_rss_bytes()) + retained_bytes()
+    return _solve_memory_limit_gb(resident/GIB)*GIB-resident
 
 
 def admit_spool(matrix):
@@ -207,10 +234,7 @@ def admit_spool(matrix):
     plan = current(len(matrix))
     if plan is None:
         return
-    from ghost_backend.twod.solver import _process_rss_bytes, _solve_memory_limit_gb
-    from ghost_backend.compressed.worker_pool import retained_bytes
-    resident = max(matrix.nbytes, _process_rss_bytes()) + retained_bytes()
-    available = _solve_memory_limit_gb(resident/GIB)*GIB-resident
+    available = _spool_headroom(matrix.nbytes)
     from ghost_backend.linalg.residual_spool import ResidualSpool
     n = len(matrix)
     rows = min(n, max(ResidualSpool.min_block_rows, ResidualSpool.block_bytes//(16*n)))

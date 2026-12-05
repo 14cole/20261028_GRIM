@@ -462,6 +462,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                         frequency = record['frequency']
                         memory_deferrals[frequency] = dict(frequency_ghz=float(frequency),
                                                            error=type(exc).__name__, message=str(exc))
+                        if getattr(exc, 'dense_mesh_rejections', None):
+                            memory_deferrals[frequency]['dense_mesh_rejections'] = exc.dense_mesh_rejections
                     fractions.pop(record['frequency'], None)
                     deferred.add(record['frequency'])
                     continue

@@ -235,6 +235,8 @@ class RecoveryRun:
         manifest = dict(self.manifest, state=state, completed_frequencies_ghz=self.completed(), **extra)
         if error is not None:
             manifest['message'] = str(error)
+            if getattr(error, 'dense_mesh_rejections', None):
+                manifest['dense_mesh_rejections'] = error.dense_mesh_rejections
         atomic_bytes(self.directory/'run.json', json_bytes(manifest))
         self.manifest = manifest
 

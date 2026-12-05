@@ -177,6 +177,8 @@ def solver_report_text(metadata):
             metadata['polynomial_degree_min'], metadata['polynomial_degree_max']))
     elif metadata.get('polynomial_degree', 1) > 1:
         lines.append('Boundary polynomial degree: ' + str(metadata['polynomial_degree']))
+    from ghost_backend.execution.failure import dense_rejection_lines
+    lines.extend(dense_rejection_lines(metadata.get('dense_mesh_rejections', [])))
     adaptation = metadata.get('adaptive_mesh', {})
     if adaptation.get('steps'):
         lines.append('Adaptive accuracy checks: ' + str(len(adaptation['steps'])))
@@ -202,6 +204,9 @@ def solver_report_text(metadata):
             if record['message']:
                 reason += " — " + record['message']
             lines.append(f"  {record['frequency_ghz']} GHz  {reason}")
+            earlier = (row for row in record.get('dense_mesh_rejections', ())
+                       if row['reason'] not in record['message'])
+            lines.extend('    ' + line for line in dense_rejection_lines(earlier))
     recovery = metadata.get('run_recovery')
     if recovery:
         lines.append('Run recovery: {} of {} frequencies saved in {}.'.format(

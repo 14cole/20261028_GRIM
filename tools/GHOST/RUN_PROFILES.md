@@ -72,7 +72,12 @@ Monostatic runs:
   existing settings and goes through the usual quality and mesh checks.
   Before allocating a new regional system matrix, this Dense retry checks the
   additional bytes against its current RAM allowance. The check covers that
-  allocation. Later assembly and solve work can still raise the process peak.
+  allocation. Automatic also checks new regional matrices when it selects disk-backed
+  Dense LU in its original backend list. In an exclusive process, possible pressure at
+  the subsequent spool check can trigger an early release of unused heap pages. The
+  solver checks the matrix before assembly and the spool workspace when factorization
+  starts. Overlapping solves use request-owned memory for the matrix check. Later
+  assembly and solve work can still raise the process peak.
   Automatic compressed execution permits H-matrix from 1,024 unknowns, retaining
   tile support for small systems, excluded formulations and rejected assembly.
   Explicit Compressed keeps its existing 8,192-unknown threshold. Dense uses LU
