@@ -1,0 +1,122 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 100.0,
+ "budget": 1.2,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.8,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.8,
+   "VV: Initializing solver"
+  ],
+  [
+   0.9,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.9,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   6.0,
+   "VV: Initializing solver"
+  ],
+  [
+   6.1,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   15.3,
+   "HH: Initializing solver"
+  ],
+  [
+   15.3,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   17.4,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   17.4,
+   "VV: Initializing solver"
+  ],
+  [
+   17.5,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   17.5,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   21.6,
+   "VV: Initializing solver"
+  ],
+  [
+   21.8,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ]
+ ],
+ "ballast_late_gib": 0.75,
+ "admissions": [
+  {
+   "t": 0.9,
+   "dofs": 2352,
+   "count": 2,
+   "new_matrix_gib": 0.16486358642578125,
+   "rss_before_gib": 0.8460121154785156,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.8460121154785156
+  },
+  {
+   "t": 0.9,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.8460121154785156,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.8460121154785156
+  },
+  {
+   "t": 0.9,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.9291763305664062,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.9291763305664062
+  },
+  {
+   "t": 17.5,
+   "dofs": 3528,
+   "count": 1,
+   "new_matrix_gib": 0.1854715347290039,
+   "rss_before_gib": 1.0073127746582031,
+   "plan_storage": "disk",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.9085350036621094
+  }
+ ],
+ "outcome": "raised",
+ "error": "InterruptedError",
+ "message": "Solve canceled by user.",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-04/pr32-review/cert.py\", line 75, in <module>\n    result = run_fresh(solve, kwargs, options, \"double\", not a.fixed, frequency_workers=(int(a.workers) if a.workers.isdigit() else a.workers))\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 33, in run_fresh\n    result = _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers,\n                  recovery, on_frequency_complete)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/execution/fresh_sweep.py\", line 105, in _run\n    progress(1000*len(completed_frequencies), 1000*len(unique),\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             'Frequency {:g} GHz {}; {} of {} complete.'.format(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                 frequency, 'saved for this run' if recovery is not None else 'computed',\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                 len(completed_frequencies), len(unique)))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-04/pr32-review/cert.py\", line 64, in progress\n    if a.interrupt_after is not None and time.monotonic() - T > a.interrupt_after: raise InterruptedError(\"Solve canceled by user.\")\n                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nInterruptedError: Solve canceled by user.\n",
+ "diagnostics": {},
+ "dense_mesh_rejections": null,
+ "wall_seconds": 35.392834008000136
+}

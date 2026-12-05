@@ -1,0 +1,1 @@
+results/c_reject_2f_p32 published   | 67 s cpu_hmatrix panels 1224 cert True [(2, 1176, 2352, 'compressed', None, ['dense']), (3, 1176, 3528, 'compressed', None, ['dense']), (2, 1224, 2448, 'compressed', None, ['dense']), (3, 1224, 3672, 'compressed', None, ['dense'])]

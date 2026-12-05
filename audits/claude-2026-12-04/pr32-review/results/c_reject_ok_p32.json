@@ -1,0 +1,261 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 100.0,
+ "budget": 1.2,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.6,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.6,
+   "VV: Initializing solver"
+  ],
+  [
+   0.7,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.7,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   5.9,
+   "VV: Initializing solver"
+  ],
+  [
+   6.0,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   16.2,
+   "HH: Initializing solver"
+  ],
+  [
+   16.3,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   18.6,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   18.6,
+   "VV: Initializing solver"
+  ],
+  [
+   18.7,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   18.7,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   24.1,
+   "VV: Initializing solver"
+  ],
+  [
+   24.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   36.0,
+   "HH: Initializing solver"
+  ],
+  [
+   36.1,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   38.9,
+   "Frequency 100 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "ballast_late_gib": 0.75,
+ "admissions": [
+  {
+   "t": 0.7,
+   "dofs": 2352,
+   "count": 2,
+   "new_matrix_gib": 0.16486358642578125,
+   "rss_before_gib": 0.8462142944335938,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.8462142944335938
+  },
+  {
+   "t": 0.7,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.8462142944335938,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.8462142944335938
+  },
+  {
+   "t": 0.8,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.9278755187988281,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.9278755187988281
+  },
+  {
+   "t": 18.7,
+   "dofs": 3528,
+   "count": 1,
+   "new_matrix_gib": 0.1854715347290039,
+   "rss_before_gib": 0.9997596740722656,
+   "plan_storage": "disk",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.9082756042480469
+  }
+ ],
+ "dense_mesh_rejections": [
+  {
+   "polynomial_degree": 2,
+   "coarsening": 8.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+  },
+  {
+   "polynomial_degree": 3,
+   "coarsening": 8.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+  }
+ ],
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 2486.7835372727345,
+ "residual_norm_max": 1.3779737787630018e-14,
+ "linear_backend": "cpu_hmatrix",
+ "panel_count": 1176,
+ "linear_node_count": 3528,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.04889870764069659,
+  "complex_max_normalized": 0.0006542648793732289,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "compressed",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 1176,
+    "nodes": 2352,
+    "backend": "compressed",
+    "seconds": 17.937262239999995,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "dense",
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+     }
+    ],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "initial_selection": "dense",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "dense",
+       "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 0.9019272401928902,
+     "admission_budget_gib": 1.1999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 1176,
+    "nodes": 3528,
+    "backend": "compressed",
+    "seconds": 20.294073600000047,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "dense",
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+     }
+    ],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "initial_selection": "dense",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "dense",
+       "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 0.9019272401928902,
+     "admission_budget_gib": 1.1999998807907104
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "compressed",
+   "initial_selection": "dense",
+   "retry_order": [
+    "compressed"
+   ],
+   "reason": "Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.",
+   "dense_peak_gib": 0.9019272401928902,
+   "admission_budget_gib": 1.1999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 3528,
+ "warnings": [],
+ "wall_seconds": 38.88625888900003
+}

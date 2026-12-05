@@ -1,0 +1,244 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 100.0,
+ "budget": 1.2,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.7,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.7,
+   "VV: Initializing solver"
+  ],
+  [
+   0.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.8,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   5.8,
+   "VV: Initializing solver"
+  ],
+  [
+   5.9,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   14.6,
+   "HH: Initializing solver"
+  ],
+  [
+   14.6,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   17.0,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   17.0,
+   "VV: Initializing solver"
+  ],
+  [
+   17.1,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   17.1,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   21.7,
+   "VV: Initializing solver"
+  ],
+  [
+   21.8,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   39.3,
+   "Adaptive candidate rejected; retrying conservative polynomial mesh"
+  ],
+  [
+   39.3,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   39.5,
+   "VV: Initializing solver"
+  ],
+  [
+   39.6,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   39.6,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   45.3,
+   "VV: Initializing solver"
+  ],
+  [
+   45.4,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   57.6,
+   "Adaptive candidate rejected; checking the reference mesh"
+  ],
+  [
+   59.7,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   60.1,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   82.3,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   82.3,
+   "VV: Initializing solver"
+  ],
+  [
+   82.4,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   94.8,
+   "HH: Initializing solver"
+  ],
+  [
+   94.9,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   100.2,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   100.2,
+   "VV: Initializing solver"
+  ],
+  [
+   100.3,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   112.1,
+   "VV: Initializing solver"
+  ],
+  [
+   112.2,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   112.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   116.0,
+   "Adaptive candidate rejected; retrying conservative polynomial mesh"
+  ],
+  [
+   116.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   116.3,
+   "VV: Initializing solver"
+  ],
+  [
+   116.4,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   129.5,
+   "VV: Initializing solver"
+  ],
+  [
+   129.6,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   129.6,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   131.6,
+   "Adaptive candidate rejected; checking the reference mesh"
+  ],
+  [
+   133.6,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   134.0,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ]
+ ],
+ "ballast_late_gib": 0.9,
+ "outcome": "raised",
+ "error": "MemoryError",
+ "message": "Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+ "traceback": "urn_density=False)[:3]\n        ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/twod/solver.py\", line 2178, in _solve_multi_region_indirect\n    matrix, layout = assemble_system(mesh, infos, pol, obs_order, src_order)\n                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/twod/formulations/regions.py\", line 418, in assemble_system\n    if enabled():return regional(mesh,infos,pol,obs_order,src_order)\n                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/compressed/runtime.py\", line 396, in regional\n    return shared if shared is not None else _regional(mesh,infos,pol,obs_order,src_order)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/compressed/runtime.py\", line 576, in _regional\n    admission=admit_tile_fallback(oracle,xy,reason)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main0d/tools/GHOST/ghost_backend/compressed/runtime.py\", line 310, in admit_tile_fallback\n    raise MemoryError('Hierarchical-to-tile fallback needs {:.3f} GiB; {:.3f} GiB allowed. '\n        'Fallback workers and workspaces were not started.'.format(plan['peak_bytes']/memory.GIB, limit/memory.GIB))\nMemoryError: Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 1176, \"coarsening\": 8.0, \"nodes\": 2352, \"seconds\": 17.86502709499996, \"backend\": \"compressed\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 8.0, \"backend\": \"dense\", \"seconds\": 15.848104768999974, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"Dense disk residual workspace no longer fits the remaining solve RAM budget.\"}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.\", \"transition\": \"reference_fallback\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 4.0, \"backend\": \"dense\", \"seconds\": 15.559731423999892, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"Dense disk residual workspace no longer fits the remaining solve RAM budget.\"}]}]}\n",
+ "diagnostics": {
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 1176,
+      "coarsening": 8.0,
+      "nodes": 2352,
+      "seconds": 17.86502709499996,
+      "backend": "compressed",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 8.0,
+      "backend": "dense",
+      "seconds": 15.848104768999974,
+      "status": "failed",
+      "error_type": "MemoryError",
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "transition": "reference_fallback",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "coarsening": 4.0,
+      "backend": "dense",
+      "seconds": 15.559731423999892,
+      "status": "failed",
+      "error_type": "MemoryError",
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+     }
+    ]
+   }
+  ]
+ },
+ "dense_mesh_rejections": null,
+ "wall_seconds": 156.96713418900003
+}

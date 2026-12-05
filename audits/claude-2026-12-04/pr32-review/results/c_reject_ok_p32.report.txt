@@ -1,0 +1,33 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: passed
+Largest normalized complex-field mesh change: 0.06543%
+Worst RMS mesh phase change: 0.1951 deg
+Estimated error of the published (fine) result, delta/(r^p-1) with p=1: 0.1309%
+Maximum linear residual: 1.378e-14
+Condition estimate: 2487
+Linear backend: cpu_hmatrix
+Automatic backend: compressed. Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.
+Mesh sizing: adaptive
+Boundary polynomial degree: 3
+Dense P2 (100 GHz, coarsening 8) was rejected. MemoryError: Dense disk residual workspace no longer fits the remaining solve RAM budget.
+Dense P3 (100 GHz, coarsening 8) was rejected. MemoryError: Dense disk residual workspace no longer fits the remaining solve RAM budget.
+Adaptive accuracy checks: 2
+Fresh calculation: 1 frequencies computed; previous runs were not reused.
+Elapsed: 38.867 s
+  compressed assembly: 16.706 s
+  condition estimation: 1.519 s
+  condition scaling: 0.101 s
+  excitation: 0.535 s
+  factorization: 5.505 s
+  far field: 0.050 s
+  hmatrix assembly: 16.554 s
+  hmatrix norms: 0.350 s
+  hmatrix validation: 0.275 s
+  linear solve: 2.400 s
+  mesh certification: 0.002 s
+  operators: 46.631 s
+  rhs compression: 2.577 s
+Sampled peak process RAM: 1.253 GiB
+Stages may overlap. RAM includes other work in this process.
+Sampled RAM including worker processes: 1.234 GiB (shared pages may be counted more than once).

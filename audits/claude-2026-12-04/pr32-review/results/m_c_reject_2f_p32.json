@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+  "results/chevron.geo",
+  "100",
+  "--budget",
+  "1.2",
+  "--ballast-late",
+  "0.75",
+  "--extra-freq",
+  "104",
+  "results/c_reject_2f_p32"
+ ],
+ "wall_seconds": 67.043761905,
+ "peak_tree_rss_gib": 1.2741928100585938,
+ "returncode": 0
+}

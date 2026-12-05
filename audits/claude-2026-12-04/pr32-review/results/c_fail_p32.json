@@ -1,0 +1,341 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 100.0,
+ "budget": 1.2,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.6,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.6,
+   "VV: Initializing solver"
+  ],
+  [
+   0.7,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.7,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   4.1,
+   "VV: Initializing solver"
+  ],
+  [
+   4.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   11.2,
+   "Adaptive candidate rejected: Adaptive refinement exceeded the execution reservation: Compressed inverse inverse child product (in place) requires 0.021 GiB addi"
+  ],
+  [
+   11.2,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   11.4,
+   "VV: Initializing solver"
+  ],
+  [
+   11.5,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   11.5,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   15.2,
+   "VV: Initializing solver"
+  ],
+  [
+   15.3,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   31.3,
+   "Adaptive candidate rejected: Adaptive refinement exceeded the execution reservation: Compressed inverse inverse block output requires 0.016 GiB additional alloc"
+  ],
+  [
+   33.2,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   33.7,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   51.1,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   51.1,
+   "VV: Initializing solver"
+  ],
+  [
+   51.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   66.4,
+   "HH: Initializing solver"
+  ],
+  [
+   66.5,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   72.8,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   72.8,
+   "VV: Initializing solver"
+  ],
+  [
+   72.9,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   88.9,
+   "VV: Initializing solver"
+  ],
+  [
+   89.0,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   89.0,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   89.0,
+   "Adaptive candidate rejected: Adaptive refinement exceeded the execution reservation: New regional Dense matrix allocation requires 0.185 GiB additional allocati"
+  ],
+  [
+   89.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   89.2,
+   "VV: Initializing solver"
+  ],
+  [
+   89.4,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   107.0,
+   "VV: Initializing solver"
+  ],
+  [
+   107.1,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   107.1,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   109.7,
+   "Adaptive candidate rejected: Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget"
+  ],
+  [
+   111.6,
+   "Base mesh: VV: Initializing solver"
+  ],
+  [
+   112.0,
+   "Base mesh: VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ]
+ ],
+ "ballast_late_gib": 0.9,
+ "admissions": [
+  {
+   "t": 0.7,
+   "dofs": 2352,
+   "count": 2,
+   "new_matrix_gib": 0.16486358642578125,
+   "rss_before_gib": 0.996307373046875,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.996307373046875
+  },
+  {
+   "t": 0.7,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.996307373046875,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.996307373046875
+  },
+  {
+   "t": 0.8,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 1.0794906616210938,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.0794906616210938
+  },
+  {
+   "t": 11.6,
+   "dofs": 3244,
+   "count": 1,
+   "new_matrix_gib": 0.1568129062652588,
+   "rss_before_gib": 1.1468429565429688,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.1468429565429688
+  },
+  {
+   "t": 89.0,
+   "dofs": 3528,
+   "count": 1,
+   "new_matrix_gib": 0.1854715347290039,
+   "rss_before_gib": 1.1242523193359375,
+   "plan_storage": "disk",
+   "plan_batch": 180,
+   "outcome": "refused",
+   "error": "MemoryError",
+   "reason": "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).",
+   "rss_after_gib": 1.0765953063964844
+  },
+  {
+   "t": 107.1,
+   "dofs": 3244,
+   "count": 1,
+   "new_matrix_gib": 0.1568129062652588,
+   "rss_before_gib": 1.1449356079101562,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.1449356079101562
+  }
+ ],
+ "outcome": "raised",
+ "error": "MemoryError",
+ "message": "Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).",
+ "traceback": "ile \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/twod/formulations/regions.py\", line 418, in assemble_system\n    if enabled():return regional(mesh,infos,pol,obs_order,src_order)\n                        ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/execution/metrics.py\", line 231, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/compressed/runtime.py\", line 396, in regional\n    return shared if shared is not None else _regional(mesh,infos,pol,obs_order,src_order)\n                                             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/compressed/runtime.py\", line 576, in _regional\n    admission=admit_tile_fallback(oracle,xy,reason)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32/tools/GHOST/ghost_backend/compressed/runtime.py\", line 310, in admit_tile_fallback\n    raise MemoryError('Hierarchical-to-tile fallback needs {:.3f} GiB; {:.3f} GiB allowed. '\n        'Fallback workers and workspaces were not started.'.format(plan['peak_bytes']/memory.GIB, limit/memory.GIB))\nMemoryError: Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget. Earlier adaptive attempt (coarsening 8): Adaptive refinement exceeded the execution reservation: New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 1176, \"coarsening\": 8.0, \"nodes\": 2352, \"seconds\": 21.65803753900002, \"backend\": \"compressed\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 8.0, \"backend\": \"dense\", \"seconds\": 16.226214941999956, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).\"}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.\", \"transition\": \"reference_fallback\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 4.0, \"backend\": \"dense\", \"seconds\": 20.67586789699999, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"Dense disk residual workspace no longer fits the remaining solve RAM budget.\"}]}]}\n",
+ "diagnostics": {
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Adaptive refinement exceeded the execution reservation: New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812).",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 1176,
+      "coarsening": 8.0,
+      "nodes": 2352,
+      "seconds": 21.65803753900002,
+      "backend": "compressed",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 8.0,
+      "backend": "dense",
+      "seconds": 16.226214941999956,
+      "status": "failed",
+      "error_type": "MemoryError",
+      "reason": "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812)."
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+    "transition": "reference_fallback",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "coarsening": 4.0,
+      "backend": "dense",
+      "seconds": 20.67586789699999,
+      "status": "failed",
+      "error_type": "MemoryError",
+      "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+     }
+    ]
+   }
+  ],
+  "dense_mesh_rejections": [
+   {
+    "polynomial_degree": 2,
+    "coarsening": 8.0,
+    "frequency_ghz": 100.0,
+    "error_type": "MemoryError",
+    "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+   },
+   {
+    "polynomial_degree": 2,
+    "coarsening": 4.0,
+    "frequency_ghz": 100.0,
+    "error_type": "MemoryError",
+    "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+   },
+   {
+    "polynomial_degree": 3,
+    "coarsening": 8.0,
+    "frequency_ghz": 100.0,
+    "error_type": "MemoryError",
+    "reason": "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812)."
+   },
+   {
+    "polynomial_degree": 2,
+    "coarsening": 4.0,
+    "frequency_ghz": 100.0,
+    "error_type": "MemoryError",
+    "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+   }
+  ]
+ },
+ "dense_mesh_rejections": [
+  {
+   "polynomial_degree": 2,
+   "coarsening": 8.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+  },
+  {
+   "polynomial_degree": 2,
+   "coarsening": 4.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+  },
+  {
+   "polynomial_degree": 3,
+   "coarsening": 8.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "New regional Dense matrix allocation requires 0.185 GiB additional allocation; 0.123 GiB is admitted by stable_reservation (set by scheduler_reservation) (owned payload 0.000 GiB, available RAM 10.547317504882812)."
+  },
+  {
+   "polynomial_degree": 2,
+   "coarsening": 4.0,
+   "frequency_ghz": 100.0,
+   "error_type": "MemoryError",
+   "reason": "Dense disk residual workspace no longer fits the remaining solve RAM budget."
+  }
+ ],
+ "wall_seconds": 139.70437430099992
+}

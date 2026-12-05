@@ -1,0 +1,216 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p32",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 100.0,
+ "budget": 1.2,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.5,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.5,
+   "VV: Initializing solver"
+  ],
+  [
+   0.5,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.6,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   7.9,
+   "HH: Initializing solver"
+  ],
+  [
+   8.0,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   8.0,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   10.7,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   10.7,
+   "VV: Initializing solver"
+  ],
+  [
+   10.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   10.8,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   20.6,
+   "HH: Initializing solver"
+  ],
+  [
+   20.6,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   20.7,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   50.2,
+   "Frequency 100 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "admissions": [
+  {
+   "t": 0.6,
+   "dofs": 2352,
+   "count": 2,
+   "new_matrix_gib": 0.16486358642578125,
+   "rss_before_gib": 0.09647369384765625,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.09647369384765625
+  },
+  {
+   "t": 0.6,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.09647369384765625,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.09647369384765625
+  },
+  {
+   "t": 0.6,
+   "dofs": 2352,
+   "count": 1,
+   "new_matrix_gib": 0.08243179321289062,
+   "rss_before_gib": 0.17966079711914062,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.17966079711914062
+  },
+  {
+   "t": 10.8,
+   "dofs": 3528,
+   "count": 1,
+   "new_matrix_gib": 0.1854715347290039,
+   "rss_before_gib": 0.23962783813476562,
+   "plan_storage": "disk",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.23962783813476562
+  }
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 2486.783537272692,
+ "residual_norm_max": 1.8443222689618228e-13,
+ "linear_backend": "cpu",
+ "panel_count": 1176,
+ "linear_node_count": 3528,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.048898707685509635,
+  "complex_max_normalized": 0.0006542648792480036,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 1176,
+    "nodes": 2352,
+    "backend": "dense",
+    "seconds": 10.207529616999977,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 3528 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 0.9019272401928902,
+     "admission_budget_gib": 1.1999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 1176,
+    "nodes": 3528,
+    "backend": "dense",
+    "seconds": 39.51824252999995,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 3528 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 0.9019272401928902,
+     "admission_budget_gib": 1.1999998807907104
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "retry_order": [
+    "compressed"
+   ],
+   "reason": "Automatic memory-and-size policy selected dense at 3528 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 0.9019272401928902,
+   "admission_budget_gib": 1.1999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 3528,
+ "warnings": [],
+ "wall_seconds": 50.194417937000026
+}

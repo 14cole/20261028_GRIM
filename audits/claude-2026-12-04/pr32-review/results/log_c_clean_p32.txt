@@ -1,0 +1,1 @@
+results/c_clean_p32 published   | 50 s cpu panels 1176 cert True [(2, 1176, 2352, 'dense', None, []), (3, 1176, 3528, 'dense', None, [])]

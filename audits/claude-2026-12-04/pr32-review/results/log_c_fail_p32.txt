@@ -1,0 +1,1 @@
+results/c_fail_p32 raised MemoryError Hierarchical-to-tile fallback needs 2.426 GiB; 1.200 GiB allowed. Fallback workers and workspaces were not started. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: Dense disk residual workspace no longer fits th | 140 s None panels None cert None []
