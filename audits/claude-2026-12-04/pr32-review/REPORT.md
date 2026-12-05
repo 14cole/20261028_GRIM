@@ -45,7 +45,7 @@ The gain comes from releasing unused heap before the matrix is allocated, not fr
 
 | Job | Grant | Base | Product | Fields product vs base |
 |---|---|---|---|---|
-| Pentagon, 500 GHz | 5.5 GiB | certified, 515 s, 5.07 GiB | certified, 523 s, 5.25 GiB | 3.8e-16 / 1.0e-15 |
+| Pentagon, 500 GHz | 5.5 GiB | certified, 515 s, 5.07 GiB | certified, 523 s, 5.25 GiB | 3.8e-16 / 5.8e-16 |
 | Pentagon, 500 GHz | 13 GiB | certified, 495 s, 8.54 GiB | certified, 491 s, 8.25 GiB | bit-identical |
 | Chevron, 410 GHz (Compressed succeeds) | 6 GiB | certified, 217 s, 2.33 GiB | certified, 221 s, 2.34 GiB | bit-identical |
 | Tilted strip, 382 GHz | 4.00 GiB | not rerun | refused, no field, 434 s, 3.56 GiB | — |
