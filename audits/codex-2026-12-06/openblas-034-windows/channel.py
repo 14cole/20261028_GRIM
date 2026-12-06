@@ -50,21 +50,29 @@ def observe_lu(matrix, *args, **kwargs):
 
 original_channel = solver.solve_monostatic_rcs_2d_single_polarization
 errors = {}
+stage_errors = {}
 @wraps(original_channel)
 def observe_channel(*args, **kwargs):
     result = original_channel(*args, **kwargs)
     metadata = result["metadata"]
-    if metadata.get("panel_count") == 23319 and opt.current_options().get("basis_order") == 1:
-        pol = kwargs["polarization"]
+    panels = metadata.get("panel_count")
+    degree = opt.current_options().get("basis_order")
+    pol = kwargs["polarization"]
+    key = f"dense.p{degree}.dense.{pol}.{panels}"
+    ref = reference/f"{key}.npz"
+    if ref.is_file():
         fields = np.array([complex(row["rcs_amp_real"], row["rcs_amp_imag"]) for row in result["samples"]])
-        with np.load(reference/f"dense.p1.dense.{pol}.23319.npz") as saved:
+        with np.load(ref) as saved:
             baseline = saved["field"]
         if fields.shape != baseline.shape or fields.shape != (180,):
-            raise RuntimeError(f"Incomplete {pol} channel")
-        errors[pol] = float(np.max(abs(fields - baseline)) / np.max(abs(baseline)))
-        np.savez(results/f"channel-{pol}.npz", field=fields)
-        record("base_field", polarization=pol, error=errors[pol], condition=metadata.get("condition_est_max"),
+            raise RuntimeError(f"Incomplete {key}")
+        err = float(np.max(abs(fields - baseline)) / np.max(abs(baseline)))
+        stage_errors[key] = err
+        np.savez(results/f"{key}.npz", field=fields)
+        record("stage_field", key=key, error=err, condition=metadata.get("condition_est_max"),
                residual=metadata.get("residual_norm_max"), numerical_quality=metadata.get("quality_gate"))
+        if panels == 23319 and degree == 1:
+            errors[pol] = err
     return result
 
 scipy.linalg.lu_factor = observe_lu
@@ -83,9 +91,10 @@ with opt.cpu_allocation_scope(2), opt.execution_scope(config, limit_blas=True), 
         outcome = str(exc)
     else:
         raise RuntimeError("Expected the 34,966-unknown fine mesh to exceed 13 GiB")
+assert len(stage_errors) == len(list(reference.glob("dense.p*.npz"))) == 11 and all(v <= 1e-9 for v in stage_errors.values()), stage_errors
 assert set(errors) == {"TE","TM"} and all(v <= 1e-9 for v in errors.values()) and len(target_lus) >= 2, errors
 summary = {"outcome":"fine mesh declined for memory", "message":outcome, "elapsed_seconds":time.perf_counter()-start,
            "base_mesh_lu_returns":len(target_lus), "peak_process_mib":psutil.Process().memory_info().peak_wset/2**20,
-           "base_mesh_field_error":errors, "provider":identity}
+           "stage_errors":stage_errors, "base_mesh_field_error":errors, "provider":identity}
 (results/"channel-summary.json").write_text(json.dumps(summary,indent=2)+"\n")
 print(json.dumps(summary))

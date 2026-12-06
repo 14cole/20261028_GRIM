@@ -1,0 +1,54 @@
+name: Managed OpenBLAS Windows qualification
+on:
+  push:
+    branches: [codex/ghost-managed-openblas-windows-qualification]
+    paths: ['.github/workflows/openblas-managed-win.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    name: Windows ${{ matrix.subject }}
+    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        subject: [funded, channel, suite]
+    timeout-minutes: 150
+    env:
+      PYTHONUTF8: '1'
+      STUDY: audits/codex-2026-12-06/openblas-034-windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify product tree and pinned package manager distribution
+        run: |
+          if ((git rev-parse HEAD:tools/GHOST) -ne '9e4f27adb6aaedc7ba49cf00264ce46b7fce9eb5') { throw "Unexpected product tree" }
+          $pixidir = Join-Path $env:RUNNER_TEMP 'p34'
+          New-Item -ItemType Directory -Path $pixidir | Out-Null
+          $exe = Join-Path $pixidir 'pixi.exe'
+          Invoke-WebRequest 'https://github.com/prefix-dev/pixi/releases/download/v0.86.0/pixi-x86_64-pc-windows-msvc.exe' -OutFile $exe
+          if ((Get-FileHash $exe).Hash -ne 'b19e238dd4c27c9c76498c2a612ba180f81bdc1a67db6ef94207e2e4f26ad8d2') { throw "Incorrect Pixi build" }
+          $pixidir | Out-File -FilePath $env:GITHUB_PATH -Append
+      - name: Install distributed stock for the small-field reference
+        if: matrix.subject == 'funded'
+        run: python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Qualify the managed Windows distribution
+        run: |
+          $stock = (Get-Command python).Source
+          & "$env:STUDY/managed/qualify-windows.ps1" -Product $env:GITHUB_WORKSPACE -Case ${{ matrix.subject }} -StockPython $stock
+      - name: Show final records
+        if: always()
+        run: |
+          Get-ChildItem results-managed-win/*.json | ForEach-Object { Get-Content $_ | Select-Object -Last 25 }
+          Get-ChildItem results-managed-win/*.jsonl | ForEach-Object { Get-Content $_ -Tail 2 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-managed-${{ matrix.subject }}
+          path: results-managed-win/
+          retention-days: 30
