@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        capture: [gdb, core]
-        rep: [1, 2]
+        capture: [core]
+        rep: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,7 +64,10 @@ jobs:
           fi
           kill $WATCH
           sudo dmesg | tail -40 > out/dmesg_tail.txt 2>&1
-          tail -c 6000 out/run.stdout.txt; tail -c 3000 out/run.stderr.txt; cat out/exit.txt
+          # Diagnostics go to this job's own log (the audit container reads job logs, not artifact storage).
+          echo '@@@@ STDOUT'; tail -c 6000 out/run.stdout.txt; echo '@@@@ STDERR (full)'; cat out/run.stderr.txt
+          for g in out/gdb.core*.txt; do [ -f "$g" ] && { echo "@@@@ GDB $g"; grep -v '^\[New LWP' "$g"; }; done
+          echo '@@@@ EXTERNAL'; cat out/dense.external.json; echo; echo '@@@@ MEMINFO (last 8 samples)'; tail -8 out/meminfo.log; echo '@@@@ DMESG'; cat out/dmesg_tail.txt; cat out/exit.txt
           rm -f out/*.npz
           exit 0
       - uses: actions/upload-artifact@v4
