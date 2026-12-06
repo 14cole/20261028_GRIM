@@ -1,0 +1,64 @@
+Fatal Python error: Segmentation fault
+
+Thread 0x00007f7f267586c0 (most recent call first):
+  File "/usr/lib/python3.13/threading.py", line 363 in wait
+  File "/usr/lib/python3.13/threading.py", line 659 in wait
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/metrics.py", line 118 in poll
+  File "/usr/lib/python3.13/threading.py", line 994 in run
+  File "/usr/lib/python3.13/threading.py", line 1043 in _bootstrap_inner
+  File "/usr/lib/python3.13/threading.py", line 1014 in _bootstrap
+
+Thread 0x00007f7f3819f780 (most recent call first):
+  File "/tmp/ghost-ob34-linux/env/pinned/lib/python3.13/site-packages/scipy/linalg/_decomp_lu.py", line 120 in lu_factor
+  File "/tmp/ghost-ob34-linux/env/pinned/lib/python3.13/site-packages/scipy/_lib/_util.py", line 1181 in wrapper
+  File "/tmp/ghost-ob34-linux/tools/qualified_run.py", line 68 in observed_lu
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/metrics.py", line 231 in measured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/linalg/dense.py", line 208 in _factor_double
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/linalg/dense.py", line 129 in __init__
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/fields.py", line 56 in _solve_fields
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/fields.py", line 10 in solve_fields
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 1850 in _solve_fields
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 2188 in _solve_multi_region_indirect
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 2018 in _solve_robin_bie
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 2822 in solve_monostatic_rcs_2d_single_polarization
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/failure.py", line 108 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/cpu.py", line 224 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/metrics.py", line 241 in measured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 757 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 787 in invoke_configured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 840 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/preparation.py", line 115 in call
+  File "tools/inner.py", line 41 in channel
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 3512 in solve_monostatic_rcs_2d
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/assembly/session.py", line 106 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/failure.py", line 108 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/cpu.py", line 224 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/metrics.py", line 241 in measured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 757 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 787 in invoke_configured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 840 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/preparation.py", line 115 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 4358 in solve_phase
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 4050 in _run_certified_2d_pair_impl
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 141 in reference_solve
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 424 in _run_certified
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 408 in _run_certified
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/adaptivity.py", line 99 in run_certified
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 3972 in _run_certified_2d_pair
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/solver.py", line 4359 in solve_monostatic_rcs_2d_certified
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/failure.py", line 108 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/cpu.py", line 231 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/metrics.py", line 246 in measured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 757 in invoke
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 787 in invoke_configured
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/options.py", line 852 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/twod/preparation.py", line 115 in call
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/fresh_sweep.py", line 91 in _run
+  File "/tmp/ghost-dec06-merged-product/tools/GHOST/ghost_backend/execution/fresh_sweep.py", line 33 in run_fresh
+  File "tools/inner.py", line 69 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 287 in run_path
+  File "/tmp/ghost-ob34-linux/tools/qualified_run.py", line 75 in <module>
+
+Extension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg, _cyutility, scipy._cyutility, scipy._lib._ccallback_c, scipy.linalg._fblas, scipy.linalg._flapack, scipy.linalg.cython_lapack, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._pcg64, numpy.random._generator, numpy.random._mt19937, numpy.random._philox, numpy.random._sfc64, numpy.random.mtrand, scipy.linalg._cythonized_array_utils, scipy.linalg._solve_toeplitz, scipy.linalg._batched_linalg, scipy.linalg._decomp_lu_cython, scipy.linalg._matfuncs_schur_sqrtm, scipy.linalg._matfuncs_expm, scipy.linalg._linalg_pythran, scipy.linalg.cython_blas, scipy.linalg._decomp_update, scipy.sparse._sparsetools, _csparsetools, scipy.sparse._csparsetools, scipy.sparse.linalg._dsolve._superlu, scipy.sparse.linalg._eigen.arpack._arpacklib, scipy.sparse.linalg._propack, scipy.special._ufuncs_cxx, scipy.special._ellip_harm_2, scipy.special._special_ufuncs, scipy.special._gufuncs, scipy.special._ufuncs, scipy.special._specfun, scipy.special._comb, scipy.spatial._ckdtree, scipy._lib.messagestream, scipy.spatial._qhull, scipy.spatial._voronoi, scipy.spatial._hausdorff, scipy.spatial._distance_wrap, scipy.spatial.transform._rotation_cy, scipy.spatial.transform._rigid_transform_cy, psutil._psutil_linux, scipy._lib._uarray._uarray, scipy.fftpack.convolve, scipy.interpolate._fitpack, scipy.interpolate._dfitpack, scipy.optimize._group_columns, scipy.optimize._trlib._trlib, scipy.optimize._lbfgsb, _moduleTNC, scipy.optimize._moduleTNC, scipy.optimize._slsqplib, scipy.optimize._minpack, scipy.optimize._lsq.givens_elimination, scipy.optimize._zeros, scipy.linalg._decomp_interpolative, scipy.optimize._bglu_dense, scipy.optimize._lsap, scipy.optimize._direct, scipy.interpolate._dierckx, scipy.interpolate._ppoly, scipy.interpolate._interpnd, scipy.interpolate._rbfinterp_pythran, scipy.interpolate._rgi_cython (total: 70)

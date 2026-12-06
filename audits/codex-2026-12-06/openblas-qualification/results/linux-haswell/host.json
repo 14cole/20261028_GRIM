@@ -1,0 +1,52 @@
+{
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": [
+    {
+      "field": "Architecture:",
+      "data": "x86_64"
+    },
+    {
+      "field": "CPU(s):",
+      "data": "5"
+    },
+    {
+      "field": "On-line CPU(s) list:",
+      "data": "0-4"
+    },
+    {
+      "field": "Vendor ID:",
+      "data": "GenuineIntel"
+    },
+    {
+      "field": "Model name:",
+      "data": "INTEL(R) XEON(R) PLATINUM 8573C"
+    },
+    {
+      "field": "Thread(s) per core:",
+      "data": "1"
+    },
+    {
+      "field": "Core(s) per socket:",
+      "data": "5"
+    },
+    {
+      "field": "Socket(s):",
+      "data": "1"
+    }
+  ],
+  "repo_commit": "b541b71c123facdc9b9462f5c527c8d6d955cf3b",
+  "cgroup_cpu": "400000 100000",
+  "cgroup_memory_bytes": "17179869184",
+  "fixture_sha256": "d1b820a1edba16ecb28602fc42e0b2a37c56a800adf99558921c552080022e12",
+  "candidate_worker_pid": 24313,
+  "python": "3.13.5",
+  "test_environment_packages": {
+    "mpmath": "1.4.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "psutil": "7.2.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "numerical_test_substitution": "Pinned SciPy wheel's LP64 OpenBLAS from scipy-openblas32 0.3.34.0.0",
+  "precapture_provenance": "dense.binding.jsonl"
+}
