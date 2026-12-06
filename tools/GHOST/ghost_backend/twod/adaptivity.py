@@ -172,7 +172,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     steps = []
     start = time.perf_counter()
 
-    def solve(snapshot, degree, label):
+    def solve(snapshot, degree, label, *, after_quadratic_probe_stall=False):
         if progress_callback is not None: progress_callback(0, 1, label)
         indicators = Indicators()
         kwargs = dict(common, geometry_snapshot=snapshot, progress_callback=progress_callback)
@@ -180,6 +180,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         before = time.perf_counter()
         selected_options = dict(options, mesh_strategy='local', basis_order=degree)
         selection = None
+        retry_diagnostics = {}
         if automatic_backend_requested():
             from ghost_backend.execution.selection import select_backend, current_request_selection
             prior = None
@@ -219,6 +220,16 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                         previous_selected=selection['selected'],changed=preferred!=selection['selected']),
                     reason=('Retained request or batch preference after memory admission. '
                             'Underlying forecast: '+selection.get('reason','')))
+            if (after_quadratic_probe_stall and selection['selected'] == 'compressed'
+                    and 'dense' in selection.get('retry_order', ()) and automatic_policy_requested()
+                    and len(common['frequencies_ghz']) == 1 and current_batch_selection() is None
+                    and not has_memory_booking()):
+                override = dict(source='quadratic_hierarchical_probe_stall', selected='dense',
+                                previous_selected='compressed', changed=True)
+                selection = dict(selection, selected='dense', retry_order=['compressed'],
+                    selection_context='same_panel_quadratic_result', selection_override=override,
+                    reason='Trying admitted Dense first after the quadratic Compressed condition-probe stall.')
+                retry_diagnostics['backend_order_override'] = override
             selected_options['factorization'] = selection['selected']
             selected_options['angle_batch_size'] = min(selected_options['angle_batch_size'],
                 selection.get('angle_batch_size', selected_options['angle_batch_size']))
@@ -228,7 +239,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         modes = [selected_options['factorization']] + (selection.get('retry_order', []) if selection else [])
         failures = []
         retry_forecast = None
-        retry_diagnostics = {}
+        quadratic_probe_stalled = False
 
         def record_failure(error):
             steps.append(dict(polynomial_degree=degree, coarsening=snapshot['_2d_hp_coarsening'],
@@ -251,6 +262,8 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                 if mode == 'dense' and selection is not None:
                     record_dense_rejection(degree, snapshot['_2d_hp_coarsening'], kwargs['frequencies_ghz'], exc)
                 discard_backend(mode)
+                if degree == 2 and mode == 'compressed' and isinstance(exc, HierarchicalProbeStall):
+                    quadratic_probe_stalled = True
                 if (isinstance(exc, HierarchicalProbeStall) and modes == ['compressed']
                         and selection is not None and automatic_policy_requested()
                         and len(kwargs['frequencies_ghz']) == 1 and current_batch_selection() is None
@@ -266,13 +279,21 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             except (ValueError, OSError) as exc:
                 if mode == 'dense' and selection is not None:
                     record_dense_rejection(degree, snapshot['_2d_hp_coarsening'], kwargs['frequencies_ghz'], exc)
-                if retry_forecast is not None and not isinstance(exc, InterruptedError):
-                    # A quality refusal can trigger the reference workflow, and
-                    # scratch can fill after planning. Preserve the attempt in both.
-                    from ghost_backend.execution.failure import attach
-                    record_failure(exc)
-                    attach(exc, 'dense_retry_failure', steps[-1])
-                raise
+                if (mode == 'dense' and 'backend_order_override' in retry_diagnostics
+                        and getattr(exc, 'dense_residual_file_error', False)
+                        and not isinstance(exc, InterruptedError)):
+                    # The admitted Compressed alternative can still run
+                    # without the failed Dense residual file.
+                    from ghost_backend.twod.assembly.polynomial_pair import discard_backend
+                    discard_backend(mode)
+                    failures.append(dict(backend=mode, reason=str(exc)))
+                else:
+                    if retry_diagnostics and not isinstance(exc, InterruptedError):
+                        from ghost_backend.execution.failure import attach
+                        record_failure(exc)
+                        key = 'dense_retry_failure' if retry_forecast is not None else 'cubic_order_failure'
+                        attach(exc, key, steps[-1])
+                    raise
             gc.collect()
             if stalled is not None:
                 retry = dict(trigger='hierarchical_condition_probe_stall', reason=str(stalled))
@@ -314,7 +335,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                               angle_batch_limit()),
                           failed_backends=failures, marked_primitives=len(indicators.marked()),
                           indicators_computed=degree > 2, **retry_diagnostics))
-        return result, indicators
+        return result, indicators, quadratic_probe_stalled and mode == 'dense'
 
     snapshot = copy.deepcopy(geometry_snapshot)
     snapshot['_2d_hp_coarsening'] = initial_coarsening
@@ -327,10 +348,11 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
         sharing = (polynomial_pair_scope(len(common['elevations_deg']), common.get('solver_method', 'experimental_cpu'))
                    if len(common['frequencies_ghz']) == 1 else nullcontext(None))
         with sharing as pair:
-            base, indicators = solve(snapshot, 2, 'Adaptive mesh: quadratic candidate')
+            base, _, quadratic_probe_stall = solve(snapshot, 2, 'Adaptive mesh: quadratic candidate')
             # A global increase of polynomial degree tests every primitive,
             # including ones whose modal indicator happened to be small.
-            fine, indicators = solve(snapshot, 3, 'Adaptive mesh: cubic accuracy check')
+            fine, indicators, _ = solve(snapshot, 3, 'Adaptive mesh: cubic accuracy check',
+                                         after_quadratic_probe_stall=quadratic_probe_stall)
             if pair is not None:
                 polynomial_pair_evidence = list(pair.evidence)
                 if not polynomial_pair_evidence:
@@ -361,7 +383,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             snapshot['_2d_hp_coarsening'] = max(1., snapshot['_2d_hp_coarsening'] / policy['fine_factor'])
             refinements = snapshot['_2d_hp_refinements']
             for key in indicators.marked(): refinements[key] = min(4., 1.5*refinements.get(key, 1.))
-            fine, indicators = solve(snapshot, 3, 'Adaptive mesh: local refinement and global accuracy check')
+            fine, indicators, _ = solve(snapshot, 3, 'Adaptive mesh: local refinement and global accuracy check')
     except MemoryError as exc:
         reason = 'Adaptive refinement exceeded the execution reservation: ' + str(exc)
     except (BackendNumericalError, np.linalg.LinAlgError) as exc:
