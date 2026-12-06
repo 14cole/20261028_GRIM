@@ -1,0 +1,34 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "scipy": "1.17.1",
+  "numpy": "2.3.5",
+  "lu_entry": "scipy_zgetrf_",
+  "provider": "/tmp/ghost-ob34-provenance/candidate/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+  "sha256": "b2dfe24b9aa11cf1d1cec8edbca9423b50cfd186b486d59dd4efe45826261a98",
+  "configuration": "OpenBLAS 0.3.34.0.0 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+  "kernel": "Haswell",
+  "threads": 2,
+  "residual": 3.86999418275774e-17,
+  "libraries": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 2,
+      "prefix": "libscipy_openblas",
+      "filepath": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-fdde5778.so",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 2,
+      "prefix": "libscipy_openblas",
+      "filepath": "/tmp/ghost-ob34-provenance/candidate/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+      "version": "0.3.34.0.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  ]
+}
