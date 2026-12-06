@@ -1,0 +1,40 @@
+name: Archive completed hosted cubic routing evidence
+on:
+  push:
+    branches: [codex/ghost-cubic-routing-hosted-validation-2026-12-06]
+    paths: ['.github/workflows/cubic-routing-archive.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-cubic-routing-hosted-validation-2026-12-06
+      - name: Save the three run artifacts to this evidence branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=audits/codex-2026-12-06/cubic-routing-hosted/raw
+          for run_id in 47632202243 47632398570 47632474372; do
+            until [[ "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}" --jq '.status')" == completed ]]; do sleep 20; done
+            mkdir -p "${dest}/${run_id}"
+            gh run download "${run_id}" --dir "${dest}/${run_id}"
+            gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts" --jq '.artifacts | map({id, name, digest, size_in_bytes, created_at})' > "${dest}/${run_id}/manifest.json"
+            gh run view "${run_id}" --json headSha,jobs,status,conclusion --jq '{headSha, status, conclusion, jobs: (.jobs | map({databaseId, name, status, conclusion, startedAt, completedAt}))}' > "${dest}/${run_id}/jobs.json"
+            if [[ "${run_id}" == 47632398570 ]]; then
+              suite_id=$(gh run view "${run_id}" --json jobs --jq '.jobs[] | select(.name=="windows-suite") | .databaseId')
+              gh run view --job "${suite_id}" --log | sed -n '/Full GHOST unit suite.*test_/,/Full GHOST unit suite.*OK/p' > "${dest}/${run_id}/windows-unittest.log"
+            fi
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -f -- "${dest}/${run_id}"
+            git commit -m "Preserve fields and measured timings from Actions run ${run_id}"
+            git pull --rebase origin codex/ghost-cubic-routing-hosted-validation-2026-12-06
+            git push origin HEAD:codex/ghost-cubic-routing-hosted-validation-2026-12-06
+          done
