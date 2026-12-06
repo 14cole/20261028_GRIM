@@ -1,0 +1,16 @@
+{
+  "outcome": "published",
+  "message": null,
+  "panel_count": 4824,
+  "linear_node_count": 14472,
+  "polynomial_degree": 3,
+  "quality_gate": true,
+  "mesh_convergence_certified": true,
+  "reference_mesh_counts_match": true,
+  "max_errors": {
+    "TE": 6.184254169526179e-13,
+    "TM": 6.099969849310111e-13
+  },
+  "tree_peak_gib": 2.136089324951172,
+  "seconds": 237.313
+}
