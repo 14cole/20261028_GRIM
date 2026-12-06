@@ -16,8 +16,10 @@ The table gives estimated 1-norm conditions of principal blocks after applying t
 | Untilted strip, 382 GHz | 3 | 14,556 | Stalled | 1.62e17 | 5.45e16 | 1.36e13 |
 | Chevron, 410 GHz | 2 | 9,648 | Succeeded | 5.93e11 | 9.00e9 | 2.97e14 |
 | Chevron, 410 GHz | 3 | 14,472 | Succeeded | 1.59e10 | 2.59e9 | 9.93e14 |
-| Dielectric cylinder, 100 GHz | 2 | 9,536 | Succeeded | 9.02e11 | 6.08e10 | 6.54e8 |
-| Dielectric cylinder, 100 GHz | 3 | 14,304 | Succeeded | 1.46e12 | 8.15e11 | 8.64e8 |
+| Lossy magneto-dielectric pentagon, 100 GHz | 2 | 9,536 | Succeeded | 9.02e11 | 6.08e10 | 6.54e8 |
+| Lossy magneto-dielectric pentagon, 100 GHz | 3 | 14,304 | Succeeded | 1.46e12 | 8.15e11 | 8.64e8 |
+
+The material fixture has five straight edges. Its vertices match the PEC pentagon in Claude’s investigation, and its homogeneous relative permittivity and permeability are 4 − 0.2i and 1.5 − 0.1i.
 
 Unscaled P2 first-quarter SVD conditions were 4.94e14 (Claude 5.02e14) for the tilted strip, 1.796e11 for the untilted strip, 2.508e7 for the chevron and 3.633e12 for the dielectric. The latter three match the original values to the digits shown. Estimates at or beyond reciprocal machine precision identify severe sensitivity and have little precise numerical meaning. Subtle changes in the retained values affect the smallest singular values appreciably at that scale. The source study's whole-body figures are equilibrated 1-norm estimates. Its tabulated principal-block figures are unscaled 2-norm SVD conditions.
 
