@@ -1,5 +1,5 @@
 name: Claude audit - pure SciPy LU witness for the 15 GHz forced-Dense crash
-# Research only. No GHOST code: random complex matrices through scipy.linalg.lu_factor (and NumPy's OpenBLAS for comparison).
+# Research only (round 2: mitigation and boundary scan). No GHOST code: random complex matrices through scipy.linalg.lu_factor (and NumPy's OpenBLAS for comparison).
 on:
   push:
     branches: [claude/stoic-johnson-3i6k4f]
@@ -14,11 +14,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: scipy-23319-t4-a, mode: scipy, n: 23319, threads: 4, reps: 7}
-          - {name: scipy-23319-t4-b, mode: scipy, n: 23319, threads: 4, reps: 7}
-          - {name: scipy-23319-t2, mode: scipy, n: 23319, threads: 2, reps: 5}
-          - {name: numpy64-23319-t4, mode: numpy64, n: 23319, threads: 4, reps: 7}
-          - {name: scipy-17799-t4, mode: scipy, n: 17799, threads: 4, reps: 10}
+          - {name: blocked-23319-t2, mode: blocked, n: '23319', threads: 2, reps: 2}
+          - {name: blocked-23319-t4, mode: blocked, n: '23319', threads: 4, reps: 4}
+          - {name: blocked-27000-t4, mode: blocked, n: '27000', threads: 4, reps: 1}
+          - {name: scipy-27000-t4, mode: scipy, n: '27000', threads: 4, reps: 2}
+          - {name: scan-scipy-t2, mode: scipy, n: '10000,12000,14000,16000,18000,20000,22000', threads: 2, reps: 1}
+          - {name: scan-scipy-t4-a, mode: scipy, n: '19000,20000,21000,22000,23000,24000,25000', threads: 4, reps: 1}
+          - {name: scan-scipy-t4-b, mode: scipy, n: '19000,20000,21000,22000,23000,24000,25000', threads: 4, reps: 1}
+          - {name: scipy-23319-t3, mode: scipy, n: '23319', threads: 3, reps: 3}
+          - {name: scipy-23319-t1, mode: scipy, n: '23319', threads: 1, reps: 1}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +41,7 @@ jobs:
           python $A/lu_witness.py ${{ matrix.mode }} ${{ matrix.n }} ${{ matrix.threads }} ${{ matrix.reps }}
           for c in /mnt/cores/core.*; do
             [ -f "$c" ] || continue
-            echo "@@@@ GDB $c"; gdb -q -batch -ex 'set pagination off' -ex 'bt 14' -ex 'info registers rip rsi rdi rdx rcx' -ex 'x/6i $pc' -ex 'thread apply all bt 8' "$(python -c 'import sys;print(sys.executable)')" "$c" 2>&1 | grep -v '^\[New LWP' | head -150
+            echo "@@@@ GDB $c"; gdb -q -batch -ex 'set pagination off' -ex 'bt 14' -ex 'info registers rip rsi rdi rdx rcx' -ex 'x/6i $pc' -ex 'thread apply all bt 8' "$(python -c 'import sys;print(sys.executable)')" "$c" 2>&1 | grep -v '^\[New LWP' | grep -E '^#[0-9]+ .* in |^Thread|terminated' | head -40
             rm -f "$c"
           done
           exit 0
