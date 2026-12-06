@@ -32,6 +32,7 @@ def lu_factor_blocked(a, nb=2048, checkpoint=None):
     ref = lambda v: ctypes.byref(ctypes.c_int(v))
     one, minus = np.array([1.0 + 0j]), np.array([-1.0 + 0j])
     lda, inc, info = ref(n), ref(1), ctypes.c_int(0)
+    singular = None
     for j in range(0, n, nb):
         if checkpoint is not None:
             checkpoint()
@@ -39,6 +40,8 @@ def lu_factor_blocked(a, nb=2048, checkpoint=None):
         _zgetrf(ref(m), ref(jb), at(j, j), lda, ctypes.c_void_p(piv.ctypes.data + 4 * j), ctypes.byref(info))
         if info.value < 0:
             raise ValueError(f"zgetrf argument {-info.value} is invalid.")
+        if info.value > 0 and singular is None:
+            singular = j + info.value                        # first exactly zero pivot, 1-based like LAPACK
         piv[j:j + jb] += j                                   # panel-relative to global, still 1-based
         if j:
             _zlaswp(ref(j), at(0, 0), lda, ref(j + 1), ref(j + jb), piv.ctypes.data_as(_P), inc)
@@ -48,6 +51,10 @@ def lu_factor_blocked(a, nb=2048, checkpoint=None):
             _ztrsm(b"L", b"L", b"N", b"U", ref(jb), ref(rest), one.ctypes.data_as(_P), at(j, j), lda, at(j, j + jb), lda)
             _zgemm(b"N", b"N", ref(rest), ref(rest), ref(jb), minus.ctypes.data_as(_P), at(j + jb, j), lda, at(j, j + jb), lda,
                    one.ctypes.data_as(_P), at(j + jb, j + jb), lda)
+    if singular is not None:                                 # same report as scipy.linalg.lu_factor
+        import warnings
+        from scipy.linalg import LinAlgWarning
+        warnings.warn(f"Diagonal number {singular} is exactly zero. Singular matrix.", LinAlgWarning, stacklevel=2)
     return a, piv - 1
 
 if __name__ == "__main__":   # self-check against scipy.linalg.lu_factor:  python blocked_lu.py [n] [nb]
