@@ -1,0 +1,40 @@
+{
+ "cmd": [
+  "python",
+  "/home/user/20261028_GRIM/audits/claude-2026-12-06/channel15-dense-crash/inner.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainb5",
+  "/home/user/20261028_GRIM/audits/claude-2026-12-06/channel15-dense-crash/results/case.geo",
+  "15",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ch15/t2_mainb5/dense",
+  "--budget",
+  "13",
+  "--mode",
+  "dense",
+  "--dump-every",
+  "0"
+ ],
+ "returncode": -11,
+ "signal": "SIGSEGV",
+ "seconds": 2031.5566541360004,
+ "peak_tree_bytes": 10999803904,
+ "peak_tree_gib": 10.244365692138672,
+ "min_mem_available_gib": 4.89202880859375,
+ "dmesg_tail": [
+  "[    0.656142] vdc: detected capacity change from 536870912 to 911136",
+  "[    0.656248] virtio_blk virtio4: [vdd] new size: 102200 512-byte logical blocks (52.3 MB/49.9 MiB)",
+  "[    0.656253] vdd: detected capacity change from 536870912 to 102200",
+  "[    0.656276] virtio_blk virtio2: [vdb] new size: 19760 512-byte logical blocks (10.1 MB/9.65 MiB)",
+  "[    0.656278] vdb: detected capacity change from 536870912 to 19760",
+  "[    0.656278] random: crng reseeded due to virtual machine fork",
+  "[    0.656334] virtio_blk virtio5: [vde] new size: 1544 512-byte logical blocks (791 kB/772 KiB)",
+  "[    0.656337] vde: detected capacity change from 536870912 to 1544",
+  "[    0.656469] virtio_blk virtio1: [vda] new size: 536870912 512-byte logical blocks (275 GB/256 GiB)",
+  "[    0.660367] tokio-rt-worker (88): drop_caches: 3",
+  "[    0.663391] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended",
+  "[    0.664558] EXT4-fs (vda): mounted filesystem 0712c23c-7014-4888-8df4-42b606d8f4b9 r/w without journal. Quota mode: none.",
+  "[    0.724078] EXT4-fs (vdc): mounted filesystem 00000000-0000-4000-8000-000000000000 ro without journal. Quota mode: none.",
+  "[    0.724699] EXT4-fs (vdd): mounted filesystem 00000000-0000-4000-8000-000000000000 ro without journal. Quota mode: none.",
+  "[ 9026.486778] idle-reclaim (93): drop_caches: 1"
+ ],
+ "ru_maxrss_children_kib": 10741788
+}

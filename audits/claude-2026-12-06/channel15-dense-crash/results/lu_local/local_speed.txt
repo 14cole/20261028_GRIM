@@ -1,0 +1,10 @@
+== default (SkylakeX) kernels, 4 threads, same machine: scipy then blocked, n=23319
+{"n": 23319, "rep": 0, "returncode": 0, "seconds": 228.2, "out": "ok mode=scipy n=23319 lu_seconds=169.5 info=0 solve_error=2.84e-11 piv_sum=407057105", "err": ""}
+SUMMARY mode=scipy n=23319 threads=4 reps=1 abnormal=0 codes=[]
+{"n": 23319, "rep": 0, "returncode": 0, "seconds": 214.4, "out": "ok mode=blocked n=23319 lu_seconds=167.7 info=0 solve_error=3.62e-11 piv_sum=407057105", "err": ""}
+SUMMARY mode=blocked n=23319 threads=4 reps=1 abnormal=0 codes=[]
+== same, n=17799
+{"n": 17799, "rep": 0, "returncode": 0, "seconds": 101.5, "out": "ok mode=scipy n=17799 lu_seconds=76.6 info=0 solve_error=5.73e-11 piv_sum=237418149", "err": ""}
+SUMMARY mode=scipy n=17799 threads=4 reps=1 abnormal=0 codes=[]
+{"n": 17799, "rep": 0, "returncode": 0, "seconds": 105.4, "out": "ok mode=blocked n=17799 lu_seconds=77.8 info=0 solve_error=1.85e-11 piv_sum=237418149", "err": ""}
+SUMMARY mode=blocked n=17799 threads=4 reps=1 abnormal=0 codes=[]

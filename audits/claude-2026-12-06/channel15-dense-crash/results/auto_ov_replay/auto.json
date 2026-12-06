@@ -1,0 +1,110 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay",
+ "geometry": "/home/user/20261028_GRIM/audits/claude-2026-12-06/channel15-dense-crash/results/case.geo",
+ "frequency_ghz": 15.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "outcome": "raised",
+ "error": "HierarchicalProbeStall",
+ "message": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.",
+ "traceback": "e-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/solver.py\", line 4359, in solve_monostatic_rcs_2d_certified\n    return _run_certified_2d_pair(solve_phase, geometry_snapshot, kwargs,\n                                 mesh_convergence_policy, progress_callback)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/solver.py\", line 3972, in _run_certified_2d_pair\n    return run_certified(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 99, in run_certified\n    return _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,\n                          mesh_convergence_policy, progress_callback, shared_discretization_caches)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 408, in _run_certified\n    result = _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,\n        mesh_convergence_policy, progress_callback, shared_discretization_caches,\n        initial_coarsening=HP_COARSENING)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 386, in _run_certified\n    fine, indicators, _ = solve(snapshot, 3, 'Adaptive mesh: local refinement and global accuracy check')\n                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_replay/tools/GHOST/ghost_backend/twod/adaptivity.py\", line 307, in solve\n    raise stalled\nghost_backend.linalg.hierarchical.HierarchicalProbeStall: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 20.61415395885706, \"available_limit_gib\": 11.875084145367145, \"fits\": false, \"system_dofs\": 35586, \"nodes\": 35586, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}, \"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 8456, \"seconds\": 106.3868696579998, \"backend\": \"compressed\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 12684, \"seconds\": 290.166864154, \"backend\": \"dense\", \"angle_batch_size\": 256}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"numerical_failure\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 11652, \"seconds\": 193.5613305249999, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 17478, \"seconds\": 296.1381061640004, \"backend\": \"dense\", \"angle_batch_size\": 256, \"backend_order_override\": {\"source\": \"quadratic_hierarchical_probe_stall\", \"selected\": \"dense\", \"previous_selected\": \"compressed\", \"changed\": true}}, {\"polynomial_degree\": 3, \"coarsening\": 2.6666666666666665, \"backend\": \"compressed\", \"seconds\": 417.3407756309998, \"status\": \"failed\", \"error_type\": \"HierarchicalProbeStall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"dense_retry\": {\"trigger\": \"hierarchical_condition_probe_stall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"status\": \"declined\", \"admission_reason\": \"No compatible backend fits the 9.34 GiB solve budget (dense 20.61 GiB).\"}}]}]}\n",
+ "diagnostics": {
+  "dense_override": {
+   "status": "estimated",
+   "peak_gib": 20.61415395885706,
+   "available_limit_gib": 11.875084145367145,
+   "fits": false,
+   "system_dofs": 35586,
+   "nodes": 35586,
+   "angle_batch_size": 256,
+   "basis_width": 4,
+   "formulation": "multi_region",
+   "scope": "failed_mesh_only_after_releasing_failed_solve",
+   "automatic_retry": false,
+   "message": "Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+  },
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 8456,
+      "seconds": 106.3868696579998,
+      "backend": "compressed",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 12684,
+      "seconds": 290.166864154,
+      "backend": "dense",
+      "angle_batch_size": 256
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "numerical_failure",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 11652,
+      "seconds": 193.5613305249999,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 17478,
+      "seconds": 296.1381061640004,
+      "backend": "dense",
+      "angle_batch_size": 256,
+      "backend_order_override": {
+       "source": "quadratic_hierarchical_probe_stall",
+       "selected": "dense",
+       "previous_selected": "compressed",
+       "changed": true
+      }
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 2.6666666666666665,
+      "backend": "compressed",
+      "seconds": 417.3407756309998,
+      "status": "failed",
+      "error_type": "HierarchicalProbeStall",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "dense_retry": {
+       "trigger": "hierarchical_condition_probe_stall",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 11.88 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+       "status": "declined",
+       "admission_reason": "No compatible backend fits the 9.34 GiB solve budget (dense 20.61 GiB)."
+      }
+     }
+    ]
+   }
+  ],
+  "dense_mesh_rejections": [
+   {
+    "polynomial_degree": 3,
+    "coarsening": 5.333333333333333,
+    "frequency_ghz": 15.0,
+    "error_type": "ValueError",
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06"
+   }
+  ]
+ },
+ "wall_seconds": 1752.293202793
+}
