@@ -1,0 +1,109 @@
+mkdir -p failed for path /home/agent/.config/matplotlib: [Errno 30] Read-only file system: '/home/agent/.config/matplotlib'
+Matplotlib created a temporary cache directory at /tmp/matplotlib-qtjfp2b3 because there was an issue with the default path (/home/agent/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+.....======================================================================
+Local monostatic RCS sweep
+======================================================================
+  Run dir       : /tmp/tmptr7vz0fp/output/run_20261206_094448_666240
+  Geometries    : 1
+  Polarizations : VV, HH (co-solved)
+  Frequencies   : 1  (1-1 GHz)
+  Azimuths      : 2
+  Units total   : 1  (geometry x frequency)
+  Mesh check    : base only (no mesh comparison)
+  Run policy    : Linear solver: Dense. Mesh: Global; polynomial order: P1. Corner grading: Off. Workflow: Solve specified mesh — mesh convergence not checked.
+  Workers       : 1 of 4 cpus  (CPU reservation per solve, assembly and BLAS alike; BLAS team at most 4, assembly threads/solve: 4)
+  Memory        : 16.0 GiB installed, 8.9 GiB available, 8.0 GiB schedulable
+  Mesh comparison is off: downstream use remains enabled; the
+  user owns the mesh-resolution decision.
+======================================================================
+  /tmp/tmptr7vz0fp/FRD/triangle.geo | Preparing geometry | 0.0s; RSS 0.07 GiB
+      memory 1.000GHz_triangle.grim: forecast 0.99 GiB, measured peak 0.10 GiB (worker_process_lifetime, 0.10 of forecast)
+  [   1/1] written  1.000GHz_triangle.grim
+
+  Done. wrote=1, skipped=0, failed=0.  2.0 s elapsed.
+  Outputs: /tmp/tmptr7vz0fp/output/run_20261206_094448_666240/results/
+.........................................................................Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+...This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+..................This plugin does not support propagateSizeHints()
+Ignoring fixed x limits to fulfill fixed data aspect with adjustable data limits.
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+.............
+----------------------------------------------------------------------
+Ran 121 tests in 17.226s
+
+OK
