@@ -1,0 +1,16 @@
+{
+ "numpy": {
+  "lib": "libscipy_openblas64_-32a4b2a6.so",
+  "core": "SkylakeX",
+  "config": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+  "threads": 4,
+  "symbol_suffix": "64_"
+ },
+ "scipy": {
+  "lib": "libscipy_openblas-6cdc3b4a.so",
+  "core": "SkylakeX",
+  "config": "OpenBLAS 0.3.30 DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=64",
+  "threads": 4,
+  "symbol_suffix": "(LP64)"
+ }
+}

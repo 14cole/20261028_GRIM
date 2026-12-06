@@ -7,7 +7,10 @@ p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.
 p.add_argument("--budget", type=float, required=True); p.add_argument("--mode", default="dense"); p.add_argument("--dump-every", type=float, default=5.0)
 a = p.parse_args()
 fault = open(a.out + ".fault.txt", "w"); faulthandler.enable(file=fault, all_threads=True)
-stacks = open(a.out + ".stacks.txt", "w"); faulthandler.dump_traceback_later(a.dump_every, repeat=True, file=stacks)
+# --dump-every 0 disables the periodic dump. It reads other threads' frames without holding the GIL and
+# segfaulted this process once (run2: core shows faulthandler_thread -> _PyFrame_SafeGetCode). Fatal-signal tracing stays on.
+if a.dump_every > 0:
+    stacks = open(a.out + ".stacks.txt", "w"); faulthandler.dump_traceback_later(a.dump_every, repeat=True, file=stacks)
 sys.path.insert(0, str(Path(a.root).resolve() / "tools/GHOST"))
 T = time.monotonic(); ev = open(a.out + ".events.jsonl", "a")
 def record(event, **data):
