@@ -1,0 +1,62 @@
+name: Dense partner reservation validation
+on:
+  push:
+    branches: [codex/ghost-dense-pool-partner-evidence-2026-12-06]
+    paths: ['.github/workflows/partner-validation.yml']
+permissions:
+  contents: read
+jobs:
+  physical:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        case: [funded, tight, certified]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: validation
+          sparse-checkout: audits/codex-2026-12-06/partner-validation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b541b71c123facdc9b9462f5c527c8d6d955cf3b
+          path: stock
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 941574740877c50c6314144db2352accbba6fc2c
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install --only-binary=:all: -r candidate/requirements.txt
+      - name: Repository GHOST suite
+        if: matrix.case == 'funded'
+        working-directory: candidate/tools/GHOST
+        run: python -m unittest discover -s tests -v
+      - name: Run stock and candidate, then compare
+        env:
+          TEST_CASE: ${{ matrix.case }}
+          FIRST: ${{ runner.os == 'Windows' && 'candidate' || 'stock' }}
+        run: python validation/audits/codex-2026-12-06/partner-validation/pair.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partner-${{ runner.os }}-${{ matrix.case }}
+          path: |
+            results/*/record.json
+            results/*/fields.npz
+            results/comparison.json
+          if-no-files-found: warn
+          retention-days: 30
