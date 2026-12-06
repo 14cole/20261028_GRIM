@@ -1,0 +1,4 @@
+# Stock quadratic-to-cubic transition check
+Pinned product 414bb11. Use the public certified Automatic solve, one fresh process per complete request, 13 GiB grant, four solver threads, both polarizations, 180 independent monostatic incidences. The additional observers record panel endpoint hashes, backend calls and typed failures, and pass calls through to production.
+
+The candidate falsification requires a typed quadratic hierarchical condition-probe failure followed by a published cubic Compressed solve with the same panels. Retain the full run including failures and external peak memory. Run funded Dense on any such case for field, cost, memory and mesh cross-checks. Try four new orientation/frequency/shape combinations near the reported transition; these can find a counterexample but cannot establish that the implication holds universally.
