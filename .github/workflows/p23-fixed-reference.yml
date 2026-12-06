@@ -1,0 +1,39 @@
+name: Verify the physical condition-probe witness against same-panel Dense
+on:
+  push:
+    branches: [codex/ghost-p23-direction-checks-2026-12-06]
+    paths: ['.github/workflows/p23-fixed-reference.yml']
+permissions:
+  contents: write
+jobs:
+  fixed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: 4
+      OMP_NUM_THREADS: 4
+      MKL_NUM_THREADS: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-p23-direction-checks-2026-12-06
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - name: Isolate the 4228-panel cubic TE solve under both backends
+        run: |
+          set -euo pipefail
+          D=audits/codex-2026-12-06/degree-direction
+          T="$D/results/channel15_fixed"
+          mkdir -p "$T"
+          cp "$D/results/channel15/case.geo" "$T/case.geo"
+          for mode in compressed dense; do
+            python "$D/measure.py" "$T/$mode" python "$D/observe_refine.py" "$D/fixed_channel.py" . "$T/case.geo" 15 "$T/$mode" --budget 13 --mode "$mode" || echo "See per-channel trace for $mode outcome"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$T"
+          git commit -m 'Store fixed 4228-panel TE channel in both Dense and Compressed'
+          git pull --rebase origin codex/ghost-p23-direction-checks-2026-12-06
+          git push origin HEAD:codex/ghost-p23-direction-checks-2026-12-06
