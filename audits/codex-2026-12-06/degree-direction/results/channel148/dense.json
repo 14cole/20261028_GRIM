@@ -1,0 +1,176 @@
+{
+ "root": ".",
+ "geometry": "audits/codex-2026-12-06/degree-direction/results/channel148/case.geo",
+ "frequency_ghz": 14.8,
+ "budget": 13.0,
+ "mode": "dense",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.4,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.4,
+   "VV: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   29.3,
+   "HH: Initializing solver"
+  ],
+  [
+   29.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   29.4,
+   "HH: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   42.5,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   42.5,
+   "VV: Initializing solver"
+  ],
+  [
+   42.9,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   42.9,
+   "VV: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   106.3,
+   "HH: Initializing solver"
+  ],
+  [
+   106.5,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   106.5,
+   "HH: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   143.9,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   143.9,
+   "VV: Initializing solver"
+  ],
+  [
+   144.3,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   144.3,
+   "VV: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   284.3,
+   "HH: Initializing solver"
+  ],
+  [
+   284.6,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   284.6,
+   "HH: Assembled linear/Galerkin coupled operators at 14.8 GHz"
+  ],
+  [
+   418.5,
+   "Frequency 14.8 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 235621.28136422447,
+ "residual_norm_max": 1.8853807069496722e-15,
+ "linear_backend": "cpu",
+ "panel_count": 5854,
+ "linear_node_count": 17562,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.007055783614102751,
+  "complex_max_normalized": 6.104655040527004e-05,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 4170,
+    "nodes": 8340,
+    "backend": "dense",
+    "seconds": 42.490777023999954,
+    "status": null,
+    "failed_backends": [],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {}
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 4170,
+    "nodes": 12510,
+    "backend": "dense",
+    "seconds": 101.366676149,
+    "status": null,
+    "failed_backends": [],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {}
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 5854,
+    "nodes": 17562,
+    "backend": "dense",
+    "seconds": 274.57783185100004,
+    "status": null,
+    "failed_backends": [],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {}
+   }
+  ]
+ },
+ "selections": {},
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 17562,
+ "warnings": [],
+ "wall_seconds": 418.4830010669999
+}

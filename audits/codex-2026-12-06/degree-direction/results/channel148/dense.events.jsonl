@@ -1,0 +1,18 @@
+{"t": 767.863983395, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 767.985207828, "event": "mesh", "panels": 4170, "nodes": 8340, "mode": "dense", "degree": 2, "digest": "70f86f11d81d68720e74c296618a232599168340884d8d25dcd6dc3c64f0cefe"}
+{"t": 797.138409379, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 797.138467481, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 797.148321007, "event": "mesh", "panels": 4170, "nodes": 8340, "mode": "dense", "degree": 2, "digest": "70f86f11d81d68720e74c296618a232599168340884d8d25dcd6dc3c64f0cefe"}
+{"t": 810.348594682, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 810.354749651, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 810.514057389, "event": "mesh", "panels": 4170, "nodes": 12510, "mode": "dense", "degree": 3, "digest": "70f86f11d81d68720e74c296618a232599168340884d8d25dcd6dc3c64f0cefe"}
+{"t": 874.158751327, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 874.158807006, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 874.16865914, "event": "mesh", "panels": 4170, "nodes": 12510, "mode": "dense", "degree": 3, "digest": "70f86f11d81d68720e74c296618a232599168340884d8d25dcd6dc3c64f0cefe"}
+{"t": 911.713869947, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 911.723249294, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 911.914539893, "event": "mesh", "panels": 5854, "nodes": 17562, "mode": "dense", "degree": 3, "digest": "798107d5faf3e2d9a0c8ec9c45d2d4362cea2cf0083f777e99da0b71960ca473"}
+{"t": 1052.153366572, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 1052.15342494, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 1052.167320904, "event": "mesh", "panels": 5854, "nodes": 17562, "mode": "dense", "degree": 3, "digest": "798107d5faf3e2d9a0c8ec9c45d2d4362cea2cf0083f777e99da0b71960ca473"}
+{"t": 1186.291930133, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}
