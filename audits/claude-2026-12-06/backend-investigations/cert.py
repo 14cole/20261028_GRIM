@@ -7,7 +7,7 @@
 import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
-p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
+p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
 p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None); p.add_argument("--ballast-late", type=float, default=0.0); p.add_argument("--interrupt-after", type=float, default=None)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
@@ -58,6 +58,38 @@ try:                                              # observer only: every regiona
     _dm.admit_regional_matrices = _admit_spy
 except (ImportError, AttributeError):
     pass
+if a.spy_factor:                                  # observer only: Compressed factor sizes, inverse builds, and the error after every refinement step / GMRES cycle
+    from ghost_backend.compressed import factor as _cf
+    _F = _cf.CompressedFactor; rec["factor_log"] = []
+    def _log(**k): rec["factor_log"].append(dict(t=round(time.monotonic() - T, 1), **k))
+    _be, _bd, _up, _cond = _F._backward_errors, _F._build, _F._upgrade_preconditioner, _F._condition
+    def _be_spy(self, x, b, residual, trans):
+        out = _be(self, x, b, residual, trans); e = out[0]
+        _log(ev="err", n=int(self.a.n), phase=getattr(self, "_solve_phase", None), trans=int(trans), cols=int(b.shape[1]), worst=float(np.max(e)), tol=float(self.tolerance)); return out
+    def _bd_spy(self, tolerance):
+        t0 = time.monotonic(); _bd(self, tolerance)
+        _log(ev="build", n=int(self.a.n), tol=float(tolerance), seconds=round(time.monotonic() - t0, 1), inverse_bytes=int(getattr(self.factor, "bytes", 0)), operator_bytes=int(self.a.bytes), budget=int(self.budget))
+    def _up_spy(self):
+        ok = _up(self); _log(ev="upgrade", n=int(self.a.n), accepted=bool(ok), detail={k: v for k, v in (self.event.get("preconditioner_upgrade") or {}).items() if isinstance(v, (int, float, str, bool))}); return ok
+    def _cond_spy(self):
+        t0 = time.monotonic()
+        try: _cond(self)
+        finally: _log(ev="condition", n=int(self.a.n), seconds=round(time.monotonic() - t0, 1), estimate=(self.diagnostics or {}).get("condition_est"), gmres_columns=int(self.event["gmres_columns"]), refinement_steps=int(self.event["refinement_steps"]))
+    _F._backward_errors, _F._build, _F._upgrade_preconditioner, _F._condition = _be_spy, _bd_spy, _up_spy, _cond_spy
+    from ghost_backend.compressed import hmatrix_factor as _hm
+    _hb, _cb = _hm.HMatrixFactor._build, _hm.HMatrixSystem.compress_block
+    _blocks = []
+    def _cb_spy(self, oracle, rows, cols):
+        u, v, error = _cb(self, oracle, rows, cols); _blocks.append((len(rows), len(cols), int(u.shape[1]), float(error))); return u, v, error
+    def _hb_spy(self, tolerance):
+        t0 = time.monotonic(); del _blocks[:]
+        try: _hb(self, tolerance)
+        finally:
+            ev = getattr(getattr(self, "factor", None), "evidence", None) or {}
+            _log(ev="hbuild", n=int(self.a.n), tol=float(tolerance), seconds=round(time.monotonic() - t0, 1), ok=self.factor is not None, inverse_bytes=int(ev.get("bytes", 0)), operator_bytes=int(self.a.bytes),
+                 budget=int(self.budget), max_rank=ev.get("max_rank"), leaves=ev.get("leaves"), range_blocks=ev.get("range_blocks"), dense_fallbacks=ev.get("dense_fallbacks"), operator_tolerance=float(getattr(self.a, "tolerance", 0) or 0),
+                 blocks=sorted(_blocks, reverse=True)[:14])
+    _hm.HMatrixFactor._build, _hm.HMatrixSystem.compress_block = _hb_spy, _cb_spy
 _late = []
 def progress(done, total, message):
     m = str(message)
