@@ -1,6 +1,6 @@
 # Does OpenBLAS 0.3.34 fix the GHOST Dense crash?
 
-**Release decision: hold the dependency change.** The candidate terminated with SIGSEGV during the first 23,319-by-23,319 complex LU in both the original certified request on an Intel Xeon using Haswell dispatch and a same-mesh public survey on a native AMD EPYC 9V74 using SkylakeX dispatch. A working alternative must complete this case as well as the original Haswell-dispatch case. The process produced no field. The default installer, solver code and RAM budget were unchanged during the study.
+**Release decision: hold the dependency change.** The candidate terminated with SIGSEGV during the first 23,319-by-23,319 complex LU in both the original certified request on an Intel Xeon using Haswell dispatch and a same-mesh public survey on a native AMD EPYC 9V74 using SkylakeX dispatch. A working alternative must complete this case as well as the original Haswell-dispatch case. The wheel candidate produced no field on those target runs. A separate managed Linux build completed both large factorizations on a native AMD EPYC 7763. Identical OpenBLAS release numbers do not identify the numerical library binaries that ran. The project installer and product files were unchanged during the study.
 
 ## Experiment
 
@@ -24,6 +24,14 @@ Nine earlier polarization/mesh fields were present. I compared each complex arra
 Both runs resolved SciPy's LU to the wheel provider with SHA-256 `b2dfe24b9aa11cf1d1cec8edbca9423b50cfd186b486d59dd4efe45826261a98`, version `0.3.34.0.0`, 2 threads, native dispatch `SkylakeX`. For the AMD run, GHOST's normal panel grading generated the exact stored reference mesh. The harness checked the digest `878f141c41918e6bed97fc7220d6c6b977fa0bf020eb45970793e861e5ceb930` before assembly. The final instrumentation record is the entry into the 23,319 complex128 factorization. The external process monitor then recorded return code -11. The shell exit status was 245. No native stack trace was obtained for this run. This observation by itself cannot identify the crashing LAPACK instruction, attribute it to a specific upstream change, or show a regression from the older library on this CPU.
 
 I initially disabled panel grading for the survey. That produced 28 fewer panels on the Intel run. The wrong fixture failed the harness's panel-count criterion even though the solve completed with a maximum residual of 2.35e-15. I restored the controller's actual base-mesh settings and added a digest check before LU. The Intel fields and the pre-correction harness result are retained separately from the matched comparison. The large-stock reference consists of field arrays from completed intermediate solves in a certified request that ultimately ended with a RAM refusal.
+
+## Package-managed Linux distribution
+
+The conda-forge environment pinned NumPy 2.4.6, SciPy 1.17.1 and OpenBLAS 0.3.34 with the OpenBLAS providers selected for both BLAS and LAPACK. SciPy's complex LU resolved to the pthread LP64 binary with SHA-256 `f1424288e9ac125331102c0150b66fbd244560987779552e0e97d5cfd9de572b`. The runner was a native AMD EPYC 7763. Its two-core grant used the Haswell kernel with two threads at the large LU calls.
+
+Both 23,319 base-mesh polarizations completed. All 11 archived stage fields matched at the same mesh digests, with maximum complex error 3.60e-15 of peak. The 34,966-unknown fine reference then declined with a controlled MemoryError (18.85 GiB needed, 13 GiB requested and 12.85 GiB usable under live memory pressure). The monitored runner ended normally in 2,913 s with 10.19 GiB peak RSS. This certified request did not publish a final field. A separate funded 4,228-panel quadratic TE case published; its peak-normalized difference was 1.43e-15 and its residual was 2.74e-15.
+
+The original CI status is red because the harness expected the literal string `13.00 GiB` in the refusal. Live admission reduced the available limit. The child's exit record, actual refusal and independent offline field comparison establish the numerical outcome. Original job status and logs were retained. The package-managed environment also changes how NumPy, SciPy and the main BLAS libraries are built, so this comparison does not isolate an upstream OpenBLAS source change.
 
 ## Independent funded numerical control
 

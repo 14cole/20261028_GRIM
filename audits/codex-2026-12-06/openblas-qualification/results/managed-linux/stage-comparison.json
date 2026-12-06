@@ -1,0 +1,128 @@
+{
+  "reference_stages": 11,
+  "candidate_stages": 11,
+  "missing": [],
+  "comparisons": [
+    {
+      "degree": 2,
+      "pol": "TE",
+      "panels": 4228,
+      "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749",
+      "peak_normalized_error": 9.397259607493868e-16,
+      "residual": 2.445450061131361e-15,
+      "reference_residual": 1.5184258590523087e-15,
+      "condition": 201247.04053472332,
+      "reference_condition": 201247.04053478173
+    },
+    {
+      "degree": 2,
+      "pol": "TM",
+      "panels": 4228,
+      "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749",
+      "peak_normalized_error": 1.3406107554207261e-15,
+      "residual": 2.167560876596273e-15,
+      "reference_residual": 1.3504663699908211e-15,
+      "condition": 665247.910246475,
+      "reference_condition": 665247.9102470423
+    },
+    {
+      "degree": 3,
+      "pol": "TE",
+      "panels": 4228,
+      "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749",
+      "peak_normalized_error": 1.7681147066625238e-15,
+      "residual": 2.735896875947753e-15,
+      "reference_residual": 1.7708228059680837e-15,
+      "condition": 226330.563032415,
+      "reference_condition": 226330.56303237966
+    },
+    {
+      "degree": 3,
+      "pol": "TM",
+      "panels": 4228,
+      "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749",
+      "peak_normalized_error": 1.2314170371416577e-15,
+      "residual": 2.380200640912052e-15,
+      "reference_residual": 1.5476034940971387e-15,
+      "condition": 715891.335872385,
+      "reference_condition": 715891.3358726944
+    },
+    {
+      "degree": 3,
+      "pol": "TE",
+      "panels": 5933,
+      "digest": "20fd40682b8ee7296f6f490ae9dc96a6f9347878bbe31e28c1ce2b1ca883f162",
+      "peak_normalized_error": 2.5057435261926695e-15,
+      "residual": 2.938852642102681e-15,
+      "reference_residual": 1.961508876419422e-15,
+      "condition": 173032.99177501322,
+      "reference_condition": 173032.9917750167
+    },
+    {
+      "degree": 2,
+      "pol": "TE",
+      "panels": 5826,
+      "digest": "2137162a96e63331bfa0a39a1315c2da7ab99cf8c4af1aa4b24880cf838ba943",
+      "peak_normalized_error": 7.054203733492206e-16,
+      "residual": 2.627578647303084e-15,
+      "reference_residual": 1.7134807312610333e-15,
+      "condition": 182048.67658639676,
+      "reference_condition": 182048.6765863954
+    },
+    {
+      "degree": 2,
+      "pol": "TM",
+      "panels": 5826,
+      "digest": "2137162a96e63331bfa0a39a1315c2da7ab99cf8c4af1aa4b24880cf838ba943",
+      "peak_normalized_error": 7.258921309506297e-16,
+      "residual": 2.244388957503403e-15,
+      "reference_residual": 1.4891273309043376e-15,
+      "condition": 767251.6007479148,
+      "reference_condition": 767251.6007473061
+    },
+    {
+      "degree": 3,
+      "pol": "TE",
+      "panels": 5826,
+      "digest": "2137162a96e63331bfa0a39a1315c2da7ab99cf8c4af1aa4b24880cf838ba943",
+      "peak_normalized_error": 3.601142697107155e-15,
+      "residual": 3.114016293438181e-15,
+      "reference_residual": 2.115072956479556e-15,
+      "condition": 189862.31981341302,
+      "reference_condition": 189862.3198136459
+    },
+    {
+      "degree": 3,
+      "pol": "TM",
+      "panels": 5826,
+      "digest": "2137162a96e63331bfa0a39a1315c2da7ab99cf8c4af1aa4b24880cf838ba943",
+      "peak_normalized_error": 1.5258681021582852e-15,
+      "residual": 2.504745355872738e-15,
+      "reference_residual": 1.6659110654423164e-15,
+      "condition": 841608.3147182139,
+      "reference_condition": 841608.3147193574
+    },
+    {
+      "degree": 1,
+      "pol": "TE",
+      "panels": 23319,
+      "digest": "878f141c41918e6bed97fc7220d6c6b977fa0bf020eb45970793e861e5ceb930",
+      "peak_normalized_error": 1.5814510542940256e-15,
+      "residual": 2.988092873371228e-15,
+      "reference_residual": 2.2433928537680393e-15,
+      "condition": 99059.29587049404,
+      "reference_condition": 99059.29587081722
+    },
+    {
+      "degree": 1,
+      "pol": "TM",
+      "panels": 23319,
+      "digest": "878f141c41918e6bed97fc7220d6c6b977fa0bf020eb45970793e861e5ceb930",
+      "peak_normalized_error": 1.0265043070368523e-15,
+      "residual": 2.94026838082864e-15,
+      "reference_residual": 2.2966476732207297e-15,
+      "condition": 244682.36702018382,
+      "reference_condition": 244682.36701632614
+    }
+  ]
+}
