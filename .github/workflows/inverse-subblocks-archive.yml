@@ -1,0 +1,42 @@
+name: Preserve inverse subblock numeric records
+on:
+  push:
+    branches: ['codex/ghost-inverse-subblocks-2026-12-06']
+    paths: ['.github/workflows/inverse-subblocks-archive.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for measurements
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while [ "$(gh run view 47632261571 --json status --jq .status)" != completed ]; do sleep 20; done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47632261571
+          pattern: '*'
+          path: results
+      - name: Copy only numeric study records
+        run: |
+          set -eu
+          d=audits/codex-2026-12-06/inverse-subblocks/results
+          mkdir -p "$d"
+          for b in strip_0 strip_p30 chevron diel_auto; do
+            for p in 2 3; do
+              f="results/$b-$p/$b-$p.json"
+              if [ -f "$f" ]; then cp "$f" "$d/"; fi
+            done
+          done
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f "$d"
+          git commit -m "Archive measured P2/P3 principal and alternative split conditioning"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

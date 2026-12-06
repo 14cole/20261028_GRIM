@@ -1,0 +1,30 @@
+{
+  "block_split": {
+    "full_cond2": 1.0,
+    "global_LU_error": 0.0,
+    "spatial_split_error": 0.19161923358827712,
+    "coupled_pair_split_error": 0.0,
+    "child_inverse_2norm": 999999999999999.9,
+    "relative_child_smin": 1e-15
+  },
+  "refinement": {
+    "errors": [
+      0.012586983581008742,
+      0.00040706111299034447,
+      1.3424154721734362e-05,
+      4.429874616883675e-07,
+      1.4618575730084071e-08,
+      4.824129524461205e-10,
+      1.5919582738456993e-11,
+      5.253884453100019e-13,
+      1.7343299715478723e-14,
+      5.891368950664375e-16
+    ],
+    "event": {
+      "max_refinements": 9,
+      "refinement_steps": 9,
+      "gmres_columns": 0
+    },
+    "max_solution_error": 1.5365076626574472e-15
+  }
+}
