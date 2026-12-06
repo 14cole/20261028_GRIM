@@ -1,5 +1,5 @@
 name: Claude audit - pure SciPy LU witness for the 15 GHz forced-Dense crash
-# Research only (round 3: test the predicted boundary n*n/threads = 2^28). No GHOST code: random complex matrices through scipy.linalg.lu_factor (and NumPy's OpenBLAS for comparison).
+# Research only (round 4: every job forced onto OpenBLAS Haswell kernels, because the runner pool mixes CPU families). No GHOST code: random complex matrices through scipy.linalg.lu_factor (and NumPy's OpenBLAS for comparison).
 on:
   push:
     branches: [claude/stoic-johnson-3i6k4f]
@@ -9,17 +9,25 @@ permissions:
 jobs:
   lu:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 75
+    env:
+      OPENBLAS_CORETYPE: Haswell
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {name: edge-scipy-t2-below, mode: scipy, n: '23100,23160', threads: 2, reps: 2}
-          - {name: edge-scipy-t2-above, mode: scipy, n: '23180,23250', threads: 2, reps: 2}
-          - {name: edge-scipy-t3-below, mode: scipy, n: '28300', threads: 3, reps: 1}
-          - {name: edge-scipy-t3-above, mode: scipy, n: '28450', threads: 3, reps: 2}
-          - {name: edge-blocked-t3-above, mode: blocked, n: '28450', threads: 3, reps: 1}
-          - {name: edge-blocked-t2-above, mode: blocked, n: '23250', threads: 2, reps: 2}
+          - {name: hw-control-edge-below-t2, mode: scipy, n: '23319,23100,23160', threads: 2, reps: 2}
+          - {name: hw-edge-above-t2, mode: scipy, n: '23180,23250,23400', threads: 2, reps: 2}
+          - {name: hw-scan-t2, mode: scipy, n: '10000,12000,14000,16000,18000,20000,22000', threads: 2, reps: 1}
+          - {name: hw-above-t2, mode: scipy, n: '24000,25000,27000', threads: 2, reps: 1}
+          - {name: hw-scipy-23319-t4, mode: scipy, n: '23319', threads: 4, reps: 4}
+          - {name: hw-scipy-27000-t4, mode: scipy, n: '27000', threads: 4, reps: 2}
+          - {name: hw-scipy-23319-t1, mode: scipy, n: '23319', threads: 1, reps: 1}
+          - {name: hw-scipy-t3-edge, mode: scipy, n: '28300,28450', threads: 3, reps: 1}
+          - {name: hw-blocked-23319-t2, mode: blocked, n: '23319', threads: 2, reps: 4}
+          - {name: hw-blocked-t2-large, mode: blocked, n: '23400,27000', threads: 2, reps: 1}
+          - {name: hw-blocked-23319-t4, mode: blocked, n: '23319', threads: 4, reps: 2}
+          - {name: hw-numpy64-23319-t2, mode: numpy64, n: '23319', threads: 2, reps: 3}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
