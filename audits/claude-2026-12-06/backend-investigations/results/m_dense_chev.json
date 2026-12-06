@@ -1,0 +1,17 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+  "results/chevron.geo",
+  "410",
+  "--budget",
+  "13",
+  "--mode",
+  "dense",
+  "results/dense_chev"
+ ],
+ "wall_seconds": 143.53289598000083,
+ "peak_tree_rss_gib": 10.129005432128906,
+ "returncode": 0
+}

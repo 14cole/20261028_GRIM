@@ -1,0 +1,1 @@
+results/dense_chev published   | 143 s cpu panels 4824 cert True [(2, 4824, 9648, 'dense', None, []), (3, 4824, 14472, 'dense', None, [])]

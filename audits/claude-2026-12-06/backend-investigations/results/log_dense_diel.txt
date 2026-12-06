@@ -1,0 +1,1 @@
+results/dense_diel published   | 113 s cpu panels 2384 cert True [(2, 2384, 4768, 'dense', None, []), (3, 2384, 7152, 'dense', None, [])]

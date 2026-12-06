@@ -1,0 +1,142 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/diel_auto.geo",
+ "frequency_ghz": 100.0,
+ "budget": 13.0,
+ "mode": "dense",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.2,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   20.1,
+   "HH: Initializing solver"
+  ],
+  [
+   20.2,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   20.2,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   32.3,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   32.3,
+   "VV: Initializing solver"
+  ],
+  [
+   32.4,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   32.4,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   77.8,
+   "HH: Initializing solver"
+  ],
+  [
+   77.9,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   77.9,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   112.7,
+   "Frequency 100 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 27172.780073188773,
+ "residual_norm_max": 9.756336444682083e-16,
+ "linear_backend": "cpu",
+ "panel_count": 2384,
+ "linear_node_count": 7152,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.0003579777661211203,
+  "complex_max_normalized": 2.0204700845302298e-06,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 2384,
+    "nodes": 4768,
+    "backend": "dense",
+    "seconds": 32.306917444000646,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {}
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 2384,
+    "nodes": 7152,
+    "backend": "dense",
+    "seconds": 80.37019480799972,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {}
+   }
+  ]
+ },
+ "selections": {},
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14304,
+ "warnings": [],
+ "wall_seconds": 112.71549429900006
+}

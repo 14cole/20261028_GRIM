@@ -1,0 +1,210 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 410.0,
+ "budget": 13.0,
+ "mode": "dense",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.4,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   0.4,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   28.0,
+   "HH: Initializing solver"
+  ],
+  [
+   28.1,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   28.1,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   41.3,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   41.3,
+   "VV: Initializing solver"
+  ],
+  [
+   41.7,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   41.7,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   107.4,
+   "HH: Initializing solver"
+  ],
+  [
+   107.5,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   107.5,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   143.1,
+   "Frequency 410 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "admissions": [
+  {
+   "t": 0.4,
+   "dofs": 9648,
+   "count": 2,
+   "new_matrix_gib": 2.7741165161132812,
+   "rss_before_gib": 0.1067352294921875,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.10673904418945312
+  },
+  {
+   "t": 0.4,
+   "dofs": 9648,
+   "count": 1,
+   "new_matrix_gib": 1.3870582580566406,
+   "rss_before_gib": 0.10673904418945312,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.10673904418945312
+  },
+  {
+   "t": 0.8,
+   "dofs": 9648,
+   "count": 1,
+   "new_matrix_gib": 1.3870582580566406,
+   "rss_before_gib": 1.4968452453613281,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.4968452453613281
+  },
+  {
+   "t": 41.7,
+   "dofs": 14472,
+   "count": 2,
+   "new_matrix_gib": 6.241762161254883,
+   "rss_before_gib": 0.3203392028808594,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.3203392028808594
+  },
+  {
+   "t": 41.7,
+   "dofs": 14472,
+   "count": 1,
+   "new_matrix_gib": 3.1208810806274414,
+   "rss_before_gib": 0.3203392028808594,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.3203392028808594
+  },
+  {
+   "t": 42.2,
+   "dofs": 14472,
+   "count": 1,
+   "new_matrix_gib": 3.1208810806274414,
+   "rss_before_gib": 3.4395675659179688,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 3.4395675659179688
+  }
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 10504.592974971203,
+ "residual_norm_max": 9.97517437062102e-16,
+ "linear_backend": "cpu",
+ "panel_count": 4824,
+ "linear_node_count": 14472,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.14230044755299875,
+  "complex_max_normalized": 0.001213080688055557,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 4824,
+    "nodes": 9648,
+    "backend": "dense",
+    "seconds": 41.30715259500175,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {}
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 4824,
+    "nodes": 14472,
+    "backend": "dense",
+    "seconds": 101.79166336899834,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {}
+   }
+  ]
+ },
+ "selections": {},
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14472,
+ "warnings": [],
+ "wall_seconds": 143.1380717760003
+}
