@@ -7,7 +7,7 @@
 import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
-p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--subcond", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
+p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--subcond", action="store_true"); p.add_argument("--gmres-probe", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
 p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None); p.add_argument("--ballast-late", type=float, default=0.0); p.add_argument("--interrupt-after", type=float, default=None)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
@@ -94,8 +94,20 @@ if a.spy_factor:                                  # observer only: Compressed fa
                 sv = np.linalg.svd(dense(r0, r1), compute_uv=False)
                 out.append(dict(block=name, size=r1 - r0, smax=float(sv[0]), smin=float(sv[-1]), cond=float(sv[0] / sv[-1]), below_1e6=int(np.sum(sv < sv[0] * 1e-6)), below_1e3=int(np.sum(sv < sv[0] * 1e-3))))
         return out
+    def _gmres_probe(op):                         # diagnostic only: GMRES on the retained operator with no inverse at all, one random right-hand side
+        from scipy.sparse.linalg import gmres, LinearOperator
+        n = int(op.n); rng = np.random.default_rng(7); b = rng.standard_normal(n) + 1j * rng.standard_normal(n); hist = []; t0 = time.monotonic(); calls = [0]
+        def mv(x):
+            calls[0] += 1; return op.matmul(np.asarray(x, complex).reshape(n, 1), 0)[:, 0]
+        with op.product_scope():
+            x, info = gmres(LinearOperator((n, n), matvec=mv, dtype=complex), b, rtol=1e-12, restart=200, maxiter=4, callback=lambda r: hist.append(float(r)), callback_type="pr_norm")
+            true = float(np.linalg.norm(mv(x) - b) / np.linalg.norm(b))
+        return dict(n=n, info=int(info), matvecs=calls[0], seconds=round(time.monotonic() - t0, 1), true_relative_residual=true, history_every_20=[hist[i] for i in range(0, len(hist), 20)], iterations=len(hist))
     _done_sub = []
     def _hb_spy(self, tolerance):
+        if a.gmres_probe and not _done_sub:
+            _done_sub.append(1); _log(ev="gmres_probe", **_gmres_probe(self.a))
+            raise SystemExit("gmres probe done")
         if a.subcond and not _done_sub:
             _done_sub.append(1); _log(ev="subcond", n=int(self.a.n), blocks=_subcond(self.a))
             raise SystemExit("subcond done")

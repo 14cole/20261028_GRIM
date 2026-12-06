@@ -1,0 +1,94 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/diel_auto.geo",
+ "frequency_ghz": 100.0,
+ "budget": 13.0,
+ "mode": "compressed",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.2,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ]
+ ],
+ "factor_log": [
+  {
+   "t": 239.4,
+   "ev": "subcond",
+   "n": 9536,
+   "blocks": [
+    {
+     "block": "first half",
+     "size": 4768,
+     "smax": 0.9180895484509313,
+     "smin": 1.476162846875595e-13,
+     "cond": 6219432702795.183,
+     "below_1e6": 2384,
+     "below_1e3": 2442
+    },
+    {
+     "block": "second half",
+     "size": 4768,
+     "smax": 0.9092147843057096,
+     "smin": 3.151537774670561e-13,
+     "cond": 2884987740312.7505,
+     "below_1e6": 2384,
+     "below_1e3": 2433
+    },
+    {
+     "block": "first quarter",
+     "size": 2384,
+     "smax": 0.9180895469237581,
+     "smin": 2.527282735418823e-13,
+     "cond": 3632714037322.0317,
+     "below_1e6": 1192,
+     "below_1e3": 1213
+    },
+    {
+     "block": "second quarter",
+     "size": 2384,
+     "smax": 0.8415712134088329,
+     "smin": 2.2886498902786726e-13,
+     "cond": 3677151393856.7544,
+     "below_1e6": 1192,
+     "below_1e3": 1202
+    },
+    {
+     "block": "first eighth",
+     "size": 1192,
+     "smax": 0.9180895459848051,
+     "smin": 2.5376865249071526e-13,
+     "cond": 3617820944288.6,
+     "below_1e6": 596,
+     "below_1e3": 605
+    },
+    {
+     "block": "first 1/64",
+     "size": 149,
+     "smax": 0.8670024728777238,
+     "smin": 2.6293134358085236e-13,
+     "cond": 3297448151559.448,
+     "below_1e6": 74,
+     "below_1e3": 75
+    }
+   ]
+  }
+ ],
+ "outcome": "raised",
+ "error": "SystemExit",
+ "message": "subcond done",
+ "traceback": "                                ~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<4 lines>...\n        condition_diagnostics=condition_diagnostics,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 1858, in _solve_dielectric_indirect\n    return _solve_fields(mesh, matrix, k0, elevations_deg,\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        lambda angles: rhs_many(mesh, k0, angles, readonly=True), condition_diagnostics,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        'dielectric combined-potential system', potential='DLP', order=obs_order,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        second_potential='SLP',\n        ^^^^^^^^^^^^^^^^^^^^^^^\n        second_density_builder=lambda solution: 1j*k0*solution[:len(mesh.nodes)])[:3]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 1850, in _solve_fields\n    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/options.py\", line 609, in call\n    return function(factor, *args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 155, in __init__\n    super().__init__(operator, *args, storage_budget_bytes=storage_budget_bytes, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/factor.py\", line 56, in __init__\n    self._fresh_build()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/factor.py\", line 79, in _fresh_build\n    try:self._build(getattr(self,'initial_preconditioner_tolerance',PRECONDITIONER_TOLERANCE))\n        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-06/backend-investigations/cert.py\", line 101, in _hb_spy\n    raise SystemExit(\"subcond done\")\nSystemExit: subcond done\n",
+ "diagnostics": {},
+ "dense_mesh_rejections": null,
+ "wall_seconds": 239.37676774800002
+}

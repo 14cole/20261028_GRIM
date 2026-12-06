@@ -1,0 +1,94 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/airfoil.geo",
+ "frequency_ghz": 15.0,
+ "budget": 13.0,
+ "mode": "compressed",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.5,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ]
+ ],
+ "factor_log": [
+  {
+   "t": 407.0,
+   "ev": "subcond",
+   "n": 11394,
+   "blocks": [
+    {
+     "block": "first half",
+     "size": 5697,
+     "smax": 0.0027621190206452415,
+     "smin": 1.0756676581153442e-10,
+     "cond": 25678182.288056284,
+     "below_1e6": 422,
+     "below_1e3": 1899
+    },
+    {
+     "block": "second half",
+     "size": 5697,
+     "smax": 0.002835289320443825,
+     "smin": 2.6737446614684604e-11,
+     "cond": 106041888.04201826,
+     "below_1e6": 512,
+     "below_1e3": 2003
+    },
+    {
+     "block": "first quarter",
+     "size": 2848,
+     "smax": 0.0027621190192901064,
+     "smin": 1.07566767413861e-10,
+     "cond": 25678181.89295313,
+     "below_1e6": 212,
+     "below_1e3": 948
+    },
+    {
+     "block": "second quarter",
+     "size": 2849,
+     "smax": 0.0026729938861636483,
+     "smin": 1.4206019439576924e-09,
+     "cond": 1881592.4457465434,
+     "below_1e6": 202,
+     "below_1e3": 950
+    },
+    {
+     "block": "first eighth",
+     "size": 1424,
+     "smax": 0.0027621190166662803,
+     "smin": 1.0756676813876623e-10,
+     "cond": 25678181.695512276,
+     "below_1e6": 118,
+     "below_1e3": 474
+    },
+    {
+     "block": "first 1/64",
+     "size": 178,
+     "smax": 0.0027621186692507052,
+     "smin": 1.0756676134403659e-10,
+     "cond": 25678180.08777332,
+     "below_1e6": 26,
+     "below_1e3": 58
+    }
+   ]
+  }
+ ],
+ "outcome": "raised",
+ "error": "SystemExit",
+ "message": "subcond done",
+ "traceback": "/scratchpad/main41/tools/GHOST/ghost_backend/execution/failure.py\", line 108, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 2763, in solve_monostatic_rcs_2d_single_polarization\n    rcs_lin_vec, amp_vec, multi_residual, _ = _solve_multi_region_indirect(\n                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        mesh=mesh,\n        ^^^^^^^^^^\n    ...<6 lines>...\n        return_density=False,\n        ^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 2188, in _solve_multi_region_indirect\n    return _solve_fields(mesh, matrix, k0, elevations_deg,\n        lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,\n    ...<5 lines>...\n        second_element_mask=mask,\n        adaptive_routes=[(layout['ifaces'][mi]['nodes'], offset) for (mi, _), (offset, _) in layout['dof_map'].items()])\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 1850, in _solve_fields\n    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/fields.py\", line 10, in solve_fields\n    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/fields.py\", line 56, in _solve_fields\n    factor = None if gpu else factor_class(matrix, diagnostics, label,\n                              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/options.py\", line 609, in call\n    return function(factor, *args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py\", line 155, in __init__\n    super().__init__(operator, *args, storage_budget_bytes=storage_budget_bytes, **kwargs)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/factor.py\", line 56, in __init__\n    self._fresh_build()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/compressed/factor.py\", line 79, in _fresh_build\n    try:self._build(getattr(self,'initial_preconditioner_tolerance',PRECONDITIONER_TOLERANCE))\n        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-06/backend-investigations/cert.py\", line 101, in _hb_spy\n    raise SystemExit(\"subcond done\")\nSystemExit: subcond done\n",
+ "diagnostics": {},
+ "dense_mesh_rejections": null,
+ "wall_seconds": 407.00523769699976
+}
