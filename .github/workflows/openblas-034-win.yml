@@ -7,8 +7,13 @@ permissions:
   contents: read
 jobs:
   dependency:
+    name: Windows ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [funded]
     runs-on: windows-2025
-    timeout-minutes: 40
+    timeout-minutes: 130
     env:
       EXP: audits/codex-2026-12-06/openblas-034-windows
       OPENBLAS_NUM_THREADS: '2'
@@ -42,16 +47,20 @@ jobs:
           Copy-Item candidate/qualification-overlay.json results/
           Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors | ConvertTo-Json | Set-Content results/machine.json
       - name: Pinned Windows solve
+        if: matrix.case == 'funded'
         run: |
           $env:PYTHONPATH = (Resolve-Path tools/GHOST).Path
           python "$env:EXP/funded.py" stock results
       - name: Isolated candidate Windows solve
+        if: matrix.case == 'funded'
         run: |
           $env:PYTHONPATH = "$(Resolve-Path candidate);$(Resolve-Path tools/GHOST)"
           python "$env:EXP/funded.py" candidate results
       - name: Independent per-angle comparison
+        if: matrix.case == 'funded'
         run: python "$env:EXP/compare_fields.py" results
       - name: Full GHOST suite with isolated candidate
+        if: matrix.case == 'funded'
         run: |
           $env:PYTHONPATH = "$(Resolve-Path candidate);$(Resolve-Path tools/GHOST)"
           $env:OPENBLAS_NUM_THREADS = '1'
@@ -63,9 +72,15 @@ jobs:
           Pop-Location
           Get-Content $log -Tail 20
           exit $code
+      - name: Candidate certified channel
+        if: matrix.case == 'channel'
+        run: |
+          $env:PYTHONPATH = "$(Resolve-Path candidate);$(Resolve-Path tools/GHOST)"
+          $env:OPENBLAS_CORETYPE = 'Haswell'
+          python "$env:EXP/channel.py" results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-openblas-034
+          name: windows-openblas-034-${{ matrix.case }}
           path: results/
           retention-days: 30
