@@ -1,0 +1,1216 @@
+{
+  "linux-chevron6": {
+    "run": "47632202243",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16464265216,
+        "wall_s": 176.174222253,
+        "RSS_GiB": 2.5976028442382812,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.4439054369585533e-15,
+          "TM": 2.1992062059534568e-13
+        },
+        "condition": 10504.592974971469,
+        "residual": 2.93609867450371e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 74.443252028,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 99.02818945299998,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "linux-pentagon13": {
+    "run": "47632202243",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16760311808,
+        "wall_s": 657.160035305,
+        "RSS_GiB": 8.36260986328125,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.895784924454492e-15,
+          "TM": 1.762748315948606e-15
+        },
+        "condition": 7940.632000358521,
+        "residual": 1.2550589871465622e-15,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.66 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 210.296403702,
+                "budget": 12.99999988079071
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.67 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 443.441845759,
+                "budget": 12.99999988079071
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "windows-chevron6": {
+    "run": "47632202243",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 237.313,
+        "RSS_GiB": 2.136089324951172,
+        "private_GiB": 2.5374221801757812,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 6.184254169526179e-13,
+          "TM": 6.099969849310111e-13
+        },
+        "condition": 10504.592974970317,
+        "residual": 2.9426653152727543e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 100.3491397,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 134.1261766,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "windows-pentagon13": {
+    "run": "47632202243",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 574.438,
+        "RSS_GiB": 6.921958923339844,
+        "private_GiB": 7.263771057128906,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 2.791828895576801e-14,
+          "TM": 2.7899898129712593e-14
+        },
+        "condition": 7940.632000357704,
+        "residual": 9.256256481213932e-16,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 11.22 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 174.79912840000003,
+                "budget": 11.222589874267578
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 11.22 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 396.49960000000004,
+                "budget": 11.222589874267578
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "linux-chevron6-pair": {
+    "run": "47632398570",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16760320000,
+        "wall_s": 130.980780412,
+        "RSS_GiB": 2.2650794982910156,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.4439054369585533e-15,
+          "TM": 2.1992062059534568e-13
+        },
+        "condition": 10504.592974971469,
+        "residual": 2.93609867450371e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 55.64329729900001,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 73.680918031,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16760320000,
+        "wall_s": 132.325572732,
+        "RSS_GiB": 2.4846534729003906,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.4439054369585533e-15,
+          "TM": 2.1992062059534568e-13
+        },
+        "condition": 10504.592974971469,
+        "residual": 2.93609867450371e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 55.738143107000006,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 74.684135298,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": -1.0267096560044653,
+    "candidate_vs_stock": [
+      {
+        "ghz": 410.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  },
+  "linux-pentagon13-pair": {
+    "run": "47632398570",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16464277504,
+        "wall_s": 452.680715195,
+        "RSS_GiB": 8.340003967285156,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 6.4496944693325985e-16,
+          "TM": 1.1198641296402992e-15
+        },
+        "condition": 7940.632000357812,
+        "residual": 9.242593133604186e-16,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.36 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 140.98574132,
+                "budget": 12.922040057182313
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.15 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 309.14873987600004,
+                "budget": 12.922040057182313
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16464277504,
+        "wall_s": 304.082120522,
+        "RSS_GiB": 7.770530700683594,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 6.4496944693325985e-16,
+          "TM": 1.1198641296402992e-15
+        },
+        "condition": 7940.632000357812,
+        "residual": 9.242593133604186e-16,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.45 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 137.56449519799997,
+                "budget": 12.984651827812195
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": "quadratic_hierarchical_probe_stall",
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 164.62512723999998,
+                "budget": 12.984651827812195
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": 32.82635855361954,
+    "candidate_vs_stock": [
+      {
+        "ghz": 500.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  },
+  "linux-strip6-pair": {
+    "run": "47632398570",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "strip",
+        "grant_GiB": 6.0,
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16464277504,
+        "wall_s": 362.41092305,
+        "RSS_GiB": 4.895610809326172,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.6066988565707617e-16,
+          "TM": 5.679990968969989e-16
+        },
+        "condition": 10227.126967836166,
+        "residual": 1.351780972261217e-15,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 382.0,
+            "panels": 4852,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4852,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": "admitted",
+                "override": null,
+                "remaining": [],
+                "seconds": 121.65810070500001,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4852,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.89 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": "admitted",
+                "override": null,
+                "remaining": [],
+                "seconds": 238.147983937,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "strip",
+        "grant_GiB": 6.0,
+        "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16464277504,
+        "wall_s": 353.62920537,
+        "RSS_GiB": 4.870944976806641,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 1.6066988565707617e-16,
+          "TM": 5.679990968969989e-16
+        },
+        "condition": 10227.126967836166,
+        "residual": 1.351780972261217e-15,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 382.0,
+            "panels": 4852,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4852,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": "admitted",
+                "override": null,
+                "remaining": [],
+                "seconds": 119.98017419500002,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4852,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.89 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": "admitted",
+                "override": null,
+                "remaining": [],
+                "seconds": 231.731997471,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": 2.4231382448669736,
+    "candidate_vs_stock": [
+      {
+        "ghz": 382.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  },
+  "windows-chevron6-pair": {
+    "run": "47632398570",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 314.188,
+        "RSS_GiB": 2.1326980590820312,
+        "private_GiB": 2.5361366271972656,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 6.184254169526179e-13,
+          "TM": 6.099969849310111e-13
+        },
+        "condition": 10504.592974970317,
+        "residual": 2.9426653152727543e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 134.67282489999997,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 176.27947340000003,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "chevron",
+        "grant_GiB": 6.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 327.422,
+        "RSS_GiB": 2.1330604553222656,
+        "private_GiB": 2.5370216369628906,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 6.184254169526179e-13,
+          "TM": 6.099969849310111e-13
+        },
+        "condition": 10504.592974970317,
+        "residual": 2.9426653152727543e-13,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 410.0,
+            "panels": 4824,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 147.3465374,
+                "budget": 5.9999998807907104
+              },
+              {
+                "degree": 3,
+                "panels": 4824,
+                "backend": "compressed",
+                "attempts": [
+                  "compressed"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 176.88548720000006,
+                "budget": 5.9999998807907104
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": -4.212127770634155,
+    "candidate_vs_stock": [
+      {
+        "ghz": 410.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  },
+  "windows-pentagon13-pair": {
+    "run": "47632398570",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 413.765,
+        "RSS_GiB": 6.946666717529297,
+        "private_GiB": 7.2646636962890625,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 2.7869220164056923e-14,
+          "TM": 2.795194796526908e-14
+        },
+        "condition": 7940.632000357696,
+        "residual": 9.28306484359977e-16,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 11.84 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 130.27554469999995,
+                "budget": 12.018396759033203
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 11.72 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 281.5384397,
+                "budget": 12.018396759033203
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Windows-10-10.0.26100-SP0",
+        "cpus": 4,
+        "physical_total": 17174360064,
+        "wall_s": 299.86,
+        "RSS_GiB": 6.89923095703125,
+        "private_GiB": 7.2581329345703125,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": {
+          "TE": 2.7869220164056923e-14,
+          "TM": 2.795194796526908e-14
+        },
+        "condition": 7940.632000357696,
+        "residual": 9.28306484359977e-16,
+        "native_mappings": null,
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 11.25 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 128.32049360000002,
+                "budget": 11.252725863456726
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": "quadratic_hierarchical_probe_stall",
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 168.7631669,
+                "budget": 11.252725863456726
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": 27.528911338561734,
+    "candidate_vs_stock": [
+      {
+        "ghz": 500.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  },
+  "linux-two-freq": {
+    "run": "47632474372",
+    "subjects": {
+      "stock": {
+        "sha": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16760320000,
+        "wall_s": 716.763753351,
+        "RSS_GiB": 8.234367370605469,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": null,
+        "condition": 7940.632000358521,
+        "residual": 1.2550589871465622e-15,
+        "native_mappings": [
+          "/home/runner/work/20261028_GRIM/20261028_GRIM/stock/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+          "/home/runner/work/20261028_GRIM/20261028_GRIM/stock/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so",
+          "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+          "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so"
+        ],
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 208.92754456399996,
+                "budget": 12.99999988079071
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 441.64092025699995,
+                "budget": 12.99999988079071
+              }
+            ]
+          },
+          {
+            "ghz": 250.0,
+            "panels": 2430,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 2430,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 19.49954264600001,
+                "budget": 11.751553344726563
+              },
+              {
+                "degree": 3,
+                "panels": 2430,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 42.804915577999964,
+                "budget": 11.751553344726563
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "sha": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+        "geometry": "pentagon",
+        "grant_GiB": 13.0,
+        "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "cpus": 4,
+        "physical_total": 16760320000,
+        "wall_s": 564.102479184,
+        "RSS_GiB": 7.9210052490234375,
+        "private_GiB": null,
+        "outcome": "published",
+        "error": null,
+        "fields_reference": null,
+        "condition": 7940.632000358521,
+        "residual": 1.2550589871465622e-15,
+        "native_mappings": [
+          "/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+          "/home/runner/work/20261028_GRIM/20261028_GRIM/candidate/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so",
+          "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+          "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so"
+        ],
+        "frequencies": [
+          {
+            "ghz": 500.0,
+            "panels": 4856,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "compressed",
+                  "dense"
+                ],
+                "failures": [
+                  "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.66 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+                ],
+                "retry": null,
+                "override": null,
+                "remaining": [],
+                "seconds": 208.517670874,
+                "budget": 12.99999988079071
+              },
+              {
+                "degree": 3,
+                "panels": 4856,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": "quadratic_hierarchical_probe_stall",
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 289.11003929500004,
+                "budget": 12.99999988079071
+              }
+            ]
+          },
+          {
+            "ghz": 250.0,
+            "panels": 2430,
+            "certified": true,
+            "quality": true,
+            "steps": [
+              {
+                "degree": 2,
+                "panels": 2430,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 19.806687674000045,
+                "budget": 11.99007682800293
+              },
+              {
+                "degree": 3,
+                "panels": 2430,
+                "backend": "dense",
+                "attempts": [
+                  "dense"
+                ],
+                "failures": [],
+                "retry": null,
+                "override": null,
+                "remaining": [
+                  "compressed"
+                ],
+                "seconds": 42.54227813300008,
+                "budget": 11.99007682800293
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "time_saved_pct": 21.29868781077181,
+    "candidate_vs_stock": [
+      {
+        "ghz": 500.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      },
+      {
+        "ghz": 250.0,
+        "TE": {
+          "relative": 0.0,
+          "identical": true
+        },
+        "TM": {
+          "relative": 0.0,
+          "identical": true
+        }
+      }
+    ]
+  }
+}

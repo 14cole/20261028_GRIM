@@ -18,6 +18,10 @@ All five pairs passed both the numerical quality gate and the mesh comparison. T
 
 A separate stock-only run on each platform reproduced both pentagon stalls and a successful Compressed chevron. Stock pentagon time on those different VMs was 657 s on Linux and 574 s on Windows. The speed comparison above uses only the within-VM pairs.
 
+## Two frequencies in one interpreter
+
+A serial 500 GHz then 250 GHz pentagon sweep took 716.76 s on stock and 564.10 s on the candidate, a 21.3% saving. Peak resident memory was 8.23 and 7.92 GiB, respectively. Both versions certified 4,856 cubic panels at 500 GHz and 2,430 at 250 GHz. All 720 complex values (two frequencies, 180 angles and two channels) were bit-identical. At 500 GHz the candidate recorded the expected override for the cubic check. At 250 GHz both degrees used the ordinary Dense selection in both trees, and the candidate recorded no override. Both processes mapped the shipped libghost_far.so and libghost_table.so as well as BLAS. This physical test used one interpreter per sweep and sequential frequencies.
+
 ## Coverage
 
 The stock commit was 414bb11a9837157bcb649ce51542d573ffc9d31d. The candidate was e2fe358b26c721d43c172c4845c49b82e1864a1a. The Windows GHOST suite passed all 121 tests. The hosts had 4 logical CPUs, 2 physical cores, and approximately 15 to 16 GiB. Linux used Python 3.13 and Windows used Python 3.11. Each had NumPy 2.4.6 and SciPy 1.17.1. macOS and a physical 32 GB workstation were untested. The pentagon is a known positive fixture. The measured percentages apply to this trigger and this job.
