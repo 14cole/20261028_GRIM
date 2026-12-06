@@ -1,0 +1,79 @@
+name: Native Linux GHOST dependency qualification
+on:
+  push:
+    branches: [codex/ghost-openblas034-native-linux-2026-12-06]
+    paths: ['.github/workflows/ghost-openblas034-native-linux.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      matrix:
+        seat: [1, 2, 3]
+    env:
+      OPENBLAS_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      STUDY: audits/codex-2026-12-06/openblas034-native-linux
+    steps:
+      - name: Identify native CPU
+        id: host
+        run: |
+          mkdir -p "$RUNNER_TEMP/fields"
+          lscpu -J > "$RUNNER_TEMP/fields/lscpu.json"
+          free -b > "$RUNNER_TEMP/fields/free.txt"
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          path=Path(os.environ["RUNNER_TEMP"])/"fields/lscpu.json"
+          rows={r["field"]:r["data"] for r in json.loads(path.read_text())["lscpu"]}
+          model=rows["Model name:"]
+          native=bool(re.search(r"\bAMD EPYC 7763\b",model))
+          print(model, "native match:", native)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("match="+str(native).lower(),file=f)
+          PY
+      - uses: actions/checkout@v4
+        if: steps.host.outputs.match == 'true'
+        with:
+          sparse-checkout: |
+            tools/GHOST
+            audits/codex-2026-12-06/openblas034-native-linux
+      - uses: actions/setup-python@v5
+        if: steps.host.outputs.match == 'true'
+        with:
+          python-version: '3.13'
+      - name: Prepare and record isolated SciPy candidate
+        if: steps.host.outputs.match == 'true'
+        run: |
+          test -z "${OPENBLAS_CORETYPE:-}"
+          python -m pip install --only-binary=:all: numpy==2.4.6 scipy==1.17.1 scipy-openblas32==0.3.34.0.0 psutil==7.2.2 mpmath==1.4.1 threadpoolctl==3.6.0
+          site_dir=$(python -c "import sysconfig;print(sysconfig.get_paths()['purelib'])")
+          python "$STUDY/prepare_test_overlay.py" --scipy-root "$site_dir" --blas-root "$site_dir" --out "$RUNNER_TEMP/scipy034"
+          cp "$RUNNER_TEMP/scipy034/qualification-overlay.json" "$RUNNER_TEMP/fields/"
+          echo "PYTHONPATH=$RUNNER_TEMP/scipy034" >> "$GITHUB_ENV"
+          git rev-parse HEAD:tools/GHOST | tee "$RUNNER_TEMP/fields/product-tree.txt"
+          test "$(cat "$RUNNER_TEMP/fields/product-tree.txt")" = 9e4f27adb6aaedc7ba49cf00264ce46b7fce9eb5
+      - name: Run certified job and independently publish a funded fixed-mesh field
+        if: steps.host.outputs.match == 'true'
+        run: |
+          ulimit -c 0
+          python "$STUDY/run.py" . "$RUNNER_TEMP/fields"
+      - name: Record product outcome in log
+        if: always() && steps.host.outputs.match == 'true'
+        run: |
+          cd "$RUNNER_TEMP/fields"
+          for f in dense.process.json dense.stderr.txt fixed.process.json stage_errors.json fixed_error.json; do
+            if [ -f "$f" ]; then cat "$f"; fi
+          done
+          if [ -f dense.events.jsonl ]; then tail -5 dense.events.jsonl; fi
+          if [ -f dense.blas.jsonl ]; then tail -4 dense.blas.jsonl; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-dependency-seat-${{ matrix.seat }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fields
+          retention-days: 14
