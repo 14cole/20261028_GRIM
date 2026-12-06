@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+  "results/airfoil.geo",
+  "15",
+  "--budget",
+  "13",
+  "--units",
+  "inches",
+  "--trace",
+  "results/mesh_air_c8"
+ ],
+ "wall_seconds": 135.107947003,
+ "peak_tree_rss_gib": 1.6780166625976562,
+ "returncode": 0
+}

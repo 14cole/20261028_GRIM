@@ -1,0 +1,195 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 410.0,
+ "budget": 6.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": 16.0,
+ "progress": [
+  [
+   0.8,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.8,
+   "VV: Initializing solver"
+  ],
+  [
+   1.0,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   39.3,
+   "HH: Initializing solver"
+  ],
+  [
+   39.4,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   50.2,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   50.2,
+   "VV: Initializing solver"
+  ],
+  [
+   50.5,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   108.4,
+   "HH: Initializing solver"
+  ],
+  [
+   108.4,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   125.1,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   125.7,
+   "VV: Initializing solver"
+  ],
+  [
+   126.0,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   196.0,
+   "HH: Initializing solver"
+  ],
+  [
+   196.1,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   215.4,
+   "Frequency 410 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 11864.309154650713,
+ "residual_norm_max": 3.1328218129507256e-13,
+ "linear_backend": "cpu_hmatrix",
+ "panel_count": 4740,
+ "linear_node_count": 14220,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.01534532020636803,
+  "complex_max_normalized": 0.00014432314694005438,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "compressed",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 3660,
+    "nodes": 7320,
+    "backend": "compressed",
+    "seconds": 49.464713374999974,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 10980 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 4.4861369132995605,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 3660,
+    "nodes": 10980,
+    "backend": "compressed",
+    "seconds": 74.88356608999993,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 10980 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 4.4861369132995605,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 4740,
+    "nodes": 14220,
+    "backend": "compressed",
+    "seconds": 90.20021301099996,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "reason": "Automatic memory-and-size policy selected compressed at 14220 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 4.743014641106129,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "compressed",
+   "retry_order": [
+    "dense"
+   ],
+   "reason": "Automatic memory-and-size policy selected compressed at 10980 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 4.4861369132995605,
+   "admission_budget_gib": 5.9999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14220,
+ "warnings": [],
+ "wall_seconds": 215.35547167999994
+}

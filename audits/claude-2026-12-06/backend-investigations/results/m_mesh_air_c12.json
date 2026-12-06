@@ -1,0 +1,20 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+  "results/airfoil.geo",
+  "15",
+  "--budget",
+  "13",
+  "--units",
+  "inches",
+  "--trace",
+  "--start-coarsening",
+  "12",
+  "results/mesh_air_c12"
+ ],
+ "wall_seconds": 179.50060938900003,
+ "peak_tree_rss_gib": 2.2631759643554688,
+ "returncode": 0
+}

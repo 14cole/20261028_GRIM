@@ -1,0 +1,1 @@
+results/mesh_chev_c12 published   | 238 s cpu_hmatrix panels 4938 cert True [(2, 3680, 7360, 'compressed', None, []), (3, 3680, 11040, 'compressed', None, []), (3, 4938, 14814, 'compressed', None, [])]

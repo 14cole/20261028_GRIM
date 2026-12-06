@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+  "results/pentagon.geo",
+  "500",
+  "--budget",
+  "13",
+  "--trace",
+  "--start-coarsening",
+  "12",
+  "results/mesh_pent_c12"
+ ],
+ "wall_seconds": 227.75835126300035,
+ "peak_tree_rss_gib": 7.076469421386719,
+ "returncode": 0
+}

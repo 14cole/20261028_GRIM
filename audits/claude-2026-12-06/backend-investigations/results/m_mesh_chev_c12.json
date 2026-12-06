@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+  "results/chevron.geo",
+  "410",
+  "--budget",
+  "6",
+  "--trace",
+  "--start-coarsening",
+  "12",
+  "results/mesh_chev_c12"
+ ],
+ "wall_seconds": 238.31204337500003,
+ "peak_tree_rss_gib": 2.7729530334472656,
+ "returncode": 0
+}

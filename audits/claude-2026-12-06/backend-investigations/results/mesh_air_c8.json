@@ -1,0 +1,156 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/airfoil.geo",
+ "frequency_ghz": 15.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.1,
+   "VV: Initializing solver"
+  ],
+  [
+   1.3,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   43.6,
+   "HH: Initializing solver"
+  ],
+  [
+   43.7,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   50.2,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   50.2,
+   "VV: Initializing solver"
+  ],
+  [
+   50.4,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   121.4,
+   "HH: Initializing solver"
+  ],
+  [
+   121.5,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   134.7,
+   "Frequency 15 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 24458.624668487504,
+ "residual_norm_max": 1.8820103144300635e-14,
+ "linear_backend": "cpu_hmatrix",
+ "panel_count": 3744,
+ "linear_node_count": 11238,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.0019480079757716595,
+  "complex_max_normalized": 1.4435881983468273e-05,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "compressed",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 3744,
+    "nodes": 7494,
+    "backend": "compressed",
+    "seconds": 49.12934568899999,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 17086 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 9.789921402931213,
+     "admission_budget_gib": 12.99999988079071
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 3744,
+    "nodes": 11238,
+    "backend": "compressed",
+    "seconds": 84.47219436800003,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 17086 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 9.789921402931213,
+     "admission_budget_gib": 12.99999988079071
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "compressed",
+   "retry_order": [
+    "dense"
+   ],
+   "reason": "Automatic memory-and-size policy selected compressed at 17086 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 9.789921402931213,
+   "admission_budget_gib": 12.99999988079071
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 17086,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives)."
+ ],
+ "wall_seconds": 134.67285575
+}

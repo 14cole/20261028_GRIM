@@ -1,0 +1,1 @@
+results/mesh_pent_c24 published   | 65 s cpu panels 3294 cert True [(2, 3294, 6588, 'dense', None, []), (3, 3294, 9882, 'dense', None, [])]

@@ -1,0 +1,238 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+ "geometry": "results/pentagon.geo",
+ "frequency_ghz": 500.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": 24.0,
+ "progress": [
+  [
+   0.8,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.8,
+   "VV: Initializing solver"
+  ],
+  [
+   1.0,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   1.0,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   16.3,
+   "HH: Initializing solver"
+  ],
+  [
+   16.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   16.4,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   21.7,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   21.7,
+   "VV: Initializing solver"
+  ],
+  [
+   21.9,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   21.9,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   51.0,
+   "HH: Initializing solver"
+  ],
+  [
+   51.1,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   51.1,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   65.0,
+   "Frequency 500 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "admissions": [
+  {
+   "t": 1.1,
+   "dofs": 6588,
+   "count": 2,
+   "new_matrix_gib": 1.2934727668762207,
+   "rss_before_gib": 0.11026382446289062,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.11026382446289062
+  },
+  {
+   "t": 1.1,
+   "dofs": 6588,
+   "count": 1,
+   "new_matrix_gib": 0.6467363834381104,
+   "rss_before_gib": 0.11026382446289062,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.11026382446289062
+  },
+  {
+   "t": 1.2,
+   "dofs": 6588,
+   "count": 1,
+   "new_matrix_gib": 0.6467363834381104,
+   "rss_before_gib": 0.7590446472167969,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.7590446472167969
+  },
+  {
+   "t": 22.0,
+   "dofs": 9882,
+   "count": 2,
+   "new_matrix_gib": 2.9103137254714966,
+   "rss_before_gib": 0.29701995849609375,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.29701995849609375
+  },
+  {
+   "t": 22.0,
+   "dofs": 9882,
+   "count": 1,
+   "new_matrix_gib": 1.4551568627357483,
+   "rss_before_gib": 0.29701995849609375,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 0.29701995849609375
+  },
+  {
+   "t": 22.2,
+   "dofs": 9882,
+   "count": 1,
+   "new_matrix_gib": 1.4551568627357483,
+   "rss_before_gib": 1.7521171569824219,
+   "plan_storage": "memory",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.7521171569824219
+  }
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 3694.4768432114743,
+ "residual_norm_max": 7.563395326949919e-16,
+ "linear_backend": "cpu",
+ "panel_count": 3294,
+ "linear_node_count": 9882,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.1031861086811281,
+  "complex_max_normalized": 0.0003972854927632536,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 3294,
+    "nodes": 6588,
+    "backend": "dense",
+    "seconds": 20.859021713999937,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 9882 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 3.7681299448013306,
+     "admission_budget_gib": 12.99999988079071
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 3294,
+    "nodes": 9882,
+    "backend": "dense",
+    "seconds": 43.33897763499999,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 9882 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 3.7681299448013306,
+     "admission_budget_gib": 12.99999988079071
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "retry_order": [
+    "compressed"
+   ],
+   "reason": "Automatic memory-and-size policy selected dense at 9882 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 3.7681299448013306,
+   "admission_budget_gib": 12.99999988079071
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 9882,
+ "warnings": [],
+ "wall_seconds": 65.02185972799998
+}

@@ -1,0 +1,1 @@
+results/mesh_diel_c12 published   | 71 s cpu_hmatrix panels 1822 cert True [(2, 1822, 3644, 'compressed', None, []), (3, 1822, 5466, 'compressed', None, [])]

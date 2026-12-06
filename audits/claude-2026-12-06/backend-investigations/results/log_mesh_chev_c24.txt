@@ -1,0 +1,1 @@
+results/mesh_chev_c24 published   | 147 s cpu_hmatrix panels 3918 cert True [(2, 3268, 6536, 'dense', None, []), (3, 3268, 9804, 'dense', None, []), (3, 3918, 11754, 'compressed', None, [])]

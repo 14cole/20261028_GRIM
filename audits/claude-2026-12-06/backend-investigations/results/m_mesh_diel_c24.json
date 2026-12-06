@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_coarse",
+  "results/diel_auto.geo",
+  "100",
+  "--budget",
+  "6",
+  "--trace",
+  "--start-coarsening",
+  "24",
+  "results/mesh_diel_c24"
+ ],
+ "wall_seconds": 42.191973908000136,
+ "peak_tree_rss_gib": 3.2566566467285156,
+ "returncode": 0
+}

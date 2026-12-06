@@ -1,0 +1,1 @@
+results/mesh_pent_c12 published   | 227 s cpu panels 3710 cert True [(2, 3710, 7420, 'dense', None, ['compressed']), (3, 3710, 11130, 'dense', None, ['compressed'])]

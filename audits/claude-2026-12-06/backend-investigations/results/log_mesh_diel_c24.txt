@@ -1,0 +1,1 @@
+results/mesh_diel_c24 published   | 42 s cpu panels 1614 cert True [(2, 1614, 3228, 'dense', None, []), (3, 1614, 4842, 'dense', None, [])]
