@@ -1,0 +1,32 @@
+Numerical evidence (separate from material/Assembly approximation error)
+co-polarized 2-D BIE/MoM
+Mesh refinement comparison: passed
+Largest normalized complex-field mesh change: 0.06518%
+Worst RMS mesh phase change: 0.0241 deg
+Estimated error of the published (fine) result, delta/(r^p-1) with p=1: 0.1304%
+Maximum linear residual: 9.386e-16
+Condition estimate: 7941
+Linear backend: cpu
+Automatic backend: dense. Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.
+Mesh sizing: adaptive
+Boundary polynomial degree: 3
+Adaptive accuracy checks: 2
+Fresh calculation: 1 frequencies computed; previous runs were not reused.
+Elapsed: 234.092 s
+  compressed assembly: 49.908 s
+  condition estimation: 22.180 s
+  condition scaling: 0.925 s
+  excitation: 1.679 s
+  factorization: 87.558 s
+  far field: 0.116 s
+  hmatrix assembly: 49.670 s
+  hmatrix norms: 1.025 s
+  hmatrix validation: 0.214 s
+  linear solve: 16.966 s
+  mesh certification: 0.003 s
+  operators: 156.532 s
+  rhs compression: 17.161 s
+  rhs solve: 6.975 s
+Sampled peak process RAM: 7.952 GiB
+Stages may overlap. RAM includes other work in this process.
+Sampled RAM including worker processes: 7.952 GiB (shared pages may be counted more than once).

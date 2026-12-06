@@ -1,0 +1,390 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "results/diel_auto.geo",
+ "frequency_ghz": 100.0,
+ "budget": 6.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.5,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.5,
+   "VV: Initializing solver"
+  ],
+  [
+   0.6,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   32.5,
+   "HH: Initializing solver"
+  ],
+  [
+   32.6,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   43.4,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   43.4,
+   "VV: Initializing solver"
+  ],
+  [
+   43.5,
+   "VV: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   85.5,
+   "HH: Initializing solver"
+  ],
+  [
+   85.5,
+   "HH: Assembled linear/Galerkin coupled operators at 100 GHz"
+  ],
+  [
+   102.3,
+   "Frequency 100 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "dense_mesh_rejections": null,
+ "frequency_execution": {
+  "mode": "sequential",
+  "computed_frequencies": 1,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 27172.780074655133,
+ "residual_norm_max": 7.188521184012462e-16,
+ "linear_backend": "cpu_hmatrix",
+ "panel_count": 2384,
+ "linear_node_count": 7152,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.0003579776891582398,
+  "complex_max_normalized": 2.0204700464208834e-06,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "compressed",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 2384,
+    "nodes": 4768,
+    "backend": "compressed",
+    "seconds": 42.93877458499992,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 14304 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 4.135345458984375,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 2384,
+    "nodes": 7152,
+    "backend": "compressed",
+    "seconds": 58.87523087400041,
+    "status": null,
+    "failed_backends": [],
+    "error_type": null,
+    "reason": null,
+    "dense_retry": null,
+    "selection": {
+     "selected": "compressed",
+     "retry_order": [
+      "dense"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected compressed at 14304 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 4.135345458984375,
+     "admission_budget_gib": 5.9999998807907104
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "compressed",
+   "retry_order": [
+    "dense"
+   ],
+   "reason": "Automatic memory-and-size policy selected compressed at 14304 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+   "dense_peak_gib": 4.135345458984375,
+   "admission_budget_gib": 5.9999998807907104
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14304,
+ "warnings": [],
+ "wall_seconds": 102.28608619099941,
+ "sample": {
+  "cpu_seconds_self": 189.10548599999998,
+  "cpu_seconds_children": 0.003671,
+  "busy_python_threads": {
+   "1": 490,
+   "5": 14,
+   "4": 317,
+   "3": 88,
+   "2": 99,
+   "0": 6
+  },
+  "leaf": [
+   [
+    "hmatrix.py:visit",
+    445
+   ],
+   [
+    "far.py:run",
+    372
+   ],
+   [
+    "operators.py:_far_tile",
+    125
+   ],
+   [
+    "hierarchical.py:solve_into",
+    122
+   ],
+   [
+    "_decomp_qr.py:safecall",
+    121
+   ],
+   [
+    "_decomp_lu.py:_lu_solve",
+    74
+   ],
+   [
+    "far.py:scatter_tile",
+    69
+   ],
+   [
+    "hmatrix.py:values",
+    55
+   ],
+   [
+    "_linalg.py:norm",
+    47
+   ],
+   [
+    "products.py:adjoint_product",
+    44
+   ],
+   [
+    "einsumfunc.py:einsum",
+    42
+   ],
+   [
+    "hmatrix.py:cross_approximation",
+    42
+   ],
+   [
+    "fromnumeric.py:_wrapfunc",
+    40
+   ],
+   [
+    "coefficients.py:_dielectric_tile",
+    39
+   ],
+   [
+    "polynomial_quadrature.py:_evaluate_chunk",
+    37
+   ],
+   [
+    "hierarchical.py:compress_sampled",
+    37
+   ],
+   [
+    "hmatrix.py:<genexpr>",
+    35
+   ],
+   [
+    "polynomial_quadrature.py:_kernels",
+    29
+   ],
+   [
+    "shape_base.py:stack",
+    28
+   ],
+   [
+    "polynomial_quadrature.py:_monomial_moments",
+    28
+   ],
+   [
+    "_arraysetops_impl.py:_unique1d",
+    28
+   ],
+   [
+    "geometry_plan.py:elements_touching",
+    21
+   ],
+   [
+    "_methods.py:_sum",
+    20
+   ],
+   [
+    "_methods.py:_amax",
+    20
+   ],
+   [
+    "fromnumeric.py:_wrapreduction",
+    19
+   ]
+  ],
+  "ghost": [
+   [
+    "compressed/hmatrix.py:visit",
+    483
+   ],
+   [
+    "native/far.py:run",
+    372
+   ],
+   [
+    "linalg/hierarchical.py:solve_into",
+    196
+   ],
+   [
+    "twod/operators.py:_far_tile",
+    167
+   ],
+   [
+    "compressed/hmatrix.py:cross_approximation",
+    84
+   ],
+   [
+    "linalg/hierarchical.py:compress_sampled",
+    80
+   ],
+   [
+    "compressed/coefficients.py:_dielectric_tile",
+    71
+   ],
+   [
+    "native/far.py:scatter_tile",
+    69
+   ],
+   [
+    "compressed/hmatrix.py:_leading_columns",
+    61
+   ],
+   [
+    "twod/polynomial_quadrature.py:_evaluate_chunk",
+    56
+   ],
+   [
+    "compressed/hmatrix.py:values",
+    55
+   ],
+   [
+    "compressed/hmatrix.py:<genexpr>",
+    45
+   ],
+   [
+    "compressed/hmatrix.py:recompress",
+    44
+   ],
+   [
+    "linalg/products.py:adjoint_product",
+    44
+   ],
+   [
+    "compressed/coefficients.py:output",
+    40
+   ],
+   [
+    "twod/polynomial_quadrature.py:_monomial_moments",
+    37
+   ],
+   [
+    "assembly/compact.py:_ids",
+    31
+   ],
+   [
+    "twod/polynomial_quadrature.py:_kernels",
+    29
+   ],
+   [
+    "twod/operators.py:_assemble_multi",
+    29
+   ],
+   [
+    "assembly/geometry_plan.py:elements_touching",
+    24
+   ],
+   [
+    "compressed/hmatrix.py:__call__",
+    21
+   ],
+   [
+    "twod/operators.py:_box_monomial_moments",
+    14
+   ],
+   [
+    "native/far.py:buffer",
+    13
+   ],
+   [
+    "compressed/hmatrix.py:normalized",
+    13
+   ],
+   [
+    "compressed/hmatrix_factor.py:_dimensionless_denominator",
+    13
+   ],
+   [
+    "execution/metrics.py:sample_memory",
+    12
+   ],
+   [
+    "compressed/factor.py:_refine",
+    12
+   ],
+   [
+    "native/table.py:evaluate",
+    11
+   ],
+   [
+    "compressed/hmatrix.py:matmul",
+    8
+   ],
+   [
+    "execution/metrics.py:_sample_process_tree",
+    8
+   ]
+  ]
+ }
+}

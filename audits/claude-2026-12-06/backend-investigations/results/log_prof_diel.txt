@@ -1,0 +1,1 @@
+results/prof_diel published   | 102 s cpu_hmatrix panels 2384 cert True [(2, 2384, 4768, 'compressed', None, []), (3, 2384, 7152, 'compressed', None, [])]
