@@ -1,0 +1,35 @@
+name: Regional assembly CPU scaling
+on:
+  push:
+    branches: [codex/ghost-regional-assembly-investigation-2026-12-06]
+    paths: ['.github/workflows/regional-assembly-scaling.yml','audits/codex-2026-12-06/regional-assembly/scaling/measure.py']
+permissions:
+  contents: read
+jobs:
+  scaling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          sparse-checkout: audits/codex-2026-12-06/regional-assembly
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: 414bb11a9837157bcb649ce51542d573ffc9d31d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - run: python evidence/audits/codex-2026-12-06/regional-assembly/scaling/measure.py product results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-scaling
+          path: results/
+          retention-days: 30
