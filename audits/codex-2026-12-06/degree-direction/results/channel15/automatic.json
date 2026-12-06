@@ -1,0 +1,468 @@
+{
+ "root": "main",
+ "geometry": "results/channel.geo",
+ "frequency_ghz": 15.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.7,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.7,
+   "VV: Initializing solver"
+  ],
+  [
+   2.1,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   68.6,
+   "HH: Initializing solver"
+  ],
+  [
+   68.8,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   98.6,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   98.6,
+   "VV: Initializing solver"
+  ],
+  [
+   99.1,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   216.7,
+   "HH: Initializing solver"
+  ],
+  [
+   216.9,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   277.9,
+   "VV: Initializing solver"
+  ],
+  [
+   278.3,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   278.3,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   356.5,
+   "HH: Initializing solver"
+  ],
+  [
+   356.7,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   356.7,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   406.6,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   407.8,
+   "VV: Initializing solver"
+  ],
+  [
+   408.5,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   549.9,
+   "VV: Initializing solver"
+  ],
+  [
+   550.6,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   550.6,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   739.1,
+   "HH: Initializing solver"
+  ],
+  [
+   739.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   739.5,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   916.9,
+   "Adaptive candidate rejected: Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06. Retrying conservative polynomial mesh."
+  ],
+  [
+   916.9,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   918.2,
+   "VV: Initializing solver"
+  ],
+  [
+   918.8,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   993.4,
+   "VV: Initializing solver"
+  ],
+  [
+   994.0,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   994.0,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   1065.9,
+   "HH: Initializing solver"
+  ],
+  [
+   1066.3,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   1066.3,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   1106.7,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   1107.9,
+   "VV: Initializing solver"
+  ],
+  [
+   1108.5,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   1232.0,
+   "VV: Initializing solver"
+  ],
+  [
+   1232.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   1232.8,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   1421.8,
+   "HH: Initializing solver"
+  ],
+  [
+   1422.2,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   1422.2,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   1610.0,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   1613.3,
+   "VV: Initializing solver"
+  ],
+  [
+   1615.0,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2016.8,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   2016.8,
+   "VV: Initializing solver"
+  ],
+  [
+   2017.2,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2017.2,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2057.3,
+   "HH: Initializing solver"
+  ],
+  [
+   2057.5,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2057.5,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2075.8,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   2075.8,
+   "VV: Initializing solver"
+  ],
+  [
+   2076.3,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2076.3,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2151.7,
+   "HH: Initializing solver"
+  ],
+  [
+   2151.9,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2151.9,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2219.3,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   2220.5,
+   "VV: Initializing solver"
+  ],
+  [
+   2221.3,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2365.4,
+   "VV: Initializing solver"
+  ],
+  [
+   2366.1,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2366.1,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2557.8,
+   "HH: Initializing solver"
+  ],
+  [
+   2558.2,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2558.2,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2731.0,
+   "Adaptive candidate rejected: Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06. Retrying conservative polynomial mesh."
+  ],
+  [
+   2731.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   2732.3,
+   "VV: Initializing solver"
+  ],
+  [
+   2732.9,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2732.9,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2814.5,
+   "HH: Initializing solver"
+  ],
+  [
+   2814.9,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2814.9,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   2859.1,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   2860.5,
+   "VV: Initializing solver"
+  ],
+  [
+   2861.2,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   2861.2,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   3042.2,
+   "HH: Initializing solver"
+  ],
+  [
+   3042.6,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   3042.6,
+   "HH: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ],
+  [
+   3209.1,
+   "Adaptive mesh: local refinement and global accuracy check"
+  ],
+  [
+   3212.1,
+   "VV: Initializing solver"
+  ],
+  [
+   3213.8,
+   "VV: Assembled linear/Galerkin coupled operators at 15 GHz"
+  ]
+ ],
+ "outcome": "raised",
+ "error": "HierarchicalProbeStall",
+ "message": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.",
+ "traceback": "gence are not guaranteed. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 20.61415395885706, \"available_limit_gib\": 12.167390663921832, \"fits\": false, \"system_dofs\": 35586, \"nodes\": 35586, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}, \"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 8456, \"seconds\": 59.00433636099842, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 12684, \"seconds\": 143.476119551, \"backend\": \"dense\", \"angle_batch_size\": 256}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"numerical_failure\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 11652, \"seconds\": 128.05935716599924, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 17478, \"seconds\": 349.98553238800014, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 2.6666666666666665, \"backend\": \"compressed\", \"seconds\": 395.7941716020032, \"status\": \"failed\", \"error_type\": \"HierarchicalProbeStall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"dense_retry\": {\"trigger\": \"hierarchical_condition_probe_stall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"status\": \"declined\", \"admission_reason\": \"No compatible backend fits the 9.79 GiB solve budget (dense 20.61 GiB).\"}}]}]}\n",
+ "diagnostics": {
+  "dense_override": {
+   "status": "estimated",
+   "peak_gib": 20.61415395885706,
+   "available_limit_gib": 12.167390663921832,
+   "fits": false,
+   "system_dofs": 35586,
+   "nodes": 35586,
+   "angle_batch_size": 256,
+   "basis_width": 4,
+   "formulation": "multi_region",
+   "scope": "failed_mesh_only_after_releasing_failed_solve",
+   "automatic_retry": false,
+   "message": "Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+  },
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 8456,
+      "seconds": 59.00433636099842,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 12684,
+      "seconds": 143.476119551,
+      "backend": "dense",
+      "angle_batch_size": 256
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "numerical_failure",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 11652,
+      "seconds": 128.05935716599924,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 17478,
+      "seconds": 349.98553238800014,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 2.6666666666666665,
+      "backend": "compressed",
+      "seconds": 395.7941716020032,
+      "status": "failed",
+      "error_type": "HierarchicalProbeStall",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "dense_retry": {
+       "trigger": "hierarchical_condition_probe_stall",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 20.61 GiB; does not fit the currently estimated 12.17 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+       "status": "declined",
+       "admission_reason": "No compatible backend fits the 9.79 GiB solve budget (dense 20.61 GiB)."
+      }
+     }
+    ]
+   }
+  ],
+  "dense_mesh_rejections": [
+   {
+    "polynomial_degree": 3,
+    "coarsening": 5.333333333333333,
+    "frequency_ghz": 15.0,
+    "error_type": "ValueError",
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06"
+   },
+   {
+    "polynomial_degree": 3,
+    "coarsening": 5.333333333333333,
+    "frequency_ghz": 15.0,
+    "error_type": "ValueError",
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06"
+   }
+  ]
+ },
+ "wall_seconds": 3605.140169828999
+}
