@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_gmres",
+  "results/pentagon.geo",
+  "500",
+  "--budget",
+  "13",
+  "--mode",
+  "compressed",
+  "--spy-factor",
+  "--trace",
+  "results/stall_pent_relax"
+ ],
+ "wall_seconds": 206.3743877820002,
+ "peak_tree_rss_gib": 3.120616912841797,
+ "returncode": 0
+}

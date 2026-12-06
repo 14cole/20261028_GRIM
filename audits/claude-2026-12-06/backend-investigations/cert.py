@@ -7,7 +7,7 @@
 import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
-p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
+p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--subcond", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
 p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None); p.add_argument("--ballast-late", type=float, default=0.0); p.add_argument("--interrupt-after", type=float, default=None)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
@@ -81,7 +81,24 @@ if a.spy_factor:                                  # observer only: Compressed fa
     _blocks = []
     def _cb_spy(self, oracle, rows, cols):
         u, v, error = _cb(self, oracle, rows, cols); _blocks.append((len(rows), len(cols), int(u.shape[1]), float(error))); return u, v, error
+    def _subcond(op):                             # diagnostic only: singular values of diagonal sub-blocks of the retained operator, in tree order
+        n = int(op.n); out = []
+        def dense(r0, r1):
+            m = r1 - r0; blk = np.empty((m, m), complex)
+            for c in range(0, m, 256):
+                e = np.zeros((m, min(256, m - c)), complex); e[np.arange(c, c + e.shape[1]), np.arange(e.shape[1])] = 1.
+                blk[:, c:c + e.shape[1]] = op.range_matmul(r0, r1, r0, r1, e)
+            return blk
+        with op.product_scope():
+            for name, r0, r1 in (("first half", 0, n // 2), ("second half", n // 2, n), ("first quarter", 0, n // 4), ("second quarter", n // 4, n // 2), ("first eighth", 0, n // 8), ("first 1/64", 0, n // 64)):
+                sv = np.linalg.svd(dense(r0, r1), compute_uv=False)
+                out.append(dict(block=name, size=r1 - r0, smax=float(sv[0]), smin=float(sv[-1]), cond=float(sv[0] / sv[-1]), below_1e6=int(np.sum(sv < sv[0] * 1e-6)), below_1e3=int(np.sum(sv < sv[0] * 1e-3))))
+        return out
+    _done_sub = []
     def _hb_spy(self, tolerance):
+        if a.subcond and not _done_sub:
+            _done_sub.append(1); _log(ev="subcond", n=int(self.a.n), blocks=_subcond(self.a))
+            raise SystemExit("subcond done")
         t0 = time.monotonic(); del _blocks[:]
         try: _hb(self, tolerance)
         finally:

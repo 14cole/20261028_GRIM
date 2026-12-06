@@ -1,0 +1,19 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_gmres",
+  "results/strip_p30.geo",
+  "382",
+  "--budget",
+  "13",
+  "--mode",
+  "compressed",
+  "--spy-factor",
+  "--trace",
+  "results/stall_strip_relax"
+ ],
+ "wall_seconds": 108.66877777500031,
+ "peak_tree_rss_gib": 2.1125755310058594,
+ "returncode": 0
+}

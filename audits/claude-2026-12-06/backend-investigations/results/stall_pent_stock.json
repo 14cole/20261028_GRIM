@@ -1,0 +1,1138 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_gmres",
+ "geometry": "results/pentagon.geo",
+ "frequency_ghz": 500.0,
+ "budget": 13.0,
+ "mode": "compressed",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   0.0,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   0.0,
+   "VV: Initializing solver"
+  ],
+  [
+   0.5,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   77.3,
+   "Adaptive candidate rejected: Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch"
+  ],
+  [
+   77.3,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   77.3,
+   "VV: Initializing solver"
+  ],
+  [
+   77.7,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ]
+ ],
+ "factor_log": [
+  {
+   "t": 59.9,
+   "ev": "hbuild",
+   "n": 9712,
+   "tol": 1e-08,
+   "seconds": 10.0,
+   "ok": true,
+   "inverse_bytes": 326050272,
+   "operator_bytes": 523496088,
+   "budget": 11394997584,
+   "max_rank": 465,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-12,
+   "blocks": [
+    [
+     4856,
+     4856,
+     465,
+     7.80397495604078e-14
+    ],
+    [
+     4856,
+     4856,
+     465,
+     7.700899754812104e-14
+    ],
+    [
+     2428,
+     2428,
+     261,
+     2.885941219316224e-15
+    ],
+    [
+     2428,
+     2428,
+     260,
+     5.0794690283523976e-15
+    ],
+    [
+     2428,
+     2428,
+     248,
+     2.839635887593653e-12
+    ],
+    [
+     2428,
+     2428,
+     248,
+     1.5444650101334653e-12
+    ],
+    [
+     1214,
+     1214,
+     164,
+     5.522993856156576e-16
+    ],
+    [
+     1214,
+     1214,
+     164,
+     2.710375831502074e-16
+    ],
+    [
+     1214,
+     1214,
+     141,
+     2.5216411719191048e-15
+    ],
+    [
+     1214,
+     1214,
+     141,
+     9.337115424809777e-16
+    ],
+    [
+     1214,
+     1214,
+     110,
+     8.431018180627074e-16
+    ],
+    [
+     1214,
+     1214,
+     110,
+     2.388827074181491e-16
+    ],
+    [
+     1214,
+     1214,
+     87,
+     1.3385339933789145e-14
+    ],
+    [
+     1214,
+     1214,
+     87,
+     5.258710212506247e-15
+    ]
+   ]
+  },
+  {
+   "t": 60.6,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.00850599425451609,
+   "tol": 1e-08
+  },
+  {
+   "t": 60.7,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.006493091213178238,
+   "tol": 1e-08
+  },
+  {
+   "t": 60.8,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005029411080119853,
+   "tol": 1e-08
+  },
+  {
+   "t": 61.0,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005391142756845356,
+   "tol": 1e-08
+  },
+  {
+   "t": 72.6,
+   "ev": "hbuild",
+   "n": 9712,
+   "tol": 1e-10,
+   "seconds": 11.6,
+   "ok": true,
+   "inverse_bytes": 339544056,
+   "operator_bytes": 523496088,
+   "budget": 11068947312,
+   "max_rank": 474,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-12,
+   "blocks": [
+    [
+     4856,
+     4856,
+     474,
+     1.6281789182739593e-15
+    ],
+    [
+     4856,
+     4856,
+     474,
+     1.43370536397514e-15
+    ],
+    [
+     2428,
+     2428,
+     270,
+     5.0794690283523976e-15
+    ],
+    [
+     2428,
+     2428,
+     270,
+     2.885941219316224e-15
+    ],
+    [
+     2428,
+     2428,
+     258,
+     1.3639602415615576e-15
+    ],
+    [
+     2428,
+     2428,
+     258,
+     1.0730858813759207e-15
+    ],
+    [
+     1214,
+     1214,
+     169,
+     5.522993856156576e-16
+    ],
+    [
+     1214,
+     1214,
+     169,
+     2.710375831502074e-16
+    ],
+    [
+     1214,
+     1214,
+     148,
+     2.5216411719191048e-15
+    ],
+    [
+     1214,
+     1214,
+     148,
+     9.337115424809777e-16
+    ],
+    [
+     1214,
+     1214,
+     115,
+     8.431018180627074e-16
+    ],
+    [
+     1214,
+     1214,
+     115,
+     2.388827074181491e-16
+    ],
+    [
+     1214,
+     1214,
+     92,
+     1.3385339933789145e-14
+    ],
+    [
+     1214,
+     1214,
+     92,
+     5.258710212506247e-15
+    ]
+   ]
+  },
+  {
+   "t": 72.6,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": true,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 72.8,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.008242140936942702,
+   "tol": 1e-10
+  },
+  {
+   "t": 72.9,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.0062912142090161775,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.1,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.006323394615192238,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.2,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.00724732085781097,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.2,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 73.3,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.006667830141512276,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.3,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 73.5,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005498652807683531,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.5,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 73.6,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005132025847809362,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.6,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 73.8,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.006013942582373904,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.8,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 73.9,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.0052496221962907595,
+   "tol": 1e-10
+  },
+  {
+   "t": 73.9,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 74.1,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005527905213336089,
+   "tol": 1e-10
+  },
+  {
+   "t": 74.1,
+   "ev": "upgrade",
+   "n": 9712,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 326050272,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 978150816,
+    "available_bytes": 12086341504,
+    "accepted": true,
+    "new_inverse_bytes": 339544056,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 74.2,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.005527905213336089,
+   "tol": 1e-10
+  },
+  {
+   "t": 77.2,
+   "ev": "err",
+   "n": 9712,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.007761195252050298,
+   "tol": 1e-10
+  },
+  {
+   "t": 77.2,
+   "ev": "condition",
+   "n": 9712,
+   "seconds": 17.3,
+   "estimate": null,
+   "gmres_columns": 2,
+   "refinement_steps": 12
+  },
+  {
+   "t": 180.9,
+   "ev": "hbuild",
+   "n": 13386,
+   "tol": 1e-08,
+   "seconds": 15.8,
+   "ok": true,
+   "inverse_bytes": 452226712,
+   "operator_bytes": 682933752,
+   "budget": 10735697952,
+   "max_rank": 469,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-12,
+   "blocks": [
+    [
+     6693,
+     6693,
+     469,
+     3.2104793511213076e-13
+    ],
+    [
+     6693,
+     6693,
+     469,
+     2.5867601022109407e-13
+    ],
+    [
+     3347,
+     3346,
+     257,
+     3.892558791141718e-15
+    ],
+    [
+     3347,
+     3346,
+     249,
+     2.053771816704649e-15
+    ],
+    [
+     3346,
+     3347,
+     258,
+     3.791230139998458e-15
+    ],
+    [
+     3346,
+     3347,
+     249,
+     1.782613518171792e-15
+    ],
+    [
+     1674,
+     1673,
+     196,
+     1.0069459284547456e-15
+    ],
+    [
+     1674,
+     1673,
+     106,
+     7.865203174384465e-16
+    ],
+    [
+     1673,
+     1674,
+     197,
+     9.510828519764878e-16
+    ],
+    [
+     1673,
+     1674,
+     105,
+     2.8825987032722995e-16
+    ],
+    [
+     1673,
+     1673,
+     133,
+     4.2717429898206085e-16
+    ],
+    [
+     1673,
+     1673,
+     132,
+     2.5045687214238633e-16
+    ],
+    [
+     1673,
+     1673,
+     124,
+     1.5726830460181562e-12
+    ],
+    [
+     1673,
+     1673,
+     123,
+     4.1917502313000364e-16
+    ]
+   ]
+  },
+  {
+   "t": 182.0,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.01625208623245281,
+   "tol": 1e-08
+  },
+  {
+   "t": 182.2,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.008496115024753743,
+   "tol": 1e-08
+  },
+  {
+   "t": 182.3,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.007594693733775363,
+   "tol": 1e-08
+  },
+  {
+   "t": 182.5,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.007914666330599417,
+   "tol": 1e-08
+  },
+  {
+   "t": 199.8,
+   "ev": "hbuild",
+   "n": 13386,
+   "tol": 1e-10,
+   "seconds": 17.3,
+   "ok": true,
+   "inverse_bytes": 470683480,
+   "operator_bytes": 682933752,
+   "budget": 10283471240,
+   "max_rank": 477,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-12,
+   "blocks": [
+    [
+     6693,
+     6693,
+     477,
+     3.182275647919325e-15
+    ],
+    [
+     6693,
+     6693,
+     477,
+     2.3067163528167024e-15
+    ],
+    [
+     3347,
+     3346,
+     268,
+     3.892558791141718e-15
+    ],
+    [
+     3347,
+     3346,
+     259,
+     2.053771816704649e-15
+    ],
+    [
+     3346,
+     3347,
+     268,
+     3.791230139998458e-15
+    ],
+    [
+     3346,
+     3347,
+     259,
+     1.782613518171792e-15
+    ],
+    [
+     1674,
+     1673,
+     204,
+     1.0069459284547456e-15
+    ],
+    [
+     1674,
+     1673,
+     111,
+     7.865203174384465e-16
+    ],
+    [
+     1673,
+     1674,
+     205,
+     9.510828519764878e-16
+    ],
+    [
+     1673,
+     1674,
+     111,
+     2.8825987032722995e-16
+    ],
+    [
+     1673,
+     1673,
+     139,
+     4.2717429898206085e-16
+    ],
+    [
+     1673,
+     1673,
+     138,
+     2.5045687214238633e-16
+    ],
+    [
+     1673,
+     1673,
+     131,
+     6.809319322292081e-16
+    ],
+    [
+     1673,
+     1673,
+     131,
+     4.1917502313000364e-16
+    ]
+   ]
+  },
+  {
+   "t": 199.8,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": true,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 199.9,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.009756098223498443,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.1,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.01029578042707914,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.3,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010355238422860884,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.5,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010320727081854776,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.5,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 200.7,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010351236776496202,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.7,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 200.8,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010372963518051306,
+   "tol": 1e-10
+  },
+  {
+   "t": 200.8,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 201.0,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010315889615415977,
+   "tol": 1e-10
+  },
+  {
+   "t": 201.0,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 201.2,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010384223032104957,
+   "tol": 1e-10
+  },
+  {
+   "t": 201.2,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 201.3,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.01037932479637251,
+   "tol": 1e-10
+  },
+  {
+   "t": 201.4,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 201.5,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010348408727339201,
+   "tol": 1e-10
+  },
+  {
+   "t": 201.5,
+   "ev": "upgrade",
+   "n": 13386,
+   "accepted": false,
+   "detail": {
+    "trigger": "more_than_three_refinements",
+    "old_inverse_bytes": 452226712,
+    "phase": "condition_probe",
+    "construction_allowance_bytes": 1356680136,
+    "available_bytes": 11139833728,
+    "accepted": true,
+    "new_inverse_bytes": 470683480,
+    "tolerance": 1e-10
+   }
+  },
+  {
+   "t": 201.6,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010348408727339201,
+   "tol": 1e-10
+  },
+  {
+   "t": 205.7,
+   "ev": "err",
+   "n": 13386,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 0.010690808216479284,
+   "tol": 1e-10
+  },
+  {
+   "t": 205.7,
+   "ev": "condition",
+   "n": 13386,
+   "seconds": 24.8,
+   "estimate": null,
+   "gmres_columns": 2,
+   "refinement_steps": 12
+  }
+ ],
+ "trace": [
+  {
+   "t": 205.7,
+   "transition": "numerical_failure",
+   "coarsening": 4.0,
+   "error": "HierarchicalProbeStall",
+   "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+   "steps": [
+    {
+     "polynomial_degree": 2,
+     "coarsening": 4.0,
+     "backend": "compressed",
+     "seconds": 128.4818606609997,
+     "status": "failed",
+     "error_type": "HierarchicalProbeStall",
+     "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+    }
+   ]
+  },
+  {
+   "t": 205.7,
+   "transition": "conservative_retry",
+   "coarsening": 8.0,
+   "error": "HierarchicalProbeStall",
+   "reason": "Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+   "steps": [
+    {
+     "polynomial_degree": 2,
+     "coarsening": 8.0,
+     "backend": "compressed",
+     "seconds": 77.21387650999986,
+     "status": "failed",
+     "error_type": "HierarchicalProbeStall",
+     "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+    }
+   ]
+  }
+ ],
+ "outcome": "raised",
+ "error": "HierarchicalProbeStall",
+ "message": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap.",
+ "traceback": "chunk],x[:,chunk],trans)\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_gmres/tools/GHOST/ghost_backend/compressed/factor.py\", line 240, in _gmres\n    raise error('Compressed GMRES did not converge within its cap.')\nghost_backend.linalg.hierarchical.HierarchicalProbeStall: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 6.310726761817932, \"available_limit_gib\": 12.543784503638744, \"fits\": true, \"system_dofs\": 13386, \"nodes\": 13386, \"angle_batch_size\": 256, \"basis_width\": 3, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}, \"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 8.0, \"backend\": \"compressed\", \"seconds\": 77.21387650999986, \"status\": \"failed\", \"error_type\": \"HierarchicalProbeStall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"numerical_failure\", \"steps\": [{\"polynomial_degree\": 2, \"coarsening\": 4.0, \"backend\": \"compressed\", \"seconds\": 128.4818606609997, \"status\": \"failed\", \"error_type\": \"HierarchicalProbeStall\", \"reason\": \"Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}]}]}\n",
+ "diagnostics": {
+  "dense_override": {
+   "status": "estimated",
+   "peak_gib": 6.310726761817932,
+   "available_limit_gib": 12.543784503638744,
+   "fits": true,
+   "system_dofs": 13386,
+   "nodes": 13386,
+   "angle_batch_size": 256,
+   "basis_width": 3,
+   "formulation": "multi_region",
+   "scope": "failed_mesh_only_after_releasing_failed_solve",
+   "automatic_retry": false,
+   "message": "Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+  },
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Adaptive candidate numerical failure: Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "coarsening": 8.0,
+      "backend": "compressed",
+      "seconds": 77.21387650999986,
+      "status": "failed",
+      "error_type": "HierarchicalProbeStall",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "numerical_failure",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "coarsening": 4.0,
+      "backend": "compressed",
+      "seconds": 128.4818606609997,
+      "status": "failed",
+      "error_type": "HierarchicalProbeStall",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.31 GiB; fits the currently estimated 12.54 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   }
+  ]
+ },
+ "dense_mesh_rejections": null,
+ "wall_seconds": 205.791139122
+}

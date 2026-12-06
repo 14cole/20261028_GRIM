@@ -1,0 +1,21 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_gmres",
+  "results/airfoil.geo",
+  "15",
+  "--budget",
+  "13",
+  "--units",
+  "inches",
+  "--mode",
+  "compressed",
+  "--spy-factor",
+  "--trace",
+  "results/stall_air_stock"
+ ],
+ "wall_seconds": 128.62715474699962,
+ "peak_tree_rss_gib": 1.8022575378417969,
+ "returncode": 0
+}
