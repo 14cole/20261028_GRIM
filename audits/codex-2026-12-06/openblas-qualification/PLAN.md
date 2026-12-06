@@ -1,0 +1,7 @@
+# OpenBLAS dependency qualification
+
+Product commit b541b71, Linux x86-64. Compare the ordinary GHOST public runner on an isolated SciPy 1.17.1 research environment using the LP64 scipy-openblas32 0.3.34.0.0 provider to the archived successful base-mesh fields from Claude at 3ca9d3d. The previous outcome and field summaries were already known. Record the actual provider bound to SciPy LAPACK, thread count, CPU model, kernel name, process exit, wall time and peak process-tree RSS.
+
+1. Run the 15 GHz certified Dense channel, 13 GiB, with the validated dependency, on the local Xeon with the Haswell kernel and, subject to runner placement, a native EPYC 7763. A pass means both base-mesh polarizations complete and the larger reference mesh declines normally for memory. Certifying the full request on this allocation is outside the expected outcome.
+2. Run a funded single-mesh control on a separate Linux host through the public survey API. Use the same literal input and the 23,319-panel P1 base mesh. Require 180 finite complex amplitudes per polarization, a passing algebraic quality gate, maximum residual below 1e-10, and maximum complex field difference per polarization at most 1e-9 of the reference peak. Report that this control is a single-mesh result.
+3. If Linux qualifies, qualify Windows separately. Record availability of a maintained distribution and actual numerical provider linkage. A replacement in a private SciPy installation is a research tool.
