@@ -1,0 +1,8 @@
+{"t": 34.515657885, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 34.739492831, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "compressed", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 93.146175896, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0015125657019807507, "second": 0.00022241500431060537, "last": 1.1588970727688866e-16, "readings": 13}
+{"t": 93.146279943, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.001057985716456446, "second": 0.00014168094229359343, "last": 1.7454757992162533e-06, "readings": 4}
+{"t": 95.338818245, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.0004004614003535084, "second": 0.00014394085370017317, "last": 2.0560559515880418e-15, "readings": 13}
+{"t": 97.79899356, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0011770217611651065, "second": 0.00013421168182846228, "last": 5.640287106807029e-17, "readings": 13}
+{"t": 100.00188161, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.00029694832263258976, "second": 5.058021494742502e-05, "last": 2.5466153037492934e-15, "readings": 13}
+{"t": 134.846132696, "event": "channel_success", "pol": "TE", "mode": "compressed", "degree": 3}

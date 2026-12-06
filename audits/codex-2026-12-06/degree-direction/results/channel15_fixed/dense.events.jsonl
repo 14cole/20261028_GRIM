@@ -1,0 +1,3 @@
+{"t": 135.351828046, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 135.543851415, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "dense", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 229.112377414, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
