@@ -1,0 +1,1 @@
+results/stock_strip0_13 published   | 284 s cpu panels 4852 cert True [(2, 4852, 9704, 'compressed', None, []), (3, 4852, 14556, 'dense', None, ['compressed'])]
