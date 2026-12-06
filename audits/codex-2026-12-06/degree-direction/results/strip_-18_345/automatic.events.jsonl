@@ -1,0 +1,18 @@
+{"t": 32.010119968, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 32.158972146, "event": "mesh", "panels": 4380, "nodes": 8760, "mode": "compressed", "degree": 2, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 71.161074937, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.11 GiB; fits the currently estimated 12.98 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 71.194701766, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 71.355487351, "event": "mesh", "panels": 4380, "nodes": 8760, "mode": "dense", "degree": 2, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 114.584303085, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 114.584389675, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 114.597477365, "event": "mesh", "panels": 4380, "nodes": 8760, "mode": "dense", "degree": 2, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 138.251830146, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 138.262616511, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 138.428710955, "event": "mesh", "panels": 4380, "nodes": 13140, "mode": "compressed", "degree": 3, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 193.390025657, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.11 GiB; fits the currently estimated 12.75 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 193.435983622, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 193.599276253, "event": "mesh", "panels": 4380, "nodes": 13140, "mode": "dense", "degree": 3, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 293.40969481, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 293.409811765, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 293.423099219, "event": "mesh", "panels": 4380, "nodes": 13140, "mode": "dense", "degree": 3, "digest": "2c6c0212bef46e072f6e6dbbd0564fb5d7498fce646753b54e4202532e9bebbc"}
+{"t": 364.431658714, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}

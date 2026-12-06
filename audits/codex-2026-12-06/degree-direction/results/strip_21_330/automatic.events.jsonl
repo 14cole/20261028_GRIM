@@ -1,0 +1,27 @@
+{"t": 61.792437653, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 61.903885988, "event": "mesh", "panels": 4192, "nodes": 8384, "mode": "compressed", "degree": 2, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 92.860945306, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.90 GiB; fits the currently estimated 12.72 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 92.888985858, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 93.002151499, "event": "mesh", "panels": 4192, "nodes": 8384, "mode": "dense", "degree": 2, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 120.224608576, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 2}
+{"t": 120.224690331, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 120.235462481, "event": "mesh", "panels": 4192, "nodes": 8384, "mode": "dense", "degree": 2, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 132.804329199, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 2}
+{"t": 132.812168443, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 132.936271717, "event": "mesh", "panels": 4192, "nodes": 12576, "mode": "compressed", "degree": 3, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 174.839971864, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 5.66 GiB; fits the currently estimated 12.56 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 174.872712787, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 174.993662046, "event": "mesh", "panels": 4192, "nodes": 12576, "mode": "dense", "degree": 3, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 230.493713344, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 230.493888925, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 230.503830665, "event": "mesh", "panels": 4192, "nodes": 12576, "mode": "dense", "degree": 3, "digest": "320a2512253f6db07bb29fcda0f0af2aeafadc61231c002073daff2c0033e989"}
+{"t": 266.296564022, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 267.05224774, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 267.239494403, "event": "mesh", "panels": 6400, "nodes": 19200, "mode": "compressed", "degree": 3, "digest": "d9d1915e30f1a013fa0d24d877b53973c666801caa5a7dc9d9b2a7e90f91769b"}
+{"t": 346.328698249, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.23 GiB; fits the currently estimated 12.32 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 346.364108344, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 346.556397983, "event": "mesh", "panels": 6400, "nodes": 19200, "mode": "dense", "degree": 3, "digest": "d9d1915e30f1a013fa0d24d877b53973c666801caa5a7dc9d9b2a7e90f91769b"}
+{"t": 527.548580907, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 527.548668272, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 527.563187142, "event": "mesh", "panels": 6400, "nodes": 19200, "mode": "dense", "degree": 3, "digest": "d9d1915e30f1a013fa0d24d877b53973c666801caa5a7dc9d9b2a7e90f91769b"}
+{"t": 692.202828851, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}
