@@ -138,6 +138,117 @@ class DenseRetryTests(unittest.TestCase):
                     self.assertTrue(all('dense_retry' not in step for step in steps))
                 reprice.assert_not_called()
 
+    def test_quadratic_probe_stall_prefers_admitted_dense_on_the_same_panels_only(self):
+        for dense_fails in (False, True):
+            calls = []
+
+            def solve(**kwargs):
+                opts = options.current_options()
+                degree, backend = opts['basis_order'], opts['factorization']
+                calls.append((id(kwargs['geometry_snapshot']), degree, backend))
+                if degree == 2 and backend == 'compressed':
+                    raise HierarchicalProbeStall('prefield probe capped')
+                if dense_fails and degree == 3 and backend == 'dense':
+                    raise MemoryError('workspace no longer fits')
+                return {'metadata': {}}
+
+            prior = dict(forecast(2), retry_order=['dense'])
+            with self.subTest(dense_fails=dense_fails), certified_context() as run, \
+                    patch.object(selection, 'select_backend', return_value=prior), \
+                    patch.object(selection, 'dense_retry_selection') as reprice, \
+                    patch.object(solver, '_finish_certified_2d_pair', side_effect=[
+                        ValueError('Certified 2-D mesh convergence failed: refine'), {'metadata': {}}]):
+                steps = run(solve)['metadata']['adaptive_mesh']['steps']
+            expected = [(2, 'compressed'), (2, 'dense'), (3, 'dense')]
+            if dense_fails:
+                expected.append((3, 'compressed'))
+            self.assertEqual([row[1:] for row in calls], expected + [(3, 'compressed')])
+            self.assertEqual(len(set(row[0] for row in calls[:-1])), 1)
+            self.assertNotEqual(calls[-1][0], calls[0][0])
+            quadratic, cubic, refined = steps
+            self.assertNotIn('backend_order_override', quadratic)
+            self.assertNotIn('backend_order_override', refined)
+            self.assertEqual(cubic['backend_order_override']['source'], 'quadratic_hierarchical_probe_stall')
+            published = 'compressed' if dense_fails else 'dense'
+            self.assertEqual((cubic['backend'], cubic['backend_selection']['selected']), (published, published))
+            self.assertEqual(cubic['backend_selection']['retry_order'], [] if dense_fails else ['compressed'])
+            self.assertEqual(cubic['failed_backends'], [{'backend': 'dense', 'reason': 'workspace no longer fits'}]
+                             if dense_fails else [])
+            reprice.assert_not_called()
+
+    def test_cubic_order_respects_the_policy_and_the_scheduler(self):
+        for requested, frequencies, booking, batch in (
+                ('adaptive', (3.,), None, False), ('automatic', (3., 4.), None, False),
+                ('automatic', (3.,), 5., False), ('automatic', (3.,), None, True)):
+            calls = []
+            def solve(**kwargs):
+                opts = options.current_options()
+                call = (opts['basis_order'], opts['factorization'])
+                calls.append(call)
+                if call == (2, 'compressed'):
+                    raise HierarchicalProbeStall('capped')
+                return {'metadata': {}}
+
+            prior = dict(forecast(2), retry_order=['dense'])
+            with self.subTest(requested=requested, frequencies=frequencies, booking=booking, batch=batch), \
+                    certified_context(requested, frequencies, booking) as run, \
+                    selection.batch_selection_scope(prior if batch else None), \
+                    patch.object(selection, 'select_backend', return_value=prior):
+                steps = run(solve)['metadata']['adaptive_mesh']['steps']
+            self.assertEqual(calls, [(2, 'compressed'), (2, 'dense'), (3, 'compressed')])
+            self.assertNotIn('backend_order_override', steps[-1])
+
+    def test_cubic_dense_scratch_failure_uses_compressed_but_other_io_errors_propagate(self):
+        from ghost_backend.linalg.residual_spool import DenseScratchCapacityError
+        for error in (DenseScratchCapacityError('residual volume full'), OSError('saving checkpoint failed'),
+                      InterruptedError('job cancelled')):
+            calls = []
+            def solve(**kwargs):
+                opts = options.current_options()
+                call = (opts['basis_order'], opts['factorization'])
+                calls.append(call)
+                if call == (2, 'compressed'):
+                    raise HierarchicalProbeStall('capped')
+                if call == (3, 'dense'):
+                    raise error
+                return {'metadata': {}}
+
+            prior = dict(forecast(2), retry_order=['dense'])
+            with self.subTest(error=type(error)), certified_context() as run, \
+                    patch.object(selection, 'select_backend', return_value=prior):
+                if isinstance(error, DenseScratchCapacityError):
+                    step = run(solve)['metadata']['adaptive_mesh']['steps'][-1]
+                    self.assertEqual(step['backend'], 'compressed')
+                    self.assertEqual(step['failed_backends'], [dict(backend='dense', reason=str(error))])
+                    self.assertEqual(calls[-2:], [(3, 'dense'), (3, 'compressed')])
+                else:
+                    with self.assertRaises(type(error)) as caught:
+                        run(solve)
+                    self.assertIs(caught.exception, error)
+                    self.assertEqual(calls[-1], (3, 'dense'))
+
+    def test_cubic_preference_does_not_mask_dense_quality_refusal(self):
+        calls = []
+        def solve(**kwargs):
+            opts = options.current_options()
+            call = (opts['basis_order'], opts['factorization'])
+            calls.append(call)
+            if call == (2, 'compressed'):
+                raise HierarchicalProbeStall('capped')
+            if call == (3, 'dense'):
+                raise ValueError('Quality gate failed: condition estimate exceeds limit')
+            return {'metadata': {}}
+
+        prior = dict(forecast(2), retry_order=['dense'])
+        with certified_context() as run, patch.object(selection, 'select_backend', return_value=prior), \
+                patch.object(solver, '_run_certified_2d_pair_impl', return_value={'metadata': {}}):
+            adaptive = run(solve)['metadata']['adaptive_mesh']
+        self.assertTrue(adaptive['fallback'])
+        self.assertEqual(calls, [(2, 'compressed'), (2, 'dense'), (3, 'dense')])
+        refused = adaptive['steps'][-1]
+        self.assertEqual((refused['backend'], refused['status']), ('dense', 'failed'))
+        self.assertEqual(refused['backend_order_override']['previous_selected'], 'compressed')
+
     def test_linalg_error_uses_already_admitted_dense(self):
         attempts = []
         prior = dict(forecast(2), retry_order=['dense'])

@@ -70,6 +70,10 @@ Monostatic runs:
   requirements on the current mesh if only Compressed was admitted and its hierarchical
   condition estimate stalls before solving for fields. A funded Dense retry uses the
   existing settings and goes through the usual quality and mesh checks.
+  When Dense finishes the quadratic pass after that Compressed probe stalls,
+  a serial Automatic solve tries Dense first on the cubic pass over the same
+  panels if both backends were admitted. Compressed stays available for a
+  retryable Dense failure. Frequency workers and batch jobs keep their planned order.
   Before allocating a new regional system matrix, this Dense retry checks the
   additional bytes against its current RAM allowance. The check covers that
   allocation. Automatic also checks new regional matrices when it selects disk-backed
