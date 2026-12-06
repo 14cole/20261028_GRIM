@@ -26,3 +26,28 @@ All five certified in Automatic. In each, Compressed failed on the quadratic mes
 | Tapered hexagon 50° | 309 | 3,714 | 275 | 7.10 | 56.4 |
 
 The 21° strip required one further cubic mesh. The charged time column identifies work spent in the first failed cubic call. No end-to-end candidate speedup was measured on these five. The positive sample covers elongated conductors, with one frequency per placement. It does not establish a universal relationship between a quadratic and cubic solve.
+
+## A correct solve the suggested 1e-4 early exit would abandon
+
+On the 5.65 m asymmetric reentrant PEC channel at 15 GHz, a 4,228-panel cubic TE solve (12,684 unknowns) exceeded 1e-4 *after its first correction* on both Linux machines. During the original certified Automatic run, the first two physical backward errors were 1.1134e-3 and 1.13998e-4. The condition probe eventually reached 6.13e-17, and the TE channel completed. The subsequent TM adjoint condition probe stalled and the public controller continued with Dense. The quadratic Compressed mesh had served both channels.
+
+A second machine ran Compressed and funded direct Dense separately on the exact same 4,228-panel cubic TE mesh and independently solved all 180 monostatic angles. The endpoint and primitive digest for both and the first host is `d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749`.
+
+| Fixed TE, 15 GHz | Compressed | Dense |
+|---|---:|---:|
+| Condition estimate | 226330.563030 | 226330.563033 |
+| Maximum residual reported | 1.41e-13 | 1.76e-15 |
+| Time, seconds | 101.3 | 94.2 |
+| Peak tree RSS, GiB | 1.61 | 5.31 |
+| Quality gate | passed | passed |
+
+On the second host the first Compressed error was 1.513e-3, after its first correction 2.224e-4, and its last reading was 1.159e-16. The maximum complex difference from Dense over all 180 angles, divided by the Dense peak, was 4.687e-13. This directly falsifies a proposed early rejection based on either of the first two values. It demonstrates accuracy against the same discretized matrix; independent discretization accuracy and mesh certification are separate tests. Measurements are single runs per mode with NumPy 2.4.6 and SciPy 1.17.1 on the hosted runner; the local run used NumPy 2.3.5 and SciPy 1.17.0.
+
+To reproduce from the repository root, with `D=audits/codex-2026-12-06/degree-direction`:
+
+    mkdir -p output
+    for mode in compressed dense; do
+      OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 python "$D/measure.py" "output/$mode" python "$D/observe_refine.py" "$D/fixed_channel.py" . "$D/results/channel15/case.geo" 15 "output/$mode" --budget 13 --mode "$mode"
+    done
+
+The per-mode arrays, probe traces, metadata and external RSS are in `results/channel15_fixed`. The physical backward error recorded by the observer is a lower bound on the maximum of the physical and dimensionless errors used by the full hierarchical solver. The successful channel checked both.
