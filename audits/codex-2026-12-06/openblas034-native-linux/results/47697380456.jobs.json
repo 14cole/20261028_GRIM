@@ -1,0 +1,254 @@
+[
+  {
+    "id": 146233344945,
+    "name": "qualify (3)",
+    "run_id": 47697380456,
+    "html_url": "https://github.com/14cole/20261028_GRIM/actions/runs/47697380456/job/146233344945",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-06T20:23:53Z",
+    "completed_at": "2026-12-06T20:24:01Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-06T20:23:53Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Identify native CPU",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 3,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 4,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Prepare and record isolated SciPy candidate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Run certified job and independently publish a funded fixed-mesh field",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 6,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Record product outcome in log",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:59Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-06T20:23:59Z",
+        "completed_at": "2026-12-06T20:23:59Z"
+      }
+    ]
+  },
+  {
+    "id": 146233345082,
+    "name": "qualify (2)",
+    "run_id": 47697380456,
+    "html_url": "https://github.com/14cole/20261028_GRIM/actions/runs/47697380456/job/146233345082",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-06T20:23:53Z",
+    "completed_at": "2026-12-06T20:23:57Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-06T20:23:53Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Identify native CPU",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 3,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 4,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Prepare and record isolated SciPy candidate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run certified job and independently publish a funded fixed-mesh field",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 6,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Record product outcome in log",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-06T20:23:56Z",
+        "completed_at": "2026-12-06T20:23:56Z"
+      }
+    ]
+  },
+  {
+    "id": 146233345174,
+    "name": "qualify (1)",
+    "run_id": 47697380456,
+    "html_url": "https://github.com/14cole/20261028_GRIM/actions/runs/47697380456/job/146233345174",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-06T20:23:53Z",
+    "completed_at": "2026-12-06T20:23:57Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-06T20:23:53Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Identify native CPU",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 3,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 4,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Prepare and record isolated SciPy candidate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run certified job and independently publish a funded fixed-mesh field",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 6,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Record product outcome in log",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:54Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-06T20:23:54Z",
+        "completed_at": "2026-12-06T20:23:55Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-06T20:23:55Z",
+        "completed_at": "2026-12-06T20:23:55Z"
+      }
+    ]
+  }
+]
