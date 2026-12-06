@@ -1,0 +1,43 @@
+{"t": 13695.399263585, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 13695.575723222, "event": "mesh", "panels": 4228, "nodes": 8456, "mode": "compressed", "degree": 2, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 13750.469238908, "event": "refine", "nodes": 8456, "trans": 0, "first": 8.48487310178145e-05, "second": 3.256712435517445e-06, "last": 6.656491176990153e-16, "readings": 9}
+{"t": 13750.469352619, "event": "refine", "nodes": 8456, "trans": 0, "first": 0.00028921746025007897, "second": 2.7622343842865165e-05, "last": 3.5878634740015804e-07, "readings": 4}
+{"t": 13751.357187364, "event": "refine", "nodes": 8456, "trans": 2, "first": 3.1411032628880075e-05, "second": 6.405177907391351e-07, "last": 2.8711494334605035e-15, "readings": 8}
+{"t": 13752.549564432, "event": "refine", "nodes": 8456, "trans": 0, "first": 7.833191602241491e-05, "second": 3.7860282600571348e-06, "last": 3.8886423340315773e-16, "readings": 9}
+{"t": 13753.438685907, "event": "refine", "nodes": 8456, "trans": 2, "first": 2.659928464204245e-05, "second": 1.0313668737944352e-06, "last": 1.6671364238113171e-15, "readings": 9}
+{"t": 13762.321191121, "event": "channel_success", "pol": "TE", "mode": "compressed", "degree": 2}
+{"t": 13762.321444154, "event": "channel_start", "pol": "TM", "mode": "compressed", "degree": 2}
+{"t": 13762.338079634, "event": "mesh", "panels": 4228, "nodes": 8456, "mode": "compressed", "degree": 2, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 13770.503979094, "event": "refine", "nodes": 8456, "trans": 0, "first": 0.0006586779085238772, "second": 4.205312205434718e-05, "last": 6.853994925451403e-16, "readings": 12}
+{"t": 13772.191573021, "event": "refine", "nodes": 8456, "trans": 2, "first": 8.15509250577031e-05, "second": 8.836812170421017e-06, "last": 1.0180874095586124e-15, "readings": 13}
+{"t": 13774.028787739, "event": "refine", "nodes": 8456, "trans": 0, "first": 0.0003022127834839206, "second": 1.8289539247008375e-05, "last": 2.9720972016998986e-16, "readings": 12}
+{"t": 13775.635372791, "event": "refine", "nodes": 8456, "trans": 2, "first": 5.3940402577151535e-05, "second": 5.010024362621153e-06, "last": 5.649130261244088e-16, "readings": 13}
+{"t": 13792.292376871, "event": "channel_success", "pol": "TM", "mode": "compressed", "degree": 2}
+{"t": 13792.306409601, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 13792.556170835, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "compressed", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 13865.929951372, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0011134108279164492, "second": 0.00011399810749210138, "last": 6.132469646476082e-17, "readings": 13}
+{"t": 13868.627015718, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.00028363238877522314, "second": 7.551714282770928e-05, "last": 4.77867113209022e-16, "readings": 13}
+{"t": 13872.169833195, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0009403333977888113, "second": 8.417715006327225e-05, "last": 8.129148483878709e-17, "readings": 13}
+{"t": 13874.874290227, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.00050803263242592, "second": 3.786160696904962e-05, "last": 3.1785800517728975e-16, "readings": 13}
+{"t": 13910.38992437, "event": "channel_success", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 13910.390159886, "event": "channel_start", "pol": "TM", "mode": "compressed", "degree": 3}
+{"t": 13910.430790548, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "compressed", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 13925.454793282, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0010494475359183765, "second": 0.0013479141242110303, "last": 0.0016424247305102417, "readings": 12}
+{"t": 13956.173510509, "event": "refine", "nodes": 12684, "trans": 0, "first": 0.0010050418306596014, "second": 0.0013512648964528918, "last": 1.5214311436260585e-15, "readings": 11}
+{"t": 13959.834278751, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.002888134399113626, "second": 0.0010798242847690064, "last": 0.007166093801089272, "readings": 5}
+{"t": 13971.510226051, "event": "refine", "nodes": 12684, "trans": 2, "first": 0.0014433699244917543, "second": 0.0025174243443485543, "last": 0.007116385109716102, "readings": 6}
+{"t": 13971.511988501, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 5.74 GiB; fits the currently estimated 12.63 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TM", "mode": "compressed", "degree": 3}
+{"t": 13971.58747175, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 13971.759275496, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "dense", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 14050.179506081, "event": "channel_success", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 14050.179924326, "event": "channel_start", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 14050.197410457, "event": "mesh", "panels": 4228, "nodes": 12684, "mode": "dense", "degree": 3, "digest": "d72eb46d84be9c797cca6e55f96f480cd6d13a6dc9971c06d45c1ca4c49e6749"}
+{"t": 14100.330883521, "event": "channel_success", "pol": "TM", "mode": "dense", "degree": 3}
+{"t": 14101.531702429, "event": "channel_start", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 14101.803709375, "event": "mesh", "panels": 5933, "nodes": 17799, "mode": "compressed", "degree": 3, "digest": "20fd40682b8ee7296f6f490ae9dc96a6f9347878bbe31e28c1ce2b1ca883f162"}
+{"t": 14238.45465606, "event": "refine", "nodes": 17799, "trans": 0, "first": 0.011018828969829668, "second": 0.0033380162370569726, "last": 1.6169343840831681e-15, "readings": 15}
+{"t": 14238.45477605, "event": "refine", "nodes": 17799, "trans": 0, "first": 0.008387140243599813, "second": 0.005086775749892569, "last": 0.001524846040790795, "readings": 4}
+{"t": 14243.549042941, "event": "refine", "nodes": 17799, "trans": 2, "first": 0.0027707846353243934, "second": 0.0008458733689212025, "last": 4.871457338248824e-06, "readings": 12}
+{"t": 14243.550961479, "event": "channel_fail", "exception": "HierarchicalProbeStall", "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 6.45 GiB; fits the currently estimated 12.46 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.", "pol": "TE", "mode": "compressed", "degree": 3}
+{"t": 14243.61880483, "event": "channel_start", "pol": "TE", "mode": "dense", "degree": 3}
+{"t": 14243.954703954, "event": "mesh", "panels": 5933, "nodes": 17799, "mode": "dense", "degree": 3, "digest": "20fd40682b8ee7296f6f490ae9dc96a6f9347878bbe31e28c1ce2b1ca883f162"}
