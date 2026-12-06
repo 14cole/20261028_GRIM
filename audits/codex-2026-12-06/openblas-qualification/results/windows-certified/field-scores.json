@@ -1,0 +1,11 @@
+{
+  "dense.p2.dense.TE.4228.npz": 9.571575042612279e-15,
+  "dense.p2.dense.TE.5826.npz": 1.2025788738122323e-14,
+  "dense.p2.dense.TM.4228.npz": 9.024551376740119e-15,
+  "dense.p2.dense.TM.5826.npz": 8.575124513890516e-15,
+  "dense.p3.dense.TE.4228.npz": 9.919388188432451e-15,
+  "dense.p3.dense.TE.5826.npz": 1.1664826759781208e-14,
+  "dense.p3.dense.TE.5933.npz": 1.1750412108194413e-14,
+  "dense.p3.dense.TM.4228.npz": 8.181671520522393e-15,
+  "dense.p3.dense.TM.5826.npz": 8.940583485571912e-15
+}
