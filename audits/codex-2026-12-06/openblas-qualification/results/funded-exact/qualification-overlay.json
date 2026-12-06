@@ -1,0 +1,11 @@
+{
+  "scipy_root": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages",
+  "candidate": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy_openblas32/lib/libscipy_openblas.so",
+  "replacement": "/home/runner/work/_temp/qualified/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+  "stock_sha256": "8fb864c29cac4b25f6e2c139491ea96f2724dde42d51394f84e9c4a622e34790",
+  "candidate_sha256": "b2dfe24b9aa11cf1d1cec8edbca9423b50cfd186b486d59dd4efe45826261a98",
+  "dependencies": {
+    "libgfortran-83c28eba.so.5.0.0": "468e71e59e1d784821a76702e5ecd1e0dbcfc024499f74a552d1bea4b26f27ad",
+    "libquadmath-2284e583.so.0.0.0": "a9307bbaa353623fa014e8b682d50c4629f5e5c7d61daa9a8652f7d165cd421a"
+  }
+}

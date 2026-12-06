@@ -1,0 +1,65 @@
+{
+  "panel_count": 23291,
+  "polynomial_degree": 1,
+  "quality_gate": {
+    "passed": true,
+    "channels": {
+      "VV": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 2.2657012588496115e-15,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 95726.09703609442,
+          "condition_est_gate_value": 95726.09703609442,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      },
+      "HH": {
+        "passed": true,
+        "thresholds": {
+          "residual_norm_max": 1e-06,
+          "constraint_residual_norm_max": 1e-08,
+          "condition_est_max": 1000000.0,
+          "warnings_max": 10
+        },
+        "values": {
+          "residual_norm_max": 2.3525947510792924e-15,
+          "residual_nonfinite_count": 0,
+          "constraint_residual_norm_max": 0.0,
+          "condition_est_max": 244283.8914562885,
+          "condition_est_gate_value": 244283.8914562885,
+          "condition_est_computed": true,
+          "warnings_count": 0
+        },
+        "violations": [],
+        "certification_scope": "discrete_linear_system_residual_and_condition",
+        "mesh_convergence_certified": false,
+        "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+      }
+    },
+    "reason": "Both VV<-TE and HH<-TM discrete linear-system quality gates passed",
+    "mesh_convergence_certified": false,
+    "certification_scope": "discrete_linear_system_only"
+  },
+  "condition_est_max": 244283.8914562885,
+  "residual_norm_max": 2.3525947510792924e-15,
+  "mesh_convergence_certified": false,
+  "linear_backend": "cpu",
+  "elapsed_seconds": 811.8824924,
+  "errors": {
+    "TE": 4.8098329009403e-05,
+    "TM": 1.905767131921676e-05
+  }
+}
