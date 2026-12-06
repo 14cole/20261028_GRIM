@@ -1,0 +1,124 @@
+{
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "fixed": {
+    "process": {
+      "returncode": 0,
+      "wall_seconds": 130.12034980800001,
+      "peak_tree_bytes": 5619302400
+    },
+    "outcome": null,
+    "error": null,
+    "message": null,
+    "condition_est_max": 226330.563032415,
+    "residual_norm_max": 2.735896875947753e-15,
+    "quality_gate": {
+      "passed": true,
+      "thresholds": {
+        "residual_norm_max": 1e-06,
+        "constraint_residual_norm_max": 1e-08,
+        "condition_est_max": 1000000.0,
+        "warnings_max": 10
+      },
+      "values": {
+        "residual_norm_max": 2.735896875947753e-15,
+        "residual_nonfinite_count": 0,
+        "constraint_residual_norm_max": 0.0,
+        "condition_est_max": 226330.563032415,
+        "condition_est_gate_value": 226330.563032415,
+        "condition_est_computed": true,
+        "warnings_count": 0
+      },
+      "violations": [],
+      "certification_scope": "discrete_linear_system_residual_and_condition",
+      "mesh_convergence_certified": false,
+      "reason": "discrete linear-system quality thresholds satisfied; mesh convergence is separately certified by the production workflow"
+    },
+    "scipy_zgetrf_provider": {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 2,
+      "prefix": "libopenblas",
+      "filepath": "/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-06/openblas034-conda/.pixi/envs/default/lib/libopenblasp-r0.3.34.so",
+      "version": "0.3.34",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    "provider_sha256": "f1424288e9ac125331102c0150b66fbd244560987779552e0e97d5cfd9de572b",
+    "lu_enter_sizes": [
+      12684
+    ],
+    "lu_return_sizes": [
+      12684
+    ],
+    "errors_per_field": {
+      "fixed.npz": 1.425036883886164e-15
+    },
+    "missing_fields": []
+  },
+  "dense": {
+    "process": {
+      "returncode": 0,
+      "wall_seconds": 2913.042395246,
+      "peak_tree_bytes": 10941329408
+    },
+    "outcome": "raised",
+    "error": "MemoryError",
+    "message": "The multi_region 2-D solve requires an estimated 18.85 GiB, but 14.25 GiB is currently available; the safe allocation limit is 12.85 GiB. Planned system: 34966 DOFs across 1 region(s). Current angle batch: 44. Binding constraint: live_physical_ram. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.00 GiB, but 14.32 GiB is currently available; the safe allocation limit is 12.92 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 81. Binding constraint: live_physical_ram. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.",
+    "condition_est_max": null,
+    "residual_norm_max": null,
+    "quality_gate": null,
+    "scipy_zgetrf_provider": {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 2,
+      "prefix": "libopenblas",
+      "filepath": "/home/runner/work/20261028_GRIM/20261028_GRIM/audits/codex-2026-12-06/openblas034-conda/.pixi/envs/default/lib/libopenblasp-r0.3.34.so",
+      "version": "0.3.34",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    "provider_sha256": "f1424288e9ac125331102c0150b66fbd244560987779552e0e97d5cfd9de572b",
+    "lu_enter_sizes": [
+      8456,
+      8456,
+      12684,
+      12684,
+      17799,
+      17799,
+      11652,
+      11652,
+      17478,
+      17478,
+      23319,
+      23319
+    ],
+    "lu_return_sizes": [
+      8456,
+      8456,
+      12684,
+      12684,
+      17799,
+      17799,
+      11652,
+      11652,
+      17478,
+      17478,
+      23319,
+      23319
+    ],
+    "errors_per_field": {
+      "dense.p1.dense.TE.23319.npz": 1.5814510542940256e-15,
+      "dense.p1.dense.TM.23319.npz": 1.0265043070368523e-15,
+      "dense.p2.dense.TE.4228.npz": 9.397259607493868e-16,
+      "dense.p2.dense.TE.5826.npz": 7.054203733492206e-16,
+      "dense.p2.dense.TM.4228.npz": 1.3406107554207261e-15,
+      "dense.p2.dense.TM.5826.npz": 7.258921309506297e-16,
+      "dense.p3.dense.TE.4228.npz": 1.7681147066625238e-15,
+      "dense.p3.dense.TE.5826.npz": 3.601142697107155e-15,
+      "dense.p3.dense.TE.5933.npz": 2.5057435261926695e-15,
+      "dense.p3.dense.TM.4228.npz": 1.2314170371416577e-15,
+      "dense.p3.dense.TM.5826.npz": 1.5258681021582852e-15
+    },
+    "missing_fields": []
+  }
+}
