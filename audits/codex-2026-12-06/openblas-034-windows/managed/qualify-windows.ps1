@@ -1,5 +1,5 @@
 # Run on Windows x64 after Linux qualification. The first argument is the GHOST checkout.
-param([Parameter(Mandatory=$true)][string]$Product, [ValidateSet("funded","channel","suite")][string]$Case, [string]$StockPython)
+param([Parameter(Mandatory=$true)][string]$Product, [ValidateSet("funded","channel","suite","specified")][string]$Case, [string]$StockPython)
 $ErrorActionPreference = 'Stop'
 $Exp = Split-Path -Parent $PSScriptRoot
 $results = Join-Path $Product 'results-managed-win'
@@ -23,6 +23,11 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 Push-Location $Product
 try {
     $call = @('run','--locked','--manifest-path',"$managed/pixi.toml",'python')
+    if ($Case -eq 'specified') {
+        $env:OPENBLAS_CORETYPE = 'Haswell'
+        & pixi @call "$Exp/measure_win.py" "$results/specified" "$Exp/specified.py" --budget 13 --out $results
+        exit $LASTEXITCODE
+    }
     if ($Case -eq 'channel') {
         $env:OPENBLAS_CORETYPE = 'Haswell'
         & pixi @call "$Exp/measure_win.py" "$results/channel" "$Exp/channel.py" $results
