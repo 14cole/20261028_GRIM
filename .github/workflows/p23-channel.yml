@@ -1,0 +1,70 @@
+name: Export physical routing evidence and compare channel against Dense
+on:
+  push:
+    branches: [codex/ghost-p23-direction-checks-2026-12-06]
+    paths: ['.github/workflows/p23-channel.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-p23-direction-checks-2026-12-06
+      - name: Archive four independent physical runs on this evidence branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          D=audits/codex-2026-12-06/degree-direction
+          R=47632241731
+          until [[ "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${R}" --jq '.status')" == completed ]]; do sleep 15; done
+          gh run download "$R" --dir "$D/results"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${R}/artifacts" --jq '.artifacts | map({id,name,size_in_bytes,digest})' > "$D/results/hosted-artifacts.json"
+          python "$D/summary.py" "$D/results"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$D/results"
+          git commit -m 'Archive physical fields, typed attempt traces, panel hashes, and measured peaks for four held-out runs'
+          git pull --rebase origin codex/ghost-p23-direction-checks-2026-12-06
+          git push origin HEAD:codex/ghost-p23-direction-checks-2026-12-06
+  channel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: 4
+      OMP_NUM_THREADS: 4
+      MKL_NUM_THREADS: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: channel15_ref, freq: '15', modes: dense}
+          - {name: channel148, freq: '14.8', modes: 'automatic dense'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ghost-p23-direction-checks-2026-12-06
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - name: Compare the complete Automatic and same-mesh direct fields
+        run: |
+          set -euo pipefail
+          D=audits/codex-2026-12-06/degree-direction
+          T="$D/results/${{matrix.name}}"
+          mkdir -p "$T"
+          cp "$D/results/channel15/case.geo" "$T/case.geo"
+          for mode in ${{matrix.modes}}; do
+            python "$D/measure.py" "$T/$mode" python "$D/observe_refine.py" "$D/cert.py" . "$T/case.geo" "${{matrix.freq}}" "$T/$mode" --budget 13 --mode "$mode"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$T"
+          git commit -m 'Archive measured channel case ${{matrix.name}}'
+          git pull --rebase origin codex/ghost-p23-direction-checks-2026-12-06
+          git push origin HEAD:codex/ghost-p23-direction-checks-2026-12-06

@@ -1,0 +1,200 @@
+{
+ "root": "main",
+ "geometry": "results/strip12.geo",
+ "frequency_ghz": 302.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.6,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.6,
+   "VV: Initializing solver"
+  ],
+  [
+   1.9,
+   "VV: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   36.9,
+   "VV: Initializing solver"
+  ],
+  [
+   37.2,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   37.2,
+   "VV: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   69.2,
+   "HH: Initializing solver"
+  ],
+  [
+   69.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   69.4,
+   "HH: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   81.8,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   81.8,
+   "VV: Initializing solver"
+  ],
+  [
+   82.2,
+   "VV: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   140.2,
+   "VV: Initializing solver"
+  ],
+  [
+   140.6,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   140.6,
+   "VV: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   204.4,
+   "HH: Initializing solver"
+  ],
+  [
+   204.5,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   204.5,
+   "HH: Assembled linear/Galerkin coupled operators at 302 GHz"
+  ],
+  [
+   251.2,
+   "Frequency 302 GHz computed; 1 of 1 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 8950.617329039274,
+ "residual_norm_max": 1.2857917296698635e-15,
+ "linear_backend": "cpu",
+ "panel_count": 3840,
+ "linear_node_count": 11520,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.08908587520942923,
+  "complex_max_normalized": 0.00031750527606272074,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 3840,
+    "nodes": 7680,
+    "backend": "dense",
+    "seconds": 80.25563877900095,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.54 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 2.54 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 4.8656158447265625,
+     "admission_budget_gib": 12.99999988079071
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 3840,
+    "nodes": 11520,
+    "backend": "dense",
+    "seconds": 169.3102787810003,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.87 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 4.87 GiB; fits the currently estimated 13.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 4.8656158447265625,
+     "admission_budget_gib": 12.99999988079071
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "initial_selection": "compressed",
+   "retry_order": [
+    "dense"
+   ],
+   "reason": "Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.",
+   "dense_peak_gib": 4.8656158447265625,
+   "admission_budget_gib": 12.99999988079071
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 11520,
+ "warnings": [],
+ "wall_seconds": 251.15570809100063
+}
