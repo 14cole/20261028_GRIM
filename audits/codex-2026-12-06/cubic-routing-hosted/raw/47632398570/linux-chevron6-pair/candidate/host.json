@@ -1,0 +1,13 @@
+{
+  "product": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+  "geometry": "chevron",
+  "sha256": "6daf4dae4574ed942807cf05aa186c85f279a8adb4efe7d12bce872c4667d86e",
+  "grant_GiB": 6.0,
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "cpus": 4,
+  "physical_cpus": 2,
+  "physical_total": 16760320000,
+  "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1"
+}

@@ -1,0 +1,13 @@
+{
+  "product": "e2fe358b26c721d43c172c4845c49b82e1864a1a",
+  "geometry": "strip",
+  "sha256": "1c9a692c56bb5d5ea6b8226301916ab8a46270f5ea39f09fa58bb825b7456a32",
+  "grant_GiB": 6.0,
+  "host": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "cpus": 4,
+  "physical_cpus": 2,
+  "physical_total": 16464277504,
+  "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1"
+}

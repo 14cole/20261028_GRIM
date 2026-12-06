@@ -1,0 +1,13 @@
+{
+  "product": "414bb11a9837157bcb649ce51542d573ffc9d31d",
+  "geometry": "chevron",
+  "sha256": "0f3f40994e2fca468f20a0610c456358a24e19bdf8ab1653f9c88e0676dd4025",
+  "grant_GiB": 6.0,
+  "host": "Windows-10-10.0.26100-SP0",
+  "cpus": 4,
+  "physical_cpus": 2,
+  "physical_total": 17174360064,
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1"
+}

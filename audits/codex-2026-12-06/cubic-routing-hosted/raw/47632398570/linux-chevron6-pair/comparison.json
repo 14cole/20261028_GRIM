@@ -1,0 +1,91 @@
+{
+  "stock": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4824,
+    "linear_node_count": 14472,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "reference_mesh_counts_match": true,
+    "max_errors": {
+      "TE": 1.4439054369585533e-15,
+      "TM": 2.1992062059534568e-13
+    },
+    "tree_peak_gib": 2.2650794982910156,
+    "seconds": 130.980780412,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4824,
+        "backend": "compressed",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4824,
+        "backend": "compressed",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": null
+  },
+  "candidate": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4824,
+    "linear_node_count": 14472,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "reference_mesh_counts_match": true,
+    "max_errors": {
+      "TE": 1.4439054369585533e-15,
+      "TM": 2.1992062059534568e-13
+    },
+    "tree_peak_gib": 2.4846534729003906,
+    "seconds": 132.325572732,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4824,
+        "backend": "compressed",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4824,
+        "backend": "compressed",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": null
+  },
+  "candidate_vs_stock": {
+    "TE": {
+      "max_norm": 0.0,
+      "identical": true
+    },
+    "TM": {
+      "max_norm": 0.0,
+      "identical": true
+    }
+  },
+  "percent_time_saved": -1.0267096560044653
+}

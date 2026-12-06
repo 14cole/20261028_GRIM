@@ -1,0 +1,111 @@
+{
+  "stock": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4856,
+    "linear_node_count": 14568,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "reference_mesh_counts_match": true,
+    "max_errors": {
+      "TE": 2.7869220164056923e-14,
+      "TM": 2.795194796526908e-14
+    },
+    "tree_peak_gib": 6.946666717529297,
+    "seconds": 413.765,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 11.84 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 11.72 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": 7.2646636962890625
+  },
+  "candidate": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4856,
+    "linear_node_count": 14568,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "reference_mesh_counts_match": true,
+    "max_errors": {
+      "TE": 2.7869220164056923e-14,
+      "TM": 2.795194796526908e-14
+    },
+    "tree_peak_gib": 6.89923095703125,
+    "seconds": 299.86,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 11.25 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": {
+          "source": "quadratic_hierarchical_probe_stall",
+          "selected": "dense",
+          "previous_selected": "compressed",
+          "changed": true
+        },
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": 7.2581329345703125
+  },
+  "candidate_vs_stock": {
+    "TE": {
+      "max_norm": 0.0,
+      "identical": true
+    },
+    "TM": {
+      "max_norm": 0.0,
+      "identical": true
+    }
+  },
+  "percent_time_saved": 27.528911338561734
+}
