@@ -1,0 +1,52 @@
+name: Hosted cubic routing cross-check
+on:
+  push:
+    branches: [codex/ghost-cubic-routing-hosted-validation-2026-12-06]
+    paths: ['.github/workflows/cubic-routing-validation.yml']
+permissions:
+  contents: read
+jobs:
+  physical:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: linux-pentagon13, os: ubuntu-24.04, shape: pentagon, grant: '13'}
+          - {name: linux-chevron6, os: ubuntu-24.04, shape: chevron, grant: '6'}
+          - {name: windows-pentagon13, os: windows-2025, shape: pentagon, grant: '13'}
+          - {name: windows-chevron6, os: windows-2025, shape: chevron, grant: '6'}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    env:
+      OPENBLAS_NUM_THREADS: '4'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          sparse-checkout: audits/codex-2026-12-06/cubic-routing-hosted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: product
+          ref: 414bb11a9837157bcb649ce51542d573ffc9d31d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ runner.os == 'Windows' && '3.11' || '3.13' }}
+      - if: runner.os == 'Linux'
+        run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1 threadpoolctl
+      - if: runner.os == 'Windows'
+        run: |
+          python -m pip install --only-binary=:all: -r product/requirements.txt
+      - run: python evidence/audits/codex-2026-12-06/cubic-routing-hosted/run.py ${{ matrix.shape }} ${{ matrix.grant }} automatic
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: results/
+          retention-days: 30
