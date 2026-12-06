@@ -1,0 +1,75 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+ "geometry": "/home/user/20261028_GRIM/audits/claude-2026-12-06/channel15-dense-crash/results/case.geo",
+ "frequency_ghz": 15.0,
+ "budget": 13.0,
+ "mode": "dense",
+ "outcome": "raised",
+ "error": "MemoryError",
+ "message": "The multi_region 2-D solve requires an estimated 18.85 GiB, but 14.53 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 34966 DOFs across 1 region(s). Current angle batch: 44. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.",
+ "traceback": "(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/failure.py\", line 108, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/assembly/session.py\", line 106, in call\n    result = function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 3512, in solve_monostatic_rcs_2d\n    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(\n                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        geometry_snapshot=geometry_snapshot,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        _shared_discretization_cache=shared_cache,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/user/20261028_GRIM/audits/claude-2026-12-06/channel15-dense-crash/inner.py\", line 38, in channel\n    try: value = oc(*args, **kw)\n                 ~~^^^^^^^^^^^^^\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/options.py\", line 840, in call\n    return invoke_configured(args,kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/options.py\", line 787, in invoke_configured\n    result = invoke()\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/options.py\", line 757, in invoke\n    result=function(*args,**kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/metrics.py\", line 241, in measured\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/cpu.py\", line 224, in call\n    return invoke_with_failure_evidence(function, args, kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/execution/failure.py\", line 108, in invoke\n    return function(*args, **kwargs)\n  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41/tools/GHOST/ghost_backend/twod/solver.py\", line 2620, in solve_monostatic_rcs_2d_single_polarization\n    raise MemoryError(\n    ...<15 lines>...\n    )\nMemoryError: The multi_region 2-D solve requires an estimated 18.85 GiB, but 14.53 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 34966 DOFs across 1 region(s). Current angle batch: 44. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.\nSolver diagnostics: {\"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 8456, \"seconds\": 47.17572778900001, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 4228, \"coarsening\": 8.0, \"nodes\": 12684, \"seconds\": 98.605609413, \"backend\": \"dense\", \"angle_batch_size\": 256}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\", \"transition\": \"reference_fallback\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 11652, \"seconds\": 85.86978573900001, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"panels\": 5826, \"coarsening\": 4.0, \"nodes\": 17478, \"seconds\": 248.32707322700003, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 2.6666666666666665, \"backend\": \"dense\", \"seconds\": 1.684657862999984, \"status\": \"failed\", \"error_type\": \"MemoryError\", \"reason\": \"The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\"}]}]}\n",
+ "diagnostics": {
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 8456,
+      "seconds": 47.17572778900001,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 4228,
+      "coarsening": 8.0,
+      "nodes": 12684,
+      "seconds": 98.605609413,
+      "backend": "dense",
+      "angle_batch_size": 256
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.",
+    "transition": "reference_fallback",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 11652,
+      "seconds": 85.86978573900001,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "panels": 5826,
+      "coarsening": 4.0,
+      "nodes": 17478,
+      "seconds": 248.32707322700003,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 2.6666666666666665,
+      "backend": "dense",
+      "seconds": 1.684657862999984,
+      "status": "failed",
+      "error_type": "MemoryError",
+      "reason": "The multi_region 2-D solve requires an estimated 20.61 GiB, but 14.63 GiB is currently available; the safe allocation limit is 13.00 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 178. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying."
+     }
+    ]
+   }
+  ]
+ },
+ "wall_seconds": 1426.561129256
+}

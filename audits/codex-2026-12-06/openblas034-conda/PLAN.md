@@ -1,0 +1,5 @@
+# Managed Linux BLAS validation
+
+Use published conda-forge binaries pinned in pixi.lock. Run one GitHub Ubuntu 24.04 job on the unchanged GHOST product at b541b71. Pin one thread on each of two physical cores in the driver and select the Haswell OpenBLAS kernels explicitly. Before each factorization, require actual SciPy zgetrf binding to the hashed LP64 pthread OpenBLAS 0.3.34 library, two threads and Haswell. Use this one build only.
+
+In fresh processes, solve the 15 GHz asymmetric channel with the fixed TE cubic mesh and the public certified forced-Dense driver under 13 GiB. The fixed job must publish 180 matching fields, and the adaptive job must return its ordinary fine-mesh RAM refusal after both base-mesh LU calls return. All 11 intermediate 180-angle complex fields should agree with the archived reference within 1e-10 of each reference peak. Capture true exit status, peak process-tree memory, CPU model, library identity, and any score failure. Report any unfinished check. This evidence applies directly to this Linux package build and runner.

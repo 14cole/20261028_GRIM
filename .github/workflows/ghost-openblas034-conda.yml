@@ -1,0 +1,59 @@
+name: GHOST managed Linux OpenBLAS qualification
+on:
+  push:
+    branches: [codex/ghost-openblas034-conda-2026-12-06]
+    paths: ['.github/workflows/ghost-openblas034-conda.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      STUDY: audits/codex-2026-12-06/openblas034-conda
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/GHOST
+            audits/codex-2026-12-06/openblas034-conda
+      - name: Verify product, record host and install pinned solver environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fields" "$RUNNER_TEMP/pixi-bin"
+          lscpu -J > "$RUNNER_TEMP/fields/lscpu.json"
+          free -b > "$RUNNER_TEMP/fields/free.txt"
+          lscpu | grep 'Model name'
+          test "$(git rev-parse HEAD:tools/GHOST)" = 9e4f27adb6aaedc7ba49cf00264ce46b7fce9eb5
+          git rev-parse HEAD:tools/GHOST > "$RUNNER_TEMP/fields/product-tree.txt"
+          curl -fsSL --retry 3 https://github.com/prefix-dev/pixi/releases/download/v0.86.0/pixi-x86_64-unknown-linux-musl.tar.gz -o "$RUNNER_TEMP/pixi-bin/pixi.tar.gz"
+          cd "$RUNNER_TEMP/pixi-bin"
+          echo '2cc953162d7e5d2023d2063743c7c7a1a1f3230d603e25203943246309803479  pixi.tar.gz' | sha256sum --check
+          tar xzf pixi.tar.gz
+          ./pixi install --locked --manifest-path "$GITHUB_WORKSPACE/$STUDY/pixi.toml"
+      - name: Run and score the public Dense channel
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          "$STUDY/.pixi/envs/default/bin/python" "$STUDY/run.py" . "$RUNNER_TEMP/fields"
+      - name: Summarize outcome
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/fields"
+          for f in dense.process.json dense.stderr.txt fixed.process.json stage_errors.json fixed_error.json; do
+            if [ -f "$f" ]; then cat "$f"; fi
+          done
+          if [ -f dense.events.jsonl ]; then tail -5 dense.events.jsonl; fi
+          if [ -f dense.blas.jsonl ]; then tail -4 dense.blas.jsonl; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conda-managed-linux-fields
+          path: ${{ runner.temp }}/fields
+          retention-days: 14
