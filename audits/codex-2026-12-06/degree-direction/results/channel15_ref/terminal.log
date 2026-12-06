@@ -1,0 +1,2 @@
+channel (channel15_ref, 15, dense)	Compare the complete Automatic and same-mesh direct fields	2026-12-06T09:23:46.4505988Z [36;1m  python "$D/measure.py" "$T/$mode" python "$D/observe_refine.py" "$D/cert.py" . "$T/case.geo" "15" "$T/$mode" --budget 13 --mode "$mode"[0m
+channel (channel15_ref, 15, dense)	Compare the complete Automatic and same-mesh direct fields	2026-12-06T09:50:31.9674552Z ##[error]Process completed with exit code 245.
