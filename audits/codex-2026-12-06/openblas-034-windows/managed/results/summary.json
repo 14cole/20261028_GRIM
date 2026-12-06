@@ -1,0 +1,90 @@
+{
+  "funded_host": "AMD EPYC 7763 64-Core Processor",
+  "funded_field_difference": {
+    "VV": 1.3404298358169047e-15,
+    "HH": 2.376269743025851e-15
+  },
+  "funded_panels": 606,
+  "funded_kernels": [
+    "Haswell",
+    "Zen"
+  ],
+  "funded_process": {
+    "stock": {
+      "returncode": 0,
+      "wall_seconds": 4.0,
+      "peak_tree_bytes": 175661056
+    },
+    "candidate": {
+      "returncode": 0,
+      "wall_seconds": 4.109999999999957,
+      "peak_tree_bytes": 165429248
+    }
+  },
+  "suite": "Ran 121 tests in 15.507s",
+  "suite_host": "AMD EPYC 9V74 80-Core Processor",
+  "channel_host": "AMD EPYC 7763 64-Core Processor",
+  "channel_stage_errors": {
+    "dense.p2.dense.TE.4228": 9.571575042612279e-15,
+    "dense.p2.dense.TE.5826": 1.2025788738122323e-14,
+    "dense.p2.dense.TM.4228": 9.024551376740119e-15,
+    "dense.p2.dense.TM.5826": 8.575124513890516e-15,
+    "dense.p3.dense.TE.4228": 9.919388188432451e-15,
+    "dense.p3.dense.TE.5826": 1.1664826759781208e-14,
+    "dense.p3.dense.TE.5933": 1.1750412108194413e-14,
+    "dense.p3.dense.TM.4228": 8.181671520522393e-15,
+    "dense.p3.dense.TM.5826": 8.940583485571912e-15
+  },
+  "channel_process": {
+    "returncode": 1,
+    "wall_seconds": 1980.3439999999998,
+    "peak_tree_bytes": 8891613184
+  },
+  "reason": "Dense disk residual workspace admission refused before the target LU",
+  "channel_provider": {
+    "extension": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Lib\\site-packages\\scipy\\linalg\\_flapack.cp311-win_amd64.pyd",
+    "import_dll": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Library\\bin\\liblapack.dll",
+    "import_symbol": "zgetrf_",
+    "library": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Library\\bin\\openblas.dll",
+    "sha256": "d0073463ce449d6bb4a3f720b1ebf8a858b49ca2e376271585a7f75f6a1795d8",
+    "live_getrf_matches_dll_export": true,
+    "config": "OpenBLAS 0.3.34 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=128",
+    "kernel": "Haswell",
+    "threads": 2
+  },
+  "channel_target_lu_entries": 0,
+  "specified": {
+    "process": {
+      "returncode": 1,
+      "wall_seconds": 239.10899999999998,
+      "peak_tree_bytes": 8865443840
+    },
+    "provider": {
+      "extension": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Lib\\site-packages\\scipy\\linalg\\_flapack.cp311-win_amd64.pyd",
+      "import_dll": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Library\\bin\\liblapack.dll",
+      "import_symbol": "zgetrf_",
+      "library": "D:\\a\\_temp\\g34\\.pixi\\envs\\default\\Library\\bin\\openblas.dll",
+      "sha256": "d0073463ce449d6bb4a3f720b1ebf8a858b49ca2e376271585a7f75f6a1795d8",
+      "live_getrf_matches_dll_export": true,
+      "config": "OpenBLAS 0.3.34 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=128",
+      "kernel": "Haswell",
+      "threads": 2
+    },
+    "host": "AMD EPYC 7763 64-Core Processor",
+    "mesh_digests": [
+      "878f141c41918e6bed97fc7220d6c6b977fa0bf020eb45970793e861e5ceb930"
+    ],
+    "target_lu_entries": 0,
+    "target_lu_returns": 0,
+    "exceptions": [
+      {
+        "event": "raised",
+        "rss": 8839020544,
+        "available_memory": 5682503680,
+        "exception": "MemoryError",
+        "message": "Dense disk residual workspace no longer fits the remaining solve RAM budget.",
+        "target_lus_returned": 0
+      }
+    ]
+  }
+}

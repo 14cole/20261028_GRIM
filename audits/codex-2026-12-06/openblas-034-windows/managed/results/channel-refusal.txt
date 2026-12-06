@@ -1,0 +1,6 @@
+Public job log at https://github.com/14cole/20261028_GRIM/actions/runs/47703282065/job/146251956412
+  File "D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\linalg\dense.py", line 192, in _factor_double
+    admit_spool(self.a)
+  File "D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\execution\dense_memory.py", line 247, in admit_spool
+##[error]    raise MemoryError('Dense disk residual workspace no longer fits the remaining solve RAM budget.')
+MemoryError: Dense disk residual workspace no longer fits the remaining solve RAM budget. Earlier adaptive attempt (coarsening 4): Adaptive refinement exceeded the execution reservation: The multi_region 2-D solve requires an estimated 20.00 GiB, but 13.43 GiB is currently available; the safe allocation limit is 11.06 GiB. Planned system: 35586 DOFs across 1 region(s). Current angle batch: 81. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Earlier adaptive attempt (coarsening 8): Quality gate failed: condition_est_max=1.43439e+06 exceeds limit 1e+06.
