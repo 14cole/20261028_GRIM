@@ -233,6 +233,7 @@ def storage_resources(mesh, layout):
 
 
     return dict(operator_matrices=matrices, operator_entries=entries,
+                paired_assembly_useful=layout['polarization'] == 'TE' and _tm_would_assemble_fresh(mesh, layout),
                 geometric_near_pairs=near_pairs,
                 assembly_operator_entries=0,
                 operator_map_bytes=map_bytes, mass_workspace_bytes=mass_bytes,
