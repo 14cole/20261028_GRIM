@@ -1,0 +1,45 @@
+name: Inverse subblock measurements
+on:
+  push:
+    branches: ['codex/ghost-inverse-subblocks-2026-12-06']
+    paths: ['.github/workflows/inverse-subblocks-study.yml', 'audits/codex-2026-12-06/inverse-subblocks/check.py']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        body: [strip_p30, chevron, diel_auto, strip_0]
+        degree: [2, 3]
+    env:
+      PYTHONPATH: tools/GHOST
+      OPENBLAS_NUM_THREADS: '4'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil threadpoolctl
+      - name: Construct retained TE operator and measure principal blocks
+        shell: bash
+        env:
+          BODY: ${{ matrix.body }}
+          DEGREE: ${{ matrix.degree }}
+        run: |
+          set -e
+          d=audits/codex-2026-12-06/inverse-subblocks
+          case "$BODY" in
+            strip*) f=382 ;;
+            chevron) f=410 ;;
+            diel_auto) f=100 ;;
+          esac
+          python "$d/check.py" "$d/inputs/$BODY.geo" "$f" "$DEGREE" "$BODY-$DEGREE.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.body }}-${{ matrix.degree }}
+          path: '*.json'
