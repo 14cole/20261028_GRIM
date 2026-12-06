@@ -1,0 +1,1042 @@
+{
+ "root": "/home/runner/work/20261028_GRIM/20261028_GRIM/stock",
+ "geometry": "/home/runner/work/20261028_GRIM/20261028_GRIM/evidence/audits/codex-2026-12-06/cubic-routing-hosted/pentagon.geo",
+ "frequency_ghz": 500.0,
+ "budget": 13.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   2.1,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   2.1,
+   "VV: Initializing solver"
+  ],
+  [
+   2.6,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   112.0,
+   "VV: Initializing solver"
+  ],
+  [
+   112.5,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   112.5,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   176.2,
+   "HH: Initializing solver"
+  ],
+  [
+   176.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   176.4,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   211.0,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   211.0,
+   "VV: Initializing solver"
+  ],
+  [
+   211.6,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   362.2,
+   "VV: Initializing solver"
+  ],
+  [
+   362.7,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   362.7,
+   "VV: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   509.9,
+   "HH: Initializing solver"
+  ],
+  [
+   510.1,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   510.1,
+   "HH: Assembled linear/Galerkin coupled operators at 500 GHz"
+  ],
+  [
+   652.7,
+   "Frequency 500 GHz computed; 1 of 2 complete."
+  ],
+  [
+   653.6,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   653.6,
+   "VV: Initializing solver"
+  ],
+  [
+   653.8,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   653.8,
+   "VV: Assembled linear/Galerkin coupled operators at 250 GHz"
+  ],
+  [
+   667.3,
+   "HH: Initializing solver"
+  ],
+  [
+   667.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   667.4,
+   "HH: Assembled linear/Galerkin coupled operators at 250 GHz"
+  ],
+  [
+   673.1,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   673.1,
+   "VV: Initializing solver"
+  ],
+  [
+   673.4,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   673.4,
+   "VV: Assembled linear/Galerkin coupled operators at 250 GHz"
+  ],
+  [
+   699.7,
+   "HH: Initializing solver"
+  ],
+  [
+   699.8,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   699.8,
+   "HH: Assembled linear/Galerkin coupled operators at 250 GHz"
+  ],
+  [
+   715.9,
+   "Frequency 250 GHz computed; 2 of 2 complete."
+  ]
+ ],
+ "outcome": "published",
+ "quality_gate": true,
+ "condition_est_max": 7940.632000358521,
+ "residual_norm_max": 1.2550589871465622e-15,
+ "linear_backend": "cpu",
+ "panel_count": 4856,
+ "linear_node_count": 14568,
+ "polynomial_degree": 3,
+ "published_mesh": "fine",
+ "mesh_strategy_used": "adaptive",
+ "mesh_convergence_certified": true,
+ "mesh_convergence": {
+  "passed": true,
+  "reason": "VV<-TE and HH<-TM mesh-convergence gates passed",
+  "max_abs_db": 0.1564928908028529,
+  "complex_max_normalized": 0.0006518153272726222,
+  "violations": null
+ },
+ "adaptive": {
+  "used": true,
+  "reason": null,
+  "strategy": "hp",
+  "fallback": false,
+  "final_backend": "dense",
+  "steps": [
+   {
+    "polynomial_degree": 2,
+    "panels": 4856,
+    "nodes": 9712,
+    "backend": "dense",
+    "seconds": 208.92754456399996,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 7.333488464355469,
+     "admission_budget_gib": 12.99999988079071
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 4856,
+    "nodes": 14568,
+    "backend": "dense",
+    "seconds": 441.64092025699995,
+    "status": null,
+    "failed_backends": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "initial_selection": "compressed",
+     "retry_order": [],
+     "failed_attempts": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+     "dense_peak_gib": 7.333488464355469,
+     "admission_budget_gib": 12.99999988079071
+    }
+   },
+   {
+    "polynomial_degree": 2,
+    "panels": 2430,
+    "nodes": 4860,
+    "backend": "dense",
+    "seconds": 19.49954264600001,
+    "status": null,
+    "failed_backends": [],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 2.3582063913345337,
+     "admission_budget_gib": 11.751553344726563
+    }
+   },
+   {
+    "polynomial_degree": 3,
+    "panels": 2430,
+    "nodes": 7290,
+    "backend": "dense",
+    "seconds": 42.804915577999964,
+    "status": null,
+    "failed_backends": [],
+    "dense_retry": null,
+    "error_type": null,
+    "reason": null,
+    "selection": {
+     "selected": "dense",
+     "retry_order": [
+      "compressed"
+     ],
+     "selection_context": "retained_request_or_batch_preference",
+     "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+     "dense_peak_gib": 2.3582063913345337,
+     "admission_budget_gib": 11.751553344726563
+    }
+   }
+  ]
+ },
+ "selections": {
+  "backend_selection": {
+   "selected": "dense",
+   "initial_selection": "compressed",
+   "retry_order": [
+    "dense",
+    "compressed"
+   ],
+   "reason": "Backend reselected on the adaptive mesh; see adaptive_mesh steps for admission evidence.",
+   "dense_peak_gib": 7.333488464355469,
+   "admission_budget_gib": 12.99999988079071
+  }
+ },
+ "certification_solve_order": [
+  "base_TE",
+  "base_TM",
+  "fine_TE",
+  "fine_TM"
+ ],
+ "dense_largest_system": 14568,
+ "warnings": [],
+ "per_frequency": [
+  {
+   "ghz": 500.0,
+   "steps": [
+    {
+     "polynomial_degree": 2,
+     "panels": 4856,
+     "coarsening": 8.0,
+     "nodes": 9712,
+     "seconds": 208.92754456399996,
+     "backend": "dense",
+     "backend_selection": {
+      "requested": "adaptive",
+      "automatic_policy": true,
+      "dense_peak_gib": 7.333488464355469,
+      "model": "stage_work_v6",
+      "objective": "memory_and_size",
+      "candidates": {
+       "dense": {
+        "cost": 262.08552041024,
+        "peak_gb": 7.333488464355469
+       },
+       "compressed": {
+        "cost": 746.8084167759998,
+        "peak_gb": 4.450349181890488,
+        "hmatrix": true
+       }
+      },
+      "cost_source": "stage_work_prior",
+      "exclusions": {},
+      "optimality_guaranteed": false,
+      "admission_budget_gib": 12.99999988079071,
+      "dense_margin_fraction": 0.2,
+      "angle_batch_size": 256,
+      "cost_scope": {
+       "kind": "aggregate_forecast_meshes",
+       "systems": 4,
+       "polynomial_degrees": [
+        2,
+        3
+       ]
+      },
+      "mesh_forecast_scope": {
+       "initial_candidate_unknowns_min": 9712,
+       "initial_candidate_unknowns_max": 14568,
+       "final_size_guaranteed": false,
+       "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+      },
+      "selected": "dense",
+      "retry_order": [],
+      "ranking": {
+       "cost_winner": "dense",
+       "selected": "compressed",
+       "admitted": [
+        "dense",
+        "compressed"
+       ],
+       "budget_gib": 12.99999988079071,
+       "margin_fraction": 0.2,
+       "margin_applied": true,
+       "excluded": {},
+       "dense_preference_applied": false,
+       "dense_preference_enabled": false,
+       "preference_changed_winner": true,
+       "policy": "memory_and_size_v1",
+       "unknowns": 14568,
+       "dense_limit": 10000,
+       "preferred": "compressed"
+      },
+      "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+      "planning_seconds": 1.9810690630000636,
+      "forecast_reused": true,
+      "selection_context": "retained_request_or_batch_preference",
+      "selection_override": {
+       "source": "request_or_batch",
+       "selected": "compressed",
+       "previous_selected": "compressed",
+       "changed": false
+      },
+      "initial_selection": "compressed",
+      "failed_attempts": [
+       {
+        "backend": "compressed",
+        "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+       }
+      ]
+     },
+     "angle_batch_size": 256,
+     "failed_backends": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "marked_primitives": 0,
+     "indicators_computed": false
+    },
+    {
+     "polynomial_degree": 3,
+     "panels": 4856,
+     "coarsening": 8.0,
+     "nodes": 14568,
+     "seconds": 441.64092025699995,
+     "backend": "dense",
+     "backend_selection": {
+      "requested": "adaptive",
+      "automatic_policy": true,
+      "dense_peak_gib": 7.333488464355469,
+      "model": "stage_work_v6",
+      "objective": "memory_and_size",
+      "candidates": {
+       "dense": {
+        "cost": 262.08552041024,
+        "peak_gb": 7.333488464355469
+       },
+       "compressed": {
+        "cost": 746.8084167759998,
+        "peak_gb": 4.450349181890488,
+        "hmatrix": true
+       }
+      },
+      "cost_source": "stage_work_prior",
+      "exclusions": {},
+      "optimality_guaranteed": false,
+      "admission_budget_gib": 12.99999988079071,
+      "dense_margin_fraction": 0.2,
+      "angle_batch_size": 256,
+      "cost_scope": {
+       "kind": "aggregate_forecast_meshes",
+       "systems": 4,
+       "polynomial_degrees": [
+        2,
+        3
+       ]
+      },
+      "mesh_forecast_scope": {
+       "initial_candidate_unknowns_min": 9712,
+       "initial_candidate_unknowns_max": 14568,
+       "final_size_guaranteed": false,
+       "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+      },
+      "selected": "dense",
+      "retry_order": [],
+      "ranking": {
+       "cost_winner": "dense",
+       "selected": "compressed",
+       "admitted": [
+        "dense",
+        "compressed"
+       ],
+       "budget_gib": 12.99999988079071,
+       "margin_fraction": 0.2,
+       "margin_applied": true,
+       "excluded": {},
+       "dense_preference_applied": false,
+       "dense_preference_enabled": false,
+       "preference_changed_winner": true,
+       "policy": "memory_and_size_v1",
+       "unknowns": 14568,
+       "dense_limit": 10000,
+       "preferred": "compressed"
+      },
+      "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+      "planning_seconds": 1.9810690630000636,
+      "forecast_reused": true,
+      "selection_context": "retained_request_or_batch_preference",
+      "selection_override": {
+       "source": "request_or_batch",
+       "selected": "compressed",
+       "previous_selected": "compressed",
+       "changed": false
+      },
+      "initial_selection": "compressed",
+      "failed_attempts": [
+       {
+        "backend": "compressed",
+        "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+       }
+      ]
+     },
+     "angle_batch_size": 256,
+     "failed_backends": [
+      {
+       "backend": "compressed",
+       "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+     ],
+     "marked_primitives": 3,
+     "indicators_computed": true
+    }
+   ],
+   "panel_count": 4856,
+   "certified": true,
+   "quality": true
+  },
+  {
+   "ghz": 250.0,
+   "steps": [
+    {
+     "polynomial_degree": 2,
+     "panels": 2430,
+     "coarsening": 8.0,
+     "nodes": 4860,
+     "seconds": 19.49954264600001,
+     "backend": "dense",
+     "backend_selection": {
+      "requested": "adaptive",
+      "automatic_policy": true,
+      "dense_peak_gib": 2.3582063913345337,
+      "model": "stage_work_v6",
+      "objective": "memory_and_size",
+      "candidates": {
+       "dense": {
+        "cost": 63.80683258,
+        "peak_gb": 2.3582063913345337
+       },
+       "compressed": {
+        "cost": 137.026359784,
+        "peak_gb": 1.6719910502433777,
+        "hmatrix": true
+       }
+      },
+      "cost_source": "stage_work_prior",
+      "exclusions": {},
+      "optimality_guaranteed": false,
+      "admission_budget_gib": 11.751553344726563,
+      "dense_margin_fraction": 0.2,
+      "angle_batch_size": 256,
+      "cost_scope": {
+       "kind": "aggregate_forecast_meshes",
+       "systems": 4,
+       "polynomial_degrees": [
+        2,
+        3
+       ]
+      },
+      "mesh_forecast_scope": {
+       "initial_candidate_unknowns_min": 4860,
+       "initial_candidate_unknowns_max": 7290,
+       "final_size_guaranteed": false,
+       "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+      },
+      "selected": "dense",
+      "retry_order": [
+       "compressed"
+      ],
+      "ranking": {
+       "cost_winner": "dense",
+       "selected": "dense",
+       "admitted": [
+        "dense",
+        "compressed"
+       ],
+       "budget_gib": 11.751553344726563,
+       "margin_fraction": 0.2,
+       "margin_applied": true,
+       "excluded": {},
+       "dense_preference_applied": false,
+       "dense_preference_enabled": false,
+       "preference_changed_winner": false,
+       "policy": "memory_and_size_v1",
+       "unknowns": 7290,
+       "dense_limit": 10000,
+       "preferred": "dense"
+      },
+      "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+      "planning_seconds": 0.8842037409999648,
+      "forecast_reused": true,
+      "selection_context": "retained_request_or_batch_preference",
+      "selection_override": {
+       "source": "request_or_batch",
+       "selected": "dense",
+       "previous_selected": "dense",
+       "changed": false
+      }
+     },
+     "angle_batch_size": 256,
+     "failed_backends": [],
+     "marked_primitives": 0,
+     "indicators_computed": false
+    },
+    {
+     "polynomial_degree": 3,
+     "panels": 2430,
+     "coarsening": 8.0,
+     "nodes": 7290,
+     "seconds": 42.804915577999964,
+     "backend": "dense",
+     "backend_selection": {
+      "requested": "adaptive",
+      "automatic_policy": true,
+      "dense_peak_gib": 2.3582063913345337,
+      "model": "stage_work_v6",
+      "objective": "memory_and_size",
+      "candidates": {
+       "dense": {
+        "cost": 63.80683258,
+        "peak_gb": 2.3582063913345337
+       },
+       "compressed": {
+        "cost": 137.026359784,
+        "peak_gb": 1.6719910502433777,
+        "hmatrix": true
+       }
+      },
+      "cost_source": "stage_work_prior",
+      "exclusions": {},
+      "optimality_guaranteed": false,
+      "admission_budget_gib": 11.751553344726563,
+      "dense_margin_fraction": 0.2,
+      "angle_batch_size": 256,
+      "cost_scope": {
+       "kind": "aggregate_forecast_meshes",
+       "systems": 4,
+       "polynomial_degrees": [
+        2,
+        3
+       ]
+      },
+      "mesh_forecast_scope": {
+       "initial_candidate_unknowns_min": 4860,
+       "initial_candidate_unknowns_max": 7290,
+       "final_size_guaranteed": false,
+       "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+      },
+      "selected": "dense",
+      "retry_order": [
+       "compressed"
+      ],
+      "ranking": {
+       "cost_winner": "dense",
+       "selected": "dense",
+       "admitted": [
+        "dense",
+        "compressed"
+       ],
+       "budget_gib": 11.751553344726563,
+       "margin_fraction": 0.2,
+       "margin_applied": true,
+       "excluded": {},
+       "dense_preference_applied": false,
+       "dense_preference_enabled": false,
+       "preference_changed_winner": false,
+       "policy": "memory_and_size_v1",
+       "unknowns": 7290,
+       "dense_limit": 10000,
+       "preferred": "dense"
+      },
+      "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+      "planning_seconds": 0.8842037409999648,
+      "forecast_reused": true,
+      "selection_context": "retained_request_or_batch_preference",
+      "selection_override": {
+       "source": "request_or_batch",
+       "selected": "dense",
+       "previous_selected": "dense",
+       "changed": false
+      }
+     },
+     "angle_batch_size": 256,
+     "failed_backends": [],
+     "marked_primitives": 3,
+     "indicators_computed": true
+    }
+   ],
+   "panel_count": 2430,
+   "certified": true,
+   "quality": true
+  }
+ ],
+ "execution": {
+  "mode": "sequential",
+  "computed_frequencies": 2,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "full_steps": [
+  {
+   "polynomial_degree": 2,
+   "panels": 4856,
+   "coarsening": 8.0,
+   "nodes": 9712,
+   "seconds": 208.92754456399996,
+   "backend": "dense",
+   "backend_selection": {
+    "requested": "adaptive",
+    "automatic_policy": true,
+    "dense_peak_gib": 7.333488464355469,
+    "model": "stage_work_v6",
+    "objective": "memory_and_size",
+    "candidates": {
+     "dense": {
+      "cost": 262.08552041024,
+      "peak_gb": 7.333488464355469
+     },
+     "compressed": {
+      "cost": 746.8084167759998,
+      "peak_gb": 4.450349181890488,
+      "hmatrix": true
+     }
+    },
+    "cost_source": "stage_work_prior",
+    "exclusions": {},
+    "optimality_guaranteed": false,
+    "admission_budget_gib": 12.99999988079071,
+    "dense_margin_fraction": 0.2,
+    "angle_batch_size": 256,
+    "cost_scope": {
+     "kind": "aggregate_forecast_meshes",
+     "systems": 4,
+     "polynomial_degrees": [
+      2,
+      3
+     ]
+    },
+    "mesh_forecast_scope": {
+     "initial_candidate_unknowns_min": 9712,
+     "initial_candidate_unknowns_max": 14568,
+     "final_size_guaranteed": false,
+     "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+    },
+    "selected": "dense",
+    "retry_order": [],
+    "ranking": {
+     "cost_winner": "dense",
+     "selected": "compressed",
+     "admitted": [
+      "dense",
+      "compressed"
+     ],
+     "budget_gib": 12.99999988079071,
+     "margin_fraction": 0.2,
+     "margin_applied": true,
+     "excluded": {},
+     "dense_preference_applied": false,
+     "dense_preference_enabled": false,
+     "preference_changed_winner": true,
+     "policy": "memory_and_size_v1",
+     "unknowns": 14568,
+     "dense_limit": 10000,
+     "preferred": "compressed"
+    },
+    "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+    "planning_seconds": 1.9810690630000636,
+    "forecast_reused": true,
+    "selection_context": "retained_request_or_batch_preference",
+    "selection_override": {
+     "source": "request_or_batch",
+     "selected": "compressed",
+     "previous_selected": "compressed",
+     "changed": false
+    },
+    "initial_selection": "compressed",
+    "failed_attempts": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   },
+   "angle_batch_size": 256,
+   "failed_backends": [
+    {
+     "backend": "compressed",
+     "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+    }
+   ],
+   "marked_primitives": 0,
+   "indicators_computed": false
+  },
+  {
+   "polynomial_degree": 3,
+   "panels": 4856,
+   "coarsening": 8.0,
+   "nodes": 14568,
+   "seconds": 441.64092025699995,
+   "backend": "dense",
+   "backend_selection": {
+    "requested": "adaptive",
+    "automatic_policy": true,
+    "dense_peak_gib": 7.333488464355469,
+    "model": "stage_work_v6",
+    "objective": "memory_and_size",
+    "candidates": {
+     "dense": {
+      "cost": 262.08552041024,
+      "peak_gb": 7.333488464355469
+     },
+     "compressed": {
+      "cost": 746.8084167759998,
+      "peak_gb": 4.450349181890488,
+      "hmatrix": true
+     }
+    },
+    "cost_source": "stage_work_prior",
+    "exclusions": {},
+    "optimality_guaranteed": false,
+    "admission_budget_gib": 12.99999988079071,
+    "dense_margin_fraction": 0.2,
+    "angle_batch_size": 256,
+    "cost_scope": {
+     "kind": "aggregate_forecast_meshes",
+     "systems": 4,
+     "polynomial_degrees": [
+      2,
+      3
+     ]
+    },
+    "mesh_forecast_scope": {
+     "initial_candidate_unknowns_min": 9712,
+     "initial_candidate_unknowns_max": 14568,
+     "final_size_guaranteed": false,
+     "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+    },
+    "selected": "dense",
+    "retry_order": [],
+    "ranking": {
+     "cost_winner": "dense",
+     "selected": "compressed",
+     "admitted": [
+      "dense",
+      "compressed"
+     ],
+     "budget_gib": 12.99999988079071,
+     "margin_fraction": 0.2,
+     "margin_applied": true,
+     "excluded": {},
+     "dense_preference_applied": false,
+     "dense_preference_enabled": false,
+     "preference_changed_winner": true,
+     "policy": "memory_and_size_v1",
+     "unknowns": 14568,
+     "dense_limit": 10000,
+     "preferred": "compressed"
+    },
+    "reason": "Selected after an admitted backend retry on the adaptive mesh.",
+    "planning_seconds": 1.9810690630000636,
+    "forecast_reused": true,
+    "selection_context": "retained_request_or_batch_preference",
+    "selection_override": {
+     "source": "request_or_batch",
+     "selected": "compressed",
+     "previous_selected": "compressed",
+     "changed": false
+    },
+    "initial_selection": "compressed",
+    "failed_attempts": [
+     {
+      "backend": "compressed",
+      "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   },
+   "angle_batch_size": 256,
+   "failed_backends": [
+    {
+     "backend": "compressed",
+     "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+    }
+   ],
+   "marked_primitives": 3,
+   "indicators_computed": true
+  },
+  {
+   "polynomial_degree": 2,
+   "panels": 2430,
+   "coarsening": 8.0,
+   "nodes": 4860,
+   "seconds": 19.49954264600001,
+   "backend": "dense",
+   "backend_selection": {
+    "requested": "adaptive",
+    "automatic_policy": true,
+    "dense_peak_gib": 2.3582063913345337,
+    "model": "stage_work_v6",
+    "objective": "memory_and_size",
+    "candidates": {
+     "dense": {
+      "cost": 63.80683258,
+      "peak_gb": 2.3582063913345337
+     },
+     "compressed": {
+      "cost": 137.026359784,
+      "peak_gb": 1.6719910502433777,
+      "hmatrix": true
+     }
+    },
+    "cost_source": "stage_work_prior",
+    "exclusions": {},
+    "optimality_guaranteed": false,
+    "admission_budget_gib": 11.751553344726563,
+    "dense_margin_fraction": 0.2,
+    "angle_batch_size": 256,
+    "cost_scope": {
+     "kind": "aggregate_forecast_meshes",
+     "systems": 4,
+     "polynomial_degrees": [
+      2,
+      3
+     ]
+    },
+    "mesh_forecast_scope": {
+     "initial_candidate_unknowns_min": 4860,
+     "initial_candidate_unknowns_max": 7290,
+     "final_size_guaranteed": false,
+     "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+    },
+    "selected": "dense",
+    "retry_order": [
+     "compressed"
+    ],
+    "ranking": {
+     "cost_winner": "dense",
+     "selected": "dense",
+     "admitted": [
+      "dense",
+      "compressed"
+     ],
+     "budget_gib": 11.751553344726563,
+     "margin_fraction": 0.2,
+     "margin_applied": true,
+     "excluded": {},
+     "dense_preference_applied": false,
+     "dense_preference_enabled": false,
+     "preference_changed_winner": false,
+     "policy": "memory_and_size_v1",
+     "unknowns": 7290,
+     "dense_limit": 10000,
+     "preferred": "dense"
+    },
+    "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+    "planning_seconds": 0.8842037409999648,
+    "forecast_reused": true,
+    "selection_context": "retained_request_or_batch_preference",
+    "selection_override": {
+     "source": "request_or_batch",
+     "selected": "dense",
+     "previous_selected": "dense",
+     "changed": false
+    }
+   },
+   "angle_batch_size": 256,
+   "failed_backends": [],
+   "marked_primitives": 0,
+   "indicators_computed": false
+  },
+  {
+   "polynomial_degree": 3,
+   "panels": 2430,
+   "coarsening": 8.0,
+   "nodes": 7290,
+   "seconds": 42.804915577999964,
+   "backend": "dense",
+   "backend_selection": {
+    "requested": "adaptive",
+    "automatic_policy": true,
+    "dense_peak_gib": 2.3582063913345337,
+    "model": "stage_work_v6",
+    "objective": "memory_and_size",
+    "candidates": {
+     "dense": {
+      "cost": 63.80683258,
+      "peak_gb": 2.3582063913345337
+     },
+     "compressed": {
+      "cost": 137.026359784,
+      "peak_gb": 1.6719910502433777,
+      "hmatrix": true
+     }
+    },
+    "cost_source": "stage_work_prior",
+    "exclusions": {},
+    "optimality_guaranteed": false,
+    "admission_budget_gib": 11.751553344726563,
+    "dense_margin_fraction": 0.2,
+    "angle_batch_size": 256,
+    "cost_scope": {
+     "kind": "aggregate_forecast_meshes",
+     "systems": 4,
+     "polynomial_degrees": [
+      2,
+      3
+     ]
+    },
+    "mesh_forecast_scope": {
+     "initial_candidate_unknowns_min": 4860,
+     "initial_candidate_unknowns_max": 7290,
+     "final_size_guaranteed": false,
+     "note": "Initial candidate meshes only; later refinement is admitted again. This is not a likely final-size range."
+    },
+    "selected": "dense",
+    "retry_order": [
+     "compressed"
+    ],
+    "ranking": {
+     "cost_winner": "dense",
+     "selected": "dense",
+     "admitted": [
+      "dense",
+      "compressed"
+     ],
+     "budget_gib": 11.751553344726563,
+     "margin_fraction": 0.2,
+     "margin_applied": true,
+     "excluded": {},
+     "dense_preference_applied": false,
+     "dense_preference_enabled": false,
+     "preference_changed_winner": false,
+     "policy": "memory_and_size_v1",
+     "unknowns": 7290,
+     "dense_limit": 10000,
+     "preferred": "dense"
+    },
+    "reason": "Retained request or batch preference after memory admission. Underlying forecast: Reused the admitted request forecast. Automatic memory-and-size policy selected dense at 7290 unknowns; dense preference is below 10000 unknowns, subject to RAM admission.",
+    "planning_seconds": 0.8842037409999648,
+    "forecast_reused": true,
+    "selection_context": "retained_request_or_batch_preference",
+    "selection_override": {
+     "source": "request_or_batch",
+     "selected": "dense",
+     "previous_selected": "dense",
+     "changed": false
+    }
+   },
+   "angle_batch_size": 256,
+   "failed_backends": [],
+   "marked_primitives": 3,
+   "indicators_computed": true
+  }
+ ],
+ "dense_mesh_rejections": null,
+ "mapped_native_libraries": [
+  "/home/runner/work/20261028_GRIM/20261028_GRIM/stock/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so",
+  "/home/runner/work/20261028_GRIM/20261028_GRIM/stock/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so",
+  "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+  "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so"
+ ],
+ "wall_seconds": 715.9266701319999
+}

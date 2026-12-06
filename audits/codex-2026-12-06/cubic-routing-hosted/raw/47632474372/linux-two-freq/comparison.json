@@ -1,0 +1,151 @@
+{
+  "stock": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4856,
+    "linear_node_count": 14568,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "tree_peak_gib": 8.234367370605469,
+    "seconds": 716.763753351,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.77 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 7.33 GiB; fits the currently estimated 12.51 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 2430,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 2430,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": null
+  },
+  "candidate": {
+    "outcome": "published",
+    "message": null,
+    "panel_count": 4856,
+    "linear_node_count": 14568,
+    "polynomial_degree": 3,
+    "quality_gate": true,
+    "mesh_convergence_certified": true,
+    "tree_peak_gib": 7.9210052490234375,
+    "seconds": 564.102479184,
+    "attempts": [
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [
+          {
+            "backend": "compressed",
+            "reason": "Compressed GMRES did not converge within its cap. Dense override for this mesh at angle batch size 256 is estimated at 3.66 GiB; fits the currently estimated 12.66 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+          }
+        ],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 4856,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": {
+          "source": "quadratic_hierarchical_probe_stall",
+          "selected": "dense",
+          "previous_selected": "compressed",
+          "changed": true
+        },
+        "dense_retry": null
+      },
+      {
+        "degree": 2,
+        "coarsening": 8.0,
+        "panels": 2430,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      },
+      {
+        "degree": 3,
+        "coarsening": 8.0,
+        "panels": 2430,
+        "backend": "dense",
+        "failed": [],
+        "status": null,
+        "override": null,
+        "dense_retry": null
+      }
+    ],
+    "memory_private_peak_GiB": null
+  },
+  "frequency_fields": {
+    "500": {
+      "TE": 0.0,
+      "TM": 0.0
+    },
+    "250": {
+      "TE": 0.0,
+      "TM": 0.0
+    }
+  },
+  "candidate_vs_stock": {
+    "TE": {
+      "max_norm": 0.0,
+      "identical": true
+    },
+    "TM": {
+      "max_norm": 0.0,
+      "identical": true
+    }
+  },
+  "percent_time_saved": 21.29868781077181
+}
