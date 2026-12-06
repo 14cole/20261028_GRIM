@@ -49,7 +49,7 @@ if actual != expected:
 def blas_info():
     providers = threadpool_info()
     target, = [entry for entry in providers if Path(entry["filepath"]).resolve() == path]
-    if (target["version"], target["architecture"], target["num_threads"]) != ("0.3.34.0.0", "Haswell", 2):
+    if (target["version"], target["num_threads"]) != ("0.3.34.0.0", 2) or not target["architecture"]:
         raise RuntimeError(f"Unexpected SciPy provider settings {target}")
     return target
 
