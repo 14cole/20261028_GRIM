@@ -31,7 +31,19 @@ The conda-forge environment pinned NumPy 2.4.6, SciPy 1.17.1 and OpenBLAS 0.3.34
 
 Both 23,319 base-mesh polarizations completed. All 11 archived stage fields matched at the same mesh digests, with maximum complex error 3.60e-15 of peak. The 34,966-unknown fine reference then declined with a controlled MemoryError (18.85 GiB needed, 13 GiB requested and 12.85 GiB usable under live memory pressure). The monitored runner ended normally in 2,913 s with 10.19 GiB peak RSS. This certified request did not publish a final field. A separate funded 4,228-panel quadratic TE case published; its peak-normalized difference was 1.43e-15 and its residual was 2.74e-15.
 
-The original CI status is red because the harness expected the literal string `13.00 GiB` in the refusal. Live admission reduced the available limit. The child's exit record, actual refusal and independent offline field comparison establish the numerical outcome. Original job status and logs were retained. The package-managed environment also changes how NumPy, SciPy and the main BLAS libraries are built, so this comparison does not isolate an upstream OpenBLAS source change.
+The original CI status is red because the harness expected the literal string `13.00 GiB` in the refusal. Live admission reduced the available limit. The child's exit record, actual refusal and independent offline field comparison establish the numerical outcome. Original job status and logs were retained. On the same Intel Xeon 8573C and Haswell/two-thread dispatch where the wheel candidate failed, the managed Linux build then published both fields through the public specified-mesh solver. The mesh digest and both 23,319-unknown LU returns matched. Against the archived fields, TE differed by 1.34e-15 and TM by 1.32e-15 of peak. The maximum residual was 3.00e-15. The solve took 1,647.9 s and peaked at 8.89 GiB. Its positive algebraic gate and explicit single-mesh status distinguish this actual publication from the certified request's intermediate base fields. Data are in `results/managed-linux-funded/`.
+
+The package-managed environment also changes how NumPy, SciPy and the main BLAS libraries are built, so this comparison does not isolate an upstream OpenBLAS source change.
+
+## Managed desktop checks
+
+All 121 repository GHOST tests passed on fresh Linux and Windows runners. On Linux the suite used the pinned desktop environment, the four shipped native library manifests/exports were verified, a numerical check exercised the native 2-D and body-of-revolution kernels, and the GRIM/GHOST interface opened and closed in offscreen mode. The bare Ubuntu runner needed the standard Qt graphics runtime, including EGL.
+
+On a native Windows AMD EPYC 7763, a 3 GHz lossy magnetic pentagon certified on a 606-panel mesh. All 180 complex angles agreed with the stock distribution to 1.34e-15 TE and 2.38e-15 TM of peak, with both native GHOST far/table DLLs active. The managed provider selected Zen on this job. Its `_flapack.pyd` imports complex LU through `liblapack.dll`, which forwards it to a separate `openblas.dll`; the runtime check verified the actual DLL export and hash. These tests use the managed Windows Python 3.11 desktop lock; the primary Linux matched case used Python 3.13.18.
+
+The original project bootstrap uses a pip-managed `.venv`. Installing a separate provider alongside the existing SciPy wheel does not change where SciPy resolves LU. The managed environment uses distinct NumPy and SciPy builds as well as OpenBLAS. Project-wide adoption entails an installer and launcher decision, plus distribution testing on physical machines. The Linux native manifest also sets a glibc 2.35 minimum.
+
+Linux managed evidence: `codex/ghost-openblas034-conda-2026-12-06`, commit `08ebfc9`, `audits/codex-2026-12-06/openblas034-conda/REPORT.md`. [Package locks, runtime bindings, suite and raw solves](https://github.com/14cole/20261028_GRIM/tree/08ebfc9/audits/codex-2026-12-06/openblas034-conda)
 
 ## Independent funded numerical control
 

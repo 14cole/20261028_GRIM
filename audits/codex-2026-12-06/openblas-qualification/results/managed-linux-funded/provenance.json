@@ -1,0 +1,97 @@
+{
+  "cpu": [
+    {
+      "field": "Architecture:",
+      "data": "x86_64"
+    },
+    {
+      "field": "CPU(s):",
+      "data": "5"
+    },
+    {
+      "field": "On-line CPU(s) list:",
+      "data": "0-4"
+    },
+    {
+      "field": "Vendor ID:",
+      "data": "GenuineIntel"
+    },
+    {
+      "field": "Model name:",
+      "data": "INTEL(R) XEON(R) PLATINUM 8573C"
+    },
+    {
+      "field": "Thread(s) per core:",
+      "data": "1"
+    },
+    {
+      "field": "Core(s) per socket:",
+      "data": "5"
+    },
+    {
+      "field": "Socket(s):",
+      "data": "1"
+    }
+  ],
+  "node": "same Linux Xeon Platinum 8573C as original local wheel qualification",
+  "kernel": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "product": "b541b71c123facdc9b9462f5c527c8d6d955cf3b",
+  "python": "3.13.18 | packaged by conda-forge | (main, Nov 27 2026, 04:06:01) [GCC 15.3.0]",
+  "scipy": "1.17.1",
+  "numpy": "2.4.6",
+  "binding": {
+    "event": "verified_provider",
+    "seconds": 0.04667199599498417,
+    "dladdr": "/tmp/ghost-ob34-provenance/pkg-workspace/.pixi/envs/default/lib/libopenblasp-r0.3.34.so",
+    "sha256": "f1424288e9ac125331102c0150b66fbd244560987779552e0e97d5cfd9de572b",
+    "pid": 30354,
+    "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.13.18 | packaged by conda-forge | (main, Nov 27 2026, 04:06:01) [GCC 15.3.0]",
+    "scipy": "1.17.1",
+    "numpy": "2.4.6",
+    "pools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 2,
+        "prefix": "libopenblas",
+        "filepath": "/tmp/ghost-ob34-provenance/pkg-workspace/.pixi/envs/default/lib/libopenblasp-r0.3.34.so",
+        "version": "0.3.34",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      }
+    ],
+    "cpus": [
+      0,
+      1
+    ],
+    "blas": {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 2,
+      "prefix": "libopenblas",
+      "filepath": "/tmp/ghost-ob34-provenance/pkg-workspace/.pixi/envs/default/lib/libopenblasp-r0.3.34.so",
+      "version": "0.3.34",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    }
+  },
+  "inputs": {
+    "/tmp/ghost-ob34-review/audits/codex-2026-12-06/openblas-qualification/funded.py": "1a27ebb03d053498bb91b5b6bae10ca127bddbd6d0191ca457ff13a6cda2c794",
+    "/tmp/ghost-ob34-review/audits/codex-2026-12-06/openblas-qualification/reference/case.geo": "d1b820a1edba16ecb28602fc42e0b2a37c56a800adf99558921c552080022e12",
+    "/tmp/ghost-ob34-review/audits/codex-2026-12-06/openblas-qualification/reference/dense.p1.dense.TE.23319.npz": "d1310e0f45869acd7e44975733f021e36df07a160a9e3f251cef877c8bf8b085",
+    "/tmp/ghost-ob34-review/audits/codex-2026-12-06/openblas-qualification/reference/dense.p1.dense.TM.23319.npz": "75096fc4c260d09c81e0eef3c1f2115cef2eeda1459783bbf4bb942c8eabfc3d",
+    "/tmp/ghost-ob34-conda-review/audits/codex-2026-12-06/openblas034-conda/qualified_run.py": "54ad2c5f3319ef0791602b75b3562563ad08e1686eb981732ee3dc726855acd0",
+    "/tmp/ghost-ob34-linux/tools/measure.py": "665e737c2992e861a4213a605bb426911822f892c72e54bacec9deb58c872822"
+  },
+  "grant_GiB": 13,
+  "mesh": "certified request base mesh; run as fixed P1 specified survey",
+  "mesh_digest": "878f141c41918e6bed97fc7220d6c6b977fa0bf020eb45970793e861e5ceb930",
+  "expected_angles": 180,
+  "expected_polarizations": [
+    "TE",
+    "TM"
+  ],
+  "scoring_requirements": "Both 180-element complex fields, peak-normalized error <= 1e-9 vs pinned reference, residual < 1e-10, passed quality, both real 23319-order LU returns",
+  "cgroup_memory_limit": "17179869184"
+}
