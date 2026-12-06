@@ -1,0 +1,59 @@
+name: Managed Linux GHOST desktop suite
+on:
+  push:
+    branches: [codex/ghost-openblas034-conda-2026-12-06]
+    paths: ['.github/workflows/ghost-openblas034-conda-suite.yml']
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      QT_QPA_PLATFORM: offscreen
+      STUDY: audits/codex-2026-12-06/openblas034-conda
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            GRIM_Backend
+            tools/GHOST
+            audits/codex-2026-12-06/openblas034-conda
+      - name: Install exact desktop lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:tools/GHOST)" = 9e4f27adb6aaedc7ba49cf00264ce46b7fce9eb5
+          test -s airfoil.geo
+          mkdir -p "$RUNNER_TEMP/results" "$RUNNER_TEMP/pixi-bin" "$RUNNER_TEMP/qt"
+          chmod 700 "$RUNNER_TEMP/qt"
+          echo "XDG_RUNTIME_DIR=$RUNNER_TEMP/qt" >> "$GITHUB_ENV"
+          lscpu -J > "$RUNNER_TEMP/results/lscpu.json"
+          ldd --version | head -1 > "$RUNNER_TEMP/results/glibc.txt"
+          free -b > "$RUNNER_TEMP/results/free.txt"
+          git rev-parse HEAD:tools/GHOST > "$RUNNER_TEMP/results/product-tree.txt"
+          curl -fsSL --retry 3 https://github.com/prefix-dev/pixi/releases/download/v0.86.0/pixi-x86_64-unknown-linux-musl.tar.gz -o "$RUNNER_TEMP/pixi-bin/pixi.tar.gz"
+          cd "$RUNNER_TEMP/pixi-bin"
+          echo '2cc953162d7e5d2023d2063743c7c7a1a1f3230d603e25203943246309803479  pixi.tar.gz' | sha256sum --check
+          tar xzf pixi.tar.gz
+          ./pixi install --locked --manifest-path "$GITHUB_WORKSPACE/$STUDY/desktop/3.13/pixi.toml"
+      - name: Run all GHOST tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$STUDY/desktop/3.13/.pixi/envs/default/bin/python" "$STUDY/desktop_suite.py" . "$RUNNER_TEMP/results/suite.json" 2>&1 | tee "$RUNNER_TEMP/results/suite.log"
+      - name: Verify compiled libraries and GRIM desktop launch
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$STUDY/desktop/3.13/.pixi/envs/default/bin/python" tools/GHOST/verify_macos_native.py --gui-smoke 2>&1 | tee "$RUNNER_TEMP/results/native.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: managed-desktop-suite
+          path: ${{ runner.temp }}/results
+          retention-days: 14
