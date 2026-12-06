@@ -1,0 +1,43 @@
+name: Claude audit - pure SciPy LU witness for the 15 GHz forced-Dense crash
+# Research only. No GHOST code: random complex matrices through scipy.linalg.lu_factor (and NumPy's OpenBLAS for comparison).
+on:
+  push:
+    branches: [claude/stoic-johnson-3i6k4f]
+    paths: ['.github/workflows/claude-channel15-lu-witness.yml']
+permissions:
+  contents: read
+jobs:
+  lu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: scipy-23319-t4-a, mode: scipy, n: 23319, threads: 4, reps: 7}
+          - {name: scipy-23319-t4-b, mode: scipy, n: 23319, threads: 4, reps: 7}
+          - {name: scipy-23319-t2, mode: scipy, n: 23319, threads: 2, reps: 5}
+          - {name: numpy64-23319-t4, mode: numpy64, n: 23319, threads: 4, reps: 7}
+          - {name: scipy-17799-t4, mode: scipy, n: 17799, threads: 4, reps: 10}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 threadpoolctl
+      - name: LU witness ${{ matrix.name }}
+        run: |
+          set +e
+          A=audits/claude-2026-12-06/channel15-dense-crash
+          sudo apt-get install -y gdb >/dev/null 2>&1 || true
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core|L1d|L2|L3'; free -m | head -2
+          OPENBLAS_NUM_THREADS=${{ matrix.threads }} python $A/blasinfo.py
+          sudo mkdir -p /mnt/cores && sudo chmod 1777 /mnt/cores && sudo sysctl -w kernel.core_pattern=/mnt/cores/core.%e.%p
+          ulimit -c unlimited
+          python $A/lu_witness.py ${{ matrix.mode }} ${{ matrix.n }} ${{ matrix.threads }} ${{ matrix.reps }}
+          for c in /mnt/cores/core.*; do
+            [ -f "$c" ] || continue
+            echo "@@@@ GDB $c"; gdb -q -batch -ex 'set pagination off' -ex 'bt 14' -ex 'info registers rip rsi rdi rdx rcx' -ex 'x/6i $pc' -ex 'thread apply all bt 8' "$(python -c 'import sys;print(sys.executable)')" "$c" 2>&1 | grep -v '^\[New LWP' | head -150
+            rm -f "$c"
+          done
+          exit 0
