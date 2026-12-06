@@ -51,3 +51,9 @@ To reproduce from the repository root, with `D=audits/codex-2026-12-06/degree-di
     done
 
 The per-mode arrays, probe traces, metadata and external RSS are in `results/channel15_fixed`. The physical backward error recorded by the observer is a lower bound on the maximum of the physical and dimensionless errors used by the full hierarchical solver. The successful channel checked both.
+
+## Complete job on the same channel at 14.8 GHz
+
+The full request certified at 5,854 cubic panels (17,562 unknowns), with complex mesh change 6.10e-5 and 0.00706 dB. The 180 final fields per channel were bit-identical between Automatic and forced Dense. Automatic took 716.5 s and 9.16 GiB; forced Dense took 418.8 s and 10.07 GiB. On the original 4,170 panels Compressed solved TE but stalled in the TM condition probe at both P2 and P3; after refinement the Compressed P3 TE probe stalled. All three steps completed through Dense. These are complete fresh jobs, one timing per mode.
+
+The original cubic TE channel reached a physical adjoint-probe error of 1.945e-3 before correction, 6.860e-4 after one correction and 2.172e-16 at convergence. Its 180 Compressed fields agreed with independently forced Dense on the identical mesh to 3.898e-13 of the peak. TE passed on the same mesh on which TM stalled. See `results/channel148` for traces, per-degree fields and the final fields.
