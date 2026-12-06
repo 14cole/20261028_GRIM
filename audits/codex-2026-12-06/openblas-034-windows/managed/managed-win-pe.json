@@ -1,0 +1,75 @@
+{
+  "source": {
+    "libblas-3.11.0-12_h0adab6e_openblas.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libblas-3.11.0-12_h0adab6e_openblas.conda",
+      "sha256": "e019adbf481a7b84de39b535a9dd4beafcb2afad772a5f34d7bf6b360d90e9ee"
+    },
+    "liblapack-3.11.0-12_hd232482_openblas.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/win-64/liblapack-3.11.0-12_hd232482_openblas.conda",
+      "sha256": "2cd61d177472f91a50087c07a44609086fc3aa5f18b7b4c49f3bb487117fa2b9"
+    },
+    "libopenblas-0.3.34-pthreads_h952cde7_2.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/win-64/libopenblas-0.3.34-pthreads_h952cde7_2.conda",
+      "sha256": "138056f68cf8f92cb1830fe1ed950d70856cc840f5f4b2569f9e849cb109bf7e"
+    },
+    "scipy-1.17.1-py311h9c22a71_1.conda": {
+      "url": "https://conda.anaconda.org/conda-forge/win-64/scipy-1.17.1-py311h9c22a71_1.conda",
+      "sha256": "668cfbfb7960df5fff0e2db2677eb00d9e02ee1ce63cc9b1c985d782dacab2fe"
+    }
+  },
+  "files": {
+    "Library/bin/libblas.dll": {
+      "sha256": "44b74bd6f3693979a5d774154a74dc82aefee736a1b6b6457dc57ab6c6c904ac",
+      "imports": {
+        "KERNEL32.dll": []
+      },
+      "exports": {}
+    },
+    "Library/bin/liblapack.dll": {
+      "sha256": "efcef2b6df6cc9d67291a8625fc2e35419b10648b6744a2526e661fe56cacad9",
+      "imports": {
+        "KERNEL32.dll": []
+      },
+      "exports": {
+        "zgetrf_": "openblas.dll.zgetrf_"
+      }
+    },
+    "Library/bin/openblas.dll": {
+      "sha256": "d0073463ce449d6bb4a3f720b1ebf8a858b49ca2e376271585a7f75f6a1795d8",
+      "imports": {
+        "KERNEL32.dll": [],
+        "VCRUNTIME140.dll": [],
+        "api-ms-win-crt-stdio-l1-1-0.dll": [],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [],
+        "api-ms-win-crt-string-l1-1-0.dll": [],
+        "api-ms-win-crt-convert-l1-1-0.dll": [],
+        "api-ms-win-crt-heap-l1-1-0.dll": [],
+        "api-ms-win-crt-environment-l1-1-0.dll": [],
+        "api-ms-win-crt-math-l1-1-0.dll": []
+      },
+      "exports": {
+        "openblas_get_config": null,
+        "openblas_get_corename": null,
+        "openblas_get_num_threads": null,
+        "openblas_get_num_threads_": null,
+        "zgetrf_": null
+      }
+    },
+    "lib/site-packages/scipy/linalg/_flapack.cp311-win_amd64.pyd": {
+      "sha256": "c024a1813a1e3a799ec221baba1f9ab0a5575a5ec7625eec44a0447e40cefd8e",
+      "imports": {
+        "liblapack.dll": [
+          "zgetrf_"
+        ],
+        "python311.dll": [],
+        "KERNEL32.dll": [],
+        "VCRUNTIME140.dll": [],
+        "api-ms-win-crt-stdio-l1-1-0.dll": [],
+        "api-ms-win-crt-math-l1-1-0.dll": [],
+        "api-ms-win-crt-runtime-l1-1-0.dll": [],
+        "api-ms-win-crt-string-l1-1-0.dll": []
+      },
+      "exports": {}
+    }
+  }
+}
