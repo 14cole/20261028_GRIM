@@ -1,0 +1,87 @@
+{
+  "geometry": "chevron.geo",
+  "degree": 2,
+  "GHz": 410.0,
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "subblocks": [
+    {
+      "stage": "left",
+      "size": 4824,
+      "raw": {
+        "norm1": 0.006346486241326513,
+        "rcond1": 1.8291213482978277e-12
+      },
+      "scaled": {
+        "norm1": 115.95629881235513,
+        "rcond1": 1.6852704387101337e-12
+      },
+      "seconds": 5.048648847999999
+    },
+    {
+      "stage": "right",
+      "size": 4824,
+      "raw": {
+        "norm1": 0.0038536867028326283,
+        "rcond1": 1.2338147648610589e-10
+      },
+      "scaled": {
+        "norm1": 71.26131071784746,
+        "rcond1": 1.1108020004586023e-10
+      },
+      "seconds": 5.123876331000005
+    },
+    {
+      "stage": "left_left",
+      "size": 2412,
+      "raw_cond2": 25078287.781293947,
+      "sigma_min": 7.453387366640072e-12,
+      "sigma_max": 0.0001869181933260604,
+      "raw": {
+        "norm1": 0.003357014133339037,
+        "rcond1": 1.1047813851165721e-09
+      },
+      "scaled": {
+        "norm1": 61.29861509842527,
+        "rcond1": 1.0435594701117616e-09
+      },
+      "seconds": 4.4328099330000015
+    },
+    {
+      "stage": "left_right",
+      "size": 2412,
+      "raw": {
+        "norm1": 0.0033570111187032773,
+        "rcond1": 1.1089023063149233e-09
+      },
+      "scaled": {
+        "norm1": 61.298552299418304,
+        "rcond1": 1.047635810427897e-09
+      },
+      "seconds": 0.8746117240000046
+    },
+    {
+      "stage": "outer_quarters",
+      "size": 4824,
+      "raw": {
+        "norm1": 0.004300532023814492,
+        "rcond1": 3.788017531525668e-15
+      },
+      "scaled": {
+        "norm1": 79.45682537159132,
+        "rcond1": 3.371039410375997e-15
+      },
+      "seconds": 5.046927889999992
+    }
+  ],
+  "coarsening": 8.0,
+  "n": 9648,
+  "oracle": "PreparedOracle",
+  "oracle_kind": null,
+  "label": "multi-region indirect system",
+  "seconds_to_operator": 54.59823092799999,
+  "completed": true,
+  "seconds": 75.14981759499999,
+  "peak_rss_mib": 2243.4921875
+}

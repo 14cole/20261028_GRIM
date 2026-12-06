@@ -1,0 +1,87 @@
+{
+  "geometry": "strip_0.geo",
+  "degree": 3,
+  "GHz": 382.0,
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "subblocks": [
+    {
+      "stage": "left",
+      "size": 7278,
+      "raw": {
+        "norm1": 0.002934091521309991,
+        "rcond1": 6.006194877668299e-18
+      },
+      "scaled": {
+        "norm1": 39.0138540020524,
+        "rcond1": 6.158800725234121e-18
+      },
+      "seconds": 11.975752631999995
+    },
+    {
+      "stage": "right",
+      "size": 7278,
+      "raw": {
+        "norm1": 0.0029340915213100305,
+        "rcond1": 1.8566624478759944e-17
+      },
+      "scaled": {
+        "norm1": 39.013854002053435,
+        "rcond1": 1.8358882845444318e-17
+      },
+      "seconds": 11.935068639000008
+    },
+    {
+      "stage": "left_left",
+      "size": 3639,
+      "raw_cond2": 1261375549882.9185,
+      "sigma_min": 1.5543572314440467e-16,
+      "sigma_max": 0.00019606282075272253,
+      "raw": {
+        "norm1": 0.0022864591754136513,
+        "rcond1": 3.9924884709933977e-14
+      },
+      "scaled": {
+        "norm1": 30.706842951720954,
+        "rcond1": 3.1086148246349784e-14
+      },
+      "seconds": 15.400066276000004
+    },
+    {
+      "stage": "left_right",
+      "size": 3639,
+      "raw": {
+        "norm1": 0.00156784711715369,
+        "rcond1": 2.0007143491809724e-12
+      },
+      "scaled": {
+        "norm1": 20.46097657081532,
+        "rcond1": 1.6378633088538664e-12
+      },
+      "seconds": 1.9381115260000001
+    },
+    {
+      "stage": "outer_quarters",
+      "size": 7278,
+      "raw": {
+        "norm1": 0.0024269000184398764,
+        "rcond1": 9.444014989422308e-14
+      },
+      "scaled": {
+        "norm1": 32.568321080738954,
+        "rcond1": 7.357564960373093e-14
+      },
+      "seconds": 12.381094809999993
+    }
+  ],
+  "coarsening": 8.0,
+  "n": 14556,
+  "oracle": "PreparedOracle",
+  "oracle_kind": null,
+  "label": "multi-region indirect system",
+  "seconds_to_operator": 50.931551442,
+  "completed": true,
+  "seconds": 104.59200725,
+  "peak_rss_mib": 3158.9765625
+}

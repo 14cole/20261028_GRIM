@@ -1,0 +1,87 @@
+{
+  "geometry": "diel_auto.geo",
+  "degree": 2,
+  "GHz": 100.0,
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "subblocks": [
+    {
+      "stage": "left",
+      "size": 4768,
+      "raw": {
+        "norm1": 9.98599073739285,
+        "rcond1": 7.18040005606634e-15
+      },
+      "scaled": {
+        "norm1": 166.275618004043,
+        "rcond1": 1.1080962865443943e-12
+      },
+      "seconds": 4.684125870000003
+    },
+    {
+      "stage": "right",
+      "size": 4768,
+      "raw": {
+        "norm1": 10.520912372181211,
+        "rcond1": 2.9859969757027134e-14
+      },
+      "scaled": {
+        "norm1": 168.34579782394735,
+        "rcond1": 1.6442970476858084e-11
+      },
+      "seconds": 4.663126419000008
+    },
+    {
+      "stage": "left_left",
+      "size": 2384,
+      "raw_cond2": 3633000549255.0107,
+      "sigma_min": 2.527083424504364e-13,
+      "sigma_max": 0.9180895469237588,
+      "raw": {
+        "norm1": 6.299780834847711,
+        "rcond1": 3.199315704987173e-14
+      },
+      "scaled": {
+        "norm1": 101.58932165112338,
+        "rcond1": 2.0423417995550297e-07
+      },
+      "seconds": 4.2802029540000035
+    },
+    {
+      "stage": "left_right",
+      "size": 2384,
+      "raw": {
+        "norm1": 5.845228506745527,
+        "rcond1": 1.8550909220546432e-14
+      },
+      "scaled": {
+        "norm1": 92.03584448997967,
+        "rcond1": 3.0368119954828178e-12
+      },
+      "seconds": 0.7793521229999953
+    },
+    {
+      "stage": "outer_quarters",
+      "size": 4768,
+      "raw": {
+        "norm1": 8.718420308026767,
+        "rcond1": 2.3117521138498705e-14
+      },
+      "scaled": {
+        "norm1": 149.22960170097565,
+        "rcond1": 1.5282510717189988e-09
+      },
+      "seconds": 4.641377417000001
+    }
+  ],
+  "coarsening": 8.0,
+  "n": 9536,
+  "oracle": "NativeOracle",
+  "oracle_kind": "dielectric",
+  "label": "dielectric combined-potential system",
+  "seconds_to_operator": 24.287744855000007,
+  "completed": true,
+  "seconds": 43.355656579000005,
+  "peak_rss_mib": 1740.15625
+}
