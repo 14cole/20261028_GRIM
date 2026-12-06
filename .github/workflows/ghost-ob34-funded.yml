@@ -2,7 +2,7 @@ name: GHOST funded Dense dependency qualification
 on:
   push:
     branches: [codex/ghost-openblas-qualification-2026-12-06]
-    paths: ['.github/workflows/ghost-ob34-funded.yml']
+    paths: ['.github/workflows/ghost-ob34-funded.yml', 'audits/codex-2026-12-06/openblas-qualification/funded.py']
 permissions:
   contents: read
 jobs:
