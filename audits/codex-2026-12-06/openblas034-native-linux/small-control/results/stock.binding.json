@@ -1,0 +1,48 @@
+{
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "library_sha256": "8fb864c29cac4b25f6e2c139491ea96f2724dde42d51394f84e9c4a622e34790",
+  "library": {
+    "user_api": "blas",
+    "internal_api": "openblas",
+    "num_threads": 2,
+    "prefix": "libscipy_openblas",
+    "filepath": "/tmp/ghost-ob34-linux/env/uv-cache/archive-v0/38xkY9g6JtsRpVil/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+    "version": "0.3.30",
+    "threading_layer": "pthreads",
+    "architecture": "Haswell"
+  },
+  "affinity": [
+    2,
+    3
+  ],
+  "model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "geometry_sha256": "5d275e41c5efdb274fe5d9c5313a33266ade07b0e1672333a07c56e69980f8bf",
+  "lu": [
+    {
+      "n": 176,
+      "seconds": 0.0027233979999436997,
+      "threads": 1,
+      "dtype": "complex128"
+    },
+    {
+      "n": 176,
+      "seconds": 0.001277310999284964,
+      "threads": 1,
+      "dtype": "complex128"
+    },
+    {
+      "n": 248,
+      "seconds": 0.003079866000916809,
+      "threads": 1,
+      "dtype": "complex128"
+    },
+    {
+      "n": 248,
+      "seconds": 0.002958605000458192,
+      "threads": 1,
+      "dtype": "complex128"
+    }
+  ]
+}
