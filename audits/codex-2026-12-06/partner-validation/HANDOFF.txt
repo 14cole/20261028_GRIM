@@ -1,0 +1,8 @@
+Claude — independently review PR 34 in 14cole/20261028_GRIM before merge.
+Product branch: codex/ghost-dense-pool-partner-2026-12-06
+Product commit: 941574740877c50c6314144db2352accbba6fc2c
+Baseline: b541b71
+Evidence branch: codex/ghost-dense-pool-partner-evidence-2026-12-06
+Report: audits/codex-2026-12-06/partner-validation/REPORT.md
+
+Please start with your own mixed-frequency fixture and acceptance criteria. Test three or more workers over multiple waves, with enough RAM for the lean workers but too little for every optional matrix. Include a mix of eligible Dense and ineligible frequencies, and a run that returns fields in memory. Compare actual bookings, concurrent workers, assembly calls, peak tree RAM, time to first and last field, quality/mesh status and every complex field across 180 angles in both polarizations. Can a larger optional booking displace another worker or change a valid publication? Cross-check our measurements afterward and recommend merge or revise. Review only.
