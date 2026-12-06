@@ -1,0 +1,844 @@
+[
+  {
+    "exponent": 9,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 949411764.7058823,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.6705575132685575e-07,
+          1.3308353644852061e-14,
+          5.1194797514933733e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          1.145029349653795e-07,
+          1.2171004689274992e-14,
+          4.818491366865513e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.3575400472006885e-07,
+          1.3762599988728175e-14,
+          5.799068647025552e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          1.0799808156003623e-07,
+          3.0645141601873865e-14,
+          4.8367255029007024e-17
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          8.672747819214423e-08,
+          7.767943309475333e-15,
+          6.766661351645845e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 1.401901903822222e-16,
+    "exact_backward_error": 6.4049935436155e-17,
+    "condition_estimate": 1.0000000024103382,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 6.564625761322491e-17
+  },
+  {
+    "exponent": 10,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 9494117647.058825,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          2.0275885406433052e-06,
+          4.483326479063155e-12,
+          5.7676589982288406e-18
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          9.267492872771014e-07,
+          2.577919454228573e-12,
+          4.818491366865513e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          2.1636844024344094e-06,
+          1.1220847488582218e-11,
+          1.0128226903086073e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          1.7317426642743572e-06,
+          3.909618555861271e-12,
+          4.725842266072575e-17
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          5.286287747633964e-07,
+          1.0816482166992885e-12,
+          6.766661351645845e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 1.4019019035783634e-16,
+    "exact_backward_error": 6.404993543008171e-17,
+    "condition_estimate": 1.0000000002410334,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 6.497698318356032e-17
+  },
+  {
+    "exponent": 11,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 94941176470.58824,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          9.250016111369657e-06,
+          1.3267461127133574e-10,
+          1.1377673428278985e-15
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          8.181068385150809e-06,
+          9.559915434170406e-11,
+          2.040969638508075e-15
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          2.1634614662303454e-06,
+          2.5798461638127673e-11,
+          5.79910989780938e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          8.080864069148576e-06,
+          9.467490290419501e-11,
+          2.149945583134545e-15
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          3.758973549818329e-06,
+          4.36857414700161e-11,
+          1.855206520008138e-15
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 3.3258257592504676e-15,
+    "exact_backward_error": 1.8094106758826508e-15,
+    "condition_estimate": 1.0000000000241032,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 1.855206520008138e-15
+  },
+  {
+    "exponent": 12,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 949411764705.8824,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          5.805264876781845e-05,
+          1.1227724816448584e-08,
+          1.6464678939997517e-12,
+          2.0186792320209702e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          5.528351238748342e-05,
+          9.172714474282016e-09,
+          9.434619915130852e-13,
+          9.349246523159212e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          6.923076628697411e-05,
+          3.2036053683489513e-09,
+          5.316841661536845e-13,
+          1.0687063272187187e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          5.450479233616834e-05,
+          9.254267739076532e-09,
+          7.23422983543531e-13,
+          9.349246523159212e-17
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          6.355822879110456e-05,
+          1.041037550084029e-08,
+          1.3502205623962732e-12,
+          9.189133085927727e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 3.1347479541275946e-16,
+    "exact_backward_error": 8.787578643690791e-17,
+    "condition_estimate": 1.0000000000024103,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 9.189133085927727e-17
+  },
+  {
+    "exponent": 13,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 9494117647058.824,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.00024731676445926393,
+          2.333557231129061e-07,
+          2.5254602450412243e-10,
+          6.429107814143644e-13
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.00024731676445926393,
+          2.333557231129061e-07,
+          2.5254602450412243e-10,
+          6.429107814143644e-13,
+          9.318795553518055e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.0010333174664995315,
+          1.2561284136478766e-06,
+          1.812208337719777e-09,
+          2.140879911720505e-12,
+          1.3491775827223436e-15
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.0014835028338893092,
+          2.1270736645506816e-06,
+          2.9039073069724933e-09,
+          3.2248007050802082e-12,
+          6.716736725446081e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.0007653324954437503,
+          7.365681232460318e-07,
+          1.027353681101783e-09,
+          1.5482534673485553e-12,
+          4.0199721644740216e-15,
+          1.4521459653003762e-15
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          0.0007024957888180811,
+          7.045970794938105e-07,
+          9.54633551799444e-10,
+          1.3456094033501114e-12,
+          7.992954186661495e-16
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 1.8224724746166836e-15,
+    "exact_backward_error": 7.565742881773767e-16,
+    "condition_estimate": 1.0000000000002427,
+    "factorizations": 2,
+    "gmres_columns": 0,
+    "sampled_error": 7.992954186661495e-16
+  },
+  {
+    "exponent": 14,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 94941176470588.23,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.020118529831151744,
+          0.0005584438134022,
+          1.3956303505187777e-05,
+          3.450593622517016e-07
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.020118529831151744,
+          0.0005584438134022,
+          1.3956303505187777e-05,
+          3.450593622517016e-07,
+          7.97279437570098e-09,
+          1.1230568572916061e-10,
+          1.7091188174325665e-12,
+          5.985696585846018e-14,
+          1.3708029941080048e-15
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.014605743022719476,
+          0.00025678291745034654,
+          6.0338366855713e-06,
+          1.241650737950038e-07,
+          3.743892177521523e-09,
+          5.517665176825761e-11,
+          1.0666476859247407e-12,
+          3.0179447515327737e-14,
+          5.163290154348816e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.01773969336748115,
+          0.000491075834997638,
+          1.1629068253682293e-05,
+          4.7655739890618593e-07,
+          5.678255983236008e-09,
+          1.2165819332355943e-10,
+          1.3755879566603095e-12,
+          2.833546562542721e-14,
+          3.360386254978856e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.010114645532588718,
+          0.0002567829174600057,
+          5.83635482891001e-06,
+          1.4789221188924545e-07,
+          3.336766983637187e-09,
+          1.339293646202294e-10,
+          4.3313338573459944e-12,
+          1.3226657971128563e-13,
+          2.62906002973427e-15
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          0.015072846069368108,
+          0.0003662206961317639,
+          1.0470293040785503e-05,
+          8.022852964685174e-08,
+          3.3390142678467387e-09,
+          8.062508850825997e-11,
+          3.425920278072454e-12,
+          4.096331735178653e-14,
+          1.3194989635709397e-15
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 2.3216189690909666e-15,
+    "exact_backward_error": 1.2489737408734358e-15,
+    "condition_estimate": 1.000000000000024,
+    "factorizations": 2,
+    "gmres_columns": 0,
+    "sampled_error": 1.3194989635709397e-15
+  },
+  {
+    "exponent": 15,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 949411764705882.4,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.03805418741310723,
+          0.012283893742195948,
+          0.002807665807080812,
+          0.0003217961671922406
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.03805418741310723,
+          0.012283893742195948,
+          0.002807665807080812,
+          0.0003217961671922406,
+          8.888914463895261e-05,
+          1.2114165726421145e-05,
+          1.5903232435591243e-06,
+          3.12436506288657e-08,
+          8.008935484268413e-09,
+          1.455268176852187e-09,
+          1.455268176852187e-09,
+          1.4788937835080692e-10,
+          1.1811589173427205e-11,
+          2.2815687782409026e-12,
+          5.939155059566428e-13,
+          4.234030542569671e-14,
+          5.139336543543834e-15,
+          5.967325965905827e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.11480152805949442,
+          0.01460574302272411,
+          0.004241804897002962,
+          0.0005376311387919016,
+          0.00012605720469346064,
+          2.7829852230015606e-05,
+          7.40801860024084e-06,
+          1.9856739430714374e-07,
+          1.922633120389247e-08,
+          2.326572249261584e-09,
+          2.326572249261584e-09,
+          3.811825916695982e-10,
+          1.3691239285168113e-11,
+          1.7891586826349193e-12,
+          2.1776207553543174e-13,
+          1.2871034208999767e-14,
+          1.6893848525795586e-15
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.047264838266591565,
+          0.0018767204214707779,
+          0.0003461538288439353,
+          5.248430547929272e-05,
+          2.0326846926207885e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          0.09282153628941564,
+          0.011873007073642913,
+          0.0011005190192651107,
+          0.000299773524155857,
+          2.7128643648688504e-05,
+          3.149265405138818e-06,
+          4.815846101693256e-07,
+          1.3544285790197e-07,
+          2.4599339206640513e-08,
+          6.292285747856803e-09,
+          6.292285747856803e-09,
+          1.5359531126725156e-09,
+          2.8606373628767933e-10,
+          1.692983865845767e-11,
+          5.427086011899441e-12,
+          5.091511473458115e-13,
+          1.283864668117279e-13,
+          8.57356639871954e-15,
+          1.3882922792572327e-15
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          0.09190916957912022,
+          0.01904109721614538,
+          0.004558133743689655,
+          0.000906872553528881,
+          0.00010231293602950101,
+          5.052125611677047e-06,
+          1.1486193865031686e-06,
+          1.672942787120094e-07,
+          1.7360493873356153e-08,
+          1.8834688382601456e-09,
+          1.8834688382601456e-09,
+          2.300684976655384e-10,
+          2.1039953306343898e-11,
+          4.0132658367619945e-12,
+          1.2980220868119648e-13,
+          1.6594083468943056e-14,
+          3.1060642298290963e-15,
+          1.2116011397863895e-15
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 2.552077610684427e-15,
+    "exact_backward_error": 1.1816927191637707e-15,
+    "condition_estimate": 1.0000000000000024,
+    "factorizations": 2,
+    "gmres_columns": 10,
+    "sampled_error": 1.2116011397863895e-15
+  },
+  {
+    "exponent": 16,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 9494117647058824.0,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.49747295287580723,
+          0.9893756548411816,
+          0.9893756548411816,
+          0.4867674285831229
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.49747295287580723,
+          0.9893756548411816,
+          0.9893756548411816,
+          0.4867674285831229,
+          0.5141481668818964,
+          0.49747295287580723,
+          0.5072875294852498,
+          0.9870882884039703,
+          0.9870882884039703,
+          0.6774144381085817
+        ]
+      }
+    ],
+    "status": "refused",
+    "reason": "HierarchicalProbeStall: Compressed GMRES did not converge within its cap."
+  },
+  {
+    "exponent": 17,
+    "n": 256,
+    "shared_leaf": false,
+    "half_condition": 9.494117647058824e+16,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.7533312319727306,
+          0.9874659660775612,
+          0.993802900313683,
+          0.9949455634143364
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.7533312319727306,
+          0.9874659660775612,
+          0.993802900313683,
+          0.9949455634143364,
+          0.9949416643748691,
+          0.7543249430683753,
+          0.9949457884691401,
+          0.9949457884691401,
+          0.9949397155213997
+        ]
+      }
+    ],
+    "status": "refused",
+    "reason": "HierarchicalProbeStall: Compressed GMRES did not converge within its cap."
+  },
+  {
+    "exponent": 14,
+    "n": 256,
+    "shared_leaf": true,
+    "half_condition": 1.3680506204084701,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0092936587501423e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          5.226387691046891e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0128226736205378e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          4.818491366865513e-17
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          9.189133085926727e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 0.0,
+    "exact_backward_error": 8.787578643689877e-17,
+    "condition_estimate": 1.0000000000000238,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 9.189133085926727e-17
+  },
+  {
+    "exponent": 15,
+    "n": 256,
+    "shared_leaf": true,
+    "half_condition": 1.3680506204084701,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0092936587501423e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          5.226387691046891e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0128226736205376e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          4.6781883566369185e-17
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          7.3394747245817e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 0.0,
+    "exact_backward_error": 6.947190907978303e-17,
+    "condition_estimate": 1.0000000000000022,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 7.3394747245817e-17
+  },
+  {
+    "exponent": 16,
+    "n": 256,
+    "shared_leaf": true,
+    "half_condition": 1.3680506204084701,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0093242795313615e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          5.843279076974508e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          5.799109901935787e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          9.350132536344083e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0128226736205376e-16
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          7.123023004133122e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 0.0,
+    "exact_backward_error": 8.787578643689867e-17,
+    "condition_estimate": 1.0000000000000004,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 6.766661351645845e-17
+  },
+  {
+    "exponent": 17,
+    "n": 256,
+    "shared_leaf": true,
+    "half_condition": 1.3680506204084701,
+    "dense_condition": 1.375,
+    "histories": [
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          1.0107431260915639e-16
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 2,
+        "errors": [
+          4.674623261579606e-17
+        ]
+      },
+      {
+        "phase": "condition_probe",
+        "trans": 0,
+        "errors": [
+          0.0
+        ]
+      },
+      {
+        "phase": "field_solve",
+        "trans": 0,
+        "errors": [
+          9.189133085926716e-17
+        ]
+      }
+    ],
+    "status": "solved",
+    "max_relative_solution_error": 0.0,
+    "exact_backward_error": 8.787578643689867e-17,
+    "condition_estimate": 1.0,
+    "factorizations": 1,
+    "gmres_columns": 0,
+    "sampled_error": 9.189133085926716e-17
+  }
+]

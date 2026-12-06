@@ -1,0 +1,2709 @@
+{
+  "archive": "14cole/20261028_GRIM@f2727f0",
+  "plan": "cf3917d",
+  "uses_new_solves": false,
+  "fixtures": {
+    "airfoil.geo": {
+      "records": [
+        "dense_air",
+        "mesh_air_c12",
+        "mesh_air_c16",
+        "mesh_air_c24",
+        "mesh_air_c8",
+        "pair_air",
+        "prof_air",
+        "skip_air",
+        "stall_air_stock",
+        "sub_air",
+        "tol10_air",
+        "tol6_air",
+        "tol8_air"
+      ],
+      "frequencies_GHz": [
+        15.0
+      ],
+      "title": "title: fin_bumper",
+      "primitives": 350,
+      "bounds": [
+        [
+          -11.75,
+          -0.4996
+        ],
+        [
+          0.1217,
+          0.4996
+        ]
+      ]
+    },
+    "chevron.geo": {
+      "records": [
+        "dense_chev",
+        "mesh_chev_c12",
+        "mesh_chev_c16",
+        "mesh_chev_c24",
+        "mesh_chev_c8",
+        "pair_chev",
+        "probe_chev",
+        "prof_chev",
+        "skip_chev6",
+        "stall_chev_stock",
+        "sub_chev",
+        "tol10_chev",
+        "tol6_chev",
+        "tol8_chev"
+      ],
+      "frequencies_GHz": [
+        410.0
+      ],
+      "title": "Title: chevron conductor, automatic density",
+      "primitives": 4,
+      "bounds": [
+        [
+          -0.12,
+          -0.12
+        ],
+        [
+          0.2,
+          0.12
+        ]
+      ]
+    },
+    "diel_auto.geo": {
+      "records": [
+        "dense_diel",
+        "mesh_diel_c12",
+        "mesh_diel_c16",
+        "mesh_diel_c24",
+        "mesh_diel_c8",
+        "pair_diel",
+        "prof_diel",
+        "sub_diel",
+        "tol10_diel",
+        "tol6_diel",
+        "tol8_diel"
+      ],
+      "frequencies_GHz": [
+        100.0
+      ],
+      "title": "Title: homogeneous magneto-dielectric pentagon",
+      "primitives": 5,
+      "bounds": [
+        [
+          -0.16,
+          -0.07
+        ],
+        [
+          0.18,
+          0.07
+        ]
+      ]
+    },
+    "pentagon.geo": {
+      "records": [
+        "mesh_pent_c12",
+        "mesh_pent_c16",
+        "mesh_pent_c24",
+        "mesh_pent_c8",
+        "pair_pent",
+        "probe_pent",
+        "skip_pent13",
+        "skip_pent525",
+        "stall_pent_relax",
+        "stall_pent_stock",
+        "sub_pent"
+      ],
+      "frequencies_GHz": [
+        500.0
+      ],
+      "title": "Title: pentagon conductor, automatic density",
+      "primitives": 5,
+      "bounds": [
+        [
+          -0.16,
+          -0.07
+        ],
+        [
+          0.18,
+          0.07
+        ]
+      ]
+    },
+    "strip_p30.geo": {
+      "records": [
+        "probe_strip",
+        "skip_strip13",
+        "stall_strip_relax",
+        "stall_strip_stock",
+        "stock_strip13",
+        "sub_strip"
+      ],
+      "frequencies_GHz": [
+        382.0
+      ],
+      "title": "Title: strip conductor, automatic density",
+      "primitives": 4,
+      "bounds": [
+        [
+          -0.22275635094610968,
+          -0.13582531754730548
+        ],
+        [
+          0.22275635094610968,
+          0.13582531754730548
+        ]
+      ]
+    },
+    "strip_0.geo": {
+      "records": [
+        "skip_strip0_13",
+        "stock_strip0_13",
+        "sub_strip0"
+      ],
+      "frequencies_GHz": [
+        382.0
+      ],
+      "title": "Title: strip conductor, automatic density",
+      "primitives": 4,
+      "bounds": [
+        [
+          -0.25,
+          -0.0125
+        ],
+        [
+          0.25,
+          0.0125
+        ]
+      ]
+    }
+  },
+  "runs": {
+    "mesh_pent_c8": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 381.1672838710001,
+      "peak_gib": 8.22934341430664,
+      "budget_gib": 13.0,
+      "unknowns": 14568,
+      "steps": [
+        [
+          2,
+          4856,
+          9712,
+          "dense"
+        ],
+        [
+          3,
+          4856,
+          14568,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 121.32,
+        "condition estimation": 87.686,
+        "condition scaling": 0.898,
+        "excitation": 1.666,
+        "factorization": 136.497,
+        "far field": 0.11,
+        "hmatrix assembly": 120.827,
+        "hmatrix norms": 3.19,
+        "hmatrix validation": 0.58,
+        "linear solve": 16.349,
+        "mesh certification": 0.002,
+        "operators": 288.014,
+        "rhs compression": 16.582,
+        "rhs solve": 6.829
+      },
+      "normalized_mesh_pair_change": 0.0006518153272997262,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": 0.0,
+      "peak_change_percent": 0.0,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_pent_c12": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 227.75835126300035,
+      "peak_gib": 7.076469421386719,
+      "budget_gib": 13.0,
+      "unknowns": 11130,
+      "steps": [
+        [
+          2,
+          3710,
+          7420,
+          "dense"
+        ],
+        [
+          3,
+          3710,
+          11130,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 103.697,
+        "condition estimation": 34.981,
+        "condition scaling": 0.571,
+        "excitation": 1.246,
+        "factorization": 70.304,
+        "far field": 0.075,
+        "hmatrix assembly": 103.316,
+        "hmatrix norms": 1.864,
+        "hmatrix validation": 0.354,
+        "linear solve": 8.496,
+        "mesh certification": 0.002,
+        "operators": 217.661,
+        "rhs compression": 8.682,
+        "rhs solve": 4.129
+      },
+      "normalized_mesh_pair_change": 0.00043192841094016513,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": 40.247140586157585,
+      "peak_change_percent": -14.009307120610137,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 5.099316649182402e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 167
+        },
+        "TM": {
+          "relative_to_reference_peak": 4.124251047334785e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 169
+        }
+      }
+    },
+    "mesh_pent_c16": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 237.41198890199985,
+      "peak_gib": 7.327178955078125,
+      "budget_gib": 13.0,
+      "unknowns": 11064,
+      "steps": [
+        [
+          2,
+          3688,
+          7376,
+          "dense"
+        ],
+        [
+          3,
+          3688,
+          11064,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 102.475,
+        "condition estimation": 45.941,
+        "condition scaling": 0.51,
+        "excitation": 1.209,
+        "factorization": 68.967,
+        "far field": 0.079,
+        "hmatrix assembly": 102.106,
+        "hmatrix norms": 1.9,
+        "hmatrix validation": 0.391,
+        "linear solve": 8.68,
+        "mesh certification": 0.003,
+        "operators": 211.462,
+        "rhs compression": 8.842,
+        "rhs solve": 4.14
+      },
+      "normalized_mesh_pair_change": 0.00047281666397413715,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": 37.71448942550166,
+      "peak_change_percent": -10.962775689493165,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 1.4774356105669271e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 23
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.405464559244271e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 172
+        }
+      }
+    },
+    "mesh_pent_c24": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 65.43006597600015,
+      "peak_gib": 4.929233551025391,
+      "budget_gib": 13.0,
+      "unknowns": 9882,
+      "steps": [
+        [
+          2,
+          3294,
+          6588,
+          "dense"
+        ],
+        [
+          3,
+          3294,
+          9882,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 3.095,
+        "condition scaling": 0.408,
+        "excitation": 1.238,
+        "factorization": 20.788,
+        "far field": 0.077,
+        "linear solve": 7.184,
+        "mesh certification": 0.002,
+        "operators": 25.222,
+        "rhs compression": 7.195,
+        "rhs solve": 3.376
+      },
+      "normalized_mesh_pair_change": 0.0003972854927632536,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": 82.83429120371623,
+      "peak_change_percent": -40.10173955730221,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 3.610796005343659e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 24
+        },
+        "TM": {
+          "relative_to_reference_peak": 2.7443173953244215e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 55
+        }
+      }
+    },
+    "pair_pent": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 395.02908273699904,
+      "peak_gib": 8.33077621459961,
+      "budget_gib": 13.0,
+      "unknowns": 14568,
+      "steps": [
+        [
+          2,
+          4856,
+          9712,
+          "dense"
+        ],
+        [
+          3,
+          4856,
+          14568,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 119.025,
+        "condition estimation": 89.678,
+        "condition scaling": 1.009,
+        "excitation": 1.68,
+        "factorization": 137.76,
+        "far field": 0.114,
+        "hmatrix assembly": 118.235,
+        "hmatrix norms": 3.257,
+        "hmatrix validation": 0.584,
+        "linear solve": 17.135,
+        "mesh certification": 0.002,
+        "operators": 281.698,
+        "polynomial projection": 5.801,
+        "polynomial spool restore": 2.381,
+        "polynomial spool write": 2.446,
+        "rhs compression": 17.375,
+        "rhs solve": 7.11
+      },
+      "normalized_mesh_pair_change": 0.000651815328007575,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": -3.6366706830721185,
+      "peak_change_percent": 1.2325746440065677,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_air_c8": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 135.107947003,
+      "peak_gib": 1.6780166625976562,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 93.389,
+        "condition estimation": 10.906,
+        "excitation": 0.776,
+        "factorization": 13.099,
+        "far field": 0.082,
+        "hmatrix assembly": 92.797,
+        "hmatrix norms": 3.198,
+        "hmatrix validation": 0.251,
+        "linear solve": 13.028,
+        "mesh certification": 0.002,
+        "operators": 112.578,
+        "rhs compression": 13.804
+      },
+      "normalized_mesh_pair_change": 1.4435881983468273e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 0.0,
+      "peak_change_percent": 0.0,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_air_c12": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 179.50060938900003,
+      "peak_gib": 2.2631759643554688,
+      "budget_gib": 13.0,
+      "unknowns": 21322,
+      "steps": [
+        [
+          2,
+          4696,
+          9398,
+          "compressed"
+        ],
+        [
+          3,
+          4696,
+          14094,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 126.359,
+        "condition estimation": 13.422,
+        "excitation": 0.843,
+        "factorization": 18.87,
+        "far field": 0.115,
+        "hmatrix assembly": 125.551,
+        "hmatrix norms": 4.87,
+        "hmatrix validation": 0.373,
+        "linear solve": 15.642,
+        "mesh certification": 0.002,
+        "operators": 149.134,
+        "rhs compression": 16.523
+      },
+      "normalized_mesh_pair_change": 2.397908283164185e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": -32.85718077339621,
+      "peak_change_percent": 34.87207933036587,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 1.408769599631185e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.7167538558899117e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        }
+      }
+    },
+    "mesh_air_c16": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 128.43590736499993,
+      "peak_gib": 1.7252540588378906,
+      "budget_gib": 13.0,
+      "unknowns": 16768,
+      "steps": [
+        [
+          2,
+          3684,
+          7374,
+          "compressed"
+        ],
+        [
+          3,
+          3684,
+          11058,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 93.219,
+        "condition estimation": 8.144,
+        "excitation": 0.654,
+        "factorization": 12.026,
+        "far field": 0.079,
+        "hmatrix assembly": 92.675,
+        "hmatrix norms": 2.92,
+        "hmatrix validation": 0.252,
+        "linear solve": 10.894,
+        "mesh certification": 0.002,
+        "operators": 106.379,
+        "rhs compression": 11.539
+      },
+      "normalized_mesh_pair_change": 2.4641342239965686e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 4.9383028800311095,
+      "peak_change_percent": 2.8150731332493795,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 1.984115334002059e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.9207809322215833e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        }
+      }
+    },
+    "mesh_air_c24": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 132.30476473399995,
+      "peak_gib": 2.0622634887695312,
+      "budget_gib": 13.0,
+      "unknowns": 17404,
+      "steps": [
+        [
+          2,
+          3828,
+          7662,
+          "compressed"
+        ],
+        [
+          3,
+          3828,
+          11490,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 92.699,
+        "condition estimation": 9.811,
+        "excitation": 0.699,
+        "factorization": 13.194,
+        "far field": 0.085,
+        "hmatrix assembly": 92.119,
+        "hmatrix norms": 3.138,
+        "hmatrix validation": 0.236,
+        "linear solve": 12.232,
+        "mesh certification": 0.002,
+        "operators": 108.74,
+        "rhs compression": 12.963
+      },
+      "normalized_mesh_pair_change": 2.591712360121736e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 2.074772307018924,
+      "peak_change_percent": 22.898868332871093,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 3.2914606880193596e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 28
+        },
+        "TM": {
+          "relative_to_reference_peak": 2.2673604710474363e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        }
+      }
+    },
+    "pair_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 133.535386810001,
+      "peak_gib": 1.7871742248535156,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 92.54,
+        "condition estimation": 10.915,
+        "excitation": 0.704,
+        "factorization": 13.068,
+        "far field": 0.083,
+        "hmatrix assembly": 91.813,
+        "hmatrix norms": 2.971,
+        "hmatrix validation": 0.23,
+        "linear solve": 12.541,
+        "mesh certification": 0.002,
+        "operators": 109.842,
+        "rhs compression": 13.27
+      },
+      "normalized_mesh_pair_change": 1.4435881983468273e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 1.1639287161724687,
+      "peak_change_percent": 6.505153654843809,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "tol10_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 127.01498921899929,
+      "peak_gib": 1.6850128173828125,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 85.419,
+        "condition estimation": 10.588,
+        "excitation": 0.733,
+        "factorization": 13.429,
+        "far field": 0.094,
+        "hmatrix assembly": 84.827,
+        "hmatrix norms": 2.914,
+        "hmatrix validation": 0.234,
+        "linear solve": 12.653,
+        "mesh certification": 0.003,
+        "operators": 103.756,
+        "rhs compression": 13.379
+      },
+      "normalized_mesh_pair_change": 1.4435891653728235e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 5.989993900078283,
+      "peak_change_percent": 0.41692999486226956,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 4.09239728502301e-10,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 126
+        },
+        "TM": {
+          "relative_to_reference_peak": 6.692364906880371e-10,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 133
+        }
+      }
+    },
+    "tol8_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 122.15128511300009,
+      "peak_gib": 1.6841506958007812,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 79.362,
+        "condition estimation": 10.231,
+        "excitation": 0.677,
+        "factorization": 16.314,
+        "far field": 0.078,
+        "hmatrix assembly": 78.798,
+        "hmatrix norms": 2.966,
+        "hmatrix validation": 0.221,
+        "linear solve": 12.058,
+        "mesh certification": 0.002,
+        "operators": 98.804,
+        "rhs compression": 12.686
+      },
+      "normalized_mesh_pair_change": 1.4438446184822087e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 9.589859203257834,
+      "peak_change_percent": 0.3655525800100978,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 2.085213613321189e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 159
+        },
+        "TM": {
+          "relative_to_reference_peak": 2.1762592962177968e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 32
+        }
+      }
+    },
+    "tol6_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 149.492370338,
+      "peak_gib": 1.6608161926269531,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 70.115,
+        "condition estimation": 43.417,
+        "excitation": 0.691,
+        "factorization": 24.482,
+        "far field": 0.078,
+        "hmatrix assembly": 96.23,
+        "hmatrix norms": 3.825,
+        "hmatrix validation": 0.285,
+        "linear solve": 12.726,
+        "mesh certification": 0.003,
+        "operators": 126.028,
+        "rhs compression": 13.435
+      },
+      "normalized_mesh_pair_change": 1.4442525333506046e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": -10.646615283615123,
+      "peak_change_percent": -1.0250476264089037,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 2.5080724860504384e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 22
+        },
+        "TM": {
+          "relative_to_reference_peak": 2.750581376214974e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 133
+        }
+      }
+    },
+    "dense_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 529.2774170840003,
+      "peak_gib": 9.452159881591797,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "dense"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "dense"
+        ]
+      ],
+      "stages_s": {},
+      "normalized_mesh_pair_change": 1.4435882062964088e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": -291.74410449168323,
+      "peak_change_percent": 463.2935650924567,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 1.3995414424064797e-12,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 123
+        },
+        "TM": {
+          "relative_to_reference_peak": 2.015148092666473e-12,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 130
+        }
+      }
+    },
+    "prof_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 132.5857212489991,
+      "peak_gib": 2.017009735107422,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 93.503,
+        "condition estimation": 10.39,
+        "excitation": 0.692,
+        "factorization": 12.455,
+        "far field": 0.082,
+        "hmatrix assembly": 92.916,
+        "hmatrix norms": 3.047,
+        "hmatrix validation": 0.251,
+        "linear solve": 11.87,
+        "mesh certification": 0.002,
+        "operators": 108.383,
+        "rhs compression": 12.594
+      },
+      "normalized_mesh_pair_change": 1.4435881983468273e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 1.866822648074784,
+      "peak_change_percent": 20.202008720520492,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_diel_c8": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 101.38703929300004,
+      "peak_gib": 1.87750244140625,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 12.661,
+        "excitation": 0.734,
+        "factorization": 15.93,
+        "far field": 0.082,
+        "hmatrix assembly": 43.613,
+        "hmatrix norms": 2.305,
+        "hmatrix validation": 0.281,
+        "linear solve": 26.297,
+        "mesh certification": 0.002,
+        "operators": 84.12,
+        "rhs compression": 26.884
+      },
+      "normalized_mesh_pair_change": 2.0204700464208834e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": 0.0,
+      "peak_change_percent": 0.0,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_diel_c12": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 71.77172077900013,
+      "peak_gib": 1.3566246032714844,
+      "budget_gib": 6.0,
+      "unknowns": 10932,
+      "steps": [
+        [
+          2,
+          1822,
+          3644,
+          "compressed"
+        ],
+        [
+          3,
+          1822,
+          5466,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 7.61,
+        "excitation": 0.588,
+        "factorization": 11.97,
+        "far field": 0.053,
+        "hmatrix assembly": 33.18,
+        "hmatrix norms": 1.595,
+        "hmatrix validation": 0.265,
+        "linear solve": 16.508,
+        "mesh certification": 0.002,
+        "operators": 59.646,
+        "rhs compression": 16.995
+      },
+      "normalized_mesh_pair_change": 3.5154519248266916e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": 29.210162088286374,
+      "peak_change_percent": -27.743124410779885,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 3.1550863298443346e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 134
+        },
+        "TM": {
+          "relative_to_reference_peak": 3.6263251738021715e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 134
+        }
+      }
+    },
+    "mesh_diel_c16": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 65.00156624199985,
+      "peak_gib": 1.482818603515625,
+      "budget_gib": 6.0,
+      "unknowns": 10872,
+      "steps": [
+        [
+          2,
+          1812,
+          3624,
+          "compressed"
+        ],
+        [
+          3,
+          1812,
+          5436,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 5.615,
+        "excitation": 0.629,
+        "factorization": 11.657,
+        "far field": 0.062,
+        "hmatrix assembly": 33.477,
+        "hmatrix norms": 1.246,
+        "hmatrix validation": 0.177,
+        "linear solve": 11.746,
+        "mesh certification": 0.002,
+        "operators": 63.459,
+        "rhs compression": 12.176
+      },
+      "normalized_mesh_pair_change": 2.6245740492910143e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": 35.88769659783557,
+      "peak_change_percent": -21.021748317674984,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 1.232298918364697e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 133
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.6289945912124126e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 133
+        }
+      }
+    },
+    "mesh_diel_c24": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 42.191973908000136,
+      "peak_gib": 3.2566566467285156,
+      "budget_gib": 6.0,
+      "unknowns": 9684,
+      "steps": [
+        [
+          2,
+          1614,
+          3228,
+          "dense"
+        ],
+        [
+          3,
+          1614,
+          4842,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 2.306,
+        "condition scaling": 0.396,
+        "excitation": 0.532,
+        "factorization": 19.099,
+        "far field": 0.055,
+        "linear solve": 6.163,
+        "mesh certification": 0.002,
+        "operators": 7.648,
+        "rhs compression": 6.173,
+        "rhs solve": 2.902
+      },
+      "normalized_mesh_pair_change": 5.859666387338263e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": 58.385239176312396,
+      "peak_change_percent": 73.45685283313286,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 3.5400099903937077e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 134
+        },
+        "TM": {
+          "relative_to_reference_peak": 4.3103883190867854e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 136
+        }
+      }
+    },
+    "pair_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 105.49508695500117,
+      "peak_gib": 1.9208755493164062,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 13.839,
+        "excitation": 0.782,
+        "factorization": 16.967,
+        "far field": 0.092,
+        "hmatrix assembly": 44.44,
+        "hmatrix norms": 2.289,
+        "hmatrix validation": 0.252,
+        "linear solve": 27.2,
+        "mesh certification": 0.002,
+        "operators": 87.07,
+        "rhs compression": 27.794
+      },
+      "normalized_mesh_pair_change": 2.0204700464276825e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": -4.0518469526752865,
+      "peak_change_percent": 2.3101492149149916,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 5.123010389918717e-16,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 26
+        },
+        "TM": {
+          "relative_to_reference_peak": 4.727338135656704e-16,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 26
+        }
+      }
+    },
+    "tol10_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 106.24298162100058,
+      "peak_gib": 1.8309516906738281,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 13.185,
+        "excitation": 0.767,
+        "factorization": 19.876,
+        "far field": 0.083,
+        "hmatrix assembly": 42.694,
+        "hmatrix norms": 2.312,
+        "hmatrix validation": 0.264,
+        "linear solve": 27.399,
+        "mesh certification": 0.002,
+        "operators": 85.701,
+        "rhs compression": 28.014
+      },
+      "normalized_mesh_pair_change": 2.020471369474003e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": -4.789509943146952,
+      "peak_change_percent": -2.4793976138617113,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 9.668997191561332e-11,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 28
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.176017401239208e-10,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 109
+        }
+      }
+    },
+    "tol8_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 106.44533700800002,
+      "peak_gib": 1.7582550048828125,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 13.58,
+        "excitation": 0.753,
+        "factorization": 21.578,
+        "far field": 0.091,
+        "hmatrix assembly": 40.387,
+        "hmatrix norms": 2.202,
+        "hmatrix validation": 0.222,
+        "linear solve": 27.833,
+        "mesh certification": 0.002,
+        "operators": 81.398,
+        "rhs compression": 28.511
+      },
+      "normalized_mesh_pair_change": 2.0187559893722786e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": -4.9890969795280515,
+      "peak_change_percent": -6.351386495887645,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 4.824089522712268e-09,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 43
+        },
+        "TM": {
+          "relative_to_reference_peak": 3.6511894931960345e-09,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 54
+        }
+      }
+    },
+    "tol6_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 125.27034694000031,
+      "peak_gib": 1.7870674133300781,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 33.18,
+        "excitation": 0.827,
+        "factorization": 27.194,
+        "far field": 0.085,
+        "hmatrix assembly": 50.153,
+        "hmatrix norms": 2.449,
+        "hmatrix validation": 0.236,
+        "linear solve": 29.658,
+        "mesh certification": 0.002,
+        "operators": 102.873,
+        "rhs compression": 30.324
+      },
+      "normalized_mesh_pair_change": 2.103251907411516e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": -23.556568781912546,
+      "peak_change_percent": -4.816772861740515,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 7.058652553915099e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 28
+        },
+        "TM": {
+          "relative_to_reference_peak": 6.208015422545041e-07,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 28
+        }
+      }
+    },
+    "dense_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 113.11547434900058,
+      "peak_gib": 6.780448913574219,
+      "budget_gib": 13.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "dense"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "dense"
+        ]
+      ],
+      "stages_s": {},
+      "normalized_mesh_pair_change": 2.0204700845302298e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": false,
+      "saved_wall_percent": null,
+      "peak_change_percent": null,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 8.151863414746278e-13,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 39
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.0008846329811934e-12,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 139
+        }
+      }
+    },
+    "prof_diel": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 102.68668368600083,
+      "peak_gib": 1.968414306640625,
+      "budget_gib": 6.0,
+      "unknowns": 14304,
+      "steps": [
+        [
+          2,
+          2384,
+          4768,
+          "compressed"
+        ],
+        [
+          3,
+          2384,
+          7152,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "condition estimation": 13.055,
+        "excitation": 0.769,
+        "factorization": 16.511,
+        "far field": 0.082,
+        "hmatrix assembly": 43.678,
+        "hmatrix norms": 2.202,
+        "hmatrix validation": 0.252,
+        "linear solve": 26.427,
+        "mesh certification": 0.002,
+        "operators": 85.238,
+        "rhs compression": 27.027
+      },
+      "normalized_mesh_pair_change": 2.0204700464208834e-06,
+      "reference": "mesh_diel_c8",
+      "same_grant": true,
+      "saved_wall_percent": -1.28186442967817,
+      "peak_change_percent": 4.842170280550051,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_chev_c8": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 165.483794794,
+      "peak_gib": 2.397613525390625,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 96.516,
+        "condition estimation": 6.744,
+        "excitation": 1.63,
+        "factorization": 45.091,
+        "far field": 0.11,
+        "hmatrix assembly": 96.001,
+        "hmatrix norms": 2.548,
+        "hmatrix validation": 0.487,
+        "linear solve": 11.857,
+        "mesh certification": 0.003,
+        "operators": 207.469,
+        "rhs compression": 12.388
+      },
+      "normalized_mesh_pair_change": 0.0012130806892500018,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": 0.0,
+      "peak_change_percent": 0.0,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_chev_c12": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 238.31204337500003,
+      "peak_gib": 2.7729530334472656,
+      "budget_gib": 6.0,
+      "unknowns": 14814,
+      "steps": [
+        [
+          2,
+          3680,
+          7360,
+          "compressed"
+        ],
+        [
+          3,
+          3680,
+          11040,
+          "compressed"
+        ],
+        [
+          3,
+          4938,
+          14814,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 127.162,
+        "condition estimation": 11.816,
+        "excitation": 2.238,
+        "factorization": 72.748,
+        "far field": 0.16,
+        "hmatrix assembly": 126.51,
+        "hmatrix norms": 4.216,
+        "hmatrix validation": 0.603,
+        "linear solve": 19.568,
+        "mesh certification": 0.003,
+        "operators": 272.224,
+        "rhs compression": 20.383
+      },
+      "normalized_mesh_pair_change": 0.0001141136984162377,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -44.00929327953784,
+      "peak_change_percent": 15.654712658308402,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 5.7035508385311617e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 1
+        },
+        "TM": {
+          "relative_to_reference_peak": 6.411986142916846e-06,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 1
+        }
+      }
+    },
+    "mesh_chev_c16": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 215.75169397000013,
+      "peak_gib": 2.455047607421875,
+      "budget_gib": 6.0,
+      "unknowns": 14220,
+      "steps": [
+        [
+          2,
+          3660,
+          7320,
+          "compressed"
+        ],
+        [
+          3,
+          3660,
+          10980,
+          "compressed"
+        ],
+        [
+          3,
+          4740,
+          14220,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 118.682,
+        "condition estimation": 10.21,
+        "excitation": 2.189,
+        "factorization": 62.865,
+        "far field": 0.142,
+        "hmatrix assembly": 117.92,
+        "hmatrix norms": 3.308,
+        "hmatrix validation": 0.612,
+        "linear solve": 17.241,
+        "mesh certification": 0.003,
+        "operators": 268.935,
+        "rhs compression": 17.961
+      },
+      "normalized_mesh_pair_change": 0.00014432314694005438,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -30.376327324724063,
+      "peak_change_percent": 2.3954687201680036,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.00010897842192801984,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.1196206192029023e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "mesh_chev_c24": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 147.15331021899988,
+      "peak_gib": 3.472309112548828,
+      "budget_gib": 6.0,
+      "unknowns": 11754,
+      "steps": [
+        [
+          2,
+          3268,
+          6536,
+          "dense"
+        ],
+        [
+          3,
+          3268,
+          9804,
+          "dense"
+        ],
+        [
+          3,
+          3918,
+          11754,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 46.819,
+        "condition estimation": 5.797,
+        "condition scaling": 0.379,
+        "excitation": 1.959,
+        "factorization": 43.203,
+        "far field": 0.133,
+        "hmatrix assembly": 46.582,
+        "hmatrix norms": 1.58,
+        "hmatrix validation": 0.203,
+        "linear solve": 13.008,
+        "mesh certification": 0.003,
+        "operators": 128.461,
+        "rhs compression": 13.274,
+        "rhs solve": 3.259
+      },
+      "normalized_mesh_pair_change": 0.00024221795870571505,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": 11.076906109035356,
+      "peak_change_percent": 44.82355374530644,
+      "same_panel_ladder": false,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.00016076451044748426,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 110
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.6361657370827923e-05,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 70
+        }
+      }
+    },
+    "pair_chev": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 178.7736581499994,
+      "peak_gib": 2.334148406982422,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 99.814,
+        "condition estimation": 7.416,
+        "excitation": 1.7,
+        "factorization": 52.667,
+        "far field": 0.105,
+        "hmatrix assembly": 98.919,
+        "hmatrix norms": 2.71,
+        "hmatrix validation": 0.566,
+        "linear solve": 13.2,
+        "mesh certification": 0.002,
+        "operators": 215.962,
+        "rhs compression": 13.794
+      },
+      "normalized_mesh_pair_change": 0.0012130806892500018,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -8.030915276352623,
+      "peak_change_percent": -2.6470120282568566,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "tol10_chev": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 177.3115379890005,
+      "peak_gib": 2.1607437133789062,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 97.914,
+        "condition estimation": 7.39,
+        "excitation": 1.71,
+        "factorization": 52.882,
+        "far field": 0.116,
+        "hmatrix assembly": 97.25,
+        "hmatrix norms": 2.889,
+        "hmatrix validation": 0.524,
+        "linear solve": 13.489,
+        "mesh certification": 0.002,
+        "operators": 210.372,
+        "rhs compression": 14.075
+      },
+      "normalized_mesh_pair_change": 0.0012130809375323988,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -7.147372472165081,
+      "peak_change_percent": -9.879399223572838,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 7.679373030156031e-10,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        },
+        "TM": {
+          "relative_to_reference_peak": 1.0054895840911332e-09,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 91
+        }
+      }
+    },
+    "tol8_chev": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 173.32466439199925,
+      "peak_gib": 2.209064483642578,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 93.087,
+        "condition estimation": 7.148,
+        "excitation": 1.77,
+        "factorization": 54.952,
+        "far field": 0.11,
+        "hmatrix assembly": 92.586,
+        "hmatrix norms": 2.507,
+        "hmatrix validation": 0.486,
+        "linear solve": 12.645,
+        "mesh certification": 0.002,
+        "operators": 202.814,
+        "rhs compression": 13.191
+      },
+      "normalized_mesh_pair_change": 0.0012130903954235782,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -4.738149501442024,
+      "peak_change_percent": -7.864029784255077,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 4.544595356094583e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 93
+        },
+        "TM": {
+          "relative_to_reference_peak": 7.576325965407197e-08,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 133
+        }
+      }
+    },
+    "tol6_chev": {
+      "outcome": "raised",
+      "error": "HMatrixRejected",
+      "message": "Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09)",
+      "certified": false,
+      "quality_gate": null,
+      "wall_s": 788.0841794730004,
+      "peak_gib": 4.3883056640625,
+      "budget_gib": 6.0,
+      "unknowns": null,
+      "steps": [],
+      "stages_s": {},
+      "normalized_mesh_pair_change": null,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -376.23042513258474,
+      "peak_change_percent": 83.02806593266723,
+      "same_panel_ladder": false
+    },
+    "dense_chev": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 143.53289598000083,
+      "peak_gib": 10.129005432128906,
+      "budget_gib": 13.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "dense"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "dense"
+        ]
+      ],
+      "stages_s": {},
+      "normalized_mesh_pair_change": 0.001213080688055557,
+      "reference": "mesh_chev_c8",
+      "same_grant": false,
+      "saved_wall_percent": null,
+      "peak_change_percent": null,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 6.860868941388387e-12,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 90
+        },
+        "TM": {
+          "relative_to_reference_peak": 9.054595883812394e-12,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 137
+        }
+      }
+    },
+    "prof_chev": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 176.10896830599995,
+      "peak_gib": 2.570720672607422,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 99.333,
+        "condition estimation": 7.287,
+        "excitation": 1.643,
+        "factorization": 51.01,
+        "far field": 0.119,
+        "hmatrix assembly": 98.799,
+        "hmatrix norms": 2.599,
+        "hmatrix validation": 0.487,
+        "linear solve": 12.951,
+        "mesh certification": 0.002,
+        "operators": 210.947,
+        "rhs compression": 13.515
+      },
+      "normalized_mesh_pair_change": 0.0012130806892500018,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -6.420673108944919,
+      "peak_change_percent": 7.219977089034568,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "skip_pent13": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 234.6634695959997,
+      "peak_gib": 7.9523773193359375,
+      "budget_gib": 13.0,
+      "unknowns": 14568,
+      "steps": [
+        [
+          2,
+          4856,
+          9712,
+          "dense"
+        ],
+        [
+          3,
+          4856,
+          14568,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 49.908,
+        "condition estimation": 22.18,
+        "condition scaling": 0.925,
+        "excitation": 1.679,
+        "factorization": 87.558,
+        "far field": 0.116,
+        "hmatrix assembly": 49.67,
+        "hmatrix norms": 1.025,
+        "hmatrix validation": 0.214,
+        "linear solve": 16.966,
+        "mesh certification": 0.003,
+        "operators": 156.532,
+        "rhs compression": 17.161,
+        "rhs solve": 6.975
+      },
+      "normalized_mesh_pair_change": 0.0006518153272997262,
+      "reference": "mesh_pent_c8",
+      "same_grant": true,
+      "saved_wall_percent": 38.43556896781893,
+      "peak_change_percent": -3.3655916520533125,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "skip_pent525": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 246.95025375099976,
+      "peak_gib": 4.784305572509766,
+      "budget_gib": 5.25,
+      "unknowns": 14568,
+      "steps": [
+        [
+          2,
+          4856,
+          9712,
+          "dense"
+        ],
+        [
+          3,
+          4856,
+          14568,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 49.228,
+        "condition estimation": 22.972,
+        "condition scaling": 0.933,
+        "excitation": 1.767,
+        "factorization": 87.209,
+        "far field": 0.127,
+        "hmatrix assembly": 48.993,
+        "hmatrix norms": 1.04,
+        "hmatrix validation": 0.215,
+        "linear solve": 18.831,
+        "mesh certification": 0.002,
+        "operators": 161.749,
+        "rhs compression": 19.057,
+        "rhs solve": 6.876
+      },
+      "normalized_mesh_pair_change": 0.0006518153272997262,
+      "reference": "mesh_pent_c8",
+      "same_grant": false,
+      "saved_wall_percent": null,
+      "peak_change_percent": null,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "skip_strip13": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 195.73076488599963,
+      "peak_gib": 7.766639709472656,
+      "budget_gib": 13.0,
+      "unknowns": 14556,
+      "steps": [
+        [
+          2,
+          4852,
+          9704,
+          "dense"
+        ],
+        [
+          3,
+          4852,
+          14556,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 30.586,
+        "condition estimation": 16.113,
+        "condition scaling": 0.91,
+        "excitation": 1.676,
+        "factorization": 74.032,
+        "far field": 0.115,
+        "hmatrix assembly": 30.347,
+        "hmatrix norms": 0.638,
+        "hmatrix validation": 0.133,
+        "linear solve": 15.801,
+        "mesh certification": 0.002,
+        "operators": 121.464,
+        "rhs compression": 16.014,
+        "rhs solve": 7.799
+      },
+      "normalized_mesh_pair_change": 0.00029606218444278026,
+      "reference": "stock_strip13",
+      "same_grant": true,
+      "saved_wall_percent": 27.879774044743677,
+      "peak_change_percent": -4.841008920550727,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 6.910007247696584e-16,
+          "byte_identical": false,
+          "angle_index_of_largest_difference": 150
+        }
+      }
+    },
+    "skip_strip0_13": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 288.78762370000004,
+      "peak_gib": 8.07094955444336,
+      "budget_gib": 13.0,
+      "unknowns": 14556,
+      "steps": [
+        [
+          2,
+          4852,
+          9704,
+          "compressed"
+        ],
+        [
+          3,
+          4852,
+          14556,
+          "dense"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 69.305,
+        "condition estimation": 48.717,
+        "condition scaling": 0.595,
+        "excitation": 2.278,
+        "factorization": 91.928,
+        "far field": 0.152,
+        "hmatrix assembly": 68.666,
+        "hmatrix norms": 2.191,
+        "hmatrix validation": 0.328,
+        "linear solve": 48.821,
+        "mesh certification": 0.002,
+        "operators": 189.271,
+        "rhs compression": 49.628,
+        "rhs solve": 5.561
+      },
+      "normalized_mesh_pair_change": 0.00029606218446037903,
+      "reference": "stock_strip0_13",
+      "same_grant": true,
+      "saved_wall_percent": -1.4051649979537117,
+      "peak_change_percent": -1.6651499504084954,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "skip_chev6": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 178.26474969100036,
+      "peak_gib": 2.4957504272460938,
+      "budget_gib": 6.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 100.694,
+        "condition estimation": 7.164,
+        "excitation": 1.687,
+        "factorization": 52.296,
+        "far field": 0.106,
+        "hmatrix assembly": 100.172,
+        "hmatrix norms": 2.815,
+        "hmatrix validation": 0.555,
+        "linear solve": 12.619,
+        "mesh certification": 0.002,
+        "operators": 216.896,
+        "rhs compression": 13.246
+      },
+      "normalized_mesh_pair_change": 0.0012130806892500018,
+      "reference": "mesh_chev_c8",
+      "same_grant": true,
+      "saved_wall_percent": -7.723387605965004,
+      "peak_change_percent": 4.093107617896008,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "skip_air": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 135.2607349279997,
+      "peak_gib": 1.6906929016113281,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 94.141,
+        "condition estimation": 10.914,
+        "excitation": 0.681,
+        "factorization": 13.013,
+        "far field": 0.083,
+        "hmatrix assembly": 93.492,
+        "hmatrix norms": 3.085,
+        "hmatrix validation": 0.254,
+        "linear solve": 12.679,
+        "mesh certification": 0.002,
+        "operators": 110.791,
+        "rhs compression": 13.352
+      },
+      "normalized_mesh_pair_change": 1.4435881983468273e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": -0.11308581648148408,
+      "peak_change_percent": 0.7554298652820535,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "stall_air_stock": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 128.62715474699962,
+      "peak_gib": 1.8022575378417969,
+      "budget_gib": 13.0,
+      "unknowns": 17086,
+      "steps": [
+        [
+          2,
+          3744,
+          7494,
+          "compressed"
+        ],
+        [
+          3,
+          3744,
+          11238,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 90.054,
+        "condition estimation": 10.439,
+        "excitation": 0.677,
+        "factorization": 12.476,
+        "far field": 0.082,
+        "hmatrix assembly": 89.441,
+        "hmatrix norms": 3.043,
+        "hmatrix validation": 0.255,
+        "linear solve": 12.071,
+        "mesh certification": 0.002,
+        "operators": 102.898,
+        "rhs compression": 12.79
+      },
+      "normalized_mesh_pair_change": 1.4435881983468273e-05,
+      "reference": "mesh_air_c8",
+      "same_grant": true,
+      "saved_wall_percent": 4.796751338288385,
+      "peak_change_percent": 7.404031081062645,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    },
+    "stall_chev_stock": {
+      "outcome": "published",
+      "error": null,
+      "message": "",
+      "certified": true,
+      "quality_gate": true,
+      "wall_s": 174.552706123,
+      "peak_gib": 2.303699493408203,
+      "budget_gib": 13.0,
+      "unknowns": 14472,
+      "steps": [
+        [
+          2,
+          4824,
+          9648,
+          "compressed"
+        ],
+        [
+          3,
+          4824,
+          14472,
+          "compressed"
+        ]
+      ],
+      "stages_s": {
+        "compressed assembly": 101.24,
+        "condition estimation": 7.206,
+        "excitation": 1.634,
+        "factorization": 48.739,
+        "far field": 0.106,
+        "hmatrix assembly": 100.709,
+        "hmatrix norms": 2.672,
+        "hmatrix validation": 0.472,
+        "linear solve": 12.956,
+        "mesh certification": 0.002,
+        "operators": 220.011,
+        "rhs compression": 13.547
+      },
+      "normalized_mesh_pair_change": 0.0012130806892500018,
+      "reference": "mesh_chev_c8",
+      "same_grant": false,
+      "saved_wall_percent": null,
+      "peak_change_percent": null,
+      "same_panel_ladder": true,
+      "field_comparison": {
+        "TE": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        },
+        "TM": {
+          "relative_to_reference_peak": 0.0,
+          "byte_identical": true,
+          "angle_index_of_largest_difference": 0
+        }
+      }
+    }
+  },
+  "checks_on_sources": {
+    "n_npz": 44,
+    "n_mesh_runs_passing": 16,
+    "mesh_geometries_with_25_percent_saving": [
+      "diel",
+      "pent"
+    ],
+    "positive_projection_stages": {
+      "pair_pent": {
+        "polynomial projection": 5.801,
+        "polynomial spool restore": 2.381,
+        "polynomial spool write": 2.446
+      },
+      "pair_air": {},
+      "pair_diel": {},
+      "pair_chev": {}
+    }
+  },
+  "stack_accounting": {
+    "prof_air": {
+      "cpu_cores_whole_job": 1.5816390183236497,
+      "python_busy_observations": 3903,
+      "one_nonexcluded_python_thread_pct": 27.654698242933538,
+      "truncated_solver_frame_count": 3604,
+      "regional_coefficients_and_fused_samples": 1251
+    },
+    "prof_chev": {
+      "cpu_cores_whole_job": 2.080305032299245,
+      "python_busy_observations": 4115,
+      "one_nonexcluded_python_thread_pct": 39.73395026026605,
+      "truncated_solver_frame_count": 3917,
+      "regional_coefficients_and_fused_samples": 171
+    },
+    "prof_diel": {
+      "cpu_cores_whole_job": 1.8416132473248918,
+      "python_busy_observations": 2290,
+      "one_nonexcluded_python_thread_pct": 48.323471400394475,
+      "truncated_solver_frame_count": 2142,
+      "regional_coefficients_and_fused_samples": 0
+    }
+  },
+  "factor_logs": {
+    "stall_strip_stock": {
+      "operator_sizes_in_application_order": [
+        9704,
+        9704,
+        13384,
+        13384
+      ],
+      "observed_max_saved_block_error": 2.5916148724386386e-14,
+      "first_probe_backward_errors": [
+        0.005242987523132249,
+        0.007379118728923245,
+        0.005101005852677885
+      ]
+    },
+    "stall_pent_stock": {
+      "operator_sizes_in_application_order": [
+        9712,
+        9712,
+        13386,
+        13386
+      ],
+      "observed_max_saved_block_error": 2.839635887593653e-12,
+      "first_probe_backward_errors": [
+        0.00850599425451609,
+        0.006493091213178238,
+        0.005029411080119853
+      ]
+    },
+    "stall_air_stock": {
+      "operator_sizes_in_application_order": [
+        11394,
+        11394,
+        17086,
+        17086
+      ],
+      "observed_max_saved_block_error": 2.6721007830708084e-12,
+      "first_probe_backward_errors": [
+        2.882392221000995e-11,
+        1.6673330575683116e-14,
+        3.383382462827795e-18
+      ]
+    },
+    "stall_chev_stock": {
+      "operator_sizes_in_application_order": [
+        9648,
+        9648,
+        14472,
+        14472
+      ],
+      "observed_max_saved_block_error": 1.287327686355572e-13,
+      "first_probe_backward_errors": [
+        5.704754551318724e-09,
+        1.5857014302328103e-15,
+        4.55321840927625e-09
+      ]
+    },
+    "stall_strip_relax": {
+      "operator_sizes_in_application_order": [
+        9704,
+        9704,
+        13384,
+        13384
+      ],
+      "observed_max_saved_block_error": 2.5916148724386386e-14,
+      "first_probe_backward_errors": [
+        0.005242987523132249,
+        0.007379118728923245,
+        0.005101005852677885
+      ]
+    },
+    "stall_pent_relax": {
+      "operator_sizes_in_application_order": [
+        9712,
+        9712,
+        13386,
+        13386
+      ],
+      "observed_max_saved_block_error": 2.839635887593653e-12,
+      "first_probe_backward_errors": [
+        0.00850599425451609,
+        0.006493091213178238,
+        0.005029411080119853
+      ]
+    }
+  }
+}

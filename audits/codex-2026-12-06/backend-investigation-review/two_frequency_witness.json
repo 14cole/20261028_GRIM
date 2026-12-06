@@ -1,0 +1,1 @@
+{"attempts": [[3.0, 2, "compressed"], [3.0, 2, "dense"], [3.0, 3, "dense"], [4.0, 2, "compressed"], [4.0, 3, "compressed"]], "frequency_execution": {"mode": "sequential", "computed_frequencies": 2, "reused_frequencies": 0, "persistent_solve_cache": false}}

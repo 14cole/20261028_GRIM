@@ -1,0 +1,34 @@
+{
+  "frequency_ghz": 12.0,
+  "release_limit": 1e-11,
+  "stock_status": "published stock factors",
+  "panels": 1579,
+  "operators": [
+    {
+      "unknowns": 3158,
+      "polarization": "TE",
+      "sampled_rows": 64,
+      "low_rank_lists": 25,
+      "reference_raw": 6.148294268469054e-13,
+      "reference_scaled": 1.1844841133701647e-12,
+      "full_precision_factor_bytes": 17246016,
+      "would_pass": false,
+      "reason": "Dimensionless sampled hierarchical operator error exceeds the release limit.",
+      "rounded_raw": 1.35305987538488e-08,
+      "rounded_scaled": 2.013385957724856e-08
+    },
+    {
+      "unknowns": 3158,
+      "polarization": "TM",
+      "sampled_rows": 64,
+      "low_rank_lists": 25,
+      "reference_raw": 4.719240552407418e-13,
+      "reference_scaled": 1.309259531451378e-12,
+      "full_precision_factor_bytes": 17274416,
+      "would_pass": false,
+      "reason": "Dimensionless sampled hierarchical operator error exceeds the release limit.",
+      "rounded_raw": 1.4528650553903465e-08,
+      "rounded_scaled": 2.087585580207292e-08
+    }
+  ]
+}
