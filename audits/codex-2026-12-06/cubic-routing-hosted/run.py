@@ -8,7 +8,7 @@ import psutil, scipy
 d=Path(__file__).resolve().parent
 out=Path('results',os.environ.get('SUBJECT','stock')).resolve()
 out.mkdir(parents=True,exist_ok=True)
-p=Path('product').resolve()
+p=Path(os.environ.get('SUBJECT','stock')).resolve()
 shape,grant,mode=sys.argv[1:]
 reference={'strip':'strip382_13','pentagon':'pent500_13','chevron':'chev410_6'}[shape]
 geom=d/(shape+'.geo')
