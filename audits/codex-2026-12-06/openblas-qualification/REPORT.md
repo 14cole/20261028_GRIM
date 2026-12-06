@@ -45,6 +45,8 @@ On Windows Server 2025, a separate EPYC 7763 runner using the pinned managed env
 
 A fresh Windows Server 2025 process on an EPYC 7763 also ran the public P1 specified-mesh control with the full 13 GiB request. Its preflight recorded the exact 23,319-panel reference digest. The same `admit_spool` guard refused the residual workspace before LU. Wall time was 239.1 s and peak process-tree RSS was 8.26 GiB. The checked artifact is ID 16011526845, SHA-256 `8ed45573a27eee72091737c9240100cd5689ccc557656b81fa095007ca1360c5`. Its terminal state is in `results/windows-specified/`. Neither Windows target attempt qualified the managed DLL at the large factorization order.
 
+Windows managed evidence: `codex/ghost-managed-openblas-windows-qualification`, commit `4750515`, `audits/codex-2026-12-06/openblas-034-windows/`. [Windows reports, runtime evidence and archived fields](https://github.com/14cole/20261028_GRIM/tree/4750515/audits/codex-2026-12-06/openblas-034-windows)
+
 The original project bootstrap uses a pip-managed `.venv`. Installing a separate provider alongside the existing SciPy wheel does not change where SciPy resolves LU. The managed environment uses distinct NumPy and SciPy builds as well as OpenBLAS. Project-wide adoption entails an installer and launcher decision, plus distribution testing on physical machines. The Linux native manifest also sets a glibc 2.35 minimum.
 
 Linux managed evidence: `codex/ghost-openblas034-conda-2026-12-06`, commit `08ebfc9`, `audits/codex-2026-12-06/openblas034-conda/REPORT.md`. [Package locks, runtime bindings, suite and raw solves](https://github.com/14cole/20261028_GRIM/tree/08ebfc9/audits/codex-2026-12-06/openblas034-conda)
