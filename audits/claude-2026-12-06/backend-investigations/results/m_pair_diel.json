@@ -1,0 +1,15 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/main41",
+  "results/diel_auto.geo",
+  "100",
+  "--budget",
+  "6",
+  "results/pair_diel"
+ ],
+ "wall_seconds": 105.49508695500117,
+ "peak_tree_rss_gib": 1.9208755493164062,
+ "returncode": 0
+}

@@ -1,0 +1,18 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_tol",
+  "results/airfoil.geo",
+  "15",
+  "--budget",
+  "13",
+  "--units",
+  "inches",
+  "--spy-factor",
+  "results/tol10_air"
+ ],
+ "wall_seconds": 127.01498921899929,
+ "peak_tree_rss_gib": 1.6850128173828125,
+ "returncode": 0
+}

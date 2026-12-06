@@ -1,0 +1,1 @@
+results/tol6_chev raised HMatrixRejected Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense r | 788 s None panels None cert None []

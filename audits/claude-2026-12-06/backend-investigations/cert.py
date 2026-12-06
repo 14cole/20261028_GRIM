@@ -7,7 +7,7 @@
 import argparse, json, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
-p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--subcond", action="store_true"); p.add_argument("--gmres-probe", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
+p.add_argument("--budget", type=float, required=True); p.add_argument("--units", default="meters"); p.add_argument("--spy-factor", action="store_true"); p.add_argument("--subcond", action="store_true"); p.add_argument("--gmres-probe", action="store_true"); p.add_argument("--sample", action="store_true"); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
 p.add_argument("--order-deg", type=float, default=None); p.add_argument("--extra-freq", type=float, default=None); p.add_argument("--trace", action="store_true"); p.add_argument("--start-coarsening", type=float, default=None); p.add_argument("--ballast", type=float, default=0.0); p.add_argument("--workers", default="1"); p.add_argument("--recovery-dir", default=None); p.add_argument("--ballast-late", type=float, default=0.0); p.add_argument("--interrupt-after", type=float, default=None)
 a = p.parse_args(); sys.path.insert(0, str(Path(a.root) / "tools/GHOST")); sys.path.insert(0, str(Path(a.root)))
 import numpy as np
@@ -119,6 +119,23 @@ if a.spy_factor:                                  # observer only: Compressed fa
                  budget=int(self.budget), max_rank=ev.get("max_rank"), leaves=ev.get("leaves"), range_blocks=ev.get("range_blocks"), dense_fallbacks=ev.get("dense_fallbacks"), operator_tolerance=float(getattr(self.a, "tolerance", 0) or 0),
                  blocks=sorted(_blocks, reverse=True)[:14])
     _hm.HMatrixFactor._build, _hm.HMatrixSystem.compress_block = _hb_spy, _cb_spy
+if a.sample:                                      # observer only: where all threads are, every 0.1 s (innermost frame and innermost ghost_backend frame)
+    import threading, collections, resource
+    _leaf, _ghost, _nthreads = collections.Counter(), collections.Counter(), collections.Counter(); _stop = threading.Event()
+    def _sampler():
+        me = threading.get_ident()
+        while not _stop.wait(0.1):
+            busy = 0
+            for tid, fr in sys._current_frames().items():
+                if tid == me: continue
+                leaf = "%s:%s" % (Path(fr.f_code.co_filename).name, fr.f_code.co_name)
+                if leaf in ("threading.py:wait", "thread.py:_worker", "_base.py:wait", "queue.py:get", "selectors.py:select"): continue
+                busy += 1; _leaf[leaf] += 1; g = fr
+                while g is not None and "ghost_backend" not in g.f_code.co_filename: g = g.f_back
+                if g is not None: _ghost["%s:%s" % ("/".join(Path(g.f_code.co_filename).parts[-2:]), g.f_code.co_name)] += 1
+            _nthreads[busy] += 1
+    threading.Thread(target=_sampler, daemon=True).start()
+    import atexit
 _late = []
 def progress(done, total, message):
     m = str(message)
@@ -152,6 +169,9 @@ try:
 except BaseException as exc:
     rec.update(outcome="raised", error=type(exc).__name__, message=str(exc)[:2500], traceback=traceback.format_exc()[-3500:], diagnostics=getattr(exc, "solver_diagnostics", {}), dense_mesh_rejections=getattr(exc, "dense_mesh_rejections", None))
 rec["wall_seconds"] = time.monotonic() - T
+if a.sample:
+    _stop.set(); ru = resource.getrusage(resource.RUSAGE_SELF); rc = resource.getrusage(resource.RUSAGE_CHILDREN)
+    rec["sample"] = dict(cpu_seconds_self=ru.ru_utime + ru.ru_stime, cpu_seconds_children=rc.ru_utime + rc.ru_stime, busy_python_threads=dict(_nthreads), leaf=_leaf.most_common(25), ghost=_ghost.most_common(30))
 Path(a.out + ".json").write_text(json.dumps(rec, indent=1, default=str))
 steps = [(s["polynomial_degree"], s["panels"], s["nodes"], s["backend"], s["status"], [f.get("backend") for f in s["failed_backends"] or []]) for s in (rec.get("adaptive") or {}).get("steps", [])]
 print(a.out, rec["outcome"], rec.get("error", ""), str(rec.get("message", ""))[:260], "| %.0f s" % rec["wall_seconds"], rec.get("linear_backend"), "panels", rec.get("panel_count"), "cert", rec.get("mesh_convergence_certified"), steps)

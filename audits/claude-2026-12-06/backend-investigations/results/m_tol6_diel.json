@@ -1,0 +1,16 @@
+{
+ "command": [
+  "python",
+  "cert.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_tol",
+  "results/diel_auto.geo",
+  "100",
+  "--budget",
+  "6",
+  "--spy-factor",
+  "results/tol6_diel"
+ ],
+ "wall_seconds": 125.27034694000031,
+ "peak_tree_rss_gib": 1.7870674133300781,
+ "returncode": 0
+}

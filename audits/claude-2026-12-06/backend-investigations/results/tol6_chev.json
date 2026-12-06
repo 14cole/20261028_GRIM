@@ -1,0 +1,2051 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/ov_tol",
+ "geometry": "results/chevron.geo",
+ "frequency_ghz": 410.0,
+ "budget": 6.0,
+ "mode": "automatic",
+ "recovery": false,
+ "fixed": false,
+ "start_coarsening": null,
+ "progress": [
+  [
+   1.1,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   1.1,
+   "VV: Initializing solver"
+  ],
+  [
+   1.3,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   95.7,
+   "HH: Initializing solver"
+  ],
+  [
+   95.8,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   149.0,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   149.0,
+   "VV: Initializing solver"
+  ],
+  [
+   149.4,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   281.0,
+   "HH: Initializing solver"
+  ],
+  [
+   281.1,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   350.5,
+   "Adaptive candidate rejected: Adaptive candidate numerical failure: Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09). Dense overr"
+  ],
+  [
+   350.5,
+   "Adaptive mesh: quadratic candidate"
+  ],
+  [
+   351.3,
+   "VV: Initializing solver"
+  ],
+  [
+   351.7,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   484.8,
+   "VV: Initializing solver"
+  ],
+  [
+   485.3,
+   "VV: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   485.3,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   543.3,
+   "HH: Initializing solver"
+  ],
+  [
+   543.4,
+   "HH: Memory recovery: solving up to 180 angles per batch; all requested angles are retained."
+  ],
+  [
+   543.4,
+   "HH: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ],
+  [
+   594.0,
+   "Adaptive mesh: cubic accuracy check"
+  ],
+  [
+   594.9,
+   "VV: Initializing solver"
+  ],
+  [
+   595.5,
+   "VV: Assembled linear/Galerkin coupled operators at 410 GHz"
+  ]
+ ],
+ "factor_log": [
+  {
+   "t": 51.1,
+   "ev": "hbuild",
+   "n": 9648,
+   "tol": 1e-08,
+   "seconds": 12.1,
+   "ok": true,
+   "inverse_bytes": 348051816,
+   "operator_bytes": 367054128,
+   "budget": 4425002688,
+   "max_rank": 565,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     4824,
+     4824,
+     565,
+     6.933070607487527e-13
+    ],
+    [
+     4824,
+     4824,
+     564,
+     3.3633797791781773e-12
+    ],
+    [
+     2412,
+     2412,
+     161,
+     1.5621187968409065e-12
+    ],
+    [
+     2412,
+     2412,
+     161,
+     3.20459484488252e-14
+    ],
+    [
+     2412,
+     2412,
+     160,
+     1.1193212459528806e-12
+    ],
+    [
+     2412,
+     2412,
+     159,
+     1.8608560683541578e-14
+    ],
+    [
+     1206,
+     1206,
+     164,
+     1.682053123273041e-13
+    ],
+    [
+     1206,
+     1206,
+     162,
+     2.0474671518631048e-16
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.9653629600816565e-16
+    ],
+    [
+     1206,
+     1206,
+     161,
+     2.1606536254203208e-14
+    ],
+    [
+     1206,
+     1206,
+     159,
+     1.0208993357480269e-14
+    ],
+    [
+     1206,
+     1206,
+     157,
+     2.5238864869518453e-15
+    ],
+    [
+     1206,
+     1206,
+     107,
+     6.190969756531577e-14
+    ],
+    [
+     1206,
+     1206,
+     99,
+     2.5769646835761104e-14
+    ]
+   ]
+  },
+  {
+   "t": 51.7,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 4.3194024778072435e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 51.8,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.1505707228943805e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 51.9,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.9823483116014414e-16,
+   "tol": 1e-08
+  },
+  {
+   "t": 91.7,
+   "ev": "hbuild",
+   "n": 9648,
+   "tol": 1e-08,
+   "seconds": 11.8,
+   "ok": true,
+   "inverse_bytes": 329890912,
+   "operator_bytes": 399945616,
+   "budget": 4392111200,
+   "max_rank": 547,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     4824,
+     4824,
+     547,
+     2.2842116037486937e-13
+    ],
+    [
+     4824,
+     4824,
+     540,
+     7.204283441290609e-13
+    ],
+    [
+     2412,
+     2412,
+     155,
+     1.4112612989864231e-14
+    ],
+    [
+     2412,
+     2412,
+     151,
+     9.45948679376511e-15
+    ],
+    [
+     2412,
+     2412,
+     137,
+     1.2121637734882965e-13
+    ],
+    [
+     2412,
+     2412,
+     132,
+     2.199685938757736e-12
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.953396081558602e-16
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.7729780439962853e-16
+    ],
+    [
+     1206,
+     1206,
+     150,
+     4.376510271973756e-15
+    ],
+    [
+     1206,
+     1206,
+     150,
+     5.190667970602729e-16
+    ],
+    [
+     1206,
+     1206,
+     149,
+     1.2672679834671235e-12
+    ],
+    [
+     1206,
+     1206,
+     148,
+     1.949530940922023e-15
+    ],
+    [
+     1206,
+     1206,
+     94,
+     3.5099631946319764e-15
+    ],
+    [
+     1206,
+     1206,
+     84,
+     2.1766353470618882e-13
+    ]
+   ]
+  },
+  {
+   "t": 91.8,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 5.4903430638794166e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 91.9,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.5684213830299092e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.0,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 5.064074971424884e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.1,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 1.7928829197218247e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.2,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.2970905244112713e-12,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.3,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.4590384446356071e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.5,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 7.371322119489236e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.6,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 1.2449217526722853e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 92.6,
+   "ev": "condition",
+   "n": 9648,
+   "seconds": 41.4,
+   "estimate": 10671.278117526286,
+   "gmres_columns": 0,
+   "refinement_steps": 6
+  },
+  {
+   "t": 93.9,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 2.60363157593665e-07,
+   "tol": 1e-08
+  },
+  {
+   "t": 94.7,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 1.1749072390433238e-13,
+   "tol": 1e-08
+  },
+  {
+   "t": 95.6,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 5.141001907166789e-17,
+   "tol": 1e-08
+  },
+  {
+   "t": 108.3,
+   "ev": "hbuild",
+   "n": 9648,
+   "tol": 1e-08,
+   "seconds": 12.4,
+   "ok": true,
+   "inverse_bytes": 347995392,
+   "operator_bytes": 368803984,
+   "budget": 4792056816,
+   "max_rank": 566,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     4824,
+     4824,
+     566,
+     1.6732387332996617e-16
+    ],
+    [
+     4824,
+     4824,
+     564,
+     4.342432529296338e-16
+    ],
+    [
+     2412,
+     2412,
+     163,
+     2.222126609764708e-16
+    ],
+    [
+     2412,
+     2412,
+     162,
+     1.3141201924958256e-16
+    ],
+    [
+     2412,
+     2412,
+     161,
+     7.504170100525591e-18
+    ],
+    [
+     2412,
+     2412,
+     160,
+     5.1808201633706226e-18
+    ],
+    [
+     1206,
+     1206,
+     165,
+     3.7982721339471235e-17
+    ],
+    [
+     1206,
+     1206,
+     162,
+     6.691357508783038e-18
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.399934818006894e-20
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.2899870300893292e-20
+    ],
+    [
+     1206,
+     1206,
+     161,
+     1.449451805150135e-18
+    ],
+    [
+     1206,
+     1206,
+     157,
+     4.0276215709699536e-19
+    ],
+    [
+     1206,
+     1206,
+     106,
+     5.228550820127126e-17
+    ],
+    [
+     1206,
+     1206,
+     101,
+     3.2371139630468e-18
+    ]
+   ]
+  },
+  {
+   "t": 108.8,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 8.570329187195723e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 109.0,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 4.144568411455763e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 109.1,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.001223248388076e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 144.9,
+   "ev": "hbuild",
+   "n": 9648,
+   "tol": 1e-08,
+   "seconds": 12.7,
+   "ok": true,
+   "inverse_bytes": 328071760,
+   "operator_bytes": 411124368,
+   "budget": 4749736432,
+   "max_rank": 549,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     4824,
+     4824,
+     549,
+     1.7102056864296368e-17
+    ],
+    [
+     4824,
+     4824,
+     541,
+     1.1335198584062147e-16
+    ],
+    [
+     2412,
+     2412,
+     158,
+     3.1971232089914217e-18
+    ],
+    [
+     2412,
+     2412,
+     149,
+     3.74662115185407e-18
+    ],
+    [
+     2412,
+     2412,
+     137,
+     9.244102525572121e-18
+    ],
+    [
+     2412,
+     2412,
+     132,
+     3.7889930036334305e-16
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.6942922506855958e-20
+    ],
+    [
+     1206,
+     1206,
+     162,
+     1.4778139264730162e-20
+    ],
+    [
+     1206,
+     1206,
+     150,
+     5.692919841055244e-19
+    ],
+    [
+     1206,
+     1206,
+     146,
+     1.1702784529914793e-16
+    ],
+    [
+     1206,
+     1206,
+     145,
+     4.3594571921643126e-16
+    ],
+    [
+     1206,
+     1206,
+     142,
+     4.740213383441119e-18
+    ],
+    [
+     1206,
+     1206,
+     93,
+     1.4453658045311647e-18
+    ],
+    [
+     1206,
+     1206,
+     80,
+     1.2326509276013535e-20
+    ]
+   ]
+  },
+  {
+   "t": 145.1,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.473811807099152e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.2,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 7.582877174873379e-16,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.3,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 7.2179501877798674e-12,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.4,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 2.414868156269036e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.6,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.2037770591281685e-12,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.7,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.548290096288066e-19,
+   "tol": 1e-08
+  },
+  {
+   "t": 145.8,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 9.072426071016201e-12,
+   "tol": 1e-08
+  },
+  {
+   "t": 146.0,
+   "ev": "err",
+   "n": 9648,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 2.2723434040822105e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 146.0,
+   "ev": "condition",
+   "n": 9648,
+   "seconds": 37.7,
+   "estimate": 3160.69895298277,
+   "gmres_columns": 0,
+   "refinement_steps": 6
+  },
+  {
+   "t": 147.4,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 6.497777596260425e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 148.4,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 1.0320435560016677e-14,
+   "tol": 1e-08
+  },
+  {
+   "t": 148.8,
+   "ev": "err",
+   "n": 9648,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 2.956902382695384e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 220.5,
+   "ev": "hbuild",
+   "n": 14472,
+   "tol": 1e-08,
+   "seconds": 19.0,
+   "ok": true,
+   "inverse_bytes": 537032104,
+   "operator_bytes": 471276376,
+   "budget": 3775049120,
+   "max_rank": 586,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     7236,
+     7236,
+     586,
+     2.388917897235186e-12
+    ],
+    [
+     7236,
+     7236,
+     569,
+     8.398194737166688e-13
+    ],
+    [
+     3618,
+     3618,
+     174,
+     6.157135196610019e-15
+    ],
+    [
+     3618,
+     3618,
+     170,
+     1.2400101408731222e-14
+    ],
+    [
+     3618,
+     3618,
+     170,
+     9.41402622650638e-15
+    ],
+    [
+     3618,
+     3618,
+     168,
+     4.3587298398158524e-13
+    ],
+    [
+     1809,
+     1809,
+     170,
+     5.820706065244604e-13
+    ],
+    [
+     1809,
+     1809,
+     170,
+     5.320349887320298e-13
+    ],
+    [
+     1809,
+     1809,
+     167,
+     1.4999042151401138e-13
+    ],
+    [
+     1809,
+     1809,
+     166,
+     1.505373585565858e-13
+    ],
+    [
+     1809,
+     1809,
+     162,
+     6.223727962410528e-16
+    ],
+    [
+     1809,
+     1809,
+     162,
+     4.90767131461882e-16
+    ],
+    [
+     1809,
+     1809,
+     114,
+     5.138818519664694e-13
+    ],
+    [
+     1809,
+     1809,
+     109,
+     6.127907386318973e-14
+    ]
+   ]
+  },
+  {
+   "t": 221.5,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 7.922399092615494e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 221.7,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.564715538979348e-14,
+   "tol": 1e-08
+  },
+  {
+   "t": 221.8,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 4.046200411899132e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 274.6,
+   "ev": "hbuild",
+   "n": 14472,
+   "tol": 1e-08,
+   "seconds": 17.7,
+   "ok": true,
+   "inverse_bytes": 512188280,
+   "operator_bytes": 488695304,
+   "budget": 3757630192,
+   "max_rank": 558,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     7236,
+     7236,
+     558,
+     5.839127670248508e-13
+    ],
+    [
+     7236,
+     7236,
+     553,
+     2.6075107524298243e-13
+    ],
+    [
+     3618,
+     3618,
+     164,
+     6.013554912231932e-13
+    ],
+    [
+     3618,
+     3618,
+     161,
+     2.1596202652154028e-13
+    ],
+    [
+     3618,
+     3618,
+     150,
+     5.020426133396166e-13
+    ],
+    [
+     3618,
+     3618,
+     149,
+     5.116108215435784e-13
+    ],
+    [
+     1809,
+     1809,
+     162,
+     5.785440495647292e-14
+    ],
+    [
+     1809,
+     1809,
+     162,
+     6.072929902061955e-16
+    ],
+    [
+     1809,
+     1809,
+     162,
+     5.129110148505313e-16
+    ],
+    [
+     1809,
+     1809,
+     161,
+     6.069107968731775e-14
+    ],
+    [
+     1809,
+     1809,
+     159,
+     2.1027910211175936e-13
+    ],
+    [
+     1809,
+     1809,
+     159,
+     1.224870498724823e-13
+    ],
+    [
+     1809,
+     1809,
+     103,
+     3.243338328367844e-13
+    ],
+    [
+     1809,
+     1809,
+     99,
+     3.795887870185901e-14
+    ]
+   ]
+  },
+  {
+   "t": 274.8,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 4.5400565202525605e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 274.9,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.5041947373855548e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.1,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 2.4050364201531223e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.2,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 1.4216768923375462e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.3,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 6.235710199137774e-12,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.5,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.0262309153085584e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.6,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 2.682484964343992e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.7,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 2,
+   "cols": 2,
+   "worst": 6.082230808664196e-16,
+   "tol": 1e-08
+  },
+  {
+   "t": 275.7,
+   "ev": "condition",
+   "n": 14472,
+   "seconds": 55.2,
+   "estimate": 10504.591795166474,
+   "gmres_columns": 0,
+   "refinement_steps": 6
+  },
+  {
+   "t": 277.9,
+   "ev": "err",
+   "n": 14472,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 4.0309214928923306e-07,
+   "tol": 1e-08
+  },
+  {
+   "t": 279.3,
+   "ev": "err",
+   "n": 14472,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 1.4282703600958622e-13,
+   "tol": 1e-08
+  },
+  {
+   "t": 280.7,
+   "ev": "err",
+   "n": 14472,
+   "phase": "field_solve",
+   "trans": 0,
+   "cols": 180,
+   "worst": 4.185596074928315e-17,
+   "tol": 1e-08
+  },
+  {
+   "t": 300.0,
+   "ev": "hbuild",
+   "n": 14472,
+   "tol": 1e-08,
+   "seconds": 18.9,
+   "ok": true,
+   "inverse_bytes": 534802152,
+   "operator_bytes": 475435528,
+   "budget": 4246325496,
+   "max_rank": 585,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     7236,
+     7236,
+     585,
+     3.352288532530514e-16
+    ],
+    [
+     7236,
+     7236,
+     568,
+     1.435070988369386e-16
+    ],
+    [
+     3618,
+     3618,
+     173,
+     1.7942294222006847e-18
+    ],
+    [
+     3618,
+     3618,
+     172,
+     8.226246742452703e-19
+    ],
+    [
+     3618,
+     3618,
+     171,
+     7.086014410952142e-19
+    ],
+    [
+     3618,
+     3618,
+     170,
+     7.099868093130972e-17
+    ],
+    [
+     1809,
+     1809,
+     173,
+     1.5102453821005324e-16
+    ],
+    [
+     1809,
+     1809,
+     172,
+     1.57436364190081e-16
+    ],
+    [
+     1809,
+     1809,
+     168,
+     2.370784304615602e-17
+    ],
+    [
+     1809,
+     1809,
+     165,
+     1.6390036240166457e-17
+    ],
+    [
+     1809,
+     1809,
+     162,
+     1.6035755704371695e-20
+    ],
+    [
+     1809,
+     1809,
+     162,
+     1.558496839346375e-20
+    ],
+    [
+     1809,
+     1809,
+     111,
+     1.1362361305981184e-16
+    ],
+    [
+     1809,
+     1809,
+     106,
+     1.0541743116945658e-17
+    ]
+   ]
+  },
+  {
+   "t": 301.1,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.001122777661879e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 301.3,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.0131111737281754e-15,
+   "tol": 1e-08
+  },
+  {
+   "t": 350.2,
+   "ev": "hbuild",
+   "n": 14472,
+   "tol": 1e-08,
+   "seconds": 18.1,
+   "ok": true,
+   "inverse_bytes": 512884544,
+   "operator_bytes": 491086648,
+   "budget": 4230674376,
+   "max_rank": 560,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     7236,
+     7236,
+     560,
+     9.029721727552161e-17
+    ],
+    [
+     7236,
+     7236,
+     555,
+     3.6632779301388094e-17
+    ],
+    [
+     3618,
+     3618,
+     165,
+     3.194511215240566e-16
+    ],
+    [
+     3618,
+     3618,
+     165,
+     3.412165080312789e-17
+    ],
+    [
+     3618,
+     3618,
+     151,
+     8.855890093156205e-17
+    ],
+    [
+     3618,
+     3618,
+     151,
+     7.588658487178985e-17
+    ],
+    [
+     1809,
+     1809,
+     164,
+     1.1136412231512784e-17
+    ],
+    [
+     1809,
+     1809,
+     163,
+     3.651156665044486e-17
+    ],
+    [
+     1809,
+     1809,
+     162,
+     6.325596791033691e-17
+    ],
+    [
+     1809,
+     1809,
+     162,
+     6.030573714081816e-18
+    ],
+    [
+     1809,
+     1809,
+     162,
+     1.7245201874319232e-20
+    ],
+    [
+     1809,
+     1809,
+     162,
+     1.6224395734788546e-20
+    ],
+    [
+     1809,
+     1809,
+     99,
+     2.7817130717230616e-17
+    ],
+    [
+     1809,
+     1809,
+     97,
+     5.980240589243377e-18
+    ]
+   ]
+  },
+  {
+   "t": 350.3,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.665293613782117e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 350.5,
+   "ev": "err",
+   "n": 14472,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 9.73206487069087e-16,
+   "tol": 1e-08
+  },
+  {
+   "t": 350.5,
+   "ev": "condition",
+   "n": 14472,
+   "seconds": 50.5,
+   "estimate": null,
+   "gmres_columns": 0,
+   "refinement_steps": 2
+  },
+  {
+   "t": 425.6,
+   "ev": "hbuild",
+   "n": 13296,
+   "tol": 1e-08,
+   "seconds": 19.4,
+   "ok": true,
+   "inverse_bytes": 510501488,
+   "operator_bytes": 471139240,
+   "budget": 3666235312,
+   "max_rank": 628,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     6648,
+     6648,
+     628,
+     2.966922332434696e-12
+    ],
+    [
+     6648,
+     6648,
+     614,
+     1.2353172773541135e-12
+    ],
+    [
+     3324,
+     3324,
+     176,
+     4.176279693610554e-15
+    ],
+    [
+     3324,
+     3324,
+     170,
+     3.951667621189547e-13
+    ],
+    [
+     3324,
+     3324,
+     132,
+     1.7728966330666632e-12
+    ],
+    [
+     3324,
+     3324,
+     131,
+     1.1721085019094435e-12
+    ],
+    [
+     1662,
+     1662,
+     264,
+     2.9963959277336025e-13
+    ],
+    [
+     1662,
+     1662,
+     264,
+     1.6014548741964317e-13
+    ],
+    [
+     1662,
+     1662,
+     138,
+     3.605989129012569e-13
+    ],
+    [
+     1662,
+     1662,
+     136,
+     3.8573710866257987e-13
+    ],
+    [
+     1662,
+     1662,
+     129,
+     7.212621657340655e-15
+    ],
+    [
+     1662,
+     1662,
+     128,
+     6.874973720386293e-15
+    ],
+    [
+     1662,
+     1662,
+     87,
+     4.116314279401998e-17
+    ],
+    [
+     1662,
+     1662,
+     80,
+     9.428214637079874e-15
+    ]
+   ]
+  },
+  {
+   "t": 426.7,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 8.744803493168732e-09,
+   "tol": 1e-08
+  },
+  {
+   "t": 426.9,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 6.711223198928307e-14,
+   "tol": 1e-08
+  },
+  {
+   "t": 427.0,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.152489771850281e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 484.3,
+   "ev": "hbuild",
+   "n": 13296,
+   "tol": 1e-08,
+   "seconds": 19.0,
+   "ok": true,
+   "inverse_bytes": 479326760,
+   "operator_bytes": 500698008,
+   "budget": 3636676544,
+   "max_rank": 585,
+   "leaves": 128,
+   "range_blocks": 254,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     6648,
+     6648,
+     585,
+     3.90786585152937e-12
+    ],
+    [
+     6648,
+     6648,
+     581,
+     2.227123518543073e-12
+    ],
+    [
+     3324,
+     3324,
+     165,
+     1.464724365848646e-12
+    ],
+    [
+     3324,
+     3324,
+     161,
+     3.1772628271800125e-13
+    ],
+    [
+     3324,
+     3324,
+     114,
+     1.2328374440763395e-13
+    ],
+    [
+     3324,
+     3324,
+     111,
+     5.331500602066524e-14
+    ],
+    [
+     1662,
+     1662,
+     260,
+     1.7594941656396827e-13
+    ],
+    [
+     1662,
+     1662,
+     259,
+     7.911380776067049e-14
+    ],
+    [
+     1662,
+     1662,
+     126,
+     1.1086443367579269e-13
+    ],
+    [
+     1662,
+     1662,
+     126,
+     8.31999966129044e-14
+    ],
+    [
+     1662,
+     1662,
+     123,
+     2.5462235537043263e-15
+    ],
+    [
+     1662,
+     1662,
+     122,
+     2.6372627070817654e-15
+    ],
+    [
+     1662,
+     1662,
+     81,
+     6.886062669102547e-13
+    ],
+    [
+     1662,
+     1662,
+     76,
+     6.9288976457922434e-15
+    ]
+   ]
+  },
+  {
+   "t": 484.5,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.6019731930717378e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 484.6,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.5125842889886715e-13,
+   "tol": 1e-08
+  },
+  {
+   "t": 484.8,
+   "ev": "err",
+   "n": 13296,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.860212976521324e-18,
+   "tol": 1e-08
+  },
+  {
+   "t": 484.8,
+   "ev": "condition",
+   "n": 13296,
+   "seconds": 59.2,
+   "estimate": null,
+   "gmres_columns": 0,
+   "refinement_steps": 4
+  },
+  {
+   "t": 692.3,
+   "ev": "hbuild",
+   "n": 19944,
+   "tol": 1e-08,
+   "seconds": 32.8,
+   "ok": true,
+   "inverse_bytes": 792271928,
+   "operator_bytes": 635738248,
+   "budget": 4261248888,
+   "max_rank": 648,
+   "leaves": 256,
+   "range_blocks": 510,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-06,
+   "blocks": [
+    [
+     9972,
+     9972,
+     648,
+     1.0273960081770489e-12
+    ],
+    [
+     9972,
+     9972,
+     632,
+     4.85970932135437e-13
+    ],
+    [
+     4986,
+     4986,
+     189,
+     6.079607579064724e-14
+    ],
+    [
+     4986,
+     4986,
+     181,
+     5.13982593194988e-15
+    ],
+    [
+     4986,
+     4986,
+     135,
+     7.961566345194471e-13
+    ],
+    [
+     4986,
+     4986,
+     135,
+     7.149223647584342e-13
+    ],
+    [
+     2493,
+     2493,
+     271,
+     2.194690734792762e-12
+    ],
+    [
+     2493,
+     2493,
+     269,
+     1.2510396398390316e-12
+    ],
+    [
+     2493,
+     2493,
+     153,
+     3.014572027057085e-14
+    ],
+    [
+     2493,
+     2493,
+     152,
+     2.843033571781468e-14
+    ],
+    [
+     2493,
+     2493,
+     142,
+     2.803423782676509e-13
+    ],
+    [
+     2493,
+     2493,
+     141,
+     2.2726369145533224e-13
+    ],
+    [
+     2493,
+     2493,
+     92,
+     6.805836541387927e-16
+    ],
+    [
+     2493,
+     2493,
+     92,
+     2.1026624715280415e-16
+    ]
+   ]
+  },
+  {
+   "t": 694.5,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 3.3752293464145025e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 694.8,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.2210265129916303e-13,
+   "tol": 1e-08
+  },
+  {
+   "t": 695.0,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.1761517629250487e-17,
+   "tol": 1e-08
+  },
+  {
+   "t": 786.9,
+   "ev": "hbuild",
+   "n": 19944,
+   "tol": 1e-08,
+   "seconds": 31.2,
+   "ok": true,
+   "inverse_bytes": 736952424,
+   "operator_bytes": 663057208,
+   "budget": 4233929928,
+   "max_rank": 600,
+   "leaves": 256,
+   "range_blocks": 510,
+   "dense_fallbacks": 0,
+   "operator_tolerance": 1e-07,
+   "blocks": [
+    [
+     9972,
+     9972,
+     600,
+     1.7857048483751605e-12
+    ],
+    [
+     9972,
+     9972,
+     592,
+     1.2498090693753865e-12
+    ],
+    [
+     4986,
+     4986,
+     175,
+     3.0469770322845635e-14
+    ],
+    [
+     4986,
+     4986,
+     167,
+     1.3488081225756945e-12
+    ],
+    [
+     4986,
+     4986,
+     115,
+     9.522004548055932e-14
+    ],
+    [
+     4986,
+     4986,
+     114,
+     1.1186871353041785e-13
+    ],
+    [
+     2493,
+     2493,
+     264,
+     1.022843375559554e-12
+    ],
+    [
+     2493,
+     2493,
+     263,
+     5.799025480448123e-13
+    ],
+    [
+     2493,
+     2493,
+     140,
+     7.906191353322377e-15
+    ],
+    [
+     2493,
+     2493,
+     140,
+     6.996283176120103e-15
+    ],
+    [
+     2493,
+     2493,
+     133,
+     1.5327167020002294e-13
+    ],
+    [
+     2493,
+     2493,
+     133,
+     1.2120945914708863e-13
+    ],
+    [
+     2493,
+     2493,
+     86,
+     6.560217268029421e-16
+    ],
+    [
+     2493,
+     2493,
+     85,
+     3.053033863034129e-16
+    ]
+   ]
+  },
+  {
+   "t": 787.1,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 2.012484476949231e-08,
+   "tol": 1e-08
+  },
+  {
+   "t": 787.4,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 9.927326879822256e-14,
+   "tol": 1e-08
+  },
+  {
+   "t": 787.6,
+   "ev": "err",
+   "n": 19944,
+   "phase": "condition_probe",
+   "trans": 0,
+   "cols": 2,
+   "worst": 1.1255388937830102e-17,
+   "tol": 1e-08
+  },
+  {
+   "t": 787.6,
+   "ev": "condition",
+   "n": 19944,
+   "seconds": 95.3,
+   "estimate": null,
+   "gmres_columns": 0,
+   "refinement_steps": 4
+  }
+ ],
+ "admissions": [
+  {
+   "t": 485.3,
+   "dofs": 13296,
+   "count": 1,
+   "new_matrix_gib": 2.6342811584472656,
+   "rss_before_gib": 1.5545005798339844,
+   "plan_storage": "disk",
+   "plan_batch": 180,
+   "outcome": "admitted",
+   "rss_after_gib": 1.5545005798339844
+  }
+ ],
+ "outcome": "raised",
+ "error": "HMatrixRejected",
+ "message": "Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed. Earlier adaptive attempt (coarsening 8): Adaptive candidate numerical failure: Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09).",
+ "traceback": "e attempt (coarsening 8): Adaptive candidate numerical failure: Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09).\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 7.6607217863202095, \"available_limit_gib\": 5.9999998807907104, \"fits\": false, \"system_dofs\": 19944, \"nodes\": 19944, \"angle_batch_size\": 256, \"basis_width\": 4, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}, \"adaptive_failures\": [{\"initial_coarsening\": 8.0, \"reason\": \"Adaptive candidate numerical failure: Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 4.85 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"conservative_retry\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 4824, \"coarsening\": 8.0, \"nodes\": 9648, \"seconds\": 147.96727870500035, \"backend\": \"compressed\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 8.0, \"backend\": \"compressed\", \"seconds\": 201.50870897300047, \"status\": \"failed\", \"error_type\": \"HMatrixRejected\", \"reason\": \"Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 4.85 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}]}, {\"initial_coarsening\": 4.0, \"reason\": \"Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\", \"transition\": \"numerical_failure\", \"steps\": [{\"polynomial_degree\": 2, \"panels\": 6648, \"coarsening\": 4.0, \"nodes\": 13296, \"seconds\": 243.47641802100043, \"backend\": \"dense\", \"angle_batch_size\": 256}, {\"polynomial_degree\": 3, \"coarsening\": 4.0, \"backend\": \"compressed\", \"seconds\": 193.5892094610008, \"status\": \"failed\", \"error_type\": \"HMatrixRejected\", \"reason\": \"Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}]}]}\n",
+ "diagnostics": {
+  "dense_override": {
+   "status": "estimated",
+   "peak_gib": 7.6607217863202095,
+   "available_limit_gib": 5.9999998807907104,
+   "fits": false,
+   "system_dofs": 19944,
+   "nodes": 19944,
+   "angle_batch_size": 256,
+   "basis_width": 4,
+   "formulation": "multi_region",
+   "scope": "failed_mesh_only_after_releasing_failed_solve",
+   "automatic_retry": false,
+   "message": "Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+  },
+  "adaptive_failures": [
+   {
+    "initial_coarsening": 8.0,
+    "reason": "Adaptive candidate numerical failure: Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 4.85 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "conservative_retry",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 4824,
+      "coarsening": 8.0,
+      "nodes": 9648,
+      "seconds": 147.96727870500035,
+      "backend": "compressed",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 8.0,
+      "backend": "compressed",
+      "seconds": 201.50870897300047,
+      "status": "failed",
+      "error_type": "HMatrixRejected",
+      "reason": "Hierarchical solve failed its exact sample-row backward error (1.26e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 4.85 GiB; fits the currently estimated 6.00 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   },
+   {
+    "initial_coarsening": 4.0,
+    "reason": "Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+    "transition": "numerical_failure",
+    "steps": [
+     {
+      "polynomial_degree": 2,
+      "panels": 6648,
+      "coarsening": 4.0,
+      "nodes": 13296,
+      "seconds": 243.47641802100043,
+      "backend": "dense",
+      "angle_batch_size": 256
+     },
+     {
+      "polynomial_degree": 3,
+      "coarsening": 4.0,
+      "backend": "compressed",
+      "seconds": 193.5892094610008,
+      "status": "failed",
+      "error_type": "HMatrixRejected",
+      "reason": "Hierarchical solve failed its exact sample-row backward error (3.29e-09 > 1e-09). Dense override for this mesh at angle batch size 256 is estimated at 7.66 GiB; does not fit the currently estimated 6.00 GiB allowance after releasing the failed solve. A dense retry is not currently estimated to fit; Automatic selects a compressed representation that fits the RAM budget where one exists. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+     }
+    ]
+   }
+  ]
+ },
+ "dense_mesh_rejections": null,
+ "wall_seconds": 787.6764947990014
+}
