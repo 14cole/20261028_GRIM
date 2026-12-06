@@ -1,4 +1,4 @@
-import argparse, json, sys, time, traceback
+import argparse, json, os, sys, time, traceback
 from pathlib import Path
 p = argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("geo"); p.add_argument("freq", type=float); p.add_argument("out")
 p.add_argument("--budget", type=float, required=True); p.add_argument("--mode", default="automatic"); p.add_argument("--recovery", action="store_true"); p.add_argument("--fixed", action="store_true")
@@ -16,7 +16,7 @@ T = time.monotonic()
 def progress(done, total, message):
     m = str(message)
     if not any(k in m for k in ("solved", "deg")) and (not rec["progress"] or rec["progress"][-1][1] != m[:160]): rec["progress"].append([round(time.monotonic() - T, 1), m[:160]])
-kwargs = dict(geometry_snapshot=build_geometry_snapshot(*parse_geometry(Path(a.geo).read_text())), frequencies_ghz=[a.freq], elevations_deg=[float(x) for x in range(0, 360, 2)],
+kwargs = dict(geometry_snapshot=build_geometry_snapshot(*parse_geometry(Path(a.geo).read_text())), frequencies_ghz=[float(v) for v in os.environ.get("FREQUENCIES", str(a.freq)).split(",")], elevations_deg=[float(x) for x in range(0, 360, 2)],
               geometry_units="meters", progress_callback=progress)
 base = dict(opt.EFFICIENT_DEFAULTS, factorization=a.mode, ram_budget_gib=a.budget,assembly_threads=4)
 if a.fixed: base.update(mesh_strategy="global", basis_order=1, mesh_grading=False)
@@ -35,12 +35,21 @@ try:
             steps=[dict({k: s.get(k) for k in ("polynomial_degree", "panels", "nodes", "backend", "seconds", "status", "failed_backends", "dense_retry", "error_type", "reason")}, selection=sel(s.get("backend_selection"))) for s in ad.get("steps", [])]),
         selections={k: (sel(v) if isinstance(v, dict) else v) for k, v in m.items() if "select" in k}, certification_solve_order=m.get("certification_solve_order"),
         dense_largest_system=m.get("dense_largest_system"), warnings=m.get("warnings"))
+    rec['per_frequency']=[dict(ghz=item['frequency_ghz'], steps=item['metadata'].get('adaptive_mesh',{}).get('steps',[]),
+                               panel_count=item['metadata'].get('panel_count'),certified=item['metadata'].get('mesh_convergence_certified'),
+                               quality=item['metadata'].get('quality_gate',{}).get('passed')) for item in m.get('frequency_metadata',[])]
+    rec['execution']=m.get('frequency_execution',{})
     rec["full_steps"] = ad.get("steps", [])
     rec["dense_mesh_rejections"] = m.get("dense_mesh_rejections")
     np.savez(a.out + ".npz", **{c: np.array([complex(r["rcs_amp_real"], r["rcs_amp_imag"]) for r in result["co_solved_samples"][ch]]) for c, ch in (("TE", "VV"), ("TM", "HH"))})
 except BaseException as exc:
     rec["dense_mesh_rejections"] = getattr(exc, "dense_mesh_rejections", None)
     rec.update(outcome="raised", error=type(exc).__name__, message=str(exc)[:2500], traceback=traceback.format_exc()[-3500:], diagnostics=getattr(exc, "solver_diagnostics", {}))
+try:
+    import psutil
+    rec["mapped_native_libraries"] = [str(m.path) for m in psutil.Process().memory_maps() if any(name in str(m.path).lower() for name in ("ghost_far", "ghost_table","openblas", "mkl"))]
+except (NotImplementedError, OSError):
+    pass
 rec["wall_seconds"] = time.monotonic() - T
 Path(a.out + ".json").write_text(json.dumps(rec, indent=1, default=str))
 steps = [(s["polynomial_degree"], s["panels"], s["nodes"], s["backend"], s["status"], [f.get("backend") for f in s["failed_backends"] or []]) for s in (rec.get("adaptive") or {}).get("steps", [])]

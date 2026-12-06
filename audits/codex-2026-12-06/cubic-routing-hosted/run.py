@@ -23,7 +23,7 @@ subprocess.run([sys.executable,str(d/'measure.py'),str(case),sys.executable,str(
 r=json.loads(case.with_suffix('.json').read_text())
 ref=json.loads((d/(reference+'.json')).read_text())
 summary={k:r.get(k) for k in ('outcome','message','panel_count','linear_node_count','polynomial_degree','quality_gate','mesh_convergence_certified')}
-if summary['outcome']=='published':
+if summary['outcome']=='published' and not os.environ.get('FREQUENCIES'):
     same=all(r.get(k)==ref.get(k) for k in ('panel_count','linear_node_count','polynomial_degree'))
     summary['reference_mesh_counts_match']=same
     if same:
