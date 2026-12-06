@@ -1,0 +1,168 @@
+{
+  "geometry": "/home/runner/work/20261028_GRIM/20261028_GRIM/product/airfoil.geo",
+  "GHz": 4,
+  "units": "inches",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "cores": 4,
+  "runs": [
+    {
+      "outcome": "published",
+      "wall": 50.334607215000005,
+      "cpu": 76.714642507,
+      "peak_mib": 1172.8046875,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 51.169460735,
+      "variant": "stock",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 50.05988307700001,
+      "cpu": 76.00509067,
+      "peak_mib": 1187.8515625,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 50.805630749,
+      "variant": "candidate",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 50.086131811,
+      "cpu": 76.32905088800001,
+      "peak_mib": 1156.8359375,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 50.83828567400002,
+      "variant": "candidate",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 50.90681891400001,
+      "cpu": 77.29234049,
+      "peak_mib": 1172.70703125,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 51.65488462799999,
+      "variant": "stock",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 50.680867439000025,
+      "cpu": 77.21596391,
+      "peak_mib": 1131.55859375,
+      "calls": {
+        "fused_outputs": 1890,
+        "selected_route": 30240,
+        "query_including_assembly_if_inline": 1890,
+        "assemble_groups": 945
+      },
+      "inclusive_seconds": {
+        "fused_outputs": 10.394783350000552,
+        "selected_route": 1.07887864399882,
+        "query_including_assembly_if_inline": 16.658786360999784,
+        "assemble_groups": 42.45439535699998
+      },
+      "regional_unknowns": [
+        11392
+      ],
+      "process_seconds": 51.42450538100002,
+      "variant": "stock",
+      "instrument": true,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 50.043849480999995,
+      "cpu": 76.40851256900001,
+      "peak_mib": 1164.89453125,
+      "calls": {
+        "fused_outputs": 1890,
+        "selected_route": 30240,
+        "query_including_assembly_if_inline": 1890,
+        "assemble_groups": 945
+      },
+      "inclusive_seconds": {
+        "fused_outputs": 9.581868103001227,
+        "selected_route": 1.1425362339957132,
+        "query_including_assembly_if_inline": 15.127388385999495,
+        "assemble_groups": 43.2154372499993
+      },
+      "regional_unknowns": [
+        11392
+      ],
+      "process_seconds": 50.79223721599999,
+      "variant": "candidate",
+      "instrument": true,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    }
+  ]
+}

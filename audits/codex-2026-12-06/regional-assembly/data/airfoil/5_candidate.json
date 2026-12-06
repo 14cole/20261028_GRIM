@@ -1,0 +1,21 @@
+{
+  "outcome": "published",
+  "wall": 50.043849480999995,
+  "cpu": 76.40851256900001,
+  "peak_mib": 1164.89453125,
+  "calls": {
+    "fused_outputs": 1890,
+    "selected_route": 30240,
+    "query_including_assembly_if_inline": 1890,
+    "assemble_groups": 945
+  },
+  "inclusive_seconds": {
+    "fused_outputs": 9.581868103001227,
+    "selected_route": 1.1425362339957132,
+    "query_including_assembly_if_inline": 15.127388385999495,
+    "assemble_groups": 43.2154372499993
+  },
+  "regional_unknowns": [
+    11392
+  ]
+}

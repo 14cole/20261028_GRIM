@@ -1,0 +1,168 @@
+{
+  "geometry": "/home/runner/work/20261028_GRIM/20261028_GRIM/evidence/audits/codex-2026-12-06/regional-assembly/regional.geo",
+  "GHz": 6,
+  "units": "meters",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "cores": 4,
+  "runs": [
+    {
+      "outcome": "published",
+      "wall": 6.7238482720000015,
+      "cpu": 9.812760027,
+      "peak_mib": 344.5859375,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 7.626907402999997,
+      "variant": "stock",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 6.425829570000005,
+      "cpu": 9.628706457,
+      "peak_mib": 340.2421875,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 7.055279663,
+      "variant": "candidate",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 6.485425128999999,
+      "cpu": 9.703685359,
+      "peak_mib": 340.89453125,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 7.109972208999999,
+      "variant": "candidate",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 6.620090516000005,
+      "cpu": 9.888421549999999,
+      "peak_mib": 340.80859375,
+      "calls": {},
+      "inclusive_seconds": {},
+      "regional_unknowns": [],
+      "process_seconds": 7.2456827349999955,
+      "variant": "stock",
+      "instrument": false,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 6.492957526000005,
+      "cpu": 9.755386590999999,
+      "peak_mib": 335.48828125,
+      "calls": {
+        "fused_outputs": 240,
+        "selected_route": 2400,
+        "query_including_assembly_if_inline": 240,
+        "assemble_groups": 120
+      },
+      "inclusive_seconds": {
+        "fused_outputs": 0.6774678499998856,
+        "selected_route": 0.06351921699988594,
+        "query_including_assembly_if_inline": 1.2299192730000499,
+        "assemble_groups": 5.637388763999972
+      },
+      "regional_unknowns": [
+        2178
+      ],
+      "process_seconds": 7.111969744999996,
+      "variant": "stock",
+      "instrument": true,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    },
+    {
+      "outcome": "published",
+      "wall": 6.366845670999993,
+      "cpu": 9.526602935,
+      "peak_mib": 340.62109375,
+      "calls": {
+        "fused_outputs": 240,
+        "selected_route": 2400,
+        "query_including_assembly_if_inline": 240,
+        "assemble_groups": 120
+      },
+      "inclusive_seconds": {
+        "fused_outputs": 0.5124368879999395,
+        "selected_route": 0.07428512600012027,
+        "query_including_assembly_if_inline": 0.9931495780001143,
+        "assemble_groups": 5.522287865000024
+      },
+      "regional_unknowns": [
+        2178
+      ],
+      "process_seconds": 6.981215366000001,
+      "variant": "candidate",
+      "instrument": true,
+      "field_errors": {
+        "TE": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        },
+        "TM": {
+          "peak_relative": 0.0,
+          "bit_identical": true
+        }
+      }
+    }
+  ]
+}
