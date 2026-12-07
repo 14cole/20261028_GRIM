@@ -97,7 +97,7 @@ def stage_work(resources, n_angles, mode, assembly_threads=1, blas_threads=1):
         # about 3.6 dense-assembly entries each (no reciprocal reuse), its
         # inverse scales with the inverse rank, and solves read both factors
         # about three times (one refinement step). Calibrated on the 20k-DOF
-        # PEC cylinder at 10 GHz (NUMERICAL_METHODS.md).
+        # PEC cylinder at 10 GHz.
         rank=max(1,int(model['inverse_rank']))
         entries=float(model['retained_entries'])+float(model['inverse_bytes'])/16
         return dict(assembly_far=3.6*float(model['coefficients'])/assembly_threads,assembly_near=0.,
