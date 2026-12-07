@@ -35,7 +35,8 @@ jobs:
           cache: pip
           cache-dependency-path: candidate/requirements.txt
       - name: Install release dependencies
-        run: python -m pip install --only-binary=:all: -r candidate/requirements.txt
+        run: |
+          python -m pip install --only-binary=:all: -r candidate/requirements.txt
       - name: Use candidate code and its shipped native libraries
         run: |
           $p = (Resolve-Path candidate/tools/GHOST).Path
