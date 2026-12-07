@@ -13,7 +13,8 @@ GIB = 1024**3
 
 
 class TestDensePoolPartner(unittest.TestCase):
-    def dispatch(self, estimates, budget, *, recovery=True, retained_gib=0., mode='automatic', precision='double'):
+    def dispatch(self, estimates, budget, *, recovery=True, retained_gib=0., mode='automatic',
+                 precision='double', spool_bytes=()):
         # Exercise forecast consumption, width selection, and the actual grants
         # in worker payloads. Only the numerical forecast and processes are fake.
         frequencies = list(range(1, len(estimates) + 1))
@@ -28,7 +29,10 @@ class TestDensePoolPartner(unittest.TestCase):
             dense = dict(peak_gb=lean / 1.25, cost=100 - f)
             plan = {'paired_worker_reservation_bytes': int(partner * GIB)} if partner else {}
             mesh = dict(polarization='TE', formulation='multi_region', backend_memory_plans={'dense': plan})
-            return dict(selected='dense', candidates={'dense': dense}, meshes=[mesh], retry_order=[])
+            meshes = [mesh]
+            if spool_bytes and spool_bytes[f - 1]:
+                meshes.append(dict(backend_memory_plans={'dense': {'temporary_disk_bytes': spool_bytes[f - 1]}}))
+            return dict(selected='dense', candidates={'dense': dense}, meshes=meshes, retry_order=[])
 
         def submit(_function, payload):
             f = payload['frequency']
@@ -48,8 +52,9 @@ class TestDensePoolPartner(unittest.TestCase):
                 None, None, profile, precision, False, 'auto', budget,
                 recovery_directory='test-run' if recovery else None)
         self.assertEqual(result['completed'], frequencies)
-        self.assertEqual(result['details']['maximum_active_workers'], 2)
-        self.assertLessEqual(result['details']['peak_reserved_gib'], budget)
+        self.details = result['details']
+        self.assertEqual(self.details['maximum_active_workers'], 2)
+        self.assertLessEqual(self.details['peak_reserved_gib'], budget)
         return [sent[f] for f in frequencies]
 
     def test_recovery_sweep_funds_the_largest_possible_pair(self):
@@ -64,6 +69,20 @@ class TestDensePoolPartner(unittest.TestCase):
         for mode in ('automatic', 'dense'):
             with self.subTest(mode=mode):
                 self.assertEqual(self.dispatch(estimates, 3.75, mode=mode), [1.5, 1.25])
+
+    def test_disk_and_memory_workers_share_ram_and_scratch(self):
+        spool = 64 * 1024**2
+        estimates = [(1.25, 3.), (1.25, 3.), (1., 1.75)]
+        # Only one spool fits. Both disk frequencies also have a RAM-backed
+        # mesh stage, but only the fully RAM-backed frequency may upgrade.
+        with patch.object(frequency_sweep, '_scratch_capacity', return_value=spool):
+            for budget, last_booking in ((4., 1.75), (4. - 1 / GIB, 1.)):
+                with self.subTest(budget=budget):
+                    bookings = self.dispatch(estimates, budget, spool_bytes=(spool, spool, 0))
+                    self.assertEqual(bookings, [1.25, 1.25, last_booking])
+                    self.assertEqual(self.details['peak_reserved_scratch_bytes'], spool)
+                    self.assertEqual(self.details['peak_reserved_gib'],
+                                     2 * frequency_sweep.WORKER_GIB + 1.25 + last_booking)
 
     def test_mixed_worker_keeps_lean_booking_despite_double_forecast(self):
         estimates = [(1., 1.5), (1., 1.5)]

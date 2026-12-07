@@ -135,10 +135,19 @@ Monostatic runs:
   sweeps, the planner chooses the worker count from the requested frequencies,
   CPU budget and RAM needed by the solves and their worker processes. It tries
   smaller pools when needed. Windows supports up to 61 processes in this pool.
-  When eligible Dense workers can build both polarizations together, the planner
-  reserves space for the second matrix if every possible group of concurrent
-  frequencies still fits. Sweeps that return fields in memory can use this
-  headroom in their final group after accounting for earlier results.
+  After choosing the worker count, the planner can reserve space for a second
+  in-memory Dense matrix so both polarizations share an assembly pass. It funds
+  the larger reservations only if every possible group of concurrent frequencies
+  still fits. The reservation is the worker's total RAM budget. Certified
+  Automatic uses that budget when choosing a backend on a refined mesh, so
+  extra RAM can move a later step from Compressed to Dense. The same mesh
+  comparison and numerical quality checks apply. Automatic with automatic
+  residual storage includes its normal RAM margin, so it can reserve more
+  memory than an explicit Dense run.
+  When completed fields stay in memory, the scheduler first accounts for the
+  fields and active workers. It can fund the larger reservations only when the
+  remaining frequencies can all start together. If slots free one at a time,
+  only the last frequency can benefit, provided it is eligible.
   Higher-cost frequencies have priority. Before starting 2D Dense frequencies
   together, the scheduler also accounts for their expected temporary matrix
   files on the shared scratch volume. If only one file fits, those frequencies
