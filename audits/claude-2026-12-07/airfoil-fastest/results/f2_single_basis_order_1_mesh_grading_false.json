@@ -1,0 +1,24 @@
+{
+ "case": "single:basis_order=1,mesh_grading=false",
+ "frequency": 2.0,
+ "seconds": 16.83,
+ "panels": 3766,
+ "degree": 1,
+ "backend": "cpu",
+ "certified": false,
+ "gate": true,
+ "condition": 24097.9126715097,
+ "residual": 5.926938093107048e-14,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives).",
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "steps": [],
+ "stage_seconds": {
+  "operators": 5.77,
+  "factorization": 4.75,
+  "rhs_compression": 1.23,
+  "linear_solve": 1.23,
+  "condition_estimation": 0.62
+ }
+}

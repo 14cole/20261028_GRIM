@@ -1,0 +1,36 @@
+{
+ "case": "auto:",
+ "frequency": 5.0,
+ "seconds": 21.82,
+ "panels": 1334,
+ "degree": 3,
+ "backend": "cpu",
+ "certified": true,
+ "gate": true,
+ "condition": 11398.798143885835,
+ "residual": 2.163499140795309e-13,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives)."
+ ],
+ "steps": [
+  [
+   1334,
+   2,
+   "dense",
+   null
+  ],
+  [
+   1334,
+   3,
+   "dense",
+   null
+  ]
+ ],
+ "stage_seconds": {
+  "factorization": 6.39,
+  "operators": 5.42,
+  "rhs_compression": 2.71,
+  "linear_solve": 2.7,
+  "rhs_solve": 1.25
+ }
+}

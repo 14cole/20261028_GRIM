@@ -1,0 +1,25 @@
+{
+ "case": "single:basis_order=3,enforce_mesh_density=false",
+ "frequency": 18.0,
+ "seconds": 42.18,
+ "panels": 1416,
+ "degree": 3,
+ "backend": "cpu",
+ "certified": false,
+ "gate": true,
+ "condition": 7015.369648359241,
+ "residual": 1.910870557383207e-13,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives).",
+  "Electrically long panels: 902 panel(s) exceed |k|L = 3 (largest 13.4). The boundary-integral quadrature is calibrated up to that length, so operator accuracy is not qualified for this mesh and a small linear residual does not certify it. Increase the panel density.",
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "steps": [],
+ "stage_seconds": {
+  "factorization": 22.08,
+  "operators": 12.01,
+  "rhs_compression": 1.72,
+  "linear_solve": 1.71,
+  "condition_estimation": 1.02
+ }
+}

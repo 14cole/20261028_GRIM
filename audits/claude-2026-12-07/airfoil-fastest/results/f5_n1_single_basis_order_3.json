@@ -1,0 +1,7 @@
+{
+ "case": "single:basis_order=3",
+ "frequency": 5.0,
+ "seconds": 0.11,
+ "error": "ValueError",
+ "message": "Segment 'topair' explicit N=1 under-resolves a 0.00635037 m primitive at the segment's material wavelength 0.00268534 m: at least N=10 is required for the gross 4-panels-per-wavelength safety floor. Increase N or use N=0 for automatic material-wavelength meshing. Production results still require base/fine mesh convergence."
+}

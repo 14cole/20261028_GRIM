@@ -1,0 +1,7 @@
+{
+ "case": "single:basis_order=2,enforce_mesh_density=false",
+ "frequency": 10.0,
+ "seconds": 1.42,
+ "error": "ValueError",
+ "message": "Polynomial near quadrature did not converge; refine the mesh. Panels 305 / 305, k=(4208.489816639201-2046.3308092828574j), intervals=((0.0, 1.0), (0.0, 1.0)), relative change=1.67e-09."
+}

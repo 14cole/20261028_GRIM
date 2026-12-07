@@ -1,0 +1,36 @@
+{
+ "case": "auto:",
+ "frequency": 18.0,
+ "seconds": 217.16,
+ "panels": 4428,
+ "degree": 3,
+ "backend": "cpu_hmatrix",
+ "certified": true,
+ "gate": true,
+ "condition": 35088.46045056373,
+ "residual": 2.4969648410806003e-14,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives)."
+ ],
+ "steps": [
+  [
+   4428,
+   2,
+   "compressed",
+   null
+  ],
+  [
+   4428,
+   3,
+   "compressed",
+   null
+  ]
+ ],
+ "stage_seconds": {
+  "operators": 188.07,
+  "compressed_assembly": 155.74,
+  "hmatrix_assembly": 154.59,
+  "factorization": 22.64,
+  "rhs_compression": 19.31
+ }
+}

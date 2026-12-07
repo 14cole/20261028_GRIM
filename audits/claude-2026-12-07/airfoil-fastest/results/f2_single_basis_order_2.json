@@ -1,0 +1,24 @@
+{
+ "case": "single:basis_order=2",
+ "frequency": 2.0,
+ "seconds": 52.96,
+ "panels": 3802,
+ "degree": 2,
+ "backend": "cpu_hmatrix",
+ "certified": false,
+ "gate": true,
+ "condition": 62584.462816685,
+ "residual": 5.001455052067998e-13,
+ "warnings": [
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives).",
+  "SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "steps": [],
+ "stage_seconds": {
+  "operators": 68.23,
+  "compressed_assembly": 38.22,
+  "hmatrix_assembly": 37.83,
+  "factorization": 6.5,
+  "condition_estimation": 3.3
+ }
+}
