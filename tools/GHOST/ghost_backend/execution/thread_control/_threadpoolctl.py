@@ -966,9 +966,7 @@ class ThreadpoolController:
 
     def _load_libraries(self):
         """Loop through loaded shared libraries and store the supported ones"""
-        if sys.platform == "darwin":
-            self._find_libraries_with_dyld()
-        elif sys.platform == "win32":
+        if sys.platform == "win32":
             self._find_libraries_with_enum_process_module_ex()
         elif "pyodide" in sys.modules:
             self._find_libraries_pyodide()
@@ -1015,29 +1013,6 @@ class ThreadpoolController:
 
         data = ctypes.c_char_p(b"")
         libc.dl_iterate_phdr(c_match_library_callback, data)
-
-    def _find_libraries_with_dyld(self):
-        """Loop through loaded libraries and return binders on supported ones
-
-        This function is expected to work on OSX system only
-        """
-        libc = self._get_libc()
-        if not hasattr(libc, "_dyld_image_count"):  # pragma: no cover
-            warnings.warn(
-                "Could not find _dyld_image_count in the C standard library.",
-                RuntimeWarning,
-            )
-            return []
-
-        n_dyld = libc._dyld_image_count()
-        libc._dyld_get_image_name.restype = ctypes.c_char_p
-
-        for i in range(n_dyld):
-            filepath = ctypes.string_at(libc._dyld_get_image_name(i))
-            filepath = filepath.decode("utf-8")
-
-            # Store the library controller if it is supported and selected
-            self._make_controller_from_path(filepath)
 
     def _find_libraries_with_enum_process_module_ex(self):
         """Loop through loaded libraries and return binders on supported ones

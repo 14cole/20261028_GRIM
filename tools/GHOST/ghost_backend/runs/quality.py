@@ -37,8 +37,8 @@ PRODUCTION_MESH_CONVERGENCE_DEFAULTS = {
 
 # Certification publishes the fine result but measures the base-vs-fine change.
 # With a refinement ratio r and an observed order p, the fine result's own
-# error is about delta/(r**p - 1). Edged bodies converge at p ~ 1.0-1.5 (the
-# audit measured published errors of 1.05-2x the delta at r = 1.5), so the
+# error is about delta/(r**p - 1). On edged bodies the observed orders were
+# 1.0-1.5 and the field errors were 1.05-2x the delta at r = 1.5, so the
 # estimate assumes p = 1: twice the delta at r = 1.5. Pass/fail limits still
 # apply to the measured delta; the estimate is reported, not gated.
 PUBLISHED_ERROR_ASSUMED_ORDER = 1.0

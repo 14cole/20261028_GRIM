@@ -4367,8 +4367,7 @@ def save_monostatic_grim(
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     # The radar-frame payload is completed in memory (body model, diagnostics,
     # metadata) and written once; ``_save_grim_npz`` writes a temporary beside
-    # the destination and renames it into place.  (Formerly written, read back,
-    # completed and written again: October 2026 audit, R-D-4.)
+    # the destination and renames it into place.
     _, payload = export_radar_grim(
         destination,
         bor_result=bodies,

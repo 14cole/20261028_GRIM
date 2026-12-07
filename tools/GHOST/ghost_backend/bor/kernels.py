@@ -22,7 +22,7 @@ NEAR_ANGULAR_RTOL = 2.0e-8
 # chunk is accepted at the fine level, and any probed failure falls back to
 # the complete check of every point.  The fine level is the published value
 # either way: it carries its own margin at the points that are not probed.
-# GHOST_BOR_NEAR_CHECK_STRIDE=0 restores the complete check (October 2026).
+# GHOST_BOR_NEAR_CHECK_STRIDE=0 restores the complete check.
 #
 # GHOST_BOR_NEAR_PUBLISH=coarse publishes the coarse level of an accepted
 # chunk instead and evaluates the fine level on the probes only (1.375 instead
@@ -31,9 +31,7 @@ NEAR_ANGULAR_RTOL = 2.0e-8
 # and two point pairs sharing one layout, the probes agreed to 1.2e-9 while an
 # unprobed coarse value was 3.2e-7 from the exact kernel, sixteen times
 # NEAR_ANGULAR_RTOL (fine level: 9e-14).  On spheres, a cone, an ogive and a
-# cylinder up to ka = 30 the two levels agreed to 1.3e-10 and fields to 2e-13
-# (audits/claude-2026-11-10/calibration/bor_near_publish.py), which is why the
-# defect was not seen there.
+# cylinder up to ka = 30 the two levels agreed to 1.3e-10 and fields to 2e-13.
 NEAR_CHECK_STRIDE = 4
 
 C0 = 299_792_458.0

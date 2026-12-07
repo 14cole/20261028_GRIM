@@ -1,8 +1,5 @@
 # GRIM application
 
-The Python entry points for a source checkout are listed under
-[Running from a development checkout](#running-from-a-development-checkout).
-
 GRIM is the host application for this distribution. Its desktop tabs are
 **Plotting | FREDDY | GHOST | Assembly (BETA) | PPT | Python**. GHOST and FREDDY remain
 self-contained tools under `tools/`; GRIM embeds their authoritative user
@@ -108,12 +105,9 @@ assembly recipes.
 
 ## Installation and launch
 
-Use 64-bit x64 Python 3.11 or later. From the repository root, run
-Setup_GRIM.bat to create the shared .venv and install requirements.txt,
-then open Launch_GRIM.bat. The initial dependency installation requires
-internet access. Python and third-party wheels are not bundled.
-
-With dependencies already installed, run python GRIM_Backend/run_gui.py.
+Follow the [Windows or Linux setup instructions](../../README.md) for the integrated application.
+From an activated environment with the dependencies installed, run
+`python GRIM_Backend/run_gui.py` in the distribution root.
 Keep the sibling tools directory beside GRIM_Backend so the FREDDY and
 GHOST tabs can find their authoritative implementations and native libraries.
 PowerPoint export requires Microsoft PowerPoint on Windows.
@@ -782,8 +776,7 @@ bands, elapsed = form_isar(dataset, retain_complex=True, **options)
 
 `plan_isar(unwrapped_azimuth_degrees, frequency_hz, ...)` and the bounded native
 `PolarPointOperator` forward/adjoint are available through the scripting API.
-The adjoint is not an inverse. A production accelerated native reconstruction
-remains future work.
+The adjoint maps measured samples back into the image domain. It does not invert the forward operator.
 
 Export Plot is refused while a newer formation is pending or after the canvas is
 cleared, so a previous canvas cannot be mistaken for current settings.
@@ -797,11 +790,10 @@ interpolation axes are emitted as compact hard-coded
 `numpy.linspace(start, stop, count)` expressions only when that expression
 reproduces every float64 value exactly.
 
-`isar_bpde.py` provides a tested headless foundation for future physical
-component separation: named implicit dictionaries, cross-component coherence
+The `GRIM_Backend.isar.bpde` module provides named implicit dictionaries, cross-component coherence
 screening, and residual-constrained complex BPDN that returns every component
 phase history and the residual. Its direct point-scatterer dictionary is a
-bounded reference operator for reviewed small problems: phase blocks are
+bounded reference operator for small problems: phase blocks are
 reused only inside explicit cell, payload-byte, and block-count budgets, and an
 uncached oversized iterative solve is gated both per dictionary and in
 aggregate unless the caller deliberately opts in. The BPDN solve is internally
@@ -811,8 +803,7 @@ upper bound (the tighter safe dense bound when available), while the power-metho
 value remains a diagnostic only. Workload gates include normalization,
 identifiability sampling, norm estimation, solver, diagnostic, and final
 reconstruction passes.
-Production-scale point dictionaries remain deferred until a validated NUFFT
-operator is available. The current identifiability report samples atom-to-atom
+The identifiability report samples atom-to-atom
 coherence; it is not a proof that component spans are distinguishable and can
 miss an omitted duplicate atom. Reviewed dictionaries and stronger
 sparsity-/span-aware certification remain mandatory before physical removal
@@ -821,8 +812,8 @@ BPDE is intentionally not exposed as a generic GUI cleanup button. A
 target/support/cavity name has no classification power by itself; dictionaries
 must be physically justified, distinguishable, and validated against
 target-only, contaminant-only, combined, and measured cases.
-`isar_repeats.py` similarly defines explicit acquisition IDs/timestamps and a
-non-destructive repeat-domain outlier screen for future transient studies. It
+The `GRIM_Backend.isar.repeats` module uses explicit acquisition IDs and timestamps
+to screen for outliers across repeated measurements. It
 does not overload azimuth as slow time and does not delete or label candidates
 as birds. Recognized two-way range-phase declarations must agree across sweeps.
 Missing, placeholder, and producer-specific unrecognized declarations are
@@ -1604,12 +1595,12 @@ residual is zero.
 ## Headless interface
 
 ```powershell
-grim-headless a.grim b.grim --operation coherent-add -o sum.grim
-grim-headless --folder results --pattern "*.grim" --operation join -o joined.grim
-grim-headless first.grim second.grim --operation stitch --stitch-policy priority-first --tol 1e-6 -o stitched.grim
-grim-headless repeated-1.grim repeated-2.grim --operation stitch --stitch-policy coherent-mean -o coherent-mean.grim
-grim-headless a.grim b.grim --audit
-grim-headless --folder results --pattern "*.grim" --audit -o audit.json
+python GRIM_Backend/run_headless.py a.grim b.grim --operation coherent-add -o sum.grim
+python GRIM_Backend/run_headless.py --folder results --pattern "*.grim" --operation join -o joined.grim
+python GRIM_Backend/run_headless.py first.grim second.grim --operation stitch --stitch-policy priority-first --tol 1e-6 -o stitched.grim
+python GRIM_Backend/run_headless.py repeated-1.grim repeated-2.grim --operation stitch --stitch-policy coherent-mean -o coherent-mean.grim
+python GRIM_Backend/run_headless.py a.grim b.grim --audit
+python GRIM_Backend/run_headless.py --folder results --pattern "*.grim" --audit -o audit.json
 ```
 
 Coherent operations require compatible axes, units, polarizations, dimensional

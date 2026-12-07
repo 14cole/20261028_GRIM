@@ -568,9 +568,7 @@ def _native_extensions(system_name: 'str') -> 'tuple[str, ...]':
     key = str(system_name).strip().lower()
     if key == "windows":
         return (".dll",)
-    if key == "darwin":
-        return (".dylib", ".so")
-    return (".so",)
+    return (".so",) if key == "linux" else ()
 
 
 def _load_library(path):
@@ -669,7 +667,7 @@ def _notice_numpy_fallback():
     tag = f"{system_name}-{platform.machine().lower()}"
     others = [f for f in sorted(os.listdir(here))
               if f.startswith("bor_stream_kernel.")
-              and os.path.splitext(f)[1].lower() in {".so", ".dll", ".dylib"}
+              and os.path.splitext(f)[1].lower() in {".so", ".dll"}
               and tag not in f]
     hint = (f" (found {', '.join(others)} -- built for a DIFFERENT platform, "
             "so it was correctly skipped)" if others else "")

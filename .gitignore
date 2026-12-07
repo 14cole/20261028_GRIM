@@ -7,7 +7,7 @@ __pycache__/
 .venv/
 venv/
 
-# Native build intermediates; selected Windows, Linux and macOS libraries are shipped
+# Native build products; keep the distributed Windows and Linux libraries
 *.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_far.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_near.dll
@@ -18,15 +18,6 @@ venv/
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so
-*.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.darwin-arm64.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.darwin-x86_64.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.darwin-arm64.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_near.darwin-x86_64.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.darwin-arm64.dylib
-!/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.darwin-x86_64.dylib
-!/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.darwin-arm64.dylib
-!/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.darwin-x86_64.dylib
 *.pyd
 *.o
 *.obj
@@ -45,10 +36,9 @@ dist/
 .idea/
 *.lock
 *.tmp
-.DS_Store
 Thumbs.db
 
-# Generated solver output beside geometry inputs; validation fixtures are retained
+# Generated solver output beside geometry inputs
 /tools/GHOST/ghost_backend/geometry/geometries/*_rcs_*.grim
 
 # Local development output
@@ -58,7 +48,7 @@ Thumbs.db
 **/trials/
 **/scratch/
 
-# Review material and development suites are maintained outside this distribution
+# Files excluded from the application distribution
 /audits/
 /SOLVER_AUDIT_2D_BOR.md
 **/tests/

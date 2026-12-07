@@ -111,7 +111,3 @@ query. It never interpolates dB values or wrapped phase.
   converted dataset records that interpretation as an assumption. GRIM does
   not tag datasets with a coordinate system, so the user is responsible for
   applying it only to wedge/turntable acquisitions.
-
-The independent release regressions are in `test_wedge_conversion.py` and use
-an object-fixed complex dyadic oracle rather than replaying the production
-formulas.

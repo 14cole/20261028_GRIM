@@ -1,68 +1,52 @@
 # GRIM, GHOST, and FREDDY
 
-This is the application distribution. Keep GRIM_Backend and tools together.
+GRIM is the desktop application for plotting and analyzing scattering data.
+Its **GHOST** tab runs the electromagnetic solver. Its **FREDDY** tab calculates
+material-stack response and surface impedance. Keep `GRIM_Backend/` and `tools/`
+together when copying the application.
 
-## macOS setup
+## Windows x64
 
-Use macOS 14 (Sonoma) or later on Apple silicon or Intel. Install standard
-64-bit Python 3.12 from python.org or use `brew install python@3.12`.
-The pinned desktop packages provide wheels for CPython 3.11–3.14.
+1. Install 64-bit x64 Python 3.11 or later and extract or clone the repository
+   into a writable folder.
+2. Run `Setup_GRIM.bat` once. It creates `.venv` and installs the Python
+   dependencies listed in `requirements.txt`.
+3. Open `Launch_GRIM.bat` to start the desktop. To launch a tool on its own,
+   use `tools/GHOST/Launch_GHOST_GUI.bat` or `tools/FREDDY/Launch_FREDDY_GUI.bat`.
 
-For a first checkout, run this in Terminal:
+PowerPoint automation requires Microsoft PowerPoint on Windows.
 
-```sh
-git clone --branch main https://github.com/14cole/20261028_GRIM.git
-cd 20261028_GRIM
-./Launch_GRIM.command
-```
+## Linux x86-64
 
-The launcher creates a shared `.venv`, installs the Python dependencies,
-checks the compiled GHOST libraries, and opens GRIM. Choose the **GHOST** tab
-to run the solver. The first installation requires an internet connection.
-For subsequent launches, run `./Launch_GRIM.command` from the checkout or
-double-click it in Finder.
-
-To exercise the native solver and check that the GUI can initialize without
-opening a window, run:
+From the repository root, set up a Python 3.11 or later environment and
+start the desktop:
 
 ```sh
-./Launch_GRIM.command --check
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python GRIM_Backend/run_gui.py
 ```
 
-## Windows setup
+For subsequent launches, run only the last command. The desktop requires a
+graphical session. The bundled GHOST shared libraries require glibc 2.35 or
+later and the GNU OpenMP runtime (`libgomp.so.1`).
 
-1. Install 64-bit x64 Python 3.11 or later.
-2. Extract or clone the entire repository into a writable folder.
-3. Run Setup_GRIM.bat. It creates .venv and installs the dependencies from
-   requirements.txt; internet access is required for the initial installation.
-4. Run Launch_GRIM.bat to open GRIM with its GHOST and FREDDY tabs.
+## Native solver libraries
 
-Python and third-party dependencies are installed separately; they are not
-embedded in this repository. The supplied native solver DLLs target Windows
-x64 and require no C compiler on the user's computer.
-[Native library checksums](tools/GHOST/NATIVE_LIBRARIES.json) identify their
-source and binary versions. Linux x86-64 shared libraries are also included;
-see the [Linux requirements](tools/GHOST/DISTRIBUTION.md#linux-x86-64) and
-[Linux library checksums](tools/GHOST/NATIVE_LIBRARIES_LINUX.json).
+GHOST includes compiled x64 libraries for 2-D assembly and the
+body-of-revolution solver on both platforms. A C compiler is unnecessary
+for the supplied binaries. Run `python tools/GHOST/scripts/check_speed_paths.py`
+using the application's Python environment to check native kernel loading and
+BLAS acceleration. The first Python package installation uses your configured
+package source.
 
-The standalone launchers are tools/GHOST/Launch_GHOST_GUI.bat and
-tools/FREDDY/Launch_FREDDY_GUI.bat; both prefer the shared .venv.
+- [Windows library checksums](tools/GHOST/NATIVE_LIBRARIES.json)
+- [Linux library checksums](tools/GHOST/NATIVE_LIBRARIES_LINUX.json)
+- [GHOST platform requirements](tools/GHOST/DISTRIBUTION.md)
 
-For an already configured Python environment, run:
-python GRIM_Backend/run_gui.py
+## User guides
 
-PowerPoint integration requires Microsoft PowerPoint installed on Windows.
-GPU acceleration is optional and needs a compatible GPU environment; the
-standard installation uses the CPU solvers and bundled native kernels.
-
-## Guides
-
-- [GRIM application guide](GRIM_Backend/docs/README.md)
+- [GRIM plotting and data analysis](GRIM_Backend/docs/README.md)
 - [Assembly workflow](GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md)
-- [GHOST solver guide](tools/GHOST/README.md)
-- [FREDDY materials guide](tools/FREDDY/README.md)
-- [GHOST native libraries and packaging](tools/GHOST/DISTRIBUTION.md)
-
-Run python tools/GHOST/scripts/check_speed_paths.py to inspect available
-native and BLAS acceleration. Sample geometries, material tables, and feature
-placement templates remain alongside their tools.
+- [GHOST solver](tools/GHOST/README.md)
+- [FREDDY materials](tools/FREDDY/README.md)

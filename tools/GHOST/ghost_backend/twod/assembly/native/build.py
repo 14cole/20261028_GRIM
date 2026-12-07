@@ -84,29 +84,22 @@ def build_one(root, name, *, output_dir=None, compiler=None):
     if name not in REQUIRED_SYMBOLS:
         raise ValueError(f'Unknown native kernel: {name}')
     system = platform.system().lower()
-    if system not in ('windows', 'linux', 'darwin'):
-        raise RuntimeError('Native 2-D builds support Windows, Linux and macOS.')
+    if system not in ('windows', 'linux'):
+        raise RuntimeError('Native 2-D builds support Windows and Linux.')
     resolved = _find_compiler(compiler or os.environ.get('CC'))
     if resolved is None:
         raise RuntimeError('No C compiler is available; the Python evaluator remains usable.')
     root = Path(root).resolve()
     destination = Path(output_dir).resolve() if output_dir is not None else root
     destination.mkdir(parents=True, exist_ok=True)
-    if system == 'darwin':
-        filename = f'libghost_{name}.darwin-{platform.machine().lower()}.dylib'
-    elif system == 'windows':
+    if system == 'windows':
         filename = f'ghost_{name}.dll'
     else:
         filename = f'libghost_{name}.so'
     output = destination / filename
     temporary = output.with_name(f'.{output.stem}.{uuid.uuid4().hex}.tmp{output.suffix}')
     # No fast-math or contraction: preserve double-precision interpolation.
-    flags = ['-O3', '-std=c99', '-ffp-contract=off']
-    if system == 'darwin':
-        flags.extend(['-dynamiclib', '-arch', platform.machine().lower(),
-                      '-Wl,-install_name,@rpath/' + filename])
-    else:
-        flags.append('-shared')
+    flags = ['-O3', '-std=c99', '-ffp-contract=off', '-shared']
     flags += (['-static', '-static-libgcc', '-Wl,--no-insert-timestamp']
               if system == 'windows' else ['-fPIC'])
     environment = os.environ.copy()

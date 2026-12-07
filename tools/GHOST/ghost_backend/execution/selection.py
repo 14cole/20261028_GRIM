@@ -116,7 +116,7 @@ def _select_backend(arguments, options, certified=False, checkpoint=None):
     # part of the key: a reused forecast is repriced under the current
     # allocation (_refresh_memory_forecast), so the sweep planner, which
     # selects under each worker's share, reuses the preview's records instead
-    # of building every candidate mesh again (October 2026 audit, R-2D-7).
+    # of building every candidate mesh again.
     from ghost_backend.execution.options import automatic_policy_requested
     key = hashlib.sha256(json.dumps([inputs, normalized, requested_precision(), automatic_policy_requested()], sort_keys=True).encode('utf-8')).digest() if cache is not None else None
     if cache is not None and key in cache:

@@ -35,10 +35,6 @@
 #if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
 #define GHOST_HAVE_FUSED 1
 #define FMA_TARGET __attribute__((target("fma")))
-#elif defined(__APPLE__) && defined(__aarch64__)
-/* Scalar double FMA is part of the Apple arm64 baseline. */
-#define GHOST_HAVE_FUSED 1
-#define FMA_TARGET
 #else
 #define GHOST_HAVE_FUSED 0
 #define FMA_TARGET

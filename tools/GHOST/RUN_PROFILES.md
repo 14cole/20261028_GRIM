@@ -181,11 +181,6 @@ Monostatic runs:
   sooner because each factorization can use more BLAS threads.
   This also applies to thin magnetic films when Automatic selects in-memory Dense.
   To compare schedules in the Python API, use `run_fresh(..., frequency_workers=1)`.
-  On macOS, each Automatic 2D frequency worker sets Accelerate's thread
-  ceiling to its CPU share and honors a smaller explicit BLAS thread limit
-  or inherited `VECLIB_MAXIMUM_THREADS`. In a macOS parent process that has
-  already loaded Accelerate, the library uses its startup thread limit during
-  a single-frequency solve or a parent retry.
   Small sweeps and sweeps that cannot fit two frequencies run sequentially.
   BoR automatic sweeps use up to two frequency workers. Results retain the
   requested frequency order. The parent retries a frequency that outgrows its

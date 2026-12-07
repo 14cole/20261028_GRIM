@@ -84,7 +84,7 @@ def run_twod_unit(unit, context, destination, adapter):
     actual_path = str(written[0]) if written else str(out_path)
     # The run state was verified before the solve and again before the
     # export; a third check after the artifact is published could only
-    # report a change it can no longer prevent (October 2026 audit, R-D-1).
+    # report a change it can no longer prevent.
     return ("written", actual_path)
 
 
@@ -175,7 +175,7 @@ def run_bor_pair(pair, context, destination, adapter, solve):
         actual_paths.append(str(written[0]) if written else str(out_path))
     # The run state was verified before the solve and again before the
     # export; a third check after the artifact is published could only
-    # report a change it can no longer prevent (October 2026 audit, R-D-1).
+    # report a change it can no longer prevent.
     return ("written", ", ".join(actual_paths))
 
 

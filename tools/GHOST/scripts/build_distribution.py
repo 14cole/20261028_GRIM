@@ -3,7 +3,7 @@
 Run from any directory with a Python that provides setuptools>=68 and wheel:
     python scripts/build_distribution.py --output /path/to/distributions
 The default wheel contains portable Python and C sources. --native builds and
-load-checks Windows, Linux or macOS shared libraries on the release machine and
+load-checks Windows or Linux shared libraries on the release machine and
 packages a wheel tagged for that platform; recipients do not need a compiler.
 """
 import argparse
@@ -24,7 +24,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {'__pycache__', '.pytest_cache', '.git', 'build', 'dist', 'results', 'generated', 'tests', 'trials', 'scratch'}
-SKIP_SUFFIXES = {'.pyc', '.pyo', '.dll', '.so', '.dylib', '.grim', '.lock'}
+SKIP_SUFFIXES = {'.pyc', '.pyo', '.dll', '.so', '.grim', '.lock'}
 
 
 def release_files(root):
@@ -46,21 +46,12 @@ def _load_builder(path, name):
     return module
 
 
-def native_platform_tag(stage=None):
+def native_platform_tag():
     system = platform.system().lower()
-    if system not in ('windows', 'linux', 'darwin'):
-        raise RuntimeError('Native releases support Windows, Linux and macOS.')
+    if system not in ('windows', 'linux'):
+        raise RuntimeError('Native releases support Windows and Linux.')
     tag = sysconfig.get_platform()
-    if system == 'darwin':
-        arch = platform.machine().lower()
-        if not tag.startswith('macosx-') or arch not in ('arm64', 'x86_64'):
-            raise RuntimeError(f'Cannot tag macOS binaries for {tag}, {arch}.')
-        # A universal2 interpreter builds only its active architecture here.
-        tag = tag.rsplit('-', 1)[0] + '-' + arch
-        if stage is not None:
-            from wheel.macosx_libfile import calculate_macosx_platform_tag
-            return calculate_macosx_platform_tag(stage, tag)
-    elif not tag.replace('-', '_').startswith('win' if system == 'windows' else 'linux_'):
+    if not tag.replace('-', '_').startswith('win' if system == 'windows' else 'linux_'):
         raise RuntimeError(f'Cannot tag native libraries for this Python platform: {tag}')
     return tag.replace('-', '_').replace('.', '_')
 
@@ -81,7 +72,7 @@ def build_native(stage, *, compiler=None, no_openmp=False):
         command.append('--no-openmp')
     subprocess.run(command, check=True, **twod._subprocess_options())
     system = platform.system().lower()
-    extension = {'windows': '.dll', 'linux': '.so', 'darwin': '.dylib'}[system]
+    extension = {'windows': '.dll', 'linux': '.so'}[system]
     kernel = bor_dir/f'bor_stream_kernel.{system}-{platform.machine().lower()}{extension}'
     binaries.append(kernel)
     checked = {}
@@ -118,7 +109,7 @@ def write_native_wheel(portable, destination, binaries, *, tag=None):
         if name in payload:
             raise RuntimeError(f'Native library conflicts with an existing wheel member: {name}')
         if (not name.startswith(('ghost_backend/bor/native/', 'ghost_backend/twod/assembly/native/'))
-                or '..' in Path(name).parts or Path(name).suffix not in ('.dll', '.so', '.dylib')):
+                or '..' in Path(name).parts or Path(name).suffix not in ('.dll', '.so')):
             raise RuntimeError(f'Unexpected native library location: {name}')
         data = details['path'].read_bytes()
         if hashlib.sha256(data).hexdigest() != details['sha256']:
@@ -189,7 +180,7 @@ def main():
         native = None
         if args.native:
             binaries = build_native(stage, compiler=args.compiler, no_openmp=args.no_openmp)
-            tag = native_platform_tag(stage)
+            tag = native_platform_tag()
             wheel = write_native_wheel(wheel, artifacts_dir, binaries, tag=tag)
             native = dict(platform=tag, libraries={
                 name: {key: value for key, value in detail.items() if key != 'path'}

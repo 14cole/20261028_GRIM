@@ -39,7 +39,7 @@ def input_identity(arguments, options, precision, certified, solver_kind='2d'):
         folders += ('bor',)
     for folder in folders:
         for path in sorted(p for p in (backend / folder).rglob('*')
-                           if p.is_file() and p.suffix in ('.py','.f','.f90','.c','.dll','.so','.dylib')):
+                           if p.is_file() and p.suffix in ('.py','.f','.f90','.c','.dll','.so')):
             source.update(str(path.relative_to(backend)).replace('\\', '/').encode('utf-8'))
             source.update(path.read_bytes())
     inputs = {key: value for key,value in arguments.items()

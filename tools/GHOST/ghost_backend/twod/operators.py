@@ -2093,9 +2093,8 @@ def _graded_far_order(kl_max: 'float', ratio_min: 'float', cap: 'int', degree: '
 # Degrees 2 and 3 keep one order for the whole calibrated range (9 points,
 # worst block errors 3.7e-14 and 4.6e-14 at a separation of three panels).
 #
-# Degree 1 is graded like S and K' since the November 2026 audit
-# (audits/claude-2026-11-10/calibration/w_far_rule.py): rows are the electrical
-# length |k| L of the longer panel of the tile, columns the smallest centre
+# Degree 1 uses the S and K' grading. Rows give the electrical length
+# |k| L of the longer panel of the tile, columns the smallest centre
 # separation in panel lengths (below 5, below 10, beyond).  Every entry keeps
 # the worst block error at or below 1e-13 at the bin's worst corner, ten times
 # inside the 1e-12 the quadrature error bound promises:

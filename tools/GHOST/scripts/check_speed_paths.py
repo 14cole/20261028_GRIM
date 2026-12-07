@@ -6,9 +6,8 @@ Run with the Python that runs GHOST, from anywhere:
 
 It imports the checkout this script belongs to.  Each line is OK or SLOW; the
 exit status is 1 when anything is SLOW.  What a given solve actually used is
-recorded in its result metadata (see BOR_PERFORMANCE.md, "Which paths ran").
+recorded in its result metadata (see BOR_PERFORMANCE.md, "Execution details").
 """
-import importlib.util
 import os
 from pathlib import Path
 import sys
@@ -32,8 +31,9 @@ def checks():
     rows.append(('BoR near kernels', not missing,
                  'native' if not missing else 'NumPy fallback for ' + ', '.join(missing)))
 
-    from ghost_backend.twod.assembly.native import far, table
-    for label, library in (('2D far library', far._dll()), ('2D table library', table.library())):
+    from ghost_backend.twod.assembly.native import far, near, table
+    for label, library in (('2D table library', table.library()), ('2D far library', far.library()),
+                           ('2D near library', near._dll())):
         rows.append((label, library is not None,
                      'loaded' if library is not None else 'not loadable here (NumPy fallback)'))
 
@@ -56,9 +56,6 @@ def checks():
         settings.append('GHOST_CPU_FACTORIZATION=compressed forces the compressed 2-D backend')
     rows.append(('Environment', not settings, '; '.join(settings) or 'no fast path disabled'))
 
-    present = importlib.util.find_spec('ghost_backend.bor.compressed_far') is not None
-    rows.append(('September 25 speedups', present,
-                 'present' if present else 'this checkout predates them: sync the current main'))
     return rows
 
 

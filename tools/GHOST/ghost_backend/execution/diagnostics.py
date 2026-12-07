@@ -1,4 +1,4 @@
-"""Label relaxed-check audit results without changing production quality gates."""
+"""Record the checks relaxed for a diagnostic run."""
 from contextlib import contextmanager
 from copy import deepcopy
 from ghost_backend.execution.runtime import ScopedValue

@@ -36,7 +36,7 @@ the two triangles about the diagonal in |s - s'| instead (cheaper near
 kernels). Against references with 32 points per piece and every stop four
 times deeper, every category is within 1e-7, mostly 1e-9..3e-8 (modes to
 60, lossy and high-contrast media, 10 and 40 elements per wavelength): see
-test_bor_touching_pairs.py and NUMERICAL_METHODS.md. A sampled self-check
+NUMERICAL_METHODS.md. A sampled self-check
 (CHECK_*) runs on every solve.
 """
 import math

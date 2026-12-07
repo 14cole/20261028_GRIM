@@ -39,9 +39,8 @@ into an ordinary physical dataset with the same physical values: a raw-field
 complex store or a retained raw pair becomes physical complex samples, and
 power/phase-only files keep their samples. The two tags are dropped and the
 history records `converted legacy delta_amp_sq (physical amplitude)`. Saving
-the dataset writes standard tags. `scan_legacy_delta.py --convert OUT_DIR` at
-the repository root writes converted copies of a folder without touching the
-originals. "Delta" is not a GRIM dataset role and never blocks an operation.
+the dataset writes standard tags. Save to a new path to keep the original file.
+"Delta" is not a GRIM dataset role and never blocks an operation.
 
 For GHOST 2-D (sigma_2d) data the physical I/Q is the solver's stored bare
 integral `B` times `1/(2*sqrt(k))`, so its phase is `arg(B)`, 90 degrees behind

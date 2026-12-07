@@ -145,11 +145,9 @@ close-pair box recursion and the thin-gap moments. The first two match the
 NumPy path bit for bit wherever the kernel table covers the distance; the
 near-pair library takes its Hankel, Bessel, logarithm and arctangent values
 from NumPy/SciPy and matches the NumPy path bit for bit everywhere. All are
-skipped when they cannot load. Portable distributions include their C sources and build script;
-development checkouts may also contain binaries built for their host. A release
-maintainer can use `scripts/build_distribution.py --native --output <folder>`
-to bundle checked kernels in a Windows, Linux or macOS wheel. Recipients
-can use the [native packages](DISTRIBUTION.md#optional-python-packages) directly.
+skipped when they cannot load. The checkout includes Windows x64 and Linux
+x86-64 libraries beside their loaders. For standalone installation, see the
+[package instructions](DISTRIBUTION.md#optional-python-packages).
 After editing `table.c`, `far.c` or `near.c`, run
 `py ghost_backend/twod/assembly/native/build.py`. Both native builders discover
 MSYS2 UCRT64 in its standard Windows location and accept `--compiler` and
@@ -240,12 +238,6 @@ parent-plus-worker samples. Shared pages can be counted more than once in
 those sums. Windows private committed memory, when available, is reported
 separately from resident RAM. These samples include other concurrent work and
 are not an exclusive allocation peak.
-
-Small Windows stage benchmarks found about 22% less dielectric assembly time
-and 40% less bistatic projection time. A 100,000-sample BoR storage probe used
-about 8.8 MB retained with compact rows versus 92 MB with dictionary rows.
-These are component measurements, not whole-solve speedup or peak-RAM
-guarantees. Linux timing and native-build qualification require a Linux host.
 
 ## Thin-layer and reactive-sheet qualification
 

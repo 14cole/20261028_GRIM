@@ -36,13 +36,8 @@ columns can be constants `1` and `0`. The resulting header is
 
 ## Launch
 
-FREDDY is available as the **FREDDY** tab in the main GRIM window. From the
-repository root, install the integrated application and run it with:
-
-```text
-Setup_GRIM.bat
-Launch_GRIM.bat
-```
+Follow the [Windows or Linux setup instructions](../../README.md), then select
+**FREDDY** in the main GRIM window.
 
 The embedded tab and standalone window use the same authoritative code in
 this directory. Inverse Design supports **Stop and keep best** and resume;
@@ -95,7 +90,10 @@ py -3 -m pip install -r requirements.txt
 py -3 impedance_gui.py
 ```
 
-`FREDDY_ROOT_PATH` is an optional GRIM development override that can point the
+For a standalone window on Linux, activate the GRIM environment and run
+`python tools/FREDDY/impedance_gui.py` from the distribution root.
+
+`FREDDY_ROOT_PATH` is an optional GRIM override that can point the
 embedded tab at another FREDDY root. The Windows launcher first uses the
 repository-root `.venv`, then an active `VIRTUAL_ENV`, then a system Python;
 FREDDY does not require a separate environment under `tools/FREDDY`.
@@ -125,8 +123,7 @@ These are illustrative passive Debye models, not measured commercial materials.
 For each parameter tuple, the response is `high + strength / (1 + j*f/relaxation)`
 with frequency in GHz, using FREDDY's `exp(+jωt)` convention (negative imaginary
 parts indicate loss). CSVs cover **1 MHz–1 THz**, with 80 intervals per decade;
-FREDDY interpolates their stored samples. Regenerate them with
-`python tools/generate_demo_materials.py` from the FREDDY folder.
+FREDDY interpolates the stored samples.
 
 For a quick multilayer trial, add a low-loss layer and a lossy or magnetic layer,
 then set each layer's thickness minimum, maximum and step in **Thickness**.
