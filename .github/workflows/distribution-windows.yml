@@ -1,0 +1,77 @@
+name: Windows distribution acceptance
+on:
+  push:
+    branches: [verification/windows-linux-runtime]
+    paths:
+      - .github/workflows/distribution-windows.yml
+      - validation/distribution/**
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: validation
+          sparse-checkout: validation/distribution
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: 39a240d3906d020b6db855dfbf47bd08c830e8bb
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 5ab08c57ffbaf6c2025c7a111a20469b0d841cd8
+          sparse-checkout: |
+            tools/GHOST
+            tools/FREDDY
+            GRIM_Backend
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Run shipped Windows setup and launcher check
+        shell: cmd
+        run: |
+          cd candidate
+          python -m venv .venv || exit /b 1
+          call Setup_GRIM.bat < NUL || exit /b 1
+          call Launch_GRIM.bat --check || exit /b 1
+      - name: Select production code
+        run: |
+          $p = (Resolve-Path candidate/tools/GHOST).Path
+          $r = (Resolve-Path candidate).Path
+          "PYTHONPATH=$r;$p" >> $env:GITHUB_ENV
+          git -C candidate rev-parse HEAD
+      - name: Launch actual GUI, FREDDY and GHOST, load four native DLLs and export a solve
+        run: |
+          candidate/.venv/Scripts/python.exe validation/validation/distribution/windows_runtime.py candidate results
+      - name: Compare all complex fields to a separate baseline job and match the four shipped DLLs
+        run: |
+          candidate/.venv/Scripts/python.exe validation/validation/distribution/windows_runtime.py baseline baseline-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          candidate/.venv/Scripts/python.exe validation/validation/distribution/compare.py candidate baseline results/airfoil.grim baseline-results/airfoil.grim
+      - name: Run externally retained Windows and Linux regressions against candidate
+        if: success() || failure()
+        run: |
+          candidate/.venv/Scripts/python.exe validation/validation/distribution/retained_suite.py baseline/tools/GHOST/tests
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: windows-distribution-smoke-field
+          path: results/airfoil.grim
+          if-no-files-found: error
+          retention-days: 14
