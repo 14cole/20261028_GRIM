@@ -26,7 +26,6 @@ _BACKEND_SOURCE_SUFFIXES = (
     ".f90",
     ".so",
     ".dll",
-    ".dylib",
     ".pyd",
 )
 

@@ -283,10 +283,6 @@ DEFINE_SCATTER(scatter_plain, , CMUL_PLAIN)
 #if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
 DEFINE_SCATTER(scatter_fused, __attribute__((target("fma"))), CMUL_FUSED)
 #define GHOST_HAVE_FUSED 1
-#elif defined(__APPLE__) && defined(__aarch64__)
-/* Scalar double FMA is part of the Apple arm64 baseline. */
-DEFINE_SCATTER(scatter_fused, , CMUL_FUSED)
-#define GHOST_HAVE_FUSED 1
 #else
 #define GHOST_HAVE_FUSED 0
 #endif

@@ -113,7 +113,9 @@ def main() -> int:
     source = Path(__file__).resolve().with_name("bor_stream_kernel.c")
     system_name = platform.system().lower()
     tag = f"{system_name}-{platform.machine().lower()}"
-    output_extension = {"windows": ".dll", "darwin": ".dylib"}.get(system_name, ".so")
+    if system_name not in ("windows", "linux"):
+        raise SystemExit("Native BoR builds support Windows and Linux.")
+    output_extension = ".dll" if system_name == "windows" else ".so"
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / f"bor_stream_kernel.{tag}{output_extension}"
@@ -122,12 +124,7 @@ def main() -> int:
     # samplers (A-BF-1) and inline IEEE sqrt; no -ffast-math, no FMA
     # (-ffp-contract=off) and no -march, so the binary stays portable (SSE2).
     command = [compiler, "-O3", "-std=c99", "-ffp-contract=off",
-               "-fno-math-errno", "-fno-trapping-math"]
-    if system_name == "darwin":
-        command.extend(["-dynamiclib", "-arch", platform.machine().lower(),
-                        "-Wl,-install_name,@rpath/" + output.name])
-    else:
-        command.append("-shared")
+               "-fno-math-errno", "-fno-trapping-math", "-shared"]
     if system_name == "windows":
         # A release must load in a fresh Python process without the compiler's
         # bin directory. Link GCC/OpenMP/pthread runtime archives into the DLL;

@@ -31,21 +31,11 @@ _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
                 'solve_monostatic_rcs_bor_certified')
 
 
-def _initialize(stop, progress, accelerate_threads=None):
+def _initialize(stop, progress):
     global _STOP, _PROGRESS
     _STOP, _PROGRESS = stop, progress
     # Frequency workers own the CPU share. Do not multiply it by another pool.
     os.environ['GHOST_TILE_PROCESSES'] = '0'
-    # Spawn skips the GUI main module. Set Accelerate's startup ceiling here,
-    # before _compute imports NumPy/SciPy; threadpoolctl cannot adjust it.
-    if accelerate_threads is not None:
-        try:
-            inherited = int(os.environ.get('VECLIB_MAXIMUM_THREADS', ''))
-        except ValueError:
-            inherited = 0
-        if inherited > 0:
-            accelerate_threads = min(accelerate_threads, inherited)
-        os.environ['VECLIB_MAXIMUM_THREADS'] = str(accelerate_threads)
 
 
 def _compute(payload):
@@ -393,13 +383,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     peak_scratch, scratch_failures = 0, 0
     lost_workers = 0
     failed = True
-    accelerate_threads = None
-    if fresh_2d and sys.platform == 'darwin':
-        accelerate_threads = records[0]['cpus']
-        if options['blas_threads'] != 'auto':
-            accelerate_threads = min(accelerate_threads, options['blas_threads'])
     executor = ProcessPoolExecutor(max_workers=workers, mp_context=context,
-                                   initializer=_initialize, initargs=(stop, messages, accelerate_threads))
+                                   initializer=_initialize, initargs=(stop, messages))
     try:
         while pending or running:
             if abort is not None and abort.is_set():

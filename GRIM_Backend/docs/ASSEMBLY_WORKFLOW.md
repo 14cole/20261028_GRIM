@@ -163,11 +163,3 @@ survive removal of transient drafts. Input response and imported placement files
 remain referenced sources; copy those referenced files too when moving the
 assembly to another machine. Distinct saved variants keep independent placement
 copies and output names.
-
-## Verification targets
-
-The relevant regression coverage includes body-only and external-body behavior,
-point and line authoring, repeated names, connected and closed paths, failed
-edits, membership preservation, recipe persistence, busy/editor locks, and
-compact-window access to the persistent output and build controls. Numerical
-backend tests remain responsible for the coherent assembly physics.

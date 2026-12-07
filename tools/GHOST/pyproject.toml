@@ -28,4 +28,4 @@ namespaces = true
 "ghost_backend.geometry" = ["geometries/*.geo", "geometries/BOR/*.geo", "geometries/material_examples/*.geo", "geometries/material_examples/*.csv", "geometries/material_examples/*.md", "geometries/coating_examples/*.geo", "geometries/coating_examples/*.csv", "templates/*.csv"]
 
 [tool.setuptools.exclude-package-data]
-"*" = ["*.dll", "*.so", "*.dylib"]
+"*" = ["*.dll", "*.so"]

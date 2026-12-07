@@ -85,7 +85,6 @@ _BLAS_THREAD_VARS = (
     "OMP_NUM_THREADS",
     "OPENBLAS_NUM_THREADS",
     "MKL_NUM_THREADS",
-    "VECLIB_MAXIMUM_THREADS",
     "NUMEXPR_NUM_THREADS",
     "BLIS_NUM_THREADS",
 )
@@ -1114,8 +1113,7 @@ def peak_rss_gib() -> 'Optional[float]':
         import resource  # type: ignore
         peak = float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
         if peak > 0:
-            scale = 1.0 if sys.platform == "darwin" else 1024.0
-            return peak * scale / BYTES_PER_GIB
+            return peak * 1024.0 / BYTES_PER_GIB
     except Exception:
         pass
     return None

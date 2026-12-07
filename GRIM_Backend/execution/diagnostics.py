@@ -26,11 +26,7 @@ import uuid
 MINIMUM_PYTHON = (3, 10)
 
 # Source modules required by the integrated window and its built-in workspaces.
-# Most are eagerly imported; a few presentation adapters load on first use.
-# Keep this standard-library-only manifest shared by diagnostics and the release
-# builder so missing modules are detected without importing Qt, Matplotlib,
-# NumPy, or SciPy. The development inventory check covers local imports,
-# including deferred readers, without importing the application.
+# Check eager and deferred imports without starting the GUI or loading its dependencies.
 GRIM_STARTUP_FILES = (
     "assembly/__init__.py",
     "assembly/interference.py",
@@ -692,9 +688,9 @@ def _native_library_extensions(system_name: str) -> tuple[str, ...]:
     key = str(system_name).strip().lower()
     if key == "windows":
         return (".dll",)
-    if key == "darwin":
-        return (".dylib",)
-    return (".so",)
+    if key == "linux":
+        return (".so",)
+    return ()
 
 
 def _native_results(
@@ -731,7 +727,7 @@ def _native_results(
         found = sorted(
             path.name
             for path in (backend / "bor" / "native").glob("bor_stream_kernel.*")
-            if path.suffix.lower() in {".so", ".dll", ".dylib"}
+            if path.suffix.lower() in {".so", ".dll"}
         )
         extra = (f"Native files present: {', '.join(found)}.",) if found else ()
         results.append(
