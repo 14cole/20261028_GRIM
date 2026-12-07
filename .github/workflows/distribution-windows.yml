@@ -61,6 +61,10 @@ jobs:
           candidate/.venv/Scripts/python.exe validation/validation/distribution/windows_runtime.py candidate results
       - name: Compare all complex fields to a separate baseline job and match the four shipped DLLs
         run: |
+          $root = (Resolve-Path baseline).Path
+          $ghost = (Resolve-Path baseline/tools/GHOST).Path
+          $env:PYTHONPATH = "$root;$ghost"
+          $env:GHOST_BACKEND_PATH = (Resolve-Path baseline/tools/GHOST/ghost_backend).Path
           candidate/.venv/Scripts/python.exe validation/validation/distribution/windows_runtime.py baseline baseline-results
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           candidate/.venv/Scripts/python.exe validation/validation/distribution/compare.py candidate baseline results/airfoil.grim baseline-results/airfoil.grim

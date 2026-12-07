@@ -12,10 +12,12 @@ def tests(suite):
             yield from tests(test)
         else:
             yield test
-discovered = list(tests(unittest.defaultTestLoader.discover(sys.argv[1])))
-retired = {test.id() for test in discovered if test.id() in names}
-assert retired == names, (retired, names)
-selected = [test for test in discovered if test.id() not in retired]
-assert len(selected) == 132, (len(selected), [test.id() for test in selected if "FailedTest" in test.id()])
-print("Comparing retained platform behavior. Omitted", sorted(retired), flush=True)
-sys.exit(not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(selected)).wasSuccessful())
+
+if __name__ == "__main__":
+    discovered = list(tests(unittest.defaultTestLoader.discover(sys.argv[1])))
+    retired = {test.id() for test in discovered if test.id() in names}
+    assert retired == names, (retired, names)
+    selected = [test for test in discovered if test.id() not in retired]
+    assert len(selected) == 132, (len(selected), [test.id() for test in selected if "FailedTest" in test.id()])
+    print("Comparing retained platform behavior. Omitted", sorted(retired), flush=True)
+    sys.exit(not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(selected)).wasSuccessful())

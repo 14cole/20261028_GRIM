@@ -23,7 +23,7 @@ def check(window):
         window.main_tabs.setCurrentWidget(window.freddy_integration)
         assert window.freddy_integration.ensure_loaded()
         window.main_tabs.setCurrentWidget(window.ghost_integration)
-        assert window.ghost_integration.ensure_loaded()
+        assert window.ghost_integration.ensure_loaded(), vars(window.ghost_integration)
         workspace = window.ghost_integration.workspace
         solver = workspace.solver_tab
         workspace.setCurrentWidget(solver)
