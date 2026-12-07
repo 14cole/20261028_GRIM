@@ -1714,6 +1714,10 @@ def _estimate_memory_gb(
     plan = dense_forecast(d, count, batch, assembly, solve,
         extra + count*4096 + retained_worker_bytes(), eligible=eligible,
         submission=submission_planning, execution=activate_memory_plan)
+    if eligible and resources.get('paired_assembly_useful') and plan['allow_optional_partner']:
+        # Invert the live pairing check, retaining the selected plan's RAM margin.
+        paired_peak = plan['peak_bytes'] + plan['matrix_bytes']
+        plan['paired_worker_reservation_bytes'] = math.ceil(paired_peak / (1. - plan['selection_margin_fraction']))
     if (eligible and resources.get('fully_nonlocal_thin_layer') and d == 2*n
             and plan['residual_storage'] == 'memory' and plan['residual_storage_requested'] != 'disk'):
         plan['nonlocal_layer_in_memory_lu'] = True

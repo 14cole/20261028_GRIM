@@ -188,18 +188,34 @@ def _plan(arguments, options, certified, frequencies, workers, budget, cores):
         # Mesh candidates and polarizations run sequentially in one
         # frequency. Only simultaneous frequencies add their disk footprints.
         spool_bytes = 0
+        paired_bytes = 0
         if mode == 'dense' and options['factorization'] != 'hierarchical':
             for mesh in selection.get('meshes', ()):
                 plan = mesh.get('backend_memory_plans', {}).get('dense', {})
                 spool_bytes = max(spool_bytes, plan.get('temporary_disk_bytes', 0))
+                paired_bytes = max(paired_bytes, plan.get('paired_worker_reservation_bytes', 0))
         selection = dict(selection, retry_order=[m for m in selection.get('retry_order', [])
                          if selection['candidates'][m]['peak_gb'] <= candidate['peak_gb']])
-        records.append(dict(frequency=frequency, cpus=cpus, memory_gib=memory,
-                            cost=float(candidate['cost']), temporary_disk_bytes=spool_bytes,
-                            angle_batch_size=min(options['angle_batch_size'],
-                                selection.get('angle_batch_size', options['angle_batch_size'])),
-                            selection=selection if options['factorization'] in ('adaptive', 'automatic') else None))
+        record = dict(frequency=frequency, cpus=cpus, memory_gib=memory,
+                      cost=float(candidate['cost']), temporary_disk_bytes=spool_bytes,
+                      angle_batch_size=min(options['angle_batch_size'],
+                          selection.get('angle_batch_size', options['angle_batch_size'])),
+                      selection=selection if options['factorization'] in ('adaptive', 'automatic') else None)
+        paired_gib = paired_bytes / 1024**3
+        if not spool_bytes and paired_gib > memory:
+            record['paired_memory_gib'] = paired_gib
+        records.append(record)
     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
+
+
+def _fund_dense_partners(records, workers, available):
+    """Fund optional paired assembly only if every possible wave still fits."""
+    if not any('paired_memory_gib' in r for r in records):
+        return
+    targets = [r.get('paired_memory_gib', r['memory_gib']) for r in records]
+    if sum(sorted(targets, reverse=True)[:workers]) <= available:
+        for record, target in zip(records, targets):
+            record['memory_gib'] = target
 
 
 def _scratch_capacity(options):
@@ -358,6 +374,10 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     if funded is None:
         return None
     workers, available, records = funded
+    can_fund_partners = fresh_2d and precision == 'double'
+    if can_fund_partners and recovery_directory is not None:
+        # Completed recovery fields live on disk, so later waves keep this allowance.
+        _fund_dense_partners(records, workers, available)
     progress = arguments.get('progress_callback')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}
     context = mp.get_context('spawn')
@@ -388,6 +408,11 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
             used = sum(r['memory_gib'] for r in running.values())
             used_cpus = sum(r['cpus'] for r in running.values())
             used_scratch = sum(r.get('temporary_disk_bytes', 0) for r in running.values())
+            if (can_fund_partners and recovery_directory is None and len(pending) <= workers - len(running)
+                    and not any(r.get('temporary_disk_bytes') for r in pending)):
+                # In-memory results grow between waves. Only spend today's headroom
+                # once all remaining frequencies can launch together.
+                _fund_dense_partners(pending, workers - len(running), available - used - retained/1024**3)
             for record in list(pending):
                 if abort is not None and abort.is_set():
                     raise InterruptedError('Solve canceled; no result was published.' if fresh else
