@@ -1,0 +1,65 @@
+name: Windows exploratory mesh validation
+on:
+  push:
+    branches: [codex/ghost-exploratory-mesh-windows-validation]
+    paths:
+      - .github/workflows/exploratory-mesh-windows.yml
+      - audits/codex-2026-12-07/mesh-gui/**
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+      MPLBACKEND: Agg
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: validation
+          sparse-checkout: audits/codex-2026-12-07/mesh-gui
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: bc7e485717cacdf82d1b360e514d0f22538f8c21
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install release dependencies
+        run: python -m pip install --only-binary=:all: -r candidate/requirements.txt
+      - name: Use candidate code and its shipped native libraries
+        run: |
+          $p = (Resolve-Path candidate/tools/GHOST).Path
+          "PYTHONPATH=$p" >> $env:GITHUB_ENV
+          git -C candidate rev-parse HEAD
+      - name: Windows GHOST test suite
+        working-directory: candidate/tools/GHOST
+        run: python -m unittest discover -s tests -v
+      - name: Exercise 18 GHz manual P2 in the actual Solver tab
+        if: always() && !cancelled()
+        run: |
+          $outcomes = @()
+          foreach ($case in @("publish", "quadrature", "floor")) {
+            python validation/audits/codex-2026-12-07/mesh-gui/airfoil_gui.py candidate $case results
+            $outcomes += $LASTEXITCODE
+          }
+          if ($outcomes -ne 0) { exit 1 }
+      - name: Save fields, requests, UI diagnostics and timing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghost-exploratory-mesh-windows
+          path: |
+            results/*/record.json
+            results/*/fields.npz
+          if-no-files-found: warn
+          retention-days: 30
