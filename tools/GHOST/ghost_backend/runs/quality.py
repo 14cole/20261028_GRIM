@@ -90,12 +90,44 @@ def accuracy_target_policy(target="standard"):
     raise ValueError("Accuracy target must be standard or tight.")
 
 
+def specified_mesh_lines(metadata):
+    """Short result label and any measured panel-length warning for a manual run."""
+    options = metadata.get('execution_options') or {}
+    per_primitive = metadata.get('panels_per_primitive')
+    per_wavelength = metadata.get('panels_per_wavelength')
+    floor_on = options.get('enforce_mesh_density', True)
+    if not metadata.get('survey_mode') or (per_primitive is None and per_wavelength is None and floor_on):
+        return []
+    degree = int(metadata.get('polynomial_degree', options.get('basis_order', 1)))
+    if per_wavelength is not None:
+        strategy = metadata.get('mesh_strategy_used', options.get('mesh_strategy', 'global'))
+        sizing = f'{per_wavelength} panels per wavelength, {strategy} sizing'
+    elif per_primitive is not None:
+        sizing = f'N = {per_primitive} per primitive'
+    else:
+        sizing = 'geometry N'
+    summary = (f'Uncertified P{degree} result ({sizing}, density floor {"on" if floor_on else "off"}). '
+               'Mesh convergence was not checked.')
+    outside = (row for row in metadata.get('quadrature_qualification', []) if row['exceeded_panels'])
+    worst = max(outside, key=lambda row: row['maximum_panel_kl'], default=None)
+    if worst is None:
+        return [summary]
+    warning = (f"Maximum panel |k|L is {worst['maximum_panel_kl']:.4g} at {worst['frequency_ghz']:g} GHz, "
+               f"above the calibrated limit of {worst['calibrated_panel_kl_max']:g}. "
+               "The fields can be inaccurate even with a small residual. Increase the panel density.")
+    return [summary, warning]
+
+
 def solver_report_text(metadata):
     """Readable evidence summary without conflating four error mechanisms."""
     lines = ["Numerical evidence (separate from material/Assembly approximation error)"]
     lines.append(str(metadata.get("formulation", "")))
     mesh = metadata.get("mesh_convergence", {})
-    lines.append("Mesh refinement comparison: " + ("passed" if metadata.get("mesh_convergence_certified") else "not certified"))
+    manual_mesh = specified_mesh_lines(metadata)
+    if manual_mesh:
+        lines.extend(manual_mesh)
+    else:
+        lines.append("Mesh refinement comparison: " + ("passed" if metadata.get("mesh_convergence_certified") else "not certified"))
     def measurements(value, key):
         if not isinstance(value, dict):
             return []
@@ -211,7 +243,7 @@ def solver_report_text(metadata):
     if recovery:
         lines.append('Run recovery: {} of {} frequencies saved in {}.'.format(
             recovery['completed'], recovery['requested'], recovery['directory']))
-    if metadata.get("survey_mode"):
+    if metadata.get("survey_mode") and not manual_mesh:
         lines.append("Survey: the mesh-refinement comparison was not run.")
     profile = metadata.get("runtime_profile", {})
     if profile:

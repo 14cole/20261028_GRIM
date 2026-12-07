@@ -48,11 +48,15 @@ available when the sweep finishes. If you cancel after a frequency finishes, its
 curves stay on screen. Use **Advanced → Recover Completed Run** to open or export
 the saved partial result.
 
-Open **Advanced → Mesh workflow** to change how GHOST selects and checks the mesh.
+Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
-- **Solve specified mesh** runs one mesh per frequency using the geometry's
-  N values and the sizing, polynomial order, and grading in Advanced.
-  Residual and condition checks remain; mesh convergence is not checked.
+- **Solve specified mesh** runs one mesh per frequency. For a manual 2D
+  monostatic run, choose **Polynomial order** and **Mesh density** directly
+  above the run button. For example, select **P3 (cubic)**, **Panels per
+  wavelength**, and enter **10**. **Use geometry settings** uses the file's
+  segment densities. **Panels per primitive** applies a fixed count to each
+  drawn primitive before grading. Overrides apply only to the run, and results
+  are marked uncertified.
 - **Check specified mesh** compares that mesh with a finer copy and publishes
   the finer result only if both polarizations pass. This preserves the selected
   backend and polynomial order. Local sizing can retry Global sizing if needed.
@@ -60,8 +64,9 @@ Open **Advanced → Mesh workflow** to change how GHOST selects and checks the m
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
 For 2D monostatic runs, **Advanced** also contains the linear solver choice
-(**Automatic**, **Dense**, or **Compressed**), specified-mesh settings, the
-accuracy/performance report, and boundary-density tools. Switching mesh workflows
+(**Automatic**, **Dense**, or **Compressed**), global or local material sizing,
+corner grading, the minimum-density check for single runs, the accuracy/performance
+report, and boundary-density tools. Switching mesh workflows
 preserves the backend, grading, and manual mesh settings. **Comparison target**
 appears in Advanced for workflows that compare meshes.
 A mesh comparison measures numerical agreement, not physical-model validity.

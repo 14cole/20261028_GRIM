@@ -181,6 +181,7 @@ class RecoveryRun:
     def export_completed_frequency(self, frequency, result=None):
         """Publish a native, directly loadable result without loading the sweep."""
         from ghost_backend.io.solver_export import export_solver_result
+        from ghost_backend.runs.quality import specified_mesh_lines
         request = self.request()
         result = self.load(frequency) if result is None else result
         result = dict(result, metadata=dict(result.get('metadata') or {}))
@@ -203,7 +204,8 @@ class RecoveryRun:
         output = directory/(self.store._path(frequency).stem+'.grim')
         paths = export_solver_result(result, str(output), context=context,
             source_path=self.manifest['source_path'],
-            history='Completed frequency from recovery run '+self.manifest['run_id'])
+            history=' '.join(['Completed frequency from recovery run '+self.manifest['run_id'],
+                              *specified_mesh_lines(result['metadata'])]))
         for path in paths:
             with zipfile.ZipFile(path) as archive:
                 if archive.testzip() is not None:

@@ -71,6 +71,7 @@ from ghost_backend.bor.dispatch import (
 from ghost_backend.runs.quality import (
     accuracy_target_policy,
     solver_report_text,
+    specified_mesh_lines,
 )
 from ghost_backend.ui.result_table import ResultRows, SolverResultsTableModel, plot_groups
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
@@ -258,6 +259,7 @@ def _result_history(
     else:
         fields.append(f"cut_count={counts['observation_count']}")
     fields.extend([f"units={units}", "pols=VV,HH"])
+    fields.extend(specified_mesh_lines(result.get("metadata", {})))
     if manual_export:
         fields.extend(
             [
@@ -439,7 +441,7 @@ class MplCanvas(FigureCanvas):
 
 
 class _SolveWorker(QObject):
-    frequency_completed = Signal(int, float, object)
+    frequency_completed = Signal(int, float, object, object)
     telemetry = Signal(object)
     progress = Signal(int, str)
     finished = Signal(object, str)
@@ -477,6 +479,12 @@ class _SolveWorker(QObject):
         self.solver_kind = str(solver_kind)
         from ghost_backend.bor.options import validate_options as validate_bor_options
         self.bor_options = validate_bor_options(bor_options or {})
+        setup = preflight_setup or {}
+        if 'panels_per_primitive' in setup or 'panels_per_wavelength' in setup:
+            from ghost_backend.runs.exploratory import geometry_with_segment_n
+            segment_n = (-setup['panels_per_wavelength'] if 'panels_per_wavelength' in setup
+                         else setup['panels_per_primitive'])
+            snapshot = geometry_with_segment_n(snapshot, segment_n)
         self.snapshot = snapshot
         self.source_path = source_path
         self.base_dir = base_dir
@@ -512,16 +520,18 @@ class _SolveWorker(QObject):
         self.progress.emit(pct, message)
 
     def _on_frequency_complete(self, frequency, result):
-        # Only the display arrays cross the Qt thread boundary. A parallel
+        # Only display arrays and short mesh notices cross the Qt thread boundary. A parallel
         # worker saved the complete fields in this run's own recovery folder.
+        mesh_lines = []
         try:
             if result is None:
                 result = self.recovery.load(frequency)
+            mesh_lines = specified_mesh_lines(result.get("metadata", {}))
             curves = _rcs_curve_data(result)
         except Exception:
             _LOGGER.exception("Could not prepare the live plot at %g GHz", frequency)
             curves = {}
-        self.frequency_completed.emit(self.run_id, frequency, curves)
+        self.frequency_completed.emit(self.run_id, frequency, curves, mesh_lines)
 
     def _run_bor(self):
         from ghost_backend.twod.samples import compact_samples
@@ -705,7 +715,16 @@ class _SolveWorker(QObject):
                 return
             from ghost_backend.execution.failure import dense_rejection_lines
             details = dense_rejection_lines(getattr(exc, 'dense_mesh_rejections', ()))
-            self.error.emit(self._recovery_message('\n'.join([str(exc), *details])))
+            message = str(exc)
+            setup = self.preflight_setup or {}
+            if (self.solver_kind == '2d' and self.scattering_mode == 'monostatic'
+                    and not self.mesh_certification
+                    and (not self.execution_options['enforce_mesh_density'] or 'panels_per_primitive' in setup
+                         or 'panels_per_wavelength' in setup)
+                    and 'Polynomial near quadrature did not converge; refine the mesh' in message):
+                setting = 'panels per wavelength' if 'panels_per_wavelength' in setup else 'N'
+                message = f'Mesh too coarse. Increase {setting} and solve again.\n' + message
+            self.error.emit(self._recovery_message('\n'.join([message, *details])))
             return
         metadata = dict(result.get("metadata", {}) or {})
         metadata.setdefault("geometry_units_in", self.units)
@@ -833,6 +852,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_uses_geometry_tab = False
         self._preview_geometry_stale = False
         self._preview_curves = {}
+        self._preview_mesh_lines = []
         self._preview_order = {}
         self._preview_outcome = ""
         self._preview_draw = QTimer(self)
@@ -1062,7 +1082,14 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_units.addItems(["inches", "meters"])
         self.cmb_units.setCurrentText("inches")
 
+        self.mesh_workflow_widget = QWidget()
+        mesh_form = QFormLayout(self.mesh_workflow_widget)
+        mesh_form.setContentsMargins(0, 0, 0, 0)
+        mesh_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        mesh_form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.cmb_mesh_workflow = QComboBox()
+        self.cmb_mesh_workflow.setAccessibleName('Mesh workflow')
+        mesh_form.addRow('Mesh workflow', self.cmb_mesh_workflow)
         self.cmb_mesh_workflow.addItem('Solve specified mesh', 'single')
         self.cmb_mesh_workflow.addItem('Check specified mesh', 'check')
         self.cmb_mesh_workflow.addItem('Find converged mesh automatically', 'automatic')
@@ -1180,7 +1207,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.bor_options_widget = BorOptionsWidget()
         self.bor_options_widget.setVisible(False)
         from ghost_backend.ui.twod_options import TwoDOptionsWidget
-        self.twod_options_widget = TwoDOptionsWidget()
+        self.twod_options_widget = TwoDOptionsWidget(mesh_form=mesh_form)
         self.twod_options_widget.changed.connect(self._update_run_policy)
         self.cmb_mesh_workflow.currentIndexChanged.connect(self._on_mesh_workflow_changed)
         self.btn_solver_report = QPushButton("Accuracy and performance report…")
@@ -1203,9 +1230,8 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_bor_radar_frame.setWordWrap(True)
         sweep_form.addRow(self.lbl_bor_radar_frame)
         sweep_form.addRow(self.lbl_obs_angles, self.edit_obs_angles)
-        tools_form.addRow("Mesh workflow", self.cmb_mesh_workflow)
+        mesh_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
-        tools_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow(self.twod_options_widget)
         tools_form.addRow(self.lbl_cfie_alpha, self.edit_cfie_alpha)
         tools_form.addRow(self.bor_options_widget)
@@ -1264,6 +1290,7 @@ class SolverTab(RunSetupMixin, QWidget):
         btn_row.addWidget(self.btn_cancel)
         tools_form.addRow(self.btn_recover)
         tools_form.addRow(self.btn_currents)
+        outer.addWidget(self.mesh_workflow_widget)
         outer.addLayout(btn_row)
 
         self.lbl_progress = QLabel()
@@ -1680,7 +1707,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_elev_mode.setEnabled(not busy)
         self._update_mode_enables()
         self.chk_export_after_solve.setEnabled(not busy)
-        self.cmb_mesh_workflow.setEnabled(not busy)
+        self.mesh_workflow_widget.setEnabled(not busy)
         self._sync_mesh_workflow()
         self.cmb_accuracy_target.setEnabled(not busy and self._mesh_check_enabled())
         self.bor_options_widget.setEnabled(not busy and is_bor)
@@ -1727,8 +1754,8 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_mesh_workflow.blockSignals(blocked)
         available = kind == '2d_monostatic'
         self.cmb_mesh_workflow.model().item(self.cmb_mesh_workflow.findData('automatic')).setEnabled(available)
-        self.twod_options_widget.set_automatic_mesh(
-            available and self.cmb_mesh_workflow.currentData() == 'automatic')
+        self.twod_options_widget.set_mesh_workflow(
+            self.cmb_mesh_workflow.currentData() if available else None)
 
     def _on_mesh_workflow_changed(self, *_):
         if (self._mesh_workflow_kind != '2d_monostatic'
@@ -1746,14 +1773,11 @@ class SolverTab(RunSetupMixin, QWidget):
         self.advanced_form.setRowVisible(self.cmb_accuracy_target, self._mesh_check_enabled())
         workflow = self.cmb_mesh_workflow.currentData()
         if workflow == 'single':
-            message = ('One mesh per frequency using your geometry and mesh settings. '
-                       'No mesh-convergence comparison; algebraic checks remain enabled.')
+            message = 'One mesh per frequency, without a convergence check.'
         elif workflow == 'check':
-            message = ('Solve the specified mesh and a finer copy. Publish the finer result only '
-                       'when both polarizations meet the comparison target. The selected linear solver is retained.')
+            message = 'Compare with a finer mesh before publishing the result.'
         else:
-            message = ('Choose P2/P3 meshes when suitable, refine if needed, with P1 fallback. '
-                       'Publish only after convergence checks pass. The selected linear solver is retained.')
+            message = 'GHOST selects and checks the mesh.'
         if is_bor and workflow == 'single':
             message += ' Fourier-mode convergence is still checked.'
         self.lbl_mesh_workflow.setText(message)
@@ -2500,8 +2524,8 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_result_view.setItemText(self.cmb_result_view.findData("rcs"), "Previous result")
         self._select_result_view("preview")
 
-    @Slot(int, float, object)
-    def _on_frequency_completed(self, run_id, frequency, curves):
+    @Slot(int, float, object, object)
+    def _on_frequency_completed(self, run_id, frequency, curves, mesh_lines=()):
         if (run_id != self._active_solve_run_id or not self._is_solving
                 or self._solver_finishing or self._preview_kind is None):
             return
@@ -2510,6 +2534,9 @@ class SolverTab(RunSetupMixin, QWidget):
         # The preview owns its mapping; once a series is plotted it shares
         # Matplotlib's data instead of retaining a second pair of angle/dB arrays.
         self._preview_curves[frequency] = dict(curves)
+        # Keep a warning visible if a later frequency has no overlong panels.
+        if len(mesh_lines) >= len(self._preview_mesh_lines):
+            self._preview_mesh_lines = mesh_lines
         if self.cmb_result_view.currentData() == "preview":
             self._append_rcs_lines(self._preview_curves[frequency], self._preview_order[frequency])
             self._set_preview_details()
@@ -2531,6 +2558,8 @@ class SolverTab(RunSetupMixin, QWidget):
             message = "Waiting for the first completed frequency…"
         if self._preview_geometry_stale:
             message += " These curves use the geometry before your edits."
+        if self._preview_mesh_lines:
+            message += "\n" + " ".join(self._preview_mesh_lines)
         self.lbl_result_details.setText(message)
         self.lbl_result_details.show()
 
@@ -2560,6 +2589,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_uses_geometry_tab = False
         self._preview_geometry_stale = False
         self._preview_curves.clear()
+        self._preview_mesh_lines = []
         self._preview_order.clear()
         self._preview_outcome = ""
         index = self.cmb_result_view.findData("preview")
@@ -2602,7 +2632,10 @@ class SolverTab(RunSetupMixin, QWidget):
             self._set_preview_details()
             self._refresh_preview_chart()
         elif view == "rcs" and self.last_result is not None:
-            self.lbl_result_details.setText("Previous result." if self._preview_kind is not None else "")
+            details = specified_mesh_lines(self.last_result.get("metadata", {}))
+            if self._preview_kind is not None:
+                details.insert(0, "Previous result.")
+            self.lbl_result_details.setText("\n".join(details))
             self.lbl_result_details.setVisible(bool(self.lbl_result_details.text()))
             if not table_ready:
                 self._populate_results_table(self.last_result)

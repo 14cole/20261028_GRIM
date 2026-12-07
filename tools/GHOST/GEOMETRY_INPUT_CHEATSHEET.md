@@ -129,10 +129,15 @@ properties: TYPE N IBC_FLAG POS_MAT NEG_MAT
 
 - `N = 0`: automatic mesh, nominally 20 panels per shortest applicable
   material wavelength.
-- `N > 0`: exactly `N` panels per primitive, subject to a gross
-  under-resolution safety check.
+- `N > 0`: start each drawn primitive with `N` panels before grading, subject
+  to a gross under-resolution check by default.
 - `N < 0`: `abs(N)` panels per wavelength. Fewer than four (`N = -1`, `-2`,
-  `-3`) is refused, like an explicit count below the same gross floor.
+  `-3`) is refused while the density floor is enabled.
+
+For a 2D monostatic **Solve specified mesh** run, the Solver tab accepts
+positive counts in either **Panels per wavelength** or **Panels per primitive**
+and applies them to every segment for that run. **Use geometry settings**
+keeps the per-segment values defined above.
 
 `N = 0` is the usual choice. Production results should still pass the
 base/fine complex-field mesh-convergence check.
