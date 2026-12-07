@@ -4420,6 +4420,8 @@ def solve_monostatic_rcs_2d_survey(
         abort_event=abort_event,
         solver_method=solver_method,
     )
+    if '_2d_panels_per_primitive' in geometry_snapshot:
+        result['metadata']['panels_per_primitive'] = geometry_snapshot['_2d_panels_per_primitive']
     return _mark_co_polarized_survey_result(
         result,
         "SURVEY MODE: VV and HH were solved on the base mesh only; no "

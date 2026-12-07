@@ -106,6 +106,102 @@ class SolverTabSweepTest(unittest.TestCase):
         tab.btn_tools.click()
         self.assertEqual(tab.cmb_mesh_workflow.currentData(), "single")
 
+    def test_single_mesh_controls_apply_only_to_2d_monostatic_specified_runs(self):
+        tab = self.tab
+        tab.btn_tools.click()
+        options = tab.twod_options_widget
+
+        def choose(combo, data):
+            combo.setCurrentIndex(combo.findData(data))
+
+        capture = tab._capture_run_setup
+        self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+        choose(tab.cmb_mesh_workflow, 'single')
+        self.assertTrue(options.panels_per_primitive.isVisibleTo(tab))
+        self.assertTrue(options.enforce_mesh_density.isChecked())
+        self.assertNotIn('panels_per_primitive', capture())
+
+        choose(options.order, 3)
+        options.panels_per_primitive.setValue(4)
+        self.assertTrue(capture()['execution_options']['enforce_mesh_density'])
+        options.enforce_mesh_density.setChecked(False)
+        self.assertTrue(options.density_note.isVisibleTo(tab))
+        self.assertIn('|k|L', options.density_note.text())
+        request = capture()
+        self.assertEqual(request['panels_per_primitive'], 4)
+        self.assertEqual(request['execution_options']['basis_order'], 3)
+        self.assertFalse(request['execution_options']['enforce_mesh_density'])
+        self.assertFalse(request['mesh_certification'])
+
+        for workflow in ('check', 'automatic'):
+            choose(tab.cmb_mesh_workflow, workflow)
+            self.assertFalse(options.enforce_mesh_density.isVisibleTo(tab))
+            self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+            self.assertFalse(options.density_note.isVisibleTo(tab))
+            request = capture()
+            self.assertNotIn('panels_per_primitive', request)
+            self.assertTrue(request['execution_options']['enforce_mesh_density'])
+            self.assertTrue(request['mesh_certification'])
+
+        choose(tab.cmb_mesh_workflow, 'single')
+        choose(tab.cmb_scatter_mode, 'bistatic')
+        self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+        self.assertNotIn('panels_per_primitive', capture())
+        choose(tab.cmb_scatter_mode, 'monostatic')
+        choose(tab.cmb_solver_kind, 'bor')
+        self.assertFalse(options.enforce_mesh_density.isVisibleTo(tab))
+        self.assertNotIn('panels_per_primitive', capture())
+        choose(tab.cmb_solver_kind, '2d')
+        self.assertEqual(capture()['panels_per_primitive'], 4)
+        self.assertFalse(capture()['execution_options']['enforce_mesh_density'])
+        options.panels_per_primitive.setValue(0)
+        self.assertNotIn('panels_per_primitive', capture())
+        self.assertFalse(capture()['execution_options']['enforce_mesh_density'])
+
+    def test_manual_mesh_warning_stays_visible_on_preview_and_final_result(self):
+        from ghost_backend.runs.quality import solver_report_text
+        from ghost_backend.ui.solver import _result_history
+
+        tab = self.tab
+        worker = self.start(2., 5.)
+        def manual_result(frequencies, qualifications):
+            result = result_for(*frequencies)
+            result["metadata"].update(survey_mode=True, polynomial_degree=3, panels_per_primitive=4,
+                                      execution_options={"enforce_mesh_density": False},
+                                      quadrature_qualification=qualifications)
+            return result
+        long_panel = dict(frequency_ghz=5., maximum_panel_kl=4.1, calibrated_panel_kl_max=3., exceeded_panels=7)
+        short_panel = dict(frequency_ghz=2., maximum_panel_kl=1.7, calibrated_panel_kl_max=3., exceeded_panels=0)
+        worker._on_frequency_complete(5., manual_result([5.], [long_panel]))
+        worker._on_frequency_complete(2., manual_result([2.], [short_panel]))
+        self.assertIn("4.1 at 5 GHz", tab.lbl_result_details.text())
+        combined = manual_result([2., 5.], [short_panel, long_panel])
+        worker.finished.emit(combined, str(FIXTURE))
+        self.wait_for_thread()
+        self.assertTrue(tab.lbl_result_details.isVisibleTo(tab))
+        for text in (tab.lbl_result_details.text(), solver_report_text(combined["metadata"]),
+                     _result_history(combined, units="meters")):
+            self.assertIn("Uncertified P3", text)
+            self.assertIn("N = 4 per primitive", text)
+            self.assertIn("density floor off", text)
+            self.assertIn("4.1 at 5 GHz", text)
+            self.assertIn("small residual", text)
+
+    def test_near_quadrature_refusal_adds_manual_density_guidance(self):
+        detail = "Polynomial near quadrature did not converge; refine the mesh. Panels 15 / 16."
+        for certified, floor, error in [(False, False, detail), (True, False, detail),
+                                         (False, True, detail), (False, False, "Unrelated failure")]:
+            with self.subTest(certified=certified, floor=floor, error=error):
+                worker = _SolveWorker({}, "", "", [1.], [0.], "meters", {},
+                                      mesh_certification=certified, execution_options={"enforce_mesh_density": floor})
+                errors = []
+                worker.error.connect(errors.append)
+                with patch.object(worker, "_run_2d", side_effect=ValueError(error)):
+                    worker._execute_profiled_run()
+                self.assertEqual(len(errors), 1)
+                self.assertIn(error, errors[0])
+                self.assertEqual("Increase N" in errors[0], not certified and not floor and error == detail)
+
     def test_only_completed_frequencies_appear_and_counter_survives_finish(self):
         tab = self.tab
         worker = self.start(1, 2)
@@ -114,7 +210,7 @@ class SolverTabSweepTest(unittest.TestCase):
         self.assert_count(0, 2)
         self.assertEqual(len(tab.canvas.ax.lines), 0)
 
-        worker.frequency_completed.emit(worker.run_id - 1, 1., {(1., None, "VV"): ([-30., 30.], [5., 5.])})
+        worker.frequency_completed.emit(worker.run_id - 1, 1., {(1., None, "VV"): ([-30., 30.], [5., 5.])}, [])
         self.assert_count(0, 2)
         self.assertEqual(len(tab.canvas.ax.lines), 0)
         worker._on_frequency_complete(2., result_for(2.))

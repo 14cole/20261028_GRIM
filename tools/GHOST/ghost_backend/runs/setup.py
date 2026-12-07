@@ -26,7 +26,17 @@ def two_d_request(frequencies_ghz, angles_deg, units, mesh_certification, accura
     request.update(automatic_run(scattering))
     if scattering == 'monostatic':
         from ghost_backend.runs.controls import run_control_options
-        request['execution_options'] = run_control_options(controls)
+        controls = dict(controls or {})
+        panels = controls.pop('panels_per_primitive', None)
+        options = run_control_options(controls)
+        if panels is not None:
+            if type(panels) is not int or panels < 1:
+                raise ValueError('Panels per primitive must be a positive integer.')
+            request['panels_per_primitive'] = panels
+        if panels is not None or not options['enforce_mesh_density']:
+            if request['mesh_certification'] or options['mesh_strategy'] == 'adaptive':
+                raise ValueError('The panel count override and optional density floor require Solve specified mesh.')
+        request['execution_options'] = options
     elif controls:
         raise ValueError('Advanced 2-D run controls apply only to monostatic scattering.')
     return request

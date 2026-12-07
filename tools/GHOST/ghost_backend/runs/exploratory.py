@@ -13,6 +13,29 @@ def _integer(value, name, positive=False):
     return value
 
 
+def geometry_with_segment_n(snapshot, n=None):
+    """Copy a run mesh, dropping old hp refinement and optionally replacing every segment's N."""
+    candidate = deepcopy(snapshot)
+    # A saved candidate must not smuggle previous refinement into a manual run.
+    for key in ('_2d_hp_coarsening', '_2d_hp_refinements',
+                '_2d_certification_refinement_factor', '_2d_certification_base_segment_n',
+                '_2d_panels_per_primitive'):
+        candidate.pop(key, None)
+    if n is None:
+        return candidate
+    if n > 0:
+        candidate['_2d_panels_per_primitive'] = n
+    for segment in candidate.get('segments', []):
+        props = list(segment.get('properties', []) or [])
+        if not props:
+            props.append(str(segment.get('seg_type', 2)))
+        while len(props) < 2:
+            props.append('0')
+        props[1] = str(n)
+        segment['properties'] = props
+    return candidate
+
+
 def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification_base',
                             geometry_units='inches', material_base_dir=None,
                             factorization='compressed', ram_budget_gib=None,
@@ -50,11 +73,6 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
                                     mesh_strategy='global', basis_order=1,
                                     mesh_grading=mesh_grading, enforce_mesh_density=False,
                                     ram_budget_gib=ram_budget_gib))
-    candidate = deepcopy(snapshot)
-    # A saved candidate must not smuggle previous refinement into a manual run.
-    for key in ('_2d_hp_coarsening', '_2d_hp_refinements',
-                '_2d_certification_refinement_factor', '_2d_certification_base_segment_n'):
-        candidate.pop(key, None)
     if mesh_mode == 'global':
         n = -_integer(panels_per_wavelength, 'panels_per_wavelength', positive=True)
     else:
@@ -64,15 +82,7 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
     presets = mesh_mode.startswith('certification_')
     if presets and basis_order is not None:
         raise ValueError('Certification presets choose their own basis; use a manual mode to select basis_order.')
-    segments = candidate.get('segments', [])
-    for segment in segments if n is not None else ():
-        props = list(segment.get('properties', []) or [])
-        if not props:
-            props.append(str(segment.get('seg_type', 2)))
-        while len(props) < 2:
-            props.append('0')
-        props[1] = str(n)
-        segment['properties'] = props
+    candidate = geometry_with_segment_n(snapshot, n)
     if not presets:
         options = validate_options(dict(options, basis_order=1 if basis_order is None else basis_order))
     record = dict(requested=mesh_mode, candidate='geometry', basis_order=1,

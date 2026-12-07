@@ -50,9 +50,11 @@ the saved partial result.
 
 Open **Advanced → Mesh workflow** to change how GHOST selects and checks the mesh.
 
-- **Solve specified mesh** runs one mesh per frequency using the geometry's
-  N values and the sizing, polynomial order, and grading in Advanced.
-  Residual and condition checks remain; mesh convergence is not checked.
+- **Solve specified mesh** runs one mesh per frequency at your chosen polynomial
+  order and grading. For a manual 2D monostatic comparison, set **N for all
+  segments** to a positive panel count per drawn primitive and run again with a
+  larger N. Clear **Enforce minimum panels per wavelength** to try a coarse
+  mesh. These settings apply to the solve only. Results are uncertified.
 - **Check specified mesh** compares that mesh with a finer copy and publishes
   the finer result only if both polarizations pass. This preserves the selected
   backend and polynomial order. Local sizing can retry Global sizing if needed.

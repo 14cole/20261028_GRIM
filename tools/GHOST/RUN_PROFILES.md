@@ -18,10 +18,10 @@ the selected backend, manual polynomial order, or corner grading.
 
 ## Mesh workflow in the GUI
 
-- **Solve specified mesh:** use the geometry's N values and the sizing,
-  polynomial order, and grading selected in Advanced. Solve one mesh per
-  frequency, with `mesh_convergence_certified=false`. Condition estimation,
-  residual checks, numerical validity checks, and density limits remain active.
+- **Solve specified mesh** uses the geometry's N values by default, along with
+  the sizing, polynomial order, and grading selected in Advanced. It solves
+  one mesh per frequency with `mesh_convergence_certified=false`. Condition
+  estimation, residual checks, and quadrature checks apply to every solve.
 - **Check specified mesh:** solve that mesh and a finer copy at the same
   polynomial order, using the selected linear solver. Publish the finer result
   only when both polarizations pass the existing comparison criteria. Failed
@@ -51,6 +51,22 @@ Leave the linear solver on Automatic for budget-aware selection, or compare expl
 Dense and Compressed on the same mesh and frequency for your particular workload.
 A larger single P1 solve can take longer than an automatic checked P2/P3 pair.
 The GUI makes no promise that an unchecked solve is the fastest configuration.
+
+For a manual density study in **2D monostatic**, choose **Solve specified
+mesh** and set **Polynomial order** to P2 or P3. Under **N for all segments**,
+**Use geometry N** uses each segment's saved value. Entering 4 starts each
+drawn primitive with four panels before corner grading. A segment containing
+ten straight primitives therefore starts with forty panels. The override
+applies at every frequency in the run and leaves the geometry file and editor
+untouched.
+
+**Enforce minimum panels per wavelength** is checked by default. Clear it to
+try explicit counts below the usual floor. A warning about `|k|L > 3` means
+at least one panel exceeds the calibrated electrical length. Its field can
+be inaccurate even with a small residual. If quadrature fails, increase N.
+To judge convergence yourself, keep order and grading fixed, rerun at a
+larger N, and compare both polarizations over the angles of interest.
+Each run is exported as uncertified.
 
 The original checked/adaptive startup behavior remains the default. Batch
 configuration field names and solver entry points are unchanged. New profiles use

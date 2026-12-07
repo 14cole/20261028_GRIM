@@ -71,6 +71,7 @@ from ghost_backend.bor.dispatch import (
 from ghost_backend.runs.quality import (
     accuracy_target_policy,
     solver_report_text,
+    specified_mesh_lines,
 )
 from ghost_backend.ui.result_table import ResultRows, SolverResultsTableModel, plot_groups
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
@@ -258,6 +259,7 @@ def _result_history(
     else:
         fields.append(f"cut_count={counts['observation_count']}")
     fields.extend([f"units={units}", "pols=VV,HH"])
+    fields.extend(specified_mesh_lines(result.get("metadata", {})))
     if manual_export:
         fields.extend(
             [
@@ -439,7 +441,7 @@ class MplCanvas(FigureCanvas):
 
 
 class _SolveWorker(QObject):
-    frequency_completed = Signal(int, float, object)
+    frequency_completed = Signal(int, float, object, object)
     telemetry = Signal(object)
     progress = Signal(int, str)
     finished = Signal(object, str)
@@ -477,6 +479,10 @@ class _SolveWorker(QObject):
         self.solver_kind = str(solver_kind)
         from ghost_backend.bor.options import validate_options as validate_bor_options
         self.bor_options = validate_bor_options(bor_options or {})
+        panels = (preflight_setup or {}).get('panels_per_primitive')
+        if panels is not None:
+            from ghost_backend.runs.exploratory import geometry_with_segment_n
+            snapshot = geometry_with_segment_n(snapshot, panels)
         self.snapshot = snapshot
         self.source_path = source_path
         self.base_dir = base_dir
@@ -512,16 +518,18 @@ class _SolveWorker(QObject):
         self.progress.emit(pct, message)
 
     def _on_frequency_complete(self, frequency, result):
-        # Only the display arrays cross the Qt thread boundary. A parallel
+        # Only display arrays and short mesh notices cross the Qt thread boundary. A parallel
         # worker saved the complete fields in this run's own recovery folder.
+        mesh_lines = []
         try:
             if result is None:
                 result = self.recovery.load(frequency)
+            mesh_lines = specified_mesh_lines(result.get("metadata", {}))
             curves = _rcs_curve_data(result)
         except Exception:
             _LOGGER.exception("Could not prepare the live plot at %g GHz", frequency)
             curves = {}
-        self.frequency_completed.emit(self.run_id, frequency, curves)
+        self.frequency_completed.emit(self.run_id, frequency, curves, mesh_lines)
 
     def _run_bor(self):
         from ghost_backend.twod.samples import compact_samples
@@ -705,7 +713,13 @@ class _SolveWorker(QObject):
                 return
             from ghost_backend.execution.failure import dense_rejection_lines
             details = dense_rejection_lines(getattr(exc, 'dense_mesh_rejections', ()))
-            self.error.emit(self._recovery_message('\n'.join([str(exc), *details])))
+            message = str(exc)
+            if (self.solver_kind == '2d' and self.scattering_mode == 'monostatic'
+                    and not self.mesh_certification
+                    and (not self.execution_options['enforce_mesh_density'] or 'panels_per_primitive' in (self.preflight_setup or {}))
+                    and 'Polynomial near quadrature did not converge; refine the mesh' in message):
+                message = 'Mesh too coarse. Increase N and solve again.\n' + message
+            self.error.emit(self._recovery_message('\n'.join([message, *details])))
             return
         metadata = dict(result.get("metadata", {}) or {})
         metadata.setdefault("geometry_units_in", self.units)
@@ -833,6 +847,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_uses_geometry_tab = False
         self._preview_geometry_stale = False
         self._preview_curves = {}
+        self._preview_mesh_lines = []
         self._preview_order = {}
         self._preview_outcome = ""
         self._preview_draw = QTimer(self)
@@ -1727,8 +1742,8 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_mesh_workflow.blockSignals(blocked)
         available = kind == '2d_monostatic'
         self.cmb_mesh_workflow.model().item(self.cmb_mesh_workflow.findData('automatic')).setEnabled(available)
-        self.twod_options_widget.set_automatic_mesh(
-            available and self.cmb_mesh_workflow.currentData() == 'automatic')
+        self.twod_options_widget.set_mesh_workflow(
+            self.cmb_mesh_workflow.currentData() if available else None)
 
     def _on_mesh_workflow_changed(self, *_):
         if (self._mesh_workflow_kind != '2d_monostatic'
@@ -2500,8 +2515,8 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_result_view.setItemText(self.cmb_result_view.findData("rcs"), "Previous result")
         self._select_result_view("preview")
 
-    @Slot(int, float, object)
-    def _on_frequency_completed(self, run_id, frequency, curves):
+    @Slot(int, float, object, object)
+    def _on_frequency_completed(self, run_id, frequency, curves, mesh_lines=()):
         if (run_id != self._active_solve_run_id or not self._is_solving
                 or self._solver_finishing or self._preview_kind is None):
             return
@@ -2510,6 +2525,9 @@ class SolverTab(RunSetupMixin, QWidget):
         # The preview owns its mapping; once a series is plotted it shares
         # Matplotlib's data instead of retaining a second pair of angle/dB arrays.
         self._preview_curves[frequency] = dict(curves)
+        # Keep a warning visible if a later frequency has no overlong panels.
+        if len(mesh_lines) >= len(self._preview_mesh_lines):
+            self._preview_mesh_lines = mesh_lines
         if self.cmb_result_view.currentData() == "preview":
             self._append_rcs_lines(self._preview_curves[frequency], self._preview_order[frequency])
             self._set_preview_details()
@@ -2531,6 +2549,8 @@ class SolverTab(RunSetupMixin, QWidget):
             message = "Waiting for the first completed frequency…"
         if self._preview_geometry_stale:
             message += " These curves use the geometry before your edits."
+        if self._preview_mesh_lines:
+            message += "\n" + " ".join(self._preview_mesh_lines)
         self.lbl_result_details.setText(message)
         self.lbl_result_details.show()
 
@@ -2560,6 +2580,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_uses_geometry_tab = False
         self._preview_geometry_stale = False
         self._preview_curves.clear()
+        self._preview_mesh_lines = []
         self._preview_order.clear()
         self._preview_outcome = ""
         index = self.cmb_result_view.findData("preview")
@@ -2602,7 +2623,10 @@ class SolverTab(RunSetupMixin, QWidget):
             self._set_preview_details()
             self._refresh_preview_chart()
         elif view == "rcs" and self.last_result is not None:
-            self.lbl_result_details.setText("Previous result." if self._preview_kind is not None else "")
+            details = specified_mesh_lines(self.last_result.get("metadata", {}))
+            if self._preview_kind is not None:
+                details.insert(0, "Previous result.")
+            self.lbl_result_details.setText("\n".join(details))
             self.lbl_result_details.setVisible(bool(self.lbl_result_details.text()))
             if not table_ready:
                 self._populate_results_table(self.last_result)

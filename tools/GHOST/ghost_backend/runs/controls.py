@@ -32,7 +32,7 @@ def run_control_options(controls=None, ram_budget_gib=None):
     the P1 reference path, so an ignored manual order must not change that run.
     """
     controls = {} if controls is None else dict(controls)
-    unknown = set(controls) - set(CONTROL_FIELDS.values())
+    unknown = set(controls) - set(CONTROL_FIELDS.values()) - {'enforce_mesh_density'}
     if unknown:
         raise ValueError('Unknown run control(s): ' + ', '.join(sorted(unknown)))
     options = validate_options(dict(automatic_options(ram_budget_gib), **controls))
