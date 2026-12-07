@@ -4081,7 +4081,7 @@ def solve_bor_dielectric(points, freq_hz: 'float', thetas_deg, eps_r: 'complex',
     table_double = 2.0 * estimate_bor_table_gb(
         se.gen.n_elems, m_max, "efie", True, gauss_order, False
     )
-    # Streams under 'auto' as solve_bor does (A-BF-9, 16 Oct 2026): the
+    # Streams under 'auto' as solve_bor does: the
     # [P, P, M] tables are contracted per mode at many times the cost of the
     # streamed read; the two assemblies agree to 3e-15. 'tables' is explicit.
     use_streaming = asm in ("streaming", "auto")
@@ -5294,7 +5294,7 @@ def solve_bor_coated_pec(points_outer, points_core, freq_hz: 'float', thetas_deg
             ne_core, ne_outer, m_max, gauss_order, gauss_order, False
         ))
     )
-    # Streams under 'auto' (A-BF-9, 16 Oct 2026): the per-mode table
+    # Streams under 'auto': the per-mode table
     # contractions cost several times the streamed read (coated sphere 200
     # elements, 6 GHz: -28% wall, -68% RSS); 'tables' remains explicit.
     use_streaming = asm in ("streaming", "auto")

@@ -2470,7 +2470,7 @@ def _normalize_feature_validation_evidence(
     *,
     response_content_sha256: 'str',
 ) -> 'list[dict[str, Any]]':
-    """Validate machine-generated full-wave evidence bound to this response."""
+    """Validate this response against its full-wave comparison records."""
 
     if not isinstance(value, list) or not value:
         raise ValueError(
@@ -2821,7 +2821,7 @@ def validate_feature_library_manifest(
             if evidence_case_ids != set(cleaned_case_ids):
                 raise ValueError(
                     "validation.case_ids must exactly match the passing "
-                    "machine-generated validation.evidence case IDs."
+                    "case IDs recorded in validation.evidence."
                 )
             if feature_kind == "line" and not set(
                 value.strip() for value in calibration_cases

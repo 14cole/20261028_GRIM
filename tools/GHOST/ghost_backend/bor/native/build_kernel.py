@@ -121,7 +121,7 @@ def main() -> int:
     output = output_dir / f"bor_stream_kernel.{tag}{output_extension}"
     temporary = output.with_name(f".{output.name}.tmp.{os.getpid()}")
     # -fno-math-errno / -fno-trapping-math let GCC vectorize the far pair
-    # samplers (A-BF-1) and inline IEEE sqrt; no -ffast-math, no FMA
+    # samplers and inline IEEE sqrt; no -ffast-math, no FMA
     # (-ffp-contract=off) and no -march, so the binary stays portable (SSE2).
     command = [compiler, "-O3", "-std=c99", "-ffp-contract=off",
                "-fno-math-errno", "-fno-trapping-math", "-shared"]

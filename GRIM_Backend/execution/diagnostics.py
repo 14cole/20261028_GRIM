@@ -23,7 +23,7 @@ from typing import Callable, Iterable, Mapping, Sequence, TextIO
 import uuid
 
 
-MINIMUM_PYTHON = (3, 10)
+MINIMUM_PYTHON = (3, 11)
 
 # Source modules required by the integrated window and its built-in workspaces.
 # Check eager and deferred imports without starting the GUI or loading its dependencies.
@@ -883,7 +883,7 @@ def collect_diagnostics(
             "Python runtime",
             "PASS" if py_ok else "FAIL",
             True,
-            f"{platform.python_version()} ({sys.executable}); requires 3.10 or newer",
+            f"{platform.python_version()} ({sys.executable}); requires {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]} or newer",
         )
     )
 

@@ -22,7 +22,7 @@ NEAR_ANGULAR_RTOL = 2.0e-8
 # chunk is accepted at the fine level, and any probed failure falls back to
 # the complete check of every point.  The fine level is the published value
 # either way: it carries its own margin at the points that are not probed.
-# GHOST_BOR_NEAR_CHECK_STRIDE=0 restores the complete check (October 2026).
+# GHOST_BOR_NEAR_CHECK_STRIDE=0 restores the complete check.
 #
 # GHOST_BOR_NEAR_PUBLISH=coarse publishes the coarse level of an accepted
 # chunk instead and evaluates the fine level on the probes only (1.375 instead
