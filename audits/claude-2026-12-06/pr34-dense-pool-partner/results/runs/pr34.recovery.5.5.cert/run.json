@@ -1,0 +1,49 @@
+{
+ "root": "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/pr34",
+ "geometry": "/home/user/20261028_GRIM/audits/claude-2026-12-06/pr34-dense-pool-partner/fixture.geo",
+ "frequencies": [
+  9.0,
+  10.0,
+  11.0,
+  12.0,
+  14.0
+ ],
+ "budget": 5.5,
+ "workers": 3,
+ "store": "recovery",
+ "mode": "automatic",
+ "certified": true,
+ "angles": 180,
+ "outcome": "published",
+ "frequency_execution": {
+  "mode": "parallel",
+  "workers": 3,
+  "maximum_active_workers": 3,
+  "cpu_budget": 4,
+  "memory_budget_gib": 5.5,
+  "peak_reserved_gib": 5.42357898876071,
+  "interpreter_reservation_gib": 1.5,
+  "peak_reserved_scratch_bytes": 0,
+  "units_deferred_for_scratch": 0,
+  "units_lost_to_worker_failure": 0,
+  "units_deferred_for_memory": 0,
+  "memory_deferrals": [],
+  "computed_frequencies": 5,
+  "reused_frequencies": 0,
+  "persistent_solve_cache": false
+ },
+ "warnings": [],
+ "field_counts": {
+  "TE_9": 180,
+  "TE_10": 180,
+  "TE_11": 180,
+  "TE_12": 180,
+  "TE_14": 180,
+  "TM_9": 180,
+  "TM_10": 180,
+  "TM_11": 180,
+  "TM_12": 180,
+  "TM_14": 180
+ },
+ "wall_seconds": 56.90784339199945
+}

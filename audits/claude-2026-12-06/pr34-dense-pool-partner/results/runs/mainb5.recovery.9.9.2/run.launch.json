@@ -1,0 +1,40 @@
+{
+ "cmd": [
+  "python",
+  "/home/user/20261028_GRIM/audits/claude-2026-12-06/pr34-dense-pool-partner/sweep_run.py",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/mainb5",
+  "/home/user/20261028_GRIM/audits/claude-2026-12-06/pr34-dense-pool-partner/fixture.geo",
+  "7,9,11,12.5,14,15,16,17,18",
+  "/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/p34/runs/mainb5.recovery.9.9.2/run",
+  "--budget",
+  "9.9",
+  "--workers",
+  "3",
+  "--store",
+  "recovery"
+ ],
+ "returncode": 0,
+ "signal": null,
+ "seconds": 311.208037118,
+ "peak_tree_bytes": 6012227584,
+ "peak_tree_gib": 5.599323272705078,
+ "min_mem_available_gib": 9.731708526611328,
+ "dmesg_tail": [
+  "[    0.346207] vdc: detected capacity change from 536870912 to 911136",
+  "[    0.346210] vdf: detected capacity change from 536870912 to 14672",
+  "[    0.346290] virtio_blk virtio4: [vdd] new size: 102200 512-byte logical blocks (52.3 MB/49.9 MiB)",
+  "[    0.346295] vdd: detected capacity change from 536870912 to 102200",
+  "[    0.346366] virtio_blk virtio2: [vdb] new size: 19760 512-byte logical blocks (10.1 MB/9.65 MiB)",
+  "[    0.346369] vdb: detected capacity change from 536870912 to 19760",
+  "[    0.346409] random: crng reseeded due to virtual machine fork",
+  "[    0.346475] virtio_blk virtio5: [vde] new size: 1544 512-byte logical blocks (791 kB/772 KiB)",
+  "[    0.346482] vde: detected capacity change from 536870912 to 1544",
+  "[    0.346659] virtio_blk virtio1: [vda] new size: 536870912 512-byte logical blocks (275 GB/256 GiB)",
+  "[    0.349723] tokio-rt-worker (89): drop_caches: 3",
+  "[    0.353209] EXT4-fs (vda): warning: mounting unchecked fs, running e2fsck is recommended",
+  "[    0.354372] EXT4-fs (vda): mounted filesystem 0712c23c-7014-4888-8df4-42b606d8f4b9 r/w without journal. Quota mode: none.",
+  "[    0.426489] EXT4-fs (vdc): mounted filesystem 00000000-0000-4000-8000-000000000000 ro without journal. Quota mode: none.",
+  "[    0.427101] EXT4-fs (vdd): mounted filesystem 00000000-0000-4000-8000-000000000000 ro without journal. Quota mode: none."
+ ],
+ "ru_maxrss_children_kib": 2222604
+}

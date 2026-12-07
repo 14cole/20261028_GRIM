@@ -1,0 +1,343 @@
+
+=== mainb5.recovery.9.9.1  vs  pr34.recovery.9.9.1
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 9.9
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 10.64/10.69 | 0.48/0.48 | 267/254 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/2 | 28.94/30.38 | 0.68/0.67 | 288/275 | 0.0e+00, 0.0e+00
+     11 | 4776 | cpu | True | 2/2 | 41.5/42.06 | 0.92/0.92 | 306/294 | 0.0e+00, 0.0e+00
+   12.5 | 5423 | cpu | True | 2/2 | 53.08/49.33 | 1.13/1.13 | 248/237 | 0.0e+00, 0.0e+00
+     14 | 6071 | cpu | True | 2/2 | 66.05/60.67 | 1.37/1.37 | 250/234 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 77.86/68.68 | 1.54/1.54 | 249/234 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 83.25/80.48 | 1.72/1.72 | 133/130 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 93.16/88.96 | 1.91/1.91 | 150/144 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 106.64/99.76 | 2.14/2.12 | 172/165 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 5.59 | 5.59 GiB (grant 9.9)
+  time: first field 133 | 130 s; last field 306 | 294 s; wall 306 | 294 s
+
+=== mainb5.memory.9.9.1  vs  pr34.memory.9.9.1
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 9.9
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 9.59/8.91 | 0.48/0.48 | 245/238 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/2 | 27.94/25.94 | 0.67/0.68 | 266/258 | 0.0e+00, 0.0e+00
+     11 | 4776 | cpu | True | 2/2 | 38.75/35.9 | 0.92/0.92 | 280/273 | 0.0e+00, 0.0e+00
+   12.5 | 5423 | cpu | True | 2/2 | 47.18/46.76 | 1.13/1.13 | 225/223 | 0.0e+00, 0.0e+00
+     14 | 6071 | cpu | True | 2/2 | 58.52/57.52 | 1.38/1.37 | 230/224 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 68.15/64.83 | 1.53/1.53 | 228/222 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 77.98/75.15 | 1.72/1.72 | 126/124 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 87.3/83.69 | 1.92/1.92 | 142/138 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 94.66/92.68 | 2.14/2.12 | 157/154 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 5.60 | 5.59 GiB (grant 9.9)
+  time: first field 126 | 124 s; last field 280 | 273 s; wall 280 | 273 s
+
+=== mainb5.recovery.10.5.1  vs  pr34.recovery.10.5.1
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 10.374   grant 10.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 3.2584), (17.0, 2.9524), (16.0, 2.6629), (15.0, 2.3889), (14.0, 2.1328), (12.5, 1.779), (11.0, 1.4632), (9.0, 1.0998), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 9.62/9.69 | 0.48/0.48 | 246/182 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/1 | 27.18/14.74 | 0.68/0.68 | 267/190 | 0.0e+00, 8.0e-16
+     11 | 4776 | cpu | True | 2/1 | 40.42/21.59 | 0.92/0.92 | 285/202 | 0.0e+00, 8.0e-16
+   12.5 | 5423 | cpu | True | 2/1 | 49.18/25.83 | 1.13/1.13 | 230/167 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/1 | 62.51/32.35 | 1.37/1.37 | 229/166 | 0.0e+00, 2.6e-15
+     15 | 6502 | cpu | True | 2/1 | 69.63/37.61 | 1.55/1.54 | 228/165 | 0.0e+00, 1.5e-15
+     16 | 6935 | cpu | True | 2/1 | 76.19/44.36 | 1.73/1.72 | 124/93 | 0.0e+00, 2.7e-15
+     17 | 7366 | cpu | True | 2/1 | 83.61/49.2 | 1.91/1.91 | 138/105 | 0.0e+00, 3.3e-15
+     18 | 7797 | cpu | True | 2/1 | 96.29/55.07 | 2.12/2.12 | 160/118 | 0.0e+00, 2.2e-15
+  fields: worst rel diff 3.31e-15; angles per channel {180}
+  RAM: process-tree peak 5.59 | 5.75 GiB (grant 10.5)
+  time: first field 124 | 93 s; last field 285 | 202 s; wall 285 | 202 s
+
+=== mainb5.memory.10.5.1  vs  pr34.memory.10.5.1
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 10.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 11.62/12.32 | 0.48/0.48 | 287/280 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/2 | 35.08/34.18 | 0.67/0.67 | 314/303 | 0.0e+00, 0.0e+00
+     11 | 4776 | cpu | True | 2/2 | 46.91/46.41 | 0.93/0.93 | 327/319 | 0.0e+00, 0.0e+00
+   12.5 | 5423 | cpu | True | 2/2 | 57.41/59.63 | 1.14/1.14 | 261/255 | 0.0e+00, 0.0e+00
+     14 | 6071 | cpu | True | 2/2 | 71.03/70.62 | 1.37/1.37 | 268/260 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 79.75/81.17 | 1.54/1.54 | 266/257 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 87.69/80.82 | 1.72/1.72 | 142/134 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 95.17/93.83 | 1.92/1.91 | 160/153 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 106.77/100.9 | 2.13/2.13 | 175/166 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 5.59 | 5.59 GiB (grant 10.5)
+  time: first field 142 | 134 s; last field 327 | 319 s; wall 327 | 319 s
+
+=== mainb5.recovery.9.9.2  vs  pr34.recovery.9.9.2
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 9.9
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 10.66/10.49 | 0.48/0.48 | 279/284 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/2 | 31.01/30.34 | 0.67/0.67 | 297/309 | 0.0e+00, 0.0e+00
+     11 | 4776 | cpu | True | 2/2 | 41.89/43.37 | 0.92/0.93 | 311/327 | 0.0e+00, 0.0e+00
+   12.5 | 5423 | cpu | True | 2/2 | 51.85/49.07 | 1.13/1.15 | 249/266 | 0.0e+00, 0.0e+00
+     14 | 6071 | cpu | True | 2/2 | 65.23/60.68 | 1.37/1.37 | 261/267 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 75.32/69.78 | 1.54/1.54 | 254/267 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 83.33/96.88 | 1.72/1.72 | 138/160 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 94.75/106.42 | 1.92/1.92 | 159/175 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 102.08/117.03 | 2.12/2.14 | 173/193 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 5.60 | 5.61 GiB (grant 9.9)
+  time: first field 138 | 160 s; last field 311 | 327 s; wall 311 | 327 s
+
+=== mainb5.recovery.10.5.2  vs  pr34.recovery.10.5.2
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 10.374   grant 10.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 3.2584), (17.0, 2.9524), (16.0, 2.6629), (15.0, 2.3889), (14.0, 2.1328), (12.5, 1.779), (11.0, 1.4632), (9.0, 1.0998), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 9.87/10.81 | 0.49/0.48 | 276/216 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/1 | 26.38/17.27 | 0.68/0.68 | 290/218 | 0.0e+00, 8.0e-16
+     11 | 4776 | cpu | True | 2/1 | 39.33/23.79 | 0.92/0.92 | 310/233 | 0.0e+00, 8.0e-16
+   12.5 | 5423 | cpu | True | 2/1 | 53.53/30.55 | 1.14/1.13 | 260/199 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/1 | 62.59/36.49 | 1.37/1.37 | 253/190 | 0.0e+00, 2.6e-15
+     15 | 6502 | cpu | True | 2/1 | 69.49/42.3 | 1.54/1.54 | 253/190 | 0.0e+00, 1.5e-15
+     16 | 6935 | cpu | True | 2/1 | 87.07/46.27 | 1.72/1.72 | 144/105 | 0.0e+00, 2.7e-15
+     17 | 7366 | cpu | True | 2/1 | 92.45/51.54 | 1.91/1.91 | 158/118 | 0.0e+00, 3.3e-15
+     18 | 7797 | cpu | True | 2/1 | 103.55/58.53 | 2.13/2.12 | 180/142 | 0.0e+00, 2.2e-15
+  fields: worst rel diff 3.31e-15; angles per channel {180}
+  RAM: process-tree peak 5.60 | 5.74 GiB (grant 10.5)
+  time: first field 144 | 105 s; last field 310 | 233 s; wall 310 | 233 s
+
+=== mainb5.memory.9.9.6f  vs  pr34.memory.9.9.6f
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 9.9
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.779)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+   12.5 | 5423 | cpu | True | 2/1 | 48.81/26.18 | 1.13/1.14 | 246/207 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/2 | 62.52/57.73 | 1.37/1.37 | 250/229 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 70.86/65.06 | 1.54/1.55 | 242/224 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 79.41/74.94 | 1.72/1.73 | 133/124 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 92.2/83.4 | 1.92/1.91 | 154/141 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 101.4/92.25 | 2.14/2.13 | 174/159 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 1.17e-15; angles per channel {180}
+  RAM: process-tree peak 5.59 | 5.59 GiB (grant 9.9)
+  time: first field 133 | 124 s; last field 250 | 229 s; wall 250 | 229 s
+
+=== mainb5.memory.10.5.6f  vs  pr34.memory.10.5.6f
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 9.553 | 9.553   grant 10.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.779)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+   12.5 | 5423 | cpu | True | 2/1 | 47.28/24.62 | 1.13/1.13 | 228/201 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/2 | 58.39/55.87 | 1.37/1.37 | 227/224 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 65.54/62.98 | 1.54/1.53 | 223/218 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 73.61/73.36 | 1.72/1.72 | 123/123 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 81.3/81.15 | 1.91/1.92 | 138/138 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 90.82/91.04 | 2.12/2.14 | 157/155 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 1.17e-15; angles per channel {180}
+  RAM: process-tree peak 5.59 | 5.59 GiB (grant 10.5)
+  time: first field 123 | 123 s; last field 228 | 224 s; wall 228 | 224 s
+
+=== mainb5.recovery.12.7.w4  vs  pr34.recovery.12.7.w4
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 4 | 4 
+  maximum_active_workers: 4 | 4 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 12.252 | 12.252   grant 12.7
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 9.52/9.2 | 0.48/0.48 | 208/212 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/2 | 27.01/26.21 | 0.68/0.69 | 193/198 | 0.0e+00, 0.0e+00
+     11 | 4776 | cpu | True | 2/2 | 37.64/37.83 | 0.93/0.92 | 194/200 | 0.0e+00, 0.0e+00
+   12.5 | 5423 | cpu | True | 2/2 | 47.7/47.47 | 1.12/1.13 | 197/197 | 0.0e+00, 0.0e+00
+     14 | 6071 | cpu | True | 2/2 | 57.92/58.13 | 1.37/1.37 | 198/201 | 0.0e+00, 0.0e+00
+     15 | 6502 | cpu | True | 2/2 | 65.87/67.29 | 1.54/1.53 | 111/112 | 0.0e+00, 0.0e+00
+     16 | 6935 | cpu | True | 2/2 | 75.07/75.38 | 1.73/1.72 | 126/127 | 0.0e+00, 0.0e+00
+     17 | 7366 | cpu | True | 2/2 | 81.67/84.64 | 1.92/1.92 | 140/146 | 0.0e+00, 0.0e+00
+     18 | 7797 | cpu | True | 2/2 | 90.73/93.11 | 2.14/2.13 | 155/162 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 7.01 | 7.00 GiB (grant 12.7)
+  time: first field 111 | 112 s; last field 208 | 212 s; wall 208 | 212 s
+
+=== mainb5.recovery.13.3.w4  vs  pr34.recovery.13.3.w4
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 4 | 4 
+  maximum_active_workers: 4 | 4 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 12.252 | 13.263   grant 13.3
+  submission order same: True | running-at-submit same: True
+  bookings base: [(18.0, 2.9406), (17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041), (9.0, 1.0897), (7.0, 0.8314)]
+  bookings PR:   [(18.0, 3.2584), (17.0, 2.9524), (16.0, 2.6629), (15.0, 2.3889), (14.0, 2.1328), (12.5, 1.779), (11.0, 1.4632), (9.0, 1.0998), (7.0, 0.8314)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      7 | 3050 | cpu | True | 1/1 | 9.09/9.3 | 0.49/0.48 | 208/157 | 0.0e+00, 0.0e+00
+      9 | 3912 | cpu | True | 2/1 | 27.33/14.63 | 0.69/0.68 | 193/146 | 0.0e+00, 8.0e-16
+     11 | 4776 | cpu | True | 2/1 | 37.93/20.3 | 0.92/0.92 | 194/144 | 0.0e+00, 8.0e-16
+   12.5 | 5423 | cpu | True | 2/1 | 49.17/25.8 | 1.13/1.13 | 195/143 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/1 | 57.18/33.72 | 1.37/1.36 | 195/148 | 0.0e+00, 2.6e-15
+     15 | 6502 | cpu | True | 2/1 | 64.38/37.68 | 1.54/1.53 | 107/84 | 0.0e+00, 1.5e-15
+     16 | 6935 | cpu | True | 2/1 | 73.36/41.59 | 1.72/1.72 | 123/95 | 0.0e+00, 2.7e-15
+     17 | 7366 | cpu | True | 2/1 | 81.05/47.64 | 1.93/1.92 | 139/107 | 0.0e+00, 3.3e-15
+     18 | 7797 | cpu | True | 2/1 | 90.78/53.44 | 2.13/2.12 | 155/121 | 0.0e+00, 2.2e-15
+  fields: worst rel diff 3.31e-15; angles per channel {180}
+  RAM: process-tree peak 6.55 | 7.14 GiB (grant 13.3)
+  time: first field 107 | 84 s; last field 208 | 157 s; wall 208 | 158 s
+
+=== mainb5.recovery.11.6.auto  vs  pr34.recovery.11.6.auto
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 8.811 | 11.505   grant 11.6
+  submission order same: True | running-at-submit same: True
+  bookings base: [(17.0, 2.6798), (16.0, 2.4329), (15.0, 2.1987), (14.0, 1.9795), (12.5, 1.6759), (11.0, 1.4041)]
+  bookings PR:   [(17.0, 3.6904), (16.0, 3.3287), (15.0, 2.9861), (14.0, 2.666), (12.5, 2.2237), (11.0, 1.829)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+     11 | 4776 | cpu | True | 2/1 | 36.74/19.79 | 0.92/1.26 | 190/141 | 0.0e+00, 8.0e-16
+   12.5 | 5423 | cpu | True | 2/1 | 45.71/25.22 | 1.13/1.57 | 190/139 | 0.0e+00, 1.2e-15
+     14 | 6071 | cpu | True | 2/1 | 55.66/31.56 | 1.37/1.91 | 192/141 | 0.0e+00, 2.6e-15
+     15 | 6502 | cpu | True | 2/1 | 65.24/36.26 | 1.53/2.16 | 107/81 | 0.0e+00, 1.5e-15
+     16 | 6935 | cpu | True | 2/1 | 73.23/41.06 | 1.72/2.44 | 122/92 | 0.0e+00, 2.7e-15
+     17 | 7366 | cpu | True | 2/1 | 81.29/45.62 | 1.91/2.72 | 137/104 | 0.0e+00, 3.3e-15
+  fields: worst rel diff 3.31e-15; angles per channel {180}
+  RAM: process-tree peak 5.02 | 7.18 GiB (grant 11.6)
+  time: first field 107 | 81 s; last field 192 | 141 s; wall 192 | 142 s
+
+=== mainb5.recovery.5.2.cert  vs  pr34.recovery.5.2.cert
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 4.948 | 4.948   grant 5.2
+  submission order same: True | running-at-submit same: True
+  bookings base: [(14.0, 1.2114), (12.0, 1.1302), (11.0, 1.1059), (10.0, 1.0831), (9.0, 1.0625)]
+  bookings PR:   [(14.0, 1.2114), (12.0, 1.1302), (11.0, 1.1059), (10.0, 1.0831), (9.0, 1.0625)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      9 | 704 | cpu | True | 3/3 | 6.48/6.54 | 0.32/0.32 | 42/42 | 0.0e+00, 0.0e+00
+     10 | 784 | cpu | True | 3/3 | 8.26/8.12 | 0.34/0.34 | 32/32 | 0.0e+00, 0.0e+00
+     11 | 1195 | cpu_hmatrix | True | 291/291 | 22.44/23.07 | 0.40/0.40 | 38/38 | 0.0e+00, 0.0e+00
+     12 | 942 | cpu | True | 3/3 | 10.83/11.22 | 0.43/0.43 | 20/20 | 0.0e+00, 0.0e+00
+     14 | 1520 | cpu_hmatrix | True | 455/455 | 34.22/33.9 | 0.53/0.53 | 57/58 | 0.0e+00, 0.0e+00
+  fields: worst rel diff 0.00e+00; angles per channel {180}
+  RAM: process-tree peak 1.24 | 1.23 GiB (grant 5.2)
+  time: first field 20 | 20 s; last field 57 | 58 s; wall 58 | 58 s
+
+=== mainb5.recovery.5.5.cert  vs  pr34.recovery.5.5.cert
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 4.948 | 5.424   grant 5.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(14.0, 1.2114), (12.0, 1.1302), (11.0, 1.1059), (10.0, 1.0831), (9.0, 1.0625)]
+  bookings PR:   [(14.0, 1.4135), (12.0, 1.279), (11.0, 1.2311), (10.0, 1.1862), (9.0, 1.1456)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      9 | 704 | cpu | True | 3/2 | 6.38/5.25 | 0.32/0.38 | 41/37 | 0.0e+00, 1.5e-14
+     10 | 784 | cpu | True | 3/2 | 7.9/6.36 | 0.34/0.41 | 31/28 | 0.0e+00, 1.1e-14
+     11 | 1195 | cpu_hmatrix | True | 291/4 | 22.54/19.46 | 0.40/0.48 | 37/35 | 5.5e-13, 1.7e-12   <-- OUTCOME DIFFERENT
+     12 | 942 | cpu | True | 3/2 | 10.62/9.06 | 0.43/0.54 | 19/18 | 0.0e+00, 1.7e-14
+     14 | 1520 | cpu_hmatrix | True | 455/4 | 33.04/31.26 | 0.53/0.68 | 56/57 | 1.2e-12, 1.4e-12   <-- OUTCOME DIFFERENT
+  fields: worst rel diff 1.75e-12; angles per channel {180}
+  RAM: process-tree peak 1.25 | 1.51 GiB (grant 5.5)
+  time: first field 19 | 18 s; last field 56 | 57 s; wall 56 | 57 s
+
+=== mainb5.recovery.5.5.cert2  vs  pr34.recovery.5.5.cert2
+outcome published published | return codes 0 0
+  mode: parallel | parallel 
+  workers: 3 | 3 
+  maximum_active_workers: 3 | 3 
+  units_deferred_for_memory: 0 | 0 
+  units_lost_to_worker_failure: 0 | 0 
+  units_deferred_for_scratch: 0 | 0 
+  peak_reserved_gib: 4.948 | 5.424   grant 5.5
+  submission order same: True | running-at-submit same: True
+  bookings base: [(14.0, 1.2114), (12.0, 1.1302), (11.0, 1.1059), (10.0, 1.0831), (9.0, 1.0625)]
+  bookings PR:   [(14.0, 1.4135), (12.0, 1.279), (11.0, 1.2311), (10.0, 1.1862), (9.0, 1.1456)]
+  f | panels | backend | gate | operators calls b/p | assembly s b/p | worker peak RSS GiB b/p | done at s b/p | max rel field diff TE, TM
+      9 | 704 | cpu | True | 3/2 | 6.73/5.39 | 0.32/0.38 | 41/38 | 0.0e+00, 1.5e-14
+     10 | 784 | cpu | True | 3/2 | 7.4/6.91 | 0.34/0.41 | 31/29 | 0.0e+00, 1.1e-14
+     11 | 1195 | cpu_hmatrix | True | 291/4 | 22.25/21.06 | 0.40/0.47 | 37/37 | 5.5e-13, 1.7e-12   <-- OUTCOME DIFFERENT
+     12 | 942 | cpu | True | 3/2 | 11.42/9.1 | 0.43/0.54 | 20/18 | 0.0e+00, 1.7e-14
+     14 | 1520 | cpu_hmatrix | True | 455/4 | 33.78/28.62 | 0.53/0.68 | 56/56 | 1.2e-12, 1.4e-12   <-- OUTCOME DIFFERENT
+  fields: worst rel diff 1.75e-12; angles per channel {180}
+  RAM: process-tree peak 1.18 | 1.55 GiB (grant 5.5)
+  time: first field 20 | 18 s; last field 56 | 56 s; wall 57 | 57 s
