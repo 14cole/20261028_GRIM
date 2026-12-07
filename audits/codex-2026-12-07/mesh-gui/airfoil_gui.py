@@ -55,6 +55,7 @@ def main():
     controls = tab.twod_options_widget
     n = 2 if args.case == "quadrature" else 4
     controls.order.setCurrentIndex(controls.order.findData(2))
+    controls.density_mode.setCurrentIndex(controls.density_mode.findData("panels_per_primitive"))
     controls.panels_per_primitive.setValue(n)
     controls.enforce_mesh_density.setChecked(args.case == "floor")
     assert controls.factorization.currentData() == "automatic"

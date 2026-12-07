@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: candidate
-          ref: bc7e485717cacdf82d1b360e514d0f22538f8c21
+          ref: 0eed502e2383c0de1a2f18d6e05bb17b32965e6e
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -45,6 +45,15 @@ jobs:
       - name: Windows GHOST test suite
         working-directory: candidate/tools/GHOST
         run: python -m unittest discover -s tests -v
+      - name: Compare explicit P3 wavelength density with literal geometry settings
+        if: always() && !cancelled()
+        run: |
+          $outcomes = @()
+          foreach ($case in @("manual", "literal", "compare")) {
+            python validation/audits/codex-2026-12-07/mesh-gui/wavelength_gui.py candidate $case results
+            $outcomes += $LASTEXITCODE
+          }
+          if ($outcomes -ne 0) { exit 1 }
       - name: Exercise 18 GHz manual P2 in the actual Solver tab
         if: always() && !cancelled()
         run: |
@@ -60,6 +69,7 @@ jobs:
         with:
           name: ghost-exploratory-mesh-windows
           path: |
+            results/comparison.json
             results/*/record.json
             results/*/fields.npz
           if-no-files-found: warn
