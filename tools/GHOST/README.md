@@ -48,7 +48,10 @@ available when the sweep finishes. If you cancel after a frequency finishes, its
 curves stay on screen. Use **Advanced → Recover Completed Run** to open or export
 the saved partial result.
 
-Open **Advanced → Mesh workflow** to change how GHOST selects and checks the mesh.
+Select **Skip mesh convergence check** above **Run Solver** to solve one mesh per
+frequency using the panel counts or points per wavelength in your geometry.
+Clearing the box restores the previous mesh-checking workflow for this solver mode.
+The same choice is available under **Advanced → Mesh workflow**.
 
 - **Solve specified mesh** runs one mesh per frequency using the geometry's
   N values and the sizing, polynomial order, and grading in Advanced.

@@ -803,6 +803,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._mesh_workflow_by_kind = {
             '2d_monostatic': 'automatic', '2d_bistatic': 'check', 'bor': 'check',
         }
+        self._checked_mesh_workflow_by_kind = self._mesh_workflow_by_kind.copy()
         self.last_result: 'Optional[Dict[str, Any]]' = None
         self.last_source_path: 'str' = ""
         self.last_solve_context: 'Optional[Dict[str, Any]]' = None
@@ -1246,6 +1247,13 @@ class SolverTab(RunSetupMixin, QWidget):
         layout.addWidget(self.tools_widget)
         layout.addStretch(1)
 
+        self.chk_skip_mesh_check = QCheckBox("Skip mesh convergence check")
+        self.chk_skip_mesh_check.setToolTip(
+            "Solve one mesh per frequency using the panel counts or points per wavelength in your geometry. "
+            "This skips the finer-mesh comparison. Solver quality checks still run.")
+        self.chk_skip_mesh_check.clicked.connect(self._on_skip_mesh_check_clicked)
+        outer.addWidget(self.chk_skip_mesh_check)
+
         btn_row = QHBoxLayout()
         self.btn_run = QPushButton("Run Solver")
         self.btn_run.setObjectName("ghostRunSolver")
@@ -1681,6 +1689,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._update_mode_enables()
         self.chk_export_after_solve.setEnabled(not busy)
         self.cmb_mesh_workflow.setEnabled(not busy)
+        self.chk_skip_mesh_check.setEnabled(not busy)
         self._sync_mesh_workflow()
         self.cmb_accuracy_target.setEnabled(not busy and self._mesh_check_enabled())
         self.bor_options_widget.setEnabled(not busy and is_bor)
@@ -1727,8 +1736,15 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_mesh_workflow.blockSignals(blocked)
         available = kind == '2d_monostatic'
         self.cmb_mesh_workflow.model().item(self.cmb_mesh_workflow.findData('automatic')).setEnabled(available)
-        self.twod_options_widget.set_automatic_mesh(
-            available and self.cmb_mesh_workflow.currentData() == 'automatic')
+        workflow = self.cmb_mesh_workflow.currentData()
+        self.twod_options_widget.set_automatic_mesh(available and workflow == 'automatic')
+        self.chk_skip_mesh_check.setChecked(workflow == 'single')
+        if workflow != 'single':
+            self._checked_mesh_workflow_by_kind[kind] = workflow
+
+    def _on_skip_mesh_check_clicked(self, skip):
+        workflow = 'single' if skip else self._checked_mesh_workflow_by_kind[self._mesh_workflow_kind]
+        self.cmb_mesh_workflow.setCurrentIndex(self.cmb_mesh_workflow.findData(workflow))
 
     def _on_mesh_workflow_changed(self, *_):
         if (self._mesh_workflow_kind != '2d_monostatic'

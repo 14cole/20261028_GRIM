@@ -1,7 +1,6 @@
 """The Solver tab publishes curves and frequency counts at accepted result boundaries."""
 import os
 from pathlib import Path
-import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -95,16 +94,64 @@ class SolverTabSweepTest(unittest.TestCase):
 
     def test_mesh_controls_are_advanced_and_keep_their_values(self):
         tab = self.tab
+        shortcut = tab.chk_skip_mesh_check
+        workflow = tab.cmb_mesh_workflow
+        self.assertTrue(shortcut.isVisibleTo(tab))
+        self.assertFalse(shortcut.isChecked())
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "single")
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "automatic")
         self.assertFalse(tab.cmb_mesh_workflow.isVisibleTo(tab))
         self.assertFalse(tab.cmb_accuracy_target.isVisibleTo(tab))
         tab.btn_tools.click()
         self.assertTrue(tab.cmb_mesh_workflow.isVisibleTo(tab))
         self.assertTrue(tab.cmb_accuracy_target.isVisibleTo(tab))
-        tab.cmb_mesh_workflow.setCurrentIndex(tab.cmb_mesh_workflow.findData("single"))
+        workflow.setCurrentIndex(workflow.findData("check"))
+        opts = tab.twod_options_widget
+        opts.mesh.setCurrentIndex(opts.mesh.findData("local"))
+        opts.order.setCurrentIndex(opts.order.findData(3))
+        opts.factorization.setCurrentIndex(opts.factorization.findData("compressed"))
+        opts.grading.setChecked(False)
+        specified = opts.value()
+        workflow.setCurrentIndex(workflow.findData("single"))
+        self.assertTrue(shortcut.isChecked())
         self.assertFalse(tab.cmb_accuracy_target.isVisibleTo(tab))
         tab.btn_tools.click()
         tab.btn_tools.click()
         self.assertEqual(tab.cmb_mesh_workflow.currentData(), "single")
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "check")
+        self.assertTrue(tab.cmb_accuracy_target.isVisibleTo(tab))
+        self.assertEqual(opts.value(), specified)
+
+    def test_mesh_shortcut_tracks_solver_kind_and_running_state(self):
+        tab = self.tab
+        shortcut = tab.chk_skip_mesh_check
+        workflow = tab.cmb_mesh_workflow
+        shortcut.click()
+        tab.cmb_scatter_mode.setCurrentIndex(tab.cmb_scatter_mode.findData("bistatic"))
+        self.assertFalse(shortcut.isChecked())
+        self.assertEqual(workflow.currentData(), "check")
+        shortcut.click()
+        tab.cmb_solver_kind.setCurrentIndex(tab.cmb_solver_kind.findData("bor"))
+        self.assertFalse(shortcut.isChecked())
+        shortcut.click()
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "check")
+        tab.cmb_solver_kind.setCurrentIndex(tab.cmb_solver_kind.findData("2d"))
+        self.assertTrue(shortcut.isChecked())
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "automatic")
+        tab.cmb_scatter_mode.setCurrentIndex(tab.cmb_scatter_mode.findData("bistatic"))
+        self.assertTrue(shortcut.isChecked())
+        shortcut.click()
+        self.assertEqual(workflow.currentData(), "check")
+        for set_busy in (tab._set_solving_state, tab._set_density_state):
+            set_busy(True)
+            self.assertFalse(shortcut.isEnabled())
+            set_busy(False)
+            self.assertTrue(shortcut.isEnabled())
 
     def test_only_completed_frequencies_appear_and_counter_survives_finish(self):
         tab = self.tab
@@ -196,12 +243,13 @@ class SolverTabSweepTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         geometry = Path(temporary.name) / FIXTURE.name
-        shutil.copyfile(FIXTURE, geometry)
+        geometry.write_text(FIXTURE.read_text().replace("properties: 3 0", "properties: 3 -12"))
         tab.edit_geo_path.setText(str(geometry))
         tab.cmb_units.setCurrentText("meters")
-        tab.cmb_mesh_workflow.setCurrentIndex(tab.cmb_mesh_workflow.findData("single"))
+        tab.chk_skip_mesh_check.click()
+        tab.twod_options_widget.grading.setChecked(False)
         tab.cmb_freq_mode.setCurrentIndex(0)
-        tab.edit_freq_list.setText("1, 1.1")
+        tab.edit_freq_list.setText("1, 1.5")
         tab.cmb_elev_mode.setCurrentIndex(0)
         tab.edit_elev_list.setText("0, 30, 75")
         output = geometry.with_name("sweep.grim")
@@ -248,6 +296,13 @@ class SolverTabSweepTest(unittest.TestCase):
         self.assertEqual(tab.result_table_model.rowCount(), 12)
         self.assertEqual(len(tab.canvas.ax.lines), 4)
         self.assertTrue(output.is_file(), tab.lbl_status.text())
+        meshes = [entry["metadata"] for entry in tab.last_result["metadata"]["frequency_metadata"]]
+        # Four 0.1 m sides at 12 panels per dielectric wavelength, with grading off.
+        self.assertEqual([mesh["panel_count"] for mesh in meshes], [32, 48])
+        for mesh in meshes:
+            self.assertFalse(mesh["mesh_convergence_certified"])
+            self.assertEqual(mesh["polynomial_degree"], 1)
+            self.assertTrue(mesh["quality_gate"]["passed"])
         saved = load_grim_npz(str(output))
         plotted = {line.get_label(): line for line in tab.canvas.ax.lines}
         for fi, freq in enumerate(saved["frequencies"]):
