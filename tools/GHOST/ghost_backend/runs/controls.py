@@ -24,6 +24,20 @@ DIAGNOSTIC_FACTORIZATION_LABELS = {
 }
 
 
+def pop_density_override(controls):
+    """Extract the optional single-mesh density without passing it to execution options."""
+    density = {}
+    for field in ('panels_per_primitive', 'panels_per_wavelength'):
+        count = controls.pop(field, None)
+        if count is not None:
+            if type(count) is not int or count < 1:
+                raise ValueError(f"{field.replace('_', ' ').capitalize()} must be a positive integer.")
+            density[field] = count
+    if len(density) > 1:
+        raise ValueError('Choose one mesh density unit for the run.')
+    return density
+
+
 def run_control_options(controls=None, ram_budget_gib=None):
     """Normalize new run choices without rewriting existing saved profiles.
 

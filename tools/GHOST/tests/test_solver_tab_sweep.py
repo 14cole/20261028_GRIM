@@ -9,7 +9,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from PySide6.QtCore import QEventLoop, QThread, QTimer
+from PySide6.QtCore import QEventLoop, QPoint, QThread, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from ghost_backend.execution import options
@@ -93,70 +93,107 @@ class SolverTabSweepTest(unittest.TestCase):
                         worker.run()
                     self.assertEqual(grants, [max(1, quota-1)] * 2)
 
-    def test_mesh_controls_are_advanced_and_keep_their_values(self):
+    def test_mesh_workflow_and_single_run_controls_stay_with_run_button(self):
         tab = self.tab
-        self.assertFalse(tab.cmb_mesh_workflow.isVisibleTo(tab))
-        self.assertFalse(tab.cmb_accuracy_target.isVisibleTo(tab))
-        tab.btn_tools.click()
+        tab.resize(1000, 650)
+        options = tab.twod_options_widget
         self.assertTrue(tab.cmb_mesh_workflow.isVisibleTo(tab))
-        self.assertTrue(tab.cmb_accuracy_target.isVisibleTo(tab))
-        tab.cmb_mesh_workflow.setCurrentIndex(tab.cmb_mesh_workflow.findData("single"))
+        self.assertEqual(tab.cmb_mesh_workflow.currentData(), 'automatic')
         self.assertFalse(tab.cmb_accuracy_target.isVisibleTo(tab))
+        self.assertFalse(options.order.isVisibleTo(tab))
         tab.btn_tools.click()
+        self.assertTrue(tab.cmb_accuracy_target.isVisibleTo(tab))
         tab.btn_tools.click()
-        self.assertEqual(tab.cmb_mesh_workflow.currentData(), "single")
+        tab.cmb_mesh_workflow.setCurrentIndex(tab.cmb_mesh_workflow.findData('single'))
+        self.assertTrue(options.order.isVisibleTo(tab))
+        self.assertTrue(options.density_mode.isVisibleTo(tab))
+        self.assertFalse(options.enforce_mesh_density.isVisibleTo(tab))
+        self.app.processEvents()
 
-    def test_single_mesh_controls_apply_only_to_2d_monostatic_specified_runs(self):
+        scroll = tab.controls_scroll.verticalScrollBar()
+        self.assertGreater(scroll.maximum(), 0)
+        controls = (tab.cmb_mesh_workflow, options.order, options.density_mode, tab.btn_run)
+        positions = [widget.mapTo(tab, QPoint()) for widget in controls]
+        scroll.setValue(scroll.maximum())
+        self.assertEqual(positions, [widget.mapTo(tab, QPoint()) for widget in controls])
+        self.assertTrue(all(tab.rect().contains(pos) for pos in positions))
+        self.assertLess(positions[2].y(), positions[3].y())
+        worker = self.start(1.)
+        self.assertTrue(all(not widget.isEnabled() for widget in controls))
+        worker.finished.emit(result_for(1.), str(FIXTURE))
+        self.wait_for_thread()
+        self.assertTrue(all(widget.isEnabled() for widget in controls))
+
+    def test_single_mesh_density_units_and_workflow_restore(self):
         tab = self.tab
-        tab.btn_tools.click()
         options = tab.twod_options_widget
 
         def choose(combo, data):
             combo.setCurrentIndex(combo.findData(data))
 
         capture = tab._capture_run_setup
-        self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
         choose(tab.cmb_mesh_workflow, 'single')
-        self.assertTrue(options.panels_per_primitive.isVisibleTo(tab))
+        self.assertEqual(options.density_mode.currentData(), 'geometry')
+        self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+        self.assertFalse(options.panels_per_wavelength.isVisibleTo(tab))
         self.assertTrue(options.enforce_mesh_density.isChecked())
         self.assertNotIn('panels_per_primitive', capture())
-
+        self.assertNotIn('panels_per_wavelength', capture())
         choose(options.order, 3)
+        choose(options.density_mode, 'panels_per_wavelength')
+        self.assertTrue(options.panels_per_wavelength.isVisibleTo(tab))
+        options.panels_per_wavelength.setValue(10)
+        request = capture()
+        self.assertEqual(request['panels_per_wavelength'], 10)
+        self.assertNotIn('panels_per_primitive', request)
+        self.assertEqual(request['execution_options']['basis_order'], 3)
+        self.assertTrue(request['execution_options']['enforce_mesh_density'])
+        self.assertFalse(request['mesh_certification'])
+
+        choose(options.density_mode, 'panels_per_primitive')
+        self.assertTrue(options.panels_per_primitive.isVisibleTo(tab))
         options.panels_per_primitive.setValue(4)
-        self.assertTrue(capture()['execution_options']['enforce_mesh_density'])
+        tab.btn_tools.click()
         options.enforce_mesh_density.setChecked(False)
+        tab.btn_tools.click()
         self.assertTrue(options.density_note.isVisibleTo(tab))
         self.assertIn('|k|L', options.density_note.text())
         request = capture()
         self.assertEqual(request['panels_per_primitive'], 4)
-        self.assertEqual(request['execution_options']['basis_order'], 3)
+        self.assertNotIn('panels_per_wavelength', request)
         self.assertFalse(request['execution_options']['enforce_mesh_density'])
-        self.assertFalse(request['mesh_certification'])
 
         for workflow in ('check', 'automatic'):
             choose(tab.cmb_mesh_workflow, workflow)
-            self.assertFalse(options.enforce_mesh_density.isVisibleTo(tab))
-            self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+            self.assertFalse(options.density_mode.isVisibleTo(tab))
             self.assertFalse(options.density_note.isVisibleTo(tab))
             request = capture()
             self.assertNotIn('panels_per_primitive', request)
+            self.assertNotIn('panels_per_wavelength', request)
             self.assertTrue(request['execution_options']['enforce_mesh_density'])
             self.assertTrue(request['mesh_certification'])
+            self.assertEqual(request['execution_options']['basis_order'], 3 if workflow == 'check' else 1)
 
         choose(tab.cmb_mesh_workflow, 'single')
         choose(tab.cmb_scatter_mode, 'bistatic')
-        self.assertFalse(options.panels_per_primitive.isVisibleTo(tab))
+        self.assertFalse(options.density_mode.isVisibleTo(tab))
         self.assertNotIn('panels_per_primitive', capture())
         choose(tab.cmb_scatter_mode, 'monostatic')
         choose(tab.cmb_solver_kind, 'bor')
-        self.assertFalse(options.enforce_mesh_density.isVisibleTo(tab))
+        self.assertFalse(options.order.isVisibleTo(tab))
         self.assertNotIn('panels_per_primitive', capture())
         choose(tab.cmb_solver_kind, '2d')
         self.assertEqual(capture()['panels_per_primitive'], 4)
+        choose(options.density_mode, 'panels_per_wavelength')
+        self.assertEqual(capture()['panels_per_wavelength'], 10)
+        saved = options.value()
+        choose(options.density_mode, 'geometry')
+        self.assertNotIn('panels_per_wavelength', capture())
         self.assertFalse(capture()['execution_options']['enforce_mesh_density'])
-        options.panels_per_primitive.setValue(0)
-        self.assertNotIn('panels_per_primitive', capture())
-        self.assertFalse(capture()['execution_options']['enforce_mesh_density'])
+        options.set_value(saved)
+        self.assertEqual(options.value(), saved)
+        options.set_value(dict(saved, panels_per_wavelength=None))
+        self.assertEqual(options.density_mode.currentData(), 'geometry')
 
     def test_manual_mesh_warning_stays_visible_on_preview_and_final_result(self):
         from ghost_backend.runs.quality import solver_report_text

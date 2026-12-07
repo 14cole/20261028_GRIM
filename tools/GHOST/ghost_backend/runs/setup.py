@@ -25,17 +25,19 @@ def two_d_request(frequencies_ghz, angles_deg, units, mesh_certification, accura
         raise ValueError('Bistatic mode requires at least one observation angle.')
     request.update(automatic_run(scattering))
     if scattering == 'monostatic':
-        from ghost_backend.runs.controls import run_control_options
+        from ghost_backend.runs.controls import pop_density_override, run_control_options
+        from ghost_backend.twod.constants import MIN_EXPLICIT_PANELS_PER_WAVELENGTH
         controls = dict(controls or {})
-        panels = controls.pop('panels_per_primitive', None)
+        density = pop_density_override(controls)
         options = run_control_options(controls)
-        if panels is not None:
-            if type(panels) is not int or panels < 1:
-                raise ValueError('Panels per primitive must be a positive integer.')
-            request['panels_per_primitive'] = panels
-        if panels is not None or not options['enforce_mesh_density']:
-            if request['mesh_certification'] or options['mesh_strategy'] == 'adaptive':
-                raise ValueError('The panel count override and optional density floor require Solve specified mesh.')
+        if (density or not options['enforce_mesh_density']) and (
+                request['mesh_certification'] or options['mesh_strategy'] == 'adaptive'):
+            raise ValueError('The density override and optional density floor require Solve specified mesh.')
+        if ('panels_per_wavelength' in density and options['enforce_mesh_density']
+                and density['panels_per_wavelength'] < MIN_EXPLICIT_PANELS_PER_WAVELENGTH):
+            raise ValueError(f'Enter {MIN_EXPLICIT_PANELS_PER_WAVELENGTH} or more panels per wavelength '
+                             'while the minimum density is enabled.')
+        request.update(density)
         request['execution_options'] = options
     elif controls:
         raise ValueError('Advanced 2-D run controls apply only to monostatic scattering.')

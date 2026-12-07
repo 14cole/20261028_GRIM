@@ -1,7 +1,7 @@
 """2-D boundary-integral RCS solves and mesh certification."""
 from ghost_backend.twod.preparation import prepared_execution, prepare_geometry, mesh_frequencies
 from ghost_backend.twod.meshing import segment_wavelengths
-from ghost_backend.execution.options import configured_execution, environment_value, current_options
+from ghost_backend.execution.options import configured_execution, environment_value, current_options, option
 
 import cmath
 import csv
@@ -2923,6 +2923,7 @@ def solve_monostatic_rcs_2d_single_polarization(
         "parallel_elevation_solve_count": 0,
         "max_parallel_workers_used": int(max_parallel_workers_used),
         "mesh_reference_frequency_used": bool(mesh_ref_ghz is not None),
+        "mesh_strategy_used": "local" if option("mesh_strategy", "global") == "local" else "global",
         "cfie_alpha": float(cfie_alpha),
         "junction_nodes": int(junction_stats.get("junction_nodes", 0)),
         "junction_constraints": int(junction_stats.get("junction_constraints", 0)),
@@ -3970,7 +3971,7 @@ def solve_bistatic_rcs_2d(
 
 
 def _run_certified_2d_pair(*args, **kwargs):
-    from ghost_backend.execution.options import option, execution_scope
+    from ghost_backend.execution.options import execution_scope
     if option('mesh_strategy', 'global') == 'adaptive':
         from ghost_backend.twod.adaptivity import run_certified
         return run_certified(*args, **kwargs)
@@ -4216,7 +4217,6 @@ def _certify_2d_results(base_result, fine_result, policy):
 
     result = fine_result
     metadata = result.setdefault("metadata", {})
-    from ghost_backend.execution.options import option
     metadata['mesh_strategy_used'] = option('mesh_strategy', 'global')
     metadata["mesh_convergence"] = mesh_gate
     metadata["mesh_convergence_certified"] = True
@@ -4420,8 +4420,9 @@ def solve_monostatic_rcs_2d_survey(
         abort_event=abort_event,
         solver_method=solver_method,
     )
-    if '_2d_panels_per_primitive' in geometry_snapshot:
-        result['metadata']['panels_per_primitive'] = geometry_snapshot['_2d_panels_per_primitive']
+    for field in ('panels_per_primitive', 'panels_per_wavelength'):
+        if '_2d_' + field in geometry_snapshot:
+            result['metadata'][field] = geometry_snapshot['_2d_' + field]
     return _mark_co_polarized_survey_result(
         result,
         "SURVEY MODE: VV and HH were solved on the base mesh only; no "

@@ -18,8 +18,10 @@ the selected backend, manual polynomial order, or corner grading.
 
 ## Mesh workflow in the GUI
 
-- **Solve specified mesh** uses the geometry's N values by default, along with
-  the sizing, polynomial order, and grading selected in Advanced. It solves
+The **Mesh workflow** selector is directly above **Run Solver**.
+
+- **Solve specified mesh** uses the geometry's N values by default. Set the
+  polynomial order beside the mesh density for a 2D monostatic run. It solves
   one mesh per frequency with `mesh_convergence_certified=false`. Condition
   estimation, residual checks, and quadrature checks apply to every solve.
 - **Check specified mesh:** solve that mesh and a finer copy at the same
@@ -43,9 +45,9 @@ linear-solver policy. Automatic may select different backends as mesh size chang
 explicit Dense and Compressed requests remain fixed. Backend-specific details and
 fallbacks remain part of the chosen solver. There is no universal fastest backend.
 
-For an already validated mesh, select **Solve specified mesh**, open Advanced,
-and match its polynomial order, sizing, and grading. Positive N specifies
-panels per drawn primitive; N=0 or negative N still requests wavelength sizing.
+For an already validated mesh, select **Solve specified mesh** and match its
+polynomial order and density. Global or local sizing and corner grading are in
+**Advanced**.
 An existing certified result's refined mesh is not automatically reused.
 Leave the linear solver on Automatic for budget-aware selection, or compare explicit
 Dense and Compressed on the same mesh and frequency for your particular workload.
@@ -53,19 +55,24 @@ A larger single P1 solve can take longer than an automatic checked P2/P3 pair.
 The GUI makes no promise that an unchecked solve is the fastest configuration.
 
 For a manual density study in **2D monostatic**, choose **Solve specified
-mesh** and set **Polynomial order** to P2 or P3. Under **N for all segments**,
-**Use geometry N** uses each segment's saved value. Entering 4 starts each
-drawn primitive with four panels before corner grading. A segment containing
-ten straight primitives therefore starts with forty panels. The override
-applies at every frequency in the run and leaves the geometry file and editor
-untouched.
+mesh** and set **Polynomial order** to P2 or P3. Choose one of three settings
+under **Mesh density**.
 
-**Enforce minimum panels per wavelength** is checked by default. Clear it to
+| Mesh density | Effect |
+| --- | --- |
+| Use geometry settings | Reads each segment's saved N, including mixed settings in one file. |
+| Panels per wavelength | Enter a positive count. For example, **10** requests the same mesh as N = −10 on every segment, using the selected global or local material sizing. |
+| Panels per primitive | Enter a positive count. For example, **4** starts each drawn primitive with four panels before corner grading. |
+
+The override applies at every frequency in the run. The source file and
+Geometry tab retain their original values.
+
+In **Advanced**, **Enforce minimum panels per wavelength** is checked by default. Clear it to
 try explicit counts below the usual floor. A warning about `|k|L > 3` means
 at least one panel exceeds the calibrated electrical length. Its field can
-be inaccurate even with a small residual. If quadrature fails, increase N.
-To judge convergence yourself, keep order and grading fixed, rerun at a
-larger N, and compare both polarizations over the angles of interest.
+be inaccurate even with a small residual. If quadrature fails, increase the
+panel density. To judge convergence yourself, keep order and grading fixed,
+increase the chosen density, and compare both polarizations over the angles of interest.
 Each run is exported as uncertified.
 
 The original checked/adaptive startup behavior remains the default. Batch

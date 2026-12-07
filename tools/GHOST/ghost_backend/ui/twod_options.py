@@ -1,20 +1,21 @@
 """Independent linear-solver and specified-mesh controls for 2-D runs."""
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QCheckBox, QFormLayout, QLabel, QWidget
+from PySide6.QtWidgets import QCheckBox, QFormLayout, QHBoxLayout, QLabel, QWidget
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox, ScrollSafeSpinBox
 
 from ghost_backend.runs.controls import (FACTORIZATION_LABELS, DIAGNOSTIC_FACTORIZATION_LABELS,
-                                        run_control_options)
+                                        pop_density_override, run_control_options)
 
 
 class TwoDOptionsWidget(QWidget):
     changed = Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, mesh_form=None):
         super().__init__(parent)
         self._workflow = 'automatic'
         self.form = QFormLayout(self)
         self.form.setContentsMargins(0, 0, 0, 0)
+        self.mesh_form = self.form if mesh_form is None else mesh_form
         self.factorization = QComboBox()
         for key, label in FACTORIZATION_LABELS.items():
             self.factorization.addItem(label, key)
@@ -35,14 +36,36 @@ class TwoDOptionsWidget(QWidget):
         for degree in (1, 2, 3):
             self.order.addItem('P{} ({})'.format(degree, ('linear', 'quadratic', 'cubic')[degree - 1]), degree)
         self.order.setToolTip('Set the polynomial degree on each panel. Higher orders add unknowns per panel.')
-        self.form.addRow('Polynomial order', self.order)
+        self.order.setAccessibleName('Polynomial order')
+        self.mesh_form.addRow('Polynomial order', self.order)
+        self.density_mode = QComboBox()
+        self.density_mode.setAccessibleName('Mesh density')
+        self.density_mode.addItem('Use geometry settings', 'geometry')
+        self.density_mode.addItem('Panels per wavelength', 'panels_per_wavelength')
+        self.density_mode.addItem('Panels per primitive', 'panels_per_primitive')
+        self.density_mode.setToolTip(
+            'Use the N values in the geometry or override all segments for this run.')
+        self.panels_per_wavelength = ScrollSafeSpinBox()
+        self.panels_per_wavelength.setRange(1, 2_147_483_647)
+        self.panels_per_wavelength.setValue(20)
+        self.panels_per_wavelength.setAccessibleName('Panels per wavelength')
+        self.panels_per_wavelength.setToolTip(
+            'Panels per material wavelength. The frequency, material, and specified '
+            'mesh sizing determine the panel count for each drawn primitive.')
         self.panels_per_primitive = ScrollSafeSpinBox()
-        self.panels_per_primitive.setRange(0, 100_000)
-        self.panels_per_primitive.setSpecialValueText('Use geometry N')
+        self.panels_per_primitive.setRange(1, 100_000)
+        self.panels_per_primitive.setAccessibleName('Panels per primitive')
         self.panels_per_primitive.setToolTip(
-            'Enter a positive panel count for every drawn primitive, before optional grading. '
-            'This run uses the override without editing the geometry.')
-        self.form.addRow('N for all segments', self.panels_per_primitive)
+            'Panels for each drawn primitive, before optional grading.')
+        self.density_row = QWidget()
+        density_fields = QHBoxLayout(self.density_row)
+        density_fields.setContentsMargins(0, 0, 0, 0)
+        density_fields.addWidget(self.density_mode, 1)
+        density_fields.addWidget(self.panels_per_wavelength)
+        density_fields.addWidget(self.panels_per_primitive)
+        density_label = QLabel('Mesh density')
+        density_label.setBuddy(self.density_mode)
+        self.mesh_form.addRow(density_label, self.density_row)
         self.enforce_mesh_density = QCheckBox('Enforce minimum panels per wavelength')
         self.enforce_mesh_density.setChecked(True)
         self.enforce_mesh_density.setToolTip(
@@ -53,7 +76,7 @@ class TwoDOptionsWidget(QWidget):
             'Panels with |k|L > 3 can give inaccurate fields even with a small residual. '
             'Compare the fields with a denser mesh before relying on this result.')
         self.density_note.setWordWrap(True)
-        self.form.addRow(self.density_note)
+        self.mesh_form.addRow(self.density_note)
         self.grading = QCheckBox('Grade corners, open ends, and material junctions')
         self.grading.setChecked(True)
         self.grading.setToolTip(
@@ -61,26 +84,27 @@ class TwoDOptionsWidget(QWidget):
             'Keep the grading used when validating your mesh; turn it off for an already '
             'specified panel layout that needs no additional grading.')
         self.form.addRow(self.grading)
-        self.mesh_note = QLabel(
-            'Geometry N of zero or less uses wavelength sizing. A positive N sets the '
-            'number of panels per drawn primitive before grading.')
-        self.mesh_note.setWordWrap(True)
-        self.form.addRow(self.mesh_note)
-        for combo in (self.factorization, self.mesh, self.order):
+        for combo in (self.factorization, self.mesh, self.order, self.density_mode):
             combo.currentIndexChanged.connect(lambda *_: self.changed.emit())
-        self.panels_per_primitive.valueChanged.connect(lambda *_: self.changed.emit())
+        self.density_mode.currentIndexChanged.connect(self._sync_mesh_rows)
+        for editor in (self.panels_per_wavelength, self.panels_per_primitive):
+            editor.valueChanged.connect(lambda *_: self.changed.emit())
         self.enforce_mesh_density.toggled.connect(self._sync_mesh_rows)
         self.enforce_mesh_density.toggled.connect(lambda *_: self.changed.emit())
         self.grading.toggled.connect(lambda *_: self.changed.emit())
         self._sync_mesh_rows()
 
     def _sync_mesh_rows(self):
-        for widget in (self.mesh, self.order, self.mesh_note):
-            self.form.setRowVisible(widget, self._workflow in ('single', 'check'))
-        for widget in (self.panels_per_primitive, self.enforce_mesh_density):
-            self.form.setRowVisible(widget, self._workflow == 'single')
-        self.form.setRowVisible(self.density_note, self._workflow == 'single'
-                                and not self.enforce_mesh_density.isChecked())
+        specified = self._workflow in ('single', 'check')
+        single = self._workflow == 'single'
+        self.form.setRowVisible(self.mesh, specified)
+        self.form.setRowVisible(self.enforce_mesh_density, single)
+        self.mesh_form.setRowVisible(self.order, specified)
+        self.mesh_form.setRowVisible(self.density_row, single)
+        mode = self.density_mode.currentData()
+        self.panels_per_wavelength.setVisible(mode == 'panels_per_wavelength')
+        self.panels_per_primitive.setVisible(mode == 'panels_per_primitive')
+        self.mesh_form.setRowVisible(self.density_note, single and not self.enforce_mesh_density.isChecked())
 
     def set_mesh_workflow(self, workflow):
         """Keep manual selections when switching workflows, applying them only where visible."""
@@ -96,8 +120,11 @@ class TwoDOptionsWidget(QWidget):
                         basis_order=1 if automatic else self.order.currentData(),
                         mesh_grading=self.grading.isChecked())
         if self._workflow == 'single':
-            if self.panels_per_primitive.value():
-                controls['panels_per_primitive'] = self.panels_per_primitive.value()
+            mode = self.density_mode.currentData()
+            if mode == 'panels_per_wavelength':
+                controls[mode] = self.panels_per_wavelength.value()
+            elif mode == 'panels_per_primitive':
+                controls[mode] = self.panels_per_primitive.value()
             if not self.enforce_mesh_density.isChecked():
                 controls['enforce_mesh_density'] = False
         return controls
@@ -105,7 +132,7 @@ class TwoDOptionsWidget(QWidget):
     def set_value(self, controls):
         """Restore explicit saved choices, including diagnostic backend settings."""
         controls = dict(controls or {})
-        panels_per_primitive = controls.pop('panels_per_primitive', None)
+        overrides = pop_density_override(controls)
         value = run_control_options(controls)
         blocked = self.blockSignals(True)
         try:
@@ -120,11 +147,13 @@ class TwoDOptionsWidget(QWidget):
                 self.mesh.setCurrentIndex(self.mesh.findData(value['mesh_strategy']))
                 self.order.setCurrentIndex(self.order.findData(value['basis_order']))
             self.grading.setChecked(value['mesh_grading'])
-            self.panels_per_primitive.setValue(panels_per_primitive or 0)
+            self.density_mode.setCurrentIndex(self.density_mode.findData(next(iter(overrides), 'geometry')))
+            self.panels_per_wavelength.setValue(overrides.get('panels_per_wavelength', 20))
+            self.panels_per_primitive.setValue(overrides.get('panels_per_primitive', 1))
             self.enforce_mesh_density.setChecked(value['enforce_mesh_density'])
             if value['mesh_strategy'] == 'adaptive':
                 self._workflow = 'automatic'
-            elif panels_per_primitive or not value['enforce_mesh_density']:
+            elif overrides or not value['enforce_mesh_density']:
                 self._workflow = 'single'
             elif self._workflow not in ('single', 'check'):
                 self._workflow = 'check'

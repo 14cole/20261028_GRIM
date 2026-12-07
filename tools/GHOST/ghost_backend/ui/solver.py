@@ -479,10 +479,12 @@ class _SolveWorker(QObject):
         self.solver_kind = str(solver_kind)
         from ghost_backend.bor.options import validate_options as validate_bor_options
         self.bor_options = validate_bor_options(bor_options or {})
-        panels = (preflight_setup or {}).get('panels_per_primitive')
-        if panels is not None:
+        setup = preflight_setup or {}
+        if 'panels_per_primitive' in setup or 'panels_per_wavelength' in setup:
             from ghost_backend.runs.exploratory import geometry_with_segment_n
-            snapshot = geometry_with_segment_n(snapshot, panels)
+            segment_n = (-setup['panels_per_wavelength'] if 'panels_per_wavelength' in setup
+                         else setup['panels_per_primitive'])
+            snapshot = geometry_with_segment_n(snapshot, segment_n)
         self.snapshot = snapshot
         self.source_path = source_path
         self.base_dir = base_dir
@@ -714,11 +716,14 @@ class _SolveWorker(QObject):
             from ghost_backend.execution.failure import dense_rejection_lines
             details = dense_rejection_lines(getattr(exc, 'dense_mesh_rejections', ()))
             message = str(exc)
+            setup = self.preflight_setup or {}
             if (self.solver_kind == '2d' and self.scattering_mode == 'monostatic'
                     and not self.mesh_certification
-                    and (not self.execution_options['enforce_mesh_density'] or 'panels_per_primitive' in (self.preflight_setup or {}))
+                    and (not self.execution_options['enforce_mesh_density'] or 'panels_per_primitive' in setup
+                         or 'panels_per_wavelength' in setup)
                     and 'Polynomial near quadrature did not converge; refine the mesh' in message):
-                message = 'Mesh too coarse. Increase N and solve again.\n' + message
+                setting = 'panels per wavelength' if 'panels_per_wavelength' in setup else 'N'
+                message = f'Mesh too coarse. Increase {setting} and solve again.\n' + message
             self.error.emit(self._recovery_message('\n'.join([message, *details])))
             return
         metadata = dict(result.get("metadata", {}) or {})
@@ -1077,7 +1082,14 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_units.addItems(["inches", "meters"])
         self.cmb_units.setCurrentText("inches")
 
+        self.mesh_workflow_widget = QWidget()
+        mesh_form = QFormLayout(self.mesh_workflow_widget)
+        mesh_form.setContentsMargins(0, 0, 0, 0)
+        mesh_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        mesh_form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.cmb_mesh_workflow = QComboBox()
+        self.cmb_mesh_workflow.setAccessibleName('Mesh workflow')
+        mesh_form.addRow('Mesh workflow', self.cmb_mesh_workflow)
         self.cmb_mesh_workflow.addItem('Solve specified mesh', 'single')
         self.cmb_mesh_workflow.addItem('Check specified mesh', 'check')
         self.cmb_mesh_workflow.addItem('Find converged mesh automatically', 'automatic')
@@ -1195,7 +1207,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.bor_options_widget = BorOptionsWidget()
         self.bor_options_widget.setVisible(False)
         from ghost_backend.ui.twod_options import TwoDOptionsWidget
-        self.twod_options_widget = TwoDOptionsWidget()
+        self.twod_options_widget = TwoDOptionsWidget(mesh_form=mesh_form)
         self.twod_options_widget.changed.connect(self._update_run_policy)
         self.cmb_mesh_workflow.currentIndexChanged.connect(self._on_mesh_workflow_changed)
         self.btn_solver_report = QPushButton("Accuracy and performance report…")
@@ -1218,9 +1230,8 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_bor_radar_frame.setWordWrap(True)
         sweep_form.addRow(self.lbl_bor_radar_frame)
         sweep_form.addRow(self.lbl_obs_angles, self.edit_obs_angles)
-        tools_form.addRow("Mesh workflow", self.cmb_mesh_workflow)
+        mesh_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
-        tools_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow(self.twod_options_widget)
         tools_form.addRow(self.lbl_cfie_alpha, self.edit_cfie_alpha)
         tools_form.addRow(self.bor_options_widget)
@@ -1279,6 +1290,7 @@ class SolverTab(RunSetupMixin, QWidget):
         btn_row.addWidget(self.btn_cancel)
         tools_form.addRow(self.btn_recover)
         tools_form.addRow(self.btn_currents)
+        outer.addWidget(self.mesh_workflow_widget)
         outer.addLayout(btn_row)
 
         self.lbl_progress = QLabel()
@@ -1695,7 +1707,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_elev_mode.setEnabled(not busy)
         self._update_mode_enables()
         self.chk_export_after_solve.setEnabled(not busy)
-        self.cmb_mesh_workflow.setEnabled(not busy)
+        self.mesh_workflow_widget.setEnabled(not busy)
         self._sync_mesh_workflow()
         self.cmb_accuracy_target.setEnabled(not busy and self._mesh_check_enabled())
         self.bor_options_widget.setEnabled(not busy and is_bor)
@@ -1761,14 +1773,11 @@ class SolverTab(RunSetupMixin, QWidget):
         self.advanced_form.setRowVisible(self.cmb_accuracy_target, self._mesh_check_enabled())
         workflow = self.cmb_mesh_workflow.currentData()
         if workflow == 'single':
-            message = ('One mesh per frequency using your geometry and mesh settings. '
-                       'No mesh-convergence comparison; algebraic checks remain enabled.')
+            message = 'One mesh per frequency, without a convergence check.'
         elif workflow == 'check':
-            message = ('Solve the specified mesh and a finer copy. Publish the finer result only '
-                       'when both polarizations meet the comparison target. The selected linear solver is retained.')
+            message = 'Compare with a finer mesh before publishing the result.'
         else:
-            message = ('Choose P2/P3 meshes when suitable, refine if needed, with P1 fallback. '
-                       'Publish only after convergence checks pass. The selected linear solver is retained.')
+            message = 'GHOST selects and checks the mesh.'
         if is_bor and workflow == 'single':
             message += ' Fourier-mode convergence is still checked.'
         self.lbl_mesh_workflow.setText(message)

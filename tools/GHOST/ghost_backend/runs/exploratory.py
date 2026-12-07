@@ -19,12 +19,14 @@ def geometry_with_segment_n(snapshot, n=None):
     # A saved candidate must not smuggle previous refinement into a manual run.
     for key in ('_2d_hp_coarsening', '_2d_hp_refinements',
                 '_2d_certification_refinement_factor', '_2d_certification_base_segment_n',
-                '_2d_panels_per_primitive'):
+                '_2d_panels_per_primitive', '_2d_panels_per_wavelength'):
         candidate.pop(key, None)
     if n is None:
         return candidate
     if n > 0:
         candidate['_2d_panels_per_primitive'] = n
+    elif n < 0:
+        candidate['_2d_panels_per_wavelength'] = -n
     for segment in candidate.get('segments', []):
         props = list(segment.get('properties', []) or [])
         if not props:

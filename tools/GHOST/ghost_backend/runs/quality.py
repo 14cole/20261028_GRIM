@@ -93,12 +93,19 @@ def accuracy_target_policy(target="standard"):
 def specified_mesh_lines(metadata):
     """Short result label and any measured panel-length warning for a manual run."""
     options = metadata.get('execution_options') or {}
-    panels = metadata.get('panels_per_primitive')
+    per_primitive = metadata.get('panels_per_primitive')
+    per_wavelength = metadata.get('panels_per_wavelength')
     floor_on = options.get('enforce_mesh_density', True)
-    if not metadata.get('survey_mode') or (panels is None and floor_on):
+    if not metadata.get('survey_mode') or (per_primitive is None and per_wavelength is None and floor_on):
         return []
     degree = int(metadata.get('polynomial_degree', options.get('basis_order', 1)))
-    sizing = 'geometry N' if panels is None else f'N = {int(panels)} per primitive'
+    if per_wavelength is not None:
+        strategy = metadata.get('mesh_strategy_used', options.get('mesh_strategy', 'global'))
+        sizing = f'{per_wavelength} panels per wavelength, {strategy} sizing'
+    elif per_primitive is not None:
+        sizing = f'N = {per_primitive} per primitive'
+    else:
+        sizing = 'geometry N'
     summary = (f'Uncertified P{degree} result ({sizing}, density floor {"on" if floor_on else "off"}). '
                'Mesh convergence was not checked.')
     outside = (row for row in metadata.get('quadrature_qualification', []) if row['exceeded_panels'])
