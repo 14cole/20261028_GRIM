@@ -206,23 +206,71 @@ existing execution path.
 
 ## Batch drivers
 
-Edit the CONFIG block of `ghost_backend/run_local_monostatic.py` or
-`ghost_backend/run_hpc_monostatic.py`:
+Edit the CONFIG block in `ghost_backend/run_local_monostatic.py` or
+`ghost_backend/run_hpc_monostatic.py`. Run from `tools/GHOST` for the default
+relative paths. Set `FRD_DIR` and `OPN_DIR` to your input folders. Each is
+searched recursively, and its role is preserved under `results/FRD` or
+`results/OPN`. An unused role may point to an empty folder. The example folders
+are created by the user; the distribution does not include paired FRD/OPN data.
 
-| Setting | Meaning |
+For a first run with the supplied airfoil, create fresh example folders.
+Start in the repository root. These commands work in PowerShell and in a
+Linux shell:
+
+```sh
+cd tools/GHOST
+mkdir demo-FRD
+mkdir demo-OPN
+cp ghost_backend/airfoil.geo demo-FRD/
+```
+
+Use these settings in either 2-D batch script for one P2 solve per frequency
+at 10 panels per wavelength. Leave `FACTORIZATION = "automatic"` to let GHOST
+select the linear backend independently for each mesh.
+
+```python
+FRD_DIR = "demo-FRD"
+OPN_DIR = "demo-OPN"
+GEOMETRY_UNITS = "inches"
+FREQUENCIES_GHZ = [2.0]
+AZIMUTHS_DEG = list(range(0, 360, 2))
+MESH_CERTIFICATION = False
+MESH_STRATEGY = "global"
+BASIS_ORDER = 2
+PANELS_PER_WAVELENGTH = 10
+PANELS_PER_PRIMITIVE = None
+ENFORCE_MESH_DENSITY = True
+```
+
+Use `BASIS_ORDER = 3` for cubic interpolation. Choose `"local"` to size each
+boundary using the adjacent materials. For a fixed count per primitive, set
+`PANELS_PER_WAVELENGTH = None` and `PANELS_PER_PRIMITIVE` to a positive
+integer. Grading can add panels. For counts already in the geometry, leave
+both overrides at `None`. The input files stay intact. A single-mesh run is
+exported as uncertified; its algebraic and quadrature checks still apply.
+
+For a checked specified mesh, use `MESH_CERTIFICATION = True` with `"global"`
+or `"local"`, the selected order, both density overrides at `None` and the
+density floor enabled. The comparison starts from the file's density. The
+default `True` with `"adaptive"` lets GHOST choose the mesh and order.
+
+| Batch setting | Meaning |
 | --- | --- |
-| `FRD_DIR`, `OPN_DIR` | Input geometry folders, searched recursively. |
-| `FREQUENCIES_GHZ`, `AZIMUTHS_DEG` | The sweep. |
-| `OUTPUT_DIR` | Output root; each run gets a new timestamped folder. |
-| `GEOMETRY_UNITS`, `MESH_CERTIFICATION`, `ACCURACY_TARGET` | As in the GUI. |
-| `WORKERS` (local) | Optional ceiling on concurrent solves. |
+| `FREQUENCIES_GHZ`, `AZIMUTHS_DEG` | Requested frequencies and monostatic azimuths. |
+| `OUTPUT_DIR` | Output root. Each run gets a new timestamped directory. |
+| `ACCURACY_TARGET` | Standard or tight mesh-comparison limits for checked runs. |
+| `WORKERS` (local), `MAX_WORKERS_PER_NODE` (HPC) | Optional ceiling on concurrent solves. |
 | `MAX_SOLVE_GB` | Optional per-solve RAM ceiling in GiB. |
-| SLURM settings (HPC) | `N_NODES`, `N_JOBS`, `ARRAY_THROTTLE`, partition, account, QoS, walltime, cores and memory per node, mail, extra `#SBATCH` lines, job prologue, `PYTHON_EXE`, `SUBMIT`. |
+| `N_NODES`, `N_JOBS`, `ARRAY_THROTTLE` (HPC) | Slurm array size, submissions, and concurrency. Set the partition, account, time, CPUs and memory to match the site. |
 
-Both drivers cost every geometry/frequency unit from the mesh the solver will
-build, run the most expensive units first, and admit concurrent solves against
-the machine's or node's memory. 2D drivers do not read JSON configuration
-files, and portable HPC bundles are for BoR requests.
+From `tools/GHOST`, run `python ghost_backend/run_local_monostatic.py`.
+On a cluster, run `python ghost_backend/run_hpc_monostatic.py` from the
+same relative directory on a shared filesystem. Set `SUBMIT = False` to
+write the job files without calling `sbatch`.
+
+Both drivers forecast work for each geometry/frequency pair and admit concurrent
+solves against available memory. The Python CONFIG block supplies 2-D batch
+settings. JSON configuration files and portable HPC bundles apply to BoR.
 
 ## User-controlled exploratory 2D run
 
@@ -235,7 +283,7 @@ python tools/GHOST/ghost_backend/run_local_monostatic_exploratory.py
 
 The current configuration uses a global P1 mesh at 20 panels per controlling wavelength,
 with corner grading off and compressed factorization by default. Choose
-panels per wavelength, P1/P2/P3 interpolation, optional grading and factorization.
+panels per wavelength or panels per primitive, P1/P2/P3 interpolation, optional grading and factorization.
 CPU counts, memory admission, incident-field compression and compressed storage
 use automatic backend defaults. Frequency and azimuth sweeps use the configured
 NumPy ranges, including their requested endpoints.

@@ -593,6 +593,8 @@ def predict_2d_resources_many(
     floor_gb: 'float' = 0.6,
     progress: 'Optional[Callable[[float, str], None]]' = None,
     solver_method: 'str' = 'direct',
+    *,
+    mesh_density=None,
 ) -> 'Dict[Tuple[float, str], Dict[str, Any]]':
     """Plan a geometry sweep using the exact solver mesh and formulation.
 
@@ -613,7 +615,7 @@ def predict_2d_resources_many(
         solver_method = 'experimental_cpu'
     import ghost_backend.twod.solver as rcs_solver
     from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
-    from ghost_backend.runs.quality import scale_snapshot_panel_density
+    from ghost_backend.runs.controls import specified_mesh_snapshot
 
     frequencies = [float(value) for value in frequencies_ghz]
     if not frequencies:
@@ -633,9 +635,8 @@ def predict_2d_resources_many(
 
     path = Path(geometry_path)
     title, segments, ibcs, dielectrics = parse_geometry(path.read_text())
-    base_snapshot = build_geometry_snapshot(
-        title, segments, ibcs, dielectrics
-    )
+    base_snapshot = specified_mesh_snapshot(
+        build_geometry_snapshot(title, segments, ibcs, dielectrics), mesh_density or {})
     base_dir = str(path.parent)
     unit_scale = rcs_solver._unit_scale_to_meters(geometry_units)
     materials = rcs_solver.MaterialLibrary.from_entries(
@@ -852,6 +853,7 @@ def predict_2d_resources_for_geometries(
     solver_method: 'str' = 'direct',
     workers: 'Any' = None,
     progress: 'Optional[Callable[[int, int, str], None]]' = None,
+    mesh_density=None,
 ) -> 'Dict[str, Dict[Tuple[float, str], Dict[str, Any]]]':
     """``predict_2d_resources_many`` for every geometry of a sweep, on worker
     processes when the sweep has enough geometries (``planning_worker_count``).
@@ -873,6 +875,8 @@ def predict_2d_resources_for_geometries(
     planning = dict(polarizations=list(polarizations), geometry_units=geometry_units,
                     max_panels=max_panels, fine_factor=fine_factor, n_angles=n_angles,
                     safety=safety, floor_gb=floor_gb, solver_method=solver_method)
+    if mesh_density:
+        planning['mesh_density'] = mesh_density
     results = {}  # type: Dict[str, Any]
     if workers <= 1:
         for index, path in enumerate(paths):

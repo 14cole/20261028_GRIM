@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Local monostatic 2-D RCS sweep (no SLURM).
 
-Edit the parameters below and run:
+From the repository root, edit the configuration below and run:
 
-    python run_local_monostatic.py
+    cd tools/GHOST
+    python ghost_backend/run_local_monostatic.py
 
 The workflow, scheduling and worker machinery live in
 ghost_backend/runs/local_twod_driver.py.
@@ -14,7 +15,9 @@ import sys
 # CONFIG
 # ===============================================================================
 
-# Geometry folders. Every *.geo file under these (recursively) is included.
+# Set the input folders to your FRD/OPN geometry collections. Each is searched
+# recursively; an empty folder is allowed. Relative paths below assume tools/GHOST
+# as the working directory. See RUN_PROFILES.md for a one-file example.
 FRD_DIR = "ghost_backend/geometry/geometries/FRD"
 OPN_DIR = "ghost_backend/geometry/geometries/OPN"
 
@@ -25,21 +28,26 @@ AZIMUTHS_DEG    = [0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0]
 # Output root. A new run_YYYYMMDD_HHMMSS/ subfolder is created inside.
 OUTPUT_DIR = "ghost_backend/results/rcs_runs"
 
-GEOMETRY_UNITS = "inches"         # "inches" | "meters"
-MESH_CERTIFICATION = True        # Recommended. False: Survey \u2014 mesh convergence not checked.
-ACCURACY_TARGET = "standard"     # "standard" | "tight"
+GEOMETRY_UNITS = "inches"        # "inches" | "meters"
 
-# --- Advanced numerical controls (recommended defaults below) ---------------
-FACTORIZATION = "automatic"      # automatic (default) | dense | compressed
-# Automatic picks dense LU below 10,000 unknowns when it fits the RAM budget and
-# compressed otherwise; dense and compressed stay fixed when chosen explicitly.
-# Dense 2D uses LU. Legacy "auto" remains an alias for dense; it is NOT Automatic.
-# "hierarchical" remains supported for saved profiles and diagnostic runs.
-MESH_STRATEGY = "adaptive"       # adaptive | local | global
-BASIS_ORDER = 1                   # 1 | 2 | 3; applies only to local/global meshes.
-# Adaptive owns polynomial order (typically P2/P3 certification). BASIS_ORDER
-# is ignored there. With certification off, adaptive runs one P1 reference mesh.
-MESH_GRADING = True               # Recommended: grade corners, ends and junctions.
+# Mesh workflow:
+#   Find converged mesh automatically: MESH_CERTIFICATION=True, MESH_STRATEGY="adaptive".
+#   Check specified mesh: True and "global" or "local"; compares two meshes at BASIS_ORDER.
+#   Solve specified mesh: False and "global" or "local"; one mesh per frequency at BASIS_ORDER.
+MESH_CERTIFICATION = True
+MESH_STRATEGY = "adaptive"       # "global": one controlling wavelength; "local": adjacent materials
+BASIS_ORDER = 1                  # 1 (linear), 2 (quadratic), 3 (cubic) on specified meshes
+MESH_GRADING = True              # grade corners, open ends and material junctions
+ACCURACY_TARGET = "standard"     # "standard" | "tight"; used for mesh comparisons
+
+# Solve specified mesh only. With both counts None, each primitive uses its saved N.
+# Set one positive count to override all primitives for this run. Keep the other None.
+PANELS_PER_WAVELENGTH = None     # e.g. 10, equivalent to N=-10
+PANELS_PER_PRIMITIVE = None      # e.g. 4 before optional corner grading
+ENFORCE_MESH_DENSITY = True      # False permits a coarser specified mesh
+
+# Linear solver, independent of the mesh workflow.
+FACTORIZATION = "automatic"     # "automatic" | "dense" | "compressed"
 
 # Optional resource caps. Threads and memory admission remain automatic.
 WORKERS = None                    # max concurrent solves; None = all allocated logical CPUs, subject to CPU/RAM admission
@@ -50,6 +58,11 @@ MAX_SOLVE_GB = None               # per-solve RAM ceiling in GiB; None = from av
 
 
 if __name__ == "__main__":
+    import argparse
+    argparse.ArgumentParser(
+        description='Run the local 2-D monostatic frequency sweep.',
+        epilog='Edit CONFIG in this script before running. See tools/GHOST/RUN_PROFILES.md.',
+    ).parse_args()
     from pathlib import Path
     if sys.version_info < (3, 10):
         raise SystemExit("GHOST requires Python 3.10 or newer; see ghost_backend/hpc/check_environment.py.")

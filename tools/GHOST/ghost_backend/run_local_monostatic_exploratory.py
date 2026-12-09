@@ -25,23 +25,15 @@ AZIMUTHS_DEG = list(np.arange(0.0,360.0+1e-6,1.0))
 GEOMETRY_UNITS = "inches"  # "inches" or "meters"
 OUTPUT_DIR = "ghost_exploratory_results_20"
 # global: apply PANELS_PER_WAVELENGTH using the controlling material wavelength.
-# geometry: use the file's N values. The two certification_* modes are legacy
+# primitive: apply PANELS_PER_PRIMITIVE before grading. Geometry keeps each saved N.
+# The two certification_* modes are legacy
 # single-candidate presets, NOT convergence checks or certified results.
-MESH_MODE = "global"  # global, geometry, certification_base, certification_fine
+MESH_MODE = "global"  # global, primitive, geometry, certification_base, certification_fine
 PANELS_PER_WAVELENGTH = 20  # positive integer; used only by global
+PANELS_PER_PRIMITIVE = 1    # positive integer; used only by primitive
 BASIS_ORDER = 1  # 1=linear, 2=quadratic, 3=cubic; presets choose their own order
 MESH_GRADING = False  # True clusters/adds panels at corners, ends and junctions
 MAX_PANELS = 100_000  # resource cap, never a convergence target
-
-
-
-
-
-
-
-
-
-
 
 FACTORIZATION = "compressed"  # compressed (default), dense (manual override)
 ANGLE_BATCH_SIZE = 256  # 1..256; larger batches reuse the factor across more angles
@@ -94,6 +86,7 @@ def main():
             snapshot, frequency, mesh_mode=MESH_MODE, geometry_units=GEOMETRY_UNITS,
             material_base_dir=material_base, factorization=FACTORIZATION,
             panels_per_wavelength=PANELS_PER_WAVELENGTH if MESH_MODE == 'global' else None,
+            panels_per_primitive=PANELS_PER_PRIMITIVE if MESH_MODE == 'primitive' else None,
             basis_order=None if MESH_MODE.startswith('certification_') else BASIS_ORDER,
             mesh_grading=MESH_GRADING,
             execution_overrides=dict(angle_batch_size=ANGLE_BATCH_SIZE,
@@ -151,4 +144,9 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+    argparse.ArgumentParser(
+        description='Run an exploratory single-mesh 2-D sweep locally.',
+        epilog='Edit CONFIG in this script before running. See tools/GHOST/EXPLORATORY_RUNS.md.',
+    ).parse_args()
     main()

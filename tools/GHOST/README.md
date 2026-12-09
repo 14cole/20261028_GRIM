@@ -22,8 +22,8 @@ BOR controls include a bounded coefficient cache for compressed solves. See
 | `ghost_backend/geometry/` | Geometry loading, materials, mesh checks, rotation, sample geometries, and placement CSV templates. |
 | `ghost_backend/validation/` | Analytical references and runtime feature-comparison services. |
 
-Only `run_gui.py` and the four local/HPC run scripts are directly inside
-`ghost_backend`. Native source, libraries, and build tools are under
+The GUI, local/HPC batch launchers, and standalone exploratory script are in
+`ghost_backend/`. Native source, libraries, and build tools are under
 `ghost_backend/bor/native/` and `ghost_backend/twod/assembly/native/`; runtime support is under `ghost_backend/execution/`.
 
 Batch drivers save new runs under `ghost_backend/results/rcs_runs` or
@@ -89,15 +89,18 @@ Mouse-wheel scrolling over GHOST dropdowns and numeric fields does not change
 settings, even when focused. Use clicks, typing, or keyboard arrows to edit;
 opened dropdown lists retain normal scrolling.
 
-Both monostatic scripts expose the same choices in their CONFIG blocks:
+Both 2-D monostatic batch scripts expose the same choices in their CONFIG blocks:
 
 | Setting | Recommended default | Alternatives and behavior |
 | --- | --- | --- |
-| `FACTORIZATION` | `"automatic"` | Prefers Dense below 10,000 forecast unknowns and Compressed at or above 10,000, subject to RAM admission. Explicit `"dense"` / `"compressed"` remain fixed. Legacy `"adaptive"` retains timing-based selection; `"auto"` maps to dense. |
+| `FACTORIZATION` | `"automatic"` | Selects an admitted backend for each mesh using its size, formulation and storage forecast. Explicit `"dense"` and `"compressed"` stay fixed. Legacy `"auto"` means Dense. |
 | `MESH_STRATEGY` | `"adaptive"` | Adaptive certification selects polynomial meshes. `"local"` and `"global"` use the manual order. |
 | `BASIS_ORDER` | `1` | Choose 1, 2, or 3 for local/global meshes. Ignored for adaptive meshes; the GUI displays **Automatic**. |
 | `MESH_GRADING` | `True` | Grades corners, open ends, and material junctions. |
 | `MESH_CERTIFICATION` | `True` | Checks mesh convergence before certifying a result. `False` is **Survey — mesh convergence not checked**; adaptive survey uses a single P1 reference mesh. Other quality checks still apply. |
+| `PANELS_PER_WAVELENGTH` | `None` | Positive run-only wavelength density on all primitives, such as 10. |
+| `PANELS_PER_PRIMITIVE` | `None` | Positive run-only panel count for each primitive before grading. Use only one density override. |
+| `ENFORCE_MESH_DENSITY` | `True` | Keep the minimum panel density. Disabling it or overriding a density requires an uncertified global or local mesh. |
 
 Local and HPC run summaries print these choices, and saved execution profiles
 carry them into workers and resumed runs. These controls apply to 2D monostatic
@@ -282,7 +285,7 @@ the same workspace.
 
 ## Local and HPC drivers
 
-Edit the configuration block in the relevant driver, then run:
+Edit the configuration block in the relevant driver. From `tools/GHOST`, run one of:
 
 ```powershell
 python ghost_backend/run_local_monostatic.py

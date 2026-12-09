@@ -41,7 +41,10 @@ def run_twod_unit(unit, context, destination, adapter):
         verify_embedded_attestation(str(out_path), attestation)
         return ("skipped", str(out_path))
 
+    from ghost_backend.runs.controls import specified_mesh_snapshot
+    from ghost_backend.runs.quality import specified_mesh_lines
     snapshot, material_base = adapter.load_snapshot(str(unit["geometry"]))
+    snapshot = specified_mesh_snapshot(snapshot, context)
 
     solve_kwargs = dict(
         geometry_snapshot=snapshot,
@@ -69,6 +72,8 @@ def run_twod_unit(unit, context, destination, adapter):
     adapter.verify_run(context)
     adapter.check_inputs([unit], context)
     adapter.record_memory(result, context, unit, peak_reset)
+    for line in specified_mesh_lines(result["metadata"]):
+        print(f"      {out_path.name}: {line}", flush=True)
 
     # Bind the result to its run state inside the artifact, before export, so
     # results/ holds one file per unit instead of a .grim and a sidecar.

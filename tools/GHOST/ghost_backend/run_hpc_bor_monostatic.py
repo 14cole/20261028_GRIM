@@ -9,12 +9,15 @@ The workflow, scheduling and worker machinery live in
 ghost_backend/hpc/bor_driver.py.
 """
 import sys
+from pathlib import Path
+
+_BACKEND_DIR = Path(__file__).resolve().parent
 
 # ===============================================================================
 # CONFIG -- the only section most users need to edit
 # ===============================================================================
 
-GEOMETRY_DIRS = ["ghost_backend/geometry/geometries/BOR"]
+GEOMETRY_DIRS = [str(_BACKEND_DIR / "geometry" / "geometries" / "BOR")]
 
 # Requested monostatic grid.
 FREQUENCIES_GHZ = [1.0, 2.0, 3.0]
@@ -28,7 +31,7 @@ BODY_AXIS_EL_DEG = 0.0
 BODY_ROLL_DEG    = 0.0
 
 # Output root. A new run_YYYYMMDD_HHMMSS/ subfolder is created inside.
-OUTPUT_DIR = "ghost_backend/results/rcs_runs_bor"
+OUTPUT_DIR = str(_BACKEND_DIR / "results" / "rcs_runs_bor")
 
 # --- Multi-node / multi-submission parallelism -----------------------------
 N_NODES = 1
@@ -85,16 +88,14 @@ SUBMIT        = True
 
 
 if __name__ == "__main__":
-    from pathlib import Path
     if sys.version_info < (3, 10):
         raise SystemExit("GHOST requires Python 3.10 or newer; see ghost_backend/hpc/check_environment.py.")
-    _here = Path(__file__).resolve().parent
-    _runtime = _here / "runtime"
+    _runtime = _BACKEND_DIR / "runtime"
     if "--worker" in sys.argv[:-1]:
         _runtime = Path(sys.argv[sys.argv.index("--worker") + 1]).resolve() / "runtime"
     if (_runtime / "ghost_backend" / "execution" / "paths.py").is_file():
         sys.path.insert(0, str(_runtime))
-    elif _here.name == "ghost_backend":
-        sys.path.insert(0, str(_here.parent))
+    elif _BACKEND_DIR.name == "ghost_backend":
+        sys.path.insert(0, str(_BACKEND_DIR.parent))
     from ghost_backend.hpc.bor_driver import run
     run(globals(), __file__)

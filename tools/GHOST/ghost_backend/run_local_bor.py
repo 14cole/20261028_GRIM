@@ -9,12 +9,15 @@ The workflow, scheduling and worker machinery live in
 ghost_backend/runs/local_bor_driver.py.
 """
 import sys
+from pathlib import Path
+
+_BACKEND_DIR = Path(__file__).resolve().parent
 
 # ===============================================================================
 # CONFIG
 # ===============================================================================
 
-GEOMETRY_DIRS = ["ghost_backend/geometry/geometries/BOR"]      # every *.geo under these, recursively
+GEOMETRY_DIRS = [str(_BACKEND_DIR / "geometry" / "geometries" / "BOR")]      # every *.geo under these, recursively
 
 FREQUENCIES_GHZ = [1.0, 2.0, 4.0]
 AZIMUTHS_DEG    = [float(a) for a in range(0, 360, 5)]
@@ -26,7 +29,7 @@ BODY_AXIS_AZ_DEG = 0.0
 BODY_AXIS_EL_DEG = 0.0
 BODY_ROLL_DEG    = 0.0
 
-OUTPUT_DIR = "ghost_backend/results/rcs_runs_bor"
+OUTPUT_DIR = str(_BACKEND_DIR / "results" / "rcs_runs_bor")
 
 # Hard ceiling on units in flight. None -> cores // WORKERS_PER_UNIT, since
 # each unit already runs WORKERS_PER_UNIT threads for its mode sweep and
@@ -71,11 +74,13 @@ TASKS_PER_CHILD = 4
 
 
 if __name__ == "__main__":
-    from pathlib import Path
     if sys.version_info < (3, 10):
         raise SystemExit("GHOST requires Python 3.10 or newer; see ghost_backend/hpc/check_environment.py.")
-    _here = Path(__file__).resolve().parent
-    if _here.name == "ghost_backend":
-        sys.path.insert(0, str(_here.parent))
+    if _BACKEND_DIR.name == "ghost_backend":
+        sys.path.insert(0, str(_BACKEND_DIR.parent))
+    import argparse
+    parser = argparse.ArgumentParser(description="Run a local body-of-revolution monostatic sweep.")
+    parser.add_argument("--config", help="Validated BoR JSON configuration; omitted settings use the CONFIG block.")
+    parser.parse_args()
     from ghost_backend.runs.local_bor_driver import run
     run(globals(), __file__)

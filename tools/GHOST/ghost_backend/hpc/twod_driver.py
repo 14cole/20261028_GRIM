@@ -53,7 +53,7 @@ from ghost_backend.execution.options import (
     AUTOMATIC_LU_PRECISION, AUTOMATIC_SOLVER_METHOD, current_options,
 )
 from ghost_backend.runs.execution import driver_execution, unit_execution
-from ghost_backend.runs.controls import DRIVER_CONTROL_DEFAULTS, run_control_summary
+from ghost_backend.runs.controls import DENSITY_FIELDS, DRIVER_CONTROL_DEFAULTS, driver_mesh_density, run_control_summary
 
 import argparse
 import json
@@ -373,7 +373,7 @@ def _solve_and_export_star(args):
 # --- submit mode (user-invoked) --------------------------------------------
 
 
-def _plan_schedule(units, n_slots, fine_factor, n_angles):
+def _plan_schedule(units, n_slots, fine_factor, n_angles, *, mesh_density=None):
     # type: (List[Dict[str, Any]], int, float, int) -> Dict[str, Any]
     """Cost every unit, size its memory, and deal the units out to slots.
 
@@ -432,6 +432,7 @@ def _plan_schedule(units, n_slots, fine_factor, n_angles):
         solver_method=AUTOMATIC_SOLVER_METHOD,
         workers=workers,
         progress=planning_progress,
+        mesh_density=mesh_density,
     )
     for geometry, batch in batches.items():
         for (frequency, polarization), planned in batch.items():
@@ -535,6 +536,7 @@ def submit():
         sys.exit("ERROR: no geometry files (*.geo) found under FRD_DIR or OPN_DIR.")
 
     frequencies, azimuths = _validate_config()
+    density = driver_mesh_density(_SETTINGS, current_options())
 
     stems = [g.stem for g in geometries]
     if len(stems) != len(set(stems)):
@@ -613,7 +615,7 @@ def submit():
         "submission_runtime_environment": runtime_environment_payload(),
         "solver_config": {
             "geometry_units":          _SETTINGS.GEOMETRY_UNITS,
-            "linear_solver":           "dense_lu",
+            "linear_solver":           current_options()["factorization"],
             "polarizations":           list(OUTPUT_POLARIZATIONS),
             "max_panels":              _MAX_PANELS,
             "blas_threads_per_worker": blas_thread_reservation(),
@@ -623,6 +625,7 @@ def submit():
             "lu_precision":            AUTOMATIC_LU_PRECISION,
             "solver_method":           AUTOMATIC_SOLVER_METHOD,
             "execution_options": current_options(),
+            **density,
             "mesh_certification": bool(_SETTINGS.MESH_CERTIFICATION),
         },
         "units": units,
@@ -637,7 +640,7 @@ def submit():
     schedule = _plan_schedule(
         units, n_slots,
         float(mesh_policy["fine_factor"]) if _SETTINGS.MESH_CERTIFICATION else 1.0,
-        len(azimuths),
+        len(azimuths), mesh_density=density,
     )
     (run_dir / "schedule.json").write_text(json.dumps(schedule, indent=2))
 
@@ -691,7 +694,7 @@ def submit():
           f"({min(_SETTINGS.FREQUENCIES_GHZ):g}-{max(_SETTINGS.FREQUENCIES_GHZ):g} GHz)")
     print(f"  Azimuths      : {len(_SETTINGS.AZIMUTHS_DEG)}")
     print(f"  Units total   : {len(units)}  (geometry x frequency)")
-    print(f"  Run policy    : {run_control_summary(current_options(), _SETTINGS.MESH_CERTIFICATION)}")
+    print(f"  Run policy    : {run_control_summary(current_options(), _SETTINGS.MESH_CERTIFICATION, density)}")
     if _SETTINGS.MESH_STRATEGY == 'adaptive' and _SETTINGS.BASIS_ORDER != 1:
         print(f"  Order note    : requested P{_SETTINGS.BASIS_ORDER} is ignored; adaptive controls polynomial order.")
     print(f"  Slots         : {_SETTINGS.N_JOBS} job(s) x {_SETTINGS.N_NODES} node(s) "
@@ -876,6 +879,7 @@ def worker(run_dir_str, submission_index, task_index):
         "lu_precision": solver_config.get("lu_precision", "double"),
         "solver_method": solver_config.get("solver_method", "direct"),
         "execution_options": solver_config.get("execution_options", current_options()),
+        **{field: solver_config[field] for field in DENSITY_FIELDS if field in solver_config},
         "azimuths_deg": list(manifest["azimuths_deg"]),
         "angular_grid_sha256": stable_json_fingerprint(
             [float(value) for value in manifest["azimuths_deg"]]
@@ -1134,7 +1138,10 @@ def worker(run_dir_str, submission_index, task_index):
 
 def main():
     # type: () -> None
-    ap = argparse.ArgumentParser(add_help=True)
+    ap = argparse.ArgumentParser(
+        description='Plan and submit a 2-D monostatic frequency sweep to Slurm.',
+        epilog='Edit CONFIG in run_hpc_monostatic.py. Set SUBMIT = False to write the jobs without submitting them.',
+    )
     ap.add_argument(
         "--worker", nargs=3,
         metavar=("RUN_DIR", "SUBMISSION_INDEX", "TASK_INDEX"),

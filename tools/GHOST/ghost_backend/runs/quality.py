@@ -99,13 +99,11 @@ def specified_mesh_lines(metadata):
     if not metadata.get('survey_mode') or (per_primitive is None and per_wavelength is None and floor_on):
         return []
     degree = int(metadata.get('polynomial_degree', options.get('basis_order', 1)))
+    from ghost_backend.runs.controls import specified_mesh_density_label
+    sizing = specified_mesh_density_label(metadata)
     if per_wavelength is not None:
         strategy = metadata.get('mesh_strategy_used', options.get('mesh_strategy', 'global'))
-        sizing = f'{per_wavelength} panels per wavelength, {strategy} sizing'
-    elif per_primitive is not None:
-        sizing = f'N = {per_primitive} per primitive'
-    else:
-        sizing = 'geometry N'
+        sizing += f', {strategy} sizing'
     summary = (f'Uncertified P{degree} result ({sizing}, density floor {"on" if floor_on else "off"}). '
                'Mesh convergence was not checked.')
     outside = (row for row in metadata.get('quadrature_qualification', []) if row['exceeded_panels'])

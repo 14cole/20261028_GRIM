@@ -25,18 +25,11 @@ def two_d_request(frequencies_ghz, angles_deg, units, mesh_certification, accura
         raise ValueError('Bistatic mode requires at least one observation angle.')
     request.update(automatic_run(scattering))
     if scattering == 'monostatic':
-        from ghost_backend.runs.controls import pop_density_override, run_control_options
-        from ghost_backend.twod.constants import MIN_EXPLICIT_PANELS_PER_WAVELENGTH
+        from ghost_backend.runs.controls import pop_density_override, run_control_options, validate_density_workflow
         controls = dict(controls or {})
         density = pop_density_override(controls)
         options = run_control_options(controls)
-        if (density or not options['enforce_mesh_density']) and (
-                request['mesh_certification'] or options['mesh_strategy'] == 'adaptive'):
-            raise ValueError('The density override and optional density floor require Solve specified mesh.')
-        if ('panels_per_wavelength' in density and options['enforce_mesh_density']
-                and density['panels_per_wavelength'] < MIN_EXPLICIT_PANELS_PER_WAVELENGTH):
-            raise ValueError(f'Enter {MIN_EXPLICIT_PANELS_PER_WAVELENGTH} or more panels per wavelength '
-                             'while the minimum density is enabled.')
+        validate_density_workflow(density, options, request['mesh_certification'])
         request.update(density)
         request['execution_options'] = options
     elif controls:
