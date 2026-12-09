@@ -4,7 +4,8 @@ import math
 import operator
 import os
 import tempfile
-from io import StringIO
+import zipfile
+from io import BytesIO, StringIO
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -763,6 +764,7 @@ def _save_grim_npz(
     path: 'str',
     *,
     format_version: 'Optional[int]' = None,
+    metadata_archive: 'Optional[bytes]' = None,
 ) -> 'str':
     """Validate ``payload`` and write it atomically as a ``.grim`` archive.
 
@@ -796,7 +798,7 @@ def _save_grim_npz(
     )
     os.close(temporary_fd)
     try:
-        with open(temporary_path, 'wb') as f:
+        with open(temporary_path, 'w+b') as f:
             has_raw_pair = 'rcs_amp_real' in payload and 'rcs_amp_imag' in payload
             compact = version == 2 and has_raw_pair
             save_payload = dict(
@@ -886,7 +888,17 @@ def _save_grim_npz(
                         'line_expansion_provenance_json'):
                 if key in payload:
                     save_payload[key] = payload[key]
-            np.savez_compressed(f, **save_payload)
+            if metadata_archive is None:
+                np.savez_compressed(f, **save_payload)
+            else:
+                # Start with the complete shared NPY member, then append the cut's
+                # own arrays. Each incidence is still a standalone NumPy archive.
+                del save_payload['solver_metadata_json']
+                f.write(metadata_archive)
+                with zipfile.ZipFile(f, 'a', compression=zipfile.ZIP_DEFLATED) as archive:
+                    for key, value in save_payload.items():
+                        with archive.open(f'{key}.npy', 'w', force_zip64=True) as member:
+                            np.lib.format.write_array(member, np.asanyarray(value), allow_pickle=False)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temporary_path, out)
@@ -931,6 +943,17 @@ def _save_grim_npz_batch(
         normalized.add(identity)
         planned.append((payload, target))
 
+    # The exporter attaches the same immutable JSON string to every cut. Its
+    # diagnostic table covers all incidences and can dwarf the individual fields.
+    # Compress it once, only when the batch actually shares that exact string.
+    metadata = planned[0][0].get('solver_metadata_json')
+    metadata_archive = None
+    if (len(planned) > 1 and isinstance(metadata, str)
+            and all(payload.get('solver_metadata_json') is metadata for payload, _ in planned)):
+        with BytesIO() as shared:
+            np.savez_compressed(shared, solver_metadata_json=metadata)
+            metadata_archive = shared.getvalue()
+
     staged: 'List[tuple[str, str]]' = []
     backups: 'Dict[str, Optional[str]]' = {}
     publication_complete = False
@@ -946,7 +969,8 @@ def _save_grim_npz_batch(
             )
             os.close(stage_fd)
             try:
-                _save_grim_npz(payload, stage, format_version=format_version)
+                _save_grim_npz(payload, stage, format_version=format_version,
+                               metadata_archive=metadata_archive)
             except BaseException:
                 try:
                     os.unlink(stage)

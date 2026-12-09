@@ -521,7 +521,7 @@ class _SolveWorker(QObject):
                 bistatic_kwargs["mesh_convergence_policy"] = mesh_policy
             from ghost_backend.execution.fresh_sweep import run_fresh
             return run_fresh(solve_bistatic, bistatic_kwargs, self.execution_options, self.lu_precision,
-                             self.mesh_certification, frequency_workers=1, recovery=self.recovery,
+                             self.mesh_certification, frequency_workers='auto', recovery=self.recovery,
                              on_frequency_complete=self._on_frequency_complete)
         if self.scattering_mode != "monostatic":
             raise ValueError(
@@ -1081,14 +1081,20 @@ class SolverTab(RunSetupMixin, QWidget):
             "Bistatic: specify separate observation angles."
         )
 
+        self.cmb_obs_mode = QComboBox()
+        self.cmb_obs_mode.addItems(["List", "Range"])
         self.edit_obs_angles = QLineEdit("0, 30, 60, 90, 120, 150, 180")
-        self.edit_obs_angles.setToolTip(
-            "Observation angles (degrees) for bistatic mode. "
-            "Backscatter convention: obs=inc is backscatter, obs=inc+180 is forward scatter."
+        self.edit_obs_start = QLineEdit("0")
+        self.edit_obs_stop = QLineEdit("180")
+        self.edit_obs_step = QLineEdit("1")
+        self.cmb_obs_mode.setToolTip(
+            "Observation angles in degrees. The incident angle gives backscatter. "
+            "Adding 180° gives forward scatter."
         )
-        self.lbl_obs_angles = QLabel("Observe at (°)")
-        self.edit_obs_angles.setVisible(False)
-        self.lbl_obs_angles.setVisible(False)
+        self.edit_obs_angles.setToolTip("Enter observation angles in degrees, separated by commas or spaces.")
+        self.edit_obs_angles.setAccessibleName("Observation azimuth list in degrees")
+        self.lbl_obs_angles = QLabel("Observation azimuth (°)")
+        self.lbl_obs_angles.setBuddy(self.cmb_obs_mode)
         self.cmb_scatter_mode.currentIndexChanged.connect(self._on_scatter_mode_changed)
 
         def sweep_range(quantity, start, stop, step):
@@ -1106,6 +1112,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.freq_sweep_row = sweep_range("Frequency in GHz", self.edit_freq_start, self.edit_freq_stop, self.edit_freq_step)
         self.elev_sweep_row = sweep_range("Azimuth in degrees", self.edit_elev_start, self.edit_elev_stop, self.edit_elev_step)
         self.bor_elev_sweep_row = sweep_range("Elevation in degrees", self.edit_bor_elev_start, self.edit_bor_elev_stop, self.edit_bor_elev_step)
+        self.obs_sweep_row = sweep_range("Observation azimuth in degrees", self.edit_obs_start, self.edit_obs_stop, self.edit_obs_step)
         geometry_form.addRow("Geometry units", self.cmb_units)
         geometry_form.addRow("Solver", self.cmb_solver_kind)
         geometry_form.addRow("Scattering", self.cmb_scatter_mode)
@@ -1145,7 +1152,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_bor_radar_frame = QLabel("The BoR axis is horizontal, with the nose toward azimuth 0°.")
         self.lbl_bor_radar_frame.setWordWrap(True)
         sweep_form.addRow(self.lbl_bor_radar_frame)
-        sweep_form.addRow(self.lbl_obs_angles, self.edit_obs_angles)
+        sweep_form.addRow(self.lbl_obs_angles, self.cmb_obs_mode)
+        sweep_form.addRow(self.edit_obs_angles)
+        sweep_form.addRow(self.obs_sweep_row)
         mesh_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
         tools_form.addRow(self.twod_options_widget)
@@ -1240,6 +1249,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_freq_mode.currentIndexChanged.connect(self._update_mode_enables)
         self.cmb_elev_mode.currentIndexChanged.connect(self._update_mode_enables)
         self.cmb_bor_elev_mode.currentIndexChanged.connect(self._update_mode_enables)
+        self.cmb_obs_mode.currentIndexChanged.connect(self._update_mode_enables)
 
         return panel
 
@@ -1382,6 +1392,15 @@ class SolverTab(RunSetupMixin, QWidget):
         freq_discrete = self.cmb_freq_mode.currentIndex() == 0
         elev_discrete = self.cmb_elev_mode.currentIndex() == 0
         bor_elev_discrete = self.cmb_bor_elev_mode.currentIndex() == 0
+        is_bistatic = not is_bor and self.cmb_scatter_mode.currentData() == "bistatic"
+        obs_discrete = self.cmb_obs_mode.currentIndex() == 0
+        self.lbl_obs_angles.setVisible(is_bistatic)
+        self.cmb_obs_mode.setVisible(is_bistatic)
+        self.cmb_obs_mode.setEnabled(is_bistatic and not busy)
+        self.edit_obs_angles.setVisible(is_bistatic and obs_discrete)
+        self.edit_obs_angles.setEnabled(is_bistatic and obs_discrete and not busy)
+        self.obs_sweep_row.setVisible(is_bistatic and not obs_discrete)
+        self.obs_sweep_row.setEnabled(is_bistatic and not obs_discrete and not busy)
 
         self.edit_freq_list.setVisible(freq_discrete)
         self.freq_sweep_row.setVisible(not freq_discrete)
@@ -1445,6 +1464,8 @@ class SolverTab(RunSetupMixin, QWidget):
 
         signed_step = step if stop >= start else -step
         intervals = abs(stop - start) / step
+        if not math.isfinite(intervals):
+            raise ValueError(f"{field_name}: too many samples for the requested step.")
         # A step that divides the range to round-off (1e-9 of a step) does.
         count = int(math.floor(intervals + 1e-9))
         if count + 2 > 5000:
@@ -1497,6 +1518,16 @@ class SolverTab(RunSetupMixin, QWidget):
             self.edit_elev_stop.text(),
             self.edit_elev_step.text(),
             label,
+        )
+
+    def _collect_observation_values(self) -> 'List[float]':
+        if self.cmb_obs_mode.currentIndex() == 0:
+            return self._parse_list(self.edit_obs_angles.text(), "Observation angles")
+        return self._parse_sweep(
+            self.edit_obs_start.text(),
+            self.edit_obs_stop.text(),
+            self.edit_obs_step.text(),
+            "Observation angles",
         )
 
     def _collect_bor_radar_grid(self) -> 'Dict[str, Any]':
@@ -1597,8 +1628,6 @@ class SolverTab(RunSetupMixin, QWidget):
         is_bor = (self.cmb_solver_kind.currentData() == "bor")
         is_bistatic = not is_bor and self.cmb_scatter_mode.currentData() == 'bistatic'
         self.lbl_angle_mode.setText("Incident azimuth (°)" if is_bistatic else "Azimuth (°)")
-        self.lbl_obs_angles.setVisible(is_bistatic)
-        self.edit_obs_angles.setVisible(is_bistatic)
         self.btn_run.setEnabled(not busy)
         self.btn_recover.setEnabled(not busy)
         self._sync_export_state()
@@ -1611,7 +1640,6 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_solver_kind.setEnabled(not busy)
         self.cmb_units.setEnabled(not busy)
         self.cmb_scatter_mode.setEnabled(not busy and not is_bor)
-        self.edit_obs_angles.setEnabled(not busy and not is_bor)
         self.edit_cfie_alpha.setEnabled(not busy and is_bor)
         self.cmb_freq_mode.setEnabled(not busy)
         self.cmb_elev_mode.setEnabled(not busy)
@@ -1704,9 +1732,6 @@ class SolverTab(RunSetupMixin, QWidget):
             'available memory. Advanced also offers fixed Dense and Compressed choices.')
 
     def _on_scatter_mode_changed(self, _index: 'int' = 0) -> 'None':
-        is_bistatic = (self.cmb_scatter_mode.currentData() == "bistatic")
-        self.edit_obs_angles.setVisible(is_bistatic)
-        self.lbl_obs_angles.setVisible(is_bistatic)
         if hasattr(self, "btn_tools"):
             self._apply_job_state()
 
@@ -2296,8 +2321,8 @@ class SolverTab(RunSetupMixin, QWidget):
         if result.get('_recovery_run'):
             from ghost_backend.execution.recovery_export import export_run
             paths = _planned_export_paths(result, output_path, self._result_axes)
-            return export_run(result, paths,
-                lambda single, path: self._export_result_files(single, path, source_path=source_path, history=history))
+            return export_run(result, paths, source_path=source_path, history=history,
+                              context=self.last_solve_context)
 
         from ghost_backend.io.solver_export import export_solver_result
         return export_solver_result(result, output_path, source_path=source_path,

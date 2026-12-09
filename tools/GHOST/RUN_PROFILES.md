@@ -12,7 +12,7 @@ the selected backend, manual polynomial order, or corner grading.
 | Geometry and units | A `.geo` file or the Geometry tab; inches or meters. |
 | Frequencies | A list or a start/stop/step sweep in GHz. |
 | Azimuths | A list or a start/stop/step sweep in degrees. |
-| Scattering mode | Monostatic, or bistatic with observation angles. |
+| Scattering mode | Monostatic, or bistatic with a separate observation angle list or start/stop/step range. |
 | Mesh workflow | Solve specified mesh; Check specified mesh; Find converged mesh automatically. See below. |
 | Comparison target | Standard, or tight (1% maximum complex change) for the base/fine comparison. The dB and phase changes are compared where the pattern is above -30 dB of its peak (deep nulls are judged by the complex change). |
 
@@ -154,8 +154,8 @@ Monostatic runs:
   other work, with at least one available to GHOST. Fresh headless runs and
   unattended local or Slurm batch runs use the full CPU allocation. CPU affinity,
   Slurm limits and Linux CPU quotas bound the allocation. These are total thread
-  budgets shared by concurrently running frequencies. For fresh 2D monostatic
-  sweeps, the planner chooses the worker count from the requested frequencies,
+  budgets shared by concurrently running frequencies. For eligible fresh 2D
+  monostatic and bistatic sweeps, the planner chooses the worker count from the requested frequencies,
   CPU budget and RAM needed by the solves and their worker processes. It tries
   smaller pools when needed. Windows supports up to 61 processes in this pool.
   After choosing the worker count, the planner can reserve space for a second
@@ -195,6 +195,15 @@ Monostatic runs:
   polarizations and its accuracy information. Parallel workers save directly
   to disk and release their completed fields instead of sending a growing
   collection to the GUI. Earlier runs are never reused by Start Run.
+
+For **2D bistatic**, the GUI and the fresh-sweep API can pool double-precision
+CPU Dense solves. Each worker owns one frequency and both polarizations.
+Admission accounts for the incident by observation angle grid at each frequency,
+including the finer mesh when checking convergence. Small sweeps can finish
+sequentially. A single-frequency run still uses threaded linear algebra where
+appropriate. Each exported incidence file contains both polarizations, the full
+receiver grid, and the run diagnostics. The supplied local and Slurm batch
+drivers target monostatic runs.
 
 Bistatic runs use dense LU on the global linear mesh, with the same validated
 CPU kernel tables and native far assembly as monostatic runs. Their bounded

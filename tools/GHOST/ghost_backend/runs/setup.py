@@ -110,7 +110,7 @@ class RunSetupMixin:
         scattering = self.cmb_scatter_mode.currentData()
         return two_d_request(freq, self._collect_elevation_values(), self.cmb_units.currentText(),
             self._mesh_check_enabled(), self.cmb_accuracy_target.currentData(), scattering,
-            [] if scattering == 'monostatic' else self._parse_list(self.edit_obs_angles.text(), 'Observation angles'),
+            self._collect_observation_values() if scattering == 'bistatic' else [],
             controls=self.twod_options_widget.value() if scattering == 'monostatic' else None)
 
     def _update_run_dimensions(self, *_):

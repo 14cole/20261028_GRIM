@@ -3576,11 +3576,11 @@ def solve_bistatic_rcs_2d_single_polarization(
     if str(solver_method).strip().lower() == EXPERIMENTAL_METHOD:
         raise ValueError("Experimental CPU supports 2D monostatic fields only.")
 
-    if not frequencies_ghz:
+    if frequencies_ghz is None or not len(frequencies_ghz):
         raise ValueError("At least one frequency is required.")
-    if not incidence_angles_deg:
+    if incidence_angles_deg is None or not len(incidence_angles_deg):
         raise ValueError("At least one incidence angle is required.")
-    if not observation_angles_deg:
+    if observation_angles_deg is None or not len(observation_angles_deg):
         raise ValueError("At least one observation angle is required.")
 
     frequencies = [float(f) for f in frequencies_ghz]
@@ -3622,7 +3622,7 @@ def solve_bistatic_rcs_2d_single_polarization(
         notices.warn_once(str(_msg))
     _warn_far_quadrature_override(notices)
 
-    from ghost_backend.twod.samples import sample_buffer
+    from ghost_backend.twod.samples import append_bistatic_cut, bistatic_grid_bytes, sample_buffer
     samples = sample_buffer(len(frequencies) * len(inc_angles) * len(obs_angles))
     residual_values: 'List[float]' = []
     cond_values: 'List[float]' = []
@@ -3737,8 +3737,7 @@ def solve_bistatic_rcs_2d_single_polarization(
         )
 
 
-        est_gb += (len(inc_angles) * len(obs_angles) *
-                   (1024 * len(frequencies) + 64)) / (1024 ** 3)
+        est_gb += bistatic_grid_bytes(len(inc_angles), len(obs_angles), len(frequencies)) / 1024**3
         memory_limit_gb = _solve_memory_limit_gb()
         from ghost_backend.twod.assembly.session import plan_paired_assembly
         if plan_paired_assembly(pol, resources['formulation'], resources['system_dofs'], est_gb, memory_limit_gb):
@@ -3821,19 +3820,7 @@ def solve_bistatic_rcs_2d_single_polarization(
             rcs_lin = batch_rcs_lin[inc_index, :]
             rcs_db = batch_rcs_db[inc_index, :]
             residual_values.append(float(residual_local))
-            for idx, obs_deg in enumerate(obs_angles):
-                amp_val = complex(amp[idx])
-                samples.append({
-                    "frequency_ghz": float(freq_ghz),
-                    "theta_inc_deg": float(inc_deg),
-                    "theta_scat_deg": float(obs_deg),
-                    "rcs_linear": float(rcs_lin[idx]),
-                    "rcs_db": float(rcs_db[idx]),
-                    "rcs_amp_real": float(np.real(amp_val)),
-                    "rcs_amp_imag": float(np.imag(amp_val)),
-                    "rcs_amp_phase_deg": float(math.degrees(cmath.phase(amp_val))),
-                    "linear_residual": float(residual_local),
-                })
+            append_bistatic_cut(samples, freq_ghz, inc_deg, obs_arr, rcs_lin, rcs_db, amp, residual_local)
 
             done_steps += 1
             emit_progress(f"Bistatic {freq_ghz:g} GHz inc={inc_deg:g} deg")
