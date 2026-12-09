@@ -1,0 +1,72 @@
+name: Thin-layer drawing units and Solver results on Windows
+on:
+  push:
+    branches: [verification/layer-units-solver-view-windows]
+    paths:
+      - .github/workflows/layer-units.yml
+      - validation/layer-units/**
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verification
+          sparse-checkout: validation/layer-units
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: b4c32f132efa9941f6c9043bf2bbd7a83ba4788d
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 5ab08c57ffbaf6c2025c7a111a20469b0d841cd8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install distribution dependencies
+        run: python -m pip install -r candidate/requirements.txt
+      - name: Verify both geometry unit systems, table editing, numeric fields, 2-D plots and actual exports
+        run: |
+          $env:PYTHONPATH = (Resolve-Path candidate).Path + ';' + (Resolve-Path candidate/tools/GHOST).Path
+          $env:GHOST_BACKEND_PATH = (Resolve-Path candidate/tools/GHOST/ghost_backend).Path
+          python verification/validation/layer-units/acceptance.py candidate results
+      - name: Verify BoR export and 2-D boundary-density plots
+        run: |
+          $env:PYTHONPATH = (Resolve-Path candidate).Path + ';' + (Resolve-Path candidate/tools/GHOST).Path
+          $env:GHOST_BACKEND_PATH = (Resolve-Path candidate/tools/GHOST/ghost_backend).Path
+          python verification/validation/layer-units/other_views.py candidate results/bor
+      - name: Run retained and revised cross-platform regression suite
+        if: success() || failure()
+        run: |
+          $env:PYTHONPATH = (Resolve-Path candidate).Path + ';' + (Resolve-Path candidate/tools/GHOST).Path
+          $env:GHOST_BACKEND_PATH = (Resolve-Path candidate/tools/GHOST/ghost_backend).Path
+          git -C baseline apply --ignore-space-change ../verification/validation/layer-units/sweep-tests.patch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/layer-units/retained_suite.py baseline/tools/GHOST/tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/layer-units/test_result_curves.py -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thin-layer-units-windows
+          path: |
+            results/*/source.geo
+            results/*/edited.geo
+            results/*/actual.grim
+            results/bor/cylinder.grim
+          retention-days: 14
