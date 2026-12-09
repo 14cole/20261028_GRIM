@@ -1,0 +1,79 @@
+name: Headless monostatic Windows acceptance
+on:
+  push:
+    branches: [verification/headless-monostatic-windows]
+    paths:
+      - .github/workflows/headless-windows.yml
+      - validation/headless/**
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verification
+          sparse-checkout: validation/headless
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: e5b0710300a0b537740990c6a78da7b015a3806d
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 5ab08c57ffbaf6c2025c7a111a20469b0d841cd8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install shipped dependencies
+        run: python -m pip install -r candidate/requirements.txt
+      - name: Run the local headless script, fixed P3, two frequencies and both polarizations
+        run: python verification/validation/headless/local.py candidate results override
+      - name: Compare with the source-only density choice
+        run: |
+          python verification/validation/headless/local.py candidate explicit literal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/headless/local.py results explicit compare
+      - name: Run the default certified solver and the density-floor refusal
+        run: |
+          python verification/validation/headless/local.py candidate automatic automatic
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/headless/local.py candidate refusal refusal
+      - name: Local headless BoR cylinder solve with native sampling
+        run: python verification/validation/headless/local.py candidate bor bor
+      - name: Retained cross-platform regressions
+        if: success() || failure()
+        run: |
+          $env:PYTHONPATH = (Resolve-Path candidate).Path + ';' + (Resolve-Path candidate/tools/GHOST).Path
+          $env:GHOST_BACKEND_PATH = (Resolve-Path candidate/tools/GHOST/ghost_backend).Path
+          python verification/validation/headless/retained_suite.py baseline/tools/GHOST/tests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-headless-acceptance
+          path: |
+            results/out/run_*/manifest.json
+            results/out/run_*/results/FRD/*.grim
+            results/*.log
+            explicit/out/run_*/results/FRD/*.grim
+            explicit/*.log
+            automatic/out/run_*/results/FRD/*.grim
+            automatic/*.log
+            refusal/*.log
+            bor/*.log
+            bor/out/run_*/results/**/*.grim
+          retention-days: 14
