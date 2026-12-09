@@ -1,0 +1,79 @@
+name: Bistatic frequency workers and observation sweeps on Windows
+on:
+  push:
+    branches: [verification/bistatic-observation-pool-windows]
+    paths:
+      - .github/workflows/bistatic.yml
+      - validation/bistatic/**
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      PYTHONUTF8: 1
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verification
+          sparse-checkout: validation/bistatic
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: 1340cf7682d1738d62be25111748775cc3bc5d94
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: baseline
+          ref: 5ab08c57ffbaf6c2025c7a111a20469b0d841cd8
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: previous
+          ref: 61a70931aa407643d658c9dd0811850e69c338dd
+          sparse-checkout: tools/GHOST/ghost_backend/io
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install distribution dependencies
+        run: python -m pip install -r candidate/requirements.txt
+      - name: Configure product paths
+        run: |
+          "PYTHONPATH=$((Resolve-Path candidate).Path);$((Resolve-Path candidate/tools/GHOST).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "GHOST_BACKEND_PATH=$((Resolve-Path candidate/tools/GHOST/ghost_backend).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Verify survey and certified Windows workers, recovery, memory results and angular ordering
+        run: python verification/validation/bistatic/pool.py candidate results/pool
+      - name: Exercise Qt lists, ranges, plots and exported data
+        if: success() || failure()
+        run: python verification/validation/bistatic/gui.py candidate results/gui
+      - name: Verify grid data and cross-file metadata compatibility
+        if: success() || failure()
+        run: |
+          python verification/validation/bistatic/test_bistatic_output.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/bistatic/test_batch_export.py --baseline-grim previous/tools/GHOST/ghost_backend/io/grim.py
+      - name: Run 134 retained distribution checks
+        if: success() || failure()
+        run: |
+          git -C baseline apply --ignore-space-change ../verification/validation/bistatic/sweep-tests.patch
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/bistatic/retained_suite.py baseline/tools/GHOST/tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/bistatic/test_result_curves.py -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-bistatic-results
+          path: |
+            results/**/*.json
+            results/gui/*.grim
+          retention-days: 14
