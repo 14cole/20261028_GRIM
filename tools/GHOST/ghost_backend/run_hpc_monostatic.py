@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """HPC monostatic 2-D RCS sweep (SLURM).
 
-Edit the parameters below and run:
+From the repository root, edit the configuration below and run:
 
-    python run_hpc_monostatic.py
+    cd tools/GHOST
+    python ghost_backend/run_hpc_monostatic.py
 
 The workflow, scheduling and worker machinery live in
 ghost_backend/hpc/twod_driver.py.
@@ -14,9 +15,9 @@ import sys
 # CONFIG -- the only section most users need to edit
 # ===============================================================================
 
-# Input geometry folders. Every *.geo file found under these paths
-# (recursively) is added to the sweep. Source folder is NOT injected into
-# output filenames -- the geometry filename is preserved verbatim.
+# Set the input folders to your FRD/OPN geometry collections. Each is searched
+# recursively; an empty folder is allowed. Relative paths below assume tools/GHOST
+# as the working directory. See RUN_PROFILES.md for a one-file example.
 FRD_DIR = "ghost_backend/geometry/geometries/FRD"
 OPN_DIR = "ghost_backend/geometry/geometries/OPN"
 
@@ -24,35 +25,34 @@ OPN_DIR = "ghost_backend/geometry/geometries/OPN"
 FREQUENCIES_GHZ = [2.0, 4.0, 6.0, 8.0, 10.0]
 AZIMUTHS_DEG    = [0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0]
 
-GEOMETRY_UNITS = "inches"         # "inches" | "meters"
-MESH_CERTIFICATION = True        # Recommended. False: Survey \u2014 mesh convergence not checked.
-ACCURACY_TARGET = "standard"     # "standard" | "tight"
+GEOMETRY_UNITS = "inches"        # "inches" | "meters"
 
-# --- Advanced numerical controls (recommended defaults below) ---------------
-FACTORIZATION = "automatic"      # automatic (default) | dense | compressed
-# Automatic picks dense LU below 10,000 unknowns when it fits the RAM budget and
-# compressed otherwise; dense and compressed stay fixed when chosen explicitly.
-# Dense 2D uses LU. Legacy "auto" remains an alias for dense; it is NOT Automatic.
-# "hierarchical" remains supported for saved profiles and diagnostic runs.
-MESH_STRATEGY = "adaptive"       # adaptive | local | global
-BASIS_ORDER = 1                   # 1 | 2 | 3; applies only to local/global meshes.
-# Adaptive owns polynomial order (typically P2/P3 certification). BASIS_ORDER
-# is ignored there. With certification off, adaptive runs one P1 reference mesh.
-MESH_GRADING = True               # Recommended: grade corners, ends and junctions.
+# Mesh workflow:
+#   Find converged mesh automatically: MESH_CERTIFICATION=True, MESH_STRATEGY="adaptive".
+#   Check specified mesh: True and "global" or "local"; compares two meshes at BASIS_ORDER.
+#   Solve specified mesh: False and "global" or "local"; one mesh per frequency at BASIS_ORDER.
+MESH_CERTIFICATION = True
+MESH_STRATEGY = "adaptive"       # "global": one controlling wavelength; "local": adjacent materials
+BASIS_ORDER = 1                  # 1 (linear), 2 (quadratic), 3 (cubic) on specified meshes
+MESH_GRADING = True              # grade corners, open ends and material junctions
+ACCURACY_TARGET = "standard"     # "standard" | "tight"; used for mesh comparisons
+
+# Solve specified mesh only. With both counts None, each primitive uses its saved N.
+# Set one positive count to override all primitives for this run. Keep the other None.
+PANELS_PER_WAVELENGTH = None     # e.g. 10, equivalent to N=-10
+PANELS_PER_PRIMITIVE = None      # e.g. 4 before optional corner grading
+ENFORCE_MESH_DENSITY = True      # False permits a coarser specified mesh
+
+# Linear solver, independent of the mesh workflow.
+FACTORIZATION = "automatic"     # "automatic" | "dense" | "compressed"
 
 # Output root. A new run_YYYYMMDD_HHMMSS/ subfolder is created inside.
 OUTPUT_DIR = "ghost_backend/results/rcs_runs"
 
 # --- How much of the cluster to use ----------------------------------------
-# N_NODES is the size of each sbatch job array, N_JOBS the number of separate
-# submissions (use more than one to spread across partitions or accounts).
-# Total parallelism is N_NODES x N_JOBS nodes.
-#
-# Unlike the previous round-robin scheme these are pure throughput knobs. Array
-# tasks are interchangeable and pull work from a shared claim directory, so
-# nothing is stranded if a task never starts, is canceled, or is preempted,
-# and raising N_NODES on a later submission simply adds capacity to a run that
-# is already going.
+# Each submission contains N_NODES one-node array tasks. At most N_NODES x
+# N_JOBS tasks can run concurrently, subject to ARRAY_THROTTLE and site limits.
+# Tasks share the work queue and claim geometry/frequency units as they finish.
 N_NODES = 1
 N_JOBS  = 1
 
@@ -86,21 +86,9 @@ MAX_WORKERS_PER_NODE = None       # Hard ceiling on concurrent solves per node.
                                   # None = one per allocated core. The memory
                                   # budget below is usually the binding
                                   # constraint, so this rarely needs setting.
-MAX_SOLVE_GB    = None            # Hard ceiling on ONE solve's estimated
-                                  # footprint, exported to the job as
-                                  # GHOST_MAX_SOLVE_GB. None = derive it from
-                                  # current available RAM (0.9 x available,
-                                  # with no minimum floor).
-                                  #
-                                  # Set it when you intend to run something
-                                  # very large. Detection needs a number it
-                                  # can trust: with MEM_PER_NODE = "0" SLURM
-                                  # reports 0, so the limit falls back to the
-                                  # cgroup or /proc/meminfo, and if neither is
-                                  # meaningful the ceiling collapses to 32 GB
-                                  # and a big solve is refused on a big node.
-                                  # Either set this, or give MEM_PER_NODE an
-                                  # explicit size like "750G".
+MAX_SOLVE_GB    = None            # Optional RAM ceiling in GiB for one solve.
+                                  # None uses the detected memory budget. Set an explicit
+                                  # site allocation with MEM_PER_NODE when needed.
 SLURM_MAIL_TYPE = None            # e.g. "END,FAIL"
 SLURM_MAIL_USER = None
 SLURM_EXTRA_SBATCH = []  # type: List[str]  # raw extra lines, e.g. "--constraint=intel"

@@ -33,6 +33,7 @@ If a thin-gap integration reports `|k|L > 3`, refine the two panels named in
 the diagnostic. Here `L` is the longer panel length and `k` is the wavenumber
 in the material being evaluated. In geometry mode, increase the affected
 primitives' panel counts. In global mode, increase `PANELS_PER_WAVELENGTH`.
+In primitive mode, increase `PANELS_PER_PRIMITIVE`.
 
 ## Direct mesh controls
 
@@ -46,31 +47,33 @@ MESH_GRADING = False
 FACTORIZATION = "compressed"
 ```
 
-This is a trial mesh, not a statement that twenty panels is converged.
+Compare a denser mesh before relying on the chosen density.
 
 | Mesh mode | What is solved |
 | --- | --- |
 | `global` | Replaces every segment's N with `-PANELS_PER_WAVELENGTH`. Uses the global controlling material wavelength, with applicable surface-wave sizing. |
+| `primitive` | Replaces every drawn primitive's N with the positive `PANELS_PER_PRIMITIVE`, before grading. |
 | `geometry` | Keeps the geometry's N settings. Uses global sizing for wavelength-based N. |
 | `certification_base` | Legacy preset: one initial coarsened P2 candidate when eligible, otherwise the P1 base mesh. |
 | `certification_fine` | Legacy preset: one initial coarsened P3 candidate when eligible, otherwise the P1 mesh at the certification policy's fine density (currently 1.5 times). |
 
 `PANELS_PER_WAVELENGTH` is a positive integer, used only in `global`.
-The presets choose their own basis; `BASIS_ORDER` applies to `global` and
-`geometry`. There are no selectable `fixed` or `local` mesh modes in this runner.
+`PANELS_PER_PRIMITIVE` is a positive integer, used only in `primitive`.
+The presets choose their own basis. `BASIS_ORDER` applies to all three manual modes. There are no selectable `fixed` or `local` mesh modes in this runner.
 
-Both `global` and `geometry` start from the same already-drawn segments and
-straight primitives. Neither merges or redraws them. Their difference is where
+The three manual modes start from the same already-drawn segments and
+straight primitives. All preserve the original primitives. They differ in where
 the subdivision settings come from:
 
 - `global` uses the script's `PANELS_PER_WAVELENGTH` everywhere, replacing the
   file's N values in the in-memory solve copy.
+- `primitive` applies `PANELS_PER_PRIMITIVE` to every drawn primitive at each frequency.
 - `geometry` preserves each segment's saved N: positive N means fixed panels
   per primitive, negative N means panels per wavelength, and N=0 means the
   backend's default density (currently 20). The script's
   `PANELS_PER_WAVELENGTH` is unused in this mode.
 
-Both use global material-wavelength sizing for wavelength-based counts, plus
+`global` and `geometry` use global material-wavelength sizing for wavelength-based counts, plus
 applicable surface-wave sizing. With the same basis and grading, `global` at
 10 panels per wavelength and `geometry` with every saved N=-10 produce the
 same mesh. `geometry` does not mean one panel per already-drawn primitive;
@@ -148,8 +151,7 @@ mesh convergence. The script performs none of these mesh comparisons for you.
 | `hierarchical` | Requests a hierarchical factor of a dense assembled matrix. Compresses off-diagonal structure; effectiveness depends on rank and geometry. Still needs dense assembly storage and performs residual checks/refinement. |
 | `compressed` | Exploratory script default. Uses the compressed assembly/operator path, avoiding the full dense system matrix. Useful when dense storage dominates; compression work and rank growth can make it slower on small or difficult cases. |
 
-For `automatic`, 10,000 forecast unknowns marks the preference change from Dense
-to Compressed. An explicit `dense` request keeps LU as systems grow. A launch
+For `automatic`, the preference depends on size, formulation, storage and memory admission; large nonlocal thin layers can still favor in-memory Dense. An explicit `dense` request keeps LU as systems grow. A launch
 override can enable hierarchical factors for 2D Dense, and the legacy `adaptive`
 planner can use recorded factor timings.
 

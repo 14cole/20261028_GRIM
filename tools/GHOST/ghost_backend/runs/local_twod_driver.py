@@ -27,7 +27,7 @@ from ghost_backend.execution.options import (
     AUTOMATIC_LU_PRECISION, AUTOMATIC_SOLVER_METHOD, current_options,
 )
 from ghost_backend.runs.execution import driver_execution, unit_execution
-from ghost_backend.runs.controls import DRIVER_CONTROL_DEFAULTS, run_control_summary
+from ghost_backend.runs.controls import DRIVER_CONTROL_DEFAULTS, driver_mesh_density, run_control_summary
 
 import json
 import math
@@ -243,7 +243,7 @@ def _solve_and_export_star(args: 'tuple') -> 'tuple':
         return ("err", traceback.format_exc(), "")
 
 
-def _plan(units, fine_factor, n_angles, records_out=None):
+def _plan(units, fine_factor, n_angles, records_out=None, *, mesh_density=None):
     """Share preparation across a geometry's frequencies and polarizations."""
     from ghost_backend.runs.batch import combine_channels
     grouped = {}
@@ -254,7 +254,7 @@ def _plan(units, fine_factor, n_angles, records_out=None):
         {geometry: sorted({float(u['frequency_ghz']) for u in group}) for geometry, group in grouped.items()},
         ['TM', 'TE'], _SETTINGS.GEOMETRY_UNITS, _MAX_PANELS, fine_factor=fine_factor,
         n_angles=n_angles, safety=_MEMORY_SAFETY, solver_method=AUTOMATIC_SOLVER_METHOD,
-        workers=_SETTINGS.PLANNING_WORKERS)
+        workers=_SETTINGS.PLANNING_WORKERS, mesh_density=mesh_density)
     for geometry, group in grouped.items():
         batch = batches[geometry]
         for unit in group:
@@ -332,6 +332,7 @@ def _freeze_runtime(run_dir):
 @driver_execution
 def main() -> 'None':
     frequencies, azimuths = _validate_config()
+    density = driver_mesh_density(_SETTINGS, current_options())
     if _SETTINGS.MAX_SOLVE_GB:
         # Read by the solver's own memory gate, in this process and every
         # forked worker.
@@ -379,7 +380,7 @@ def main() -> 'None':
     (results_dir / "OPN").mkdir()
     solver_config = {
         "geometry_units": _SETTINGS.GEOMETRY_UNITS,
-        "linear_solver": "dense_lu",
+        "linear_solver": current_options()["factorization"],
         "polarizations": list(OUTPUT_POLARIZATIONS),
         "max_panels": _MAX_PANELS,
         "blas_threads_per_worker": blas_threads,
@@ -388,6 +389,7 @@ def main() -> 'None':
         "lu_precision": AUTOMATIC_LU_PRECISION,
         "solver_method": AUTOMATIC_SOLVER_METHOD,
         "execution_options": current_options(),
+        **density,
         "mesh_certification": bool(_SETTINGS.MESH_CERTIFICATION),
     }
     manifest: 'Dict[str, Any]' = {
@@ -426,6 +428,7 @@ def main() -> 'None':
         "lu_precision": AUTOMATIC_LU_PRECISION,
         "solver_method": AUTOMATIC_SOLVER_METHOD,
         "execution_options": current_options(),
+        **density,
         "mesh_certification": bool(_SETTINGS.MESH_CERTIFICATION),
         "azimuths_deg": azimuths,
         "angular_grid_sha256": stable_json_fingerprint(
@@ -441,7 +444,7 @@ def main() -> 'None':
         float(mesh_policy["fine_factor"]) if _SETTINGS.MESH_CERTIFICATION else 1.0
     )
     planning_records = []
-    costs, peaks = _plan(units, fine_factor, len(azimuths), planning_records)
+    costs, peaks = _plan(units, fine_factor, len(azimuths), planning_records, mesh_density=density)
     # Sorted into a new list, never in place: `units` is the same object the
     # manifest holds, and reordering it after the run fingerprint was taken
     # would make the manifest on disk hash differently from what every
@@ -500,7 +503,7 @@ def main() -> 'None':
     print(f"  Azimuths      : {len(_SETTINGS.AZIMUTHS_DEG)}")
     print(f"  Units total   : {len(ordered)}  (geometry x frequency)")
     print(f"  Mesh check    : {'base + fine comparison' if _SETTINGS.MESH_CERTIFICATION else 'base only (no mesh comparison)'}")
-    print(f"  Run policy    : {run_control_summary(current_options(), _SETTINGS.MESH_CERTIFICATION)}")
+    print(f"  Run policy    : {run_control_summary(current_options(), _SETTINGS.MESH_CERTIFICATION, density)}")
     if _SETTINGS.MESH_STRATEGY == 'adaptive' and _SETTINGS.BASIS_ORDER != 1:
         print(f"  Order note    : requested P{_SETTINGS.BASIS_ORDER} is ignored; adaptive controls polynomial order.")
     print(f"  Workers       : {pool_size} of {cores} cpus  "

@@ -3,7 +3,7 @@ from copy import deepcopy
 import math
 
 
-MESH_MODES = ('global', 'geometry',
+MESH_MODES = ('global', 'geometry', 'primitive',
               'certification_base', 'certification_fine')
 
 
@@ -41,7 +41,7 @@ def geometry_with_segment_n(snapshot, n=None):
 def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification_base',
                             geometry_units='inches', material_base_dir=None,
                             factorization='compressed', ram_budget_gib=None,
-                            panels_per_wavelength=None,
+                            panels_per_wavelength=None, panels_per_primitive=None,
                             basis_order=None, mesh_grading=True,
                             execution_overrides=None):
     """Return an independent geometry, execution options, and selection record.
@@ -49,9 +49,9 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
     Base/fine refer to the initial candidates, not an accepted or subsequently
     refined certification result. Eligible inputs use the same coarsened P2/P3
     pair as certification. Other inputs retain its linear base/fine pair.
-    Global requires panels_per_wavelength.
-    Geometry mode preserves the file's N values. Global applies one
-    requested sizing value to all existing segments without changing primitives.
+    Global requires panels_per_wavelength; primitive requires panels_per_primitive.
+    Geometry mode preserves the file's N values. Global and primitive apply one
+    density setting to all drawn primitives.
     Manual modes never coarsen or change the requested basis order. All modes
     disable the explicit-N density floor; input and resource checks remain.
     """
@@ -75,12 +75,15 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
                                     mesh_strategy='global', basis_order=1,
                                     mesh_grading=mesh_grading, enforce_mesh_density=False,
                                     ram_budget_gib=ram_budget_gib))
-    if mesh_mode == 'global':
-        n = -_integer(panels_per_wavelength, 'panels_per_wavelength', positive=True)
-    else:
-        n = None
     if panels_per_wavelength is not None and mesh_mode != 'global':
         raise ValueError('panels_per_wavelength applies only to global mode.')
+    if panels_per_primitive is not None and mesh_mode != 'primitive':
+        raise ValueError('panels_per_primitive applies only to primitive mode.')
+    n = None
+    if mesh_mode == 'global':
+        n = -_integer(panels_per_wavelength, 'panels_per_wavelength', positive=True)
+    elif mesh_mode == 'primitive':
+        n = _integer(panels_per_primitive, 'panels_per_primitive', positive=True)
     presets = mesh_mode.startswith('certification_')
     if presets and basis_order is not None:
         raise ValueError('Certification presets choose their own basis; use a manual mode to select basis_order.')
@@ -92,6 +95,8 @@ def select_exploratory_mesh(snapshot, frequency_ghz, *, mesh_mode='certification
                   certification_performed=False, convergence_owner='user',
                   mesh_grading=mesh_grading, enforce_mesh_density=False,
                   panels_per_wavelength=panels_per_wavelength)
+    if panels_per_primitive is not None:
+        record['panels_per_primitive'] = panels_per_primitive
     if presets:
         _, _, materials, scale = prepare_geometry(
             candidate, material_base_dir, geometry_units)

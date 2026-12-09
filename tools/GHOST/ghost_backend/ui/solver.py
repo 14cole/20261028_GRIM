@@ -479,12 +479,8 @@ class _SolveWorker(QObject):
         self.solver_kind = str(solver_kind)
         from ghost_backend.bor.options import validate_options as validate_bor_options
         self.bor_options = validate_bor_options(bor_options or {})
-        setup = preflight_setup or {}
-        if 'panels_per_primitive' in setup or 'panels_per_wavelength' in setup:
-            from ghost_backend.runs.exploratory import geometry_with_segment_n
-            segment_n = (-setup['panels_per_wavelength'] if 'panels_per_wavelength' in setup
-                         else setup['panels_per_primitive'])
-            snapshot = geometry_with_segment_n(snapshot, segment_n)
+        from ghost_backend.runs.controls import specified_mesh_snapshot
+        snapshot = specified_mesh_snapshot(snapshot, preflight_setup or {})
         self.snapshot = snapshot
         self.source_path = source_path
         self.base_dir = base_dir

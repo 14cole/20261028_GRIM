@@ -7,11 +7,16 @@ DRIVER_CONTROL_DEFAULTS = {
     'MESH_STRATEGY': 'adaptive',
     'BASIS_ORDER': 1,
     'MESH_GRADING': True,
+    'ENFORCE_MESH_DENSITY': True,
+    'PANELS_PER_WAVELENGTH': None,
+    'PANELS_PER_PRIMITIVE': None,
 }
 CONTROL_FIELDS = {
     'FACTORIZATION': 'factorization', 'MESH_STRATEGY': 'mesh_strategy',
     'BASIS_ORDER': 'basis_order', 'MESH_GRADING': 'mesh_grading',
+    'ENFORCE_MESH_DENSITY': 'enforce_mesh_density',
 }
+DENSITY_FIELDS = ('panels_per_primitive', 'panels_per_wavelength')
 FACTORIZATION_LABELS = {
     'automatic': 'Automatic (recommended)',
     'compressed': 'Compressed (lower memory)',
@@ -27,7 +32,7 @@ DIAGNOSTIC_FACTORIZATION_LABELS = {
 def pop_density_override(controls):
     """Extract the optional single-mesh density without passing it to execution options."""
     density = {}
-    for field in ('panels_per_primitive', 'panels_per_wavelength'):
+    for field in DENSITY_FIELDS:
         count = controls.pop(field, None)
         if count is not None:
             if type(count) is not int or count < 1:
@@ -38,6 +43,34 @@ def pop_density_override(controls):
     return density
 
 
+def validate_density_workflow(density, options, mesh_certification):
+    """Apply the specified-mesh contract shared by interactive and batch runs."""
+    from ghost_backend.twod.constants import MIN_EXPLICIT_PANELS_PER_WAVELENGTH
+    if (density or not options['enforce_mesh_density']) and (
+            mesh_certification or options['mesh_strategy'] == 'adaptive'):
+        raise ValueError('The density override and optional density floor require Solve specified mesh.')
+    if ('panels_per_wavelength' in density and options['enforce_mesh_density']
+            and density['panels_per_wavelength'] < MIN_EXPLICIT_PANELS_PER_WAVELENGTH):
+        raise ValueError(f'Enter {MIN_EXPLICIT_PANELS_PER_WAVELENGTH} or more panels per wavelength '
+                         'while the minimum density is enabled.')
+
+
+def driver_mesh_density(settings, options):
+    density = pop_density_override({key: settings.get(key.upper()) for key in DENSITY_FIELDS})
+    validate_density_workflow(density, options, settings['MESH_CERTIFICATION'])
+    return density
+
+
+def specified_mesh_snapshot(snapshot, settings):
+    """Apply a run-only density override without mutating a cached or submitted geometry."""
+    from ghost_backend.runs.exploratory import geometry_with_segment_n
+    if 'panels_per_wavelength' in settings:
+        return geometry_with_segment_n(snapshot, -settings['panels_per_wavelength'])
+    if 'panels_per_primitive' in settings:
+        return geometry_with_segment_n(snapshot, settings['panels_per_primitive'])
+    return snapshot
+
+
 def run_control_options(controls=None, ram_budget_gib=None):
     """Normalize new run choices without rewriting existing saved profiles.
 
@@ -46,7 +79,7 @@ def run_control_options(controls=None, ram_budget_gib=None):
     the P1 reference path, so an ignored manual order must not change that run.
     """
     controls = {} if controls is None else dict(controls)
-    unknown = set(controls) - set(CONTROL_FIELDS.values()) - {'enforce_mesh_density'}
+    unknown = set(controls) - set(CONTROL_FIELDS.values())
     if unknown:
         raise ValueError('Unknown run control(s): ' + ', '.join(sorted(unknown)))
     options = validate_options(dict(automatic_options(ram_budget_gib), **controls))
@@ -57,7 +90,7 @@ def run_control_options(controls=None, ram_budget_gib=None):
     return options
 
 
-def run_control_summary(options, mesh_certification):
+def run_control_summary(options, mesh_certification, mesh_density=None):
     """Explain the selected policy, including the uncertified survey path."""
     mode = options['factorization']
     factor = FACTORIZATION_LABELS.get(mode, DIAGNOSTIC_FACTORIZATION_LABELS.get(mode, 'Dense'))
@@ -72,5 +105,12 @@ def run_control_summary(options, mesh_certification):
     workflow = ('Find converged mesh automatically' if mesh_certification and mesh == 'adaptive' else
                 'Check specified mesh' if mesh_certification else
                 'Solve specified mesh — mesh convergence not checked')
-    return ('Linear solver: {}. Mesh: {}. Corner grading: {}. Workflow: {}.'.format(
+    summary = ('Linear solver: {}. Mesh: {}. Corner grading: {}. Workflow: {}.'.format(
         factor, mesh_label, 'On' if options['mesh_grading'] else 'Off', workflow))
+    if not mesh_certification and mesh != 'adaptive':
+        source = 'geometry N'
+        for field, count in (mesh_density or {}).items():
+            source = f'{count} {field.replace("_", " ")}'
+        floor = 'on' if options['enforce_mesh_density'] else 'off'
+        summary += f' Density: {source}. Minimum density: {floor}.'
+    return summary
