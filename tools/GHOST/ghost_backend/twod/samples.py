@@ -5,8 +5,11 @@ can opt into column storage; iteration/indexing then materializes one independen
 row dictionary at a time. Complex amplitudes and all numeric columns remain
 float64. No field is recomputed, rounded, or omitted.
 """
+import cmath
+import math
 from bisect import bisect_right
 from collections.abc import Sequence
+from itertools import repeat
 from contextlib import contextmanager
 import operator
 import numpy as np
@@ -29,8 +32,39 @@ def compact_samples_enabled():
     return bool(_COMPACT.get())
 
 
+# Existing solve allowance for the row, grid lookup and output work per sample.
+BISTATIC_ROW_ALLOWANCE_BYTES = 1024
+
+
+def bistatic_grid_bytes(incidences, observations, frequencies=1):
+    """Single-channel result rows plus intermediate far-field arrays."""
+    return incidences * observations * (BISTATIC_ROW_ALLOWANCE_BYTES * frequencies + 64)
+
+
 def sample_buffer(count, fields=FIELDS):
     return SampleTable(None, 0, capacity=count, fields=fields) if _COMPACT.get() else []
+
+
+def append_bistatic_cut(target, frequency, incidence, observations, widths, widths_db, amplitudes, residual):
+    """Store a receiver sweep in request order, preserving the scalar phase convention."""
+    count = len(observations)
+    phase = np.fromiter((math.degrees(cmath.phase(z)) for z in amplitudes), float, count=count)
+    columns = dict(frequency_ghz=frequency, theta_inc_deg=incidence, theta_scat_deg=observations,
+                   rcs_linear=widths, rcs_db=widths_db, rcs_amp_real=amplitudes.real,
+                   rcs_amp_imag=amplitudes.imag, rcs_amp_phase_deg=phase, linear_residual=residual)
+    if isinstance(target, SampleTable):
+        start = len(target)
+        stop = start + count
+        if stop > target.capacity:
+            raise ValueError('Sample buffer exceeded the requested grid.')
+        block = target.data[start:stop]
+        for index, field in enumerate(target.fields):
+            block[:, index] = columns[field]
+        target.count = stop
+    else:
+        values = [repeat(float(value), count) if np.isscalar(value) else np.asarray(value).tolist()
+                  for value in columns.values()]
+        target.extend(dict(zip(columns, row)) for row in zip(*values))
 
 
 class SampleTable(Sequence):

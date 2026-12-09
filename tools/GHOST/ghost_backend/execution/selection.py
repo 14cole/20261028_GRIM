@@ -61,6 +61,71 @@ def select_backend(arguments, options, certified=False, checkpoint=None):
         return _select_backend(arguments, options, certified, checkpoint)
 
 
+def select_bistatic_backend(arguments, options, certified=False, *, compact_output=None, write_recovery=False):
+    """Price a bistatic frequency worker on its actual Dense meshes and receiver grid."""
+    from ghost_backend.execution.options import validate_for_run
+    from ghost_backend.twod.samples import (
+        BISTATIC_ROW_ALLOWANCE_BYTES, FIELDS, bistatic_grid_bytes, compact_samples_enabled,
+    )
+    options = validate_for_run(options, scattering='bistatic')
+    incident = arguments['incidence_angles_deg']
+    observed = arguments['observation_angles_deg']
+    if incident is None or not len(incident):
+        raise ValueError('At least one incidence angle is required.')
+    if observed is None or not len(observed):
+        raise ValueError('At least one observation angle is required.')
+    incident = [float(angle) for angle in incident]
+    if any(not math.isfinite(float(angle)) for angle in observed):
+        raise ValueError('Observation angles must all be finite.')
+    # Only incidence directions require solves. The global P1 mesh, materials,
+    # base/fine construction, Dense residual storage and CPU grants use the same
+    # forecast as the other 2-D entry points.
+    frequencies = [float(frequency) for frequency in arguments['frequencies_ghz']]
+    forecast = select_backend(dict(arguments, elevations_deg=incident, frequencies_ghz=frequencies),
+                              options, certified)
+    points = len(incident) * len(observed)
+    grid = bistatic_grid_bytes(len(incident), len(observed))
+    if compact_output is None:
+        compact_output = compact_samples_enabled()
+    sample_bytes = 8 * len(FIELDS) if compact_output else BISTATIC_ROW_ALLOWANCE_BYTES
+    channel = points * sample_bytes
+    # Publication follows the solves with no live LU. Recovery stages one
+    # payload per incidence. Both channels' per-sample diagnostics are shared
+    # JSON, encoded as wide Unicode by NumPy and copied to the zip writer.
+    # Budget six KiB per pair for those buffers and the numerical fields,
+    # and eight KiB per staged file for the Python payload/array headers.
+    publication = (6 * 1024 * points + 8 * 1024 * len(incident)) if write_recovery else 0
+    candidate = forecast['candidates']['dense']
+    for mesh in forecast['meshes']:
+        fine = mesh['phase'] == 'fine'
+        # HH holds the completed VV channel, and both base channels remain live
+        # on the refined mesh. Plain-list certification additionally compares
+        # and rekeys both channels in Python rather than using compact columns.
+        retained_channels = int(mesh['polarization'] == 'TM') + (2 if fine else 0)
+        grid_bytes = grid + retained_channels * channel
+        plan = mesh['backend_memory_plans']['dense']
+        peak = mesh['dense_peak_gib'] + grid_bytes / 1024**3
+        if fine and not compact_output:
+            peak = max(peak, 6 * channel / 1024**3)
+        if publication:
+            peak = max(peak, (plan.get('process_geometry_bytes', 0) + publication) / 1024**3)
+        mesh.update(bistatic_grid_bytes=grid_bytes, bistatic_publication_bytes=publication, dense_peak_gib=peak)
+        mesh['backend_peak_gib']['dense'] = peak
+        if plan.get('paired_worker_reservation_bytes'):
+            plan['paired_worker_reservation_bytes'] += math.ceil(
+                grid_bytes / (1. - plan['selection_margin_fraction']))
+        # The same matrix-vector work unit as the RHS prior, now for the
+        # incidence by observation projection of the solved densities.
+        _, blas = work_threads(mesh['unknowns'], options)
+        candidate['cost'] += 2e-10 * mesh['resources']['nodes'] * points / blas
+    candidate['peak_gb'] = max(mesh['dense_peak_gib'] for mesh in forecast['meshes'])
+    forecast.update(requested='dense', dense_peak_gib=candidate['peak_gb'])
+    ranking = {}
+    rank_forecast(forecast, forecast['admission_budget_gib'], diagnostics=ranking)
+    forecast.update(ranking=ranking, reason=ranking_reason(ranking))
+    return forecast
+
+
 def dense_retry_selection(arguments, options):
     """Reprice this mesh after the sole admitted Compressed candidate failed."""
     forecast = select_backend(arguments, dict(options, factorization='automatic'), certified=False)
@@ -102,6 +167,8 @@ def _select_backend(arguments, options, certified=False, checkpoint=None):
         raise InterruptedError('Backend planning canceled.')
     fields = ('geometry_snapshot', 'frequencies_ghz', 'elevations_deg', 'polarization')
     inputs = {key: arguments[key] for key in fields if key in arguments}
+    if 'observation_angles_deg' in arguments:
+        inputs['scattering'] = 'bistatic'
     inputs.update(geometry_units=arguments.get('geometry_units', 'inches'),
                   material_base_dir=arguments.get('material_base_dir'),
                   max_panels=arguments.get('max_panels', s.MAX_PANELS_DEFAULT),
@@ -302,7 +369,9 @@ def _forecast_backend(arguments, options, certified=False, checkpoint=None, reso
     from ghost_backend.twod.adaptive_geometry import candidate_meshes
     factor = validate_mesh_convergence_policy(arguments.get('mesh_convergence_policy'))['fine_factor'] if certified else 1.
     records = []
-    candidates={m:dict(cost=0.,peak_gb=0.) for m in BACKENDS}
+    bistatic = 'observation_angles_deg' in arguments
+    modes = ('dense',) if bistatic else BACKENDS
+    candidates={m:dict(cost=0.,peak_gb=0.) for m in modes}
     exclusions={}
     dense = dict(validate_options(options), factorization='dense')
     with execution_scope(dense):
@@ -345,14 +414,14 @@ def _forecast_backend(arguments, options, certified=False, checkpoint=None, reso
                             # channel's panel-order material records follow its saved permutation.
                             mesh, coupled = thin_mesh, infos
                         mesh, coupled, layer = s._prepare_formulation_mesh(mesh, coupled, materials, freq)
-                        if layer is not None:
+                        if layer is not None and not bistatic:
                             thin_mesh = mesh
                         resources = s._dense_formulation_resources(mesh, coupled, pol, layer, sample_compression=False)
                         if resource_records is not None:
                             resource_records.append((dict(resources), dict(mesh_options)))
                         peaks={}
                         plans={}
-                        for mode in BACKENDS:
+                        for mode in modes:
                             with execution_scope(dict(dense,factorization=mode)):
                                 measured=dict(resources)
                                 peaks[mode]=s._estimate_memory_gb(resources['nodes'], False,

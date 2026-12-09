@@ -1,5 +1,6 @@
 """Join verified single-frequency exports without retaining a whole field grid."""
 import base64
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -87,7 +88,16 @@ def _inputs_file(run, path):
         stream.write('}}')
 
 
-def join_frequency_files(paths, output, result, run, workspace):
+def _write_run_metadata(archive, paths, result, run, workspace):
+    metadata = workspace/'metadata.utf32'
+    _metadata_file(paths, result, metadata, run.manifest['solver_kind'] == 'bor')
+    _write_text_file(archive, 'solver_metadata_json', metadata)
+    inputs = workspace/'inputs.utf32'
+    _inputs_file(run, inputs)
+    _write_text_file(archive, 'recovery_inputs_json', inputs)
+
+
+def join_frequency_files(paths, output, result, run, workspace, *, metadata_archive=None):
     """Stream frequency planes into Fortran-order NPY entries inside GRIM."""
     with np.load(paths[0], allow_pickle=False) as data:
         keys = data.files
@@ -124,12 +134,12 @@ def join_frequency_files(paths, output, result, run, workspace):
         declared['frequencies_ghz'] = frequencies
         reference['requested_radar_grid_json'] = np.asarray(json.dumps(
             declared, sort_keys=True, separators=(',', ':')))
-    metadata=workspace/'metadata.utf32'
-    _metadata_file(paths,result,metadata,run.manifest['solver_kind']=='bor')
-    inputs=workspace/'inputs.utf32'
-    _inputs_file(run,inputs)
-    with open(output,'wb') as handle:
-        with zipfile.ZipFile(handle,'w',compression=zipfile.ZIP_DEFLATED,allowZip64=True) as archive:
+    with open(output,'w+b') as handle:
+        if metadata_archive is not None:
+            with metadata_archive.open('rb') as source:
+                shutil.copyfileobj(source, handle, 1024*1024)
+        mode = 'w' if metadata_archive is None else 'a'
+        with zipfile.ZipFile(handle,mode,compression=zipfile.ZIP_DEFLATED,allowZip64=True) as archive:
             for key,value in reference.items():
                 _write_array(archive,key,np.asarray(frequencies,dtype=value.dtype) if key=='frequencies' else value)
             for key,(shape,dtype) in grids.items():
@@ -147,8 +157,8 @@ def join_frequency_files(paths, output, result, run, workspace):
                                 grid=values[key]
                                 plane=grid[:,:,0,polarization] if axis==2 else grid[:,0]
                                 stream.write(plane.tobytes(order='F'))
-            _write_text_file(archive,'solver_metadata_json',metadata)
-            _write_text_file(archive,'recovery_inputs_json',inputs)
+            if metadata_archive is None:
+                _write_run_metadata(archive, paths, result, run, workspace)
         handle.flush();os.fsync(handle.fileno())
     # CRC validation streams each member; checking headers avoids loading the
     # combined grids back into RAM just to verify their shapes.
@@ -164,7 +174,7 @@ def join_frequency_files(paths, output, result, run, workspace):
                 raise IOError('Final GRIM array header mismatch: '+key)
 
 
-def export_run(result, output_paths, export_frequency):
+def export_run(result, output_paths, export_frequency=None, *, source_path='', history='', context=None):
     """Export this run only, transactionally, then record verified final files."""
     from ghost_backend.geometry.io import AtomicFileTransaction
     run=RecoveryRun.open(result['_recovery_run'])
@@ -181,6 +191,10 @@ def export_run(result, output_paths, export_frequency):
     work.mkdir()
     transaction=AtomicFileTransaction()
     try:
+        standard_writer = export_frequency is None
+        if standard_writer:
+            from ghost_backend.io.solver_export import export_solver_result
+            export_frequency = partial(export_solver_result, source_path=source_path, history=history, context=context)
         parts=[]
         for index,frequency in enumerate(frequencies):
             single=run.load(frequency)
@@ -189,10 +203,18 @@ def export_run(result, output_paths, export_frequency):
                 raise ValueError('Frequency exports do not share the same incidence files.')
             parts.append(paths)
             del single
+        join_options = {}
+        if standard_writer and len(output_paths) > 1 and result.get('scattering_mode') == 'bistatic':
+            # The standard bistatic writer includes identical all-incidence
+            # diagnostics in each cut. A custom writer can supply distinct ones.
+            shared = work/'shared_metadata.zip'
+            with zipfile.ZipFile(shared, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                _write_run_metadata(archive, [paths[0] for paths in parts], result, run, work)
+            join_options['metadata_archive'] = shared
         records=[]
         for index,output in enumerate(output_paths):
             joined=work/('joined_{:06d}.grim'.format(index))
-            join_frequency_files([p[index] for p in parts],joined,result,run,work)
+            join_frequency_files([p[index] for p in parts],joined,result,run,work, **join_options)
             transaction.stage_copy(joined,output)
             records.append(dict(path=str(Path(output).resolve()),sha256=sha(joined)))
         transaction.publish()

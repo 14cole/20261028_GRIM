@@ -15,6 +15,8 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from concurrent.futures.process import BrokenProcessPool
+from contextlib import nullcontext
+from functools import partial
 
 
 WORKER_GIB = .5
@@ -25,8 +27,10 @@ AUTO_MIN_COST = 8.
 AUTO_MIN_BOR_COST = 1.
 _STOP = None
 _PROGRESS = None
+_BISTATIC_SOLVERS = ('solve_bistatic_rcs_2d', 'solve_bistatic_rcs_2d_survey',
+                     'solve_bistatic_rcs_2d_certified')
 _ALLOWED_SOLVERS = ('solve_monostatic_rcs_2d', 'solve_monostatic_rcs_2d_survey',
-                    'solve_monostatic_rcs_2d_certified')
+                    'solve_monostatic_rcs_2d_certified') + _BISTATIC_SOLVERS
 _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
                 'solve_monostatic_rcs_bor_certified')
 
@@ -78,7 +82,8 @@ def _compute(payload):
     if not is_bor and 'angle_batch_size' in payload:
         worker_options = dict(worker_options, angle_batch_size=min(
             int(worker_options.get('angle_batch_size', 256)), payload['angle_batch_size']))
-    with preparation_scope(), sweep_mesh_scope(payload['frequencies']), compact_samples(), \
+    storage = compact_samples() if payload.get('compact_samples', True) else nullcontext()
+    with preparation_scope(), sweep_mesh_scope(payload['frequencies']), storage, \
             linear_precision(payload['precision']), \
             execution_scope(worker_options, limit_blas=True,
                             assembly_threads=payload['cpus'], memory_budget_gib=payload['memory_gib']), \
@@ -148,10 +153,14 @@ def _plan_bor(arguments, options, certified, frequencies, workers, budget, cores
     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
 
 
-def _plan(arguments, options, certified, frequencies, workers, budget, cores):
+def _plan(arguments, options, certified, frequencies, workers, budget, cores, *, bistatic_options=None):
     from ghost_backend.compressed.tile_processes import without_tile_processes
     from ghost_backend.execution.options import execution_scope
-    from ghost_backend.execution.selection import select_backend
+    if bistatic_options is None:
+        from ghost_backend.execution.selection import select_backend as forecast
+    else:
+        from ghost_backend.execution.selection import select_bistatic_backend
+        forecast = partial(select_bistatic_backend, **bistatic_options)
     cpus = max(1, cores // workers)
     records = []
     for frequency in frequencies:
@@ -159,11 +168,18 @@ def _plan(arguments, options, certified, frequencies, workers, budget, cores):
             # _initialize disables nested tile processes in every frequency worker.
             # Parent retries re-enter the solver after this scoped forecast ends.
             with without_tile_processes(), execution_scope(options, assembly_threads=cpus, memory_budget_gib=budget):
-                selection = select_backend(dict(arguments, frequencies_ghz=[frequency]), options, certified)
+                selection = forecast(dict(arguments, frequencies_ghz=[frequency]), options, certified)
         except MemoryError:
             # A large high-frequency unit must not prevent two smaller ones
             # from sharing the machine. The parent retries omitted units with
             # its full reservation after the worker pool has been released.
+            continue
+        except ValueError:
+            if bistatic_options is None:
+                raise
+            # A panel or material limit can be valid at one frequency and
+            # invalid at another. Let the actual solve report the error in
+            # request order after completed frequencies have been saved.
             continue
         mode = options['factorization']
         mode = selection['selected'] if mode in ('adaptive', 'automatic') else ('compressed' if mode == 'compressed' else 'dense')
@@ -287,10 +303,19 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     from ghost_backend.execution.options import blas_core_budget, fresh_cpu_budget, process_pool_width, validate_options
     from ghost_backend.linalg.residual_spool import DenseScratchCapacityError
     is_bor = name in _BOR_SOLVERS
+    is_bistatic = name in _BISTATIC_SOLVERS
     if is_bor:
         from ghost_backend.bor.options import validate_options
     from ghost_backend.twod.checkpoints import _retained_bytes
     options = validate_options(options)
+    if is_bistatic:
+        from ghost_backend.linalg.refined_lu import requested_precision
+        from ghost_backend.twod.solver import _requested_dense_backend
+        # This forecast covers fresh CPU Dense double-precision jobs. Other
+        # execution paths retain the sequential solver's admission and behavior.
+        if (store is not None or precision != 'double' or requested_precision() != 'double'
+                or options['factorization'] != 'dense' or _requested_dense_backend()[0] != 'cpu'):
+            return None
     # BoR permits duplicate requested frequencies: solve each once, then the
     # checkpoint merger restores every occurrence in the requested grid.
     frequencies = list(dict.fromkeys(arguments['frequencies_ghz']))
@@ -318,6 +343,13 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                       else min(64*1024**2, max(0., budget)*1024**3*.02))
     planner = _plan_bor if is_bor else _plan
     planning = {'output_frequency_count': 1} if is_bor and recovery_directory is not None else {}
+    if is_bistatic:
+        from ghost_backend.twod.samples import compact_samples_enabled
+        # In-memory Python callers can request ordinary row dictionaries.
+        # Returning their native representation also lets the parent price
+        # the retained rows before launching another wave or merging results.
+        planning = {'bistatic_options': dict(compact_output=recovery_directory is not None or compact_samples_enabled(),
+                                             write_recovery=recovery_directory is not None)}
     minimum_cost = AUTO_MIN_BOR_COST if is_bor else AUTO_MIN_COST
     abort = arguments.get('abort_event')
     # Probe the widest pool first. On large hosts, bisect the width range
@@ -421,6 +453,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                                options=options, precision=precision,
                                directory=None if fresh else str(directory),
                                identity=None if fresh else store.identity, certified=certified)
+                if is_bistatic:
+                    payload['compact_samples'] = planning['bistatic_options']['compact_output']
                 if recovery_directory is not None:
                     payload['recovery_directory'] = str(recovery_directory)
                 # Workers import only the backend, never replay a GUI __main__.

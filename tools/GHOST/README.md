@@ -48,6 +48,14 @@ frequency and angle grid. Use **Save .grim after solving** or **Export Last Resu
 If you cancel after a frequency finishes, its curves stay on screen. Use
 **Advanced → Recover Completed Run** to open or export the saved partial result.
 
+For a 2D bistatic pattern, set **Scattering** to **Bistatic**. Choose the incident
+azimuths, then choose **List** or **Range** under **Observation azimuth (°)**.
+For example, an incidence of 0° and an observation range from 0° to 180° in
+1° steps gives 181 receiver directions per polarization. Each incidence shares
+its solved fields across all receiver directions. On a multi-frequency sweep,
+GHOST can run eligible frequencies together within the CPU, RAM, and scratch
+budgets.
+
 Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
 - **Solve specified mesh** runs one mesh per frequency. For a manual 2D
