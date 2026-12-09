@@ -1,0 +1,60 @@
+name: Segment name display on Windows
+on:
+  push:
+    branches: [verification/segment-name-windows]
+    paths:
+      - .github/workflows/segment-names.yml
+      - validation/segment-names/**
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: verification
+          sparse-checkout: validation/segment-names
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: old
+          ref: 3ab69f9188a439b284bccffc3178ffacabf77694
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: d84a2894f3a2d723aa0080f18ac85342a6a5bc0f
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: regression
+          sparse-checkout: |
+            airfoil.geo
+            tools/GHOST/tests
+          sparse-checkout-cone-mode: false
+          ref: 5ab08c57ffbaf6c2025c7a111a20469b0d841cd8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install distribution dependencies
+        run: python -m pip install -r candidate/requirements.txt
+      - name: Reproduce wrapped label and verify geometry roundtrip on original release
+        run: python verification/validation/segment-names/display.py old original
+      - name: Verify full segment label, editor behavior, save and reopen on the proposed fix
+        run: python verification/validation/segment-names/display.py candidate corrected
+      - name: Run existing geometry regressions against candidate
+        run: |
+          $env:PYTHONPATH = (Resolve-Path candidate).Path + ';' + (Resolve-Path candidate/tools/GHOST).Path
+          $env:GHOST_BACKEND_PATH = (Resolve-Path candidate/tools/GHOST/ghost_backend).Path
+          python -m unittest discover -v -s regression/tools/GHOST/tests -p test_geometry_*.py
