@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 from ghost_backend.geometry.materials import (
-    METERS_PER_INCH,
     segment_type_options,
     show_material_guide,
     choose_thin_layer,
@@ -765,7 +764,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if title_prefix == "IBCS/Resistances":
 
 
-            headers = ["Flag", "Model / CSV", "R / d (in)", "X / material", "R_end", "X_end"]
+            headers = ["Flag", "Model / CSV", "R / d", "X / material", "R_end", "X_end"]
             col_count = len(headers)
         elif title_prefix == "Dielectrics":
             col_count = 5
@@ -799,21 +798,13 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
 
             if title_prefix == "IBCS/Resistances":
+                self._update_thickness_header()
                 for r, tokens in enumerate(rows):
                     if len(tokens) < 2 or is_tabulated_row(tokens):
                         continue
                     if str(tokens[1]).lower() == "thin_dielectric":
-                        item = table.item(r, 2)
-                        try:
-                            shown = format(float(tokens[2]) / METERS_PER_INCH, ".12g")
-                        except (ValueError, OverflowError):
-                            shown = tokens[2]
-                        item.setText(shown)
-                        table.setColumnWidth(2, max(table.columnWidth(2), table.fontMetrics().horizontalAdvance(shown) + 16))
-
-
-                        item.setData(Qt.UserRole, (shown, tokens[2]))
-                        item.setToolTip("Physical layer thickness in inches")
+                        table.setColumnWidth(2, max(table.columnWidth(2), table.fontMetrics().horizontalAdvance(tokens[2]) + 16))
+                        table.item(r, 2).setToolTip("Physical layer thickness in the selected geometry units")
                         table.item(r, 3).setToolTip("Flag in the Dielectrics table (epsilon and mu)")
                         continue
                     self._install_ibc_kind_combo(table, r, tokens[1])
@@ -821,6 +812,12 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             table.blockSignals(False)
 
         label.setText(f"{'Surface materials (IBC / sheets)' if title_prefix == 'IBCS/Resistances' else title_prefix} (n={len(rows)})")
+
+    def _update_thickness_header(self):
+        header = self.table_ibc.horizontalHeaderItem(2)
+        if header is not None:
+            header.setText(f"R / d ({self._geometry_unit_label()})")
+            header.setToolTip(f"Impedance rows show resistance in ohms. Thin dielectric rows show thickness in {self.geometry_units()}.")
 
     def _install_ibc_kind_combo(self, table: 'QTableWidget', row: 'int', current_kind: 'str') -> 'None':
         cb = ScrollSafeComboBox()
@@ -919,6 +916,8 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 self._apply_neg_mat_editability(row, type_val)
         finally:
             self._populating = was_populating
+        if self._selected_row is not None:
+            self._update_status_label(self._selected_row)
 
     def _on_segment_combo_changed(self, row: 'int', prop_index: 'int', combo: 'QComboBox') -> 'None':
         if self._populating:
@@ -987,7 +986,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if not options:
             QMessageBox.information(self, "Thin layer material", "Add a dielectric material (epsilon and mu) first.")
             return
-        row = choose_thin_layer(self, options)
+        row = choose_thin_layer(self, options, self._geometry_unit_label())
         if row is None:
             return
         current = self._read_small_table(self.table_ibc)
@@ -2066,10 +2065,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if kind == "thin_dielectric":
             row = info["raw"]
             try:
-                thickness_in = float(row[2]) / METERS_PER_INCH
+                thickness = float(row[2])
             except (ValueError, IndexError):
                 return f"{base} | malformed thin layer"
-            return f"{base}  |  thin layer {thickness_in:.6g} in, dielectric {row[3]}" if len(row) == 4 else f"{base} | malformed thin layer"
+            return f"{base}  |  thin layer {thickness:.6g} {self._geometry_unit_label()}, dielectric {row[3]}" if len(row) == 4 else f"{base} | malformed thin layer"
         if kind == "tabulated":
             return (
                 f"{base}  |  IBC {ibc} -> tabulated "
@@ -2449,16 +2448,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 tokens.append(val)
             while tokens and tokens[-1] == "":
                 tokens.pop()
-            if table is self.table_ibc and len(tokens) >= 3 and tokens[1].lower() == "thin_dielectric":
-                item = table.item(r, 2)
-                saved = item.data(Qt.UserRole) if item is not None else None
-                if saved is not None and tokens[2] == saved[0]:
-                    tokens[2] = saved[1]
-                else:
-                    try:
-                        tokens[2] = format(float(tokens[2]) * METERS_PER_INCH, ".17g")
-                    except (ValueError, OverflowError):
-                        pass
             if tokens:
                 rows.append(tokens)
         return rows

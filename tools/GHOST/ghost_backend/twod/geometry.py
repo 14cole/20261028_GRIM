@@ -274,7 +274,10 @@ class MaterialLibrary:
         ibcs_entries: 'List[List[str]]',
         dielectric_entries: 'List[List[str]]',
         base_dir: 'str',
+        *,
+        meters_scale: float = 1.0,
     ) -> "MaterialLibrary":
+        """Read material rows, converting thin-layer thickness from drawing units to meters."""
         impedance_models: 'Dict[int, Union[complex, ComplexTable]]' = {}
         dielectric_models: 'Dict[int, Union[Tuple[complex, complex], MediumTable]]' = {}
         seen_impedance_flags: 'Set[int]' = set()
@@ -290,7 +293,7 @@ class MaterialLibrary:
                 raise ValueError(f"Duplicate IBC material flag {flag}.")
             seen_impedance_flags.add(flag)
             if len(row) > 1 and str(row[1]).lower() == "thin_dielectric":
-                impedance_models[flag] = ThinLayerDefinition.from_row(row)
+                impedance_models[flag] = ThinLayerDefinition.from_row(row, meters_scale=meters_scale)
                 continue
             if len(row) == 2:
                 filename = material_filename_from_row(row)
@@ -1538,7 +1541,7 @@ def validate_geometry_snapshot_for_solver(
 
 
     if material_library is None:
-        MaterialLibrary.from_entries(ibc_rows, diel_rows, base_dir)
+        MaterialLibrary.from_entries(ibc_rows, diel_rows, base_dir, meters_scale=meters_scale)
 
     warnings: 'List[str]' = []
     primitives: 'List[Tuple[int, int, str, Tuple[float, float], Tuple[float, float]]]' = []

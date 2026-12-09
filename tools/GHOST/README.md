@@ -43,10 +43,10 @@ On the Solver tab, choose the geometry, units, solver, and scattering mode in
 **Model**. Set frequencies and angles in **Sweep**, choose the file destination
 in **Output**, and press **Run Solver**. Each completed frequency adds its curves
 to the plot. The counter beside the progress bar shows how many frequencies have
-finished and stays visible after the run. The full results table and export are
-available when the sweep finishes. If you cancel after a frequency finishes, its
-curves stay on screen. Use **Advanced → Recover Completed Run** to open or export
-the saved partial result.
+finished and stays visible after the run. The `.grim` export contains the full
+frequency and angle grid. Use **Save .grim after solving** or **Export Last Result**.
+If you cancel after a frequency finishes, its curves stay on screen. Use
+**Advanced → Recover Completed Run** to open or export the saved partial result.
 
 Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
@@ -243,6 +243,9 @@ separately from resident RAM. These samples include other concurrent work and
 are not an exclusive allocation peak.
 
 ## Thin-layer and reactive-sheet qualification
+
+Enter thin-layer thickness in the drawing’s geometry units (inches or meters).
+For example, a 20 mil film uses `0.020` in an inch drawing.
 
 The 2-D thin-dielectric model is a first-order thickness approximation. Along
 with thickness and curvature checks, it compares local reflection/transmission

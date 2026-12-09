@@ -10,7 +10,6 @@ import re
 import threading
 from collections import Counter
 from datetime import datetime
-from itertools import groupby
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -21,7 +20,7 @@ try:
     from PySide6.QtGui import QColor
     from PySide6.QtWidgets import (
         QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
-        QLineEdit, QMessageBox, QPushButton, QSplitter, QTableView,
+        QLineEdit, QMessageBox, QPushButton, QSplitter,
         QVBoxLayout, QWidget, QCheckBox,
         QProgressBar, QSizePolicy, QToolButton, QScrollArea, QFrame,
     )
@@ -32,7 +31,7 @@ except ImportError:
     from PySide2.QtGui import QColor  # type: ignore
     from PySide2.QtWidgets import (  # type: ignore
         QFileDialog, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
-        QLineEdit, QMessageBox, QPushButton, QSplitter, QTableView,
+        QLineEdit, QMessageBox, QPushButton, QSplitter,
         QVBoxLayout, QWidget, QCheckBox,
         QProgressBar, QSizePolicy, QToolButton, QScrollArea, QFrame,
     )
@@ -55,7 +54,6 @@ from ghost_backend.geometry.io import (
 from ghost_backend.io.grim import (
     _ensure_grim_ext,
     _suffix_for_incidence,
-    compute_dbke_from_linear,
 )
 from ghost_backend.twod.solver import (
     solve_monostatic_rcs_2d_certified,
@@ -73,7 +71,7 @@ from ghost_backend.runs.quality import (
     solver_report_text,
     specified_mesh_lines,
 )
-from ghost_backend.ui.result_table import ResultRows, SolverResultsTableModel, plot_groups
+from ghost_backend.ui.result_curves import frequency_curves, result_plot_data
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
 
 _LOGGER = logging.getLogger(__name__)
@@ -104,7 +102,7 @@ def _result_kind(result: 'Dict[str, Any]') -> 'str':
 def _planned_export_paths(
     result: 'Dict[str, Any]',
     output_path: 'str',
-    rows=None,
+    axes=None,
 ) -> 'List[str]':
     """Return every path a solver result will publish before writing it."""
 
@@ -112,17 +110,9 @@ def _planned_export_paths(
     mode = str(result.get("scattering_mode", "monostatic")).strip().lower()
     if mode != "bistatic":
         return [root]
-    if rows is None:
-        rows = _result_rows(result)
-    incidence_set = set()
-    for incidence in rows.values_for_export("theta_inc_deg", math.nan):
-        try:
-            value = float(incidence)
-        except (TypeError, ValueError):
-            continue
-        if math.isfinite(value):
-            incidence_set.add(value)
-    incidence_values = sorted(incidence_set)
+    if axes is None:
+        _, axes = result_plot_data(result, _result_kind(result), include_curves=False)
+    incidence_values = sorted(axes["theta_inc_deg"])
     if not incidence_values:
         raise ValueError("The bistatic result has no finite incidence angles.")
     root_no_ext = root[:-5]
@@ -132,41 +122,15 @@ def _planned_export_paths(
     ]
 
 
-def _finite_unique_count(
-    rows: 'List[Dict[str, Any]]',
-    key: 'str',
-) -> 'int':
-    if isinstance(rows, ResultRows):
-        try:
-            column = rows.column(key, math.nan)
-            return len(np.unique(column[np.isfinite(column)]))
-        except (TypeError, ValueError):
-            pass  # Preserve permissive counting for extension/malformed rows.
-    values = set()
-    for row in rows:
-        try:
-            value = float(row.get(key, math.nan))
-        except (TypeError, ValueError):
-            continue
-        if math.isfinite(value):
-            values.add(value)
-    return len(values)
-
-
-def _result_rows(result: 'Dict[str, Any]') -> ResultRows:
-    """Expose every solved channel with labels, retaining its original storage."""
-    return ResultRows(result)
-
-
-def _result_sample_counts(result: 'Dict[str, Any]', rows=None) -> 'Dict[str, int]':
+def _result_sample_counts(result: 'Dict[str, Any]', axes=None) -> 'Dict[str, int]':
     """Count the axes actually represented by the returned samples."""
 
-    if rows is None:
-        rows = _result_rows(result)
+    if axes is None:
+        _, axes = result_plot_data(result, _result_kind(result), include_curves=False)
     metadata = result.get("metadata", {}) or {}
 
     def count_or_metadata(sample_key: 'str', metadata_key: 'str') -> 'int':
-        count = _finite_unique_count(rows, sample_key)
+        count = len(axes[sample_key])
         if count:
             return count
         try:
@@ -191,9 +155,9 @@ def _result_sample_counts(result: 'Dict[str, Any]', rows=None) -> 'Dict[str, int
     }
 
 
-def _result_summary(result: 'Dict[str, Any]', rows=None) -> 'str':
+def _result_summary(result: 'Dict[str, Any]', axes=None) -> 'str':
     kind = _result_kind(result)
-    counts = _result_sample_counts(result, rows)
+    counts = _result_sample_counts(result, axes)
     if kind == "bor":
         return (
             "Solved BoR monostatic RCS with "
@@ -237,10 +201,10 @@ def _result_history(
     *,
     units: 'str',
     manual_export: 'bool' = False,
-    rows=None,
+    axes=None,
 ) -> 'str':
     kind = _result_kind(result)
-    counts = _result_sample_counts(result, rows)
+    counts = _result_sample_counts(result, axes)
     fields = [
         f"solver={result.get('solver', 'unknown')}",
         f"result_kind={kind}",
@@ -270,56 +234,9 @@ def _result_history(
     return " ".join(fields)
 
 
-def _display_db_value(
-    result: 'Dict[str, Any]',
-    row: 'Dict[str, Any]',
-) -> 'float':
-    """Convert the stored physical linear quantity to its matching log unit."""
-
-    lin = float(row.get("rcs_linear", 0.0))
-    if _result_kind(result) == "bor":
-        if not math.isfinite(lin) or lin <= 0.0:
-            lin = 1.0e-12
-        return 10.0 * math.log10(lin)
-    return compute_dbke_from_linear(
-        lin,
-        float(row.get("frequency_ghz", math.nan)),
-        frequency_unit="GHz",
-    )
-
-
-def _result_plot_groups(
-    result: 'Dict[str, Any]', rows=None,
-) -> dict:
-    """Keep separate bistatic incidence sweeps from becoming one curve."""
-
-    if rows is None:
-        rows = _result_rows(result)
-    return plot_groups(rows, _result_kind(result) == "2d_bistatic")
-
-
-def _rcs_curve_batches(result, rows=None):
-    """Build plot arrays one frequency at a time, including separate bistatic cuts."""
-    groups = _result_plot_groups(result, rows)
-    if not groups:
-        return
-    source = next(iter(groups.values())).rows
-    angles, linear = source.column('theta_scat_deg'), source.column('rcs_linear')
-    ordered = sorted(groups, key=lambda k: (k[0], k[2], -math.inf if k[1] is None else k[1]))
-    for frequency, keys in groupby(ordered, key=lambda k: k[0]):
-        curves = {}
-        for key in keys:
-            indices = groups[key].indices
-            indices = indices[np.argsort(angles[indices], kind='stable')]
-            db = np.fromiter((_display_db_value(result, {'frequency_ghz': frequency, 'rcs_linear': value})
-                              for value in linear[indices]), dtype=float, count=len(indices))
-            curves[key] = (angles[indices], db)
-        yield frequency, curves
-
-
 def _rcs_curve_data(result):
     """Only plot coordinates cross the thread boundary for a completed frequency."""
-    return {key: xy for _, curves in _rcs_curve_batches(result) for key, xy in curves.items()}
+    return frequency_curves(result, _result_kind(result))
 
 
 def _stable_sha256(path: 'str') -> 'str':
@@ -424,9 +341,9 @@ def _boundary_density_plot_data(result):
         density = real + 1j * imag
         magnitude = np.abs(density)
         phase = np.where(magnitude > 0, np.degrees(np.angle(density)), np.nan)
-        channels.append(dict(label=label, centers=centers,
+        channels.append(dict(label=label,
                              segments=np.stack((centers - half_edges, centers + half_edges), axis=1),
-                             real=real, imag=imag, magnitude=magnitude, phase=phase))
+                             magnitude=magnitude, phase=phase))
     return unit_label, channels
 
 
@@ -819,6 +736,9 @@ class SolverTab(RunSetupMixin, QWidget):
             '2d_monostatic': 'automatic', '2d_bistatic': 'check', 'bor': 'check',
         }
         self.last_result: 'Optional[Dict[str, Any]]' = None
+        self._plot_source = None
+        self._result_curves = {}
+        self._result_axes = {}
         self.last_source_path: 'str' = ""
         self.last_solve_context: 'Optional[Dict[str, Any]]' = None
         self._pending_solve_context: 'Optional[Dict[str, Any]]' = None
@@ -1346,13 +1266,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.canvas = MplCanvas(panel)
         self.toolbar = NavigationToolbar(self.canvas, panel)
         layout.addWidget(self.toolbar)
-        layout.addWidget(self.canvas, stretch=2)
-
-        self.table_results = QTableView()
-        self.result_table_model = SolverResultsTableModel(self.table_results)
-        self.table_results.setModel(self.result_table_model)
-        self.table_results.setWordWrap(False)
-        layout.addWidget(self.table_results, stretch=1)
+        layout.addWidget(self.canvas, stretch=1)
         return panel
 
     def _browse_geo(self):
@@ -2108,7 +2022,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_progress.setText('Preparing results and exports…')
         self.lbl_progress.show()
         try:
-            self._populate_results_table(result)
+            self._prepare_result_plot(result)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             self._on_solver_error(f"Cannot display the completed result: {exc}")
             return
@@ -2122,12 +2036,12 @@ class SolverTab(RunSetupMixin, QWidget):
         )
         self._pending_solve_context = None
         self._sync_export_state()
-        self._select_result_view("rcs", table_ready=True)
+        self._select_result_view("rcs")
 
         metadata = result.get("metadata", {}) or {}
         partial = bool(metadata.get('partial_result'))
         units = str(metadata.get("geometry_units_in", self.cmb_units.currentText()))
-        write_summary = _result_summary(result, self.result_table_model.display_rows(result))
+        write_summary = _result_summary(result, self._result_axes)
         quality_suffix = _quality_gate_suffix(metadata)
         mesh_suffix = ""
         mesh = metadata.get("mesh_convergence", {}) or {}
@@ -2184,7 +2098,7 @@ class SolverTab(RunSetupMixin, QWidget):
                 if requested_output.strip():
                     self.edit_output.setText(out_text)
                 if not self._confirm_export_replacements(
-                    _planned_export_paths(result, out_text, self.result_table_model.display_rows(result))
+                    _planned_export_paths(result, out_text, self._result_axes)
                 ):
                     self.lbl_status.setText(
                         write_summary
@@ -2217,7 +2131,7 @@ class SolverTab(RunSetupMixin, QWidget):
                     history=_result_history(
                         result,
                         units=units,
-                        rows=self.result_table_model.display_rows(result),
+                        axes=self._result_axes,
                     ),
                 )
                 self.lbl_status.setText(
@@ -2381,7 +2295,7 @@ class SolverTab(RunSetupMixin, QWidget):
 
         if result.get('_recovery_run'):
             from ghost_backend.execution.recovery_export import export_run
-            paths = _planned_export_paths(result, output_path, self.result_table_model.display_rows(result))
+            paths = _planned_export_paths(result, output_path, self._result_axes)
             return export_run(result, paths,
                 lambda single, path: self._export_result_files(single, path, source_path=source_path, history=history))
 
@@ -2401,14 +2315,14 @@ class SolverTab(RunSetupMixin, QWidget):
             run = RecoveryRun.open(Path(path).parent)
             result = run.result()
             request = run.request()
-            self._populate_results_table(result)
+            self._prepare_result_plot(result)
             self._discard_rcs_preview()
             self.last_result = result
             self.last_source_path = run.manifest['source_path']
             self.last_solve_context = dict(request['context'], uses_geometry_tab=False, geometry_stale=False)
             self._last_result_stale = False
             self._sync_export_state()
-            self._select_result_view('rcs', table_ready=True)
+            self._select_result_view('rcs')
             info = result['metadata']['run_recovery']
             completed, requested = info['completed'], info['requested']
             self._set_frequency_count(completed, requested)
@@ -2451,7 +2365,7 @@ class SolverTab(RunSetupMixin, QWidget):
         )
         self.edit_output.setText(out_text)
         try:
-            planned = _planned_export_paths(result, out_text, self.result_table_model.display_rows(result))
+            planned = _planned_export_paths(result, out_text, self._result_axes)
         except Exception as exc:
             QMessageBox.critical(self, "Export Error", str(exc))
             return
@@ -2490,7 +2404,7 @@ class SolverTab(RunSetupMixin, QWidget):
                         )
                     ),
                     manual_export=True,
-                    rows=self.result_table_model.display_rows(result),
+                    axes=self._result_axes,
                 ),
             )
         except Exception as exc:
@@ -2502,13 +2416,6 @@ class SolverTab(RunSetupMixin, QWidget):
             [str(path) for path in files],
             "bor" if _result_kind(result) == "bor" else "2d",
         )
-
-    def _display_db_from_linear(
-        self,
-        result: 'Dict[str, Any]',
-        row: 'Dict[str, Any]',
-    ) -> 'float':
-        return _display_db_value(result, row)
 
     def _start_rcs_preview(self, kind, frequencies):
         self._discard_rcs_preview()
@@ -2547,9 +2454,9 @@ class SolverTab(RunSetupMixin, QWidget):
         if self.cmb_result_view.isHidden():
             self.lbl_result_view.setText(self.cmb_result_view.currentText())
         if self._preview_outcome:
-            message = f"{self._preview_outcome} sweep. Recover the completed frequencies to view their table or export."
+            message = f"{self._preview_outcome} sweep. Recover the completed frequencies to export them."
         elif self._preview_curves:
-            message = "Completed frequencies. The full results table opens when the solve finishes."
+            message = "Showing completed frequencies."
         else:
             message = "Waiting for the first completed frequency…"
         if self._preview_geometry_stale:
@@ -2595,7 +2502,7 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_result_view.setItemText(self.cmb_result_view.findData("rcs"), "RCS")
             self.cmb_result_view.blockSignals(blocked)
 
-    def _select_result_view(self, view, *, table_ready=False):
+    def _select_result_view(self, view):
         available = {"rcs": self.last_result is not None,
                      "density_abs": self.last_density_result is not None,
                      "density_phase": self.last_density_result is not None,
@@ -2610,11 +2517,10 @@ class SolverTab(RunSetupMixin, QWidget):
         blocked = self.cmb_result_view.blockSignals(True)
         self.cmb_result_view.setCurrentIndex(self.cmb_result_view.findData(view))
         self.cmb_result_view.blockSignals(blocked)
-        self._show_result_view(table_ready=table_ready)
+        self._show_result_view()
 
-    def _show_result_view(self, _index=0, *, table_ready=False):
+    def _show_result_view(self, _index=0):
         view = self.cmb_result_view.currentData()
-        self.table_results.setVisible(view != "preview")
         self.toolbar.show()
         self.lbl_result_details.show()
         self._sync_export_state()
@@ -2633,14 +2539,11 @@ class SolverTab(RunSetupMixin, QWidget):
                 details.insert(0, "Previous result.")
             self.lbl_result_details.setText("\n".join(details))
             self.lbl_result_details.setVisible(bool(self.lbl_result_details.text()))
-            if not table_ready:
-                self._populate_results_table(self.last_result)
             self._plot_results(self.last_result)
         elif view in ("density_abs", "density_phase") and self.last_density_result is not None:
             self._plot_boundary_densities(self.last_density_result, phase=view == "density_phase")
         else:
             self.lbl_result_details.hide()
-            self.table_results.hide()
             self.toolbar.hide()
             self.canvas.fig.clear()
             self.canvas.ax = self.canvas.fig.add_subplot(111)
@@ -2686,19 +2589,20 @@ class SolverTab(RunSetupMixin, QWidget):
             bar = figure.colorbar(colored, ax=ax, shrink=0.8, pad=0.04)
             bar.set_label("Density phase (deg)" if phase else "Density magnitude")
         self.lbl_result_details.setText(self._density_result_text())
-        self.result_table_model.set_densities(unit_label, channels)
         self._apply_plot_theme_to_axes()
         self.toolbar.update()
         self.canvas.draw_idle()
 
-    def _populate_results_table(self, result: 'Dict[str, Any]'):
-        self.result_table_model.set_result(result, _result_kind(result), self._display_db_from_linear)
+    def _prepare_result_plot(self, result):
+        if self._plot_source is not result:
+            self._result_curves, self._result_axes = result_plot_data(result, _result_kind(result))
+            self._plot_source = result
 
     def _plot_results(self, result: 'Dict[str, Any]'):
+        self._prepare_result_plot(result)
         self._reset_rcs_axes(_result_kind(result))
-        rows = self.result_table_model.display_rows(result)
-        for i, (_, curves) in enumerate(_rcs_curve_batches(result, rows)):
-            self._append_rcs_lines(curves, i)
+        for i, frequency in enumerate(sorted(self._result_curves)):
+            self._append_rcs_lines(self._result_curves[frequency], i)
         self._update_rcs_legend()
         self.canvas.draw_idle()
 

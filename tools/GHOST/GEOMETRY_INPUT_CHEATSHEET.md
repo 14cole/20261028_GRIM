@@ -3,11 +3,6 @@
 This reference describes the `.geo` format consumed by
 `ghost_backend/geometry/io.py` and `ghost_backend/twod/solver.py`.
 
-Updated September 5, 2026 for the thin dielectric layer, FREDDY material
-handoff, coating workflows, and current material readers. Existing TYPE 1-5
-codes and the five `properties:` fields are unchanged. `thin_dielectric` is
-an optional new surface-material row; existing geometries need no conversion.
-
 ## Start with a complete example
 
 The [material example folder](ghost_backend/geometry/geometries/material_examples/README.md)
@@ -104,9 +99,10 @@ Rules:
   in `properties:` must match. Names cannot contain newlines/control characters.
 - Every coordinate row is one straight primitive: `x1 y1 x2 y2`.
 - Primitives within one segment must form a continuous head-to-tail chain.
-- Geometry units are not stored in `.geo`. Set the driver/API
-  `geometry_units` to `"meters"` or `"inches"`.
-  A comment naming units is a reminder, not an instruction to the solver.
+- Choose **inches** or **meters** for the geometry in the GUI, or set
+  `GEOMETRY_UNITS` in a batch driver (`geometry_units` in the Python API).
+  The same unit applies to coordinates and `thin_dielectric` thickness. The `.geo` file stores the numbers
+  without a unit tag.
 - Blank lines and lines beginning with `#` are ignored in `.geo` files.
 - Both material section headers must be present when the file is serialized;
   either section may contain no definitions.
@@ -179,7 +175,7 @@ uses the same region check as **Validate** and the solver.
 ## Thin dielectric layer material (2D only)
 
 A TYPE 1 midsurface can refer to a typed row in `IBCS_Resistances`.
-Complete example: a 100 mm long, 0.5 mm thick strip, with coordinates in meters:
+The following example uses **meters** for a 100 mm long, 0.5 mm thick strip.
 
 ```text
 Title: thin dielectric strip
@@ -195,8 +191,13 @@ Dielectrics:
 2 3.0 -0.02 1.0 0.0
 ```
 
-The four surface fields are flag, `thin_dielectric`, thickness **in meters**,
-and dielectric flag. Use `properties: 1 N 10 0 0` on the midsurface. This
+The four surface fields are flag, `thin_dielectric`, thickness **in geometry
+units**, and dielectric flag. For instance, a 20 mil layer uses `0.020` in
+an inch drawing or `0.000508` in a meter drawing. When adapting an inch
+drawing from a version that stored thickness in meters, divide the former
+thickness by `0.0254` to obtain inches.
+
+Use `properties: 1 N 10 0 0` on the midsurface. This
 transmitting approximation includes normal polarization; it is not an opaque
 IBC. Current scope is a uniform isotropic layer in air, with only thin-layer
 segments of identical material/thickness in the scene. BoR thin dielectric and
@@ -221,11 +222,12 @@ Check the full requested frequency band. Passing
 these limits or converging the mesh does not certify the physical thin-layer
 approximation; compare important cases against explicit thickness.
 
-In the GUI, add the dielectric first, then choose **Add surface material > Thin dielectric layer (2D)**, select its
-dielectric flag and enter thickness in **inches**. The material table also
-displays and edits thin-layer thickness in inches. The saved row converts thickness
-to **meters**, independently of coordinate units. Assign its new surface flag
-to TYPE 1 and keep both region flags zero.
+In the Geometry tab, choose **Units**, add the dielectric, then choose
+**Add surface material > Thin dielectric layer (2D)**. Select its dielectric
+flag and enter the thickness in the displayed unit. The material table and
+saved row use the same number. Changing **Units** reinterprets both
+coordinates and thickness. Assign the new surface flag to TYPE 1 and keep
+both region flags zero.
 
 The referenced dielectric can be frequency dependent:
 
@@ -686,8 +688,8 @@ before adapting an example.
   exception because its user-facing normal points into air.
 - Using an IBC flag on TYPE 3 or TYPE 5.
 - Assigning a `thin_dielectric` flag to TYPE 2 or TYPE 4.
-- Saving thin-layer thickness in inches or millimeters; the row always stores
-  meters, while the **Thin dielectric layer (2D)** dialog and material table accept inches.
+- Entering thickness in millimeters for a meter drawing. For example,
+  a 0.5 mm layer takes `0.0005` in meters.
 - Mixing thin-layer and bulk/conductor segments in the same scene.
 - Treating a TYPE 1 freestanding layer as a PEC-backed coating.
 - Referencing a material flag without defining it in the matching section.

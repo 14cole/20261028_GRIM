@@ -87,7 +87,7 @@ class GeometryInspectionMixin:
         self.btn_clear_gap = QPushButton("Clear ruler")
         self.cmb_geometry_units = ScrollSafeComboBox()
         self.cmb_geometry_units.addItems(["inches", "meters"])
-        self.cmb_geometry_units.setToolTip("Interpret the stored coordinates in these units, synchronized with Solver units. Does not rescale the drawing.")
+        self.cmb_geometry_units.setToolTip("Sets the units of the stored coordinates and thin-layer thickness for Geometry and Solver. Changing units keeps the numeric values.")
         for widget in (self.btn_measure_gap, self.btn_min_gap, self.btn_clear_gap,
                        QLabel("Units"), self.cmb_geometry_units):
             ruler.addWidget(widget)
@@ -126,6 +126,9 @@ class GeometryInspectionMixin:
         self._schedule_regions()
         self._cancel_validation()
         self._update_geometry_axes()
+        self._update_thickness_header()
+        if self._selected_row is not None:
+            self._update_status_label(self._selected_row)
         self._update_gap_label()
         self._render_gap()
         self._detail_dirty = True

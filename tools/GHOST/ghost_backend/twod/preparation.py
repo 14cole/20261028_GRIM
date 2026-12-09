@@ -163,20 +163,21 @@ def prepare_geometry(snapshot, material_base_dir=None, units='inches', mode='2d'
     base_dir = solver._material_base_dir_for_snapshot(snapshot, material_base_dir)
     scale = solver._unit_scale_to_meters(units)
     entries = [snapshot.get('ibcs', []) or [], snapshot.get('dielectrics', []) or []]
-    material_key = (base_dir, json.dumps(entries, sort_keys=True))
-    geometry_key = (material_key, scale, str(mode), hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode('utf-8')).hexdigest())
+    files_key = (base_dir, json.dumps(entries, sort_keys=True))
+    material_key = (files_key, scale)
+    geometry_key = (material_key, str(mode), hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode('utf-8')).hexdigest())
     if state is not None and geometry_key in state['geometry']:
         state['hits'] += 1
         return state['geometry'][geometry_key]
     library = state['materials'].get(material_key) if state is not None else None
     if library is None:
         fingerprints = material_fingerprints(snapshot, base_dir)
-        library = solver.MaterialLibrary.from_entries(entries[0], entries[1], base_dir=base_dir)
+        library = solver.MaterialLibrary.from_entries(entries[0], entries[1], base_dir=base_dir, meters_scale=scale)
         if material_fingerprints(snapshot, base_dir) != fingerprints:
             raise ValueError('Material files changed during run preparation.')
         if state is not None:
             state['materials'][material_key] = library
-            state['fingerprints'][material_key] = fingerprints
+            state['fingerprints'][files_key] = fingerprints
     report = solver.validate_geometry_snapshot_for_solver(
         snapshot, base_dir=base_dir, meters_scale=scale, material_library=library, mode=mode,
         checkpoint=checkpoint)

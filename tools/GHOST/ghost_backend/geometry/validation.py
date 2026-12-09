@@ -356,7 +356,7 @@ class GeometryAudit:
 
             from ghost_backend.twod.solver import MaterialLibrary
             MaterialLibrary.from_entries(
-                ibcs_rows, dielectric_rows, material_dir
+                ibcs_rows, dielectric_rows, material_dir, meters_scale=self.meters_scale
             )
         except Exception as exc:
             findings.append(("ERROR", -1, f"Material definition error: {exc}"))
