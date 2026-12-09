@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: candidate
-          ref: e5b0710300a0b537740990c6a78da7b015a3806d
+          ref: b29196a71c0e60fce6c6a6b702761618e2a43886
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
