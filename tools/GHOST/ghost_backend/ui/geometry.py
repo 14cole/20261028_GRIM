@@ -282,6 +282,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         right_layout.addWidget(self.btn_material_models)
 
         self.table = QTableWidget()
+        self.table.setWordWrap(False)
         self.table.setRowCount(0)
         self.table.setColumnCount(6)
         self.table.setHorizontalHeaderLabels(
@@ -692,7 +693,9 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             for row, seg in enumerate(self.segments):
                 props = self._ensure_prop_len(seg.properties, 5)
                 n_value = props[1] if len(props) >= 2 else ""
-                self.table.setItem(row, 0, QTableWidgetItem(seg.name))
+                name_item = QTableWidgetItem(seg.name)
+                name_item.setToolTip(f"<pre>{escape(seg.name)}</pre>")
+                self.table.setItem(row, 0, name_item)
                 self.table.setItem(row, 2, QTableWidgetItem(n_value))
                 self.table.item(row, 2).setToolTip(MESH_N_TOOLTIP)
         finally:
@@ -1436,7 +1439,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
 
         if col == 0:
+            if seg.name == text:
+                return
             seg.name = text
+            item.setToolTip(f"<pre>{escape(text)}</pre>")
             self._schedule_regions()
         elif col == 2:
             props = self._ensure_prop_len(seg.properties, 5)
