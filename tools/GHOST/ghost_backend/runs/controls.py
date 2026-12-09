@@ -90,6 +90,14 @@ def run_control_options(controls=None, ram_budget_gib=None):
     return options
 
 
+def specified_mesh_density_label(settings):
+    count = settings.get('panels_per_wavelength')
+    if count is not None:
+        return f'{count} {"panel" if count == 1 else "panels"} per wavelength'
+    count = settings.get('panels_per_primitive')
+    return 'geometry N' if count is None else f'N = {count} per primitive'
+
+
 def run_control_summary(options, mesh_certification, mesh_density=None):
     """Explain the selected policy, including the uncertified survey path."""
     mode = options['factorization']
@@ -108,9 +116,7 @@ def run_control_summary(options, mesh_certification, mesh_density=None):
     summary = ('Linear solver: {}. Mesh: {}. Corner grading: {}. Workflow: {}.'.format(
         factor, mesh_label, 'On' if options['mesh_grading'] else 'Off', workflow))
     if not mesh_certification and mesh != 'adaptive':
-        source = 'geometry N'
-        for field, count in (mesh_density or {}).items():
-            source = f'{count} {field.replace("_", " ")}'
+        source = specified_mesh_density_label(mesh_density or {})
         floor = 'on' if options['enforce_mesh_density'] else 'off'
         summary += f' Density: {source}. Minimum density: {floor}.'
     return summary
