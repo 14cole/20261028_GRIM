@@ -61,6 +61,8 @@ jobs:
           python verification/validation/bistatic/test_bistatic_output.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python verification/validation/bistatic/test_batch_export.py --baseline-grim previous/tools/GHOST/ghost_backend/io/grim.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/bistatic/test_bistatic_join.py -v
       - name: Run 134 retained distribution checks
         if: success() || failure()
         run: |

@@ -71,11 +71,11 @@ def same_files(control, actual, channels, n_inc, n_obs):
 def rollback(folder, expected, result):
     old = {p.name: p.read_bytes() for p in folder.iterdir()}
     assert len(old) == len(expected)
-    fault = str(Path(expected[1]).resolve())
+    fault = Path(expected[1])
     native_replace = grim.os.replace
     hit = []
     def replace(src, target):
-        if not hit and str(src).endswith('.stage.grim') and str(target) == fault:
+        if not hit and str(src).endswith('.stage.grim') and Path(target).resolve() == fault.resolve():
             hit.append(target)
             raise OSError('simulated final rename failure')
         return native_replace(src, target)
