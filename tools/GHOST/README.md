@@ -59,16 +59,20 @@ budgets.
 Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
 - **Solve specified mesh** runs one mesh per frequency. For a manual 2D
-  monostatic run, choose **Polynomial order** and **Mesh density** directly
+  monostatic or bistatic run, choose **Polynomial order** and **Mesh density** directly
   above the run button. For example, select **P3 (cubic)**, **Panels per
   wavelength**, and enter **10**. **Use geometry settings** uses the file's
   segment densities. **Panels per primitive** applies a fixed count to each
   drawn primitive before grading. Overrides apply only to the run, and results
-  are marked uncertified.
+  are marked uncertified. Bistatic P2 and P3 use double-precision CPU Dense
+  on a globally sized mesh. To check convergence yourself, increase the panel
+  density at the same order and compare both complex polarization fields
+  across the requested receiver angles.
 - **Check specified mesh** compares that mesh with a finer copy and publishes
   the finer result only if both polarizations pass. This preserves the selected
-  backend and polynomial order. Local sizing can retry Global sizing if needed.
-- **Find converged mesh automatically** explicitly enables the existing
+  backend and polynomial order for monostatic. Bistatic checks use P1.
+  Local monostatic sizing can retry Global sizing if needed.
+- **Find converged mesh automatically** enables the 2D monostatic
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
 For 2D monostatic runs, **Advanced** also contains the linear solver choice

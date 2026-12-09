@@ -492,11 +492,18 @@ def environment_value(name, default=''):
     return os.environ.get(name, default)
 
 
-def validate_for_run(options, method='direct', precision='double', scattering='monostatic', kind='2d'):
+def validate_for_run(options, method='direct', precision='double', scattering='monostatic', kind='2d', *, certified=False):
     value = validate_options(options)
     mode = value['factorization']
-    if (value['mesh_strategy']=='adaptive' or value['basis_order']>1) and (kind!='2d' or scattering!='monostatic'):
+    if value['basis_order'] > 1 and kind != '2d':
+        raise ValueError('Higher polynomial orders are available only for 2D solves.')
+    if value['mesh_strategy'] == 'adaptive' and (kind != '2d' or scattering != 'monostatic'):
         raise ValueError('Adaptive polynomial meshing supports 2D monostatic runs only.')
+    if scattering == 'bistatic' and value['basis_order'] > 1:
+        if certified:
+            raise ValueError('Checked bistatic solves require P1. Select Solve specified mesh to use P2 or P3.')
+        if value['mesh_strategy'] != 'global' or mode != 'dense' or precision != 'double':
+            raise ValueError('Bistatic P2 and P3 require a specified global mesh and double-precision Dense execution.')
     if value['mesh_strategy'] == 'local' and (kind != '2d' or scattering != 'monostatic'):
         raise ValueError('Local material meshing supports 2D monostatic runs only.')
     if kind != '2d' and mode != 'dense':
@@ -686,7 +693,8 @@ def configured_execution(function):
         from ghost_backend.linalg.refined_lu import requested_precision
         value = validate_for_run(value, method=bound.arguments.get('solver_method', 'direct'),
                          precision=requested_precision(),
-                         scattering='bistatic' if 'bistatic' in function.__name__ else 'monostatic')
+                         scattering='bistatic' if 'bistatic' in function.__name__ else 'monostatic',
+                         certified='certified' in function.__name__)
         admit(value, bound.arguments)
         timing_key=None
         # Historical timing-based backend/factor selection is retained only for

@@ -67,7 +67,7 @@ def select_bistatic_backend(arguments, options, certified=False, *, compact_outp
     from ghost_backend.twod.samples import (
         BISTATIC_ROW_ALLOWANCE_BYTES, FIELDS, bistatic_grid_bytes, compact_samples_enabled,
     )
-    options = validate_for_run(options, scattering='bistatic')
+    options = validate_for_run(options, scattering='bistatic', certified=certified)
     incident = arguments['incidence_angles_deg']
     observed = arguments['observation_angles_deg']
     if incident is None or not len(incident):
@@ -77,7 +77,7 @@ def select_bistatic_backend(arguments, options, certified=False, *, compact_outp
     incident = [float(angle) for angle in incident]
     if any(not math.isfinite(float(angle)) for angle in observed):
         raise ValueError('Observation angles must all be finite.')
-    # Only incidence directions require solves. The global P1 mesh, materials,
+    # Only incidence directions require solves. The global mesh, basis order, materials,
     # base/fine construction, Dense residual storage and CPU grants use the same
     # forecast as the other 2-D entry points.
     frequencies = [float(frequency) for frequency in arguments['frequencies_ghz']]

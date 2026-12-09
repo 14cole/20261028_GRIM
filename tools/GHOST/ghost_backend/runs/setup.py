@@ -8,7 +8,7 @@ REQUEST_SCHEMA = 'grim.2d-run-request'
 
 def two_d_request(frequencies_ghz, angles_deg, units, mesh_certification, accuracy,
                   scattering, observation_angles_deg, *, controls=None):
-    """Capture physical choices and optional monostatic execution controls."""
+    """Capture physical choices and supported execution controls for a 2D run."""
     from ghost_backend.execution.options import automatic_run
     request = dict(schema=REQUEST_SCHEMA, frequencies_ghz=[float(f) for f in frequencies_ghz],
                    angles_deg=[float(a) for a in angles_deg], units=units,
@@ -24,16 +24,21 @@ def two_d_request(frequencies_ghz, angles_deg, units, mesh_certification, accura
     if scattering == 'bistatic' and not request['observation_angles_deg']:
         raise ValueError('Bistatic mode requires at least one observation angle.')
     request.update(automatic_run(scattering))
-    if scattering == 'monostatic':
+    if controls:
+        from ghost_backend.execution.options import validate_for_run
         from ghost_backend.runs.controls import pop_density_override, run_control_options, validate_density_workflow
-        controls = dict(controls or {})
+        controls = dict(controls)
         density = pop_density_override(controls)
+        if scattering == 'bistatic':
+            controls.setdefault('factorization', 'dense')
+            controls.setdefault('mesh_strategy', 'global')
         options = run_control_options(controls)
         validate_density_workflow(density, options, request['mesh_certification'])
+        if scattering == 'bistatic':
+            validate_for_run(options, method=request['solver_method'], precision=request['lu_precision'],
+                             scattering=scattering, certified=request['mesh_certification'])
         request.update(density)
         request['execution_options'] = options
-    elif controls:
-        raise ValueError('Advanced 2-D run controls apply only to monostatic scattering.')
     return request
 
 
@@ -108,10 +113,15 @@ class RunSetupMixin:
                 accuracy=self.cmb_accuracy_target.currentData(),
                 cfie_alpha=float(self.edit_cfie_alpha.text().strip() or 0), bor_options=self.bor_options_widget.value()))
         scattering = self.cmb_scatter_mode.currentData()
+        controls = None
+        if scattering == 'monostatic':
+            controls = self.twod_options_widget.value()
+        elif not self._mesh_check_enabled():
+            controls = self.bistatic_options_widget.value()
         return two_d_request(freq, self._collect_elevation_values(), self.cmb_units.currentText(),
             self._mesh_check_enabled(), self.cmb_accuracy_target.currentData(), scattering,
             self._collect_observation_values() if scattering == 'bistatic' else [],
-            controls=self.twod_options_widget.value() if scattering == 'monostatic' else None)
+            controls=controls)
 
     def _update_run_dimensions(self, *_):
         try:

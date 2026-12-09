@@ -21,7 +21,7 @@ the selected backend, manual polynomial order, or corner grading.
 The **Mesh workflow** selector is directly above **Run Solver**.
 
 - **Solve specified mesh** uses the geometry's N values by default. Set the
-  polynomial order beside the mesh density for a 2D monostatic run. It solves
+  polynomial order beside the mesh density for a 2D monostatic or bistatic run. It solves
   one mesh per frequency with `mesh_convergence_certified=false`. Condition
   estimation, residual checks, and quadrature checks apply to every solve.
 - **Check specified mesh:** solve that mesh and a finer copy at the same
@@ -32,7 +32,7 @@ The **Mesh workflow** selector is directly above **Run Solver**.
   behavior, now explicit. Eligible cases start with coarsened P2/P3 candidates;
   comparison failures can trigger refinement and a P1 reference fallback.
   This option applies to 2D monostatic runs only. BoR and bistatic retain the
-  specified-mesh single/checked workflows and their existing numerical paths.
+  specified-mesh single/checked workflows. Bistatic mesh checks use P1.
 
 Mesh agreement is numerical evidence for the requested fields and tolerances;
 it is not proof that the geometry or material model represents the real object.
@@ -54,7 +54,7 @@ Dense and Compressed on the same mesh and frequency for your particular workload
 A larger single P1 solve can take longer than an automatic checked P2/P3 pair.
 The GUI makes no promise that an unchecked solve is the fastest configuration.
 
-For a manual density study in **2D monostatic**, choose **Solve specified
+For a manual density study in **2D monostatic or bistatic**, choose **Solve specified
 mesh** and set **Polynomial order** to P2 or P3. Choose one of three settings
 under **Mesh density**.
 
@@ -205,11 +205,20 @@ appropriate. Each exported incidence file contains both polarizations, the full
 receiver grid, and the run diagnostics. The supplied local and Slurm batch
 drivers target monostatic runs.
 
-Bistatic runs use dense LU on the global linear mesh, with the same validated
-CPU kernel tables and native far assembly as monostatic runs. Their bounded
+Bistatic uses dense LU and global mesh sizing. In **Solve specified mesh**,
+P1 is the default. P2 (quadratic) and P3 (cubic) use double-precision CPU
+Dense. Increasing order retains the panels and adds interpolation nodes inside
+them. A coarser higher-order mesh can reduce solve time if it still resolves
+the fields. Compare both polarizations over the full incident and receiver
+grid when changing density. **Check specified mesh** uses two P1 meshes.
+Use P1 for collapsed thin dielectric layers and for a TYPE 1 sheet combined
+with a separate TYPE 2 PEC conductor. A coating drawn with explicit inner and
+outer boundaries can use P2 or P3.
+Bistatic uses the same validated CPU kernel tables and native far assembly
+as monostatic runs. Their bounded
 table state spans polarization and certification passes and is released when
 the request completes or is canceled. `cpu_kernel_execution` records table
-validation and use. Explicit mixed-precision API calls use the same kernel
+validation and use. On P1, explicit mixed-precision API calls use the same kernel
 tables and factor with mixed-precision LU; explicit GPU calls keep their
 existing execution path.
 
