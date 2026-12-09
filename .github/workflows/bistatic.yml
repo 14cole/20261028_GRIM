@@ -1,7 +1,7 @@
-name: Bistatic frequency workers and observation sweeps on Windows
+name: Bistatic fixed polynomial order validation
 on:
   push:
-    branches: [verification/bistatic-observation-pool-windows]
+    branches: [verification/bistatic-order-windows]
     paths:
       - .github/workflows/bistatic.yml
       - validation/bistatic/**
@@ -9,7 +9,14 @@ permissions:
   contents: read
 jobs:
   validation:
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
     timeout-minutes: 25
     env:
       QT_QPA_PLATFORM: offscreen
@@ -26,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: candidate
-          ref: 1340cf7682d1738d62be25111748775cc3bc5d94
+          ref: 195695eb40ea6b0aa7c1472ef86327075c3cc65e
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -48,9 +55,17 @@ jobs:
         run: python -m pip install -r candidate/requirements.txt
       - name: Configure product paths
         run: |
-          "PYTHONPATH=$((Resolve-Path candidate).Path);$((Resolve-Path candidate/tools/GHOST).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PYTHONPATH=$((Resolve-Path candidate).Path)$([IO.Path]::PathSeparator)$((Resolve-Path candidate/tools/GHOST).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "GHOST_BACKEND_PATH=$((Resolve-Path candidate/tools/GHOST/ghost_backend).Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Verify survey and certified Windows workers, recovery, memory results and angular ordering
+      - name: Verify real P2/P3 fields, monostatic diagonal and parallel recovery
+        run: python verification/validation/bistatic/order.py candidate results/order
+      - name: Verify GUI order selection, observation choices, plots and exports
+        if: success() || failure()
+        run: |
+          python verification/validation/bistatic/order_gui.py candidate results/order_gui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python verification/validation/bistatic/test_order_gui.py -v
+      - name: Verify survey and certified workers, recovery, memory results and angular ordering
         run: python verification/validation/bistatic/pool.py candidate results/pool
       - name: Exercise Qt lists, ranges, plots and exported data
         if: success() || failure()
@@ -74,8 +89,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-bistatic-results
+          name: ${{ matrix.os }}-bistatic-order-results
           path: |
             results/**/*.json
             results/gui/*.grim
+            results/order_gui/*.grim
           retention-days: 14
