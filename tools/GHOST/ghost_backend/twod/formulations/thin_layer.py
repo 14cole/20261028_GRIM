@@ -15,13 +15,17 @@ class ThinLayerDefinition:
     dielectric_flag: int
 
     @classmethod
-    def from_row(cls, row):
+    def from_row(cls, row, *, meters_scale=1.0):
         if len(row) != 4 or str(row[1]).lower() != "thin_dielectric":
-            raise ValueError("Thin layer requires: flag thin_dielectric thickness_m dielectric_flag")
-        d, material = float(row[2]), float(row[3])
-        if not math.isfinite(d) or d <= 0 or not math.isfinite(material) or material <= 0 or not material.is_integer():
-            raise ValueError("Thin-layer thickness must be positive meters and dielectric flag a positive integer.")
-        return cls(d, int(material))
+            raise ValueError("Thin layer requires: flag thin_dielectric thickness dielectric_flag")
+        thickness = float(row[2])
+        material = float(row[3])
+        thickness_m = thickness * meters_scale
+        if not (thickness > 0 and math.isfinite(thickness_m) and thickness_m > 0):
+            raise ValueError("Thin-layer thickness must be positive and finite in the selected geometry units.")
+        if not math.isfinite(material) or material <= 0 or not material.is_integer():
+            raise ValueError("Thin-layer dielectric flag must be a positive integer.")
+        return cls(thickness_m, int(material))
 
 
 def layer_for_mesh(mesh, materials, frequency_ghz):

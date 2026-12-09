@@ -2,7 +2,7 @@ Title: TYPE 1 thin dielectric strip
 
 # Coordinate units: meters. Start with 2D at 1 GHz.
 # Illustrative input example; use mesh convergence for production results.
-# TYPE 1 is the midsurface; stored thickness is meters regardless of coordinate units.
+# The TYPE 1 line is the midsurface. Layer thickness uses the coordinate unit (meters here).
 
 Segment: thin_strip 1
 properties: 1 80 10 0 0

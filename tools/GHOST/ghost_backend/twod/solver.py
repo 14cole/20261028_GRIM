@@ -4558,7 +4558,7 @@ def compute_boundary_densities(
     materials = MaterialLibrary.from_entries(
         geometry_snapshot.get("ibcs", []) or [],
         geometry_snapshot.get("dielectrics", []) or [],
-        base_dir=base_dir,
+        base_dir=base_dir, meters_scale=unit_scale,
     )
     check_abort()
     lambda_min, mesh_max_index, mesh_material_flags = _mesh_wavelength_for_snapshot(

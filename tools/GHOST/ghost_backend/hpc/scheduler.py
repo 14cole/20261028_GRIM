@@ -642,7 +642,7 @@ def predict_2d_resources_many(
     materials = rcs_solver.MaterialLibrary.from_entries(
         base_snapshot.get("ibcs", []) or [],
         base_snapshot.get("dielectrics", []) or [],
-        base_dir=base_dir,
+        base_dir=base_dir, meters_scale=unit_scale,
     )
     rcs_solver.validate_geometry_snapshot_for_solver(
         base_snapshot,

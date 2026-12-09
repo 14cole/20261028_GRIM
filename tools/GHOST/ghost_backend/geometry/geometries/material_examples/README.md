@@ -34,7 +34,8 @@ span 800000000-1200000000 Hz (0.8-1.2 GHz).
 Most squares are 100 mm across. The explicit coating examples have an 80 mm
 core; the two-dielectric example has a 50 mm core. All closed contours are
 clockwise. The TYPE 5 core normal points into shell material 1; the core is
-material 2. The thin strip is 100 mm long with thickness stored as 0.0005 meters.
+material 2. The thin strip is 100 mm long. Its thickness entry is `0.0005`
+because these examples use meters for both coordinates and thickness.
 
 For a FREDDY stack collapsed to a TYPE 2 boundary, use the separate
 [PEC-backed outer-envelope example](../coating_examples/2d_outer_envelope.geo). Its 30 mil examples
