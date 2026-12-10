@@ -1,0 +1,13 @@
+{
+  "wall_seconds": 675.169831909996,
+  "exit_code": 0,
+  "peak_tree_rss_gib": 8.42739486694336,
+  "phase_peak_tree_rss_gib": {
+    "solve_and_recovery": 8.42739486694336,
+    "final_export": 0.4511871337890625
+  },
+  "min_effective_available_gib": 6.627769470214844,
+  "ratio_of_solver_grant": 0.7661268060857599,
+  "sample_interval_seconds": 0.05,
+  "samples": 11814
+}

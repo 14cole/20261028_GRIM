@@ -1,0 +1,76 @@
+[
+  {
+    "ghz": 12.25,
+    "channels": {
+      "HH": {
+        "linear_backend": "cpu",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 4,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 10.99999988079071,
+        "residual_norm_max": 7.062925586393027e-16,
+        "condition_est_max": 2292.1893708158195
+      },
+      "VV": {
+        "linear_backend": "cpu",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 4,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 10.99999988079071,
+        "residual_norm_max": 7.041244627436194e-16,
+        "condition_est_max": 6071.772036003122
+      }
+    },
+    "table_backends": [
+      "native_horner",
+      "native_horner"
+    ]
+  },
+  {
+    "ghz": 11.75,
+    "channels": {
+      "HH": {
+        "linear_backend": "cpu",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 4,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 10.99999988079071,
+        "residual_norm_max": 7.154418722425266e-16,
+        "condition_est_max": 2734.682897759946
+      },
+      "VV": {
+        "linear_backend": "cpu",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 4,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 10.99999988079071,
+        "residual_norm_max": 7.082441251644133e-16,
+        "condition_est_max": 3664.2415072939157
+      }
+    },
+    "table_backends": [
+      "native_horner",
+      "native_horner"
+    ]
+  }
+]

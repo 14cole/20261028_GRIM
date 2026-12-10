@@ -1,0 +1,79 @@
+[
+  {
+    "ghz": 12.25,
+    "channels": {
+      "HH": {
+        "linear_backend": "cpu_hmatrix",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 2,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 3.5760926362127066,
+        "residual_norm_max": 9.289827060684595e-16,
+        "condition_est_max": 2292.189370815981
+      },
+      "VV": {
+        "linear_backend": "cpu_hmatrix",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 2,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 3.5760926362127066,
+        "residual_norm_max": 7.852336385189105e-16,
+        "condition_est_max": 6071.772036005787
+      }
+    },
+    "table_backends": [
+      "native_horner",
+      "native_horner",
+      "native_horner",
+      "native_horner"
+    ]
+  },
+  {
+    "ghz": 11.75,
+    "channels": {
+      "HH": {
+        "linear_backend": "cpu_hmatrix",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 2,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 3.5078167263418436,
+        "residual_norm_max": 9.082766115110513e-16,
+        "condition_est_max": 2734.682897760841
+      },
+      "VV": {
+        "linear_backend": "cpu_hmatrix",
+        "polynomial_degree": 1,
+        "panel_count": 8192,
+        "linear_node_count": 8192,
+        "dense_largest_system": 16384,
+        "execution_threads": {
+          "assembly": 2,
+          "blas": "auto"
+        },
+        "execution_memory_reservation_gib": 3.5078167263418436,
+        "residual_norm_max": 8.20736786487114e-16,
+        "condition_est_max": 3664.2415072946455
+      }
+    },
+    "table_backends": [
+      "native_horner",
+      "native_horner",
+      "native_horner"
+    ]
+  }
+]

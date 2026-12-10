@@ -1,0 +1,98 @@
+{
+  "seconds_to_recover": 304.94400358200073,
+  "export_seconds": 10.16263918497134,
+  "requested_frequency_workers": 2,
+  "frequency_execution": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 4,
+    "memory_budget_gib": 8.25,
+    "peak_reserved_gib": 8.08390936255455,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_deferred_for_scratch": 0,
+    "units_lost_to_worker_failure": 0,
+    "units_deferred_for_memory": 0,
+    "memory_deferrals": [],
+    "computed_frequencies": 2,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "frequencies": [
+    {
+      "ghz": 12.25,
+      "channels": {
+        "VV": {
+          "backend": "cpu_hmatrix",
+          "panels": 8192,
+          "condition": 6071.772036005787,
+          "residual": 7.852336385189105e-16
+        },
+        "HH": {
+          "backend": "cpu_hmatrix",
+          "panels": 8192,
+          "condition": 2292.189370815981,
+          "residual": 9.289827060684595e-16
+        }
+      }
+    },
+    {
+      "ghz": 11.75,
+      "channels": {
+        "VV": {
+          "backend": "cpu_hmatrix",
+          "panels": 8192,
+          "condition": 3664.2415072946455,
+          "residual": 8.20736786487114e-16
+        },
+        "HH": {
+          "backend": "cpu_hmatrix",
+          "panels": 8192,
+          "condition": 2734.682897760841,
+          "residual": 9.082766115110513e-16
+        }
+      }
+    }
+  ],
+  "recovery": "compressed/run_20261210_023437_370ff77142bc43abad00dc9c260c4eff",
+  "exports": [
+    "cut_0000.grim",
+    "cut_0001.grim",
+    "cut_0002.grim",
+    "cut_0003.grim",
+    "cut_0004.grim",
+    "cut_0005.grim",
+    "cut_0006.grim",
+    "cut_0007.grim",
+    "cut_0008.grim",
+    "cut_0009.grim",
+    "cut_0010.grim",
+    "cut_0011.grim",
+    "cut_0012.grim",
+    "cut_0013.grim",
+    "cut_0014.grim",
+    "cut_0015.grim",
+    "cut_0016.grim",
+    "cut_0017.grim",
+    "cut_0018.grim",
+    "cut_0019.grim",
+    "cut_0020.grim",
+    "cut_0021.grim",
+    "cut_0022.grim",
+    "cut_0023.grim",
+    "cut_0024.grim",
+    "cut_0025.grim",
+    "cut_0026.grim",
+    "cut_0027.grim",
+    "cut_0028.grim",
+    "cut_0029.grim",
+    "cut_0030.grim",
+    "cut_0031.grim",
+    "cut_0032.grim",
+    "cut_0033.grim",
+    "cut_0034.grim",
+    "cut_0035.grim",
+    "cut_0036.grim"
+  ]
+}

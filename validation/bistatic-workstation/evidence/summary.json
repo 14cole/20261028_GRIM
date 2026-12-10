@@ -1,0 +1,150 @@
+{
+  "source": "3a246338e62650e802fd20676005e8c7ca0a8c6d",
+  "geometry_sha256": "b59db59abdc909c905be0629246fc0b652a859112ff49fdc306969ab73c1ab82",
+  "panels": 8192,
+  "unknowns_per_polarization": 16384,
+  "frequencies_ghz": [
+    12.25,
+    11.75
+  ],
+  "grid": [
+    37,
+    721
+  ],
+  "requested_cpu_slots": 4,
+  "host": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "logical_cpu_count": 5,
+    "desktop_cpu_grant": 3,
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "psutil": "7.2.2",
+    "visible_total_gib": 17.585826873779297,
+    "visible_available_gib": 16.740707397460938,
+    "effective_capacity_gib": 16.0,
+    "effective_available_gib": 15.117557525634766,
+    "solver_default_limit_gib": 13.60580177307129,
+    "cgroup_limits_gib": [
+      16.0
+    ],
+    "machine_model": [],
+    "hosting": "physical or virtual unconfirmed",
+    "ci": false
+  },
+  "grants_gib": {
+    "dense": 11.0,
+    "compressed": 8.25
+  },
+  "runs": {
+    "dense": {
+      "seconds_to_recover": 665.3239660940017,
+      "final_export_s": 9.035261435026769,
+      "wall_seconds": 675.169831909996,
+      "exit_code": 0,
+      "peak_tree_rss_gib": 8.42739486694336,
+      "phase_peak_tree_rss_gib": {
+        "solve_and_recovery": 8.42739486694336,
+        "final_export": 0.4511871337890625
+      },
+      "min_effective_available_gib": 6.627769470214844,
+      "ratio_of_solver_grant": 0.7661268060857599,
+      "sample_interval_seconds": 0.05,
+      "samples": 11814,
+      "per_frequency_forecast": [
+        {
+          "ghz": 12.25,
+          "peak_gib": 8.426422156393528,
+          "unknowns": 16384
+        },
+        {
+          "ghz": 11.75,
+          "peak_gib": 8.426422156393528,
+          "unknowns": 16384
+        }
+      ],
+      "actual_modes": {
+        "12.25": {
+          "VV": "cpu",
+          "HH": "cpu"
+        },
+        "11.75": {
+          "VV": "cpu",
+          "HH": "cpu"
+        }
+      },
+      "mode": "sequential",
+      "maximum_active_workers": 1,
+      "deferred": 0,
+      "lost_workers": 0,
+      "peak_reserved_gib": null,
+      "published_cut_files": 37,
+      "total_exported_bytes": 37188118
+    },
+    "compressed": {
+      "seconds_to_recover": 304.94400358200073,
+      "final_export_s": 10.16263918497134,
+      "wall_seconds": 315.9510965279769,
+      "exit_code": 0,
+      "peak_tree_rss_gib": 2.726734161376953,
+      "phase_peak_tree_rss_gib": {
+        "solve_and_recovery": 2.726734161376953,
+        "final_export": 0.22211837768554688
+      },
+      "min_effective_available_gib": 12.460769653320312,
+      "ratio_of_solver_grant": 0.33051323168205493,
+      "sample_interval_seconds": 0.05,
+      "samples": 5571,
+      "per_frequency_forecast": [
+        {
+          "ghz": 12.25,
+          "peak_gib": 2.8608741089701653,
+          "unknowns": 16384
+        },
+        {
+          "ghz": 11.75,
+          "peak_gib": 2.806253381073475,
+          "unknowns": 16384
+        }
+      ],
+      "actual_modes": {
+        "12.25": {
+          "VV": "cpu_hmatrix",
+          "HH": "cpu_hmatrix"
+        },
+        "11.75": {
+          "VV": "cpu_hmatrix",
+          "HH": "cpu_hmatrix"
+        }
+      },
+      "mode": "parallel",
+      "maximum_active_workers": 2,
+      "deferred": 0,
+      "lost_workers": 0,
+      "peak_reserved_gib": 8.08390936255455,
+      "published_cut_files": 37,
+      "total_exported_bytes": 38953750
+    }
+  },
+  "fields": {
+    "frequencies_ghz": [
+      11.75,
+      12.25
+    ],
+    "max_abs_difference_over_dense_peak": {
+      "VV": [
+        6.297031322084492e-13,
+        7.782145498388109e-13
+      ],
+      "HH": [
+        3.283534645314651e-13,
+        3.185470059308205e-13
+      ]
+    },
+    "sample_count": 106708,
+    "tolerance": 1e-08,
+    "passed": true
+  },
+  "field_axis_order": "incident, receiver, frequency, polarization; sorted by label",
+  "fields_sha256": "bde87e1f7e792404c8d7d739a5922633e467016f2a312803dea295c2f5bbdb7d"
+}

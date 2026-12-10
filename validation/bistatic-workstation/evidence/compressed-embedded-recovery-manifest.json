@@ -1,0 +1,24 @@
+{
+  "certified": false,
+  "completed_frequencies_ghz": [
+    12.25,
+    11.75
+  ],
+  "created_utc": "2026-12-10T02:34:37.704443+00:00",
+  "exports": [],
+  "frequencies_ghz": [
+    12.25,
+    11.75
+  ],
+  "input_files": {
+    "geometry.geo": "d048c83389c4514b4a38f1ea6da0623006dbd7394c1a0aee94a5501cbe8680e3",
+    "geometry_snapshot.json": "706d643e84caaf58d708aef5c03ee69ba6515c5db7c5dd0176f233819a9c331d",
+    "request.json": "4858bc73626f3a8f2b22a5d329be3ccf33b4d10e4716e082063fa65825d5ec59"
+  },
+  "input_sha256": "690843a7c9d6422dc10feff0b4cf25f355dbabec6bb9335bbd008eb93ed72d49",
+  "run_id": "370ff77142bc43abad00dc9c260c4eff",
+  "schema": "ghost.run-recovery.v1",
+  "solver_kind": "2d",
+  "source_path": "/tmp/bistatic-deploy-20261210/linux/physical/fixture.geo",
+  "state": "completed"
+}

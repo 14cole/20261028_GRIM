@@ -1,0 +1,32 @@
+{
+  "grant_gib": 7.85,
+  "compressed_forecasts": [
+    {
+      "ghz": 12.25,
+      "peak_gib": 2.8608741089701653,
+      "unknowns": 16384
+    },
+    {
+      "ghz": 11.75,
+      "peak_gib": 2.806253381073475,
+      "unknowns": 16384
+    }
+  ],
+  "computed_pool_booking_gib": 8.08390936255455,
+  "code_calculation": "two half-GiB interpreter reservations, plus 1.25 times each selected frequency forecast",
+  "first_processes": 1,
+  "disposition": "Stopped by the reviewer to prioritize the funded two-worker run; no completed frequency",
+  "previous_external_trace": {
+    "wall_seconds": 55.08160848997068,
+    "exit_code": -15,
+    "peak_tree_rss_gib": 0.9923820495605469,
+    "phase_peak_tree_rss_gib": {
+      "solve_and_recovery": 0.9923820495605469,
+      "final_export": 0.0
+    },
+    "min_effective_available_gib": 14.066246032714844,
+    "ratio_of_solver_grant": 0.12641809548542,
+    "sample_interval_seconds": 0.05,
+    "samples": 991
+  }
+}

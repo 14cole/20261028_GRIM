@@ -1,0 +1,332 @@
+{
+  "dense": {
+    "recovery_from_final_export": {
+      "completed": 2,
+      "directory": "/tmp/bistatic-deploy-20261210/linux/physical/dense/run_20261210_022207_a54a4b2bf4184ae999da6c110670c1e4",
+      "input_sha256": "a946ef097f16ff56f68ce64b0f40b297664e1340b13f38e8581fba33df539c50",
+      "remaining_frequencies_ghz": [],
+      "requested": 2,
+      "run_id": "a54a4b2bf4184ae999da6c110670c1e4"
+    },
+    "verified_input_sha256": {
+      "geometry.geo": "d048c83389c4514b4a38f1ea6da0623006dbd7394c1a0aee94a5501cbe8680e3",
+      "geometry_snapshot.json": "706d643e84caaf58d708aef5c03ee69ba6515c5db7c5dd0176f233819a9c331d",
+      "request.json": "4fdeb63ce6ff667f6bc313944e4fe6013642530a8f89d6f9771e37ecd17f6dd8"
+    },
+    "exported_files": {
+      "cut_0000.grim": {
+        "size": 1005043,
+        "sha256": "873ca988964c8a4bc82dc49e0a5ceeb423b807708a8f3fec5185a3620ed598e7"
+      },
+      "cut_0001.grim": {
+        "size": 1005059,
+        "sha256": "e0aa5443dc84747bd3687d80199c701ab5222a912146eb0af3225317e83cb4b7"
+      },
+      "cut_0002.grim": {
+        "size": 1005037,
+        "sha256": "0ab77d75ae9212a0c01952ff0fb4d6b09e7f1045a2bd2a65afc7ca9f4813d459"
+      },
+      "cut_0003.grim": {
+        "size": 1005054,
+        "sha256": "6eb1609426c2788138cff5ca81c34aaf76052911ee0e591a6870431a8f4b5135"
+      },
+      "cut_0004.grim": {
+        "size": 1005072,
+        "sha256": "787564ee86a8b26a9bb83f21ac841fae05989027ebd23ec448c1f48d3be3d9a1"
+      },
+      "cut_0005.grim": {
+        "size": 1005049,
+        "sha256": "a37b7465c9f020659511b5131738bc45cb4c078b817e8b572bd5690bd861e312"
+      },
+      "cut_0006.grim": {
+        "size": 1005070,
+        "sha256": "c007a1d316ac20730467ccc39899088a2ffa1f534ff77f4a58a4fa403694eb2c"
+      },
+      "cut_0007.grim": {
+        "size": 1005096,
+        "sha256": "b533ec8f3a21484b265902528f037e3fad191cf9ebf70a2b9c59df234ec0ea99"
+      },
+      "cut_0008.grim": {
+        "size": 1005115,
+        "sha256": "244bfdf88c2925b189c518b228d7fd1d791292780e98efeca543b6b4e7a1267d"
+      },
+      "cut_0009.grim": {
+        "size": 1005082,
+        "sha256": "1232f18e42f34fc0d45c96d94c2ac0a3b068d81f2a6e979cdda4da624b779255"
+      },
+      "cut_0010.grim": {
+        "size": 1005112,
+        "sha256": "a7fbb51fcdc0646154892640b38929fe414fe443fd0905cb50ada9c5bd17bb5b"
+      },
+      "cut_0011.grim": {
+        "size": 1005061,
+        "sha256": "0f7987cc20753cc5ccc83608ba77bbb9a95c62eddf80fd86ab1e4c3c84f7dc7b"
+      },
+      "cut_0012.grim": {
+        "size": 1005055,
+        "sha256": "541097dbfc9a5d607ca5c14507af8b6f0a19bbfc2dd890d456679a84ac193ea6"
+      },
+      "cut_0013.grim": {
+        "size": 1005070,
+        "sha256": "90a9b1a3cf5b91c13c74b60a2c4d9e2241fbfc28e9dc8a2f17ff0f9c9f99884e"
+      },
+      "cut_0014.grim": {
+        "size": 1005046,
+        "sha256": "8281262043817ff2249ca48b7f8665235542fe69a1b3c4e5f003770b2b5c19a2"
+      },
+      "cut_0015.grim": {
+        "size": 1005070,
+        "sha256": "1abf9e981aa8dc7e27bd8b04fe28b0fe15310d3e9ee354a8340bba5b548ab7da"
+      },
+      "cut_0016.grim": {
+        "size": 1005086,
+        "sha256": "521c647310e4bccb563a25c9ac0b032e6b08b476bd1d3f0f9821d10e05648aff"
+      },
+      "cut_0017.grim": {
+        "size": 1005107,
+        "sha256": "71ecabb503b1c8fd347cdd1946f25fdad0ab38dc8400b0b5879abe9eb9c94ae2"
+      },
+      "cut_0018.grim": {
+        "size": 1005065,
+        "sha256": "e3e7a144b4b483f9510499733f082290a7af3ab31d1e3aaac94a369e5fcb9e00"
+      },
+      "cut_0019.grim": {
+        "size": 1005115,
+        "sha256": "ec0af7576785df4589e17801d286ed01ec692f2e981b6f1975701edee37ca224"
+      },
+      "cut_0020.grim": {
+        "size": 1005121,
+        "sha256": "2e2d1238e788116c0ce33435deff2532e406772a14b6fb12fedd05f99e18f828"
+      },
+      "cut_0021.grim": {
+        "size": 1005105,
+        "sha256": "5c118771bcd67788bf48411dd9ad3497c56643cfb1baccc3c97ee015fa5db52b"
+      },
+      "cut_0022.grim": {
+        "size": 1005104,
+        "sha256": "9034df77d51cdc3371ac220c52762a83a472f882af1846c18b987deb85d03568"
+      },
+      "cut_0023.grim": {
+        "size": 1005115,
+        "sha256": "5bbcd88401dc193bd47c84f65c4293083657913fde942011731159dde7a5205a"
+      },
+      "cut_0024.grim": {
+        "size": 1005101,
+        "sha256": "61b4a9593dd82810c937878e4b45d5e26f9f7b7abefac2ae9a199aa73ef5de7a"
+      },
+      "cut_0025.grim": {
+        "size": 1005142,
+        "sha256": "42dde51be0d3955f0f33c71bde216890ee905d80f36130fe6f8642692f328461"
+      },
+      "cut_0026.grim": {
+        "size": 1005120,
+        "sha256": "029aff90bff11202d758db74fa49038ce9eb18e968ec59e13b3e9d1864081ae0"
+      },
+      "cut_0027.grim": {
+        "size": 1005108,
+        "sha256": "25a0351c1428f6f9295b4cf8debb5598021162a5592839e169f2676f8d3e1cf7"
+      },
+      "cut_0028.grim": {
+        "size": 1005096,
+        "sha256": "119f778c147a0f98504ea1ca5696f62b08f65638cb96d063bf4fb4d19c4a90f1"
+      },
+      "cut_0029.grim": {
+        "size": 1005096,
+        "sha256": "55dd48b93d97c7d566bd688ef3250dc13c7cf36394c1538d03b0e9e2b65a1ce9"
+      },
+      "cut_0030.grim": {
+        "size": 1005064,
+        "sha256": "a416e6435a23e3c79d2c759fc7a7df9823d3f8df2d0943a0ae4504ca0a9499ed"
+      },
+      "cut_0031.grim": {
+        "size": 1005069,
+        "sha256": "ffd8c3918ae5bec98f05100aed9764c0f7dc4d5ef11c3ad8dbbb5aaaf92677ae"
+      },
+      "cut_0032.grim": {
+        "size": 1005047,
+        "sha256": "4ec6cc585de2f4559b475cac84f8fd3c078bc225027f1aa395a19dbb3fd942f9"
+      },
+      "cut_0033.grim": {
+        "size": 1005090,
+        "sha256": "16e93a2da8eac9d6f028ab2f804689fcbf0cbb366b4fa4a9e8c01bd2cea70ee6"
+      },
+      "cut_0034.grim": {
+        "size": 1005102,
+        "sha256": "08953a4185f5f0d1b9e80a043151f63a7eff562016a3b41b1f7cacbd6be31478"
+      },
+      "cut_0035.grim": {
+        "size": 1005099,
+        "sha256": "481cd6cfff3cc002dfbf3a066c0bd638ad2dcb3c2cf7f7bd28b934ad566b52ac"
+      },
+      "cut_0036.grim": {
+        "size": 1005075,
+        "sha256": "85cda52d741887d470c95051d9831e66f71ef84561eb359121f2c66310e4c32f"
+      }
+    }
+  },
+  "compressed": {
+    "recovery_from_final_export": {
+      "completed": 2,
+      "directory": "/tmp/bistatic-deploy-20261210/linux/physical/compressed/run_20261210_023437_370ff77142bc43abad00dc9c260c4eff",
+      "input_sha256": "690843a7c9d6422dc10feff0b4cf25f355dbabec6bb9335bbd008eb93ed72d49",
+      "remaining_frequencies_ghz": [],
+      "requested": 2,
+      "run_id": "370ff77142bc43abad00dc9c260c4eff"
+    },
+    "verified_input_sha256": {
+      "geometry.geo": "d048c83389c4514b4a38f1ea6da0623006dbd7394c1a0aee94a5501cbe8680e3",
+      "geometry_snapshot.json": "706d643e84caaf58d708aef5c03ee69ba6515c5db7c5dd0176f233819a9c331d",
+      "request.json": "4858bc73626f3a8f2b22a5d329be3ccf33b4d10e4716e082063fa65825d5ec59"
+    },
+    "exported_files": {
+      "cut_0000.grim": {
+        "size": 1052782,
+        "sha256": "47741a94430c44aa2fe1598909c246a1db9e1b16f2d5846d31421fda7e0a4213"
+      },
+      "cut_0001.grim": {
+        "size": 1052763,
+        "sha256": "92c4200ee9b56a0406b65caf8f652807bddd64e57b305f83a4d9324c30a06923"
+      },
+      "cut_0002.grim": {
+        "size": 1052752,
+        "sha256": "215f4f50fa926b531737a36ac1b47fd2351c4133d491fb20aea7cc1c157fa18f"
+      },
+      "cut_0003.grim": {
+        "size": 1052767,
+        "sha256": "d98d8c6a45962bc0310d98c56758414b21ec7f8506cc47807ff05233b10e86f8"
+      },
+      "cut_0004.grim": {
+        "size": 1052780,
+        "sha256": "5e7d2c2672b1668012ac347aeb1c129983db439ff7c44fdc120620c3435b89d9"
+      },
+      "cut_0005.grim": {
+        "size": 1052805,
+        "sha256": "a9b0aa0b2cf8dd8504503937ea369b2a74d20f7c9502a0dd33423fe8e7fa8dcf"
+      },
+      "cut_0006.grim": {
+        "size": 1052778,
+        "sha256": "1e8f9755fb2e418ce9fb1e2dfda390853d55af217fb06b1d6ec3096954a8dd31"
+      },
+      "cut_0007.grim": {
+        "size": 1052809,
+        "sha256": "51a541f946df28294eadce45b9cf13acc296dcb48f491bf3a35a3a8cc1904a3f"
+      },
+      "cut_0008.grim": {
+        "size": 1052815,
+        "sha256": "09cd5988156b29715d943aba627f6f981be998e04d6827dc40dc40479009257b"
+      },
+      "cut_0009.grim": {
+        "size": 1052812,
+        "sha256": "81196dcecf25345a181bdb0aacc18e4a35ef2bf8b9a9a57a0799abd86d93cd0f"
+      },
+      "cut_0010.grim": {
+        "size": 1052820,
+        "sha256": "3bc4497d3e838166c58e0d85f0113be03579dcc700d81802f9218c0ee76ef1d4"
+      },
+      "cut_0011.grim": {
+        "size": 1052787,
+        "sha256": "cdf41e4f96dd0d2f3325840c65687a3240dee3621f9a9670cfd0a0b7740886af"
+      },
+      "cut_0012.grim": {
+        "size": 1052799,
+        "sha256": "e169dd1e3814a06592b02ed76e6c8b566b77ebaa9123ee9c1caa7af7d2631022"
+      },
+      "cut_0013.grim": {
+        "size": 1052795,
+        "sha256": "a82b7cf2322ab4d29ba98e6cb1bd521ccc3bafa2202acc788a84667e749d5445"
+      },
+      "cut_0014.grim": {
+        "size": 1052780,
+        "sha256": "27a6edd4bb4c4f4ece6ea814db79ca8c9f9290d379469b36f9b9ae86d1bb694a"
+      },
+      "cut_0015.grim": {
+        "size": 1052773,
+        "sha256": "513c3a442effc8c0a7ff8540d5336f15cf7d8c0bdb17236f662a9b5254b4469b"
+      },
+      "cut_0016.grim": {
+        "size": 1052799,
+        "sha256": "67042917a5c8aaa2e59db976e8fadf0586b19c799978522b85804bdaa9e1fdf3"
+      },
+      "cut_0017.grim": {
+        "size": 1052825,
+        "sha256": "23dc454bbc5f57145033a70ba700bda04d3e27505dd08c8ff596bbaca9beae89"
+      },
+      "cut_0018.grim": {
+        "size": 1052793,
+        "sha256": "0678943cfba892c2ac1aefdbb2aea8c727b95a45cf4433753dd39e041a9b2051"
+      },
+      "cut_0019.grim": {
+        "size": 1052819,
+        "sha256": "c86c63cfe7f0f59f0fc84664becf00198033f77b11cb3e0126d5c48f90c44d91"
+      },
+      "cut_0020.grim": {
+        "size": 1052840,
+        "sha256": "a175e93d7926d1e5ffc260ce01c0c5f4391b4174de975226b885666b1afa8b30"
+      },
+      "cut_0021.grim": {
+        "size": 1052812,
+        "sha256": "fdc4da9cd239a0b00fee459cedd68a982aec4472f4bba000e6abdccb854fac28"
+      },
+      "cut_0022.grim": {
+        "size": 1052831,
+        "sha256": "a7fbb5c79ed4758f490fb24f96827934cf451697e91114f5e8f50bbf30aa1967"
+      },
+      "cut_0023.grim": {
+        "size": 1052840,
+        "sha256": "c3a6b83a403a783c47abcba75cda6dc713247431222d65930229b91efb47ce59"
+      },
+      "cut_0024.grim": {
+        "size": 1052814,
+        "sha256": "18b29503dad020869d5ecdb74ce3c98f9aafc47bf0b0a6e921f3fa98a5f1fc78"
+      },
+      "cut_0025.grim": {
+        "size": 1052845,
+        "sha256": "881d8dceab193f769027bb4636f6eed32d4d932e24dee00307a21f1b477a7c16"
+      },
+      "cut_0026.grim": {
+        "size": 1052848,
+        "sha256": "00f6081f757d068cb9dd9237feb55739fb49559614fd2e2d2406f4668f8f6c24"
+      },
+      "cut_0027.grim": {
+        "size": 1052855,
+        "sha256": "d1fb2303777c1665dfaca84f9e2429978978f39f2d5c1031d8d34cde345535fb"
+      },
+      "cut_0028.grim": {
+        "size": 1052820,
+        "sha256": "369ade2e77234da642502a669ff6f091234f7879c551b651b57633047a7b93cd"
+      },
+      "cut_0029.grim": {
+        "size": 1052811,
+        "sha256": "811e8ee4fa9b023b80a7faff470535c0bfb6848a7c241cc46289c134c449a894"
+      },
+      "cut_0030.grim": {
+        "size": 1052782,
+        "sha256": "1ce7ac1cd817b11bd37fdd9df6752cd9d73554059a690b6b23c14bd9744d06aa"
+      },
+      "cut_0031.grim": {
+        "size": 1052798,
+        "sha256": "45e4df8c813909645db3745da747c91d05e1ec48158b762aed78ad9344c158b8"
+      },
+      "cut_0032.grim": {
+        "size": 1052772,
+        "sha256": "07d4fbd2e1d55695d1a3326924e09fc00cb377758d5dd2fc1b1115e23c12dd10"
+      },
+      "cut_0033.grim": {
+        "size": 1052801,
+        "sha256": "9db80a43d05226ac26ed6232303527d36787f694d7c3798a888e2a61bd6db3b0"
+      },
+      "cut_0034.grim": {
+        "size": 1052809,
+        "sha256": "7145412e85dfb40a2b1b1b366e382458eead1307ec57e7d6f9a10af91cf42ad6"
+      },
+      "cut_0035.grim": {
+        "size": 1052829,
+        "sha256": "18deb985931948da2c4585cbd162ae6814386d087ded332c433e03069556f363"
+      },
+      "cut_0036.grim": {
+        "size": 1052790,
+        "sha256": "aba151d4a602a93093ba79fa4d4536633ffa324b3f72f3acac748d8eeb829f28"
+      }
+    }
+  }
+}

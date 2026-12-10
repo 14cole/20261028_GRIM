@@ -1,0 +1,20 @@
+{
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpu_count": 5,
+  "desktop_cpu_grant": 3,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "psutil": "7.2.2",
+  "visible_total_gib": 17.585826873779297,
+  "visible_available_gib": 16.740707397460938,
+  "effective_capacity_gib": 16.0,
+  "effective_available_gib": 15.117557525634766,
+  "solver_default_limit_gib": 13.60580177307129,
+  "cgroup_limits_gib": [
+    16.0
+  ],
+  "machine_model": [],
+  "hosting": "physical or virtual unconfirmed",
+  "ci": false
+}

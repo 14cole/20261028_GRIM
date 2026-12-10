@@ -1,0 +1,75 @@
+{
+  "run_url": "https://github.com/14cole/20261028_GRIM/actions/runs/48457660305",
+  "tested_sha": "598915276e4344db92a2942ecab225cbc34b02fc",
+  "product_sha": "3a246338e62650e802fd20676005e8c7ca0a8c6d",
+  "source": "Hosted CI log, run conclusion, and artifact index.",
+  "hosted_concurrency": "The log does not record measured worker concurrency.",
+  "platforms": {
+    "windows-2025": {
+      "conclusion": "success",
+      "panels": 256,
+      "grants_gib": {
+        "dense": 4,
+        "compressed": 1.9721397262811662
+      },
+      "fields": {
+        "frequencies_ghz": [
+          11.75,
+          12.25
+        ],
+        "max_abs_difference_over_dense_peak": {
+          "VV": [
+            1.1701599890419662e-14,
+            1.1287679927126604e-14
+          ],
+          "HH": [
+            1.2520407065483375e-14,
+            8.398983298898383e-15
+          ]
+        },
+        "sample_count": 204,
+        "tolerance": 1e-08,
+        "passed": true
+      },
+      "artifact": {
+        "digest": "sha256:6bf63eef926a7981057de97ec058bc160793034c1293781955b5bfbd48b71945",
+        "id": 16359372234,
+        "name": "bistatic-workstation-smoke-windows-2025",
+        "size_in_bytes": 2216
+      }
+    },
+    "ubuntu-24.04": {
+      "conclusion": "success",
+      "panels": 256,
+      "grants_gib": {
+        "dense": 4,
+        "compressed": 1.9721397262811662
+      },
+      "fields": {
+        "frequencies_ghz": [
+          11.75,
+          12.25
+        ],
+        "max_abs_difference_over_dense_peak": {
+          "VV": [
+            1.7103248577347812e-14,
+            2.144343071897418e-14
+          ],
+          "HH": [
+            7.969902925969258e-15,
+            8.675409705185792e-15
+          ]
+        },
+        "sample_count": 204,
+        "tolerance": 1e-08,
+        "passed": true
+      },
+      "artifact": {
+        "digest": "sha256:d8e0386086fa375d2df1573e10af00eab067e526978ccbb68e652f78d3d622ca",
+        "id": 16358159777,
+        "name": "bistatic-workstation-smoke-ubuntu-24.04",
+        "size_in_bytes": 2238
+      }
+    }
+  }
+}
