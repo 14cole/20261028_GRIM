@@ -1,0 +1,84 @@
+name: Surface-wave study on Windows and Ubuntu
+
+on:
+  push:
+    branches:
+      - verification/surface-wave-study
+
+permissions:
+  contents: read
+
+jobs:
+  clean-checkout:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5715465609febebd0ebcad7395540b5c582d5425
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Verify checkout and install product requirements
+        run: |
+          git rev-parse HEAD
+          python -m pip install -r requirements.txt
+      - name: Run both examples and all cylinder fixtures
+        run: python tools/GHOST/studies/surface_waves/run_study.py
+      - name: Check field labels, analytic agreement, plots and fresh-folder guard
+        shell: python
+        run: |
+          import csv
+          import hashlib
+          from pathlib import Path
+          import subprocess
+          import sys
+          import numpy as np
+          from PIL import Image
+
+          candidate = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert candidate == '5715465609febebd0ebcad7395540b5c582d5425', candidate
+          outputs = [p for p in Path.cwd().glob('surface-waves-*') if p.is_dir()]
+          assert len(outputs) == 1, outputs
+          out = outputs[0]
+          for name in ('cylinder-trace.png', 'traveling-wave.png'):
+              with Image.open(out / name) as im:
+                  assert im.format == 'PNG' and min(im.size) > 480
+                  print(name, im.size)
+                  im.verify()
+          for name, shape in [('slab-cross-section.csv', (321, 2)), ('slab-propagation.csv', (201, 4)), ('cylinder-trace.csv', (361, 5))]:
+              table = np.loadtxt(out / name, delimiter=',', skiprows=1)
+              assert table.shape == shape and np.isfinite(table).all()
+              if name == 'slab-propagation.csv':
+                  np.testing.assert_allclose(table[-1, -1], -720.0, atol=1e-8)
+          with (out / 'cylinder_scores.csv').open(newline='') as f:
+              rows = list(csv.DictReader(f))
+          with np.load(out / 'cylinder_fields.npz', allow_pickle=False) as fields:
+              assert fields['amplitude'].shape == (4, 2, 2, 6)
+              assert np.iscomplexobj(fields['amplitude']) and np.isfinite(fields['amplitude']).all()
+              np.testing.assert_array_equal(fields['frequencies_ghz'], [4, 10])
+              np.testing.assert_array_equal(fields['polarizations'], ['VV', 'HH'])
+              np.testing.assert_array_equal(fields['look_angles_deg'], [0, 11, 47, 90, 137, 180])
+              expected = {(c, f, p) for c in fields['cases'] for f in fields['frequencies_ghz'] for p in fields['polarizations']}
+          assert {(r['case'], float(r['frequency_ghz']), r['polarization']) for r in rows} == expected
+          assert len(rows) == 16
+          errors = [float(r['max_width_error_db']) for r in rows]
+          assert all(0 <= value <= 0.01 for value in errors)
+          def snapshot():
+              return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in out.iterdir() if p.is_file()}
+          before = snapshot()
+          repeat = subprocess.run([sys.executable, 'tools/GHOST/studies/surface_waves/run_study.py', '--out', str(out)], capture_output=True, text=True)
+          assert repeat.returncode != 0 and 'already exists' in repeat.stderr and snapshot() == before, repeat
+          print(f'Checked 16 score rows, 96 complex values, largest error {max(errors):.10f} dB. Reuse of output folder declined.')
