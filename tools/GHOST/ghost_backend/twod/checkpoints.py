@@ -244,6 +244,41 @@ def _retained_bytes(value, seen=None):
     return total
 
 
+def _retained_sweep_bytes(frequencies, *, standard_bistatic):
+    """Size public fixed-schema rows without an identity set for every sample scalar."""
+    if not standard_bistatic:
+        return _retained_bytes(frequencies)
+
+    import sys
+    from ghost_backend.twod.samples import FIELDS
+    seen = set()
+    payload = 0
+    for result in frequencies.values():
+        # Ordinary bistatic rows come from append_bistatic_cut. The flattened
+        # output references the same dictionaries as the two channel lists.
+        flat = result.get('samples')
+        channels = result.get('co_solved_samples', {})
+        if type(flat) is not list or set(channels) != {'VV', 'HH'}:
+            continue
+        rows_by_channel = tuple(channels.values())
+        if any(type(rows) is not list or not rows or
+               rows[0].keys() != {*FIELDS, 'polarization', 'polarization_internal'}
+               for rows in rows_by_channel):
+            continue
+        seen.add(id(flat))
+        payload += sys.getsizeof(flat)
+        for rows in rows_by_channel:
+            seen.add(id(rows))
+            payload += sys.getsizeof(rows) + _retained_bytes(rows[0], seen)
+            # Each generated dictionary has the same keys. Charge all nine
+            # numerical cells as separate floats, even the shared coordinates.
+            per_row = sys.getsizeof(rows[0]) + len(FIELDS) * sys.getsizeof(0.)
+            payload += (len(rows) - 1) * per_row
+    # Compact tables, unrecognized layouts, metadata and any extra owners
+    # retain their normal general-purpose size accounting.
+    return payload + _retained_bytes(frequencies, seen)
+
+
 def run_checkpointed(solve, arguments, directory, options, precision, certified,
                      *, solver_kind='2d', merge=None, frequency_workers=1):
     from ghost_backend.twod.preparation import preparation_scope, sweep_mesh_scope

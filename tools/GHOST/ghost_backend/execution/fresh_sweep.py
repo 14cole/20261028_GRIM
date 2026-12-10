@@ -64,10 +64,10 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
 
 def _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers, recovery=None,
          on_frequency_complete=None):
-    from ghost_backend.twod.checkpoints import _retained_bytes
+    from ghost_backend.twod.checkpoints import _retained_sweep_bytes
     from ghost_backend.twod.solver import _merge_frequency_results, _solve_memory_limit_gb
     from ghost_backend.execution.options import memory_allocation_scope
-    from ghost_backend.execution.frequency_sweep import compute_parallel
+    from ghost_backend.execution.frequency_sweep import _BISTATIC_FIXED_SOLVERS, _solver_name, compute_parallel
     started = time.perf_counter()
     frequencies = list(arguments['frequencies_ghz'])
     if not frequencies:
@@ -80,17 +80,18 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
             raise InterruptedError('Solve canceled; no result was published.')
     check_abort()
     initial_budget = _solve_memory_limit_gb()
-    if recovery is not None and solver_kind == '2d' and (options or {}).get('factorization') == 'compressed':
-        from ghost_backend.execution.frequency_sweep import _BISTATIC_SOLVERS, _solver_name
+    fixed_compressed_grid = (solver_kind == '2d' and not certified
+                             and (options or {}).get('factorization') == 'compressed'
+                             and _solver_name(solve) in _BISTATIC_FIXED_SOLVERS)
+    if recovery is not None and fixed_compressed_grid:
         from ghost_backend.twod.samples import bistatic_publication_bytes
-        if _solver_name(solve) in _BISTATIC_SOLVERS:
-            # Recovery publishes through the same serializer in the parent when
-            # a pool is disabled or unfunded. Price that phase before any solve.
-            publication = bistatic_publication_bytes(len(arguments['incidence_angles_deg']),
-                                                    len(arguments['observation_angles_deg'])) / 1024**3
-            if publication > initial_budget:
-                raise MemoryError(f'Bistatic recovery export requires an estimated {publication:.2f} GiB; '
-                                  f'the solve budget is {initial_budget:.2f} GiB. Reduce the angle grid.')
+        # Recovery publishes through the same serializer in the parent when
+        # a pool is disabled or unfunded. Price that phase before any solve.
+        publication = bistatic_publication_bytes(len(arguments['incidence_angles_deg']),
+                                                len(arguments['observation_angles_deg'])) / 1024**3
+        if publication > initial_budget:
+            raise MemoryError(f'Bistatic recovery export requires an estimated {publication:.2f} GiB; '
+                              f'the solve budget is {initial_budget:.2f} GiB. Reduce the angle grid.')
     extra = {} if recovery is None else {'recovery_directory':str(recovery.directory)}
     if on_frequency_complete is not None:
         extra['on_frequency_complete'] = on_frequency_complete
@@ -100,7 +101,9 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
     completed_frequencies = set() if parallel is None else set(parallel['completed'])
     profiles = [] if parallel is None else parallel['profiles']
     unique = list(dict.fromkeys(frequencies))
-    retained = _retained_bytes(completed)
+    standard_bistatic = fixed_compressed_grid and on_frequency_complete is None
+    retained = (_retained_sweep_bytes(completed, standard_bistatic=standard_bistatic)
+                if len(completed_frequencies) < len(unique) else 0)
     for frequency in unique:
         check_abort()
         if frequency in completed_frequencies:
@@ -126,8 +129,8 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
         profile = result.get('metadata', {}).get('runtime_profile')
         if profile:
             profiles.append(profile)
-        if recovery is None:
-            retained += _retained_bytes(result)
+        if recovery is None and len(completed_frequencies) < len(unique):
+            retained += _retained_sweep_bytes({frequency: result}, standard_bistatic=standard_bistatic)
         if progress:
             progress(1000*len(completed_frequencies), 1000*len(unique),
                      'Frequency {:g} GHz {}; {} of {} complete.'.format(
