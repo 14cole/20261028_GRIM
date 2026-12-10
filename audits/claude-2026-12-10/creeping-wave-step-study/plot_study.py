@@ -76,7 +76,7 @@ def main():
         fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
         for ax, pol in zip(axes, POLS):
             im = ax.imshow(grid[pol], origin="lower", cmap="RdBu_r", vmin=-lim, vmax=lim, aspect="auto")
-            ax.set_xticks(range(len(E)), [f"{-e:g}" for e in E]); ax.set_yticks(range(len(U)), [f"{-u:g}" for u in U])
+            ax.set_xticks(range(len(E)), [f"{abs(e):g}" for e in E]); ax.set_yticks(range(len(U)), [f"{abs(u):g}" for u in U])
             ax.set_xlabel("electric loss,  -Im(eps)"); ax.set_ylabel("magnetic loss,  -Im(mu)")
             for j in range(len(U)):
                 for i in range(len(E)):
@@ -96,7 +96,7 @@ def main():
     if np.isfinite(grid["VV"]).any():
         from build_geometry import material_at
         maps = {(i, j): load(out, f"map_e{i}_m{j}") for i in range(len(E)) for j in range(len(U))}
-        ex, uy = np.array([-e for e in E], float), np.array([-u for u in U], float)
+        ex, uy = np.array([abs(e) for e in E], float), np.array([abs(u) for u in U], float)
         def level(d, pol, sel):
             num = np.mean(np.abs(d["step_" + pol][sel] - d["clean_" + pol][sel]) ** 2)
             den = (np.mean(np.abs(pec["step_" + pol][sel] - pec["clean_" + pol][sel]) ** 2) if C.MAP_COLOR == "relative_to_pec"
@@ -125,9 +125,12 @@ def main():
                 im = ax.imshow(g[pol], origin="lower", aspect="auto", **kw)
                 ax.set_xticks(range(len(E)), [f"{v:g}" for v in ex]); ax.set_yticks(range(len(U)), [f"{v:g}" for v in uy])
                 ax.set_xlabel("electric loss,  -Im(eps)"); ax.set_ylabel("magnetic loss,  -Im(mu)")
+                seen = {}
                 for n, eps, mu, val in pts:
                     x = np.interp(min(max(-eps.imag, ex[0]), ex[-1]), ex, np.arange(len(ex)))
                     y = np.interp(min(max(-mu.imag, uy[0]), uy[-1]), uy, np.arange(len(uy)))
+                    key = (round(x, 2), round(y, 2)); dup = seen.get(key, 0); seen[key] = dup + 1
+                    x += 0.22 * dup; y += 0.22 * dup          # coatings with the same losses (e.g. two thicknesses) sit side by side
                     off = (abs(eps.real - m["eps_real"]) > 0.05 * m["eps_real"] or abs(mu.real - m["mu_real"]) > 0.05 * m["mu_real"]
                            or abs(C.COATINGS[n]["thickness_in"] - m["thickness_in"]) > 1e-9)
                     ax.scatter([x], [y], c=[val[pol]], cmap=kw["cmap"], vmin=kw["vmin"], vmax=kw["vmax"], s=150,
