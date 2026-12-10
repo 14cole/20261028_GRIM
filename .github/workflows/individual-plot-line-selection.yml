@@ -32,6 +32,11 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: product/requirements.txt
+      - name: Install Qt runtime libraries on the headless Linux image
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon0 libfontconfig1
       - name: Install product dependencies
         run: python -m pip install -r product/requirements.txt
       - name: Exercise selection with actual Qt mouse and keyboard events
