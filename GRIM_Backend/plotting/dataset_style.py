@@ -1,4 +1,4 @@
-"""Dataset-level interaction and view styles for the Plotting canvas."""
+"""Curve selection and dataset styles for the Plotting canvas."""
 
 from __future__ import annotations
 
@@ -42,6 +42,14 @@ def _legend_label(artist) -> str | None:
     return None
 
 
+def _plot_selection_key(artist):
+    dataset_key = getattr(artist, "_grim_dataset_key", None)
+    if dataset_key is None:
+        return None
+    # A PBP band shares one selection across its fill, legend and edges.
+    return dataset_key, getattr(artist, "_grim_series_key", None)
+
+
 class DatasetPlotStyleMixin:
     def _dataset_plot_key(self, dataset):
         reference_for = getattr(self, "_python_reference_for_dataset", None)
@@ -54,6 +62,11 @@ class DatasetPlotStyleMixin:
 
     def _register_plot_line(self, line, key) -> None:
         line._grim_dataset_key = key
+        if not is_pbp_band_key(key):
+            # Hold can replace the artist for the same cut. For lines without
+            # a stable trace key, keep selection local to this artist.
+            trace_key = getattr(line, "_grim_trace_key", None)
+            line._grim_series_key = trace_key if trace_key is not None else object()
         line._grim_base_style = {
             name: getattr(line, f"get_{name}")() for name in _LINE_PROPERTIES
         }
@@ -83,7 +96,7 @@ class DatasetPlotStyleMixin:
             line.set_linestyle("None")
             line.set_marker(style.get("marker", "o"))
             line.set_markevery(None)
-        selected = key in getattr(self, "_highlighted_plot_datasets", set())
+        selected = _plot_selection_key(line) == getattr(self, "_plot_selection", None)
         effects = line._grim_base_path_effects
         if selected:
             effects = [
@@ -117,7 +130,7 @@ class DatasetPlotStyleMixin:
                     getattr(proxy, f"set_{name}")(getattr(source, f"get_{name}")())
                 proxy.set_path_effects(source.get_path_effects())
             normal_color = text_color or self._current_plot_text()
-            selected = key in getattr(self, "_highlighted_plot_datasets", set())
+            selected = _plot_selection_key(source) == getattr(self, "_plot_selection", None)
             text.set_bbox(
                 dict(facecolor=HIGHLIGHT_COLOR, edgecolor="none", pad=1.5)
                 if selected else None
@@ -132,8 +145,8 @@ class DatasetPlotStyleMixin:
             self._sync_dataset_legend(ax)
         figure.canvas.draw_idle()
 
-    def _highlight_plot_dataset(self, key) -> None:
-        self._highlighted_plot_datasets = set() if key is None else {key}
+    def _highlight_plot_artist(self, artist) -> None:
+        self._plot_selection = _plot_selection_key(artist)
         self._refresh_dataset_plot_styles()
 
     def _set_dataset_plot_style(self, keys, **changes) -> None:
@@ -245,15 +258,14 @@ class DatasetPlotStyleMixin:
     def _dataset_plot_menu(self, line) -> QMenu:
         """Build the right-click menu for one curve, legend entry, or PBP band."""
         key = line._grim_dataset_key
-        self._highlight_plot_dataset(key)
+        self._highlight_plot_artist(line)
         menu = QMenu(self)
         menu.addSection(self._plot_item_name(key))
         if not is_pbp_band_key(key):
             self._add_dataset_plot_style_menu(menu, [key], line=line)
             menu.addSeparator()
-        remove = menu.addAction(
-            "Remove from plot\tDel", lambda: self._remove_plot_dataset(key)
-        )
+        remove_label = "Remove band from plot" if is_pbp_band_key(key) else "Remove dataset from plot"
+        remove = menu.addAction(f"{remove_label}\tDel", lambda: self._remove_plot_dataset(key))
         remove.setEnabled(self._plot_item_removal_blocked_reason() is None)
         return menu
 
@@ -318,9 +330,9 @@ class DatasetPlotStyleMixin:
         if not removed:
             return False
         name = self._plot_item_name(key, removed)
-        self._highlighted_plot_datasets = (
-            set(getattr(self, "_highlighted_plot_datasets", set())) - {key}
-        )
+        selection = getattr(self, "_plot_selection", None)
+        if selection is not None and selection[0] == key:
+            self._plot_selection = None
         figure = self.plot_figure
         figure._grim_held_phase_datasets = [
             entry for entry in getattr(figure, "_grim_held_phase_datasets", [])
@@ -342,10 +354,17 @@ class DatasetPlotStyleMixin:
             return
         if getattr(event, "key", None) not in ("delete", "backspace"):
             return
-        keys = list(getattr(self, "_highlighted_plot_datasets", set()))
-        removed = [key for key in keys if self._remove_plot_dataset(key)]
-        if not removed and self._plot_item_removal_blocked_reason() is None:
+        selection = getattr(self, "_plot_selection", None)
+        if selection is not None:
+            key = selection[0]
+            if any(
+                artist.get_visible() and _plot_selection_key(artist) == selection
+                for artist in self._plot_item_artists(key)
+            ):
+                self._remove_plot_dataset(key)
+                return
+        if self._plot_item_removal_blocked_reason() is None:
             self.status.showMessage(
-                "Click a curve or legend entry to select it, then press Delete "
-                "to remove it from the plot."
+                "Click a curve or legend entry, then press Delete to remove "
+                "its dataset or band from the plot."
             )

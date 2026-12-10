@@ -277,10 +277,12 @@ per-process limit after an unusually large grid has been reviewed.
 
 ## Plotting and dataset operations
 
-Click a curve or scatter point in the Plotting canvas to highlight every series
-from that dataset with a light-gray outline and highlight its visible legend
-entries. Legend entries are clickable too; click empty plot space to clear the
-highlight. Right-click a curve, point, or legend entry to change that dataset's
+Click a curve, scatter point, or legend entry to highlight that series and its
+matching legend entry. Each frequency or polarization from the same dataset can
+be selected individually. Use the legend to pick between overlapping curves, or
+click empty plot space to clear the highlight. A PBP band is selected as a unit.
+Delete removes the selected series' entire dataset or band from the plot.
+Right-click a curve, point, or legend entry to change that dataset's
 line width, line type, color, or switch between Line and Scatter. Scatter symbols
 and symbol sizes are also adjustable. Styles apply immediately to the plot and
 legend and remain in effect when replotting or using Hold during the session.

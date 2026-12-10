@@ -1034,7 +1034,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if overlays is not None:
             overlays.clear()
         if getattr(self, "_active_plot_tab", "plotting") == "plotting":
-            # Markers live on the Plotting canvas only.
+            self._plot_selection = None
             self._clear_plot_markers(redraw=False)
         self._set_compare_sector_controls_visible(False)
         controls = getattr(self, "delta_map_controls", None)
@@ -1942,10 +1942,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 self.hover_readout.setText(ax._grim_delta_pinned or "Outside Delta Map cells")
                 return
             if getattr(self, "_active_plot_tab", "plotting") == "plotting":
-                line = self._dataset_line_at_event(event)
-                self._highlight_plot_dataset(
-                    getattr(line, "_grim_dataset_key", None)
-                )
+                self._highlight_plot_artist(self._dataset_line_at_event(event))
             return
         ax = getattr(event, "inaxes", None)
         if ax not in self._zoom_target_axes():
