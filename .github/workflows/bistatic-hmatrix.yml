@@ -1,0 +1,35 @@
+name: Bistatic P1 hierarchical calibration
+on:
+  push:
+    branches: [verification/bistatic-p1-compressed-feasibility]
+    paths:
+      - .github/workflows/bistatic-hmatrix.yml
+      - verification/bistatic_hmatrix/run.py
+permissions:
+  contents: read
+jobs:
+  physical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+      GHOST_TILE_PROCESSES: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1
+      - run: python verification/bistatic_hmatrix/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bistatic-p1-hmatrix
+          path: results
+          retention-days: 30
