@@ -202,18 +202,26 @@ Admission accounts for the incident by observation angle grid at each frequency,
 including the finer mesh when checking convergence. Small sweeps can finish
 sequentially. A single-frequency run still uses threaded linear algebra where
 appropriate. Each exported incidence file contains both polarizations, the full
-receiver grid, and the run diagnostics. The supplied local and Slurm batch
-drivers target monostatic runs.
+receiver grid, and the run diagnostics. Each file lists receiver azimuths in
+ascending order, with the field values at their labeled angles. The supplied
+local and Slurm batch drivers target monostatic runs.
 
 Bistatic uses dense LU and global mesh sizing. In **Solve specified mesh**,
 P1 is the default. P2 (quadratic) and P3 (cubic) use double-precision CPU
 Dense. Increasing order retains the panels and adds interpolation nodes inside
 them. A coarser higher-order mesh can reduce solve time if it still resolves
 the fields. Compare both polarizations over the full incident and receiver
-grid when changing density. **Check specified mesh** uses two P1 meshes.
-Use P1 for collapsed thin dielectric layers and for a TYPE 1 sheet combined
-with a separate TYPE 2 PEC conductor. A coating drawn with explicit inner and
-outer boundaries can use P2 or P3.
+grid when changing density. On bodies with corners, keep corner grading fixed
+when comparing the time and accuracy of different orders. **Solve specified
+mesh** still checks the numerical conditioning of the system and can refuse
+a solve on a fine mesh. **Check specified mesh** also compares two P1 meshes.
+
+Select P1 for a collapsed thin dielectric layer. This model requires every
+segment to use the same layer and cannot be combined with a separate PEC
+boundary. An ordinary TYPE 1 impedance sheet combined with a separate TYPE 2
+PEC conductor supports P1. A coating drawn with explicit inner and outer
+boundaries can use P2 or P3.
+
 Bistatic uses the same validated CPU kernel tables and native far assembly
 as monostatic runs. Their bounded
 table state spans polarization and certification passes and is released when
