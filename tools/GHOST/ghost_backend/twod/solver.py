@@ -3428,6 +3428,8 @@ def _merge_frequency_results(results, frequencies):
 
     def combine(items, field=''):
         first = items[0]
+        if field == 'linear_backend' and any(value != first for value in items[1:]):
+            return 'mixed'
         if all(isinstance(v, dict) for v in items):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
