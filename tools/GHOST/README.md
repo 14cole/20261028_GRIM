@@ -4,7 +4,8 @@ For wheel installation, clean source archives and release checks, see
 [distribution and installation](DISTRIBUTION.md).
 
 Open `Launch_GHOST_GUI.bat` to start GHOST. For guided propagation and diffraction around circular cylinders, see the
-[traveling- and creeping-wave study](studies/surface_waves/README.md).
+[traveling- and creeping-wave study](studies/surface_waves/README.md) and
+the [PEC cylinder step diffraction benchmark](studies/creeping_wave_step/README.md).
 
 BOR controls include a bounded coefficient cache for compressed solves. See
 [BOR controls and angle conventions](BOR_PERFORMANCE.md) and the shared
