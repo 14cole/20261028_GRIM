@@ -251,7 +251,8 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
     worker_bytes = forecast_bytes(d, threads, groups=groups, process_capable=process_capable)
     from ghost_backend.twod.assembly.polynomial_pair import retained_bytes as polynomial_retained_bytes
     polynomial_bytes=polynomial_retained_bytes('compressed')
-    overhead = 128*MIB + 6144*n + count*4096 + tile_metadata + moment_cache + PILOT_BYTES + worker_bytes + polynomial_bytes
+    output_bytes = resources.get('bistatic_grid_bytes', 0)
+    overhead = 128*MIB + 6144*n + count*4096 + tile_metadata + moment_cache + PILOT_BYTES + worker_bytes + polynomial_bytes + output_bytes
 
     from ghost_backend.twod.operators import _ASSEMBLY_TILE
     from ghost_backend.execution.options import option
@@ -317,7 +318,8 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
     from ghost_backend.twod.assembly.polynomial_pair import retained_bytes as polynomial_retained_bytes
     worker_bytes = retained_worker_bytes()
     polynomial_bytes = polynomial_retained_bytes('compressed')
-    overhead = 128*MIB + 6144*n + count*4096 + moment_cache + worker_bytes + polynomial_bytes
+    output_bytes = resources.get('bistatic_grid_bytes', 0)
+    overhead = 128*MIB + 6144*n + count*4096 + moment_cache + worker_bytes + polynomial_bytes + output_bytes
     from ghost_backend.twod.assembly.kernels import PROJECTION_CACHE_BYTES
     solve_work = 32*MIB + 16*12*d*batch
     correction_work = correction_workspace(d, batch)

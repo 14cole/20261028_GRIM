@@ -21,16 +21,20 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
     if recovery is not None:
         arguments = recovery.arguments(arguments)
     with ExitStack() as scope:
-        # A specified higher-order sweep must keep its requested basis when a
-        # frequency runs in the parent, including a retry after the pool drains.
-        # GUI runs already own this scope. Direct callers may supply only options.
-        if solver_kind == '2d' and isinstance(options, dict) and options.get('basis_order') in (2, 3):
+        # Keep the requested basis and factorization on frequencies run in the parent,
+        # including after the pool drains. Direct callers may supply only options.
+        if solver_kind == '2d' and isinstance(options, dict):
             from ghost_backend.execution.frequency_sweep import _BISTATIC_SOLVERS, _solver_name
             if _solver_name(solve) in _BISTATIC_SOLVERS:
                 from ghost_backend.execution.options import current_options, execution_scope, validate_for_run
                 from ghost_backend.linalg.refined_lu import linear_precision
+                from ghost_backend.twod.solver import _requested_dense_backend
                 profile = validate_for_run(options, precision=precision, scattering='bistatic', certified=certified)
-                if current_options() != profile:
+                # An unconfigured P1 Dense hardware diagnostic can explicitly request
+                # an external GPU backend. Entering a CPU profile would hide that request.
+                external_dense = (current_options() is None and profile['basis_order'] == 1
+                                  and profile['factorization'] == 'dense' and _requested_dense_backend()[0] != 'cpu')
+                if current_options() != profile and not external_dense:
                     scope.enter_context(execution_scope(profile, limit_blas=True))
                 scope.enter_context(linear_precision(precision))
         scope.enter_context(cpu_allocation_scope(fresh_cpu_budget()))
@@ -76,6 +80,17 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
             raise InterruptedError('Solve canceled; no result was published.')
     check_abort()
     initial_budget = _solve_memory_limit_gb()
+    if recovery is not None and solver_kind == '2d' and (options or {}).get('factorization') == 'compressed':
+        from ghost_backend.execution.frequency_sweep import _BISTATIC_SOLVERS, _solver_name
+        from ghost_backend.twod.samples import bistatic_publication_bytes
+        if _solver_name(solve) in _BISTATIC_SOLVERS:
+            # Recovery publishes through the same serializer in the parent when
+            # a pool is disabled or unfunded. Price that phase before any solve.
+            publication = bistatic_publication_bytes(len(arguments['incidence_angles_deg']),
+                                                    len(arguments['observation_angles_deg'])) / 1024**3
+            if publication > initial_budget:
+                raise MemoryError(f'Bistatic recovery export requires an estimated {publication:.2f} GiB; '
+                                  f'the solve budget is {initial_budget:.2f} GiB. Reduce the angle grid.')
     extra = {} if recovery is None else {'recovery_directory':str(recovery.directory)}
     if on_frequency_complete is not None:
         extra['on_frequency_complete'] = on_frequency_complete

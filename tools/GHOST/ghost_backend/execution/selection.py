@@ -62,10 +62,10 @@ def select_backend(arguments, options, certified=False, checkpoint=None):
 
 
 def select_bistatic_backend(arguments, options, certified=False, *, compact_output=None, write_recovery=False):
-    """Price a bistatic frequency worker on its actual Dense meshes and receiver grid."""
+    """Price the requested bistatic backend, receiver grid and publication buffers."""
     from ghost_backend.execution.options import validate_for_run
     from ghost_backend.twod.samples import (
-        BISTATIC_ROW_ALLOWANCE_BYTES, FIELDS, bistatic_grid_bytes, compact_samples_enabled,
+        bistatic_channel_bytes, bistatic_grid_bytes, bistatic_publication_bytes, compact_samples_enabled,
     )
     options = validate_for_run(options, scattering='bistatic', certified=certified)
     incident = arguments['incidence_angles_deg']
@@ -87,15 +87,15 @@ def select_bistatic_backend(arguments, options, certified=False, *, compact_outp
     grid = bistatic_grid_bytes(len(incident), len(observed))
     if compact_output is None:
         compact_output = compact_samples_enabled()
-    sample_bytes = 8 * len(FIELDS) if compact_output else BISTATIC_ROW_ALLOWANCE_BYTES
-    channel = points * sample_bytes
+    channel = bistatic_channel_bytes(len(incident), len(observed), compact_output=compact_output)
     # Publication follows the solves with no live LU. Recovery stages one
     # payload per incidence. Both channels' per-sample diagnostics are shared
     # JSON, encoded as wide Unicode by NumPy and copied to the zip writer.
     # Budget six KiB per pair for those buffers and the numerical fields,
     # and eight KiB per staged file for the Python payload/array headers.
-    publication = (6 * 1024 * points + 8 * 1024 * len(incident)) if write_recovery else 0
-    candidate = forecast['candidates']['dense']
+    publication = bistatic_publication_bytes(len(incident), len(observed)) if write_recovery else 0
+    mode = options['factorization']
+    candidate = forecast['candidates'][mode]
     for mesh in forecast['meshes']:
         fine = mesh['phase'] == 'fine'
         # HH holds the completed VV channel, and both base channels remain live
@@ -103,23 +103,27 @@ def select_bistatic_backend(arguments, options, certified=False, *, compact_outp
         # and rekeys both channels in Python rather than using compact columns.
         retained_channels = int(mesh['polarization'] == 'TM') + (2 if fine else 0)
         grid_bytes = grid + retained_channels * channel
-        plan = mesh['backend_memory_plans']['dense']
-        peak = mesh['dense_peak_gib'] + grid_bytes / 1024**3
+        plan = mesh['backend_memory_plans'][mode]
+        peak = mesh['backend_peak_gib'][mode] + grid_bytes / 1024**3
         if fine and not compact_output:
             peak = max(peak, 6 * channel / 1024**3)
         if publication:
             peak = max(peak, (plan.get('process_geometry_bytes', 0) + publication) / 1024**3)
-        mesh.update(bistatic_grid_bytes=grid_bytes, bistatic_publication_bytes=publication, dense_peak_gib=peak)
-        mesh['backend_peak_gib']['dense'] = peak
-        if plan.get('paired_worker_reservation_bytes'):
+        mesh.update(bistatic_grid_bytes=grid_bytes, bistatic_publication_bytes=publication)
+        mesh['backend_peak_gib'][mode] = peak
+        if mode == 'dense':
+            mesh['dense_peak_gib'] = peak
+        if mode == 'dense' and plan.get('paired_worker_reservation_bytes'):
             plan['paired_worker_reservation_bytes'] += math.ceil(
                 grid_bytes / (1. - plan['selection_margin_fraction']))
         # The same matrix-vector work unit as the RHS prior, now for the
         # incidence by observation projection of the solved densities.
         _, blas = work_threads(mesh['unknowns'], options)
         candidate['cost'] += 2e-10 * mesh['resources']['nodes'] * points / blas
-    candidate['peak_gb'] = max(mesh['dense_peak_gib'] for mesh in forecast['meshes'])
-    forecast.update(requested='dense', dense_peak_gib=candidate['peak_gb'])
+    candidate['peak_gb'] = max(mesh['backend_peak_gib'][mode] for mesh in forecast['meshes'])
+    if mode == 'dense':
+        forecast['dense_peak_gib'] = candidate['peak_gb']
+    forecast.update(requested=mode, selected=mode, retry_order=[], candidates={mode: candidate})
     ranking = {}
     rank_forecast(forecast, forecast['admission_budget_gib'], diagnostics=ranking)
     forecast.update(ranking=ranking, reason=ranking_reason(ranking))
@@ -370,7 +374,9 @@ def _forecast_backend(arguments, options, certified=False, checkpoint=None, reso
     factor = validate_mesh_convergence_policy(arguments.get('mesh_convergence_policy'))['fine_factor'] if certified else 1.
     records = []
     bistatic = 'observation_angles_deg' in arguments
-    modes = ('dense',) if bistatic else BACKENDS
+    # A specified Compressed frequency must be able to pass the first admission
+    # even when the Dense estimate exceeds the whole grant.
+    modes = ('dense',) if bistatic and options['factorization'] == 'dense' else BACKENDS
     candidates={m:dict(cost=0.,peak_gb=0.) for m in modes}
     exclusions={}
     dense = dict(validate_options(options), factorization='dense')

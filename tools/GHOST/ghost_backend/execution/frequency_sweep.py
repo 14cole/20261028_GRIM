@@ -311,10 +311,10 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     if is_bistatic:
         from ghost_backend.linalg.refined_lu import requested_precision
         from ghost_backend.twod.solver import _requested_dense_backend
-        # This forecast covers fresh CPU Dense double-precision jobs. Other
-        # execution paths retain the sequential solver's admission and behavior.
+        # Per-frequency forecasts price each supported CPU backend and the
+        # complete bistatic grid. Legacy and other precision paths run sequentially.
         if (store is not None or precision != 'double' or requested_precision() != 'double'
-                or options['factorization'] != 'dense' or _requested_dense_backend()[0] != 'cpu'):
+                or options['factorization'] not in ('dense', 'compressed') or _requested_dense_backend()[0] != 'cpu'):
             return None
     # BoR permits duplicate requested frequencies: solve each once, then the
     # checkpoint merger restores every occurrence in the requested grid.

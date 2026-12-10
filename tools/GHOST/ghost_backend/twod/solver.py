@@ -3622,8 +3622,14 @@ def solve_bistatic_rcs_2d_single_polarization(
         notices.warn_once(str(_msg))
     _warn_far_quadrature_override(notices)
 
-    from ghost_backend.twod.samples import append_bistatic_cut, bistatic_grid_bytes, sample_buffer
-    samples = sample_buffer(len(frequencies) * len(inc_angles) * len(obs_angles))
+    from ghost_backend.compressed.runtime import enabled as compressed_enabled
+    from ghost_backend.twod.samples import (
+        append_bistatic_cut, bistatic_grid_bytes, bistatic_channel_bytes, sample_buffer,
+    )
+    grid_bytes = bistatic_grid_bytes(len(inc_angles), len(obs_angles), len(frequencies))
+    if compressed_enabled() and _shared_discretization_cache is not None and pol == 'TM':
+        grid_bytes += len(frequencies) * bistatic_channel_bytes(len(inc_angles), len(obs_angles))
+    samples = None
     residual_values: 'List[float]' = []
     cond_values: 'List[float]' = []
     cond_scaled_values: 'List[float]' = []
@@ -3714,10 +3720,15 @@ def solve_bistatic_rcs_2d_single_polarization(
 
         use_sheet = _is_all_sheet(coupled_infos)
         use_mixed_sheet = _is_sheet_plus_pec(coupled_infos)
-        if use_mixed_sheet and len(mesh.elements[0].node_ids) > 2:
-            raise ValueError(
-                "Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor "
-                "require P1 for the conductor's resonance-protected formulation. Select P1.")
+        if use_mixed_sheet:
+            if compressed_enabled():
+                raise ValueError(
+                    "Compressed bistatic assembly does not implement the combined sheet and PEC "
+                    "formulation. Select Dense and P1.")
+            if len(mesh.elements[0].node_ids) > 2:
+                raise ValueError(
+                    "Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor "
+                    "require P1 for the conductor's resonance-protected formulation. Select P1.")
         use_te_robin_mfie = (pol == 'TE' and _is_all_robin(coupled_infos))
 
 
@@ -3730,6 +3741,11 @@ def solve_bistatic_rcs_2d_single_polarization(
         panel_counts.append(len(mesh.elements))
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        if compressed_enabled():
+            # Price the receiver grid before choosing the retained-storage cap, including
+            # a possible tile fallback and the thin-layer formulation's live recheck.
+            resources['bistatic_grid_bytes'] = grid_bytes
+            select_formulation(resources, frequency_ghz=freq_ghz, polarization=pol)
         max_nodes = max(max_nodes, resources["nodes"])
         est_gb = _estimate_memory_gb(
             resources["nodes"],
@@ -3742,7 +3758,8 @@ def solve_bistatic_rcs_2d_single_polarization(
         )
 
 
-        est_gb += bistatic_grid_bytes(len(inc_angles), len(obs_angles), len(frequencies)) / 1024**3
+        if not compressed_enabled() or resources.get('analytic_zero'):
+            est_gb += grid_bytes / 1024**3
         memory_limit_gb = _solve_memory_limit_gb()
         from ghost_backend.twod.assembly.session import plan_paired_assembly
         if plan_paired_assembly(pol, resources['formulation'], resources['system_dofs'], est_gb, memory_limit_gb):
@@ -3767,6 +3784,8 @@ def solve_bistatic_rcs_2d_single_polarization(
         if est_gb > 8.0:
             notices.inform_once(_memory_estimate_note(est_gb, resources, memory_limit_gb))
 
+        if samples is None:
+            samples = sample_buffer(len(frequencies) * len(inc_angles) * len(obs_angles))
         inc_all_arr = np.asarray(inc_angles, dtype=float)
         condition_diagnostics = {} if compute_condition_number else None
         if layer is not None:
