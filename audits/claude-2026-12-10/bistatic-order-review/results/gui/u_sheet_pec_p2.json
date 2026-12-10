@@ -1,0 +1,105 @@
+{
+ "tree": "m42",
+ "geo": "u_sheet_pec.geo",
+ "workflow": "single",
+ "order": 2,
+ "density": "geometry",
+ "floor_off": false,
+ "workflow_items": [
+  [
+   "Solve specified mesh",
+   "single",
+   true
+  ],
+  [
+   "Check specified mesh",
+   "check",
+   true
+  ],
+  [
+   "Find converged mesh automatically",
+   "automatic",
+   false
+  ]
+ ],
+ "order_row_visible": true,
+ "density_row_visible": true,
+ "widget_enabled": true,
+ "order_items": [
+  "P1 (linear)",
+  "P2 (quadratic)",
+  "P3 (cubic)"
+ ],
+ "request": {
+  "schema": "grim.2d-run-request",
+  "frequencies_ghz": [
+   3.0
+  ],
+  "angles_deg": [
+   200.0,
+   15.0,
+   90.0,
+   310.5,
+   45.0,
+   123.0,
+   271.0
+  ],
+  "units": "meters",
+  "mesh_certification": false,
+  "accuracy": "standard",
+  "scattering": "bistatic",
+  "observation_angles_deg": [
+   310.5,
+   0.0,
+   180.0,
+   15.0,
+   97.25,
+   271.0,
+   45.0,
+   222.0,
+   135.0,
+   359.0,
+   60.0,
+   200.0,
+   123.0,
+   90.0,
+   30.5,
+   250.0,
+   5.0
+  ],
+  "solver_method": "direct",
+  "lu_precision": "double",
+  "execution_options": {
+   "version": 1,
+   "factorization": "dense",
+   "mesh_strategy": "global",
+   "basis_order": 2,
+   "mesh_grading": true,
+   "enforce_mesh_density": true,
+   "compressed_storage_mib": 0,
+   "ram_budget_gib": null,
+   "temporary_directory": "",
+   "assembly_threads": "auto",
+   "blas_threads": "auto",
+   "rhs_compression": "auto",
+   "angle_batch_size": 256,
+   "assembly_tile": 0,
+   "far_quadrature_order": 0,
+   "far_grading": true,
+   "dense_residual_storage": "auto",
+   "compressed_far_method": "full"
+  }
+ },
+ "lbl_mesh_workflow": "One mesh per frequency, without a convergence check.",
+ "seconds": 1.17,
+ "dialogs": [
+  [
+   "critical",
+   "Solver Error",
+   "Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor require P1 for the conductor's resonance-protected formulation. Select P1."
+  ]
+ ],
+ "status": "Solve failed: Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor require P1 for the conductor's resonance-protected formulation. Select P1.",
+ "lu_sizes": [],
+ "exports": []
+}

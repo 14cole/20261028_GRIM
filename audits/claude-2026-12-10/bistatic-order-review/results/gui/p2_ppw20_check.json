@@ -1,0 +1,380 @@
+{
+ "files": [
+  "export_inc_123.grim",
+  "export_inc_15.grim",
+  "export_inc_200.grim",
+  "export_inc_271.grim",
+  "export_inc_310p5.grim",
+  "export_inc_45.grim",
+  "export_inc_90.grim"
+ ],
+ "per_file": [
+  {
+   "file": "export_inc_123.grim",
+   "inc_from_name": 123.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=123",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_15.grim",
+   "inc_from_name": 15.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=15",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_200.grim",
+   "inc_from_name": 200.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=200",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_271.grim",
+   "inc_from_name": 271.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=271",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_310p5.grim",
+   "inc_from_name": 310.5,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=310.5",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_45.grim",
+   "inc_from_name": 45.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=45",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_90.grim",
+   "inc_from_name": 90.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=90",
+   "inc_in_meta": {}
+  }
+ ],
+ "meta": {
+  "polynomial_degree": 2,
+  "mesh_convergence_certified": false,
+  "survey_mode": true,
+  "certified_entry_point": false,
+  "panels_per_wavelength": 20,
+  "panels_per_primitive": null,
+  "panel_count": 727,
+  "panel_count_min": 450,
+  "panel_count_max": 727,
+  "linear_node_count": 1454,
+  "dense_largest_system": 2238,
+  "published_mesh": "base",
+  "warnings": [
+   "SURVEY MODE: bistatic VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+  ],
+  "execution_options": {
+   "basis_order": 2,
+   "factorization": "dense",
+   "mesh_strategy": "global",
+   "mesh_grading": true,
+   "enforce_mesh_density": true
+  }
+ },
+ "matrix_sizes": [
+  1378,
+  1808,
+  2238
+ ],
+ "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P2 result (20 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=123",
+ "meta_all_same_degree": [
+  2
+ ],
+ "nan_cells": 0,
+ "receiver_order_as_stored": [
+  0.0,
+  5.0,
+  15.0,
+  30.5,
+  45.0,
+  60.0,
+  90.0,
+  97.25,
+  123.0,
+  135.0,
+  180.0,
+  200.0,
+  222.0,
+  250.0,
+  271.0,
+  310.5,
+  359.0
+ ],
+ "receiver_order_matches_request": false,
+ "receiver_order_sorted": true,
+ "vs_api": {
+  "VV": 1.7586692016166764e-12,
+  "HH": 4.950311241333521e-13
+ }
+}

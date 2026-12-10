@@ -1,0 +1,377 @@
+{
+ "files": [
+  "export_inc_123.grim",
+  "export_inc_15.grim",
+  "export_inc_200.grim",
+  "export_inc_271.grim",
+  "export_inc_310p5.grim",
+  "export_inc_45.grim",
+  "export_inc_90.grim"
+ ],
+ "per_file": [
+  {
+   "file": "export_inc_123.grim",
+   "inc_from_name": 123.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_15.grim",
+   "inc_from_name": 15.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_200.grim",
+   "inc_from_name": 200.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_271.grim",
+   "inc_from_name": 271.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_310p5.grim",
+   "inc_from_name": 310.5,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_45.grim",
+   "inc_from_name": 45.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  },
+  {
+   "file": "export_inc_90.grim",
+   "inc_from_name": 90.0,
+   "azimuths": [
+    0.0,
+    5.0,
+    15.0,
+    30.5,
+    45.0,
+    60.0,
+    90.0,
+    97.25,
+    123.0,
+    135.0,
+    180.0,
+    200.0,
+    222.0,
+    250.0,
+    271.0,
+    310.5,
+    359.0
+   ],
+   "elevations": [
+    0.0
+   ],
+   "frequencies": [
+    6.0,
+    8.0,
+    10.0
+   ],
+   "pols": [
+    "VV",
+    "HH"
+   ],
+   "shape": [
+    17,
+    1,
+    3,
+    2
+   ],
+   "units": "{\"azimuth\": \"deg\", \"elevation\": \"deg\", \"frequency\": \"GHz\", \"rcs_log_unit\": \"dBke\", \"rcs_linear_quantity\": \"sigma_2d\"}",
+   "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+   "inc_in_meta": {}
+  }
+ ],
+ "meta": {
+  "polynomial_degree": 3,
+  "mesh_convergence_certified": false,
+  "survey_mode": true,
+  "certified_entry_point": false,
+  "panels_per_wavelength": null,
+  "panels_per_primitive": 6,
+  "panel_count": 67,
+  "panel_count_min": 67,
+  "panel_count_max": 67,
+  "linear_node_count": 201,
+  "dense_largest_system": 288,
+  "published_mesh": "base",
+  "warnings": [
+   "Electrically long panels: 16 panel(s) exceed |k|L = 3 (largest 4.24). The boundary-integral quadrature is calibrated up to that length, so operator accuracy is not qualified for this mesh and a small linear residual does not certify it. Increase the panel density.",
+   "SURVEY MODE: bistatic VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.",
+   "Electrically long panels: 21 panel(s) exceed |k|L = 3 (largest 5.65). The boundary-integral quadrature is calibrated up to that length, so operator accuracy is not qualified for this mesh and a small linear residual does not certify it. Increase the panel density.",
+   "Electrically long panels: 35 panel(s) exceed |k|L = 3 (largest 7.07). The boundary-integral quadrature is calibrated up to that length, so operator accuracy is not qualified for this mesh and a small linear residual does not certify it. Increase the panel density."
+  ],
+  "execution_options": {
+   "basis_order": 3,
+   "factorization": "dense",
+   "mesh_strategy": "global",
+   "mesh_grading": true,
+   "enforce_mesh_density": false
+  }
+ },
+ "matrix_sizes": [
+  288
+ ],
+ "history": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=3 inc_count=7 obs_count=17 units=meters pols=VV,HH Uncertified P3 result (N = 6 per primitive, density floor off). Mesh convergence was not checked. Maximum panel |k|L is 7.067 at 10 GHz, above the calibrated limit of 3. The fields can be inaccurate even with a small residual. Increase the panel density. | theta_inc_",
+ "meta_all_same_degree": [
+  3
+ ],
+ "nan_cells": 0,
+ "receiver_order_as_stored": [
+  0.0,
+  5.0,
+  15.0,
+  30.5,
+  45.0,
+  60.0,
+  90.0,
+  97.25,
+  123.0,
+  135.0,
+  180.0,
+  200.0,
+  222.0,
+  250.0,
+  271.0,
+  310.5,
+  359.0
+ ],
+ "receiver_order_matches_request": false,
+ "receiver_order_sorted": true
+}

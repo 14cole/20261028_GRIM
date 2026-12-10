@@ -1,0 +1,18 @@
+{
+ "tree": "m42",
+ "geo": "f2_fin.geo",
+ "freqs": [
+  8.0
+ ],
+ "mode": "survey",
+ "controls": {
+  "basis_order": 2
+ },
+ "ok": false,
+ "error": "ValueError",
+ "message": "LU precision must be double or mixed.",
+ "where": "  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m42/tools/GHOST/ghost_backend/linalg/refined_lu.py\", line 15, in linear_precision",
+ "lu_sizes": [],
+ "wall_in_process": 0.31,
+ "peak_rss_mb": 67.2
+}

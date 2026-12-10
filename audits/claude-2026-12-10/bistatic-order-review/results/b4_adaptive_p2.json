@@ -1,0 +1,19 @@
+{
+ "tree": "m42",
+ "geo": "f2_fin.geo",
+ "freqs": [
+  8.0
+ ],
+ "mode": "survey",
+ "controls": {
+  "basis_order": 2,
+  "mesh_strategy": "adaptive"
+ },
+ "ok": false,
+ "error": "ValueError",
+ "message": "Adaptive polynomial meshing supports 2D monostatic runs only.",
+ "where": "  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m42/tools/GHOST/ghost_backend/execution/options.py\", line 501, in validate_for_run",
+ "lu_sizes": [],
+ "wall_in_process": 0.33,
+ "peak_rss_mb": 68.7
+}
