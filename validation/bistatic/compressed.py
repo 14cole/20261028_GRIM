@@ -16,8 +16,8 @@ INCIDENT = [41., -93., 19., 113., -27., 3., 155.]
 RECEIVERS = [121., -171., 86., -21., 0., 49., 15., 132., -84., 67., -2., 173., 108.]
 
 
-def fields(result, frequencies):
-    ordered = list(product(frequencies, INCIDENT, RECEIVERS))
+def fields(result, frequencies, incident=INCIDENT, receivers=RECEIVERS):
+    ordered = list(product(frequencies, incident, receivers))
     out = {}
     for pol in ('VV', 'HH'):
         rows = result['co_solved_samples'][pol]
@@ -124,6 +124,24 @@ def run(candidate, output):
                              callbacks=saved, deferred=ex.get('units_deferred_for_memory',0))
         print('pool',details['pool'],flush=True)
         assert ex['mode']=='parallel' and details['pool']['workers']==2 and len(saved)==2 and all(v for _,v in saved)
+    # Plain Python row results, one and two frequencies; keep the public default
+    # with neither a callback nor a recovery directory. Compare every grid cell.
+    receiver_grid = np.random.default_rng(941).permutation(np.linspace(-179.,179.,769)).tolist()
+    transmit = [-52.,33.]
+    details['plain'] = []
+    for frequencies in ([.9], [1.2,.9]):
+        args = arguments(24, frequencies)
+        args.update(incidence_angles_deg=transmit, observation_angles_deg=receiver_grid)
+        refs = {}
+        for mode in ('dense','compressed'):
+            result = run_fresh(survey, args, options(mode), 'double', False, frequency_workers=1)
+            assert result['metadata']['frequency_execution']['mode']=='sequential'
+            assert all(isinstance(rows,list) for rows in result['co_solved_samples'].values())
+            refs[mode]=fields(result, frequencies, transmit, receiver_grid)
+        errors=compare(refs['compressed'],refs['dense'])
+        assert max(errors.values())<1e-8, errors
+        details['plain'].append(dict(frequencies=frequencies, receivers=len(receiver_grid),
+                                     rows_per_polarization=len(refs['compressed']['VV']), errors=errors))
     details['host']=platform.platform()
     (output/'summary.json').write_text(json.dumps(details,indent=2)+'\n')
     print(json.dumps(details), flush=True)
