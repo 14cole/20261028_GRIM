@@ -1,0 +1,96 @@
+name: Check packaged PEC step benchmark
+on:
+  push:
+    branches: [verification/pec-step-distribution]
+permissions:
+  contents: read
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      MPLBACKEND: Agg
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 16a6d0128c000bb02ab036b905036f4d8adc0c99
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install the distribution requirements and wheel builder
+        run: python -m pip install -r requirements.txt "setuptools>=68" wheel
+      - name: Build portable source archive and exercise the extracted study
+        shell: python
+        run: |
+          import csv, hashlib, json, os, platform, subprocess, sys, zipfile
+          from pathlib import Path
+          import matplotlib, numpy, scipy
+          from PIL import Image
+          sha = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert sha == '16a6d0128c000bb02ab036b905036f4d8adc0c99'
+          print('Product SHA',sha,'Platform',platform.platform(),'NumPy',numpy.__version__,'SciPy',scipy.__version__,'Matplotlib',matplotlib.__version__,flush=True)
+          tree=Path.cwd()
+          tmp=Path(os.environ['RUNNER_TEMP'])/'pec-step-check'
+          dist=tmp/'artifacts'
+          src=tmp/'source'
+          out=tmp/'study-output'
+          subprocess.run([sys.executable,'tools/GHOST/scripts/build_distribution.py','--output',str(dist)],check=True)
+          bundle, = dist.glob('*-source.zip')
+          meta, = dist.glob('*-manifest.json')
+          manifest = json.loads(meta.read_text(encoding='utf-8'))
+          digest = lambda data: hashlib.sha256(data).hexdigest()
+          assert digest(bundle.read_bytes())==manifest['artifacts'][bundle.name]['sha256']
+          with zipfile.ZipFile(bundle) as z:
+              expected={p.relative_to(tree/'tools/GHOST').as_posix() for p in (tree/'tools/GHOST/studies/creeping_wave_step').rglob('*') if p.is_file()}
+              assert 'studies/creeping_wave_step/run_study.py' in expected
+              for name in sorted(expected):
+                  assert digest(z.read('GHOST/'+name)) == manifest['files'][name] == digest((tree/'tools/GHOST'/name).read_bytes())
+              z.extractall(src)
+          print('Verified study manifest',sorted(expected),flush=True)
+          script=src/'GHOST/studies/creeping_wave_step/run_study.py'
+          cmd=[sys.executable,str(script),'--out',str(out)]
+          subprocess.run(cmd,cwd=tmp,check=True)
+          def snapshot():
+              return {p.relative_to(out).as_posix():digest(p.read_bytes()) for p in sorted(out.rglob('*')) if p.is_file()}
+          before=snapshot()
+          assert before, before
+          assert any(k.endswith('.csv') for k in before),before
+          assert any(k.endswith('.png') for k in before),before
+          for p in out.rglob('*.csv'):
+              with p.open(encoding='utf-8',newline='') as f:
+                  reader=csv.DictReader(f); rows=list(reader)
+                  assert rows and list(rows[0]),p.name
+                  print(p.name, len(rows),'rows',reader.fieldnames,flush=True)
+          with (out/'fields.csv').open(encoding='utf-8',newline='') as f:
+              cases=list(csv.DictReader(f))
+          keys={(float(r['frequency_ghz']),int(r['panels_per_wavelength']),r['polarization']) for r in cases}
+          assert len(cases)==20 and keys=={(freq,density,channel) for freq in (4,6,8,10,12) for density in (10,20) for channel in ('VV','HH')}
+          errors=[]
+          for row in cases:
+              def field(stem):
+                  return complex(float(row[stem+'_real']), float(row[stem+'_imag']))
+              clean, stepped, delta, exact = (field(s) for s in ('clean','step','difference','clean_series'))
+              assert all(numpy.isfinite(z) for z in (clean, stepped, delta, exact))
+              numpy.testing.assert_allclose(delta,stepped-clean,rtol=1e-12,atol=1e-14)
+              error=abs(clean-exact)/abs(exact)
+              numpy.testing.assert_allclose(error,float(row['clean_relative_error']),rtol=1e-12,atol=1e-14)
+              errors.append(error)
+          assert max(errors)<.01, errors
+          print(f'20 complex difference samples verified; maximum relative clean error {max(errors):.12g}',flush=True)
+          for p in out.rglob('*.png'):
+              with Image.open(p) as im:
+                  assert im.width>200 and im.height>100
+                  im.verify()
+          result = subprocess.run(cmd,cwd=tmp,capture_output=True,text=True)
+          assert result.returncode and snapshot()==before, result
+          print('Study output files:',sorted(before),'Existing output declined:',result.returncode,flush=True)
