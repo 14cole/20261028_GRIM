@@ -21,16 +21,20 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
     if recovery is not None:
         arguments = recovery.arguments(arguments)
     with ExitStack() as scope:
-        # A specified higher-order sweep must keep its requested basis when a
-        # frequency runs in the parent, including a retry after the pool drains.
-        # GUI runs already own this scope. Direct callers may supply only options.
-        if solver_kind == '2d' and isinstance(options, dict) and options.get('basis_order') in (2, 3):
+        # Keep the requested basis and factorization on frequencies run in the parent,
+        # including after the pool drains. Direct callers may supply only options.
+        if solver_kind == '2d' and isinstance(options, dict):
             from ghost_backend.execution.frequency_sweep import _BISTATIC_SOLVERS, _solver_name
             if _solver_name(solve) in _BISTATIC_SOLVERS:
                 from ghost_backend.execution.options import current_options, execution_scope, validate_for_run
                 from ghost_backend.linalg.refined_lu import linear_precision
+                from ghost_backend.twod.solver import _requested_dense_backend
                 profile = validate_for_run(options, precision=precision, scattering='bistatic', certified=certified)
-                if current_options() != profile:
+                # An unconfigured P1 Dense hardware diagnostic can explicitly request
+                # an external GPU backend. Entering a CPU profile would hide that request.
+                external_dense = (current_options() is None and profile['basis_order'] == 1
+                                  and profile['factorization'] == 'dense' and _requested_dense_backend()[0] != 'cpu')
+                if current_options() != profile and not external_dense:
                     scope.enter_context(execution_scope(profile, limit_blas=True))
                 scope.enter_context(linear_precision(precision))
         scope.enter_context(cpu_allocation_scope(fresh_cpu_budget()))
@@ -58,12 +62,24 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
             raise
 
 
+def frequency_memory_scope(initial_budget, retained_bytes):
+    """Reserve the completed fields and their merge workspace for the next frequency."""
+    from ghost_backend.execution.options import memory_allocation_scope
+    from ghost_backend.twod.solver import _solve_memory_limit_gb
+    if initial_budget is None:
+        return memory_allocation_scope(None)
+    remaining = min(initial_budget - 2 * retained_bytes / 1024**3, _solve_memory_limit_gb())
+    if remaining <= 0:
+        raise MemoryError('Completed results leave insufficient RAM for the remaining frequencies. '
+                          'Run a smaller frequency or angle range.')
+    return memory_allocation_scope(remaining, serial_result_allowance=True)
+
+
 def _run(solve, arguments, options, precision, certified, solver_kind, frequency_workers, recovery=None,
          on_frequency_complete=None):
-    from ghost_backend.twod.checkpoints import _retained_bytes
+    from ghost_backend.twod.checkpoints import _retained_sweep_bytes
     from ghost_backend.twod.solver import _merge_frequency_results, _solve_memory_limit_gb
-    from ghost_backend.execution.options import memory_allocation_scope
-    from ghost_backend.execution.frequency_sweep import compute_parallel
+    from ghost_backend.execution.frequency_sweep import _BISTATIC_FIXED_SOLVERS, _solver_name, compute_parallel
     started = time.perf_counter()
     frequencies = list(arguments['frequencies_ghz'])
     if not frequencies:
@@ -76,6 +92,18 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
             raise InterruptedError('Solve canceled; no result was published.')
     check_abort()
     initial_budget = _solve_memory_limit_gb()
+    fixed_compressed_grid = (solver_kind == '2d' and not certified
+                             and (options or {}).get('factorization') == 'compressed'
+                             and _solver_name(solve) in _BISTATIC_FIXED_SOLVERS)
+    if recovery is not None and fixed_compressed_grid:
+        from ghost_backend.twod.samples import bistatic_publication_bytes
+        # Recovery publishes through the same serializer in the parent when
+        # a pool is disabled or unfunded. Price that phase before any solve.
+        publication = bistatic_publication_bytes(len(arguments['incidence_angles_deg']),
+                                                len(arguments['observation_angles_deg'])) / 1024**3
+        if publication > initial_budget:
+            raise MemoryError(f'Bistatic recovery export requires an estimated {publication:.2f} GiB; '
+                              f'the solve budget is {initial_budget:.2f} GiB. Reduce the angle grid.')
     extra = {} if recovery is None else {'recovery_directory':str(recovery.directory)}
     if on_frequency_complete is not None:
         extra['on_frequency_complete'] = on_frequency_complete
@@ -85,7 +113,9 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
     completed_frequencies = set() if parallel is None else set(parallel['completed'])
     profiles = [] if parallel is None else parallel['profiles']
     unique = list(dict.fromkeys(frequencies))
-    retained = _retained_bytes(completed)
+    standard_bistatic = fixed_compressed_grid and on_frequency_complete is None
+    retained = (_retained_sweep_bytes(completed, standard_bistatic=standard_bistatic)
+                if len(completed_frequencies) < len(unique) else 0)
     for frequency in unique:
         check_abort()
         if frequency in completed_frequencies:
@@ -94,12 +124,7 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
             if progress:
                 progress(1000*len(completed_frequencies) + int(1000*done/max(total, 1)),
                          1000*len(unique), message)
-        # Allow space for the result merge as well as the retained samples.
-        remaining = min(initial_budget - 2*retained/1024**3, _solve_memory_limit_gb())
-        if remaining <= 0:
-            raise MemoryError('Completed results leave insufficient RAM for the remaining frequencies. '
-                              'Run a smaller frequency or angle range.')
-        with memory_allocation_scope(remaining, serial_result_allowance=True):
+        with frequency_memory_scope(initial_budget, retained):
             result = solve(**dict(arguments, frequencies_ghz=[frequency], progress_callback=report))
         if recovery is None:
             completed[frequency] = result
@@ -111,8 +136,8 @@ def _run(solve, arguments, options, precision, certified, solver_kind, frequency
         profile = result.get('metadata', {}).get('runtime_profile')
         if profile:
             profiles.append(profile)
-        if recovery is None:
-            retained += _retained_bytes(result)
+        if recovery is None and len(completed_frequencies) < len(unique):
+            retained += _retained_sweep_bytes({frequency: result}, standard_bistatic=standard_bistatic)
         if progress:
             progress(1000*len(completed_frequencies), 1000*len(unique),
                      'Frequency {:g} GHz {}; {} of {} complete.'.format(

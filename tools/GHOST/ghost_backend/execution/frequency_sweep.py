@@ -27,8 +27,8 @@ AUTO_MIN_COST = 8.
 AUTO_MIN_BOR_COST = 1.
 _STOP = None
 _PROGRESS = None
-_BISTATIC_SOLVERS = ('solve_bistatic_rcs_2d', 'solve_bistatic_rcs_2d_survey',
-                     'solve_bistatic_rcs_2d_certified')
+_BISTATIC_FIXED_SOLVERS = ('solve_bistatic_rcs_2d', 'solve_bistatic_rcs_2d_survey')
+_BISTATIC_SOLVERS = _BISTATIC_FIXED_SOLVERS + ('solve_bistatic_rcs_2d_certified',)
 _ALLOWED_SOLVERS = ('solve_monostatic_rcs_2d', 'solve_monostatic_rcs_2d_survey',
                     'solve_monostatic_rcs_2d_certified') + _BISTATIC_SOLVERS
 _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
@@ -306,15 +306,17 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     is_bistatic = name in _BISTATIC_SOLVERS
     if is_bor:
         from ghost_backend.bor.options import validate_options
-    from ghost_backend.twod.checkpoints import _retained_bytes
+    from ghost_backend.twod.checkpoints import _retained_sweep_bytes
     options = validate_options(options)
+    standard_bistatic = (name in _BISTATIC_FIXED_SOLVERS and not certified and
+                         options['factorization'] == 'compressed' and on_frequency_complete is None)
     if is_bistatic:
         from ghost_backend.linalg.refined_lu import requested_precision
         from ghost_backend.twod.solver import _requested_dense_backend
-        # This forecast covers fresh CPU Dense double-precision jobs. Other
-        # execution paths retain the sequential solver's admission and behavior.
+        # Per-frequency forecasts price each supported CPU backend and the
+        # complete bistatic grid. Legacy and other precision paths run sequentially.
         if (store is not None or precision != 'double' or requested_precision() != 'double'
-                or options['factorization'] != 'dense' or _requested_dense_backend()[0] != 'cpu'):
+                or options['factorization'] not in ('dense', 'compressed') or _requested_dense_backend()[0] != 'cpu'):
             return None
     # BoR permits duplicate requested frequencies: solve each once, then the
     # checkpoint merger restores every occurrence in the requested grid.
@@ -532,7 +534,8 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     unsaved[frequency] = value['result']
                     if value['warning']:
                         warnings.append(value['warning'])
-                    retained = _retained_bytes(unsaved) * (2 if fresh else 1)
+                    if pending:
+                        retained = _retained_sweep_bytes(unsaved, standard_bistatic=standard_bistatic) * (2 if fresh else 1)
                 if on_frequency_complete is not None:
                     # Run parent-side only. A recovery worker has already verified
                     # its files and deliberately did not transfer the field arrays.

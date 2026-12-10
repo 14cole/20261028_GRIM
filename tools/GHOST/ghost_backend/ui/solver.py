@@ -1654,7 +1654,6 @@ class SolverTab(RunSetupMixin, QWidget):
         self.twod_options_widget.setVisible(not is_bor and not is_bistatic)
         self.twod_options_widget.setEnabled(not busy and not is_bor and not is_bistatic)
         self.bistatic_options_widget.setEnabled(not busy and is_bistatic)
-        self.lbl_linear_solver.setVisible(is_bor or is_bistatic)
         self._update_run_policy()
         self.btn_tools.setEnabled(not busy)
         self.btn_run.setText("Solving..." if self._is_solving else "Run Solver")
@@ -1728,14 +1727,11 @@ class SolverTab(RunSetupMixin, QWidget):
         if is_bor:
             backend = 'BoR modal solver'
         elif scattering == 'bistatic':
-            backend = 'Dense (2D bistatic)'
+            backend = self.bistatic_options_widget.factorization.currentText() if workflow == 'single' else 'Dense (2D bistatic)'
         else:
             backend = self.twod_options_widget.factorization.currentText()
+        self.lbl_linear_solver.setVisible(is_bor or (scattering == 'bistatic' and workflow != 'single'))
         self.lbl_linear_solver.setText('Linear solver: ' + backend)
-        self.lbl_linear_solver.setToolTip(
-            'Mesh checking preserves the selected linear-solver policy. For 2D monostatic runs, '
-            'Automatic is the default and chooses Dense or Compressed using system size and '
-            'available memory. Advanced also offers fixed Dense and Compressed choices.')
 
     def _on_scatter_mode_changed(self, _index: 'int' = 0) -> 'None':
         if hasattr(self, "btn_tools"):
