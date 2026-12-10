@@ -3,8 +3,8 @@
 For wheel installation, clean source archives and release checks, see
 [distribution and installation](DISTRIBUTION.md).
 
-Open `Launch_GHOST_GUI.bat` to start GHOST. The top level contains the launcher,
-Markdown guides, and one `ghost_backend` folder.
+Open `Launch_GHOST_GUI.bat` to start GHOST. For guided propagation and diffraction around circular cylinders, see the
+[traveling- and creeping-wave study](studies/surface_waves/README.md).
 
 BOR controls include a bounded coefficient cache for compressed solves. See
 [BOR controls and angle conventions](BOR_PERFORMANCE.md) and the shared
