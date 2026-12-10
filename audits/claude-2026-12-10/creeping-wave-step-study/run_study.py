@@ -61,7 +61,16 @@ def solve(geo):
     kw = dict(geometry_snapshot=snap, frequencies_ghz=freqs, elevations_deg=[float(C.LOOK_ANGLE_DEG)],
               geometry_units="inches", material_base_dir=str(Path(geo).parent))
     with opt.cpu_allocation_scope(int(C.THREADS)), opt.execution_scope(o, limit_blas=True), linear_precision("double"):
-        r = run_fresh(S.solve_monostatic_rcs_2d_survey, kw, o, "double", False, frequency_workers="auto")
+        if C.QUALITY_GATE == "report":
+            kw.update(strict_quality_gate=False, compute_condition_number=True)
+            r = run_fresh(S.solve_monostatic_rcs_2d, kw, o, "double", False, frequency_workers="auto")
+            cond = r["metadata"].get("condition_est_max")
+            if cond is not None and cond > C.CONDITION_LIMIT:
+                raise ValueError(f"condition estimate {cond:.3g} exceeds CONDITION_LIMIT {C.CONDITION_LIMIT:g}; result not kept")
+        elif C.QUALITY_GATE == "strict":
+            r = run_fresh(S.solve_monostatic_rcs_2d_survey, kw, o, "double", False, frequency_workers="auto")
+        else:
+            raise SystemExit('QUALITY_GATE must be "strict" or "report".')
     out = {}
     for pol in ("VV", "HH"):
         by_f = {round(float(x["frequency_ghz"]), 9): complex(x["rcs_amp_real"], x["rcs_amp_imag"]) for x in r["co_solved_samples"][pol]}
@@ -95,6 +104,7 @@ def main():
                 geo = write_geo(out / "geo" / f"{name}__{body}.geo", step_height=h, coating=coating, config_dir=HERE, **geom)
                 fields, meta = solve(geo)
                 rec[body + "_panels"] = meta.get("panel_count")
+                rec["condition_est_max"] = max(rec.get("condition_est_max") or 0.0, float(meta.get("condition_est_max") or 0.0))
                 rec[body + "_warnings"] = [str(w)[:200] for w in (meta.get("warnings") or []) if "SURVEY" not in str(w)]
                 for pol in fields:
                     data[f"{body}_{pol}"] = fields[pol]

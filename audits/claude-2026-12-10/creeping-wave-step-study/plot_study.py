@@ -36,6 +36,12 @@ def load(out, name):
         return {k: d[k] for k in d.files}
 
 
+def condition(out, name):
+    import json
+    p = out / "cases" / (name + ".json")
+    return (json.loads(p.read_text()).get("condition_est_max") or 0.0) if p.exists() else 0.0
+
+
 def coating_point(m, coating, f):
     """(x, y, comparable) of a known coating on map m at frequency f. comparable = it shares everything the map holds fixed."""
     eps, mu = material_at(coating, f, HERE)
@@ -102,6 +108,7 @@ def main():
         if not any(v is not None for v in cells.values()):
             continue
         ax_x, ax_y = [shown(xk, v) for v in xs], [shown(yk, v) for v in ys]
+        flagged = [(i, j) for (i, j), d in cells.items() if d is not None and condition(out, f"{name}_x{i}_y{j}") > 1e6]
         table = []
         for f0 in C.MAP_PLOT_FREQUENCIES_GHZ:
             k = int(np.argmin(np.abs(F - f0))); sel = np.abs(F - F[k]) <= max(C.MAP_SMOOTH_GHZ, 1e-9)
@@ -132,6 +139,8 @@ def main():
                 im = ax.imshow(g[pol], origin="lower", aspect="auto", **kw)
                 ax.set_xticks(range(len(xs)), [f"{v:g}" for v in ax_x]); ax.set_yticks(range(len(ys)), [f"{v:g}" for v in ax_y])
                 ax.set_xlabel(LABELS[xk]); ax.set_ylabel(LABELS[yk]); seen = {}
+                for (i, j) in flagged:                      # solved above GHOST's usual conditioning limit
+                    ax.plot([i - 0.38], [j - 0.36], marker="^", ms=5, color="k", mfc="none")
                 for n, ix, iy, same, inside, val in pts:
                     key = (round(ix, 1), round(iy, 1)); dup = seen.get(key, 0); seen[key] = dup + 1
                     ax.scatter([ix + 0.2 * dup], [iy + 0.2 * dup], c=[val[pol]], s=150, marker="o" if same else "D", edgecolors="k" if inside else "0.45",
@@ -146,6 +155,8 @@ def main():
                 fixed = ", ".join(f"{LABELS[a].split(',')[0]} {b:g}" for a, b in m.get("fixed", {}).items())
                 note = (f"Drawn coating {m['thickness_in']} in thick; held fixed: {fixed}. Markers are filled with each coating's own solved value. "
                         "Circle = shares the fixed values and thickness; diamond = differs, so read its colour, not its background.")
+            if flagged:
+                note += "  Small triangle = solved above GHOST's usual conditioning limit (1e6); see QUALITY_GATE."
             fig.suptitle(note, fontsize=8.5, wrap=True); fig.tight_layout(rect=(0, 0, 1, 0.95))
             fig.savefig(plots / f"map_{name}_{F[k]:g}GHz.png", dpi=150); plt.close(fig)
         with open(plots / f"map_{name}.csv", "w", newline="") as fh:
