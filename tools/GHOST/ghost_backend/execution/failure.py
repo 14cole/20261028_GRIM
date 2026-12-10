@@ -66,6 +66,13 @@ def dense_advisory(state):
     from ghost_backend.compressed.worker_pool import retained_bytes
     from ghost_backend.twod import solver
     resources = dict(state.current_resources)
+    if 'bistatic_grid_bytes' in resources:
+        # The failed polarization cannot price the full receiver grid, the other
+        # channel and any recovery export required by a fresh Dense request.
+        return dict(status='unavailable', scope='fixed_bistatic_mesh', automatic_retry=False,
+                    reason='A full bistatic Dense request requires separate admission.',
+                    message='Select Dense to retry this specified bistatic mesh. '
+                            'GHOST will check its RAM requirement before solving.')
     if not resources.get('system_dofs'):
         return dict(status='unavailable', reason='No failed-mesh resource record is available.')
     workers = retained_bytes()

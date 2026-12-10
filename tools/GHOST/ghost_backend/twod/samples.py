@@ -41,6 +41,19 @@ def bistatic_grid_bytes(incidences, observations, frequencies=1):
     return incidences * observations * (BISTATIC_ROW_ALLOWANCE_BYTES * frequencies + 64)
 
 
+def bistatic_channel_bytes(incidences, observations, *, compact_output=None):
+    """Storage of one completed VV or HH receiver grid."""
+    if compact_output is None:
+        compact_output = compact_samples_enabled()
+    row = 8 * len(FIELDS) if compact_output else BISTATIC_ROW_ALLOWANCE_BYTES
+    return incidences * observations * row
+
+
+def bistatic_publication_bytes(incidences, observations):
+    """Recovery export workspace including both channels' JSON and staged per-incidence files."""
+    return 6 * 1024 * incidences * observations + 8 * 1024 * incidences
+
+
 def sample_buffer(count, fields=FIELDS):
     return SampleTable(None, 0, capacity=count, fields=fields) if _COMPACT.get() else []
 

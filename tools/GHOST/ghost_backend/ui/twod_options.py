@@ -18,16 +18,16 @@ class TwoDOptionsWidget(QWidget):
         self.form.setContentsMargins(0, 0, 0, 0)
         self.mesh_form = self.form if mesh_form is None else mesh_form
         self.factorization = QComboBox()
-        for key, label in FACTORIZATION_LABELS.items():
-            self.factorization.addItem(label, key)
-        self.factorization.setToolTip(
-            'Automatic chooses Dense for smaller systems when RAM permits and Compressed '
-            'for larger or memory-limited systems. Explicit choices stay fixed. '
-            'Mesh checking does not change your selected policy.')
-        self.form.addRow('Linear solver', self.factorization)
+        self._set_factorization_choices()
         if bistatic:
-            self.factorization.setCurrentIndex(self.factorization.findData('dense'))
-            self.form.setRowVisible(self.factorization, False)
+            self.factorization.setToolTip(
+                'Dense is the default. Compressed can use less matrix memory and may take longer.')
+        else:
+            self.factorization.setToolTip(
+                'Automatic chooses Dense for smaller systems when RAM permits and Compressed '
+                'for larger or memory-limited systems. Explicit choices stay fixed. '
+                'Mesh checking does not change your selected policy.')
+        self.form.addRow('Linear solver', self.factorization)
         self.mesh = QComboBox()
         self.mesh.addItem('Global wavelength sizing', 'global')
         self.mesh.addItem('Local material sizing', 'local')
@@ -98,9 +98,21 @@ class TwoDOptionsWidget(QWidget):
         self.grading.toggled.connect(lambda *_: self.changed.emit())
         self._sync_mesh_rows()
 
+    def _set_factorization_choices(self, selected=None):
+        self.factorization.clear()
+        choices = ('dense', 'compressed') if self._bistatic else FACTORIZATION_LABELS
+        for key in choices:
+            self.factorization.addItem(FACTORIZATION_LABELS[key], key)
+        if selected in DIAGNOSTIC_FACTORIZATION_LABELS and not self._bistatic:
+            self.factorization.addItem(DIAGNOSTIC_FACTORIZATION_LABELS[selected], selected)
+        if selected is not None:
+            self.factorization.setCurrentIndex(self.factorization.findData(selected))
+
     def _sync_mesh_rows(self):
         specified = self._workflow in ('single', 'check')
         single = self._workflow == 'single'
+        if self._bistatic:
+            self.form.setRowVisible(self.factorization, single)
         self.form.setRowVisible(self.mesh, specified and not self._bistatic)
         self.form.setRowVisible(self.enforce_mesh_density, single)
         self.mesh_form.setRowVisible(self.order, specified)
@@ -146,13 +158,7 @@ class TwoDOptionsWidget(QWidget):
             validate_for_run(value, scattering='bistatic')
         blocked = self.blockSignals(True)
         try:
-            self.factorization.clear()
-            for key, label in FACTORIZATION_LABELS.items():
-                self.factorization.addItem(label, key)
-            mode = value['factorization']
-            if mode in DIAGNOSTIC_FACTORIZATION_LABELS:
-                self.factorization.addItem(DIAGNOSTIC_FACTORIZATION_LABELS[mode], mode)
-            self.factorization.setCurrentIndex(self.factorization.findData(mode))
+            self._set_factorization_choices(value['factorization'])
             if value['mesh_strategy'] != 'adaptive':
                 self.mesh.setCurrentIndex(self.mesh.findData(value['mesh_strategy']))
                 self.order.setCurrentIndex(self.order.findData(value['basis_order']))

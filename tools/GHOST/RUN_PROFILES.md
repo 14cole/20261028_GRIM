@@ -32,7 +32,7 @@ The **Mesh workflow** selector is directly above **Run Solver**.
   behavior, now explicit. Eligible cases start with coarsened P2/P3 candidates;
   comparison failures can trigger refinement and a P1 reference fallback.
   This option applies to 2D monostatic runs only. BoR and bistatic retain the
-  specified-mesh single/checked workflows. Bistatic mesh checks use P1.
+  specified-mesh single/checked workflows. Bistatic mesh checks use Dense P1.
 
 Mesh agreement is numerical evidence for the requested fields and tolerances;
 it is not proof that the geometry or material model represents the real object.
@@ -40,8 +40,10 @@ The reported certificate and quality metadata retain their existing meanings.
 
 The one-shot preset and certification checkbox have been replaced by this
 workflow selector. Specified-mesh order and sizing are retained when visiting
-Automatic and restored when returning; the workflow does not change the selected
-linear-solver policy. Automatic may select different backends as mesh size changes;
+Automatic and restored when returning. Monostatic mesh checks preserve the selected
+linear solver. Bistatic mesh checks use Dense P1 and restore the manual choices
+when you return to **Solve specified mesh**. Monostatic Automatic may select different
+backends as mesh size changes;
 explicit Dense and Compressed requests remain fixed. Backend-specific details and
 fallbacks remain part of the chosen solver. There is no universal fastest backend.
 
@@ -197,7 +199,7 @@ Monostatic runs:
   collection to the GUI. Earlier runs are never reused by Start Run.
 
 For **2D bistatic**, the GUI and the fresh-sweep API can pool double-precision
-CPU Dense solves. Each worker owns one frequency and both polarizations.
+CPU Dense and specified-mesh Compressed solves. Each worker owns one frequency and both polarizations.
 Admission accounts for the incident by observation angle grid at each frequency,
 including the finer mesh when checking convergence. Small sweeps can finish
 sequentially. A single-frequency run still uses threaded linear algebra where
@@ -206,20 +208,23 @@ receiver grid, and the run diagnostics. Each file lists receiver azimuths in
 ascending order, with the field values at their labeled angles. The supplied
 local and Slurm batch drivers target monostatic runs.
 
-Bistatic uses dense LU and global mesh sizing. In **Solve specified mesh**,
-P1 is the default. P2 (quadratic) and P3 (cubic) use double-precision CPU
-Dense. Increasing order retains the panels and adds interpolation nodes inside
+Bistatic uses global mesh sizing. In **Solve specified mesh**, P1 and Dense
+are the defaults. **Advanced → Linear solver → Compressed** can reduce matrix
+memory at the cost of a longer build. Both backends support P1, P2 and P3
+in double precision. Each reuses its factor across incident angles. Adding
+receiver angles increases field evaluation and output storage.
+Increasing order retains the panels and adds interpolation nodes inside
 them. A coarser higher-order mesh can reduce solve time if it still resolves
 the fields. Compare both polarizations over the full incident and receiver
 grid when changing density. On bodies with corners, keep corner grading fixed
 when comparing the time and accuracy of different orders. **Solve specified
 mesh** still checks the numerical conditioning of the system and can refuse
-a solve on a fine mesh. **Check specified mesh** also compares two P1 meshes.
+a solve on a fine mesh. **Check specified mesh** compares two meshes using Dense P1.
 
 Select P1 for a collapsed thin dielectric layer. This model requires every
 segment to use the same layer and cannot be combined with a separate PEC
 boundary. An ordinary TYPE 1 impedance sheet combined with a separate TYPE 2
-PEC conductor supports P1. A coating drawn with explicit inner and outer
+PEC conductor requires Dense P1. A coating drawn with explicit inner and outer
 boundaries can use P2 or P3.
 
 Bistatic uses the same validated CPU kernel tables and native far assembly

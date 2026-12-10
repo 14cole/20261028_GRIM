@@ -268,8 +268,8 @@ def automatic_options(ram_budget_gib=None):
 def automatic_run(scattering='monostatic', ram_budget_gib=None):
     """Solver method, LU precision and execution settings for a 2D run.
 
-    Adaptive meshing and automatic/compressed execution are monostatic capabilities, so a
-    bistatic run uses dense factorization on the reference mesh.
+    Automatic backend and mesh selection are available for monostatic runs.
+    Bistatic defaults to Dense with global sizing.
     """
     options = automatic_options(ram_budget_gib)
     if scattering == 'monostatic':
@@ -499,11 +499,16 @@ def validate_for_run(options, method='direct', precision='double', scattering='m
         raise ValueError('Higher polynomial orders are available only for 2D solves.')
     if value['mesh_strategy'] == 'adaptive' and (kind != '2d' or scattering != 'monostatic'):
         raise ValueError('Adaptive polynomial meshing supports 2D monostatic runs only.')
+    if scattering == 'bistatic' and mode == 'compressed':
+        if (kind != '2d' or certified or value['mesh_strategy'] != 'global'
+                or method not in ('direct', 'auto') or precision != 'double'):
+            raise ValueError('Bistatic Compressed requires Solve specified mesh with global sizing and double-precision CPU execution.')
+        return value
     if scattering == 'bistatic' and value['basis_order'] > 1:
         if certified:
-            raise ValueError('Checked bistatic solves require P1. Select Solve specified mesh to use P2 or P3.')
+            raise ValueError('Checked bistatic solves require Dense P1. Select Solve specified mesh to use P2 or P3.')
         if value['mesh_strategy'] != 'global' or mode != 'dense' or precision != 'double':
-            raise ValueError('Bistatic P2 and P3 require a specified global mesh and double-precision Dense execution.')
+            raise ValueError('For bistatic P2 or P3, select Solve specified mesh with global sizing and double-precision Dense or Compressed.')
     if value['mesh_strategy'] == 'local' and (kind != '2d' or scattering != 'monostatic'):
         raise ValueError('Local material meshing supports 2D monostatic runs only.')
     if kind != '2d' and mode != 'dense':
@@ -683,8 +688,10 @@ def configured_execution(function):
         if requested is not None and inherited is not None and validate_options(requested) != inherited:
             raise ValueError('A nested solve must use the active execution settings.')
         value = requested if requested is not None else inherited
-        if value is None and os.environ.get('GHOST_CPU_FACTORIZATION', '').strip().lower() in ('adaptive', 'automatic'):
-            value = from_environment()
+        if value is None:
+            launch_mode = os.environ.get('GHOST_CPU_FACTORIZATION', '').strip().lower()
+            if launch_mode in ('adaptive', 'automatic') or (launch_mode == 'compressed' and 'bistatic' in function.__name__):
+                value = from_environment()
         if value is None:
             admit(None, supplied.arguments)
             return function(*args, **kwargs)
@@ -742,7 +749,8 @@ def configured_execution(function):
             value = dict(value, factorization=selection['selected'],
                          angle_batch_size=min(value['angle_batch_size'],
                                               selection.get('angle_batch_size', value['angle_batch_size'])))
-        if bound.arguments.get('solver_method') == 'auto' and value['factorization'] == 'compressed':
+        if ('monostatic' in function.__name__ and bound.arguments.get('solver_method') == 'auto'
+                and value['factorization'] == 'compressed'):
             bound.arguments['solver_method']='experimental_cpu'
             args,kwargs=bound.args,bound.kwargs
         def invoke():
