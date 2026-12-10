@@ -64,7 +64,7 @@ def _continuous_oriented_mesh(mesh):
     """
     from ghost_backend.twod.geometry import LinearMesh, ThinLayerMidsurface
     if any(len(element.node_ids) != 2 for element in mesh.elements):
-        raise ValueError('Thin-layer asymptotic equations require the qualified linear basis.')
+        raise ValueError("The collapsed thin dielectric layer model requires a linear basis. Select P1.")
     if isinstance(mesh, ThinLayerMidsurface):
         return mesh
     nodes_by_key = {}
