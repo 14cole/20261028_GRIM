@@ -1,0 +1,161 @@
+{
+  "environment": {
+    "source": "2bba25b",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.11.18",
+    "scipy": "1.17.1",
+    "numpy": "2.4.6",
+    "allowed_cpus": 4,
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "memory_total_kib": 16078392
+  },
+  "status": "passed",
+  "records": {
+    "dense": {
+      "mode": "dense",
+      "systems": [
+        {
+          "operator_class": "ndarray",
+          "panels": 1536,
+          "nodes": 1536,
+          "shape": [
+            3072,
+            3072
+          ],
+          "nbytes": 150994944
+        },
+        {
+          "operator_class": "ndarray",
+          "panels": 1536,
+          "nodes": 1536,
+          "shape": [
+            3072,
+            3072
+          ],
+          "nbytes": 150994944
+        }
+      ],
+      "constructors": [
+        "DenseFactor",
+        "DenseFactor"
+      ],
+      "channels": {
+        "VV": {
+          "linear_backend": "cpu",
+          "passed": true,
+          "condition": 17185.883592942053,
+          "residual": 1.4226295687117812e-12,
+          "panels": 1536,
+          "basis": 1
+        },
+        "HH": {
+          "linear_backend": "cpu",
+          "passed": true,
+          "condition": 17354.159043341424,
+          "residual": 1.1310832476941584e-12,
+          "panels": 1536,
+          "basis": 1
+        }
+      },
+      "status": "published",
+      "solve_seconds": 6.776669162000019,
+      "peak_rss_mib": 420.9921875,
+      "fresh_wall_seconds": 7.6522880739999835
+    },
+    "compressed": {
+      "mode": "compressed",
+      "systems": [
+        {
+          "operator": "hmatrix",
+          "unknowns": 3072,
+          "leaf": 256,
+          "eta": 1.0,
+          "tolerance": 1e-12,
+          "retained_bytes": 67413328,
+          "near_bytes": 53223248,
+          "far_bytes": 10719376,
+          "dense_equivalent_bytes": 150994944,
+          "interaction_lists": 22,
+          "dense_interaction_lists": 0,
+          "near_rows": 16,
+          "max_rank": 22,
+          "mean_rank": 20.454545454545453,
+          "sampled_row_error": 1.0537448199885178e-12,
+          "scaled_sampled_row_error": 1.95788659518142e-12,
+          "sampled_rows": 64,
+          "geometry_coefficients": 4773504,
+          "coefficient_fraction": 0.5058186848958334,
+          "operator_class": "HMatrixOperator",
+          "panels": 1536,
+          "nodes": 1536,
+          "shape": [
+            3072,
+            3072
+          ],
+          "nbytes": 67413328
+        },
+        {
+          "operator": "hmatrix",
+          "unknowns": 3072,
+          "leaf": 256,
+          "eta": 1.0,
+          "tolerance": 1e-12,
+          "retained_bytes": 67195216,
+          "near_bytes": 53223248,
+          "far_bytes": 10501264,
+          "dense_equivalent_bytes": 150994944,
+          "interaction_lists": 22,
+          "dense_interaction_lists": 0,
+          "near_rows": 16,
+          "max_rank": 21,
+          "mean_rank": 20.045454545454547,
+          "sampled_row_error": 9.968203023418093e-13,
+          "scaled_sampled_row_error": 1.797689548807467e-12,
+          "sampled_rows": 64,
+          "geometry_coefficients": 4718016,
+          "coefficient_fraction": 0.49993896484375,
+          "operator_class": "HMatrixOperator",
+          "panels": 1536,
+          "nodes": 1536,
+          "shape": [
+            3072,
+            3072
+          ],
+          "nbytes": 67195216
+        }
+      ],
+      "constructors": [
+        "HMatrixFactor",
+        "HMatrixFactor"
+      ],
+      "channels": {
+        "VV": {
+          "linear_backend": "cpu_hmatrix",
+          "passed": true,
+          "condition": 17185.883592941154,
+          "residual": 4.504133474817227e-15,
+          "panels": 1536,
+          "basis": 1
+        },
+        "HH": {
+          "linear_backend": "cpu_hmatrix",
+          "passed": true,
+          "condition": 17354.159043362066,
+          "residual": 5.395303236868087e-15,
+          "panels": 1536,
+          "basis": 1
+        }
+      },
+      "status": "published",
+      "solve_seconds": 12.894237659999987,
+      "peak_rss_mib": 244.65234375,
+      "fresh_wall_seconds": 13.191224051000006
+    }
+  },
+  "metric": "max |complex field diff| / max |Dense complex field| by channel",
+  "field_errors": {
+    "VV": 1.438595534464228e-12,
+    "HH": 1.2401850598939567e-12
+  },
+  "genuine_hmatrix_both_channels": true
+}
