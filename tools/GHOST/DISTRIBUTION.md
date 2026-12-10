@@ -53,6 +53,13 @@ all required exports before replacing a library. The BoR build enables OpenMP
 when supported. Pass `--no-openmp` to build a serial sampler. Restart Python
 workers after rebuilding a loaded library.
 
+## Packaged studies
+
+The checkout and portable GHOST source ZIP include the [surface-wave references](studies/surface_waves/README.md)
+and the [PEC cylinder step diffraction benchmark](studies/creeping_wave_step/README.md).
+Run these from the GHOST folder using the Python environment with the application dependencies, including Matplotlib.
+The release builder adds the scripts, instructions and geometry files to the source manifest.
+
 ## Optional Python packages
 
 For package-based installation, the default build is portable and excludes
