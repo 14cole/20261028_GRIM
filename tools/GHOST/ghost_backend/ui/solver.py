@@ -630,8 +630,7 @@ class _SolveWorker(QObject):
             details = dense_rejection_lines(getattr(exc, 'dense_mesh_rejections', ()))
             message = str(exc)
             setup = self.preflight_setup or {}
-            if (self.solver_kind == '2d' and self.scattering_mode == 'monostatic'
-                    and not self.mesh_certification
+            if (self.solver_kind == '2d' and not self.mesh_certification
                     and (not self.execution_options['enforce_mesh_density'] or 'panels_per_primitive' in setup
                          or 'panels_per_wavelength' in setup)
                     and 'Polynomial near quadrature did not converge; refine the mesh' in message):
@@ -1132,6 +1131,8 @@ class SolverTab(RunSetupMixin, QWidget):
         from ghost_backend.ui.twod_options import TwoDOptionsWidget
         self.twod_options_widget = TwoDOptionsWidget(mesh_form=mesh_form)
         self.twod_options_widget.changed.connect(self._update_run_policy)
+        self.bistatic_options_widget = TwoDOptionsWidget(mesh_form=mesh_form, bistatic=True)
+        self.bistatic_options_widget.changed.connect(self._update_run_policy)
         self.cmb_mesh_workflow.currentIndexChanged.connect(self._on_mesh_workflow_changed)
         self.btn_solver_report = QPushButton("Accuracy and performance report…")
         self.btn_solver_report.clicked.connect(self._show_solver_report)
@@ -1158,6 +1159,7 @@ class SolverTab(RunSetupMixin, QWidget):
         mesh_form.addRow(self.lbl_mesh_workflow)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
         tools_form.addRow(self.twod_options_widget)
+        tools_form.addRow(self.bistatic_options_widget)
         tools_form.addRow(self.lbl_cfie_alpha, self.edit_cfie_alpha)
         tools_form.addRow(self.bor_options_widget)
         tools_form.addRow(self.lbl_linear_solver)
@@ -1651,6 +1653,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.bor_options_widget.setEnabled(not busy and is_bor)
         self.twod_options_widget.setVisible(not is_bor and not is_bistatic)
         self.twod_options_widget.setEnabled(not busy and not is_bor and not is_bistatic)
+        self.bistatic_options_widget.setEnabled(not busy and is_bistatic)
         self.lbl_linear_solver.setVisible(is_bor or is_bistatic)
         self._update_run_policy()
         self.btn_tools.setEnabled(not busy)
@@ -1692,8 +1695,11 @@ class SolverTab(RunSetupMixin, QWidget):
             self.cmb_mesh_workflow.blockSignals(blocked)
         available = kind == '2d_monostatic'
         self.cmb_mesh_workflow.model().item(self.cmb_mesh_workflow.findData('automatic')).setEnabled(available)
-        self.twod_options_widget.set_mesh_workflow(
-            self.cmb_mesh_workflow.currentData() if available else None)
+        workflow = self.cmb_mesh_workflow.currentData()
+        self.twod_options_widget.set_mesh_workflow(workflow if available else None)
+        single_bistatic = kind == '2d_bistatic' and workflow == 'single'
+        self.bistatic_options_widget.set_mesh_workflow('single' if single_bistatic else None)
+        self.bistatic_options_widget.setVisible(single_bistatic)
 
     def _on_mesh_workflow_changed(self, *_):
         if (self._mesh_workflow_kind != '2d_monostatic'

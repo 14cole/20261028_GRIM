@@ -10,9 +10,10 @@ from ghost_backend.runs.controls import (FACTORIZATION_LABELS, DIAGNOSTIC_FACTOR
 class TwoDOptionsWidget(QWidget):
     changed = Signal()
 
-    def __init__(self, parent=None, *, mesh_form=None):
+    def __init__(self, parent=None, *, mesh_form=None, bistatic=False):
         super().__init__(parent)
-        self._workflow = 'automatic'
+        self._bistatic = bistatic
+        self._workflow = None if bistatic else 'automatic'
         self.form = QFormLayout(self)
         self.form.setContentsMargins(0, 0, 0, 0)
         self.mesh_form = self.form if mesh_form is None else mesh_form
@@ -24,6 +25,9 @@ class TwoDOptionsWidget(QWidget):
             'for larger or memory-limited systems. Explicit choices stay fixed. '
             'Mesh checking does not change your selected policy.')
         self.form.addRow('Linear solver', self.factorization)
+        if bistatic:
+            self.factorization.setCurrentIndex(self.factorization.findData('dense'))
+            self.form.setRowVisible(self.factorization, False)
         self.mesh = QComboBox()
         self.mesh.addItem('Global wavelength sizing', 'global')
         self.mesh.addItem('Local material sizing', 'local')
@@ -97,7 +101,7 @@ class TwoDOptionsWidget(QWidget):
     def _sync_mesh_rows(self):
         specified = self._workflow in ('single', 'check')
         single = self._workflow == 'single'
-        self.form.setRowVisible(self.mesh, specified)
+        self.form.setRowVisible(self.mesh, specified and not self._bistatic)
         self.form.setRowVisible(self.enforce_mesh_density, single)
         self.mesh_form.setRowVisible(self.order, specified)
         self.mesh_form.setRowVisible(self.density_row, single)
@@ -133,7 +137,13 @@ class TwoDOptionsWidget(QWidget):
         """Restore explicit saved choices, including diagnostic backend settings."""
         controls = dict(controls or {})
         overrides = pop_density_override(controls)
+        if self._bistatic:
+            controls.setdefault('factorization', 'dense')
+            controls.setdefault('mesh_strategy', 'global')
         value = run_control_options(controls)
+        if self._bistatic:
+            from ghost_backend.execution.options import validate_for_run
+            validate_for_run(value, scattering='bistatic')
         blocked = self.blockSignals(True)
         try:
             self.factorization.clear()
@@ -151,7 +161,9 @@ class TwoDOptionsWidget(QWidget):
             self.panels_per_wavelength.setValue(overrides.get('panels_per_wavelength', 20))
             self.panels_per_primitive.setValue(overrides.get('panels_per_primitive', 1))
             self.enforce_mesh_density.setChecked(value['enforce_mesh_density'])
-            if value['mesh_strategy'] == 'adaptive':
+            if self._bistatic:
+                self._workflow = 'single' if self._workflow else None
+            elif value['mesh_strategy'] == 'adaptive':
                 self._workflow = 'automatic'
             elif overrides or not value['enforce_mesh_density']:
                 self._workflow = 'single'

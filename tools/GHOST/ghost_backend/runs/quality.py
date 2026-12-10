@@ -96,9 +96,11 @@ def specified_mesh_lines(metadata):
     per_primitive = metadata.get('panels_per_primitive')
     per_wavelength = metadata.get('panels_per_wavelength')
     floor_on = options.get('enforce_mesh_density', True)
-    if not metadata.get('survey_mode') or (per_primitive is None and per_wavelength is None and floor_on):
+    if not metadata.get('survey_mode'):
         return []
     degree = int(metadata.get('polynomial_degree', options.get('basis_order', 1)))
+    if degree == 1 and per_primitive is None and per_wavelength is None and floor_on:
+        return []
     from ghost_backend.runs.controls import specified_mesh_density_label
     sizing = specified_mesh_density_label(metadata)
     if per_wavelength is not None:

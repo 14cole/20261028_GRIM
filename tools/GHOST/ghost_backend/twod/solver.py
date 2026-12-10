@@ -3632,6 +3632,7 @@ def solve_bistatic_rcs_2d_single_polarization(
     obs_arr = np.asarray(obs_angles, dtype=float)
     thin_layer_evidence = []
     panel_counts = []
+    max_nodes = 0
     surface_wave_sampling = []
     quadrature_qualification = []
     mesh_wavelength_values: 'List[float]' = []
@@ -3710,10 +3711,13 @@ def solve_bistatic_rcs_2d_single_polarization(
         quadrature_qualification.append(qualification)
         _note_unprotected_closed_conductor(mesh, coupled_infos, pol, notices)
         acute_corners = _note_acute_corners(mesh, k0, notices, acute_corners)
-        nnodes = len(mesh.nodes)
 
         use_sheet = _is_all_sheet(coupled_infos)
         use_mixed_sheet = _is_sheet_plus_pec(coupled_infos)
+        if use_mixed_sheet and len(mesh.elements[0].node_ids) > 2:
+            raise ValueError(
+                "Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor "
+                "require P1 for the conductor's resonance-protected formulation. Select P1.")
         use_te_robin_mfie = (pol == 'TE' and _is_all_robin(coupled_infos))
 
 
@@ -3726,6 +3730,7 @@ def solve_bistatic_rcs_2d_single_polarization(
         panel_counts.append(len(mesh.elements))
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        max_nodes = max(max_nodes, resources["nodes"])
         est_gb = _estimate_memory_gb(
             resources["nodes"],
             use_cfie=False,
@@ -3836,6 +3841,8 @@ def solve_bistatic_rcs_2d_single_polarization(
     )
     metadata: 'Dict[str, Any]' = {
         "formulation": "bistatic 2D BIE/MoM",
+        "polynomial_degree": resources["basis_width"] - 1,
+        "linear_node_count": max_nodes,
         "panel_count": max(panel_counts) if panel_counts else 0,
         "panel_count_min": min(panel_counts) if panel_counts else 0,
         "panel_count_max": max(panel_counts) if panel_counts else 0,
@@ -4353,9 +4360,13 @@ def solve_monostatic_rcs_2d_certified(
 
 def _mark_co_polarized_survey_result(
     result: 'Dict[str, Any]',
+    geometry_snapshot: 'Dict[str, Any]',
     warning: 'str',
 ) -> 'Dict[str, Any]':
     metadata = result.setdefault("metadata", {})
+    for field in ('panels_per_primitive', 'panels_per_wavelength'):
+        if '_2d_' + field in geometry_snapshot:
+            metadata[field] = geometry_snapshot['_2d_' + field]
     metadata["mesh_convergence_certified"] = False
     metadata["certified_entry_point"] = False
     metadata["published_mesh"] = "base"
@@ -4407,11 +4418,8 @@ def solve_monostatic_rcs_2d_survey(
         abort_event=abort_event,
         solver_method=solver_method,
     )
-    for field in ('panels_per_primitive', 'panels_per_wavelength'):
-        if '_2d_' + field in geometry_snapshot:
-            result['metadata'][field] = geometry_snapshot['_2d_' + field]
     return _mark_co_polarized_survey_result(
-        result,
+        result, geometry_snapshot,
         "SURVEY MODE: VV and HH were solved on the base mesh only; no "
         "mesh-convergence certificate exists for either channel.",
     )
@@ -4486,7 +4494,7 @@ def solve_bistatic_rcs_2d_survey(
         abort_event=abort_event,
     )
     return _mark_co_polarized_survey_result(
-        result,
+        result, geometry_snapshot,
         "SURVEY MODE: bistatic VV and HH were solved on the base mesh only; "
         "no mesh-convergence certificate exists for either channel.",
     )

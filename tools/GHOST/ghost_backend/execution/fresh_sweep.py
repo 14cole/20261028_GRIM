@@ -21,6 +21,18 @@ def run_fresh(solve, arguments, options, precision, certified, *, solver_kind='2
     if recovery is not None:
         arguments = recovery.arguments(arguments)
     with ExitStack() as scope:
+        # A specified higher-order sweep must keep its requested basis when a
+        # frequency runs in the parent, including a retry after the pool drains.
+        # GUI runs already own this scope. Direct callers may supply only options.
+        if solver_kind == '2d' and isinstance(options, dict) and options.get('basis_order') in (2, 3):
+            from ghost_backend.execution.frequency_sweep import _BISTATIC_SOLVERS, _solver_name
+            if _solver_name(solve) in _BISTATIC_SOLVERS:
+                from ghost_backend.execution.options import current_options, execution_scope, validate_for_run
+                from ghost_backend.linalg.refined_lu import linear_precision
+                profile = validate_for_run(options, precision=precision, scattering='bistatic', certified=certified)
+                if current_options() != profile:
+                    scope.enter_context(execution_scope(profile, limit_blas=True))
+                scope.enter_context(linear_precision(precision))
         scope.enter_context(cpu_allocation_scope(fresh_cpu_budget()))
         scope.enter_context(preparation_scope())
         scope.enter_context(sweep_mesh_scope(arguments['frequencies_ghz']))
