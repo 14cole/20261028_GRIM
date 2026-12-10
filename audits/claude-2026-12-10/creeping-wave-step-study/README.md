@@ -55,3 +55,18 @@ compared with its own clean cylinder and then with the PEC pair. Colour on every
 
 `example_output/` holds the plots and tables from the default configuration and the named geometry files.
 The example coatings are invented placeholders, not measured materials.
+
+## Simple two-script version (`sweep/`)
+No command line and no config module; settings are at the top of each script.
+- `sweep/sweep_materials.py` - takes the clean and stepped geometry files in `sweep/geometry/`
+  (0.030 in coating; plus the bare-metal pair), steps eps and mu (real and imaginary, start/stop/step),
+  and writes `clean/`, `step/` and `subtracted/` CSV files named by material, e.g.
+  `er15.000_ei-1.000_mr2.000_mi-1.500.csv`, plus `sweep_log.csv`.
+- `sweep/plot_heatmaps.py` - reads `subtracted/`, parses the file names and draws one heat map per
+  frequency for any two parameters on the axes (the other two held at `FIXED`). `MATERIALS` optionally
+  marks existing materials (GHOST material files or constants) with labels.
+- Needs a GHOST that has the fixed-order specified-mesh solver (main at or after PR #42).
+- `sweep/sweep_output/` is the result of the default settings (25 materials + PEC, 5 frequencies,
+  about 15 minutes on 4 cores; 3 lossless high-mu materials refused by `CONDITION_LIMIT`).
+- The coating thickness lives in the geometry files. For another thickness, generate new files with
+  `build_geometry.write_geo` and point `CLEAN_GEO` / `STEP_GEO` at them.

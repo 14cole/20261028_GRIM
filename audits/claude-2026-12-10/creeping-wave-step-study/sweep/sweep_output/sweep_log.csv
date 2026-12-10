@@ -1,0 +1,27 @@
+material,status,condition_estimate,seconds,message
+pec,ok,156,9.8,
+er15.000_ei-1.000_mr1.000_mi0.000,ok,9.72e+04,10.8,
+er15.000_ei-1.000_mr1.000_mi-1.000,ok,3e+05,17.3,
+er15.000_ei-1.000_mr1.000_mi-2.000,ok,5.06e+05,19.1,
+er15.000_ei-1.000_mr1.000_mi-3.000,ok,7.41e+05,34.8,
+er15.000_ei-1.000_mr1.000_mi-4.000,ok,7.57e+05,38.3,
+er15.000_ei-1.000_mr2.000_mi0.000,ok,1.48e+06,20.2,
+er15.000_ei-1.000_mr2.000_mi-1.000,ok,7.28e+05,19.9,
+er15.000_ei-1.000_mr2.000_mi-2.000,ok,5.82e+05,19.9,
+er15.000_ei-1.000_mr2.000_mi-3.000,ok,7.64e+05,40.7,
+er15.000_ei-1.000_mr2.000_mi-4.000,ok,8.1e+05,39.3,
+er15.000_ei-1.000_mr3.000_mi0.000,failed,,26.1,ValueError: conditioning estimate 2.7e+08 is above CONDITION_LIMIT 1e+07
+er15.000_ei-1.000_mr3.000_mi-1.000,ok,1.13e+06,34.4,
+er15.000_ei-1.000_mr3.000_mi-2.000,ok,9.09e+05,41.4,
+er15.000_ei-1.000_mr3.000_mi-3.000,ok,8.83e+05,39.0,
+er15.000_ei-1.000_mr3.000_mi-4.000,ok,9.61e+05,35.8,
+er15.000_ei-1.000_mr4.000_mi0.000,failed,,42.2,ValueError: conditioning estimate 4.85e+09 is above CONDITION_LIMIT 1e+07
+er15.000_ei-1.000_mr4.000_mi-1.000,ok,1.56e+06,41.9,
+er15.000_ei-1.000_mr4.000_mi-2.000,ok,1.18e+06,42.1,
+er15.000_ei-1.000_mr4.000_mi-3.000,ok,1.12e+06,41.5,
+er15.000_ei-1.000_mr4.000_mi-4.000,ok,1.22e+06,55.0,
+er15.000_ei-1.000_mr5.000_mi0.000,failed,,44.0,ValueError: conditioning estimate 2.05e+09 is above CONDITION_LIMIT 1e+07
+er15.000_ei-1.000_mr5.000_mi-1.000,ok,2.44e+06,44.6,
+er15.000_ei-1.000_mr5.000_mi-2.000,ok,1.77e+06,55.5,
+er15.000_ei-1.000_mr5.000_mi-3.000,ok,1.71e+06,61.1,
+er15.000_ei-1.000_mr5.000_mi-4.000,ok,1.39e+06,58.1,
