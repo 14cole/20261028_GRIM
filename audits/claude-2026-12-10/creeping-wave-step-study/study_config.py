@@ -43,3 +43,9 @@ MAP = dict(
     eps_imag=[0.0, -0.5, -1.0, -2.0, -4.0, -8.0],
     mu_imag=[0.0, -0.25, -0.5, -1.0, -2.0, -4.0],
 )
+
+# ---- per-frequency maps (plot_study.py) --------------------------------------------------------------------
+MAP_PLOT_FREQUENCIES_GHZ = [4.0, 6.0, 8.0, 10.0, 12.0]   # one map per frequency (nearest solved frequency is used)
+MAP_SMOOTH_GHZ = 0.0        # 0 = that single frequency. e.g. 1.0 averages power over +-1 GHz to calm interference swings
+MAP_COLOR = "relative_to_pec"   # "relative_to_pec": step signature vs the PEC step signature at that frequency (dB)
+                                # "absolute": step signature vs the bare PEC cylinder's own backscatter (dB)

@@ -62,3 +62,21 @@ def write_geo(path, *, radius, step_height, step_angle, ramp_span, arc_step, coa
     path.write_text("Title: coated cylinder\n\n" + _segment("coating_outer", 3, flag, outer) + _segment("conductor", 4, flag, inner)
                     + "IBCS_Resistances:\n\nDielectrics:\n" + row + "\n")
     return path
+
+
+def material_at(coating, f_ghz, config_dir="."):
+    """(eps, mu) of a coating at one frequency: constants, or linear interpolation in its CSV."""
+    import csv
+    if "file" not in coating:
+        e, m = coating.get("eps", (1.0, 0.0)), coating.get("mu", (1.0, 0.0))
+        return complex(float(e[0]), float(e[1])), complex(float(m[0]), float(m[1]))
+    rows = sorted((float(r["frequency_hz"]), complex(float(r["eps_real"]), float(r["eps_imag"])),
+                   complex(float(r["mu_real"]), float(r["mu_imag"]))) for r in csv.DictReader(open(Path(config_dir) / coating["file"])))
+    hz = f_ghz * 1e9; fs = [r[0] for r in rows]
+    if not fs[0] <= hz <= fs[-1]:
+        raise ValueError(f"{coating['file']} does not cover {f_ghz} GHz")
+    j = min(max(1, next(i for i, v in enumerate(fs) if v >= hz)), len(fs) - 1) if len(fs) > 1 else 0
+    if len(fs) == 1:
+        return rows[0][1], rows[0][2]
+    w = (hz - fs[j - 1]) / (fs[j] - fs[j - 1])
+    return rows[j - 1][1] + w * (rows[j][1] - rows[j - 1][1]), rows[j - 1][2] + w * (rows[j][2] - rows[j - 1][2])

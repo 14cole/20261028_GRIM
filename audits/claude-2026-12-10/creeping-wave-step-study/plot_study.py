@@ -92,6 +92,54 @@ def main():
             for i, e in enumerate(E):
                 for j, u in enumerate(U):
                     w.writerow([e, u, f"{grid['VV'][j, i]:.2f}", f"{grid['HH'][j, i]:.2f}"])
+    # 4. one map per frequency, with the known coatings plotted where their losses fall at that frequency
+    if np.isfinite(grid["VV"]).any():
+        from build_geometry import material_at
+        maps = {(i, j): load(out, f"map_e{i}_m{j}") for i in range(len(E)) for j in range(len(U))}
+        ex, uy = np.array([-e for e in E], float), np.array([-u for u in U], float)
+        def level(d, pol, sel):
+            num = np.mean(np.abs(d["step_" + pol][sel] - d["clean_" + pol][sel]) ** 2)
+            den = (np.mean(np.abs(pec["step_" + pol][sel] - pec["clean_" + pol][sel]) ** 2) if C.MAP_COLOR == "relative_to_pec"
+                   else np.mean(np.abs(pec["clean_" + pol][sel]) ** 2))
+            return 10 * np.log10(num / den)
+        label = ("step signature relative to PEC step signature (dB)" if C.MAP_COLOR == "relative_to_pec"
+                 else "step signature relative to bare PEC cylinder return (dB)")
+        table = []
+        for f0 in C.MAP_PLOT_FREQUENCIES_GHZ:
+            k = int(np.argmin(np.abs(F - f0))); sel = np.abs(F - F[k]) <= max(C.MAP_SMOOTH_GHZ, 1e-9)
+            g = {pol: np.array([[level(maps[(i, j)], pol, sel) if maps[(i, j)] is not None else np.nan for i in range(len(E))]
+                                for j in range(len(U))]) for pol in POLS}
+            pts = []
+            for n, d in named.items():
+                eps, mu = material_at(C.COATINGS[n], float(F[k]), HERE)
+                pts.append((n, eps, mu, {pol: level(d, pol, sel) for pol in POLS}))
+                table.append([f"{F[k]:g}", n, C.COATINGS[n]["thickness_in"], f"{eps.real:.3g}", f"{eps.imag:.3g}", f"{mu.real:.3g}", f"{mu.imag:.3g}",
+                              f"{pts[-1][3]['VV']:.2f}", f"{pts[-1][3]['HH']:.2f}"])
+            fig, axes = plt.subplots(1, 2, figsize=(14, 5.6))
+            for ax, pol in zip(axes, POLS):
+                vals = [v for v in g[pol].ravel() if np.isfinite(v)] + [q[3][pol] for q in pts]
+                if C.MAP_COLOR == "relative_to_pec":
+                    lim = max(3.0, float(np.max(np.abs(vals)))); kw = dict(cmap="RdBu_r", vmin=-lim, vmax=lim)
+                else:
+                    kw = dict(cmap="viridis", vmin=float(np.min(vals)), vmax=float(np.max(vals)))
+                im = ax.imshow(g[pol], origin="lower", aspect="auto", **kw)
+                ax.set_xticks(range(len(E)), [f"{v:g}" for v in ex]); ax.set_yticks(range(len(U)), [f"{v:g}" for v in uy])
+                ax.set_xlabel("electric loss,  -Im(eps)"); ax.set_ylabel("magnetic loss,  -Im(mu)")
+                for n, eps, mu, val in pts:
+                    x = np.interp(min(max(-eps.imag, ex[0]), ex[-1]), ex, np.arange(len(ex)))
+                    y = np.interp(min(max(-mu.imag, uy[0]), uy[-1]), uy, np.arange(len(uy)))
+                    off = (abs(eps.real - m["eps_real"]) > 0.05 * m["eps_real"] or abs(mu.real - m["mu_real"]) > 0.05 * m["mu_real"]
+                           or abs(C.COATINGS[n]["thickness_in"] - m["thickness_in"]) > 1e-9)
+                    ax.scatter([x], [y], c=[val[pol]], cmap=kw["cmap"], vmin=kw["vmin"], vmax=kw["vmax"], s=150,
+                               marker="D" if off else "o", edgecolors="k", linewidths=1.6, zorder=3)
+                    ax.annotate(f"{n} ({val[pol]:.1f})", (x, y), textcoords="offset points", xytext=(8, 6), fontsize=8,
+                                bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
+                ax.set_title(f"{pol}, {F[k]:g} GHz"); fig.colorbar(im, ax=ax, label=label)
+            fig.suptitle(f"Map: coating {m['thickness_in']} in, Re(eps) {m['eps_real']}, Re(mu) {m['mu_real']}.  Markers = your coatings, coloured by their own solved "
+                         f"value.  Circle = same thickness and real parts as the map; diamond = different, so compare its colour, not its background.", fontsize=8.5)
+            fig.tight_layout(); fig.savefig(plots / f"material_map_{F[k]:g}GHz.png", dpi=150); plt.close(fig)
+        with open(plots / "known_coatings_by_frequency.csv", "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["frequency_ghz", "coating", "thickness_in", "eps_real", "eps_imag", "mu_real", "mu_imag", "VV_db", "HH_db"]); w.writerows(table)
     print("Wrote", plots)
 
 
