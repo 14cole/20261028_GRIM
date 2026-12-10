@@ -30,6 +30,7 @@ POLARIZATIONS = ["VV", "HH"]           # VV carries the creeping wave; HH is the
 COLOR = "relative_to_pec"              # "relative_to_pec": dB relative to the bare-metal step signature (needs pec.csv)
 #                                        "absolute":        20*log10|stepped - clean| in GHOST 2-D RCS dB
 COLOR_LIMITS = None                    # None = automatic, or (low, high) in dB to keep all pictures on one scale
+CONTOUR_STEP_DB = None                  # None = no lines, or e.g. 10 to draw a contour line every 10 dB
 
 # Existing materials to mark.  label: GHOST material file (frequency_hz,eps_real,eps_imag,mu_real,mu_imag),
 # or label: (eps_real, eps_imag, mu_real, mu_imag) for a constant material.  {} = no points.
@@ -149,7 +150,11 @@ def main():
                             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
                 point_rows.setdefault(label, [f"{f:g}", label, *[f"{m[k]:.4g}" for k in KEYS],
                                               "yes" if on_map else "no"]).append(value)
-            ax.set_xticks(xs); ax.set_yticks(ys)
+            if CONTOUR_STEP_DB and len(xs) > 2 and len(ys) > 2 and not np.isnan(grid).all():
+                levels = np.arange(np.floor(lo / CONTOUR_STEP_DB) * CONTOUR_STEP_DB, hi + CONTOUR_STEP_DB, CONTOUR_STEP_DB)
+                lines = ax.contour(xs, ys, np.ma.masked_invalid(grid), levels=levels, colors="black", linewidths=0.6, alpha=0.6)
+                ax.clabel(lines, fmt="%g", fontsize=7)
+            ax.set_xticks(xs[::max(1, len(xs) // 10)]); ax.set_yticks(ys[::max(1, len(ys) // 10)])   # at most about 10 labels
             ax.set_xlabel(LABELS[X_AXIS]); ax.set_ylabel(LABELS[Y_AXIS]); ax.set_title(f"{pol}, {f:g} GHz")
         points.extend(point_rows.values())
         note = "Held fixed: " + ", ".join(f"{LABELS[k].split('  ')[0]} = {FIXED[k]:g}" for k in held)
