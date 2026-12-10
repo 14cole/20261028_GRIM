@@ -1,0 +1,8 @@
+{
+  "separate_sheet_plus_pec_dense_p1": "published",
+  "separate_sheet_plus_pec_compressed_p1": "Compressed bistatic assembly does not implement the combined sheet and PEC formulation. Select Dense and P1.",
+  "separate_sheet_plus_pec_compressed_p2": "Compressed bistatic assembly does not implement the combined sheet and PEC formulation. Select Dense and P1.",
+  "separate_sheet_plus_pec_compressed_p3": "Compressed bistatic assembly does not implement the combined sheet and PEC formulation. Select Dense and P1.",
+  "nested_dense": "Quality gate failed: condition_est_max=1.14022e+06 exceeds limit 1e+06",
+  "nested_compressed": "Quality gate failed: condition_est_max=1.14022e+06 exceeds limit 1e+06"
+}

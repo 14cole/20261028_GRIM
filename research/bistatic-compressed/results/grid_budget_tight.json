@@ -1,0 +1,9 @@
+{
+  "budget_gib": 0.6,
+  "output_mode": "compact",
+  "incidence_count": 360,
+  "observation_count": 1080,
+  "forecast_refusal": "No compatible backend fits the 0.60 GiB solve budget (compressed 0.72 GiB).",
+  "solve_refusal": "The single_dielectric bistatic 2-D solve requires an estimated 0.69 GiB, but 14.68 GiB is currently available; the safe allocation limit is 0.60 GiB. Planned system: 80 DOFs across 2 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying.",
+  "peak_process_rss_mib": 69.1015625
+}

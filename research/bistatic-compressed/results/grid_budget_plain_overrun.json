@@ -1,0 +1,30 @@
+{
+  "budget_gib": 1.08,
+  "output_mode": "plain",
+  "incidence_count": 360,
+  "observation_count": 1080,
+  "forecast_gib": 1.06364107131958,
+  "grid_allowance_mib": 783.10546875,
+  "row_counts": {
+    "VV": 388800,
+    "HH": 388800
+  },
+  "field_sha256": {
+    "VV": "512f5952383be0806a226970900cef78997c16095c242842897fc624161f3491",
+    "HH": "17dc6764b00eff426c6b8f4ea36b7ce3d962df523fcbf3388247d50c5095a0aa"
+  },
+  "quality_passed": true,
+  "peak_process_rss_mib": 1168.609375,
+  "retained_memory_walks": [
+    {
+      "estimated_mib": 6.103515625e-05,
+      "high_water_before_mib": 71.4140625,
+      "high_water_after_mib": 71.4140625
+    },
+    {
+      "estimated_mib": 463.63408279418945,
+      "high_water_before_mib": 730.72265625,
+      "high_water_after_mib": 1168.609375
+    }
+  ]
+}

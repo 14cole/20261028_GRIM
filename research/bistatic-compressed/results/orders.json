@@ -1,0 +1,987 @@
+{
+  "frequency_ghz": 2.8,
+  "incidences": [
+    67.3,
+    -23.0,
+    120.0,
+    5.0,
+    -98.0,
+    23.0
+  ],
+  "receivers": [
+    14.0,
+    -23.0,
+    175.0,
+    40.0,
+    5.0,
+    -67.0,
+    120.0,
+    39.0,
+    -98.0,
+    23.0,
+    -150.0,
+    67.3
+  ],
+  "metric": "maximum complex difference per polarization divided by peak of reference field",
+  "same_mesh_tolerance": 1e-08,
+  "circle_tolerance": 0.001,
+  "cases": [
+    {
+      "kind": "dielectric",
+      "sides": 96,
+      "degree": 1,
+      "runs": [
+        {
+          "fixture": "dielectric-96",
+          "degree": 1,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 192,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 192,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 1,
+              "condition": 239.212129741277,
+              "residual": 2.1858975537019487e-14,
+              "quality": true,
+              "versus_circle": 7.705155839476828e-06
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 1,
+              "condition": 205.25830591145635,
+              "residual": 2.3154324278371115e-14,
+              "quality": true,
+              "versus_circle": 7.605661582659763e-06
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "dielectric-96",
+          "degree": 1,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 192,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 192,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 1,
+              "condition": 239.21212974127656,
+              "residual": 1.11366959863894e-15,
+              "quality": true,
+              "versus_circle": 7.705155838482755e-06
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 1,
+              "condition": 205.2583059114564,
+              "residual": 1.5489760660262502e-15,
+              "quality": true,
+              "versus_circle": 7.605661582844868e-06
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 2.9677615861983606e-15,
+        "HH": 5.152802522106671e-15
+      },
+      "receiver_permutation_control": 1.0720197130300986,
+      "conjugation_control": 1.9238097027695054,
+      "passes": true
+    },
+    {
+      "kind": "dielectric",
+      "sides": 96,
+      "degree": 2,
+      "runs": [
+        {
+          "fixture": "dielectric-96",
+          "degree": 2,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 384,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 384,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 891.3304753486834,
+              "residual": 1.4098959922503235e-13,
+              "quality": true,
+              "versus_circle": 3.458062871694971e-06
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 759.9406789043079,
+              "residual": 1.3788627178526199e-13,
+              "quality": true,
+              "versus_circle": 1.165017324519633e-06
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "dielectric-96",
+          "degree": 2,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 384,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 384,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 2,
+              "condition": 891.330475348682,
+              "residual": 6.400842645925898e-15,
+              "quality": true,
+              "versus_circle": 3.4580628717880456e-06
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 2,
+              "condition": 759.9406789043076,
+              "residual": 6.862835298253698e-15,
+              "quality": true,
+              "versus_circle": 1.1650173222952209e-06
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 1.2041357980221763e-14,
+        "HH": 8.157977840499961e-15
+      },
+      "receiver_permutation_control": 1.0720187895379667,
+      "conjugation_control": 1.9238091193403162,
+      "passes": true
+    },
+    {
+      "kind": "dielectric",
+      "sides": 96,
+      "degree": 3,
+      "runs": [
+        {
+          "fixture": "dielectric-96",
+          "degree": 3,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 576,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 576,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 1830.798836153088,
+              "residual": 2.5052351892475174e-13,
+              "quality": true,
+              "versus_circle": 2.376263993707342e-06
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 1553.1703717507996,
+              "residual": 2.51197399581643e-13,
+              "quality": true,
+              "versus_circle": 1.2775577953041358e-07
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "dielectric-96",
+          "degree": 3,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 576,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 1
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 576,
+              "panels": 96,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 2
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 3,
+              "condition": 1830.7988361530174,
+              "residual": 1.8402012503169027e-11,
+              "quality": true,
+              "versus_circle": 2.3762639904862406e-06
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 3,
+              "condition": 1553.1703717508005,
+              "residual": 1.3434167056723646e-11,
+              "quality": true,
+              "versus_circle": 1.2775577562592315e-07
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 1.0286773489505979e-14,
+        "HH": 8.177714142728513e-15
+      },
+      "receiver_permutation_control": 1.0720184085543618,
+      "conjugation_control": 1.9238098050966963,
+      "passes": true
+    },
+    {
+      "kind": "coated",
+      "sides": 96,
+      "degree": 1,
+      "runs": [
+        {
+          "fixture": "coated-96",
+          "degree": 1,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 288,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 288,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 1,
+              "condition": 930.7221155034678,
+              "residual": 3.916698543552803e-14,
+              "quality": true,
+              "versus_circle": 3.988835704221527e-05
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 1,
+              "condition": 685.1770789781168,
+              "residual": 3.9994859498428716e-14,
+              "quality": true,
+              "versus_circle": 8.052463680270973e-05
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "coated-96",
+          "degree": 1,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 288,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 288,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 1,
+              "condition": 930.7221155034672,
+              "residual": 3.004268845292501e-15,
+              "quality": true,
+              "versus_circle": 3.988835704357726e-05
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 1,
+              "condition": 685.177078978177,
+              "residual": 4.700686035426339e-15,
+              "quality": true,
+              "versus_circle": 8.05246368049539e-05
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 4.555500569448614e-15,
+        "HH": 1.2715989305392227e-14
+      },
+      "receiver_permutation_control": 1.2072564869543834,
+      "conjugation_control": 1.8859349298355639,
+      "passes": true
+    },
+    {
+      "kind": "coated",
+      "sides": 96,
+      "degree": 2,
+      "runs": [
+        {
+          "fixture": "coated-96",
+          "degree": 2,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 576,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 576,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 2856.9589812969966,
+              "residual": 1.8638784110893117e-13,
+              "quality": true,
+              "versus_circle": 6.88348452448154e-06
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 2101.630848414392,
+              "residual": 1.9150757331221359e-13,
+              "quality": true,
+              "versus_circle": 2.1789251204123144e-05
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "coated-96",
+          "degree": 2,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 576,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 576,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 2,
+              "condition": 2856.9589812970034,
+              "residual": 1.1670660323291663e-14,
+              "quality": true,
+              "versus_circle": 6.883484524970899e-06
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 2,
+              "condition": 2101.6308484143888,
+              "residual": 1.8181359183319498e-14,
+              "quality": true,
+              "versus_circle": 2.1789251202196242e-05
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 1.0544508649336512e-14,
+        "HH": 3.693659869570265e-14
+      },
+      "receiver_permutation_control": 1.2072480774644945,
+      "conjugation_control": 1.885918628302875,
+      "passes": true
+    },
+    {
+      "kind": "coated",
+      "sides": 96,
+      "degree": 3,
+      "runs": [
+        {
+          "fixture": "coated-96",
+          "degree": 3,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 864,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 864,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 4738.229548379722,
+              "residual": 3.8419408350185723e-13,
+              "quality": true,
+              "versus_circle": 5.085279426537598e-06
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 3484.0647654802756,
+              "residual": 6.663209759839157e-13,
+              "quality": true,
+              "versus_circle": 1.2788067412028264e-05
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "coated-96",
+          "degree": 3,
+          "backend": "compressed",
+          "factors": [
+            "CompressedFactor",
+            "CompressedFactor"
+          ],
+          "operators": [
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 864,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 0
+            },
+            {
+              "kind": "StreamedOperator",
+              "unknowns": 864,
+              "panels": 192,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": 2
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_compressed",
+              "basis": 3,
+              "condition": 4738.2295483797325,
+              "residual": 2.3953029533583265e-14,
+              "quality": true,
+              "versus_circle": 5.085279424537938e-06
+            },
+            "HH": {
+              "backend": "cpu_compressed",
+              "basis": 3,
+              "condition": 3484.0647654802624,
+              "residual": 2.1283828917687014e-12,
+              "quality": true,
+              "versus_circle": 1.2788067380111683e-05
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 1.6919721579827348e-14,
+        "HH": 4.8889746713949565e-14
+      },
+      "receiver_permutation_control": 1.2072426041367506,
+      "conjugation_control": 1.8859239309748463,
+      "passes": true
+    },
+    {
+      "kind": "dielectric",
+      "sides": 384,
+      "degree": 3,
+      "runs": [
+        {
+          "fixture": "dielectric-384",
+          "degree": 3,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 2304,
+              "panels": 384,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 2304,
+              "panels": 384,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 19172.179270582827,
+              "residual": 6.427511138261565e-13,
+              "quality": true,
+              "versus_circle": 3.693254680179782e-08
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 3,
+              "condition": 16182.135803506666,
+              "residual": 6.459710237268939e-13,
+              "quality": true,
+              "versus_circle": 1.5615384964827568e-09
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "dielectric-384",
+          "degree": 3,
+          "backend": "compressed",
+          "factors": [
+            "HMatrixFactor",
+            "HMatrixFactor"
+          ],
+          "operators": [
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 2304,
+              "panels": 384,
+              "interaction_lists": 24,
+              "far_bytes": 8184832,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 2304,
+              "panels": 384,
+              "interaction_lists": 24,
+              "far_bytes": 7816192,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_hmatrix",
+              "basis": 3,
+              "condition": 19172.179270718465,
+              "residual": 1.3442088595680005e-14,
+              "quality": true,
+              "versus_circle": 3.6932943361366e-08
+            },
+            "HH": {
+              "backend": "cpu_hmatrix",
+              "basis": 3,
+              "condition": 16182.135803524496,
+              "residual": 1.3930764986846743e-14,
+              "quality": true,
+              "versus_circle": 1.561749213717649e-09
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 8.236662164817668e-13,
+        "HH": 7.810205426437228e-13
+      },
+      "receiver_permutation_control": 1.0720200824975403,
+      "conjugation_control": 1.9238108329721206,
+      "passes": true,
+      "has_hierarchical_far_blocks": true
+    },
+    {
+      "kind": "coated",
+      "sides": 256,
+      "degree": 2,
+      "runs": [
+        {
+          "fixture": "coated-256",
+          "degree": 2,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 1536,
+              "panels": 512,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 1536,
+              "panels": 512,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 7552.583052665246,
+              "residual": 4.276649100298033e-13,
+              "quality": true,
+              "versus_circle": 3.548863969962854e-07
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 5553.663281036687,
+              "residual": 3.9421292661724944e-13,
+              "quality": true,
+              "versus_circle": 1.2039102327990825e-06
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "coated-256",
+          "degree": 2,
+          "backend": "compressed",
+          "factors": [
+            "HMatrixFactor",
+            "HMatrixFactor"
+          ],
+          "operators": [
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 1536,
+              "panels": 512,
+              "interaction_lists": 0,
+              "far_bytes": 0,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 1536,
+              "panels": 512,
+              "interaction_lists": 0,
+              "far_bytes": 0,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_hmatrix",
+              "basis": 2,
+              "condition": 7552.58305266521,
+              "residual": 2.52676869756644e-14,
+              "quality": true,
+              "versus_circle": 3.548863941713661e-07
+            },
+            "HH": {
+              "backend": "cpu_hmatrix",
+              "basis": 2,
+              "condition": 5553.6632810367255,
+              "residual": 3.6661850114022624e-14,
+              "quality": true,
+              "versus_circle": 1.203910215215624e-06
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 1.7679748418419985e-14,
+        "HH": 4.3364340922891464e-14
+      },
+      "receiver_permutation_control": 1.2072531021573816,
+      "conjugation_control": 1.8859229475542152,
+      "passes": true,
+      "has_hierarchical_far_blocks": false
+    },
+    {
+      "kind": "coated",
+      "sides": 512,
+      "degree": 2,
+      "runs": [
+        {
+          "fixture": "coated-512",
+          "degree": 2,
+          "backend": "dense",
+          "factors": [
+            "DenseFactor",
+            "DenseFactor"
+          ],
+          "operators": [
+            {
+              "kind": "ndarray",
+              "unknowns": 3072,
+              "panels": 1024,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "ndarray",
+              "unknowns": 3072,
+              "panels": 1024,
+              "interaction_lists": null,
+              "far_bytes": null,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 15086.610781475169,
+              "residual": 9.198141958753274e-13,
+              "quality": true,
+              "versus_circle": 4.399989444353293e-08
+            },
+            "HH": {
+              "backend": "cpu",
+              "basis": 2,
+              "condition": 11091.572606349026,
+              "residual": 8.634486799087091e-13,
+              "quality": true,
+              "versus_circle": 1.5236264358602657e-07
+            }
+          },
+          "status": "published"
+        },
+        {
+          "fixture": "coated-512",
+          "degree": 2,
+          "backend": "compressed",
+          "factors": [
+            "HMatrixFactor",
+            "HMatrixFactor"
+          ],
+          "operators": [
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 3072,
+              "panels": 1024,
+              "interaction_lists": 19,
+              "far_bytes": 6740792,
+              "compressed_tiles": null
+            },
+            {
+              "kind": "HMatrixOperator",
+              "unknowns": 3072,
+              "panels": 1024,
+              "interaction_lists": 19,
+              "far_bytes": 6310712,
+              "compressed_tiles": null
+            }
+          ],
+          "channels": {
+            "VV": {
+              "backend": "cpu_hmatrix",
+              "basis": 2,
+              "condition": 15086.610781460688,
+              "residual": 4.425902761089847e-14,
+              "quality": true,
+              "versus_circle": 4.400931548973583e-08
+            },
+            "HH": {
+              "backend": "cpu_hmatrix",
+              "basis": 2,
+              "condition": 11091.572606653795,
+              "residual": 7.038967511568706e-14,
+              "quality": true,
+              "versus_circle": 1.5240492323427182e-07
+            }
+          },
+          "status": "published"
+        }
+      ],
+      "same_mesh_error": {
+        "VV": 3.977276074231379e-11,
+        "HH": 5.388060436585014e-11
+      },
+      "receiver_permutation_control": 1.2072533618739338,
+      "conjugation_control": 1.8859231543926496,
+      "passes": true,
+      "has_hierarchical_far_blocks": true
+    }
+  ]
+}

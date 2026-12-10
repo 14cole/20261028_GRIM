@@ -1,0 +1,32 @@
+{
+  "budget_gib": 2.6,
+  "compact": false,
+  "callback": false,
+  "incidences": 360,
+  "receivers": 1080,
+  "charges": [
+    {
+      "frequencies": [],
+      "standard_bistatic": true,
+      "bytes": 64,
+      "seconds": 1.6965961549431086e-05
+    },
+    {
+      "frequencies": [
+        0.22
+      ],
+      "standard_bistatic": true,
+      "bytes": 542108436,
+      "seconds": 0.0013350480003282428
+    }
+  ],
+  "peak_rss_mib": 1242.95703125,
+  "field_sha256": {
+    "VV": "3816dcf48894efada4d6d9f77c725bdc730ed4045812a673203a97161eab299a",
+    "HH": "ec20bc45c49eb83299cc7768eefccfe9eb2149531b34c18e8e8319bc4d003465"
+  },
+  "rows": {
+    "VV": 777600,
+    "HH": 777600
+  }
+}

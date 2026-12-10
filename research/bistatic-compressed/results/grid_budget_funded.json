@@ -1,0 +1,19 @@
+{
+  "budget_gib": 2.0,
+  "output_mode": "compact",
+  "incidence_count": 360,
+  "observation_count": 1080,
+  "forecast_gib": 0.7189235687255859,
+  "grid_allowance_mib": 430.11474609375,
+  "row_counts": {
+    "VV": 388800,
+    "HH": 388800
+  },
+  "channel_array_mib": 53.3935546875,
+  "field_sha256": {
+    "VV": "512f5952383be0806a226970900cef78997c16095c242842897fc624161f3491",
+    "HH": "17dc6764b00eff426c6b8f4ea36b7ce3d962df523fcbf3388247d50c5095a0aa"
+  },
+  "quality_passed": true,
+  "peak_process_rss_mib": 158.14453125
+}

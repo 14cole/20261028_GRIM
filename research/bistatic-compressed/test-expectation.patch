@@ -1,0 +1,9 @@
+--- test_bistatic_order_ui.py
++++ test_bistatic_order_ui.py
+@@ -109 +109,5 @@
+-        for controls,cert in (({'basis_order':2},True),({'basis_order':3,'factorization':'compressed'},False),({'mesh_strategy':'local'},False),({'panels_per_wavelength':3},False)):
++        supported = two_d_request([1], [0], 'meters', False, 'standard', 'bistatic', [5],
++                                  controls={'basis_order':3, 'factorization':'compressed'})
++        self.assertEqual(supported['execution_options']['factorization'], 'compressed')
++        self.assertEqual(supported['execution_options']['basis_order'], 3)
++        for controls,cert in (({'basis_order':2},True),({'basis_order':3,'factorization':'compressed'},True),({'mesh_strategy':'local'},False),({'panels_per_wavelength':3},False)):

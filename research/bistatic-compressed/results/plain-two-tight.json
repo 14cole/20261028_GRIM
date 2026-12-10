@@ -1,0 +1,25 @@
+{
+  "budget_gib": 1.08,
+  "compact": false,
+  "callback": false,
+  "incidences": 360,
+  "receivers": 1080,
+  "charges": [
+    {
+      "frequencies": [],
+      "standard_bistatic": true,
+      "bytes": 64,
+      "seconds": 1.4888995792716742e-05
+    },
+    {
+      "frequencies": [
+        0.22
+      ],
+      "standard_bistatic": true,
+      "bytes": 542108412,
+      "seconds": 0.001232170034199953
+    }
+  ],
+  "refusal": "The single_dielectric bistatic 2-D solve requires an estimated 0.69 GiB, but 14.49 GiB is currently available; the safe allocation limit is 0.07 GiB. Planned system: 80 DOFs across 2 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying.",
+  "peak_rss_mib": 725.1015625
+}

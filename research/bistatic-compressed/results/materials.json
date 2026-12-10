@@ -1,0 +1,378 @@
+[
+  {
+    "model": "type1_impedance_sheet",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 2.2090972375081706e-16,
+      "HH": 2.249977967865495e-16
+    }
+  },
+  {
+    "model": "type1_impedance_sheet",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 4.408384381914845e-16,
+      "HH": 2.1840353353151288e-16
+    }
+  },
+  {
+    "model": "type1_impedance_sheet",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.2315798812598394e-16,
+      "HH": 2.4000029758135414e-16
+    }
+  },
+  {
+    "model": "type1_thin_dielectric",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 4.86104138686199e-16,
+      "HH": 3.1472915467932606e-16
+    }
+  },
+  {
+    "model": "type1_thin_dielectric",
+    "order": 2,
+    "dense": {
+      "refusal": "ValueError",
+      "reason": "The collapsed thin dielectric layer model requires a linear basis. Select P1."
+    },
+    "compressed": {
+      "refusal": "ValueError",
+      "reason": "The collapsed thin dielectric layer model requires a linear basis. Select P1."
+    }
+  },
+  {
+    "model": "type1_thin_dielectric",
+    "order": 3,
+    "dense": {
+      "refusal": "ValueError",
+      "reason": "The collapsed thin dielectric layer model requires a linear basis. Select P1."
+    },
+    "compressed": {
+      "refusal": "ValueError",
+      "reason": "The collapsed thin dielectric layer model requires a linear basis. Select P1."
+    }
+  },
+  {
+    "model": "type2_pec",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 4.0195283387973714e-16,
+      "HH": 1.5762708555343702e-15
+    }
+  },
+  {
+    "model": "type2_pec",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 5.020534052795334e-16,
+      "HH": 2.159189669253458e-15
+    }
+  },
+  {
+    "model": "type2_pec",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.0238771270860256e-15,
+      "HH": 4.1138229493589753e-16
+    }
+  },
+  {
+    "model": "type2_ibc",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 3.0498660792006244e-16,
+      "HH": 4.607672725351814e-16
+    }
+  },
+  {
+    "model": "type2_ibc",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 5.60014018337405e-16,
+      "HH": 4.145175141677962e-16
+    }
+  },
+  {
+    "model": "type2_ibc",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 6.413559812957128e-16,
+      "HH": 3.658371865920247e-16
+    }
+  },
+  {
+    "model": "type3_magnetic_dielectric",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 2.109471148879303e-15,
+      "HH": 1.2565734196531367e-15
+    }
+  },
+  {
+    "model": "type3_magnetic_dielectric",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 6.261022911091567e-15,
+      "HH": 6.919924450217694e-15
+    }
+  },
+  {
+    "model": "type3_magnetic_dielectric",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.1949101412413851e-14,
+      "HH": 5.274472399606391e-15
+    }
+  },
+  {
+    "model": "type4_ibc_backed_coating",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 9.760066105347363e-15,
+      "HH": 1.354223508815695e-14
+    }
+  },
+  {
+    "model": "type4_ibc_backed_coating",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 2.016636069349505e-14,
+      "HH": 2.4516226380478885e-15
+    }
+  },
+  {
+    "model": "type4_ibc_backed_coating",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.0316489219845691e-14,
+      "HH": 1.7789595791280844e-15
+    }
+  },
+  {
+    "model": "type4_pec_backed_coating",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 6.980501076610919e-15,
+      "HH": 4.61148420338348e-14
+    }
+  },
+  {
+    "model": "type4_pec_backed_coating",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 2.899183608731519e-14,
+      "HH": 2.1421627165391492e-13
+    }
+  },
+  {
+    "model": "type4_pec_backed_coating",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.1016157580846944e-14,
+      "HH": 9.789334056769725e-16
+    }
+  },
+  {
+    "model": "type5_two_dielectrics",
+    "order": 1,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.18713735332445e-14,
+      "HH": 2.472530999584443e-14
+    }
+  },
+  {
+    "model": "type5_two_dielectrics",
+    "order": 2,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.436662753763783e-13,
+      "HH": 8.950510502243648e-15
+    }
+  },
+  {
+    "model": "type5_two_dielectrics",
+    "order": 3,
+    "dense": {
+      "VV": "cpu",
+      "HH": "cpu"
+    },
+    "compressed": {
+      "VV": "cpu_compressed",
+      "HH": "cpu_compressed"
+    },
+    "max_diff_over_dense_peak": {
+      "VV": 1.3980271825422399e-14,
+      "HH": 1.1266547898223801e-14
+    }
+  }
+]

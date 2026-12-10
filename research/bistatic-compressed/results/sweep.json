@@ -1,0 +1,128 @@
+[
+  {
+    "degree": 1,
+    "requested": "dense",
+    "reported": [
+      "cpu"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 0.0,
+      "HH": 0.0
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 1,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 1.5254536003911556e-15,
+      "HH": 1.0876089567468186e-15
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 1,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 2,
+    "execution": "parallel",
+    "relative_field_errors": {
+      "VV": 1.5254536003911556e-15,
+      "HH": 1.0876089567468186e-15
+    },
+    "recovered_and_reopened_exports": true
+  },
+  {
+    "degree": 2,
+    "requested": "dense",
+    "reported": [
+      "cpu"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 0.0,
+      "HH": 0.0
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 2,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 8.301604221263585e-15,
+      "HH": 2.3960424416882992e-14
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 2,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 2,
+    "execution": "parallel",
+    "relative_field_errors": {
+      "VV": 8.301604221263585e-15,
+      "HH": 2.3960424416882992e-14
+    },
+    "recovered_and_reopened_exports": true
+  },
+  {
+    "degree": 3,
+    "requested": "dense",
+    "reported": [
+      "cpu"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 0.0,
+      "HH": 0.0
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 3,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 1,
+    "execution": "sequential",
+    "relative_field_errors": {
+      "VV": 3.733885850492519e-14,
+      "HH": 1.1119106014201572e-14
+    },
+    "recovered_and_reopened_exports": false
+  },
+  {
+    "degree": 3,
+    "requested": "compressed",
+    "reported": [
+      "cpu_compressed"
+    ],
+    "workers": 2,
+    "execution": "parallel",
+    "relative_field_errors": {
+      "VV": 3.733885850492519e-14,
+      "HH": 1.1119106014201572e-14
+    },
+    "recovered_and_reopened_exports": true
+  }
+]

@@ -1,0 +1,530 @@
+[
+  {
+    "run": "1536_a1_dense",
+    "wall_seconds": 19.581201089953538,
+    "sampled_peak_tree_mib": 431.6875,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 1536,
+    "mode": "dense",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "DenseFactor",
+      "DenseFactor"
+    ],
+    "operators": [
+      {
+        "kind": "ndarray",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "retained_bytes": 150994944
+      },
+      {
+        "kind": "ndarray",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "retained_bytes": 150994944
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu",
+        "condition": 1289.3998248787693,
+        "residual": 5.287205945888872e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu",
+        "condition": 655.6568506450349,
+        "residual": 5.347604173617107e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 18.9638834859943,
+    "public_result_seconds": 18.965033675951418,
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 0.0,
+      "HH": 0.0
+    }
+  },
+  {
+    "run": "1536_a2_dense",
+    "wall_seconds": 22.596356286027003,
+    "sampled_peak_tree_mib": 429.9765625,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 1536,
+    "mode": "dense",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "DenseFactor",
+      "DenseFactor"
+    ],
+    "operators": [
+      {
+        "kind": "ndarray",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "retained_bytes": 150994944
+      },
+      {
+        "kind": "ndarray",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "retained_bytes": 150994944
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu",
+        "condition": 1289.3998248787693,
+        "residual": 5.287205945888872e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu",
+        "condition": 655.6568506450349,
+        "residual": 5.347604173617107e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 22.193293023039587,
+    "public_result_seconds": 22.19454731902806,
+    "reported_stage_seconds": {
+      "factorization": 3.936830372957047,
+      "excitation": 0.14096692897146568,
+      "operators": 11.606511533027515,
+      "far_field": 0.38139918504748493,
+      "condition_scaling": 0.19434409606037661,
+      "rhs_compression": 3.1136182480258867,
+      "condition_estimation": 0.4174061969970353,
+      "linear_solve": 3.1083859609789215,
+      "rhs_solve": 1.4009882439859211
+    },
+    "reported_stage_calls": {
+      "factorization": 2,
+      "excitation": 2,
+      "operators": 2,
+      "far_field": 8,
+      "condition_scaling": 2,
+      "rhs_compression": 2,
+      "condition_estimation": 2,
+      "linear_solve": 2,
+      "rhs_solve": 4
+    },
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 0.0,
+      "HH": 0.0
+    }
+  },
+  {
+    "run": "1536_b1_compressed",
+    "wall_seconds": 105.5127734359703,
+    "sampled_peak_tree_mib": 304.46484375,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 1536,
+    "mode": "compressed",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "HMatrixFactor",
+      "HMatrixFactor"
+    ],
+    "operators": [
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "far_bytes": 25766032,
+        "near_bytes": 53223248,
+        "retained_bytes": 82459984,
+        "interaction_lists": 22,
+        "max_rank": 58
+      },
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "far_bytes": 25974928,
+        "near_bytes": 53223248,
+        "retained_bytes": 82668880,
+        "interaction_lists": 22,
+        "max_rank": 58
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu_hmatrix",
+        "condition": 1289.3998248789044,
+        "residual": 6.332722894965969e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu_hmatrix",
+        "condition": 655.6568506450575,
+        "residual": 7.213118716159171e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 105.05851763195824,
+    "public_result_seconds": 105.0620037719491,
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 7.181672627741846e-13,
+      "HH": 3.3947445354063934e-13
+    }
+  },
+  {
+    "run": "1536_b2_compressed",
+    "wall_seconds": 76.07195756398141,
+    "sampled_peak_tree_mib": 304.140625,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 1536,
+    "mode": "compressed",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "HMatrixFactor",
+      "HMatrixFactor"
+    ],
+    "operators": [
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "far_bytes": 25766032,
+        "near_bytes": 53223248,
+        "retained_bytes": 82459984,
+        "interaction_lists": 22,
+        "max_rank": 58
+      },
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          3072,
+          3072
+        ],
+        "panels": 1536,
+        "far_bytes": 25974928,
+        "near_bytes": 53223248,
+        "retained_bytes": 82668880,
+        "interaction_lists": 22,
+        "max_rank": 58
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu_hmatrix",
+        "condition": 1289.3998248789044,
+        "residual": 6.332722894965969e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu_hmatrix",
+        "condition": 655.6568506450575,
+        "residual": 7.213118716159171e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 75.41444168897578,
+    "public_result_seconds": 75.42143884598045,
+    "reported_stage_seconds": {
+      "hmatrix_assembly": 52.44291694700951,
+      "hmatrix_norms": 0.5231049769790843,
+      "far_field": 0.7448594670277089,
+      "factorization": 10.788905191002414,
+      "rhs_compression": 5.708082441007718,
+      "hmatrix_validation": 0.05654360697371885,
+      "operators": 46.08868722576881,
+      "compressed_assembly": 52.49439613503637,
+      "condition_estimation": 10.494363013014663,
+      "excitation": 0.2551433370099403,
+      "linear_solve": 5.4006716319709085
+    },
+    "reported_stage_calls": {
+      "hmatrix_assembly": 2,
+      "hmatrix_norms": 2,
+      "far_field": 8,
+      "factorization": 4,
+      "rhs_compression": 2,
+      "hmatrix_validation": 2,
+      "operators": 920,
+      "compressed_assembly": 2,
+      "condition_estimation": 2,
+      "excitation": 2,
+      "linear_solve": 2
+    },
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 7.181672627741846e-13,
+      "HH": 3.3947445354063934e-13
+    }
+  },
+  {
+    "run": "3072_a1_dense",
+    "wall_seconds": 91.28720575099578,
+    "sampled_peak_tree_mib": 1355.80859375,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 3072,
+    "mode": "dense",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "DenseFactor",
+      "DenseFactor"
+    ],
+    "operators": [
+      {
+        "kind": "ndarray",
+        "shape": [
+          6144,
+          6144
+        ],
+        "panels": 3072,
+        "retained_bytes": 603979776
+      },
+      {
+        "kind": "ndarray",
+        "shape": [
+          6144,
+          6144
+        ],
+        "panels": 3072,
+        "retained_bytes": 603979776
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu",
+        "condition": 2750.4469958389996,
+        "residual": 6.181663704641643e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu",
+        "condition": 1130.9790749176973,
+        "residual": 6.435040992880104e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 90.68279961298686,
+    "public_result_seconds": 90.6852162060095,
+    "reported_stage_seconds": {
+      "far_field": 1.0607592141022906,
+      "excitation": 0.3278670260333456,
+      "condition_scaling": 0.6119397610309534,
+      "rhs_compression": 14.473912340996321,
+      "rhs_solve": 6.599762143974658,
+      "operators": 37.683424925024156,
+      "condition_estimation": 1.1925610280013643,
+      "factorization": 31.692532962944824,
+      "linear_solve": 14.464892479008995
+    },
+    "reported_stage_calls": {
+      "far_field": 8,
+      "excitation": 2,
+      "condition_scaling": 2,
+      "rhs_compression": 2,
+      "rhs_solve": 4,
+      "operators": 2,
+      "condition_estimation": 2,
+      "factorization": 2,
+      "linear_solve": 2
+    },
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 0.0,
+      "HH": 0.0
+    }
+  },
+  {
+    "run": "3072_b1_compressed",
+    "wall_seconds": 136.30982574500376,
+    "sampled_peak_tree_mib": 494.9453125,
+    "peak_sample_period_s": 0.025,
+    "exit_code": 0,
+    "fixture": "shipped dielectric square; all coordinates scaled by 4, 0.4 m sides",
+    "frequency_ghz": 12.0,
+    "panels": 3072,
+    "mode": "compressed",
+    "grid": [
+      180,
+      181
+    ],
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_affinity": [
+      4
+    ],
+    "grant_gib": 8.0,
+    "factors": [
+      "HMatrixFactor",
+      "HMatrixFactor"
+    ],
+    "operators": [
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          6144,
+          6144
+        ],
+        "panels": 3072,
+        "far_bytes": 72330016,
+        "near_bytes": 107629232,
+        "retained_bytes": 186899008,
+        "interaction_lists": 54,
+        "max_rank": 58
+      },
+      {
+        "kind": "HMatrixOperator",
+        "shape": [
+          6144,
+          6144
+        ],
+        "panels": 3072,
+        "far_bytes": 73061152,
+        "near_bytes": 107629232,
+        "retained_bytes": 187630144,
+        "interaction_lists": 54,
+        "max_rank": 58
+      }
+    ],
+    "channels": {
+      "VV": {
+        "backend": "cpu_hmatrix",
+        "condition": 2750.4469958386767,
+        "residual": 7.010588650508472e-16,
+        "passed": true
+      },
+      "HH": {
+        "backend": "cpu_hmatrix",
+        "condition": 1130.9790749177241,
+        "residual": 8.019727646577469e-16,
+        "passed": true
+      }
+    },
+    "first_complete_frequency_seconds": 135.86552304704674,
+    "public_result_seconds": 135.8709228929947,
+    "reported_stage_seconds": {
+      "linear_solve": 8.545197713014204,
+      "hmatrix_assembly": 112.1821287139901,
+      "compressed_assembly": 112.2892359609832,
+      "hmatrix_validation": 0.11462295602541417,
+      "excitation": 0.3044276070431806,
+      "operators": 98.39767025277251,
+      "condition_estimation": 4.5481689919834025,
+      "far_field": 1.4234975359868258,
+      "factorization": 6.671467180014588,
+      "rhs_compression": 8.912301483971532,
+      "hmatrix_norms": 1.7326351230149157
+    },
+    "reported_stage_calls": {
+      "linear_solve": 2,
+      "hmatrix_assembly": 2,
+      "compressed_assembly": 2,
+      "hmatrix_validation": 2,
+      "excitation": 2,
+      "operators": 1822,
+      "condition_estimation": 2,
+      "far_field": 8,
+      "factorization": 2,
+      "rhs_compression": 2,
+      "hmatrix_norms": 2
+    },
+    "status": "passed",
+    "max_complex_difference_over_dense_peak": {
+      "VV": 3.7006730305602005e-13,
+      "HH": 2.1839889987020497e-13
+    }
+  }
+]

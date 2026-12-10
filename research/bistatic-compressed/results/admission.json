@@ -1,0 +1,82 @@
+{
+  "cases": {
+    "dense_tight": {
+      "mode": "dense",
+      "budget_gib": 0.48,
+      "planning_refusal": "No compatible backend fits the 0.48 GiB solve budget (dense 0.56 GiB). Formulations: single_dielectric. Final angle batch: 1.",
+      "solve_refusal": "The single_dielectric bistatic 2-D solve requires an estimated 0.56 GiB, but 13.93 GiB is currently available; the safe allocation limit is 0.48 GiB. Planned system: 3072 DOFs across 2 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying."
+    },
+    "compressed_tight": {
+      "mode": "compressed",
+      "budget_gib": 0.48,
+      "candidate_gib": 0.37248706817626953,
+      "unknowns": 3072,
+      "channels": {
+        "VV": "cpu_hmatrix",
+        "HH": "cpu_hmatrix"
+      }
+    },
+    "dense_reference": {
+      "mode": "dense",
+      "budget_gib": 2.0,
+      "candidate_gib": 0.573715552687645,
+      "unknowns": 3072,
+      "channels": {
+        "VV": "cpu",
+        "HH": "cpu"
+      }
+    }
+  },
+  "max_error_over_dense_peak": {
+    "VV": 1.355645299383267e-12,
+    "HH": 8.880183968655096e-13
+  },
+  "receiver_checks": [
+    {
+      "compact": false,
+      "recovery": false,
+      "grid": [
+        180,
+        361
+      ],
+      "candidate_gib": 0.609813466668129,
+      "booked_gib": 0.7622668333351612
+    },
+    {
+      "compact": true,
+      "recovery": false,
+      "grid": [
+        180,
+        361
+      ],
+      "candidate_gib": 0.5522009581327438,
+      "booked_gib": 0.6902511976659298
+    },
+    {
+      "compact": true,
+      "recovery": true,
+      "grid": [
+        180,
+        361
+      ],
+      "candidate_gib": 0.5522009581327438,
+      "booked_gib": 0.6902511976659298
+    },
+    {
+      "grid": [
+        180,
+        6500
+      ],
+      "refusal": "No compatible backend fits the 0.95 GiB solve budget (compressed 2.78 GiB)."
+    },
+    {
+      "grid": [
+        360,
+        720
+      ],
+      "recovery": true,
+      "workers": 1,
+      "refusal": "Bistatic recovery export requires an estimated 1.49 GiB; the solve budget is 0.95 GiB. Reduce the angle grid."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "incident": 37,
+    "receiver": 521,
+    "factorization": "dense",
+    "batch": 13,
+    "reversed": false,
+    "channels": {
+      "VV": {
+        "backend": "cpu",
+        "relative_peak_error": 0.0,
+        "residual": 2.0093974720341574e-14
+      },
+      "HH": {
+        "backend": "cpu",
+        "relative_peak_error": 0.0,
+        "residual": 2.1899395061570946e-14
+      }
+    }
+  },
+  {
+    "incident": 37,
+    "receiver": 521,
+    "factorization": "compressed",
+    "batch": 256,
+    "reversed": false,
+    "channels": {
+      "VV": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 2.540432861960796e-15,
+        "residual": 1.2573732454675547e-15
+      },
+      "HH": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 1.8026050992863116e-15,
+        "residual": 1.6905973231278587e-15
+      }
+    }
+  },
+  {
+    "incident": 37,
+    "receiver": 521,
+    "factorization": "compressed",
+    "batch": 7,
+    "reversed": true,
+    "channels": {
+      "VV": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 2.540432861960796e-15,
+        "residual": 1.3940189022292246e-15
+      },
+      "HH": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 1.946393636298944e-15,
+        "residual": 2.2600509778915006e-15
+      }
+    }
+  },
+  {
+    "incident": 263,
+    "receiver": 5,
+    "factorization": "dense",
+    "batch": 13,
+    "reversed": false,
+    "channels": {
+      "VV": {
+        "backend": "cpu",
+        "relative_peak_error": 0.0,
+        "residual": 2.1578632667681373e-14
+      },
+      "HH": {
+        "backend": "cpu",
+        "relative_peak_error": 0.0,
+        "residual": 2.227481670531699e-14
+      }
+    }
+  },
+  {
+    "incident": 263,
+    "receiver": 5,
+    "factorization": "compressed",
+    "batch": 256,
+    "reversed": false,
+    "channels": {
+      "VV": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 2.3846145661692893e-15,
+        "residual": 1.2580130136331357e-15
+      },
+      "HH": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 1.7432633405704293e-15,
+        "residual": 1.7255852013509787e-15
+      }
+    }
+  },
+  {
+    "incident": 263,
+    "receiver": 5,
+    "factorization": "compressed",
+    "batch": 7,
+    "reversed": true,
+    "channels": {
+      "VV": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 2.438625038551381e-15,
+        "residual": 1.374239521860792e-15
+      },
+      "HH": {
+        "backend": "cpu_compressed",
+        "relative_peak_error": 1.8893598543755894e-15,
+        "residual": 2.03359548163451e-15
+      }
+    }
+  }
+]

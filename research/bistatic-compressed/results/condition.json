@@ -1,0 +1,12 @@
+{
+  "dense": {
+    "published": false,
+    "exception": "ValueError",
+    "message": "Quality gate failed: condition_est_max=1.14022e+06 exceeds limit 1e+06"
+  },
+  "compressed": {
+    "published": false,
+    "exception": "ValueError",
+    "message": "Quality gate failed: condition_est_max=1.14022e+06 exceeds limit 1e+06"
+  }
+}
