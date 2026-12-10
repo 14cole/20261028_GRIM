@@ -137,7 +137,7 @@ def main():
                 else:
                     kw = dict(cmap="viridis", vmin=float(np.min(vals)), vmax=float(np.max(vals)))
                 im = ax.imshow(g[pol], origin="lower", aspect="auto", **kw)
-                ax.set_xticks(range(len(xs)), [f"{v:g}" for v in ax_x]); ax.set_yticks(range(len(ys)), [f"{v:g}" for v in ax_y])
+                ax.set_xticks(range(len(xs)), [f"{v + 0.0:g}" for v in ax_x]); ax.set_yticks(range(len(ys)), [f"{v + 0.0:g}" for v in ax_y])
                 ax.set_xlabel(LABELS[xk]); ax.set_ylabel(LABELS[yk]); seen = {}
                 for (i, j) in flagged:                      # solved above GHOST's usual conditioning limit
                     ax.plot([i - 0.38], [j - 0.36], marker="^", ms=5, color="k", mfc="none")
