@@ -1,7 +1,7 @@
 """Solve the clean and stepped cylinder for PEC and every coating, at one look angle over the frequency sweep.
 
 python run_study.py            PEC + everything in COATINGS
-python run_study.py --map      PEC + the MAP grid of (eps_imag, mu_imag)
+python run_study.py --map NAME PEC + the grid of MAPS[NAME] (e.g. mu_plane, impedance)
 python run_study.py --force    redo cases that already exist
 
 Each case writes <OUTPUT_DIR>/cases/<name>.npz:  frequencies_ghz, clean_VV, step_VV, clean_HH, step_HH
@@ -30,10 +30,20 @@ def output_dir():
     return (HERE / os.environ.get("STUDY_OUTPUT_DIR", C.OUTPUT_DIR)).resolve()
 
 
-def map_cases():
-    m = C.MAP
-    return {f"map_e{i}_m{j}": dict(thickness_in=m["thickness_in"], eps=(m["eps_real"], e), mu=(m["mu_real"], u))
-            for i, e in enumerate(m["eps_imag"]) for j, u in enumerate(m["mu_imag"])}
+def map_cases(name):
+    """Grid cases of one map: {case_name: coating spec}."""
+    m = C.MAPS[name]; (xk, xs), (yk, ys) = m["x"], m["y"]; out = {}
+    for i, xv in enumerate(xs):
+        for j, yv in enumerate(ys):
+            if m["kind"] == "impedance":
+                v = {xk: xv, yk: yv}
+                spec = dict(thickness_in=m["thickness_in"], ohms=(v["resistance_ohm"], v["reactance_ohm"]))
+            else:
+                v = dict(m.get("fixed", {}), **{xk: xv, yk: yv})
+                spec = dict(thickness_in=m["thickness_in"], eps=(v.get("eps_real", 1.0), v.get("eps_imag", 0.0)),
+                            mu=(v.get("mu_real", 1.0), v.get("mu_imag", 0.0)))
+            out[f"{name}_x{i}_y{j}"] = spec
+    return out
 
 
 def solve(geo):
@@ -64,7 +74,13 @@ def main():
     sys.path.insert(0, str(ghost_root()))
     out = output_dir(); (out / "cases").mkdir(parents=True, exist_ok=True)
     cases = {"pec": None}
-    cases.update(map_cases() if "--map" in args else C.COATINGS)
+    if "--map" in args:
+        name = args[args.index("--map") + 1] if len(args) > args.index("--map") + 1 else ""
+        if name not in C.MAPS:
+            raise SystemExit("Use --map with one of: " + ", ".join(C.MAPS))
+        cases.update(map_cases(name))
+    else:
+        cases.update(C.COATINGS)
     geom = dict(radius=C.RADIUS_IN, step_angle=C.STEP_ANGLE_DEG, ramp_span=C.RAMP_SPAN_DEG, arc_step=C.ARC_STEP_DEG)
     for n, (name, coating) in enumerate(cases.items(), 1):
         target = out / "cases" / (name + ".npz")

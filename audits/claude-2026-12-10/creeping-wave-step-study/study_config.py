@@ -27,25 +27,30 @@ RAM_BUDGET_GIB = 10
 # loss, or file="…csv" with columns frequency_hz,eps_real,eps_imag,mu_real,mu_imag covering the whole sweep.
 # The bare PEC pair is always run and is the baseline.
 COATINGS = {
-    "lowloss_0p040":  dict(thickness_in=0.040, eps=(4.0, -0.02)),
-    "electric_0p040": dict(thickness_in=0.040, eps=(4.0, -2.0)),
-    "magnetic_0p040": dict(thickness_in=0.040, eps=(4.0, -0.5), mu=(1.5, -2.0)),
-    "magnetic_0p080": dict(thickness_in=0.080, eps=(4.0, -0.5), mu=(1.5, -2.0)),
-    "example_csv":    dict(thickness_in=0.060, file="materials/example_ram.csv"),
+    "paint_lowloss":   dict(thickness_in=0.030, eps=(3.5, -0.05)),
+    "carbon_loaded":   dict(thickness_in=0.030, eps=(10.0, -5.0)),
+    "magram_constant": dict(thickness_in=0.030, eps=(20.0, -1.5), mu=(2.0, -1.5)),
+    "magram_csv":      dict(thickness_in=0.030, file="materials/example_magram.csv"),
+    "magram_csv_0p060": dict(thickness_in=0.060, file="materials/example_magram.csv"),
 }
 
-# ---- material map (python run_study.py --map) --------------------------------------------------------------
-# One coated pair is solved for every (eps_imag, mu_imag) combination at fixed real parts and thickness.
-MAP = dict(
-    thickness_in=0.040,
-    eps_real=4.0,
-    mu_real=1.5,
-    eps_imag=[0.0, -0.5, -1.0, -2.0, -4.0, -8.0],
-    mu_imag=[0.0, -0.25, -0.5, -1.0, -2.0, -4.0],
-)
+# ---- maps (python run_study.py --map NAME) -----------------------------------------------------------------
+# kind "material":  one drawn coating per grid point. x and y are any two of eps_real, eps_imag, mu_real, mu_imag;
+#                   the other two come from `fixed`.
+# kind "impedance": one impedance surface per grid point (resistance, reactance in ohms) on the outer contour of
+#                   a coating of thickness_in. Every coating, thickness and frequency lands on this map at its
+#                   equivalent surface impedance, so one map serves them all (approximation; see the check table).
+MAPS = {
+    "mu_plane": dict(kind="material", thickness_in=0.030,
+                     x=("mu_real", [1.0, 2.0, 3.0, 4.0, 6.0]), y=("mu_imag", [0.0, -0.5, -1.0, -2.0, -4.0]),
+                     fixed=dict(eps_real=15.0, eps_imag=-1.0)),
+    "impedance": dict(kind="impedance", thickness_in=0.030,
+                      x=("resistance_ohm", [0.0, 25.0, 50.0, 100.0, 200.0, 400.0]),
+                      y=("reactance_ohm", [-100.0, 0.0, 50.0, 100.0, 200.0, 400.0, 800.0])),
+}
 
-# ---- per-frequency maps (plot_study.py) --------------------------------------------------------------------
-MAP_PLOT_FREQUENCIES_GHZ = [4.0, 6.0, 8.0, 10.0, 12.0]   # one map per frequency (nearest solved frequency is used)
+# ---- per-frequency map plots (plot_study.py) ---------------------------------------------------------------
+MAP_PLOT_FREQUENCIES_GHZ = [4.0, 6.0, 8.0, 10.0, 12.0]   # one plot per map per frequency (nearest solved frequency)
 MAP_SMOOTH_GHZ = 0.0        # 0 = that single frequency. e.g. 1.0 averages power over +-1 GHz to calm interference swings
 MAP_COLOR = "relative_to_pec"   # "relative_to_pec": step signature vs the PEC step signature at that frequency (dB)
                                 # "absolute": step signature vs the bare PEC cylinder's own backscatter (dB)

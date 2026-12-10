@@ -49,6 +49,13 @@ def write_geo(path, *, radius, step_height, step_angle, ramp_span, arc_step, coa
     t = float(coating["thickness_in"])
     if t <= 0:
         raise ValueError("thickness_in must be positive")
+    shift = math.degrees(t / (radius - step_height)) if step_height else 0.0     # keep thickness t on the step face
+    outer = outline(radius, step_height, step_angle, ramp_span, arc_step, extra=t, riser_shift_deg=shift)
+    if "ohms" in coating:        # impedance surface standing in for the coating, on the coating's outer contour
+        r, x = float(coating["ohms"][0]), float(coating["ohms"][1])
+        body = _segment("body", 2, 0, outer).replace("properties: 2 -20 0 0 0", "properties: 2 -20 10 0 0")
+        path.write_text(f"Title: impedance cylinder\n\n{body}IBCS_Resistances:\n10 constant {r:.9g} {x:.9g} 0 0\n\nDielectrics:\n\n")
+        return path
     if "file" in coating:
         src = (Path(config_dir) / coating["file"]).resolve()
         if not src.is_file():
@@ -57,8 +64,6 @@ def write_geo(path, *, radius, step_height, step_angle, ramp_span, arc_step, coa
     else:
         e = coating.get("eps", (1.0, 0.0)); m = coating.get("mu", (1.0, 0.0))
         flag, row = 1, f"1 {float(e[0]):.9g} {float(e[1]):.9g} {float(m[0]):.9g} {float(m[1]):.9g}\n"
-    shift = math.degrees(t / (radius - step_height)) if step_height else 0.0     # keep thickness t on the step face
-    outer = outline(radius, step_height, step_angle, ramp_span, arc_step, extra=t, riser_shift_deg=shift)
     path.write_text("Title: coated cylinder\n\n" + _segment("coating_outer", 3, flag, outer) + _segment("conductor", 4, flag, inner)
                     + "IBCS_Resistances:\n\nDielectrics:\n" + row + "\n")
     return path
@@ -80,3 +85,13 @@ def material_at(coating, f_ghz, config_dir="."):
         return rows[0][1], rows[0][2]
     w = (hz - fs[j - 1]) / (fs[j] - fs[j - 1])
     return rows[j - 1][1] + w * (rows[j][1] - rows[j - 1][1]), rows[j - 1][2] + w * (rows[j][2] - rows[j - 1][2])
+
+
+def surface_impedance(coating, f_ghz, config_dir="."):
+    """Equivalent surface impedance (ohms, exp(+jwt)) of a conductor-backed layer at normal incidence:
+    Zs = j * Z0 * sqrt(mu/eps) * tan(k0 * sqrt(eps*mu) * t)."""
+    import cmath
+    eps, mu = material_at(coating, f_ghz, config_dir)
+    n = cmath.sqrt(eps * mu); n = -n if n.imag > 0 else n
+    k0t = 2 * math.pi * f_ghz * 1e9 / 299792458.0 * float(coating["thickness_in"]) * 0.0254
+    return 1j * 376.730313668 * (mu / n) * cmath.tan(k0t * n)
