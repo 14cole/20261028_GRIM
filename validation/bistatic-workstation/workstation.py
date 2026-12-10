@@ -349,10 +349,12 @@ def main():
         cr=forecast(cfg,out,panels,'compressed',budget)
         width=min(a.workers,len(a.frequencies),cpus)
         if a.compressed_grant_gib is None:
-            # Pool scheduling charges 1.25 times each per-frequency estimate. Allow
-            # another 12% for parent and runtime variation, then reprice at that grant.
-            pool=sum(sorted([v['peak_gib'] for v in cr],reverse=True)[:width])
-            compressed_budget=min(budget,max(1.,1.12*1.25*pool))
+            from ghost_backend.execution.frequency_sweep import WORKER_GIB
+            # Fund each worker process in addition to the solver's per-frequency
+            # reservation. If the live limit is lower, ordinary admission decides.
+            peaks = sorted((row['peak_gib'] for row in cr), reverse=True)[:width]
+            reserve = width * WORKER_GIB + 1.25 * sum(peaks)
+            compressed_budget = min(budget, 1.12 * reserve)
         else:
             compressed_budget=min(budget,a.compressed_grant_gib)
         cr=forecast(cfg,out,panels,'compressed',compressed_budget)
