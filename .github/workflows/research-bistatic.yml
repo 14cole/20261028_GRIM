@@ -1,10 +1,10 @@
-name: Fixed-order Compressed bistatic cross-platform checks
+name: Bistatic GUI Compressed qualification
 on:
   push:
-    branches: [verification/bistatic-compressed-platforms]
+    branches: [verification/bistatic-compressed-gui]
     paths:
       - .github/workflows/research-bistatic.yml
-      - validation/bistatic/compressed.py
+      - validation/bistatic/**
 permissions:
   contents: read
 jobs:
@@ -14,33 +14,47 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+    timeout-minutes: 20
     env:
       OPENBLAS_NUM_THREADS: 1
       MKL_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
       PYTHONUTF8: 1
+      QT_QPA_PLATFORM: offscreen
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
         with:
-          path: study
+          path: checks
           sparse-checkout: validation/bistatic
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           path: candidate
-          ref: d02151d24d89790c356b27c984a5234e8fa6d4e5
+          ref: b5ade0d7ef2689f8398326e868998bba3ba9d912
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2 mpmath==1.4.1
-      - run: python study/validation/bistatic/compressed.py candidate results
-      - run: python candidate/research/bistatic-compressed/sweep.py results/sweep.json
+          cache: pip
+          cache-dependency-path: candidate/requirements.txt
+      - name: Install offscreen Qt system libraries
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0
+      - run: python -m pip install -r candidate/requirements.txt
+      - name: Exercise actual GUI, compare exported complex fields, reopen recovery
+        run: python checks/validation/bistatic/gui_compressed.py candidate results/gui
+      - name: Verify hierarchical factors, pooled recovery and plain serial output
+        if: success() || failure()
+        run: python checks/validation/bistatic/compressed.py candidate results/backend
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: compressed-bistatic-${{ matrix.os }}
+          name: compressed-bistatic-gui-${{ matrix.os }}
           path: |
-            results/summary.json
-            results/sweep.json
+            results/*/summary.json
+            results/gui/*.geo
+            results/gui/*.grim
