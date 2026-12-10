@@ -1,0 +1,237 @@
+{
+ "tree": "m42",
+ "geo": "f2_fin.geo",
+ "freqs": [
+  20.0
+ ],
+ "mode": "survey",
+ "controls": {
+  "basis_order": 1,
+  "enforce_mesh_density": false,
+  "panels_per_wavelength": 80
+ },
+ "ok": true,
+ "panels": 5606,
+ "degree": 1,
+ "nodes": 5606,
+ "certified": false,
+ "survey": true,
+ "backend": "cpu",
+ "gate": true,
+ "condition": 787389.8923775833,
+ "residual": 4.271341458163077e-11,
+ "ppw": 80,
+ "ppp": null,
+ "warnings": [
+  "SURVEY MODE: bistatic VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel."
+ ],
+ "meta_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_kernel_execution",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_memory_reservation_gib",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "formulation",
+  "formulations",
+  "frequency_execution",
+  "hierarchical_factors",
+  "information",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "panels_per_wavelength",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_norm_max",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "row_keys": [
+  "frequency_ghz",
+  "linear_residual",
+  "polarization",
+  "polarization_internal",
+  "rcs_amp_imag",
+  "rcs_amp_phase_deg",
+  "rcs_amp_real",
+  "rcs_db",
+  "rcs_linear",
+  "theta_inc_deg",
+  "theta_scat_deg"
+ ],
+ "first_rows": [
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 310.5,
+   "rcs_amp_phase_deg": -176.44348783822707
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 0.0,
+   "rcs_amp_phase_deg": -91.05840315907794
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 180.0,
+   "rcs_amp_phase_deg": 2.1137774249696513
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 15.0,
+   "rcs_amp_phase_deg": 80.81426376609116
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 97.25,
+   "rcs_amp_phase_deg": -57.27462819669894
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 271.0,
+   "rcs_amp_phase_deg": 178.07084934508765
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 45.0,
+   "rcs_amp_phase_deg": -179.58271014089672
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 222.0,
+   "rcs_amp_phase_deg": -57.36336262553081
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 135.0,
+   "rcs_amp_phase_deg": -24.396796817474176
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 359.0,
+   "rcs_amp_phase_deg": -80.20152754385295
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 60.0,
+   "rcs_amp_phase_deg": 120.65115060088029
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 200.0,
+   "rcs_amp_phase_deg": 73.8463530097365
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 123.0,
+   "rcs_amp_phase_deg": -59.744171447459046
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 90.0,
+   "rcs_amp_phase_deg": 146.95474077041766
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 30.5,
+   "rcs_amp_phase_deg": -103.506470308859
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 250.0,
+   "rcs_amp_phase_deg": 142.4758568970504
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 200.0,
+   "theta_scat_deg": 5.0,
+   "rcs_amp_phase_deg": -97.86779449174486
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 15.0,
+   "theta_scat_deg": 310.5,
+   "rcs_amp_phase_deg": 23.807267833989947
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 15.0,
+   "theta_scat_deg": 0.0,
+   "rcs_amp_phase_deg": 102.51348885566745
+  },
+  {
+   "frequency_ghz": 20.0,
+   "theta_inc_deg": 15.0,
+   "theta_scat_deg": 180.0,
+   "rcs_amp_phase_deg": -118.84118486109071
+  }
+ ],
+ "nan": 0,
+ "lu_sizes": [
+  8678,
+  8678
+ ],
+ "wall_in_process": 35.0,
+ "peak_rss_mb": 3658.5,
+ "complete_wall_s": 35.12
+}

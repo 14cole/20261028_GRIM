@@ -39,6 +39,8 @@ try:
                   observation_angles_deg=[float(a) for a in OBS], geometry_units="meters")
         cert = mode == "certified"
         solve = S.solve_bistatic_rcs_2d_certified if cert else S.solve_bistatic_rcs_2d_survey
+        if mode == "survey_nogate":   # reference only: same solver, quality gate reported instead of enforced
+            import functools; solve = S.solve_bistatic_rcs_2d; kw.update(strict_quality_gate=False, compute_condition_number=True)
     import scipy.linalg as sl
     _orig = sl.lu_factor
     def spy(a, *args, **kwargs):

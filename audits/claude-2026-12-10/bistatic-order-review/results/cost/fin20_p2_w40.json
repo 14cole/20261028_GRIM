@@ -1,0 +1,23 @@
+{
+ "tree": "m42",
+ "geo": "f2_fin.geo",
+ "freqs": [
+  20.0
+ ],
+ "mode": "survey",
+ "controls": {
+  "basis_order": 2,
+  "enforce_mesh_density": false,
+  "panels_per_wavelength": 40
+ },
+ "ok": false,
+ "error": "ValueError",
+ "message": "Quality gate failed: condition_est_max=1.25467e+06 exceeds limit 1e+06",
+ "where": "  File \"/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/m42/tools/GHOST/ghost_backend/twod/solver.py\", line 3887, in solve_bistatic_rcs_2d_single_polarization",
+ "lu_sizes": [
+  8714
+ ],
+ "wall_in_process": 22.69,
+ "peak_rss_mb": 3734.9,
+ "complete_wall_s": 22.82
+}
