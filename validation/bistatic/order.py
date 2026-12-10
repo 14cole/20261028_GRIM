@@ -80,6 +80,11 @@ def main():
     a = parser.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     stats = []
+    _, layer = geometry(a.candidate, 'type1_thin_dielectric', 80)
+    once(layer, [1.0], 1)
+    for degree in (2, 3):
+        with np.testing.assert_raises_regex(ValueError, r'Select P1\.'):
+            once(layer, [1.0], degree)
     for case in ('type2_pec', 'type3_bulk_dielectric'):
         _, geom = geometry(a.candidate, case, 9)
         _, finer = geometry(a.candidate, case, 64)
