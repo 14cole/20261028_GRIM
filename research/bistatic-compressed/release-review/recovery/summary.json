@@ -1,0 +1,147 @@
+{
+  "worker-deferral": {
+    "events": [
+      {
+        "freq": 0.95,
+        "worker": true
+      },
+      {
+        "freq": 1.05,
+        "worker": true
+      },
+      {
+        "freq": 1.19,
+        "worker": true
+      },
+      {
+        "freq": 1.15,
+        "worker": false
+      }
+    ],
+    "completed": [
+      1.15,
+      0.95,
+      1.05,
+      1.19
+    ],
+    "state": "completed",
+    "exception": null,
+    "error_against_dense": {
+      "VV": 1.7279833993614627e-14,
+      "HH": 1.4533200611446192e-14
+    },
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 1.15,
+        "error": "MemoryError",
+        "message": "TEST: injected exhausted Compressed worker grant"
+      }
+    ]
+  },
+  "serial-cancel": {
+    "events": [
+      {
+        "freq": 1.15,
+        "worker": false
+      }
+    ],
+    "completed": [
+      1.15
+    ],
+    "state": "interrupted",
+    "exception": {
+      "error": "InterruptedError",
+      "message": "Solve canceled; no result was published."
+    },
+    "error_against_dense": {
+      "VV": 6.922265398507626e-15,
+      "HH": 2.60082897120683e-15
+    }
+  },
+  "pooled-cancel": {
+    "events": [
+      {
+        "freq": 0.95,
+        "worker": true
+      }
+    ],
+    "completed": [
+      0.95
+    ],
+    "state": "interrupted",
+    "exception": {
+      "error": "InterruptedError",
+      "message": "Solve canceled; no result was published."
+    },
+    "error_against_dense": {
+      "VV": 2.1182412505473056e-14,
+      "HH": 1.5886531825340126e-14
+    }
+  },
+  "mid-channel-cancel": {
+    "events": [
+      {
+        "freq": 1.15,
+        "worker": false
+      }
+    ],
+    "completed": [
+      1.15
+    ],
+    "state": "interrupted",
+    "exception": {
+      "error": "InterruptedError",
+      "message": "Solve canceled by user."
+    },
+    "error_against_dense": {
+      "VV": 6.922265398507626e-15,
+      "HH": 2.60082897120683e-15
+    },
+    "interruption_point": {
+      "done": 1625,
+      "total": 4000,
+      "message": "HH: Bistatic 0.95 GHz inc=33 deg"
+    }
+  },
+  "before-start-cancel": {
+    "events": [],
+    "completed": [],
+    "state": "interrupted",
+    "exception": {
+      "error": "InterruptedError",
+      "message": "Solve canceled; no result was published."
+    }
+  },
+  "iterative-failure": {
+    "events": [
+      {
+        "freq": 1.15,
+        "worker": false
+      }
+    ],
+    "completed": [
+      1.15
+    ],
+    "state": "failed",
+    "exception": {
+      "error": "HierarchicalRejected",
+      "message": "Compressed GMRES did not converge within its cap. Select Dense to retry this specified bistatic mesh. GHOST will check its RAM requirement before solving."
+    },
+    "error_against_dense": {
+      "VV": 6.922265398507626e-15,
+      "HH": 2.60082897120683e-15
+    },
+    "gmres_injections": [
+      [
+        "bistatic TE system",
+        2,
+        0
+      ],
+      [
+        "bistatic TE system",
+        2,
+        0
+      ]
+    ]
+  }
+}

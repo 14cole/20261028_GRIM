@@ -1,0 +1,13 @@
+{
+  "grant_gib": 0.65,
+  "mode": "direct",
+  "frequencies": 4,
+  "angles": [
+    180,
+    720
+  ],
+  "plain": true,
+  "outcome": "refused",
+  "reason": "The single_dielectric bistatic 2-D solve requires an estimated 0.43 GiB, but 13.64 GiB is currently available; the safe allocation limit is 0.31 GiB. Planned system: 80 DOFs across 2 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying.",
+  "maxrss_mib": 284.43359375
+}

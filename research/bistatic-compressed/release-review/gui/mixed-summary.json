@@ -1,0 +1,1194 @@
+{
+  "bist2": {
+    "live": {
+      "linear_backend": "mixed",
+      "solver_method": "compressed_cpu",
+      "solver_method_requested": "direct",
+      "cpu_factorization_requested": "compressed",
+      "polynomial_degree": 2,
+      "mesh_convergence_certified": false,
+      "dense_largest_system": 1280,
+      "factors": [
+        {},
+        {},
+        {},
+        {}
+      ],
+      "factor_evidence_keys": [
+        "compressed",
+        "factorizations",
+        "gmres_columns",
+        "max_backward_error",
+        "max_probe_backward_error",
+        "max_refinements",
+        "max_relative_residual",
+        "max_rhs_columns",
+        "preconditioners",
+        "refinement_steps",
+        "rhs_batches",
+        "sweep_compression",
+        "unknowns"
+      ],
+      "exec_opt": "compressed",
+      "channels": {
+        "HH": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": null,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed"
+        },
+        "VV": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": null,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed"
+        }
+      },
+      "frequencies": {
+        "0.8": {
+          "linear_backend": "cpu_compressed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 160,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 160,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 160,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          }
+        },
+        "7.0": {
+          "linear_backend": "cpu_hmatrix",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "initial_preconditioner_tolerance",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_probe_sampled_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "max_sampled_backward_error",
+            "memory_forecast_observation",
+            "preconditioner_upgrade",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sampled_rows",
+            "solve_blas_policy",
+            "solve_blas_threads",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_hint",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_upgrade",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          }
+        }
+      }
+    },
+    "reportlines": [
+      "Uncertified P2 result (17 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked.",
+      "Linear backend: mixed"
+    ],
+    "ui_label": "Uncertified P2 result (17 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked.",
+    "execution": "parallel",
+    "exports": {
+      "bist2_inc_15.grim": {
+        "header": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=2 inc_count=2 obs_count=5 units=meters pols=VV,HH Uncertified P2 result (17 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=15",
+        "grid": [
+          5,
+          1,
+          2,
+          2
+        ],
+        "metadata": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {},
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "mixed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "mixed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          },
+          "frequencies": {
+            "0.8": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": false,
+              "dense_largest_system": 160,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed",
+              "channels": {
+                "HH": {
+                  "linear_backend": "cpu_compressed",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 160,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                },
+                "VV": {
+                  "linear_backend": "cpu_compressed",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 160,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                }
+              }
+            },
+            "7.0": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": false,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_upgrade",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed",
+              "channels": {
+                "HH": {
+                  "linear_backend": "cpu_hmatrix",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 1280,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "initial_preconditioner_tolerance",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_probe_sampled_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "max_sampled_backward_error",
+                    "memory_forecast_observation",
+                    "preconditioner_hint",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sampled_rows",
+                    "solve_blas_policy",
+                    "solve_blas_threads",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                },
+                "VV": {
+                  "linear_backend": "cpu_hmatrix",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 1280,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "initial_preconditioner_tolerance",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_probe_sampled_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "max_sampled_backward_error",
+                    "memory_forecast_observation",
+                    "preconditioner_upgrade",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sampled_rows",
+                    "solve_blas_policy",
+                    "solve_blas_threads",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                }
+              }
+            }
+          }
+        }
+      },
+      "bist2_inc_m70.grim": {
+        "header": "solver=2d_bie_mom_rcs result_kind=2d_bistatic scattering_mode=bistatic freq_count=2 inc_count=2 obs_count=5 units=meters pols=VV,HH Uncertified P2 result (17 panels per wavelength, global sizing, density floor on). Mesh convergence was not checked. | theta_inc_deg=-70",
+        "grid": [
+          5,
+          1,
+          2,
+          2
+        ],
+        "metadata": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {},
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "mixed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "mixed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          },
+          "frequencies": {
+            "0.8": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": false,
+              "dense_largest_system": 160,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed",
+              "channels": {
+                "HH": {
+                  "linear_backend": "cpu_compressed",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 160,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                },
+                "VV": {
+                  "linear_backend": "cpu_compressed",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 160,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                }
+              }
+            },
+            "7.0": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": false,
+              "dense_largest_system": 1280,
+              "factors": [
+                {},
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_upgrade",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed",
+              "channels": {
+                "HH": {
+                  "linear_backend": "cpu_hmatrix",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 1280,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "initial_preconditioner_tolerance",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_probe_sampled_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "max_sampled_backward_error",
+                    "memory_forecast_observation",
+                    "preconditioner_hint",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sampled_rows",
+                    "solve_blas_policy",
+                    "solve_blas_threads",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                },
+                "VV": {
+                  "linear_backend": "cpu_hmatrix",
+                  "solver_method": "compressed_cpu",
+                  "solver_method_requested": "direct",
+                  "cpu_factorization_requested": "compressed",
+                  "polynomial_degree": 2,
+                  "mesh_convergence_certified": null,
+                  "dense_largest_system": 1280,
+                  "factors": [
+                    {}
+                  ],
+                  "factor_evidence_keys": [
+                    "compressed",
+                    "factorizations",
+                    "gmres_columns",
+                    "initial_preconditioner_tolerance",
+                    "max_backward_error",
+                    "max_probe_backward_error",
+                    "max_probe_sampled_backward_error",
+                    "max_refinements",
+                    "max_relative_residual",
+                    "max_rhs_columns",
+                    "max_sampled_backward_error",
+                    "memory_forecast_observation",
+                    "preconditioner_upgrade",
+                    "preconditioners",
+                    "refinement_steps",
+                    "rhs_batches",
+                    "sampled_rows",
+                    "solve_blas_policy",
+                    "solve_blas_threads",
+                    "sweep_compression",
+                    "unknowns"
+                  ],
+                  "exec_opt": "compressed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reopened": {
+      "linear_backend": "mixed",
+      "solver_method": "compressed_cpu",
+      "solver_method_requested": "direct",
+      "cpu_factorization_requested": "compressed",
+      "polynomial_degree": 2,
+      "mesh_convergence_certified": false,
+      "dense_largest_system": 1280,
+      "factors": [
+        {},
+        {},
+        {},
+        {}
+      ],
+      "factor_evidence_keys": [
+        "compressed",
+        "factorizations",
+        "gmres_columns",
+        "max_backward_error",
+        "max_probe_backward_error",
+        "max_refinements",
+        "max_relative_residual",
+        "max_rhs_columns",
+        "preconditioners",
+        "refinement_steps",
+        "rhs_batches",
+        "sweep_compression",
+        "unknowns"
+      ],
+      "exec_opt": "compressed",
+      "channels": {
+        "HH": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": null,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed"
+        },
+        "VV": {
+          "linear_backend": "mixed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": null,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed"
+        }
+      },
+      "frequencies": {
+        "0.8": {
+          "linear_backend": "cpu_compressed",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 160,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 160,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "cpu_compressed",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 160,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          }
+        },
+        "7.0": {
+          "linear_backend": "cpu_hmatrix",
+          "solver_method": "compressed_cpu",
+          "solver_method_requested": "direct",
+          "cpu_factorization_requested": "compressed",
+          "polynomial_degree": 2,
+          "mesh_convergence_certified": false,
+          "dense_largest_system": 1280,
+          "factors": [
+            {},
+            {}
+          ],
+          "factor_evidence_keys": [
+            "compressed",
+            "factorizations",
+            "gmres_columns",
+            "initial_preconditioner_tolerance",
+            "max_backward_error",
+            "max_probe_backward_error",
+            "max_probe_sampled_backward_error",
+            "max_refinements",
+            "max_relative_residual",
+            "max_rhs_columns",
+            "max_sampled_backward_error",
+            "memory_forecast_observation",
+            "preconditioner_upgrade",
+            "preconditioners",
+            "refinement_steps",
+            "rhs_batches",
+            "sampled_rows",
+            "solve_blas_policy",
+            "solve_blas_threads",
+            "sweep_compression",
+            "unknowns"
+          ],
+          "exec_opt": "compressed",
+          "channels": {
+            "HH": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_hint",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            },
+            "VV": {
+              "linear_backend": "cpu_hmatrix",
+              "solver_method": "compressed_cpu",
+              "solver_method_requested": "direct",
+              "cpu_factorization_requested": "compressed",
+              "polynomial_degree": 2,
+              "mesh_convergence_certified": null,
+              "dense_largest_system": 1280,
+              "factors": [
+                {}
+              ],
+              "factor_evidence_keys": [
+                "compressed",
+                "factorizations",
+                "gmres_columns",
+                "initial_preconditioner_tolerance",
+                "max_backward_error",
+                "max_probe_backward_error",
+                "max_probe_sampled_backward_error",
+                "max_refinements",
+                "max_relative_residual",
+                "max_rhs_columns",
+                "max_sampled_backward_error",
+                "memory_forecast_observation",
+                "preconditioner_upgrade",
+                "preconditioners",
+                "refinement_steps",
+                "rhs_batches",
+                "sampled_rows",
+                "solve_blas_policy",
+                "solve_blas_threads",
+                "sweep_compression",
+                "unknowns"
+              ],
+              "exec_opt": "compressed"
+            }
+          }
+        }
+      }
+    }
+  }
+}

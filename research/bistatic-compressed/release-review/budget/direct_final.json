@@ -1,0 +1,26 @@
+{
+  "root": "/workspace/grim-bistatic-compressed-product",
+  "budget_gib": 0.6,
+  "worker": -1,
+  "grid": [
+    120,
+    600
+  ],
+  "requested_freqs": [
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29
+  ],
+  "mode": "compressed",
+  "compact": false,
+  "baseline_mib": 53.7734375,
+  "status": "refused",
+  "error": "The single_dielectric bistatic 2-D solve requires an estimated 0.44 GiB, but 14.22 GiB is currently available; the safe allocation limit is 0.41 GiB. Planned system: 40 DOFs across 2 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying.",
+  "peak_tree_mib": 189.265625,
+  "elapsed": 1.4549061739817262
+}

@@ -1,0 +1,40 @@
+{
+  "root": "/workspace/grim-bistatic-compressed-product",
+  "budget_gib": 0.6,
+  "worker": -1,
+  "grid": [
+    120,
+    600
+  ],
+  "requested_freqs": [
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29
+  ],
+  "mode": "compressed",
+  "compact": true,
+  "baseline_mib": 53.7578125,
+  "status": "published",
+  "row_counts": {
+    "VV": 576000,
+    "HH": 576000
+  },
+  "first": [
+    0.22,
+    -170.0,
+    -178.5
+  ],
+  "last": [
+    0.29,
+    170.0,
+    178.5
+  ],
+  "scheduler": {},
+  "peak_tree_mib": 158.3671875,
+  "elapsed": 2.328443720994983
+}

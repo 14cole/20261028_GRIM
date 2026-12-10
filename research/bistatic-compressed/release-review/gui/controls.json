@@ -1,0 +1,1 @@
+{"status": "passed", "options": ["dense", "compressed"], "orders": [1, 2, 3], "defaults": {"checked": "dense", "fixed": "dense"}, "restore": {"factorization": "compressed", "mesh_strategy": "global", "basis_order": 3, "mesh_grading": true, "panels_per_primitive": 23}, "busy_controls_disabled": true, "separate_monostatic_BoR": true}

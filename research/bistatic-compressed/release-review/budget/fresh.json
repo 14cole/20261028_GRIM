@@ -1,0 +1,56 @@
+{
+  "root": "/workspace/grim-bistatic-compressed-product",
+  "budget_gib": 2.35,
+  "worker": 2,
+  "grid": [
+    120,
+    600
+  ],
+  "requested_freqs": [
+    0.22,
+    0.23,
+    0.24,
+    0.25,
+    0.26,
+    0.27,
+    0.28,
+    0.29
+  ],
+  "mode": "compressed",
+  "compact": false,
+  "baseline_mib": 53.75,
+  "status": "published",
+  "row_counts": {
+    "VV": 576000,
+    "HH": 576000
+  },
+  "first": [
+    0.22,
+    -170.0,
+    -178.5
+  ],
+  "last": [
+    0.29,
+    170.0,
+    178.5
+  ],
+  "scheduler": {
+    "mode": "parallel",
+    "workers": 2,
+    "maximum_active_workers": 2,
+    "cpu_budget": 2,
+    "memory_budget_gib": 2.35,
+    "peak_reserved_gib": 2.296933041885495,
+    "interpreter_reservation_gib": 1.0,
+    "peak_reserved_scratch_bytes": 0,
+    "units_deferred_for_scratch": 0,
+    "units_lost_to_worker_failure": 0,
+    "units_deferred_for_memory": 0,
+    "memory_deferrals": [],
+    "computed_frequencies": 8,
+    "reused_frequencies": 0,
+    "persistent_solve_cache": false
+  },
+  "peak_tree_mib": 958.8203125,
+  "elapsed": 18.407334893010557
+}

@@ -1,0 +1,20 @@
+{
+  "grant_gib": 2.0,
+  "mode": "direct",
+  "frequencies": 4,
+  "angles": [
+    180,
+    720
+  ],
+  "plain": true,
+  "outcome": "published",
+  "rows": {
+    "VV": 518400,
+    "HH": 518400
+  },
+  "maxrss_mib": 799.984375,
+  "field_sha256": {
+    "VV": "54ee15eb1c7940a6628c105498fce19ebae8213c0b8e098b18bc0c2265ae97a4",
+    "HH": "9735335604a159ddc274eb57aaf27b7d3a03de1c05a2483d33270a3714ebbb71"
+  }
+}

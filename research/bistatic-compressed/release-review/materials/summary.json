@@ -1,0 +1,197 @@
+{
+  "source": "d648eab",
+  "hardware": {
+    "os": "Linux",
+    "cgroup_limit_gib": 16,
+    "cpu_quota": 4
+  },
+  "fixtures": {
+    "seven_separate": {
+      "panels": 322,
+      "unknowns": 1288,
+      "grid": [
+        90,
+        721
+      ],
+      "frequencies": [
+        4.125,
+        3.375
+      ],
+      "compressed_grant_gib": 0.61,
+      "regions_including_air": 8,
+      "far_lists_at_each_frequency_each_channel": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "compressed_peak_mib": 186.8515625,
+      "dense_peak_mib": 202.33203125,
+      "compressed_wall_s": 20.43066250102129,
+      "dense_wall_s": 14.112494026019704,
+      "complex_dense_difference": 3.34247761005063e-13
+    },
+    "six_bonded": {
+      "panels": 306,
+      "unknowns": 1250,
+      "grid": [
+        90,
+        721
+      ],
+      "frequencies": [
+        4.125,
+        3.375
+      ],
+      "compressed_grant_gib": 0.61,
+      "regions_including_air": 7,
+      "far_lists_at_each_frequency_each_channel": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "compressed_peak_mib": 170.05078125,
+      "dense_peak_mib": 182.8203125,
+      "compressed_wall_s": 25.494623465987388,
+      "dense_wall_s": 17.166397043969482,
+      "complex_dense_difference": 1.8836910194708067e-12
+    },
+    "six_nested_64": {
+      "panels": 384,
+      "unknowns": 1536,
+      "grid": [
+        30,
+        361
+      ],
+      "frequencies": [
+        4.125,
+        3.375
+      ],
+      "compressed_grant_gib": 0.59,
+      "regions_including_air": 7,
+      "far_lists_at_each_frequency_each_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "compressed_peak_mib": 185.44140625,
+      "dense_peak_mib": 197.3515625,
+      "compressed_wall_s": 20.257096937973984,
+      "dense_wall_s": 7.000235691026319,
+      "analytic": {
+        "VV": {
+          "dense": [
+            0.0001082006446814469,
+            6.642627531030314e-05
+          ],
+          "compressed": [
+            0.00010820064467352317,
+            6.642627530070888e-05
+          ],
+          "series_20_vs_32": [
+            0.0,
+            0.0
+          ],
+          "compressed_minus_dense_over_dense_peak": [
+            4.5606413808333706e-14,
+            1.2859531714726898e-14
+          ]
+        },
+        "HH": {
+          "dense": [
+            6.875219628031173e-05,
+            5.541408262057976e-05
+          ],
+          "compressed": [
+            6.875219627314526e-05,
+            5.541408261861953e-05
+          ],
+          "series_20_vs_32": [
+            0.0,
+            0.0
+          ],
+          "compressed_minus_dense_over_dense_peak": [
+            1.8184951240873464e-14,
+            5.7334038009649115e-15
+          ]
+        }
+      },
+      "complex_dense_difference": 4.5606413808333706e-14
+    },
+    "six_nested_128": {
+      "panels": 768,
+      "unknowns": 3072,
+      "grid": [
+        30,
+        361
+      ],
+      "frequencies": [
+        4.125,
+        3.375
+      ],
+      "compressed_grant_gib": 1.35,
+      "regions_including_air": 7,
+      "far_lists_at_each_frequency_each_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "compressed_peak_mib": 354.6171875,
+      "dense_peak_mib": 424.84765625,
+      "compressed_wall_s": 50.72618154401425,
+      "dense_wall_s": 20.273197844973765,
+      "analytic": {
+        "VV": {
+          "dense": [
+            1.4744958867860451e-05,
+            8.749537736556137e-06
+          ],
+          "compressed": [
+            1.4744958814087788e-05,
+            8.749537736300717e-06
+          ],
+          "series_20_vs_32": [
+            0.0,
+            0.0
+          ],
+          "compressed_minus_dense_over_dense_peak": [
+            6.535392795209908e-14,
+            1.323004069497896e-14
+          ]
+        },
+        "HH": {
+          "dense": [
+            8.798851050323741e-06,
+            6.709080704662268e-06
+          ],
+          "compressed": [
+            8.79885104876239e-06,
+            6.70908070456851e-06
+          ],
+          "series_20_vs_32": [
+            0.0,
+            0.0
+          ],
+          "compressed_minus_dense_over_dense_peak": [
+            2.4519527437044986e-14,
+            1.0165947468979245e-14
+          ]
+        }
+      },
+      "complex_dense_difference": 6.535392795209908e-14
+    }
+  },
+  "refusal": {
+    "grant_gib": 0.57,
+    "per_frequency_candidate": {
+      "4.125": "No compatible backend fits the 0.57 GiB solve budget (compressed 0.58 GiB).",
+      "3.375": "No compatible backend fits the 0.57 GiB solve budget (compressed 0.58 GiB)."
+    },
+    "reason": "MemoryError: The multi_region bistatic 2-D solve requires an estimated 0.55 GiB, but 14.60 GiB is currently available; the safe allocation limit is 0.55 GiB. Planned system: 1288 DOFs across 8 region(s). Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the incidence/observation grid. Review the saved RAM budget and current free memory before retrying.",
+    "operators_built": 2,
+    "peak_mib": 176.4296875
+  },
+  "archive_sha256": "88865da05b1562b8183c3e5eccc13441a816192a57b9283bc29826e8ab5d23d7"
+}
