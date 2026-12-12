@@ -1,0 +1,99 @@
+ROOT $S/rv/dev/tools/GHOST eta 2.25 seconds 233.7 peakMiB 2434
+{"operators": 98.5, "hmatrix_norms": 7.1, "hmatrix_assembly": 202.9, "compressed_assembly": 204.4, "factorization": 21.8, "linear_solve": 3.1, "rhs_compression": 3.2}
+         19385402 function calls (19164610 primitive calls) in 233.678 seconds
+
+   Ordered by: internal time
+   List reduced from 2310 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+21688/21683   79.947    0.004  404.176    0.019 {method 'acquire' of '_thread.lock' objects}
+     7936   52.305    0.007   53.421    0.007 $S/rv/dev/tools/GHOST/ghost_backend/twod/assembly/native/far.py:192(far_block)
+     4166    9.176    0.002    9.193    0.002 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_qr.py:13(safecall)
+     9742    7.366    0.001    7.366    0.001 {built-in method numpy._core._multiarray_umath.c_einsum}
+     7278    6.944    0.001   64.740    0.009 $S/rv/dev/tools/GHOST/ghost_backend/twod/operators.py:3229(_far_tile)
+    58224    6.032    0.000    7.599    0.000 $S/rv/dev/tools/GHOST/ghost_backend/twod/assembly/native/far.py:81(scatter_tile)
+     3600    5.319    0.001    5.330    0.001 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:297(values)
+    32910    4.192    0.000    4.192    0.000 {method 'conj' of 'numpy.ndarray' objects}
+   227190    3.820    0.000    3.820    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+4337/4336    3.015    0.001  542.570    0.125 /usr/local/lib/python3.13/threading.py:327(wait)
+     5445    2.566    0.000    2.566    0.000 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:1450(visit)
+     1670    2.506    0.002    2.559    0.002 /usr/local/lib/python3.13/site-packages/scipy/linalg/_basic.py:1606(lstsq)
+     1706    2.494    0.001    2.499    0.001 /usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:378(stack)
+   744404    2.156    0.000    2.156    0.000 {built-in method numpy.asarray}
+      261    2.016    0.008    3.911    0.015 $S/rv/dev/tools/GHOST/ghost_backend/twod/operators.py:1046(blocks)
+4338/4337    1.953    0.000  721.769    0.166 /usr/local/lib/python3.13/threading.py:641(wait)
+   119929    1.889    0.000    5.971    0.000 /usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2599(norm)
+    80201    1.785    0.000    1.785    0.000 {built-in method numpy.zeros}
+      904    1.777    0.002    1.783    0.002 $S/rv/dev/tools/GHOST/ghost_backend/twod/polynomial_quadrature.py:477(_kernels)
+ 4096/512    1.647    0.000    1.209    0.002 $S/rv/dev/tools/GHOST/ghost_backend/linalg/hierarchical.py:382(solve_into)
+     1948    1.527    0.001    1.807    0.001 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:1470(visit)
+     4096    1.461    0.000    1.473    0.000 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_lu.py:192(_lu_solve)
+
+
+
+ROOT $S/rv/main/tools/GHOST eta 1.0 seconds 225.9 peakMiB 1707
+{"operators": 145.3, "hmatrix_norms": 6.0, "hmatrix_assembly": 193.8, "compressed_assembly": 195.1, "factorization": 22.7, "linear_solve": 3.2, "rhs_compression": 3.3}
+         20502201 function calls (20250538 primitive calls) in 225.844 seconds
+
+   Ordered by: internal time
+   List reduced from 2303 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     7593   76.422    0.010   76.498    0.010 $S/rv/main/tools/GHOST/ghost_backend/twod/assembly/native/far.py:223(run)
+21898/21893   55.016    0.003  354.917    0.016 {method 'acquire' of '_thread.lock' objects}
+     5073    9.273    0.002    9.293    0.002 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_qr.py:13(safecall)
+    10057    6.699    0.001    6.699    0.001 {built-in method numpy._core._multiarray_umath.c_einsum}
+     7593    5.986    0.001   84.505    0.011 $S/rv/main/tools/GHOST/ghost_backend/twod/operators.py:3207(_far_tile)
+    60744    5.872    0.000    7.498    0.000 $S/rv/main/tools/GHOST/ghost_backend/twod/assembly/native/far.py:81(scatter_tile)
+     3346    4.297    0.001    4.304    0.001 $S/rv/main/tools/GHOST/ghost_backend/compressed/hmatrix.py:276(values)
+   242932    3.134    0.000    3.134    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+4380/4379    2.661    0.001  798.448    0.182 /usr/local/lib/python3.13/threading.py:641(wait)
+    44890    2.617    0.000    2.617    0.000 {method 'conj' of 'numpy.ndarray' objects}
+   774201    2.328    0.000    2.328    0.000 {built-in method numpy.asarray}
+     1560    2.022    0.001    2.076    0.001 /usr/local/lib/python3.13/site-packages/scipy/linalg/_basic.py:1606(lstsq)
+      904    1.969    0.002    1.977    0.002 $S/rv/main/tools/GHOST/ghost_backend/twod/polynomial_quadrature.py:477(_kernels)
+      261    1.965    0.008    3.821    0.015 $S/rv/main/tools/GHOST/ghost_backend/twod/operators.py:1046(blocks)
+    85381    1.884    0.000    1.885    0.000 {built-in method numpy.zeros}
+    16722    1.718    0.000    1.718    0.000 $S/rv/main/tools/GHOST/ghost_backend/compressed/hmatrix.py:1307(<genexpr>)
+     2914    1.700    0.001    2.079    0.001 $S/rv/main/tools/GHOST/ghost_backend/compressed/hmatrix.py:1313(visit)
+4379/4378    1.657    0.000  466.163    0.106 /usr/local/lib/python3.13/threading.py:327(wait)
+ 4096/512    1.477    0.000    0.821    0.002 $S/rv/main/tools/GHOST/ghost_backend/linalg/hierarchical.py:382(solve_into)
+     4096    1.443    0.000    1.454    0.000 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_lu.py:192(_lu_solve)
+     1504    1.400    0.001    1.400    0.001 $S/rv/main/tools/GHOST/ghost_backend/compressed/hmatrix.py:1157(visit)
+     2494    1.356    0.001    1.390    0.001 $S/rv/main/tools/GHOST/ghost_backend/twod/formulations/combined_regions.py:124(_source_columns)
+
+
+
+ROOT $S/rv/dev/tools/GHOST eta 1.0 seconds 230.6 peakMiB 2435
+{"operators": 97.9, "hmatrix_norms": 6.8, "hmatrix_assembly": 199.7, "compressed_assembly": 200.9, "factorization": 21.9, "linear_solve": 3.0, "rhs_compression": 3.1}
+         19382085 function calls (19161330 primitive calls) in 230.523 seconds
+
+   Ordered by: internal time
+   List reduced from 2310 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+21417/21411   78.708    0.004  383.450    0.018 {method 'acquire' of '_thread.lock' objects}
+     7936   52.183    0.007   53.290    0.007 $S/rv/dev/tools/GHOST/ghost_backend/twod/assembly/native/far.py:192(far_block)
+     4166    8.659    0.002    8.676    0.002 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_qr.py:13(safecall)
+     9742    7.317    0.001    7.317    0.001 {built-in method numpy._core._multiarray_umath.c_einsum}
+     7278    6.842    0.001   64.659    0.009 $S/rv/dev/tools/GHOST/ghost_backend/twod/operators.py:3229(_far_tile)
+    58224    5.988    0.000    7.546    0.000 $S/rv/dev/tools/GHOST/ghost_backend/twod/assembly/native/far.py:81(scatter_tile)
+     3600    5.112    0.001    5.123    0.001 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:297(values)
+    32910    4.031    0.000    4.031    0.000 {method 'conj' of 'numpy.ndarray' objects}
+   227190    3.754    0.000    3.754    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+4283/4282    2.960    0.001  503.044    0.117 /usr/local/lib/python3.13/threading.py:327(wait)
+     5445    2.612    0.000    2.612    0.000 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:1450(visit)
+     1706    2.371    0.001    2.377    0.001 /usr/local/lib/python3.13/site-packages/numpy/_core/shape_base.py:378(stack)
+     1670    2.364    0.001    2.416    0.001 /usr/local/lib/python3.13/site-packages/scipy/linalg/_basic.py:1606(lstsq)
+   744404    2.144    0.000    2.144    0.000 {built-in method numpy.asarray}
+      261    2.026    0.008    3.911    0.015 $S/rv/dev/tools/GHOST/ghost_backend/twod/operators.py:1046(blocks)
+4283/4282    1.895    0.000  828.060    0.193 /usr/local/lib/python3.13/threading.py:641(wait)
+   119929    1.836    0.000    5.664    0.000 /usr/local/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2599(norm)
+    80201    1.787    0.000    1.788    0.000 {built-in method numpy.zeros}
+      904    1.782    0.002    1.789    0.002 $S/rv/dev/tools/GHOST/ghost_backend/twod/polynomial_quadrature.py:477(_kernels)
+ 4096/512    1.621    0.000    1.107    0.002 $S/rv/dev/tools/GHOST/ghost_backend/linalg/hierarchical.py:382(solve_into)
+     1948    1.573    0.001    1.871    0.001 $S/rv/dev/tools/GHOST/ghost_backend/compressed/hmatrix.py:1470(visit)
+     4096    1.456    0.000    1.468    0.000 /usr/local/lib/python3.13/site-packages/scipy/linalg/_decomp_lu.py:192(_lu_solve)
+
+
+

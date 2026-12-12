@@ -1,0 +1,40 @@
+{
+  "case": "step",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 1812,
+  "checks": [
+    {
+      "rows": 1812,
+      "columns": 48,
+      "physical": 1.408959377077265e-13,
+      "equilibrated": 4.315746519572858e-14,
+      "relative_solution_l2": 6.915075305945763e-13
+    },
+    {
+      "rows": 1812,
+      "columns": 24,
+      "physical": 1.077043227539278e-13,
+      "equilibrated": 4.366738475842349e-14,
+      "relative_solution_l2": 6.484443624432967e-13
+    },
+    {
+      "rows": 1812,
+      "columns": 48,
+      "physical": 1.7687547825686212e-13,
+      "equilibrated": 2.8907171174131646e-14,
+      "relative_solution_l2": 1.5397176879329979e-12
+    },
+    {
+      "rows": 1812,
+      "columns": 24,
+      "physical": 1.0740085587410632e-13,
+      "equilibrated": 3.092112691764911e-14,
+      "relative_solution_l2": 1.6604303308708837e-12
+    }
+  ],
+  "relative_peak_error": {
+    "VV": 5.24890961331524e-13,
+    "HH": 3.4979222866838106e-13
+  }
+}

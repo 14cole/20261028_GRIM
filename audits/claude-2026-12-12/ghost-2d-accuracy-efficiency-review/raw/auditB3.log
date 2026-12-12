@@ -1,0 +1,4 @@
+{"geo": "kite_pec.geo", "freq": "12.0", "degree": 1, "dofs": 7886, "full_row_backward_error": 1.6524565111362256e-13, "solution_l2": 2.8170791836167944e-12, "field": {"VV": 1.2593224906832319e-12, "HH": 8.79847003530758e-13}}
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 1.005547042813449e-12, "solution_l2": 2.1507813589652615e-10, "field": {"VV": 2.2044077673433605e-10, "HH": 2.4778881318511355e-10}}
+{"geo": "kite_ibc.geo", "freq": "6.0", "degree": 1, "dofs": 4964, "full_row_backward_error": 2.8564509556177903e-13, "solution_l2": 3.379633839998687e-12, "field": {"VV": 8.824430073700953e-13, "HH": 7.234146133031492e-13}}
+{"geo": "egg_coat2.geo", "freq": "0.9", "degree": 2, "error": "ValueError: Quality gate failed: condition_est_max=1.74163e+06 exceeds limit 1e+06"}

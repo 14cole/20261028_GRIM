@@ -1,0 +1,62 @@
+test_below_table_discards_partial_tile (test_twod_assembly.NativeComparisons.test_below_table_discards_partial_tile) ... ok
+test_disjoint_masks_share_output (test_twod_assembly.NativeComparisons.test_disjoint_masks_share_output) ... ok
+test_independent_integrals (test_twod_assembly.NativeComparisons.test_independent_integrals) ... ok
+test_late_fallback_replaces_all_masks_and_respects_fixed_order (test_twod_assembly.NativeComparisons.test_late_fallback_replaces_all_masks_and_respects_fixed_order) ... ok
+test_calibrated_boundaries_and_holes (test_twod_assembly.SeparationMasks.test_calibrated_boundaries_and_holes) ... ok
+test_no_split_for_equal_orders_small_tiles_or_uncalibrated_spacing (test_twod_assembly.SeparationMasks.test_no_split_for_equal_orders_small_tiles_or_uncalibrated_spacing) ... ok
+test_disordered_complex_action_and_cancellation (test_twod_assembly.StreamedChecks.test_disordered_complex_action_and_cancellation) ... ok
+test_cross_cache_on_failed_row_and_column_tests (test_twod_compression.AssemblyChecks.test_cross_cache_on_failed_row_and_column_tests) ... ok
+test_duplicate_nodes_use_longest_support (test_twod_compression.AssemblyChecks.test_duplicate_nodes_use_longest_support) ... ok
+test_more_short_wide_lists_fit_direct_svd (test_twod_compression.AssemblyChecks.test_more_short_wide_lists_fit_direct_svd) ... ok
+test_multidensity_samples_cover_ends_and_respect_budget (test_twod_compression.AssemblyChecks.test_multidensity_samples_cover_ends_and_respect_budget) ... ok
+test_paired_adaptive_sampling_reuses_intersections (test_twod_compression.AssemblyChecks.test_paired_adaptive_sampling_reuses_intersections) ... ok
+test_probe_scores_track_subspace_under_rescaling (test_twod_compression.AssemblyChecks.test_probe_scores_track_subspace_under_rescaling) ... ok
+test_raw_qr_preserves_skeleton (test_twod_compression.AssemblyChecks.test_raw_qr_preserves_skeleton) ... ok
+test_separation_includes_panel_support (test_twod_compression.AssemblyChecks.test_separation_includes_panel_support) ... ok
+test_svd_scaled_far_list_and_fallback (test_twod_compression.AssemblyChecks.test_svd_scaled_far_list_and_fallback) ... ok
+test_direct_qr_rank_tail_and_ownership (test_twod_compression.FactorChecks.test_direct_qr_rank_tail_and_ownership) ... ok
+test_direct_qr_zero_and_rejection (test_twod_compression.FactorChecks.test_direct_qr_zero_and_rejection) ... ok
+test_qr_rank_survives_large_changes_of_units (test_twod_compression.FactorChecks.test_qr_rank_survives_large_changes_of_units) ... ok
+test_cambered_material_interfaces_against_all_dense_rows (test_twod_compression.JunctionChecks.test_cambered_material_interfaces_against_all_dense_rows) ... ok
+test_compact_retry_and_cancellation (test_twod_compression.OperatorChecks.test_compact_retry_and_cancellation) ... ok
+test_forward_transpose_adjoint (test_twod_compression.OperatorChecks.test_forward_transpose_adjoint) ... ok
+test_mixed_inverse_never_requeries_geometry (test_twod_compression.OperatorChecks.test_mixed_inverse_never_requeries_geometry) ... ok
+test_one_partition_across_multiple_projections (test_twod_compression.OperatorChecks.test_one_partition_across_multiple_projections) ... ok
+test_qr_workspace_failure_retries_sampling (test_twod_compression.OperatorChecks.test_qr_workspace_failure_retries_sampling) ... ok
+test_collision_and_legacy_diagnostics (test_twod_efficiency.BistaticPublication.test_collision_and_legacy_diagnostics) ... ok
+test_compact_diagnostic_order_matches_legacy_rows (test_twod_efficiency.BistaticPublication.test_compact_diagnostic_order_matches_legacy_rows) ... ok
+test_recovery_reuses_verified_cuts_and_rebuilds_damaged_frequency (test_twod_efficiency.BistaticPublication.test_recovery_reuses_verified_cuts_and_rebuilds_damaged_frequency) ... ok
+test_staging_failure_keeps_old_outputs (test_twod_efficiency.BistaticPublication.test_staging_failure_keeps_old_outputs) ... ok
+test_clockwise_loop_and_chord_deviation (test_twod_efficiency.CircularGeometry.test_clockwise_loop_and_chord_deviation) ... ok
+test_last_residual_block_and_zero_columns (test_twod_efficiency.DenseAccuracy.test_last_residual_block_and_zero_columns) ... ok
+test_load_scatter_at_regular_nodes_and_junctions (test_twod_efficiency.DenseAccuracy.test_load_scatter_at_regular_nodes_and_junctions) ... ok
+test_quiet_column_retried_even_when_physical_error_is_small (test_twod_efficiency.DenseAccuracy.test_quiet_column_retried_even_when_physical_error_is_small) ... ok
+test_short_and_long_moments_against_gauss_64 (test_twod_efficiency.DenseAccuracy.test_short_and_long_moments_against_gauss_64) ... ok
+test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+test_failed_pair_allocation_retries_one_system (test_twod_efficiency.MemoryPlan.test_failed_pair_allocation_retries_one_system) ... ok
+test_live_partner_refusal_preserves_fields (test_twod_efficiency.MemoryPlan.test_live_partner_refusal_preserves_fields) ... ok
+test_narrow_batch_must_cover_the_lu_copy_margin (test_twod_efficiency.MemoryPlan.test_narrow_batch_must_cover_the_lu_copy_margin) ... ok
+test_ram_width_reduction (test_twod_efficiency.MemoryPlan.test_ram_width_reduction) ... ok
+test_fused_matches_separate_element_operators (test_twod_efficiency.MixedSystem.test_fused_matches_separate_element_operators) ... ok
+test_per_angle_residual_and_streamed_cuts (test_twod_efficiency.MixedSystem.test_per_angle_residual_and_streamed_cuts) ... ok
+test_airfoil_bistatic_cut_order_symmetry_and_backscatter (test_twod_geometries.GeometryChecks.test_airfoil_bistatic_cut_order_symmetry_and_backscatter) ... ok
+test_cubic_airfoil_directional_phase (test_twod_geometries.GeometryChecks.test_cubic_airfoil_directional_phase) ... ok
+test_mixed_step_rotates_with_illumination (test_twod_geometries.GeometryChecks.test_mixed_step_rotates_with_illumination) ... ok
+test_admission_refusal_and_cancellation_are_not_bypassed (test_twod_mirror.ReflectionChecks.test_admission_refusal_and_cancellation_are_not_bypassed) ... ok
+test_coefficients_override_symmetric_geometry (test_twod_mirror.ReflectionChecks.test_coefficients_override_symmetric_geometry) ... ok
+test_failed_allocation_and_singular_half_release_reservation (test_twod_mirror.ReflectionChecks.test_failed_allocation_and_singular_half_release_reservation) ... ok
+test_failed_condition_and_rhs_rebuild_full_lu (test_twod_mirror.ReflectionChecks.test_failed_condition_and_rhs_rebuild_full_lu) ... ok
+test_full_space_inverse_and_condition_probes (test_twod_mirror.ReflectionChecks.test_full_space_inverse_and_condition_probes) ... ok
+test_full_space_refinement_corrects_projection_error (test_twod_mirror.ReflectionChecks.test_full_space_refinement_corrects_projection_error) ... ok
+test_ineligible_solvers_and_opt_out (test_twod_mirror.ReflectionChecks.test_ineligible_solvers_and_opt_out) ... ok
+test_matching_and_duplicate_interface_points (test_twod_mirror.ReflectionChecks.test_matching_and_duplicate_interface_points) ... ok
+test_real_airfoil_bistatic_with_nonsymmetric_looks (test_twod_mirror.ReflectionChecks.test_real_airfoil_bistatic_with_nonsymmetric_looks) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 34.446s
+
+OK
+
+real	0m42.096s
+user	0m38.230s
+sys	0m1.421s

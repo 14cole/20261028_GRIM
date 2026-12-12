@@ -1,0 +1,57 @@
+kite_pec main dense 2322 sec 7.0 MiB 383 cond 584.8462126116443 res 7.392306556097271e-16 backend cpu gate True sbe [] ERR None
+kite_pec dev dense 2322 sec 5.5 MiB 377 cond 584.8462126117194 res 7.297355749219256e-16 backend cpu gate True sbe [] ERR None
+kite_pec main compressed 2322 sec 9.7 MiB 210 cond 584.8462126115011 res 8.129170538270312e-16 backend cpu_hmatrix gate True sbe [1.0356722454709858e-13, 7.09249971553114e-14] ERR None
+kite_pec dev compressed 2322 sec 7.2 MiB 195 cond 584.8462126114885 res 7.998108026693216e-16 backend cpu_hmatrix gate True sbe [9.32659900893652e-14, 1.3089207293574586e-13] ERR None
+kite_ibc main dense 2638 sec 9.7 MiB 454 cond 759.3345753723709 res 6.714163862533194e-16 backend cpu gate True sbe [] ERR None
+kite_ibc dev dense 2638 sec 8.0 MiB 455 cond 759.3345753723984 res 6.644384332328951e-16 backend cpu gate True sbe [] ERR None
+kite_ibc main compressed 2638 sec 12.1 MiB 233 cond 759.3345753727484 res 7.38868599802119e-16 backend cpu_hmatrix gate True sbe [9.521982754429072e-14, 8.73707689084489e-14] ERR None
+kite_ibc dev compressed 2638 sec 9.4 MiB 213 cond 759.3345753726982 res 8.473172607846535e-16 backend cpu_hmatrix gate True sbe [1.0053346257662872e-13, 9.562857091994936e-14] ERR None
+kite_diel main dense 4656 sec 18.9 MiB 812 cond 2904.184642759858 res 7.772786554497954e-16 backend cpu gate True sbe [] ERR None
+kite_diel dev dense 4656 sec 16.7 MiB 804 cond 2904.1846427598525 res 7.820532909165875e-16 backend cpu gate True sbe [] ERR None
+kite_diel main compressed 4656 sec 20.6 MiB 408 cond 2904.1846427600667 res 9.293739222600441e-16 backend cpu_hmatrix gate True sbe [9.800096041370677e-14, 9.75584946566358e-14] ERR None
+kite_diel dev compressed 4656 sec 17.1 MiB 373 cond 2904.1846427597775 res 9.174672636317716e-16 backend cpu_hmatrix gate True sbe [7.907740867681407e-14, 1.0258504393421909e-13] ERR None
+egg_coat main dense 8031 sec 61.1 MiB 3144 cond 2773082.3098111725 res 1.0417162754342675e-10 backend cpu gate False sbe [] ERR None
+egg_coat dev dense 8031 sec 55.2 MiB 3144 cond 2773082.309811226 res 1.2597700182524871e-10 backend cpu gate False sbe [] ERR None
+egg_coat main compressed 8031 sec 48.9 MiB 610 cond 2773082.3106070575 res 7.658747828968218e-13 backend cpu_hmatrix gate False sbe [6.15155862182947e-14, 4.1112623758802536e-14] ERR None
+egg_coat dev compressed 8031 sec 35.5 MiB 553 cond 2773082.30984315 res 7.913834530534937e-13 backend cpu_hmatrix gate False sbe [3.614917952163679e-14, 3.2611354564448615e-14] ERR None
+wedge_pec main dense 2567 sec 8.6 MiB 435 cond 1119.4943064368322 res 9.969286447701433e-16 backend cpu gate True sbe [] ERR None
+wedge_pec dev dense 2567 sec 6.5 MiB 436 cond 1119.494306436827 res 1.0053909734346724e-15 backend cpu gate True sbe [] ERR None
+wedge_pec main compressed 2567 sec 10.2 MiB 224 cond 1119.4943064367976 res 9.318689793365144e-16 backend cpu_hmatrix gate True sbe [2.4470036744479126e-13, 8.206981422562397e-14] ERR None
+wedge_pec dev compressed 2567 sec 7.5 MiB 198 cond 1119.4943064368413 res 1.0164184127356577e-15 backend cpu_hmatrix gate True sbe [1.0537718891863118e-13, 8.008234046768428e-14] ERR None
+twobody_pec main dense 2019 sec 5.5 MiB 313 cond 566.9834694953489 res 7.977889544904073e-16 backend cpu gate True sbe [] ERR None
+twobody_pec dev dense 2019 sec 4.5 MiB 313 cond 566.9834694953727 res 7.897775063975728e-16 backend cpu gate True sbe [] ERR None
+twobody_pec main compressed 2019 sec 7.5 MiB 209 cond 566.9834694953784 res 1.0998698720085198e-15 backend cpu_hmatrix gate True sbe [1.1132314280871319e-13, 1.384432491018388e-13] ERR None
+twobody_pec dev compressed 2019 sec 5.4 MiB 196 cond 566.9834694953769 res 9.722234516652057e-16 backend cpu_hmatrix gate True sbe [7.105964952156503e-14, 1.2644962846245303e-13] ERR None
+sliver_pec main dense 1939 sec 5.5 MiB 315 cond 231.18863246041082 res 3.8418848471380425e-15 backend cpu gate True sbe [] ERR None
+sliver_pec dev dense 1939 sec 4.1 MiB 314 cond 231.1886324604117 res 3.8467425051736356e-15 backend cpu gate True sbe [] ERR None
+sliver_pec main compressed 1939 sec 6.8 MiB 176 cond 231.18863246041093 res 3.425945431388674e-15 backend cpu_hmatrix gate True sbe [1.7859076737059592e-13, 1.441553722579362e-13] ERR None
+sliver_pec dev compressed 1939 sec 5.1 MiB 169 cond 231.18863246042218 res 3.5335764783768985e-15 backend cpu_hmatrix gate True sbe [1.5464361923831697e-13, 1.3685650735794642e-13] ERR None
+sheet_pec main dense 1967 sec 11.6 MiB 293 cond 1086.3174195632378 res 8.584610022028686e-16 backend cpu gate True sbe [] ERR None
+sheet_pec dev dense 1967 sec 5.3 MiB 248 cond 1086.317419563154 res 8.77187241691631e-16 backend cpu gate True sbe [] ERR None
+sheet_pec main compressed 1967 sec 8.8 MiB 172 cond 97633.68634737485 res 8.666976847309251e-16 backend cpu_hmatrix gate True sbe [1.6162011388513543e-13, 2.5645999184736195e-13] ERR None
+sheet_pec dev compressed 1967 sec 5.2 MiB 162 cond 97633.68634395977 res 8.7669881240197885e-16 backend cpu_hmatrix gate True sbe [7.338131037211303e-14, 1.0636514355435601e-13] ERR None
+sheet_only main dense 1304 sec 3.3 MiB 163 cond 1587.668284520919 res 1.0571093703279402e-15 backend cpu gate True sbe [] ERR None
+sheet_only dev dense 1304 sec 2.0 MiB 165 cond 1587.6682845209123 res 1.1085242640585968e-15 backend cpu gate True sbe [] ERR None
+sheet_only main compressed 1304 sec 4.4 MiB 144 cond 1587.668284520865 res 6.682910452979045e-16 backend cpu_hmatrix gate True sbe [3.399452693140126e-13, 1.4526599860265297e-13] ERR None
+sheet_only dev compressed 1304 sec 2.9 MiB 142 cond 1587.6682845209061 res 7.53686739552142e-16 backend cpu_hmatrix gate True sbe [3.0394719149954354e-13, 1.4159924768844375e-13] ERR None
+foil2 main dense 4156 sec 15.8 MiB 941 cond 21506.70141388577 res 5.76350414964993e-14 backend cpu gate True sbe [] ERR None
+foil2 dev dense 4156 sec 12.1 MiB 941 cond 21506.70141388574 res 5.591119891421669e-14 backend cpu gate True sbe [] ERR None
+foil2 main compressed 4156 sec 15.6 MiB 362 cond 21506.701414137573 res 3.109600702799031e-14 backend cpu_hmatrix gate True sbe [5.197594776212293e-14, 1.8151011586155843e-14] ERR None
+foil2 dev compressed 4156 sec 13.8 MiB 318 cond 21506.701414121417 res 3.033760630824693e-14 backend cpu_hmatrix gate True sbe [1.5035176650067016e-14, 1.6249568452786107e-15] ERR None
+foil_p2 main dense 5734 sec 25.7 MiB 1706 cond 52953.82363886968 res 2.3605179387029835e-13 backend cpu gate True sbe [] ERR None
+foil_p2 dev dense 5734 sec 23.9 MiB 1707 cond 52953.82363886975 res 2.2265961345378056e-13 backend cpu gate True sbe [] ERR None
+foil_p2 main compressed 5734 sec 21.7 MiB 534 cond 52953.8236475194 res 1.266822972513962e-13 backend cpu_hmatrix gate True sbe [3.7946082369933637e-14, 1.2553233645960503e-14] ERR None
+foil_p2 dev compressed 5734 sec 20.8 MiB 471 cond 52953.82363881349 res 1.2247835144270796e-13 backend cpu_hmatrix gate True sbe [4.505769824460636e-15, 1.1734958611919513e-15] ERR None
+kite_pec_p3 main dense 6966 sec 53.7 MiB 2422 cond 976.5699681180402 res 3.595519942837887e-15 backend cpu gate True sbe [] ERR None
+kite_pec_p3 dev dense 6966 sec 54.4 MiB 2424 cond 976.5699681180402 res 3.570951794658398e-15 backend cpu gate True sbe [] ERR None
+kite_pec_p3 main compressed 6966 sec 30.3 MiB 487 cond 976.5699681184074 res 1.3619984622962703e-15 backend cpu_hmatrix gate True sbe [1.4733020292385443e-13, 9.795764449851385e-14] ERR None
+kite_pec_p3 dev compressed 6966 sec 35.0 MiB 450 cond 976.5699681184119 res 1.3511506411651173e-15 backend cpu_hmatrix gate True sbe [1.5549072583331428e-13, 9.930878434969197e-14] ERR None
+kite_pec_bi main dense 2322 sec 6.3 MiB 402 cond 584.8462126116443 res 7.38150340116985e-16 backend cpu gate True sbe [] ERR None
+kite_pec_bi dev dense 2322 sec 5.1 MiB 401 cond 584.8462126117194 res 7.165619035323175e-16 backend cpu gate True sbe [] ERR None
+kite_pec_bi main compressed 2322 sec 12.9 MiB 197 cond 584.8462126114916 res 7.526695666232594e-16 backend cpu_hmatrix gate True sbe [5.969986272155316e-14, 7.463478851077015e-14] ERR None
+kite_pec_bi dev compressed 2322 sec 8.8 MiB 189 cond 584.8462126114972 res 7.731214889863194e-16 backend cpu_hmatrix gate True sbe [8.794235177455804e-14, 1.2788305034572742e-13] ERR None
+egg_coat_p2 main dense 9590 sec 101.0 MiB 4464 cond 5817838.048271597 res 3.9476768982004636e-12 backend cpu gate False sbe [] ERR None
+egg_coat_p2 dev dense 9590 sec 99.8 MiB 4468 cond 5817838.048271597 res 3.844506774850885e-12 backend cpu gate False sbe [] ERR None
+egg_coat_p2 main compressed 9590 sec 54.0 MiB 815 cond 5817838.0459016785 res 1.5092215281417765e-12 backend cpu_hmatrix gate False sbe [1.162047409278004e-13, 8.578732280986847e-14] ERR None
+egg_coat_p2 dev compressed 9590 sec 53.2 MiB 736 cond 5817838.048812198 res 1.487898722020015e-12 backend cpu_hmatrix gate False sbe [6.197136248914621e-14, 3.878727521696145e-14] ERR None
+BATCH1 DONE

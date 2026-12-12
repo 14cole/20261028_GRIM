@@ -1,0 +1,13 @@
+ell_sym_diel_dev_m0 3400 sec 7.9 MiB 485 cond 10465.005273924697 res 1.4973467594653464e-12 cpu gate True mirror {"VV": [], "HH": []} fact 2.66 ERR None
+ell_sym_dev_m0 3200 sec 9.9 MiB 611 cond 336.4280534805719 res 1.23516691419029e-13 cpu gate True mirror {"VV": [], "HH": []} fact 2.3 ERR None
+ell_sym_diel_dev_m1 3400 sec 5.7 MiB 409 cond 10465.00527392469 res 3.272933838858636e-15 cpu gate True mirror {"VV": [{"reflected_coordinate": "y", "even": 1702, "odd": 1698, "factor_bytes": 92480128, "scaled_defect": 6.81692731204324e-14}], "HH": [{"reflected_coordinate": "y", "even": 1702, "odd": 1698, "factor_bytes": 92480128, "scaled_defect": 6.81692731204324e-14}]} fact 0.92 ERR None
+ell_sym_dev_m1 3200 sec 8.2 MiB 535 cond 336.4280534805751 res 4.149402660944726e-15 cpu gate True mirror {"VV": [{"reflected_coordinate": "y", "even": 1601, "odd": 1599, "factor_bytes": 81920032, "scaled_defect": 3.627667386628539e-14}], "HH": [{"reflected_coordinate": "y", "even": 1601, "odd": 1599, "factor_bytes": 81920032, "scaled_defect": 3.1163957836956635e-14}]} fact 0.82 ERR None
+ell_sym_dev_m1_bi 3200 sec 7.6 MiB 530 cond 336.4280534805751 res 3.964316297774866e-15 cpu gate True mirror {"VV": [{"reflected_coordinate": "y", "even": 1601, "odd": 1599, "factor_bytes": 81920032, "scaled_defect": 3.627667386628539e-14}], "HH": [{"reflected_coordinate": "y", "even": 1601, "odd": 1599, "factor_bytes": 81920032, "scaled_defect": 3.1163957836956635e-14}]} fact 0.81 ERR None
+audit foil2 exit 0
+ell_broken_dev_m0 3200 sec 9.3 MiB 614 cond 336.42805348087455 res 1.2364833402182986e-13 cpu gate True mirror {"VV": [], "HH": []} fact 2.32 ERR None
+ell_sym_dev_m0_bi 3200 sec 9.1 MiB 610 cond 336.4280534805719 res 1.1526998287290626e-13 cpu gate True mirror {"VV": [], "HH": []} fact 2.25 ERR None
+audit trap exit 0
+ell_broken_dev_m1 3200 sec 9.5 MiB 612 cond 336.42805348087455 res 1.2364833402182986e-13 cpu gate True mirror {"VV": [], "HH": []} fact 2.28 ERR None
+audit step exit 0
+ell_sym_main 3200 sec 11.0 MiB 612 cond 336.4280534805714 res 1.2372964272461248e-13 cpu gate True mirror null fact 2.24 ERR None
+BATCHA DONE

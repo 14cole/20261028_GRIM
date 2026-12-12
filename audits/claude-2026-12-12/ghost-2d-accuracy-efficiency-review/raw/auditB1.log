@@ -1,0 +1,5 @@
+{"geo": "twobody_pec.geo", "freq": "4.0", "degree": 1, "dofs": 2019, "full_row_backward_error": 2.3422011929037906e-13, "solution_l2": 2.698383622857345e-12, "field": {"VV": 5.071108547274632e-13, "HH": 1.3830792038368685e-12}}
+{"geo": "wedge_pec.geo", "freq": "6.0", "degree": 1, "dofs": 2567, "full_row_backward_error": 2.6629353490050116e-13, "solution_l2": 3.0226565018771228e-12, "field": {"VV": 8.646885309262814e-13, "HH": 9.892075483729222e-13}}
+{"geo": "sliver_pec.geo", "freq": "3.0", "degree": 1, "dofs": 1939, "full_row_backward_error": 3.3602173599318233e-13, "solution_l2": 3.4088197156430632e-12, "field": {"VV": 2.7060678264408147e-14, "HH": 9.624218642594792e-14}}
+{"geo": "comb_pec.geo", "freq": "3.0", "degree": 1, "dofs": 2316, "full_row_backward_error": 1.1670594231935361e-13, "solution_l2": 9.956354376492156e-12, "field": {"VV": 8.396362091490673e-13, "HH": 4.632220279669822e-13}}
+{"geo": "comb_pec.geo", "freq": "1.2", "degree": 2, "dofs": 2088, "full_row_backward_error": 9.792392444491202e-13, "solution_l2": 1.564358376046716e-11, "field": {"VV": 1.2702680686427703e-12, "HH": 8.017121109084388e-13}}
