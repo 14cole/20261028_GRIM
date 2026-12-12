@@ -248,6 +248,53 @@ class OperatorChecks(unittest.TestCase):
         cls.operator = hm.HMatrixOperator(cls.source, xy, leaf=64)
         cls.b = random_matrix(rng, n, 3)
 
+    def test_random_validation_is_stratified_replayable_and_renewed(self):
+        with patch.object(hm.secrets, 'randbits', side_effect=[101, 102]):
+            h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+            initial = h.sample_rows.copy()
+            size = h.sample_values.nbytes
+            h.rebuild(h.tolerance/10)
+        self.assertFalse(np.array_equal(initial, h.sample_rows))
+        self.assertEqual(h.sample_values.nbytes, size)
+        info = h.evidence
+        self.assertEqual(info['validation_seed'], 102)
+        self.assertEqual(info['sample_leaf_count'], info['sampled_leaf_count'])
+        self.assertEqual(info['uniform_single_row_miss_probability'], 1.-len(initial)/h.n)
+        replay = hm._validation_rows(h.tree, len(initial), np.random.default_rng(102))
+        np.testing.assert_array_equal(replay, h.sample_rows)
+        np.testing.assert_array_equal(h.sample_values, self.matrix[np.ix_(h.order[replay], h.order)])
+
+    def test_capped_validation_spreads_leaf_subset(self):
+        with patch.object(hm, 'SAMPLE_BYTES', 3*16*len(self.xy)):
+            h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        self.assertEqual(h.sample_values.nbytes, 3*16*h.n)
+        self.assertEqual(h.sampled_leaf_count, 3)
+        self.assertTrue(h.evidence['sample_coverage_limited'])
+        leaves = np.flatnonzero(h.tree.left < 0)
+        edges = np.linspace(0, len(leaves), 4, dtype=np.int64)
+        locations = np.searchsorted(h.tree.stop[leaves], h.sample_rows, side='right')
+        self.assertTrue(np.all((edges[:-1] <= locations) & (locations < edges[1:])))
+
+    def test_post_validation_fault_outside_every_checked_row(self):
+        # An exact-row check alone is blind to this fault. Altering one
+        # non-sampled row must also invalidate the factorization.
+        for single in (False, True):
+            h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+            block = max(h.far, key=lambda row: (row.stop-row.start)*row.rank)
+            other = np.flatnonzero(~np.isin(np.arange(block.start, block.stop), h.sample_rows))
+            self.assertTrue(len(other))
+            block.u[other[:1] if single else other] *= 1.1
+            h._validate()  # Control: sampled rows still pass.
+            with self.assertRaisesRegex(hm.HMatrixRejected, 'changed after operator validation'):
+                hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+
+    def test_complete_validation_needs_no_second_query(self):
+        matrix = self.matrix[:32, :32]
+        h = hm.HMatrixOperator(ArrayOracle(matrix), self.xy[:32], leaf=64)
+        self.assertEqual(h.evidence['validation_sampling'], 'all')
+        self.assertEqual(h.evidence['uniform_single_row_miss_probability'], 0.)
+        self.assertEqual(h.fetch_entries, 2*32**2)  # near and one sample pass
+
     def test_forward_transpose_adjoint(self):
         self.assertTrue(self.operator.far)
         for mode, matrix in enumerate((self.matrix, self.matrix.T, self.matrix.conj().T)):

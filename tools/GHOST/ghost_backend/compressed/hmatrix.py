@@ -13,13 +13,15 @@ gain use one full query and, where affordable, a direct thin SVD. The
 hierarchical path does not materialize the complete system for compression.
 
 The approximation is not certified by a deterministic bound. Its error is
-measured: spread leaf clusters contribute exactly evaluated sample rows (every
+measured: stratified random samples contribute exactly evaluated rows (every
 leaf while the sample-storage cap permits), whose
 complete row error ``sum_j |A_ij - H_ij|`` is compared with the operator norm
 after assembly, and the same exact rows check every published solve's
 residual (``hmatrix_factor``).
 """
 import math
+import secrets
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import numpy as np
@@ -904,11 +906,21 @@ def _assemble(oracle, targets):
             growth = max(1., min(3., rank_max/finer)) if finer else 1.5
             previous, finer = int(growth*rank_max) + 8, max(rank_max, 1)
     for target in targets:
-        target.fetch_calls, target.fetch_entries = statistics['queries'], statistics['coefficients']
-        target.shared_query_targets = len(targets)
         target._index()
         target._norms()
         target._validate()
+        target.calibration_error = target.sampled_row_error
+        target.scaled_calibration_error = target.scaled_sampled_row_error
+    # Keep the fit reproducible. Draw the independent acceptance sample only
+    # after compression, reusing the calibration buffers under the same cap.
+    if len(first.sample_rows) < n:
+        _sample(oracle, targets, count, validation=True)
+        for target in targets:
+            target._validate()
+    for target in targets:
+        target.fetch_calls, target.fetch_entries = statistics['queries'], statistics['coefficients']
+        target.shared_query_targets = len(targets)
+        target.far_checksum = target._far_checksum()
         target._evidence(near_entries)
 
 
@@ -924,26 +936,46 @@ def _sample_row_norm(values, checkpoint):
     return result
 
 
-def _sample(oracle, targets, count):
+def _validation_rows(tree, total, rng):
+    """One random row per leaf, thinning by contiguous leaf strata if capped."""
+    leaves = np.flatnonzero(tree.left < 0)
+    # Even under the cap every leaf has a chance. Avoid deterministic gaps
+    # from always selecting the same subset of leaves on large systems.
+    edges = np.linspace(0, len(leaves), min(total, len(leaves))+1, dtype=np.int64)
+    chosen = leaves[rng.integers(edges[:-1], edges[1:])]
+    rows = rng.integers(tree.start[chosen], tree.stop[chosen])
+    n = int(tree.stop[0])
+    if total > len(rows):
+        occupied = np.zeros(n, bool)
+        occupied[rows] = True
+        rows = np.r_[rows, _fresh(occupied, total-len(rows), rng)]
+    return np.sort(rows)
+
+
+def _sample(oracle, targets, count, *, validation=False):
     first = targets[0]
     tree, n = first.tree, first.n
     leaves = np.flatnonzero(tree.left < 0)
-    total = max(SAMPLE_MIN_ROWS, len(leaves))
-    total = max(1, min(total, SAMPLE_BYTES // (16*n), n))
-    # One middle row per leaf when it fits; otherwise a spread leaf subset.
-    middle = ((tree.start[leaves] + tree.stop[leaves])//2).astype(np.int64)
-    middle = middle[_spread(total, len(middle))] if len(middle) > total else middle
-    used = np.zeros(n, bool); used[middle] = True
-    rows = np.sort(np.r_[middle, _fresh(used, total - len(middle), first.rng)]).astype(np.int64)
+    if validation:
+        seed = secrets.randbits(63)
+        rows = _validation_rows(tree, len(first.sample_rows), np.random.default_rng(seed))
+    else:
+        total = max(1, min(max(SAMPLE_MIN_ROWS, len(leaves)), SAMPLE_BYTES // (16*n), n))
+        middle = ((tree.start[leaves] + tree.stop[leaves])//2).astype(np.int64)
+        middle = middle[_spread(total, len(middle))] if len(middle) > total else middle
+        used = np.zeros(n, bool); used[middle] = True
+        rows = np.sort(np.r_[middle, _fresh(used, total - len(middle), first.rng)]).astype(np.int64)
+        seed = None
     covered = len(np.unique(np.searchsorted(tree.stop[leaves], rows, side='right')))
     for target in targets:
-        # Row ids, exact coefficients, tails, norms and measured row errors.
-        target._reserve(16*len(rows)*n + 32*len(rows))
+        if not validation:
+            # Row ids, exact coefficients, tails, norms and measured row errors.
+            target._reserve(16*len(rows)*n + 32*len(rows))
+            target.sample_values = np.empty((len(rows), n), complex)
+            target.sample_tail = np.zeros(len(rows))
         target.sample_rows = rows
+        target.validation_seed = seed
         target.sample_leaf_count, target.sampled_leaf_count = len(leaves), covered
-        # Exact rows in permuted column order; the tail holds dropped-route bounds.
-        target.sample_values = np.empty((len(rows), n), complex)
-        target.sample_tail = np.zeros(len(rows))
     step = max(1, QUERY_ENTRIES // n)
     def part(start, check):
         chunk = rows[start:start + step]
@@ -961,6 +993,8 @@ def _sample(oracle, targets, count):
     _run([lambda check, s=s: part(s, check) for s in starts], store_sample, first.checkpoint)
     for target in targets:
         target.sample_norm = _sample_row_norm(target.sample_values, target.checkpoint) + target.sample_tail
+        if validation:
+            continue  # Keep the original calibration scale for both gates.
         normalized = np.empty(len(rows))
         step = max(1, VALIDATION_CHUNK_BYTES // max(1, 16*n))
         for start in range(0, len(rows), step):
@@ -1055,7 +1089,9 @@ def forecast_storage(coordinates, radius, wavenumber, leaf=None, eta=ETA):
                 inverse_bytes=int(inverse), inverse_peak_bytes=int(inverse + peak), assembly_workspace_bytes=int(workspace),
                 assembly_sample_workspace_bytes=int(sum(sorted(samples_work, reverse=True)[:threads])),
                 adaptive_sample_growth_admitted=True,
-                coefficients=int(near_entries + samples*n + FORECAST_FETCH_RATIO*far_entries),
+                # The validation draw reuses storage but costs another query pass.
+                coefficients=int(near_entries + (2 if samples < n else 1)*samples*n
+                                 + FORECAST_FETCH_RATIO*far_entries),
                 retained_entries=int(near_entries + far_entries), inverse_rank=int(inverse_rank),
                 density_multiplicity=float(density), wavenumber=float(k),
                 sampled=False, samples=0, hmatrix=True)
@@ -1113,6 +1149,17 @@ class HMatrixOperator:
         self.ledger.reserve(count)
         self.bytes += int(count)
 
+    def _far_checksum(self):
+        """Detect unintended changes to either low-rank factor after validation."""
+        checksum = 0
+        for row in self.far:
+            self.checkpoint()
+            # Both factors are C contiguous. Feed buffers directly, without
+            # duplicating the compressed operator or revisiting geometry.
+            checksum = zlib.crc32(row.u, checksum)
+            checksum = zlib.crc32(row.v, checksum)
+        return checksum
+
     def _evidence(self, near_entries):
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
@@ -1126,7 +1173,12 @@ class HMatrixOperator:
             geometry_queries=self.fetch_calls, geometry_coefficients=self.fetch_entries,
             shared_query_targets=self.shared_query_targets,
             near_coefficients=near_entries, coefficient_fraction=self.fetch_entries/float(self.n)**2,
+            calibration_row_error=self.calibration_error, scaled_calibration_row_error=self.scaled_calibration_error,
             sampled_rows=len(self.sample_rows), sampled_row_error=self.sampled_row_error,
+            validation_sampling='all' if self.validation_seed is None else 'stratified_random',
+            validation_seed=self.validation_seed, sampled_row_fraction=len(self.sample_rows)/self.n,
+            uniform_single_row_miss_probability=1.-len(self.sample_rows)/self.n,
+            far_factor_integrity='crc32_before_factorization',
             sample_leaf_count=self.sample_leaf_count, sampled_leaf_count=self.sampled_leaf_count,
             sampled_leaf_fraction=self.sampled_leaf_count/float(self.sample_leaf_count),
             sample_coverage_limited=self.sampled_leaf_count < self.sample_leaf_count,

@@ -250,10 +250,25 @@ its solve.
 
 *Error measurement.* No per-row deterministic bound is claimed. Exactly
 evaluated rows are retained within a 256 MiB coefficient-storage allowance.
-There is one middle row per leaf plus random rows up to at least 64 while
-that allowance permits. When there are too many leaves, a spread subset of
-leaf middle rows is used. Evidence records the total and sampled leaf counts,
-coverage fraction, whether coverage is limited, and retained sample-row bytes.
+A calibration pass uses leaf centers plus seeded extra samples to set the
+scale for compression. The operator must pass the calibration check. A
+second pass reuses the buffers for a fresh random validation sample drawn
+after the fit, including on rebuild. A complete first pass needs no redraw.
+Both passes use at least 64 rows and one per leaf where size and the byte
+cap permit. When capped, the second pass samples one leaf per contiguous
+stratum of leaves. It chooses one uniform row within each selected leaf,
+then fills remaining slots uniformly without replacement. Paired operators
+share the draw. The random check cannot change a successful fit, but it
+can trigger rejection or a tighter rebuild.
+
+Evidence records both calibration errors, the validation seed for replay,
+leaf and row coverage, and the fraction of untested rows. The latter is
+the miss probability for a single uniformly located bad row independent
+of the draw. It does not estimate the probability of an incorrect solve.
+Before factorization the solver verifies a CRC32 of the stored low-rank
+factors against their state at validation. This checks for subsequent
+mutation, including on unsampled rows. It cannot detect an approximation
+error already in those factors. Both samples remain statistical checks.
 After assembly the complete row errors `sum_j |A_ij - H_ij|` of these rows
 must stay below `1e-11 ||A||_inf`; the dimensionless sample-row error must
 also stay below `1e-11 ||R A C||_inf`, otherwise the tile operator is used. Every field solve must then pass the backend's existing
