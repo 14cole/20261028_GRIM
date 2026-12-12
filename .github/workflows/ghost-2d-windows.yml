@@ -1,7 +1,12 @@
-name: GHOST 2D Windows review
+name: GHOST 2D Windows
 on:
   push:
-    branches: [ghost-2d/accuracy-and-efficiency]
+    branches: [main, ghost-2d/accuracy-and-efficiency]
+    paths:
+      - 'tools/GHOST/**'
+      - '.github/workflows/ghost-2d-windows.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'tools/GHOST/**'
       - '.github/workflows/ghost-2d-windows.yml'
@@ -9,6 +14,7 @@ permissions:
   contents: read
 jobs:
   windows:
+    # The review branch already gets a push build. PRs also test the merge commit.
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
