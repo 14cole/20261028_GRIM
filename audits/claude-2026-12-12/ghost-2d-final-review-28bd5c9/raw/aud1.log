@@ -1,0 +1,6 @@
+{"geo": "blob_pec.geo", "freq": "6.0", "degree": 1, "dofs": 4220, "full_row_backward_error": 1.3757296771656675e-13, "solution_l2": 3.834616949834377e-12, "field": {"VV": 2.1833513211986975e-13, "HH": 3.114986989252441e-13}}
+{"geo": "blob_diel.geo", "freq": "1.2", "degree": 1, "dofs": 4798, "full_row_backward_error": 1.4269908626690104e-13, "solution_l2": 2.417181481205414e-11, "field": {"VV": 1.8921588169643673e-12, "HH": 1.6267681042384547e-12}}
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 1.01045574364517e-12, "solution_l2": 2.151153322308244e-10, "field": {"VV": 1.92933822719098e-10, "HH": 2.471111292506498e-10}}
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 1.01045574364517e-12, "solution_l2": 2.151153322308244e-10, "field": {"VV": 1.92933822719098e-10, "HH": 2.471111292506498e-10}}
+{"geo": "kite_diel.geo", "freq": "1.2", "degree": 1, "dofs": 4656, "full_row_backward_error": 1.687451245451223e-13, "solution_l2": 2.3590920708492823e-11, "field": {"VV": 2.5851544447763644e-12, "HH": 1.152724154948573e-12}}
+{"geo": "egg_coat2.geo", "freq": "1.5", "degree": 1, "dofs": 5155, "full_row_backward_error": 3.32886616797495e-13, "solution_l2": 5.45709255716938e-10, "field": {"VV": 1.1876307711699218e-10, "HH": 2.4117864114464713e-10}}

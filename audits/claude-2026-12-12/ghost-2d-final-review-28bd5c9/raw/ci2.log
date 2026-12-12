@@ -1,0 +1,328 @@
+﻿2026-12-12T18:50:27.6702507Z Current runner version: '2.338.2'
+2026-12-12T18:50:27.6728521Z ##[group]Runner Image Provisioner
+2026-12-12T18:50:27.6729334Z Hosted Compute Agent
+2026-12-12T18:50:27.6729898Z Version: 20261207.648
+2026-12-12T18:50:27.6730456Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-12T18:50:27.6731097Z Build Date: 2026-12-07T12:11:09Z
+2026-12-12T18:50:27.6731727Z Worker ID: {21693282-7839-4871-8713-a944e74e54fa}
+2026-12-12T18:50:27.6732334Z Region: eastus
+2026-12-12T18:50:27.6732814Z Cloud: Azure
+2026-12-12T18:50:27.6733273Z ##[endgroup]
+2026-12-12T18:50:27.6734583Z ##[group]Operating System
+2026-12-12T18:50:27.6735208Z Microsoft Windows Server 2022
+2026-12-12T18:50:27.6735750Z 10.0.20348
+2026-12-12T18:50:27.6736197Z Datacenter
+2026-12-12T18:50:27.6736648Z ##[endgroup]
+2026-12-12T18:50:27.6737108Z ##[group]Runner Image
+2026-12-12T18:50:27.6737671Z Image: windows-2022
+2026-12-12T18:50:27.6738165Z Version: 20261207.389.1
+2026-12-12T18:50:27.6739486Z Included Software: https://github.com/actions/runner-images/blob/win22/20261207.389/images/windows/Windows2022-Readme.md
+2026-12-12T18:50:27.6740934Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261207.389
+2026-12-12T18:50:27.6741815Z ##[endgroup]
+2026-12-12T18:50:27.6742869Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T18:50:27.6745427Z Contents: read
+2026-12-12T18:50:27.6745993Z Metadata: read
+2026-12-12T18:50:27.6746507Z ##[endgroup]
+2026-12-12T18:50:27.6749157Z Secret source: Actions
+2026-12-12T18:50:27.6750498Z Cache mode: write
+2026-12-12T18:50:27.6751575Z Prepare workflow directory
+2026-12-12T18:50:27.7178750Z Prepare all required actions
+2026-12-12T18:50:27.7246842Z Getting action download info
+2026-12-12T18:50:27.9684288Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T18:50:28.0944393Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-12T18:50:28.3791439Z Complete job name: windows
+2026-12-12T18:50:28.5343637Z ##[group]Run actions/checkout@v4
+2026-12-12T18:50:28.5344660Z with:
+2026-12-12T18:50:28.5345057Z   persist-credentials: false
+2026-12-12T18:50:28.5345552Z   sparse-checkout: tools/GHOST
+2026-12-12T18:50:28.5346022Z   repository: 14cole/20261028_GRIM
+2026-12-12T18:50:28.5350029Z   token: ***
+2026-12-12T18:50:28.5350414Z   ssh-strict: true
+2026-12-12T18:50:28.5350813Z   ssh-user: git
+2026-12-12T18:50:28.5351184Z   clean: true
+2026-12-12T18:50:28.5351578Z   sparse-checkout-cone-mode: true
+2026-12-12T18:50:28.5352050Z   fetch-depth: 1
+2026-12-12T18:50:28.5352432Z   fetch-tags: false
+2026-12-12T18:50:28.5352892Z   show-progress: true
+2026-12-12T18:50:28.5353296Z   lfs: false
+2026-12-12T18:50:28.5353660Z   submodules: false
+2026-12-12T18:50:28.5354062Z   set-safe-directory: true
+2026-12-12T18:50:28.5354525Z   allow-unsafe-pr-checkout: false
+2026-12-12T18:50:28.5355202Z env:
+2026-12-12T18:50:28.5355581Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:50:28.5356066Z   MKL_NUM_THREADS: 1
+2026-12-12T18:50:28.5356479Z   OMP_NUM_THREADS: 1
+2026-12-12T18:50:28.5356874Z ##[endgroup]
+2026-12-12T18:50:28.6903613Z Syncing repository: 14cole/20261028_GRIM
+2026-12-12T18:50:28.6906915Z ##[group]Getting Git version info
+2026-12-12T18:50:28.6907679Z Working directory is 'D:\a\20261028_GRIM\20261028_GRIM'
+2026-12-12T18:50:28.8207992Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-12T18:50:29.2270335Z git version 2.56.1.windows.2
+2026-12-12T18:50:29.2314299Z ##[endgroup]
+2026-12-12T18:50:29.2335680Z Temporarily overriding HOME='D:\a\_temp\642c82b7-5f2c-440d-993a-12a399958808' before making global git config changes
+2026-12-12T18:50:29.2338588Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T18:50:29.2350602Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\20261028_GRIM\20261028_GRIM
+2026-12-12T18:50:29.2977588Z Deleting the contents of 'D:\a\20261028_GRIM\20261028_GRIM'
+2026-12-12T18:50:29.2983667Z ##[group]Initializing the repository
+2026-12-12T18:50:29.2996255Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\20261028_GRIM\20261028_GRIM
+2026-12-12T18:50:29.3819629Z Initialized empty Git repository in D:/a/20261028_GRIM/20261028_GRIM/.git/
+2026-12-12T18:50:29.3862301Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/14cole/20261028_GRIM
+2026-12-12T18:50:29.4604264Z ##[endgroup]
+2026-12-12T18:50:29.4605810Z ##[group]Disabling automatic garbage collection
+2026-12-12T18:50:29.4619168Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-12T18:50:29.5001272Z ##[endgroup]
+2026-12-12T18:50:29.5003334Z ##[group]Setting up auth
+2026-12-12T18:50:29.5014947Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T18:50:29.5379961Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-12T18:50:31.0084410Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T18:50:31.0400067Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-12T18:50:31.5767168Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T18:50:31.6062936Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-12T18:50:32.1241853Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-12T18:50:32.1551576Z ##[endgroup]
+2026-12-12T18:50:32.1555306Z ##[group]Fetching the repository
+2026-12-12T18:50:32.1566941Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +28bd5c95e40edd122a0d0e3b36525b4e1a695404:refs/remotes/origin/ghost-2d/accuracy-and-efficiency
+2026-12-12T18:50:33.0054292Z From https://github.com/14cole/20261028_GRIM
+2026-12-12T18:50:33.0055149Z  * [new ref]         28bd5c95e40edd122a0d0e3b36525b4e1a695404 -> origin/ghost-2d/accuracy-and-efficiency
+2026-12-12T18:50:33.0084872Z ##[endgroup]
+2026-12-12T18:50:33.0085579Z ##[group]Determining the checkout info
+2026-12-12T18:50:33.0087957Z ##[endgroup]
+2026-12-12T18:50:33.0088455Z ##[group]Setting up sparse checkout
+2026-12-12T18:50:33.0097577Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout set tools/GHOST
+2026-12-12T18:50:33.0511659Z ##[endgroup]
+2026-12-12T18:50:33.0512367Z ##[group]Checking out the ref
+2026-12-12T18:50:33.0513805Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B ghost-2d/accuracy-and-efficiency refs/remotes/origin/ghost-2d/accuracy-and-efficiency
+2026-12-12T18:50:33.8922345Z Switched to a new branch 'ghost-2d/accuracy-and-efficiency'
+2026-12-12T18:50:33.8981751Z branch 'ghost-2d/accuracy-and-efficiency' set up to track 'origin/ghost-2d/accuracy-and-efficiency'.
+2026-12-12T18:50:33.9018807Z ##[endgroup]
+2026-12-12T18:50:33.9457876Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-12T18:50:33.9732826Z 28bd5c95e40edd122a0d0e3b36525b4e1a695404
+2026-12-12T18:50:33.9766579Z ##[group]Removing auth
+2026-12-12T18:50:33.9775385Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T18:50:34.0086367Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-12T18:50:34.5222606Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T18:50:34.5486399Z http.https://github.com/.extraheader
+2026-12-12T18:50:34.5521378Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T18:50:34.5821567Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-12T18:50:35.0686092Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T18:50:35.0977206Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-12T18:50:35.6001030Z ##[endgroup]
+2026-12-12T18:50:35.6397732Z ##[group]Run actions/setup-python@v5
+2026-12-12T18:50:35.6398135Z with:
+2026-12-12T18:50:35.6398325Z   python-version: 3.13
+2026-12-12T18:50:35.6398533Z   architecture: x64
+2026-12-12T18:50:35.6398727Z   check-latest: false
+2026-12-12T18:50:35.6401547Z   token: ***
+2026-12-12T18:50:35.6401749Z   update-environment: true
+2026-12-12T18:50:35.6401991Z   allow-prereleases: false
+2026-12-12T18:50:35.6402198Z   freethreaded: false
+2026-12-12T18:50:35.6402420Z env:
+2026-12-12T18:50:35.6402588Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:50:35.6402817Z   MKL_NUM_THREADS: 1
+2026-12-12T18:50:35.6403039Z   OMP_NUM_THREADS: 1
+2026-12-12T18:50:35.6403218Z ##[endgroup]
+2026-12-12T18:50:35.8035576Z ##[group]Installed versions
+2026-12-12T18:50:35.8152140Z (node:4876) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T18:50:35.8152880Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T18:50:35.8154367Z Successfully set up CPython (3.13.17)
+2026-12-12T18:50:35.8232825Z ##[endgroup]
+2026-12-12T18:50:35.8420952Z ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+2026-12-12T18:50:35.8421620Z [36;1mpython -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2[0m
+2026-12-12T18:50:35.8741159Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T18:50:35.8741694Z env:
+2026-12-12T18:50:35.8741958Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:50:35.8742259Z   MKL_NUM_THREADS: 1
+2026-12-12T18:50:35.8742525Z   OMP_NUM_THREADS: 1
+2026-12-12T18:50:35.8742926Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:50:35.8743608Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-12T18:50:35.8744257Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:50:35.8744825Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:50:35.8745389Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:50:35.8745942Z ##[endgroup]
+2026-12-12T18:50:40.8188681Z Collecting numpy==2.4.6
+2026-12-12T18:50:40.8497823Z   Downloading numpy-2.4.6-cp313-cp313-win_amd64.whl.metadata (6.6 kB)
+2026-12-12T18:50:41.0077941Z Collecting scipy==1.17.1
+2026-12-12T18:50:41.0296067Z   Downloading scipy-1.17.1-cp313-cp313-win_amd64.whl.metadata (60 kB)
+2026-12-12T18:50:41.1506003Z Collecting psutil==7.2.2
+2026-12-12T18:50:41.1556510Z   Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl.metadata (22 kB)
+2026-12-12T18:50:41.1863443Z Downloading numpy-2.4.6-cp313-cp313-win_amd64.whl (12.3 MB)
+2026-12-12T18:50:41.3631340Z    ---------------------------------------- 12.3/12.3 MB 73.3 MB/s  0:00:00
+2026-12-12T18:50:41.3703819Z Downloading scipy-1.17.1-cp313-cp313-win_amd64.whl (36.5 MB)
+2026-12-12T18:50:41.8591327Z    ---------------------------------------- 36.5/36.5 MB 74.7 MB/s  0:00:00
+2026-12-12T18:50:41.8646889Z Downloading psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+2026-12-12T18:50:42.1763437Z Installing collected packages: psutil, numpy, scipy
+2026-12-12T18:51:03.3771807Z 
+2026-12-12T18:51:03.3787654Z Successfully installed numpy-2.4.6 psutil-7.2.2 scipy-1.17.1
+2026-12-12T18:51:03.3806292Z 
+2026-12-12T18:51:03.3809263Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-12T18:51:03.3809981Z [notice] To update, run: python.exe -m pip install --upgrade pip
+2026-12-12T18:51:03.5800099Z ##[group]Run @'
+2026-12-12T18:51:03.5800419Z [36;1m@'[0m
+2026-12-12T18:51:03.5800644Z [36;1mimport hashlib, json, pathlib[0m
+2026-12-12T18:51:03.5801066Z [36;1mfrom ghost_backend.twod.assembly.native import far, library_path[0m
+2026-12-12T18:51:03.5801705Z [36;1mfrom ghost_backend.twod.assembly.native.build import validate_library, REQUIRED_SYMBOLS[0m
+2026-12-12T18:51:03.5802214Z [36;1mdll = library_path('far')[0m
+2026-12-12T18:51:03.5802614Z [36;1mmanifest = json.loads(pathlib.Path('NATIVE_LIBRARIES.json').read_text())[0m
+2026-12-12T18:51:03.5803188Z [36;1mentry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))[0m
+2026-12-12T18:51:03.5803663Z [36;1massert dll.name == 'ghost_far.dll'[0m
+2026-12-12T18:51:03.5804050Z [36;1massert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256'][0m
+2026-12-12T18:51:03.5804476Z [36;1mvalidate_library(dll, REQUIRED_SYMBOLS['far'])[0m
+2026-12-12T18:51:03.5804845Z [36;1massert far.library() is not None[0m
+2026-12-12T18:51:03.5805125Z [36;1mprint('Loaded', dll, entry['sha256'])[0m
+2026-12-12T18:51:03.5805388Z [36;1m'@ | python -[0m
+2026-12-12T18:51:03.5851426Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T18:51:03.5851780Z env:
+2026-12-12T18:51:03.5851966Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:51:03.5852192Z   MKL_NUM_THREADS: 1
+2026-12-12T18:51:03.5852374Z   OMP_NUM_THREADS: 1
+2026-12-12T18:51:03.5852653Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:03.5853114Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-12T18:51:03.5853576Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:03.5853966Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:03.5854354Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:03.5854661Z ##[endgroup]
+2026-12-12T18:51:04.1271914Z Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+2026-12-12T18:51:04.2225680Z ##[group]Run python -m unittest discover -s tests -v
+2026-12-12T18:51:04.2226152Z [36;1mpython -m unittest discover -s tests -v[0m
+2026-12-12T18:51:04.2268741Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T18:51:04.2269085Z env:
+2026-12-12T18:51:04.2269271Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:51:04.2269491Z   MKL_NUM_THREADS: 1
+2026-12-12T18:51:04.2269680Z   OMP_NUM_THREADS: 1
+2026-12-12T18:51:04.2269993Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:04.2270468Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-12T18:51:04.2270915Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:04.2271322Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:04.2271719Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:51:04.2272025Z ##[endgroup]
+2026-12-12T18:51:06.1306181Z test_below_table_discards_partial_tile (test_twod_assembly.NativeComparisons.test_below_table_discards_partial_tile) ... ok
+2026-12-12T18:51:06.2595184Z test_independent_integrals (test_twod_assembly.NativeComparisons.test_independent_integrals) ... ok
+2026-12-12T18:51:06.2819581Z test_native_mask_keeps_inactive_pairs_zero (test_twod_assembly.NativeComparisons.test_native_mask_keeps_inactive_pairs_zero) ... ok
+2026-12-12T18:51:09.5621509Z test_tile_fallback_and_fixed_order (test_twod_assembly.NativeComparisons.test_tile_fallback_and_fixed_order) ... ok
+2026-12-12T18:51:09.5640293Z test_disordered_complex_action_and_cancellation (test_twod_assembly.StreamedChecks.test_disordered_complex_action_and_cancellation) ... ok
+2026-12-12T18:51:09.5675326Z test_column_probes_recover_a_row_missed_by_row_probes (test_twod_compression.AssemblyChecks.test_column_probes_recover_a_row_missed_by_row_probes) ... ok
+2026-12-12T18:51:09.5681192Z test_duplicate_nodes_use_longest_support (test_twod_compression.AssemblyChecks.test_duplicate_nodes_use_longest_support) ... ok
+2026-12-12T18:51:09.5748707Z test_failed_wide_fit_grows_even_near_target (test_twod_compression.AssemblyChecks.test_failed_wide_fit_grows_even_near_target) ... ok
+2026-12-12T18:51:09.6284757Z test_more_short_wide_lists_fit_direct_svd (test_twod_compression.AssemblyChecks.test_more_short_wide_lists_fit_direct_svd) ... ok
+2026-12-12T18:51:09.6441428Z test_paired_adaptive_sampling_reuses_intersections (test_twod_compression.AssemblyChecks.test_paired_adaptive_sampling_reuses_intersections) ... ok
+2026-12-12T18:51:09.6489621Z test_raw_qr_preserves_skeleton (test_twod_compression.AssemblyChecks.test_raw_qr_preserves_skeleton) ... ok
+2026-12-12T18:51:09.6499140Z test_separation_includes_panel_support (test_twod_compression.AssemblyChecks.test_separation_includes_panel_support) ... ok
+2026-12-12T18:51:09.6536711Z test_svd_scaled_far_list_and_fallback (test_twod_compression.AssemblyChecks.test_svd_scaled_far_list_and_fallback) ... ok
+2026-12-12T18:51:09.6755536Z test_wide_admission_is_limited_on_both_sides (test_twod_compression.AssemblyChecks.test_wide_admission_is_limited_on_both_sides) ... ok
+2026-12-12T18:51:09.6779714Z test_direct_qr_rank_tail_and_ownership (test_twod_compression.FactorChecks.test_direct_qr_rank_tail_and_ownership) ... ok
+2026-12-12T18:51:09.6784901Z test_direct_qr_zero_and_rejection (test_twod_compression.FactorChecks.test_direct_qr_zero_and_rejection) ... ok
+2026-12-12T18:51:09.6801854Z test_qr_rank_survives_large_changes_of_units (test_twod_compression.FactorChecks.test_qr_rank_survives_large_changes_of_units) ... ok
+2026-12-12T18:51:28.5075929Z test_cambered_material_interfaces_against_all_dense_rows (test_twod_compression.JunctionChecks.test_cambered_material_interfaces_against_all_dense_rows) ... ok
+2026-12-12T18:51:28.6792791Z test_capped_validation_spreads_leaf_subset (test_twod_compression.OperatorChecks.test_capped_validation_spreads_leaf_subset) ... ok
+2026-12-12T18:51:28.8804845Z test_compact_retry_and_cancellation (test_twod_compression.OperatorChecks.test_compact_retry_and_cancellation) ... ok
+2026-12-12T18:51:28.8860307Z test_complete_validation_needs_no_second_query (test_twod_compression.OperatorChecks.test_complete_validation_needs_no_second_query) ... ok
+2026-12-12T18:51:28.9670077Z test_construction_fault_outside_calibration_rows (test_twod_compression.OperatorChecks.test_construction_fault_outside_calibration_rows) ... ok
+2026-12-12T18:51:28.9890018Z test_forward_transpose_adjoint (test_twod_compression.OperatorChecks.test_forward_transpose_adjoint) ... ok
+2026-12-12T18:51:29.0952138Z test_mixed_inverse_never_requeries_geometry (test_twod_compression.OperatorChecks.test_mixed_inverse_never_requeries_geometry) ... ok
+2026-12-12T18:51:29.1292176Z test_one_partition_across_multiple_projections (test_twod_compression.OperatorChecks.test_one_partition_across_multiple_projections) ... ok
+2026-12-12T18:51:29.3011191Z test_post_validation_fault_outside_every_checked_row (test_twod_compression.OperatorChecks.test_post_validation_fault_outside_every_checked_row) ... ok
+2026-12-12T18:51:29.4104808Z test_qr_workspace_failure_retries_sampling (test_twod_compression.OperatorChecks.test_qr_workspace_failure_retries_sampling) ... ok
+2026-12-12T18:51:29.5699899Z test_random_validation_is_stratified_replayable_and_renewed (test_twod_compression.OperatorChecks.test_random_validation_is_stratified_replayable_and_renewed) ... ok
+2026-12-12T18:51:30.2462897Z test_collision_and_legacy_diagnostics (test_twod_efficiency.BistaticPublication.test_collision_and_legacy_diagnostics) ... ok
+2026-12-12T18:51:30.2827533Z test_compact_diagnostic_order_matches_legacy_rows (test_twod_efficiency.BistaticPublication.test_compact_diagnostic_order_matches_legacy_rows) ... ok
+2026-12-12T18:51:31.0887135Z test_recovery_reuses_verified_cuts_and_rebuilds_damaged_frequency (test_twod_efficiency.BistaticPublication.test_recovery_reuses_verified_cuts_and_rebuilds_damaged_frequency) ... ok
+2026-12-12T18:51:31.1367180Z test_staging_failure_keeps_old_outputs (test_twod_efficiency.BistaticPublication.test_staging_failure_keeps_old_outputs) ... ok
+2026-12-12T18:51:31.1393941Z test_clockwise_loop_and_chord_deviation (test_twod_efficiency.CircularGeometry.test_clockwise_loop_and_chord_deviation) ... ok
+2026-12-12T18:51:31.1427166Z test_last_residual_block_and_zero_columns (test_twod_efficiency.DenseAccuracy.test_last_residual_block_and_zero_columns) ... ok
+2026-12-12T18:51:31.1434996Z test_load_scatter_at_regular_nodes_and_junctions (test_twod_efficiency.DenseAccuracy.test_load_scatter_at_regular_nodes_and_junctions) ... ok
+2026-12-12T18:51:31.1754804Z test_quiet_column_retried_even_when_physical_error_is_small (test_twod_efficiency.DenseAccuracy.test_quiet_column_retried_even_when_physical_error_is_small) ... ok
+2026-12-12T18:51:31.1831633Z test_short_and_long_moments_against_gauss_64 (test_twod_efficiency.DenseAccuracy.test_short_and_long_moments_against_gauss_64) ... ok
+2026-12-12T18:51:31.1842871Z test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+2026-12-12T18:51:31.9259406Z test_failed_pair_allocation_retries_one_system (test_twod_efficiency.MemoryPlan.test_failed_pair_allocation_retries_one_system) ... ok
+2026-12-12T18:51:32.6653087Z test_live_partner_refusal_preserves_fields (test_twod_efficiency.MemoryPlan.test_live_partner_refusal_preserves_fields) ... ok
+2026-12-12T18:51:32.6657962Z test_narrow_batch_must_cover_the_lu_copy_margin (test_twod_efficiency.MemoryPlan.test_narrow_batch_must_cover_the_lu_copy_margin) ... ok
+2026-12-12T18:51:32.6661301Z test_ram_width_reduction (test_twod_efficiency.MemoryPlan.test_ram_width_reduction) ... ok
+2026-12-12T18:51:34.4232365Z test_fused_matches_separate_element_operators (test_twod_efficiency.MixedSystem.test_fused_matches_separate_element_operators) ... ok
+2026-12-12T18:51:35.3696075Z test_per_angle_residual_and_streamed_cuts (test_twod_efficiency.MixedSystem.test_per_angle_residual_and_streamed_cuts) ... ok
+2026-12-12T18:51:41.4667801Z test_airfoil_bistatic_cut_order_symmetry_and_backscatter (test_twod_geometries.GeometryChecks.test_airfoil_bistatic_cut_order_symmetry_and_backscatter) ... ok
+2026-12-12T18:51:50.5156234Z test_cubic_airfoil_directional_phase (test_twod_geometries.GeometryChecks.test_cubic_airfoil_directional_phase) ... ok
+2026-12-12T18:51:51.6204138Z test_mixed_step_rotates_with_illumination (test_twod_geometries.GeometryChecks.test_mixed_step_rotates_with_illumination) ... ok
+2026-12-12T18:51:51.6261269Z test_admission_refusal_and_cancellation_are_not_bypassed (test_twod_mirror.ReflectionChecks.test_admission_refusal_and_cancellation_are_not_bypassed) ... ok
+2026-12-12T18:51:51.6325688Z test_coefficients_override_symmetric_geometry (test_twod_mirror.ReflectionChecks.test_coefficients_override_symmetric_geometry) ... ok
+2026-12-12T18:51:51.6425526Z test_failed_allocation_and_singular_half_release_reservation (test_twod_mirror.ReflectionChecks.test_failed_allocation_and_singular_half_release_reservation) ... ok
+2026-12-12T18:51:51.6536508Z test_failed_condition_and_rhs_rebuild_full_lu (test_twod_mirror.ReflectionChecks.test_failed_condition_and_rhs_rebuild_full_lu) ... ok
+2026-12-12T18:51:51.6641731Z test_full_space_inverse_and_condition_probes (test_twod_mirror.ReflectionChecks.test_full_space_inverse_and_condition_probes) ... ok
+2026-12-12T18:51:51.6710453Z test_full_space_refinement_corrects_projection_error (test_twod_mirror.ReflectionChecks.test_full_space_refinement_corrects_projection_error) ... ok
+2026-12-12T18:51:51.6851343Z test_ineligible_solvers_and_opt_out (test_twod_mirror.ReflectionChecks.test_ineligible_solvers_and_opt_out) ... ok
+2026-12-12T18:51:51.6893864Z test_matching_and_duplicate_interface_points (test_twod_mirror.ReflectionChecks.test_matching_and_duplicate_interface_points) ... ok
+2026-12-12T18:52:03.4087159Z test_real_airfoil_bistatic_with_nonsymmetric_looks (test_twod_mirror.ReflectionChecks.test_real_airfoil_bistatic_with_nonsymmetric_looks) ... ok
+2026-12-12T18:52:03.4088444Z 
+2026-12-12T18:52:03.4088880Z ----------------------------------------------------------------------
+2026-12-12T18:52:03.4089515Z Ran 56 tests in 57.306s
+2026-12-12T18:52:03.4089792Z 
+2026-12-12T18:52:03.4089901Z OK
+2026-12-12T18:52:03.5955489Z ##[group]Run python scripts/benchmark_twod_asymmetric.py foil2 audit
+2026-12-12T18:52:03.5956060Z [36;1mpython scripts/benchmark_twod_asymmetric.py foil2 audit[0m
+2026-12-12T18:52:03.5997236Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-12T18:52:03.5997610Z env:
+2026-12-12T18:52:03.5997797Z   OPENBLAS_NUM_THREADS: 1
+2026-12-12T18:52:03.5998029Z   MKL_NUM_THREADS: 1
+2026-12-12T18:52:03.5998216Z   OMP_NUM_THREADS: 1
+2026-12-12T18:52:03.5998506Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:52:03.5998976Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.13.17\x64/lib/pkgconfig
+2026-12-12T18:52:03.5999423Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:52:03.5999832Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:52:03.6000235Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.13.17\x64
+2026-12-12T18:52:03.6000544Z ##[endgroup]
+2026-12-12T18:52:48.5421998Z {
+2026-12-12T18:52:48.5422472Z   "case": "foil2",
+2026-12-12T18:52:48.5422763Z   "threads": 1,
+2026-12-12T18:52:48.5423027Z   "degree": 1,
+2026-12-12T18:52:48.5423279Z   "dofs": 4162,
+2026-12-12T18:52:48.5423530Z   "checks": [
+2026-12-12T18:52:48.5423789Z     {
+2026-12-12T18:52:48.5424025Z       "rows": 4162,
+2026-12-12T18:52:48.5424325Z       "columns": 48,
+2026-12-12T18:52:48.5424643Z       "physical": 1.1318176974896489e-14,
+2026-12-12T18:52:48.5425055Z       "equilibrated": 1.4471825042963843e-13,
+2026-12-12T18:52:48.5425481Z       "relative_solution_l2": 2.6793911146726054e-11
+2026-12-12T18:52:48.5425869Z     },
+2026-12-12T18:52:48.5426091Z     {
+2026-12-12T18:52:48.5426318Z       "rows": 4162,
+2026-12-12T18:52:48.5426581Z       "columns": 24,
+2026-12-12T18:52:48.5426867Z       "physical": 8.61486025796663e-15,
+2026-12-12T18:52:48.5427241Z       "equilibrated": 1.1770496703762265e-13,
+2026-12-12T18:52:48.5427660Z       "relative_solution_l2": 2.6926202785417568e-11
+2026-12-12T18:52:48.5428051Z     },
+2026-12-12T18:52:48.5428278Z     {
+2026-12-12T18:52:48.5428502Z       "rows": 4162,
+2026-12-12T18:52:48.5428768Z       "columns": 48,
+2026-12-12T18:52:48.5429048Z       "physical": 5.221268717402651e-15,
+2026-12-12T18:52:48.5429428Z       "equilibrated": 4.000398161846002e-14,
+2026-12-12T18:52:48.5429834Z       "relative_solution_l2": 4.181138015108746e-11
+2026-12-12T18:52:48.5430217Z     },
+2026-12-12T18:52:48.5430436Z     {
+2026-12-12T18:52:48.5449400Z       "rows": 4162,
+2026-12-12T18:52:48.5449751Z       "columns": 24,
+2026-12-12T18:52:48.5450066Z       "physical": 4.902390266887618e-15,
+2026-12-12T18:52:48.5450450Z       "equilibrated": 4.338461055742429e-14,
+2026-12-12T18:52:48.5450864Z       "relative_solution_l2": 6.517446190847074e-11
+2026-12-12T18:52:48.5451364Z     }
+2026-12-12T18:52:48.5451637Z   ],
+2026-12-12T18:52:48.5451883Z   "relative_peak_error": {
+2026-12-12T18:52:48.5452238Z     "VV": 6.064033408835443e-13,
+2026-12-12T18:52:48.5452525Z     "HH": 3.810304851018313e-13
+2026-12-12T18:52:48.5452747Z   }
+2026-12-12T18:52:48.5452908Z }
+2026-12-12T18:52:48.7348333Z Post job cleanup.
+2026-12-12T18:52:48.8822257Z (node:7212) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T18:52:48.8823657Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T18:52:48.9121806Z Post job cleanup.
+2026-12-12T18:52:49.1103472Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-12T18:52:49.1381885Z git version 2.56.1.windows.2
+2026-12-12T18:52:49.1456084Z Temporarily overriding HOME='D:\a\_temp\6d4c0922-1b32-4b61-8859-5c613c01a97e' before making global git config changes
+2026-12-12T18:52:49.1457364Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T18:52:49.1469420Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\20261028_GRIM\20261028_GRIM
+2026-12-12T18:52:49.1793124Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T18:52:49.2110676Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-12T18:52:49.7188463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T18:52:49.7491318Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-12T18:52:50.2519712Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T18:52:50.2817917Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-12T18:52:50.7860684Z Cleaning up orphan processes
+2026-12-12T18:52:50.8482495Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

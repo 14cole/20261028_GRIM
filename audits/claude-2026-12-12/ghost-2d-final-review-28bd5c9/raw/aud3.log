@@ -1,0 +1,6 @@
+audit kite3 exit 0
+audit foil2 exit 0
+audit foil3 exit 0
+audit trap2 exit 0
+audit step2 exit 0
+{"geo": "kite_pec.geo", "freq": "12.0", "degree": 1, "dofs": 7886, "full_row_backward_error": 1.6524548893679636e-13, "solution_l2": 2.8171540238670266e-12, "field": {"VV": 1.2186826695063284e-12, "HH": 8.813242819115418e-13}}
