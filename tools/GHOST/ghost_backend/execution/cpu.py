@@ -22,7 +22,7 @@ BATCH_SIZE = 256
 CACHE_BYTES = 64 * 1024 ** 2
 TABLE_BYTES = 32 * 1024 ** 2
 STREAMED_FORMULATIONS = frozenset(("te_robin", "robin", "single_dielectric", "multi_region",
-                                  "sheet", "mixed_sheet_pec", "thin_dielectric_layer"))
+                                  "sheet", "mixed_sheet_pec", "sheet_dielectric", "thin_dielectric_layer"))
 KERNEL_REPORT_KEY = 'cpu_kernel_execution'
 _STATE = ScopedValue("ghost_cpu_execution", default=None)
 # True while a kernel-only state is hidden from a mixed-precision linear solve.

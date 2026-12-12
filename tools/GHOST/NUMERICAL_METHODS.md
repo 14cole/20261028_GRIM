@@ -52,6 +52,35 @@ Open contours, higher orders and compressed monostatic systems retain their
 single-potential formulation. The forecast reports conductor resonance
 protection by backend. Mixed bistatic runs require Dense P1.
 
+### Impedance sheets and solid dielectric bodies in 2D
+
+For disjoint closed TYPE 3 solids and TYPE 1 electric sheets in air, each
+solid carries an exterior combined potential (D + ikS) and one independent
+interior single layer. Each sheet contributes S in TM or D in TE. All
+exterior sources interact. Each solid uses its own interior operator, even
+if several disconnected solids share the same material flag. Transmission
+matches the total field and the normal derivative divided by permeability
+(TM) or permittivity (TE). The sheet impedance enters through its weak mass.
+
+At a sheet endpoint on a dielectric vertex the dielectric density stays
+continuous around the loop. The two sheet lips meet the same interior
+magnetic trace, so the TE magnetic jump is zero there. The TM longitudinal
+current runs parallel to the junction and remains unconstrained. The sheet
+and solid keep distinct basis functions. Coincident endpoints use the
+touching-panel quadrature. The solver assumes no additional line source or
+electrode at the junction.
+
+There is one exterior unknown per mesh node and an extra interior unknown
+per dielectric node. Trace equations and their incident loads are divided
+by half the incident support length. Single-layer trial densities are
+expressed in units of the air wavenumber. Both CPU paths use these same
+normalized equations, including the far-field conversion back to physical
+densities. The dense path fills one system with bounded rectangular queries.
+For the compressed solver the interior coordinates duplicate only body
+nodes. The two backends share coefficient code, so agreement on a fixed
+mesh checks compression. Independent cylindrical modes and mesh refinement
+check the formulation.
+
 ### Excitation and source geometry
 
 For P2 and P3 elements with absolute electrical length and projected phase

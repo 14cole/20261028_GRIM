@@ -20,6 +20,7 @@ from ghost_backend.linalg.workspace import matrix_inf_norm
 from ghost_backend.twod.assembly.mass import add_mass
 from ghost_backend.twod.assembly.session import shared_assembly
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
+from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.thin_layer import (
     ThinLayerDefinition,
     layer_for_mesh,
@@ -1711,7 +1712,7 @@ def _estimate_memory_gb(
     eligible = (not gpu and factorization in ('dense', 'auto') and not hierarchical_default
                 and requested_precision() == 'double' and kind in
                 ('robin', 'te_robin', 'single_dielectric', 'multi_region', 'sheet',
-                 'mixed_sheet_pec', 'thin_dielectric_layer'))
+                 'mixed_sheet_pec', 'sheet_dielectric', 'thin_dielectric_layer'))
     plan = dense_forecast(d, count, batch, assembly, solve,
         extra + count*4096 + retained_worker_bytes(), eligible=eligible,
         submission=submission_planning, execution=activate_memory_plan)
@@ -1750,9 +1751,9 @@ def _has_sheet(infos: 'List[PanelCoupledInfo]') -> 'bool':
     pre-existing sign/normalization issues in the sheet case that produce
     unphysical results.
 
-    The public RCS dispatch routes all-sheet and sheet + pure-PEC geometries
-    to dedicated sheet solvers. It rejects TYPE 1 mixed with an IBC body,
-    dielectric body, or layered coating rather than silently sending that
+    The public RCS dispatch routes all-sheet, sheet + pure PEC, and sheet +
+    solid dielectric geometries to dedicated solvers. It rejects TYPE 1 mixed
+    with an IBC body, layered coating or composite body instead of sending that
     combination through an operator that omits the sheet admittance. For a
     tapered resistance treatment on a conducting body, use TYPE 2 with a
     tapered IBC instead--that path is validated.
@@ -1801,17 +1802,18 @@ def _assert_no_type1_sheet_for_mixed(infos: 'List[PanelCoupledInfo]') -> 'None':
     """Validate TYPE 1 sheet combinations before operator assembly.
 
     Accept all-sheet geometries and sheets combined with pure PEC TYPE 2
-    bodies. Raise ValueError for sheets combined with IBC, dielectric, or
-    layered boundaries."""
+    bodies or homogeneous TYPE 3 solids. Reject other mixtures."""
     if any(info.bc_kind == "thin_layer" for info in infos) and not all(
             info.bc_kind == "thin_layer" for info in infos):
         raise ValueError("Thin dielectric layers currently require an all-layer geometry; coupling to other boundary models is not implemented.")
+    if sheet_dielectric.matches(infos):
+        return
     if _has_sheet(infos) and not _is_all_sheet(infos) and not _is_sheet_plus_pec(infos):
         raise ValueError(
-            "Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / "
+            "Mixed TYPE 1 sheet + (IBC-coated body / composite body / "
             "layered coating) geometries are not currently supported. "
             "Supported options: all-sheet (any number of TYPE 1 sheets, "
-            "each with its own Z_s), or sheet + pure-PEC TYPE 2 body (mixed "
+            "each with its own Z_s), sheet + TYPE 3 solids, or sheet + pure-PEC TYPE 2 body (mixed "
             "sheet+PEC is handled by _solve_mixed_sheet_pec).  For a "
             "tapered resistive treatment on a coated body, use TYPE 2 with "
             "a tapered IBC row -- that's the physically correct model for "
@@ -2091,6 +2093,12 @@ def _dense_formulation_resources(
                 system_dofs = 0
                 storage['analytic_zero'] = True
         operator_matrices = 2
+    elif sheet_dielectric.matches(infos):
+        formulation = "sheet_dielectric"
+        system_dofs = nnodes + len(sheet_dielectric.body_nodes(mesh))
+        operator_matrices = 0
+        storage.update(assembly_operator_entries=0, assembly_direct_destinations=False,
+                       assembly_observer_order=obs_order, assembly_source_order=src_order)
     elif _is_all_sheet(infos):
         formulation = "sheet"
         system_dofs = nnodes
@@ -2657,6 +2665,18 @@ def solve_monostatic_rcs_2d_single_polarization(
         junction_stats["linear_node_count"] = int(len(mesh.nodes))
         junction_stats["linear_element_count"] = int(len(mesh.elements))
         low_frequency_scale = _low_frequency_condition_scale(mesh, k0, coupled_infos)
+
+        if resources['formulation'] == 'sheet_dielectric':
+            junction_treatment = "dielectric_transmission_and_sheet_edge"
+            formulation_label = "2D impedance sheet and dielectric transmission"
+            condition_diagnostics = {} if compute_condition_number else None
+            widths, amplitudes, residuals, _ = sheet_dielectric.solve(
+                mesh, coupled_infos, pol, k0, elevations_arr, condition_diagnostics)
+            _consume_condition_estimate(cond_values, condition_diagnostics, formulation_label,
+                scaled_values=cond_scaled_values, scale=low_frequency_scale)
+            reused_matrix_solve_count += len(elevations)
+            record_samples(widths, _rcs_db_from_sigma(widths), amplitudes, residuals, formulation_label)
+            continue
 
         if _is_all_sheet(coupled_infos):
             formulation_label = (
@@ -3827,6 +3847,9 @@ def solve_bistatic_rcs_2d_single_polarization(
                 observation_angles_deg=obs_arr, condition_diagnostics=condition_diagnostics,
                 _resource_record=resources, per_incidence=True, receive_cut=receive_cut)
             thin_layer_evidence.append(dict(evidence, frequency_ghz=float(freq_ghz), polarization=pol))
+        elif resources['formulation'] == 'sheet_dielectric':
+            sheet_dielectric.solve(mesh, coupled_infos, pol, k0, inc_all_arr, condition_diagnostics,
+                observation_angles=obs_arr, receive_cut=receive_cut)
         elif use_multi_region:
             _solve_multi_region_indirect(
                 mesh, coupled_infos, pol, k0, inc_all_arr,
@@ -3860,7 +3883,7 @@ def solve_bistatic_rcs_2d_single_polarization(
             matrix = rhs_builder = None
         if condition_diagnostics is not None:
             from ghost_backend.twod.formulations.sheet import pec_combination
-            structural = (use_multi_region or use_diel_indirect or
+            structural = (resources['formulation'] == 'sheet_dielectric' or use_multi_region or use_diel_indirect or
                           (use_mixed_sheet and pec_combination(mesh, coupled_infos, pol) is not None))
             _consume_condition_estimate(cond_values, condition_diagnostics, "bistatic system",
                 scaled_values=cond_scaled_values,

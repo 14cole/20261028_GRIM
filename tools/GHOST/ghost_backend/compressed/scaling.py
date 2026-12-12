@@ -12,6 +12,10 @@ def compression_scales(oracle):
     rows, columns = np.ones(n), np.ones(n)
     kind = getattr(oracle, 'kind', None)
     layout = getattr(oracle, 'layout', None)
+    if kind == 'sheet_dielectric':
+        # The mixed formulation normalizes its tests and trial functions
+        # before either backend sees the coefficients.
+        return rows, columns, 'sheet_dielectric_support_v1'
     if kind in ('dielectric', 'robin', 'sheet', 'thin'):
         k = abs(complex(oracle.k0))
     elif layout is not None:
