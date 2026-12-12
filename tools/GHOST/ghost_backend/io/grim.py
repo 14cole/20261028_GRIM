@@ -82,7 +82,8 @@ def _json_safe(value: 'Any') -> 'Any':
     return str(value)
 
 
-def _solver_metadata_json(result: 'Dict[str, Any]') -> 'str':
+def _solver_metadata_json(result: 'Dict[str, Any]', *, incidence=None,
+                          encoded_metadata=None, diagnostic_json=None) -> 'str':
     """Build the stable audit envelope stored alongside every solver export."""
 
     diagnostic_keys = (
@@ -94,7 +95,9 @@ def _solver_metadata_json(result: 'Dict[str, Any]') -> 'str':
     )
     from ghost_backend.twod.samples import sample_column, sorted_samples
     samples = result.get('samples', []) or []
-    if sample_column(samples, 'linear_residual') is not None:
+    if diagnostic_json is not None:
+        diagnostic_rows = ()
+    elif sample_column(samples, 'linear_residual') is not None:
         # Standard compact rows all contain linear_residual. Sort only indices;
         # materialize and encode each diagnostic once, without retaining dicts.
         diagnostic_rows = sorted_samples(samples)
@@ -120,6 +123,8 @@ def _solver_metadata_json(result: 'Dict[str, Any]') -> 'str':
         'metadata': result.get('metadata', {}) or {},
         'sample_diagnostics': None,
     }
+    if incidence is not None:
+        envelope.update(sample_diagnostics_scope='incidence', incidence_angle_deg=float(incidence))
     encoder = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
     def encode(value):
         return encoder.encode(_json_safe(value))
@@ -132,19 +137,28 @@ def _solver_metadata_json(result: 'Dict[str, Any]') -> 'str':
             stream.write(',')
         stream.write(encode(key) + ':')
         if key != 'sample_diagnostics':
-            stream.write(encode(envelope[key]))
+            stream.write(encoded_metadata if key == 'metadata' and encoded_metadata is not None else encode(envelope[key]))
+            continue
+        if diagnostic_json is not None:
+            stream.write(diagnostic_json)
             continue
         stream.write('[')
         for row_index, row in enumerate(diagnostic_rows):
             if row_index:
                 stream.write(',')
-            stream.write(encode(dict(
+            record = dict(
                 frequency_ghz=row.get('frequency_ghz'),
                 theta_inc_deg=row.get('theta_inc_deg'),
                 theta_scat_deg=row.get('theta_scat_deg'),
                 polarization=row.get('polarization', ''),
                 **{key: row[key] for key in diagnostic_keys if key in row},
-            )))
+            )
+            # Native scalar rows need no recursive conversion. Keep the
+            # explicit encoding for extensions and nonfinite diagnostics.
+            try:
+                stream.write(encoder.encode(record))
+            except (TypeError, ValueError):
+                stream.write(encode(record))
         stream.write(']')
     stream.write('}')
     return stream.getvalue()
@@ -193,6 +207,19 @@ def _suffix_for_incidence(theta_inc_deg: 'float') -> 'str':
     value = f'{theta_inc_deg:.6f}'.rstrip('0').rstrip('.')
     value = value.replace('-', 'm').replace('.', 'p')
     return f'inc_{value or "0"}'
+
+
+def incidence_suffixes(angles):
+    """Stable output names in numerical order, including sub-microdegree cuts."""
+    from collections import Counter
+    ordered = sorted(map(float, angles))
+    if not ordered or not all(map(math.isfinite, ordered)) or len(set(ordered)) != len(ordered):
+        raise ValueError('Bistatic output requires distinct finite incidences.')
+    names = [_suffix_for_incidence(value) for value in ordered]
+    counts = Counter(names)
+    return {value: name if counts[name] == 1 else f'{name}_cut{index:06d}'
+            for index, (value, name) in enumerate(zip(ordered, names))}
+
 
 def _freq_value_to_hz(freq_value: 'float', unit: 'str' = 'GHz') -> 'float':
     unit_key = str(unit or 'GHz').strip().lower()
@@ -915,6 +942,7 @@ def _save_grim_npz_batch(
     entries: 'List[tuple[Dict[str, Any], str]]',
     *,
     format_version: 'Optional[int]' = None,
+    metadata_for_cut=None,
 ) -> 'List[str]':
     """Publish a related GRIM collection as one rollback-safe batch.
 
@@ -960,7 +988,10 @@ def _save_grim_npz_batch(
     try:
 
 
-        for payload, target in planned:
+        for index, (payload, target) in enumerate(planned):
+            if metadata_for_cut is not None:
+                # Keep one cut's encoded diagnostics live during staging.
+                payload = dict(payload, solver_metadata_json=metadata_for_cut(index))
             os.makedirs(os.path.dirname(target), exist_ok=True)
             stage_fd, stage = tempfile.mkstemp(
                 prefix=f'.{os.path.basename(target)}.',
@@ -1037,6 +1068,41 @@ def _save_grim_npz_batch(
                     except OSError:
                         pass
 
+
+def _compact_cut_columns(samples):
+    """Extract only standard diagnostic columns, once for the whole sweep."""
+    from ghost_backend.twod.samples import FIELDS, InterleavedSamples, SampleTable, sample_column
+    tables = (samples.first, samples.second) if isinstance(samples, InterleavedSamples) else (samples,)
+    if not all(isinstance(t, SampleTable) and t.fields == FIELDS
+               and set(t.labels) <= {'polarization', 'polarization_internal'}
+               and isinstance(t.labels.get('polarization'), str) for t in tables):
+        return None
+    keys = ('frequency_ghz', 'linear_residual', 'theta_inc_deg', 'theta_scat_deg')
+    columns = {key: sample_column(samples, key) for key in keys}
+    if not all(np.all(np.isfinite(column)) for column in columns.values()):
+        return None  # Preserve the explicit nonfinite encoding.
+    columns['polarization'] = sample_column(samples, 'polarization')
+    return columns
+
+
+def _encode_cut(columns, indices):
+    """Stable frequency/observation sort. Bound temporary dictionaries per encode."""
+    order = np.lexsort((columns['theta_scat_deg'][indices], columns['frequency_ghz'][indices]))
+    selected = indices[order]
+    stream = StringIO()
+    stream.write('[')
+    for start in range(0, len(selected), 512):
+        block = selected[start:start+512]
+        values = (column[block].tolist() for column in columns.values())
+        records = [dict(zip(columns, row)) for row in zip(*values)]
+        if start:
+            stream.write(',')
+        stream.write(json.dumps(records, sort_keys=True, separators=(',', ':'),
+                                ensure_ascii=False, allow_nan=False)[1:-1])
+    stream.write(']')
+    return stream.getvalue()
+
+
 def _group_incidence_samples(samples, channel=''):
     """Group compact rows by incidence with numeric indices, preserving order."""
     from ghost_backend.twod.samples import sample_column, SampleSelection
@@ -1095,11 +1161,14 @@ def export_result_to_grim(
     history: 'str' = '',
     preserve_raw_complex_amplitude: 'bool' = True,
     format_version: 'Optional[int]' = None,
+    *, bistatic_diagnostics=None,
 ) -> 'List[str]':
     """Export a solver result as one monostatic or a batch of bistatic files.
 
     ``format_version`` selects the archive layout (see ``_save_grim_npz``);
     ``None`` consults ``GHOST_GRIM_FORMAT_VERSION`` and defaults to 2.
+    Bistatic diagnostics default to 'incidence' in format 2 and 'all' in
+    format 1. Pass 'all' to repeat the entire diagnostic grid in every cut.
     """
     samples = result.get('samples', []) or []
     if not samples:
@@ -1173,52 +1242,56 @@ def export_result_to_grim(
                 "one GRIM collection."
             )
 
-        rootspec = _ensure_grim_ext(output_path)
-        root_no_ext = rootspec[:-5]
-        batch = []
-        metadata_json = None
-        for inc in sorted(incidence_sets[0]):
-            payload = _build_grid_for_co_solved_samples(
-                {
-                    channel: by_channel_inc[channel][inc]
-                    for channel in ('VV', 'HH')
-                },
-                polarization_mapping,
-                source_path=source_path,
-                history=(history + f' | theta_inc_deg={inc:g}').strip(' |'),
-                preserve_raw_complex_amplitude=preserve_raw_complex_amplitude,
-                **unit_kwargs,
-            )
-            if metadata_json is None:
-                metadata_json = _solver_metadata_json(result)
-            payload['solver_metadata_json'] = metadata_json
-            _stamp_bor_frame_metadata(payload, result)
-            out = f'{root_no_ext}_{_suffix_for_incidence(inc)}.grim'
-            batch.append((payload, out))
-        return _save_grim_npz_batch(batch, format_version=format_version)
+        incidences = incidence_sets[0]
+    else:
+        by_inc = _group_incidence_samples(samples)
+        incidences = by_inc.keys()
 
-    by_inc = _group_incidence_samples(samples)
+    version = _resolve_grim_format_version(format_version)
+    if bistatic_diagnostics is None:
+        bistatic_diagnostics = 'incidence' if version == 2 else 'all'
+    if bistatic_diagnostics not in ('all', 'incidence'):
+        raise ValueError("Bistatic diagnostics must be 'incidence' or 'all'.")
+    suffixes = incidence_suffixes(incidences)
+    root_no_ext = _ensure_grim_ext(output_path)[:-5]
+    metadata_for_cut = None
+    if bistatic_diagnostics == 'all':
+        metadata_json = _solver_metadata_json(result)
+    else:
+        # Group the actual flattened rows, preserving extensions, polarization
+        # labels and tie order. Encode run-level metadata just once.
+        grouped = _group_incidence_samples(samples) if dual_polarized else by_inc
+        if grouped.keys() != suffixes.keys():
+            raise ValueError('Sample and channel incidence grids differ.')
+        columns = _compact_cut_columns(samples)
+        ordered = list(suffixes)
+        shared = json.dumps(_json_safe(result.get('metadata') or {}), sort_keys=True,
+                            separators=(',', ':'), ensure_ascii=False, allow_nan=False)
 
-    rootspec = _ensure_grim_ext(output_path)
-    root_no_ext = rootspec[:-5]
+        def metadata_for_cut(index):
+            angle = ordered[index]
+            rows = grouped[angle]
+            diagnostics = _encode_cut(columns, rows.indices) if columns else None
+            return _solver_metadata_json(dict(result, samples=rows), incidence=angle,
+                                         encoded_metadata=shared, diagnostic_json=diagnostics)
+
     batch = []
-    metadata_json = None
-    for inc in sorted(by_inc.keys()):
-        payload = _build_grid_for_samples(
-            by_inc[inc],
-            pol,
-            source_path=source_path,
-            history=(history + f' | theta_inc_deg={inc:g}').strip(' |'),
-            preserve_raw_complex_amplitude=preserve_raw_complex_amplitude,
-            **unit_kwargs,
-        )
-        if metadata_json is None:
-            metadata_json = _solver_metadata_json(result)
-        payload['solver_metadata_json'] = metadata_json
+    for inc, suffix in suffixes.items():
+        options = dict(source_path=source_path,
+                       history=(history + f' | theta_inc_deg={inc!r}').strip(' |'),
+                       preserve_raw_complex_amplitude=preserve_raw_complex_amplitude,
+                       **unit_kwargs)
+        if dual_polarized:
+            payload = _build_grid_for_co_solved_samples(
+                {channel: by_channel_inc[channel][inc] for channel in ('VV', 'HH')},
+                polarization_mapping, **options)
+        else:
+            payload = _build_grid_for_samples(by_inc[inc], pol, **options)
+        if metadata_for_cut is None:
+            payload['solver_metadata_json'] = metadata_json
         _stamp_bor_frame_metadata(payload, result)
-        out = f'{root_no_ext}_{_suffix_for_incidence(inc)}.grim'
-        batch.append((payload, out))
-    return _save_grim_npz_batch(batch, format_version=format_version)
+        batch.append((payload, f'{root_no_ext}_{suffix}.grim'))
+    return _save_grim_npz_batch(batch, format_version=version, metadata_for_cut=metadata_for_cut)
 
 
 class DecodedGrimArrays(dict):

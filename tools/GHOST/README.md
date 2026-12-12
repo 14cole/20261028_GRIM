@@ -257,6 +257,23 @@ those sums. Windows private committed memory, when available, is reported
 separately from resident RAM. These samples include other concurrent work and
 are not an exclusive allocation peak.
 
+### Reproducing the 2D checks
+
+From `tools/GHOST`, run `python -m unittest discover -s tests -v` for the
+numerical, storage, recovery and export regression tests. Run
+`python studies/surface_waves/curve_convergence.py` to compare cylinder
+amplitude and phase with an analytical solution as the contour is refined.
+
+For a before/after performance comparison, use the same
+`scripts/benchmark_twod.py` in both checkouts. First run
+`python scripts/benchmark_twod.py mixed --save reference.npz` in the
+baseline checkout, then use `--reference` with that file in the revised
+checkout. The script checks all returned complex fields and the existing
+quality gate. Use `--help` for the other cases. Run each trial in a new
+process, keep thread counts and native libraries identical, and report
+median time and peak RSS. Linux RSS includes the process and native
+libraries. Fixed-mesh timings do not establish mesh convergence.
+
 ## Thin-layer and reactive-sheet qualification
 
 Enter thin-layer thickness in the drawing’s geometry units (inches or meters).

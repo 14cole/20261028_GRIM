@@ -22,6 +22,32 @@ Along a closed PEC or impedance contour, a change of impedance flag changes the 
 
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
+### Mixed sheet and PEC systems
+
+Dense P1 on disjoint, consistently oriented closed PEC loops scatters both
+operators into one owned complex system. The conductor source columns carry
+the signed coupling and the mass contribution is independent of orientation.
+Open contours, higher orders and compressed monostatic systems retain their
+single-potential formulation. The forecast reports conductor resonance
+protection by backend. Mixed bistatic runs require Dense P1.
+
+### Excitation and source geometry
+
+For P2 and P3 elements with absolute electrical length and projected phase
+span at most 3 radians, the solver integrates the degree-24 midpoint Taylor
+series against the polynomial bases. The exponential remainder is bounded by
+`1.5**25 / 25!` before rounding. Longer panels use the existing Gauss rule
+and retain its order limit. No polynomial enrichment changes the contour.
+
+For an explicitly known circle or arc, use
+`ghost_backend.twod.curves.circular_arc_pairs` with a signed sweep and either
+`segments` or `max_sagitta` in the input length units. Replace only the
+intended segment's `point_pairs`. Preserve its material-side orientation.
+Check complex fields at a fixed total panel count while refining the curve.
+The reproducible example in `studies/surface_waves/curve_convergence.py`
+compares against an analytic PEC solution. Mesh certification covers the
+supplied segments and cannot bound deviations from a CAD curve.
+
 ## Dense factorization and residual storage
 
 Dense double-precision LU factors the row/column-equilibrated matrix using
@@ -36,6 +62,12 @@ condition gate and mesh certification thresholds are unchanged. This corrects
 scale-dependent early stopping and improves LU robustness without another full
 matrix allocation.
 
+Dense angular reconstruction uses both final tests on each physical RHS,
+including weak columns. A failed column gets a direct solve and both checks
+again before release. The sweep records the largest attempted reconstruction
+error separately from the final accepted errors. Each sample carries the
+residual of its own incident direction, shared over that cut's receivers.
+
 Dense double-precision LU can spool an exclusively owned original matrix to
 temporary disk storage and overwrite its RAM buffer with LU. Every residual
 product still uses every original row; condition scaling is computed before
@@ -45,8 +77,10 @@ the spool into the same buffer after solving. `dense_residual_storage` accepts `
 mesh, including the original/LU storage policy, RHS width, optional paired
 polarization, retained workers and temporary-disk requirement. `auto` keeps
 in-memory residuals when the full forecast fits. Automatic applies its 20%
-headroom target before choosing this storage plan: a memory plan outside that
-target is repriced with disk residuals even if it fits the whole reservation.
+headroom target before choosing this plan. When reducing the batch to at
+least half the requested width brings the RAM plan within target, the planner
+prefers that width. With no usable scratch, any fitting width is considered.
+Otherwise it prices the disk-backed plan.
 The selected per-mesh storage and batch plan survives nested polarization solves
 and cached-forecast repricing. Execution rechecks scratch and live RAM; a missing
 selected disk plan rejects that backend attempt instead of silently spending its
@@ -56,7 +90,11 @@ peak, the solver keeps the widest requested angle batch that fits under that
 peak. Just before writing the original matrix to disk, it checks live RAM and
 shrinks the actual solve batch if necessary. If a single angle no longer fits,
 the attempt stops before writing the spool or modifying the matrix.
-A constrained or disk plan does not retain an optional second TE/TM matrix.
+A disk plan can assemble a useful regional polarization partner when
+verified scratch and the full additional matrix fit the target, including
+any automatic margin. Live admission also reserves solve workspace. A live
+refusal or failed paired allocation retries with a single matrix. A narrowed
+RAM plan skips this optional partner.
 Automatic assembly tiles are capped at 128 in a constrained plan, while the
 forecast retains the conservative original assembly workspace allowance.
 Explicit tile settings remain respected. Every remesh replans; submitting-host

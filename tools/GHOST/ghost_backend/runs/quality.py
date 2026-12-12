@@ -123,6 +123,9 @@ def solver_report_text(metadata):
     lines = ["Numerical evidence (separate from material/Assembly approximation error)"]
     lines.append(str(metadata.get("formulation", "")))
     mesh = metadata.get("mesh_convergence", {})
+    if '2d' in str(metadata.get('formulation', '')).lower() or 'linear_node_count' in metadata:
+        lines.append("Mesh checks compare solutions on the supplied straight segments. "
+                     "For curves, also check complex fields after refining the source contour.")
     manual_mesh = specified_mesh_lines(metadata)
     if manual_mesh:
         lines.extend(manual_mesh)

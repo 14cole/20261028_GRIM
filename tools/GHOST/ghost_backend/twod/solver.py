@@ -2097,7 +2097,16 @@ def _dense_formulation_resources(
     elif _is_sheet_plus_pec(infos):
         formulation = "mixed_sheet_pec"
         system_dofs = nnodes
-        operator_matrices = 3
+        operator_matrices = 1
+        # Report the change in formulation on the candidate mesh before
+        # automatic ranking. Only the eligible dense P1 system adds the
+        # combined potential, scattered directly into the owned matrix.
+        if not sample_compression:
+            from ghost_backend.twod.formulations.sheet import pec_combination
+            storage['conductor_resonance_protection'] = dict(
+                dense=pec_combination(mesh, infos, pol) is not None, compressed=False)
+        storage.update(assembly_operator_entries=0, assembly_direct_destinations=True,
+                       assembly_observer_order=obs_order, assembly_source_order=src_order)
     elif robin_layout is not None:
         from ghost_backend.twod.formulations.regions import storage_resources
         formulation = "multi_region"
@@ -2170,7 +2179,7 @@ def _dense_formulation_resources(
 
 def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
     obs_order=8, src_order=8, solver_method="auto", condition_diagnostics=None,
-    return_density=True, observation_angles_deg=None, project=True):
+    return_density=True, observation_angles_deg=None, project=True, receive_cut=None):
     """Shared multi-region assembly, bounded solves and exterior projection."""
     _normalize_public_2d_solver_method(solver_method)
     from ghost_backend.twod.formulations.regions import (
@@ -2192,7 +2201,7 @@ def _solve_multi_region_indirect(mesh, infos, pol, k0, elevations_deg,
     return _solve_fields(mesh, matrix, k0, elevations_deg,
         lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,
         "multi-region indirect system", density_builder=density, element_mask=mask,
-        observation_angles=observation_angles_deg, order=obs_order,
+        observation_angles=observation_angles_deg, order=obs_order, receive_cut=receive_cut,
         return_density=return_density, project=project, coordinates=dof_coordinates(mesh, layout),
         second_potential='DLP' if double_density is not None else None,
         second_density_builder=double_density,
@@ -2657,18 +2666,17 @@ def solve_monostatic_rcs_2d_single_polarization(
             condition_diagnostics = {} if compute_condition_number else None
             if layer is not None:
                 eps, mu, thickness = layer
-                rcs_lin_vec, amp_vec, sheet_residual, layer_evidence = solve_thin_layer_fields(
+                rcs_lin_vec, amp_vec, residual_vec, layer_evidence = solve_thin_layer_fields(
                     mesh, k0, elevations_arr, pol, eps, mu, thickness,
-                    condition_diagnostics=condition_diagnostics, _resource_record=resources)
+                    condition_diagnostics=condition_diagnostics, _resource_record=resources, per_incidence=True)
                 formulation_label = "2D transmitting thin dielectric layer (normal and tangential polarization)"
                 thin_layer_evidence.append(dict(layer_evidence, frequency_ghz=float(freq_ghz), polarization=pol))
             else:
-                rcs_lin_vec, amp_vec, sheet_residual = sheet_solver(
+                rcs_lin_vec, amp_vec, residual_vec = sheet_solver(
                     mesh=mesh, infos=coupled_infos, k0=k0,
                     elevations_deg=elevations_arr,
                     condition_diagnostics=condition_diagnostics)
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
-            residual_vec = np.full(len(elevations), sheet_residual, dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=1.0,
@@ -2700,13 +2708,12 @@ def solve_monostatic_rcs_2d_single_polarization(
                     "rises sharply; confirm with a neighbouring frequency."
                 )
             condition_diagnostics = {} if compute_condition_number else None
-            rcs_lin_vec, amp_vec, mixed_residual = _solve_mixed_sheet_pec(
+            rcs_lin_vec, amp_vec, residual_vec = _solve_mixed_sheet_pec(
                 mesh=mesh, infos=coupled_infos, pol=pol,
                 k0=k0, elevations_deg=elevations_arr,
                 condition_diagnostics=condition_diagnostics,
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
-            residual_vec = np.full(len(elevations), mixed_residual, dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale if protected else 1.0,
@@ -2764,7 +2771,7 @@ def solve_monostatic_rcs_2d_single_polarization(
                 "arcs, SLP on bounded regions bounded by open interfaces)"
             )
             condition_diagnostics = {} if compute_condition_number else None
-            rcs_lin_vec, amp_vec, multi_residual, _ = _solve_multi_region_indirect(
+            rcs_lin_vec, amp_vec, residual_vec, _ = _solve_multi_region_indirect(
                 mesh=mesh,
                 infos=coupled_infos,
                 pol=pol,
@@ -2775,7 +2782,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 return_density=False,
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
-            residual_vec = np.full(len(elevations), multi_residual, dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale,
@@ -2791,7 +2797,7 @@ def solve_monostatic_rcs_2d_single_polarization(
         if use_dielectric_indirect:
             formulation_label = "2D combined-potential two-density dielectric formulation"
             condition_diagnostics = {} if compute_condition_number else None
-            rcs_lin_vec, amp_vec, diel_residual = _solve_dielectric_indirect(
+            rcs_lin_vec, amp_vec, residual_vec = _solve_dielectric_indirect(
                 mesh=mesh,
                 infos=coupled_infos,
                 pol=pol,
@@ -2800,7 +2806,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 condition_diagnostics=condition_diagnostics,
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
-            residual_vec = np.full(len(elevations), diel_residual, dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale,
@@ -2823,7 +2828,7 @@ def solve_monostatic_rcs_2d_single_polarization(
             if combined_robin:
                 formulation_label = "2D closed Robin combined-potential formulation"
             condition_diagnostics = {} if compute_condition_number else None
-            rcs_lin_vec, amp_vec, robin_residual = _solve_robin_bie(
+            rcs_lin_vec, amp_vec, residual_vec = _solve_robin_bie(
                 mesh=mesh,
                 infos=coupled_infos,
                 pol=pol,
@@ -2833,7 +2838,6 @@ def solve_monostatic_rcs_2d_single_polarization(
                 operator_cache=shared_operator_cache,
             )
             rcs_db_vec = _rcs_db_from_sigma(rcs_lin_vec)
-            residual_vec = np.full(len(elevations), robin_residual, dtype=float)
             _consume_condition_estimate(
                 cond_values, condition_diagnostics, formulation_label,
                 scaled_values=cond_scaled_values, scale=low_frequency_scale if combined_robin else 1.0,
@@ -3801,17 +3805,30 @@ def solve_bistatic_rcs_2d_single_polarization(
             samples = sample_buffer(len(frequencies) * len(inc_angles) * len(obs_angles))
         inc_all_arr = np.asarray(inc_angles, dtype=float)
         condition_diagnostics = {} if compute_condition_number else None
+
+        def receive_cut(index, amplitude, residual):
+            nonlocal done_steps
+            check_abort()
+            inc_deg = inc_angles[index]
+            widths = _rcs_sigma_from_amp(amplitude, k0)
+            residual_values.append(float(residual))
+            append_bistatic_cut(samples, freq_ghz, inc_deg, obs_arr, widths,
+                                _rcs_db_from_sigma(widths), amplitude, float(residual))
+            done_steps += 1
+            emit_progress(f"Bistatic {freq_ghz:g} GHz inc={inc_deg:g} deg")
+
         if layer is not None:
             eps, mu, thickness = layer
-            _, batch_amp, residual, evidence = solve_thin_layer_fields(
+            _, _, _, evidence = solve_thin_layer_fields(
                 mesh, k0, inc_all_arr, pol, eps, mu, thickness,
-                observation_angles_deg=obs_arr, condition_diagnostics=condition_diagnostics, _resource_record=resources)
+                observation_angles_deg=obs_arr, condition_diagnostics=condition_diagnostics,
+                _resource_record=resources, per_incidence=True, receive_cut=receive_cut)
             thin_layer_evidence.append(dict(evidence, frequency_ghz=float(freq_ghz), polarization=pol))
         elif use_multi_region:
-            _, batch_amp, residual, _ = _solve_multi_region_indirect(
+            _solve_multi_region_indirect(
                 mesh, coupled_infos, pol, k0, inc_all_arr,
                 condition_diagnostics=condition_diagnostics, return_density=False,
-                observation_angles_deg=obs_arr)
+                observation_angles_deg=obs_arr, receive_cut=receive_cut)
         else:
             sheet_fields = {}
             if use_sheet or use_mixed_sheet:
@@ -3834,11 +3851,10 @@ def solve_bistatic_rcs_2d_single_polarization(
             combined = (dict(second_potential='SLP',
                 second_density_builder=lambda solution: 1j*k0*solution[:len(mesh.nodes)])
                 if use_diel_indirect else sheet_fields)
-            _, batch_amp, residual, _ = _solve_fields(mesh, matrix, k0, inc_all_arr,
+            _solve_fields(mesh, matrix, k0, inc_all_arr,
                 rhs_builder, condition_diagnostics, "bistatic " + pol + " system",
-                potential=potential, observation_angles=obs_arr, **combined)
+                potential=potential, observation_angles=obs_arr, receive_cut=receive_cut, **combined)
             matrix = rhs_builder = None
-        batch_residuals = np.full(inc_all_arr.size, residual)
         if condition_diagnostics is not None:
             from ghost_backend.twod.formulations.sheet import pec_combination
             structural = (use_multi_region or use_diel_indirect or
@@ -3847,20 +3863,6 @@ def solve_bistatic_rcs_2d_single_polarization(
                 scaled_values=cond_scaled_values,
                 scale=_low_frequency_condition_scale(mesh, k0, coupled_infos) if structural else 1.0)
             frequency_condition_recorded = True
-        batch_rcs_lin = _rcs_sigma_from_amp(batch_amp, k0)
-        batch_rcs_db = _rcs_db_from_sigma(batch_rcs_lin)
-
-        for inc_index, inc_deg in enumerate(inc_angles):
-            check_abort()
-            residual_local = float(batch_residuals[inc_index])
-            amp = batch_amp[inc_index, :]
-            rcs_lin = batch_rcs_lin[inc_index, :]
-            rcs_db = batch_rcs_db[inc_index, :]
-            residual_values.append(float(residual_local))
-            append_bistatic_cut(samples, freq_ghz, inc_deg, obs_arr, rcs_lin, rcs_db, amp, residual_local)
-
-            done_steps += 1
-            emit_progress(f"Bistatic {freq_ghz:g} GHz inc={inc_deg:g} deg")
 
         if compute_condition_number and not frequency_condition_recorded:
             raise RuntimeError(

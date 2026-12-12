@@ -362,6 +362,23 @@ and **Export Last Result**. Missing frequencies stay missing, and a partial
 export is marked as partial in its metadata. Recovery does not start or
 resume a solve; Start Run always starts a new run.
 
+Bistatic solves store one receiver cut at a time from each incident batch.
+Distinct angles that round to the same six-decimal filename get a stable
+`_cutNNNNNN` suffix in numerical order. Other filenames stay unchanged.
+The exact incident angle is in each cut's history. Format 2 writes that
+cut's diagnostics and the run summary, with `sample_diagnostics_scope` set
+to `incidence` and `incidence_angle_deg` in the metadata envelope. Call
+`export_result_to_grim(..., bistatic_diagnostics='all')` for the full table in
+each cut. Format 1 defaults to the full table.
+
+The standard 2D format-2 bistatic writer indexes verified completed cuts
+by SHA-256 and checkpoint identity. Final export uses private copies of
+matching cuts, updates the output history and source, and joins diagnostics
+for each incidence independently. A missing or stale cut triggers rebuilding
+that frequency from its verified checkpoint. Previous recovery folders,
+custom writers and format 1 continue through the regular checkpoint reader.
+The checks detect damaged local recovery data. Use trusted run directories.
+
 Final `.grim` export joins frequency planes incrementally and includes the
 captured input files for provenance. It does not assemble the entire field
 grid in memory. Successful complete exports are verified before publication

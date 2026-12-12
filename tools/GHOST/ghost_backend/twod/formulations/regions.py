@@ -456,9 +456,17 @@ def assemble_system(mesh, infos, pol, obs_order=8, src_order=8):
         # a single operator, and a conductor's TM system cannot be derived from
         # the TE one. Both share every kernel evaluation instead: measured 1.2x
         # (PEC) to 1.6x (impedance, mixed, coated core) on the co-polarized solve.
-        (matrix, layout), partner = assemble_pair(mesh, infos, obs_order, src_order, te_layout)
-        session.save(key, pol, partner)
-        return matrix, layout
+        try:
+            (matrix, layout), partner = assemble_pair(mesh, infos, obs_order, src_order, te_layout)
+        except MemoryError:
+            # A peer may allocate after admission. Drop the optional plan
+            # and leave the exception scope before retrying a single system
+            # so the traceback cannot pin the failed pair's buffers.
+            session.pending = None
+            session.pair_dense = pair(te_layout['n_dof'], False)
+        else:
+            session.save(key, pol, partner)
+            return matrix, layout
     matrix, layout = assemble_multi(mesh, infos, pol, obs_order, src_order)
     if session is not None and obs_order == src_order:
         session.save(key, pol, (matrix, layout))

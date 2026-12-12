@@ -123,17 +123,20 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
     chosen = 'disk' if eligible and scratch_ok and (storage == 'disk' or carried) else 'memory'
     phases, peak = price(chosen, batch)
     initial_peak = price('memory', original_batch)[1]
-    if eligible and target is not None and peak > target and storage != 'memory' and scratch_ok:
-        chosen = 'disk'
+    if eligible and target is not None and peak > target and storage == 'auto' and not carried:
+        # Avoid spooling when a modest reduction keeps both matrices in RAM.
+        # With no scratch, take any fitting width before refusing admission.
+        affordable = _affordable_width(batch, phases['solve'], target, d)
+        if phases['assembly'] <= target and affordable >= (math.ceil(batch/2) if scratch_ok else 1):
+            batch = affordable
+        elif scratch_ok:
+            chosen = 'disk'
         phases, peak = price(chosen, batch)
-        if phases['assembly'] > target:
-            # Narrowing RHS work cannot reduce the independent assembly peak.
-            batch = max(1, _affordable_width(batch, phases['solve'], phases['assembly'], d))
-            phases, peak = price(chosen, batch)
-        else:
-            while peak > target and batch > 1:
-                batch = max(1, min(64, batch//2))
-                phases, peak = price(chosen, batch)
+    if chosen == 'disk' and peak > target:
+        # Every additional batch must reread the original. Use the widest
+        # width within the target or the irreducible assembly peak.
+        batch = max(1, _affordable_width(batch, phases['solve'], max(target, phases['assembly']), d))
+        phases, peak = price(chosen, batch)
     constrained = bool(carried) or target is not None and initial_peak > target
     return dict(model=MODEL, system_dofs=d, matrix_bytes=matrix,
         peak_bytes=int(math.ceil(peak)), phase_bytes={k:int(v) for k,v in phases.items()},
@@ -152,7 +155,8 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
         selected_plan_carried=bool(carried),
         memory_recovery=constrained, assembly_tile=128 if constrained and eligible else 0,
         paired_assembly=False, partner_matrix_bytes=0,
-        allow_optional_partner=not constrained and chosen == 'memory',
+        allow_optional_partner=((chosen == 'memory' and not constrained and storage != 'disk')
+                                or (chosen == 'disk' and peak + matrix <= target)),
         forecast_is_hard_limit=False)
 
 
@@ -164,7 +168,7 @@ def pair(dofs, allowed):
     allowed = bool(allowed and plan['allow_optional_partner'])
     previous = plan['partner_matrix_bytes']
     target = plan.get('selection_target_bytes')
-    if plan.get('selection_margin_fraction', 0.) and target is not None:
+    if target is not None:
         allowed = allowed and plan['peak_bytes']-previous+plan['matrix_bytes'] <= target
     partner = plan['matrix_bytes'] if allowed else 0
     plan['phase_bytes'] = {k:v-previous+partner for k,v in plan['phase_bytes'].items()}
@@ -187,7 +191,7 @@ def admit_regional_matrices(dofs, count=1):
     from ghost_backend.execution.options import automatic_policy_requested
     from ghost_backend.execution.selection import dense_retry_active
     recovery = dense_retry_active()
-    plan = current(dofs) if not recovery and automatic_policy_requested() else None
+    plan = current(dofs) if not recovery and (automatic_policy_requested() or count > 1) else None
     ordinary_spool = plan is not None and plan['residual_storage'] == 'disk'
     if not recovery and not ordinary_spool:
         return
@@ -201,12 +205,14 @@ def admit_regional_matrices(dofs, count=1):
                'New regional Dense recovery matrix allocation')
 
     def check(anticipate_spool):
-        ledger.require_additional(matrix_bytes, context, include_priced_baseline=True)
+        # The optional partner must not crowd out the admitted solve batch.
+        extra = factor_workspace(dofs) if ordinary_spool and count > 1 else 0
+        ledger.require_additional(matrix_bytes + extra, context, include_priced_baseline=True)
         if ordinary_spool and not ledger.shared_process:
             # Trim early if the final spool would lack room even at one RHS.
             # Assembly may release temporary pages. After trim, only refuse an
             # actual matrix allocation here; the final gate prices the spool.
-            needed = matrix_bytes + (factor_workspace(dofs, width=1) if anticipate_spool else 0)
+            needed = matrix_bytes + (extra or (factor_workspace(dofs, width=1) if anticipate_spool else 0))
             available = _spool_headroom(0)
             # A peer can enrol while the OS is sampling the resident process.
             if needed > available and not ledger.shared_process:

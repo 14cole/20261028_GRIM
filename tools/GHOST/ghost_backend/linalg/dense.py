@@ -320,6 +320,34 @@ class DenseFactor:
             x = timed_stage('rhs_solve')(self._solve_lu)(b)
         return (x, None) if return_residual else x
 
+    def backward_errors_by_column(self, x, b, r):
+        """Both dense release metrics, using an existing physical residual."""
+        physical = np.empty(b.shape[1])
+        scaled = np.empty_like(physical)
+        scaling = self._condition_scaling
+        for block in _residual_column_blocks(b):
+            candidate, rhs_block, residual = x[:, block], b[:, block], r[:, block]
+            ri = np.max(np.abs(residual), axis=0)
+            den = self.matrix_inf * np.max(np.abs(candidate), axis=0) + np.max(np.abs(rhs_block), axis=0)
+            errors = np.divide(ri, den, out=np.zeros_like(ri), where=den > 0)
+            errors[(den <= 0) & (ri > 0)] = np.inf
+            # A nonfinite candidate makes ri and den NaN: neither comparison
+            # above holds, and the column would be reported as exact.  A zero
+            # RHS with a zero solution (ri = den = 0) stays a valid 0.
+            errors[~(np.isfinite(ri) & np.isfinite(den))] = np.inf
+            physical[block] = errors
+            values = errors
+            if scaling is not None:
+                rows, columns, norm_a = scaling
+                numerator = np.sum(abs(residual)/rows[:, None], axis=0)
+                denominator = (norm_a*np.sum(abs(candidate)*columns[:, None], axis=0)
+                               + np.sum(abs(rhs_block)/rows[:, None], axis=0))
+                values = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
+                values[(denominator <= 0) & (numerator > 0)] = np.inf
+                values[~(np.isfinite(numerator) & np.isfinite(denominator))] = np.inf
+            scaled[block] = values
+        return physical, scaled
+
     @_timed_factor_work
     @timed_stage('linear_solve')
     def solve(self, rhs):
@@ -335,44 +363,14 @@ class DenseFactor:
             raise ValueError('Nonfinite RHS')
         x, inner_residual = self._apply_inverse(b, return_residual=True)
         if inner_residual is not None:
-
-
             np.negative(inner_residual, out=inner_residual)
             self.event['residual_products_reused'] = self.event.get('residual_products_reused', 0) + 1
-        scaling = self._condition_scaling
-        # Reuse the bounded equilibration pass and its 1-norm. The physical
-        # infinity-norm gate remains authoritative alongside this scaled gate.
-        def block_errors(candidate, residual, rhs_block):
-            ri = np.max(np.abs(residual), axis=0)
-            den = self.matrix_inf * np.max(np.abs(candidate), axis=0) + np.max(np.abs(rhs_block), axis=0)
-            errors = np.divide(ri, den, out=np.zeros_like(ri), where=den > 0)
-            errors[(den <= 0) & (ri > 0)] = np.inf
-            # A nonfinite candidate makes ri and den NaN: neither comparison
-            # above holds, and the column would be reported as exact.  A zero
-            # RHS with a zero solution (ri = den = 0) stays a valid 0.
-            errors[~(np.isfinite(ri) & np.isfinite(den))] = np.inf
-            physical = float(np.max(errors))
-            scaled = physical
-            if scaling is not None:
-                rows, columns, norm_a = scaling
-                numerator = np.sum(abs(residual)/rows[:, None], axis=0)
-                denominator = (norm_a*np.sum(abs(candidate)*columns[:, None], axis=0)
-                               + np.sum(abs(rhs_block)/rows[:, None], axis=0))
-                values = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
-                values[(denominator <= 0) & (numerator > 0)] = np.inf
-                values[~(np.isfinite(numerator) & np.isfinite(denominator))] = np.inf
-                scaled = float(np.max(values))
-            return physical, scaled
 
         def metrics(candidate, residual=None):
             if residual is None:
                 residual = self.a @ candidate - b
-            physical = scaled = 0.
-            for block in _residual_column_blocks(b):
-                block_physical, block_scaled = block_errors(candidate[:, block], residual[:, block], b[:, block])
-                physical = max(physical, block_physical)
-                scaled = max(scaled, block_scaled)
-            return residual, physical, scaled
+            physical, scaled = self.backward_errors_by_column(candidate, b, residual)
+            return residual, float(np.max(physical)), float(np.max(scaled))
 
         residual, error, scaled_error = metrics(x, inner_residual)
         inner_residual = None

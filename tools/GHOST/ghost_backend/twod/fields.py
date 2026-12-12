@@ -14,7 +14,7 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
                  potential='SLP', density_builder=None, observation_angles=None,
                  element_mask=None, order=8, return_density=False, project=True,
                  second_potential=None, coordinates=None, second_density_builder=None, adaptive_routes=None,
-                 second_element_mask=None):
+                 second_element_mask=None, receive_cut=None):
     import ghost_backend.twod.solver as rcs
     angles = np.asarray(angles, dtype=float).reshape(-1)
     observations = angles if observation_angles is None else np.asarray(observation_angles, float).reshape(-1)
@@ -68,9 +68,16 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     try:
         # A disk-backed factor may have narrowed the batch at its live RAM check.
         batch_size = len(angles) if gpu else configured_batch_size()
-        amplitude = np.zeros(len(angles) if observation_angles is None else (len(angles), len(observations)), complex)
+        # A cut consumer owns the output rows. Retain just the active
+        # projection batch and never materialize a second full receiver grid.
+        amplitude = None
+        if receive_cut is None:
+            shape = len(angles) if observation_angles is None else (len(angles), len(observations))
+            amplitude = np.zeros(shape, complex)
+        elif not project or observation_angles is None:
+            raise ValueError('A cut consumer requires bistatic projection.')
         densities = np.empty((len(mesh.nodes), len(angles)), complex) if return_density else None
-        max_residual = 0.0
+        residuals = np.empty(len(angles), dtype=float)
         from ghost_backend.linalg.sweep import (
             SweepBasis,
             solve as solve_sweep,
@@ -94,7 +101,7 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
                 solution = solve_sweep(factor, rhs, sweep_basis,
                     hint=session.compression_hint if session is not None else None)
                 relative = factor.relative_residual
-            max_residual = max(max_residual, float(np.max(relative)))
+            residuals[start:stop] = relative
             density = solution[:len(mesh.nodes)] if density_builder is None else density_builder(solution)
             from ghost_backend.twod.adaptivity import observe
             observe(mesh, solution, density, adaptive_routes)
@@ -112,16 +119,22 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
                     field += rcs._farfield_linear_density_many(mesh, second_density, k0, obs,
                         second_potential, projection=projection, order=order, element_mask=second_element_mask,
                         prepared_projection=projection_plan)
-                amplitude[start:stop] = field
+                if receive_cut is None:
+                    amplitude[start:stop] = field
+                else:
+                    for index in range(start, stop):
+                        receive_cut(index, field[index-start], residuals[index])
+                # A second density can be a view pinning the previous solution.
+                field = second_density = None
             if loads is not None:
                 loads.pop('latest', None)
             if state is not None:
                 state.checkpoint(stop, len(angles))
 
-
             solution = density = rhs = None
         completed = True
-        return rcs._rcs_sigma_from_amp(amplitude, k0), amplitude, max_residual, densities
+        widths = rcs._rcs_sigma_from_amp(amplitude, k0) if amplitude is not None else None
+        return widths, amplitude, residuals, densities
     finally:
         if loads is not None:
             loads.pop('latest', None)

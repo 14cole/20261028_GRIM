@@ -379,8 +379,12 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
     zero = np.all(rhs == 0, axis=0)
     result[:, zero] = 0
     residual = factor.a @ result - rhs
-    sampled = None
-    if hasattr(factor, 'reconstruction_errors'):
+    sampled = scaled = None
+    if hasattr(factor, 'backward_errors_by_column'):
+        # A small error on the QR basis does not bound each reconstructed RHS.
+        physical, scaled = factor.backward_errors_by_column(result, rhs, residual)
+        errors = np.maximum(physical, scaled)
+    elif hasattr(factor, 'reconstruction_errors'):
         errors, sampled = factor.reconstruction_errors(result, rhs, residual)
     else:
         errors = _physical_errors(factor, result, rhs, residual)
@@ -418,7 +422,12 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
         failed_residual = factor.a @ failed_solution - failed_rhs
         result[:, failed] = failed_solution
         residual[:, failed] = failed_residual
-        errors[failed] = _physical_errors(factor, failed_solution, failed_rhs, failed_residual)
+        if scaled is not None:
+            physical[failed], scaled[failed] = factor.backward_errors_by_column(
+                failed_solution, failed_rhs, failed_residual)
+            errors = np.maximum(physical, scaled)
+        else:
+            errors[failed] = _physical_errors(factor, failed_solution, failed_rhs, failed_residual)
         del failed_rhs, failed_solution, failed_residual
     if not np.all(np.isfinite(errors)) or np.max(errors) > DENSE_LINEAR_BACKWARD_ERROR_MAX:
         raise RuntimeError('Recovered sweep failed the original-matrix backward-error check.')
@@ -438,6 +447,12 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
     else:
         rhs_norm = np.linalg.norm(rhs, axis=0)
         factor.relative_residual = np.linalg.norm(residual, axis=0)/np.where(rhs_norm <= EPS, 1., rhs_norm)
+    if scaled is not None:
+        factor.event['max_equilibrated_backward_error'] = max(
+            factor.event.get('max_equilibrated_backward_error', 0.), float(np.max(scaled)))
+        if factor.diagnostics is not None:
+            factor.diagnostics['linear_equilibrated_backward_error'] = factor.event['max_equilibrated_backward_error']
+        errors = physical
     factor.event['max_backward_error'] = max(factor.event['max_backward_error'], float(np.max(errors)))
     factor.event['max_relative_residual'] = max(factor.event['max_relative_residual'], float(np.max(factor.relative_residual)))
     if factor.diagnostics is not None:

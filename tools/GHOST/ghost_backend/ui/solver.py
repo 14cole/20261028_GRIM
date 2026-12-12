@@ -53,7 +53,7 @@ from ghost_backend.geometry.io import (
 )
 from ghost_backend.io.grim import (
     _ensure_grim_ext,
-    _suffix_for_incidence,
+    incidence_suffixes,
 )
 from ghost_backend.twod.solver import (
     solve_monostatic_rcs_2d_certified,
@@ -116,10 +116,7 @@ def _planned_export_paths(
     if not incidence_values:
         raise ValueError("The bistatic result has no finite incidence angles.")
     root_no_ext = root[:-5]
-    return [
-        f"{root_no_ext}_{_suffix_for_incidence(value)}.grim"
-        for value in incidence_values
-    ]
+    return [f"{root_no_ext}_{suffix}.grim" for suffix in incidence_suffixes(incidence_values).values()]
 
 
 def _result_sample_counts(result: 'Dict[str, Any]', axes=None) -> 'Dict[str, int]':

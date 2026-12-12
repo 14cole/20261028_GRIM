@@ -4,6 +4,7 @@ Endpoints are always the first two local nodes. Interior nodes belong to one
 element, so enrichment never joins distinct material interfaces at a junction.
 """
 from functools import lru_cache
+from math import factorial
 import numpy as np
 from ghost_backend.execution.options import option
 
@@ -94,6 +95,44 @@ def integral_bounds(element):
     return element.length * np.sum(abs(c) / np.arange(1, len(c) + 1)[:, None], axis=0)
 
 
+@lru_cache(maxsize=2)
+def _integrated_series(degree):
+    """Real coefficients of exp(i*u*x) integrated against the left bases.
+
+    On [-1,1], the other endpoint/interior functions are reflections.
+    Average x**j is 1/(1+j) for even j and zero for odd j.
+    """
+    basis = {2: ((0., -.5, .5), (1., 0., -1.)),
+             3: ((-1/16, 1/16, 9/16, -9/16), (9/16, -27/16, -9/16, 27/16))}
+    return tuple(tuple((-1)**(m//2) / factorial(m) * sum(
+        c / (m + j + 1) for j, c in enumerate(poly) if (m + j) % 2 == 0)
+        for m in range(25)) for poly in basis[degree])
+
+
+def _horner(coefficients, x):
+    result = coefficients[-1] * x + coefficients[-2]
+    for c in coefficients[-3::-1]:
+        result *= x
+        result += c
+    return result
+
+
+def _short_panel_moments(base, u, degree):
+    # |u| <= 1.5. The exponential remainder is at most 1.5**25/25!.
+    squared = u*u
+    result = np.empty((len(base), degree + 1, base.shape[1]), complex)
+    for j, coefficients in zip((0, 2), _integrated_series(degree)):
+        real = _horner(coefficients[::2], squared)
+        if degree == 2 and j == 2:
+            np.multiply(base, real, out=result[:, j])
+        else:
+            local = real + 1j * (u * _horner(coefficients[1::2], squared))
+            np.multiply(base, local, out=result[:, j])
+            np.conjugate(local, out=local)
+            np.multiply(base, local, out=result[:, j+1])
+    return result
+
+
 def plane_wave_moments(centers, edges, lengths, k, dirs, degree):
     # Gauss order resolves the phase as well as the polynomial; never silently
     # clip the order on explicit, electrically long elements.
@@ -101,9 +140,11 @@ def plane_wave_moments(centers, edges, lengths, k, dirs, degree):
     order = max(12, degree + 3 + int(np.ceil(phase_span)))
     if order > 256:
         raise ValueError('Polynomial excitation needs a finer wavelength mesh.')
-    t, w, phi = _moment_quadrature(order, degree)
     base = np.exp(1j * float(k) * (centers @ dirs.T)) * lengths[:, None]
     z = float(k) * (edges @ dirs.T)
+    if degree in (2, 3) and phase_span <= 3. and np.max(np.abs(z), initial=0.) <= 3.:
+        return _short_panel_moments(base, .5*z, degree)
+    t, w, phi = _moment_quadrature(order, degree)
     result = np.zeros((len(lengths), degree + 1, len(dirs)), complex)
     for i in range(order):
         term = base * np.exp(1j * (t[i] - .5) * z) * (w[i] / 2)
