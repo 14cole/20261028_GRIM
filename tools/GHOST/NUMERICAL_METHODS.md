@@ -78,8 +78,8 @@ mesh, including the original/LU storage policy, RHS width, optional paired
 polarization, retained workers and temporary-disk requirement. `auto` keeps
 in-memory residuals when the full forecast fits. Automatic applies its 20%
 headroom target before choosing this plan. When reducing the batch to at
-least half the requested width brings the RAM plan within target, the planner
-prefers that width. With no usable scratch, any fitting width is considered.
+least half the requested width brings the RAM plan within target and the
+LU copy margin fits the reservation, the planner prefers that width. With no usable scratch, any fitting width is considered.
 Otherwise it prices the disk-backed plan.
 The selected per-mesh storage and batch plan survives nested polarization solves
 and cached-forecast repricing. Execution rechecks scratch and live RAM; a missing

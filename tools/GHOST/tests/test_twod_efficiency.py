@@ -96,21 +96,31 @@ class DenseAccuracy(unittest.TestCase):
 
 
 class MemoryPlan(unittest.TestCase):
-    def price(self, storage, capacity, scratch=True):
+    def price(self, storage, capacity, scratch=True, extra=0):
         d = 2048
         matrix = 16*d*d
         with execution_scope(dict(dense_residual_storage=storage, factorization='dense')), \
                 patch.object(solver, '_solve_memory_limit_gb', return_value=capacity/memory.GIB), \
                 patch.object(memory, 'scratch_available', return_value=(scratch, None)):
-            return memory.forecast(d, 128, 128, matrix, 2*matrix+128*192*d, 0, True)
+            return memory.forecast(d, 128, 128, matrix, 2*matrix+128*192*d, extra, True)
 
     def test_ram_width_reduction(self):
         d = 2048
         target = 128*memory.MIB + 2*16*d*d + 96*192*d
-        plan = self.price('auto', target)
+        extra = 384*memory.MIB
+        target += extra
+        plan = self.price('auto', target, extra=extra)
         self.assertEqual(plan['angle_batch_size'], 96)
         self.assertEqual(plan['residual_storage'], 'memory')
         self.assertEqual(plan['peak_bytes'], target)
+
+    def test_narrow_batch_must_cover_the_lu_copy_margin(self):
+        d = 2048
+        target = 128*memory.MIB + 2*16*d*d + 96*192*d
+        plan = self.price('auto', target)
+        self.assertEqual(plan['residual_storage'], 'disk')
+        self.assertEqual(plan['angle_batch_size'], 128)
+        self.assertGreater(plan['temporary_disk_bytes'], 0)
 
     def test_disk_pair_budget_release_and_failed_scratch(self):
         plan = self.price('disk', memory.GIB)

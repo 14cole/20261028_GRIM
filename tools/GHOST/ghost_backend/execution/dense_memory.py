@@ -127,6 +127,15 @@ def forecast(d, count, batch, assembly, solve, extra, eligible, submission=False
         # Avoid spooling when a modest reduction keeps both matrices in RAM.
         # With no scratch, take any fitting width before refusing admission.
         affordable = _affordable_width(batch, phases['solve'], target, d)
+        # copy_for_lu checks live RSS plus the LU copy, copy margin and
+        # RHS workspace. Its margin can exceed the forecast's cache budget.
+        # Do not narrow a batch for a RAM copy that already fails this test.
+        from ghost_backend.linalg.residual_spool import COPY_MARGIN_BYTES
+        copy_peak = (128*MIB + 2*matrix + max(COPY_MARGIN_BYTES, matrix//8)
+                     + 64*MIB + RHS_BYTES_PER_DOF*d*batch)
+        copy_width = _affordable_width(batch, copy_peak, capacity, d)
+        if scratch_ok or copy_width >= 1:
+            affordable = min(affordable, copy_width)
         if phases['assembly'] <= target and affordable >= (math.ceil(batch/2) if scratch_ok else 1):
             batch = affordable
         elif scratch_ok:
