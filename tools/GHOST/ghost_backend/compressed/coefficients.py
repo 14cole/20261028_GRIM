@@ -34,6 +34,12 @@ class NativeOracle:
         elif kind=='sheet':
             z=np.asarray([complex(i.robin_impedance) if int(i.seg_type)==1 else 0 for i in infos])
             c=z/(1j*float(k0)*rcs.ETA0) if pol=='TM' else (1j*float(k0)/rcs.ETA0)*z
+            from ghost_backend.twod.formulations.sheet import pec_combination, coupling_weight
+            self.combination = pec_combination(mesh, infos, pol)
+            if self.combination is not None:
+                # The sheet law subtracts this mass. The PEC jump adds half
+                # the coupling, independent of the conductor orientation.
+                c -= .5 * coupling_weight(pol, k0) * self.combination['mask']
             self.weighted=sparse_mass(mesh,c)
             if pol=='TE':self.endpoints=rcs._geometric_sheet_endpoint_nodes(mesh,infos)
         elif kind=='thin':
@@ -173,6 +179,18 @@ class NativeOracle:
         if self.kind == 'dielectric' and self.obs_order == self.src_order:
             result = self._dielectric_tile(rows, cols)
             return result, np.zeros(result.shape)
+        if self.kind == 'sheet':
+            if self.combination is not None and np.any(self.combination['node_sigma'][cols]):
+                from ghost_backend.twod.formulations.sheet import combined_kernels
+                result = combined_kernels(self.mesh, self.pol, self.k0, self.combination,
+                    self.obs_order, self.src_order, query=(rows, cols), prepared_geometry=self.geometry)
+                result -= self.weighted[rows, :][:, cols].toarray()
+            else:
+                kernel = self.primitive('S' if self.pol == 'TM' else 'W', rows, cols)
+                result = kernel - self.weighted[rows, :][:, cols].toarray()
+            for i in np.flatnonzero(np.isin(rows, self.endpoints)):
+                result[i] = cols == rows[i]
+            return result, np.zeros(result.shape)
         result=np.zeros((len(rows),len(cols)),complex)
         if self.kind=='thin' and self.B!=0:
             if self.cached_columns is None or not np.array_equal(cols,self.cached_columns):self.prepare_columns(cols)
@@ -186,10 +204,6 @@ class NativeOracle:
                 rr=rows[robin]
                 result[robin]=self.primitive('KP',rr,cols)-.5*self.mass[rr,:][:,cols].toarray()
                 if np.any(self.alpha!=0):result[robin]+=self.primitive('S',rr,cols,weights=self.alpha)
-        elif self.kind=='sheet':
-            result=self.primitive('S' if self.pol=='TM' else 'W',rows,cols)-self.weighted[rows,:][:,cols].toarray()
-            for i,node in enumerate(rows):
-                if node in self.endpoints:result[i]=cols==node
         else:
             for rb in (0,1):
                 ri=np.flatnonzero(rows//self.nn==rb);rr=rows[ri]%self.nn
