@@ -1,0 +1,51 @@
+name: GHOST 2D Windows review
+on:
+  push:
+    branches: [ghost-2d/accuracy-and-efficiency]
+    paths:
+      - 'tools/GHOST/**'
+      - '.github/workflows/ghost-2d-windows.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install solver dependencies
+        run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - name: Require the shipped DLL and all native far exports
+        run: |
+          @'
+          import hashlib, json, pathlib
+          from ghost_backend.twod.assembly.native import far, library_path
+          from ghost_backend.twod.assembly.native.build import validate_library, REQUIRED_SYMBOLS
+          dll = library_path('far')
+          manifest = json.loads(pathlib.Path('NATIVE_LIBRARIES.json').read_text())
+          entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+          assert dll.name == 'ghost_far.dll'
+          assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+          validate_library(dll, REQUIRED_SYMBOLS['far'])
+          assert far.library() is not None
+          print('Loaded', dll, entry['sha256'])
+          '@ | python -
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Audit the 1.35 GHz cambered airfoil against dense LU
+        if: success() || failure()
+        run: python scripts/benchmark_twod_asymmetric.py foil2 audit
