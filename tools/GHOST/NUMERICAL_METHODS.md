@@ -212,12 +212,30 @@ row/column multipliers formed from the exterior wavenumber remove those units
 (`compressed.scaling`). The target is a mean row-sum error of
 `1e-12 ||R A C||_inf` per list, estimated from probes. A list with any
 partner satisfying `D > d` uses 75% of that target. Column selection uses
-the triangular factor and pivots of QR. Skeleton columns and independent
-probe columns share a query. The fit excludes the held-out columns' unseen
-entries and reuses the sampled coefficients where rows and columns intersect.
+the triangular factor and pivots of QR.
+
+*Adaptive sampling.* Meshes with coincident unknowns start with pairs of
+adjacent indices spread over the interaction list. Single-density meshes
+start with individually spread indices. Each pass supplements uniform
+random probes with high-weight rows. For coincident densities, leverage
+scores sum the row norms of thin QR bases across targets. For a single
+density, row scores use the column-normalized skeleton directly, avoiding
+another QR per pass. After a failed row check the probes join the
+sample. If the estimated residual is below 100 times the target, the next
+pass uses these additions alone. Above 1,000 times the target the algorithm
+also requests as many random rows as the current sample holds. In between,
+it requests a third as many. Independent column checks still follow a
+successful row test. A failed column check targets rows with large errors.
+
+Each list keeps complete sampled rows and columns only during its cross fit.
+New queries exclude their intersections in both directions. A probe column
+can arrive with the skeleton before the row check passes. That column stays
+eligible for an independent check until tested or selected into the skeleton.
+Only the entries in training rows enter the least-squares fit. Validation
+retains the same tolerances, random probes and separate exact-row checks.
 
 A high predicted rank can trigger a single full evaluation of a far list.
-For lists of at most 131,072 entries with a smaller dimension of at most 320,
+For lists of at most 262,144 entries with a smaller dimension of at most 320,
 a thin SVD of the scaled coefficients may still save storage. The discarded
 singular values must have a Euclidean norm within half the list's Frobenius
 target. For combined exterior junctions, both direct SVD and recompression

@@ -61,7 +61,7 @@ PROBES = 6
 DENSE_LIST_FRACTION = .5
 DENSE_LIST_ENTRIES = 1 << 20
 # Only attempt a direct economy SVD on small, fully evaluated far lists.
-DIRECT_SVD_ENTRIES = 1 << 17
+DIRECT_SVD_ENTRIES = 1 << 18
 DIRECT_SVD_WIDTH = 320
 # Lists of one level compressed first to calibrate the level's rank guess.
 PILOT_LISTS = 8
@@ -450,14 +450,36 @@ def _initial_skeleton_factor(m, n):
     return 8. if min(m, n) >= LARGE_LIST_MIN_DIMENSION else .5
 
 
+def _initial_rows(m, start_rank, grouped):
+    """Spread pairs of nearby indices on meshes with coincident densities."""
+    count = min(m, max(8, int(1.25*start_rank) + 16))
+    if not grouped or count == m:
+        return _spread(count, m)
+    starts = _spread(count//2, m-1)
+    return np.unique(starts[:, None] + np.arange(2))
+
+
+def _probe_weights(bases):
+    """Score row leverage without treating correlated columns as independent."""
+    m, width = bases[0].shape
+    weight = np.zeros(m)
+    # One factorization at a time, including Q, R and LAPACK copies.
+    with _cross_allocation(64*m*width + 16*m):
+        for basis in bases:
+            q, r = la.qr(basis, mode='economic', check_finite=False)
+            weight += np.linalg.norm(q, axis=1)
+            del q, r
+    return weight
+
+
 def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
-                        submatrix=None, svd_fraction=.5):
+                        submatrix=None, svd_fraction=.5, grouped=False):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
     of one paired query); ``tolerance`` is a matching sequence. A pass
-    evaluates sample rows (spread, then random and the rows the skeleton
-    weights most), takes one pivoted-QR column skeleton ``J`` of all targets'
+    evaluates spread samples followed by random and high-weight probes,
+    takes one pivoted-QR column skeleton ``J`` of all targets'
     sampled rows (each scaled by its tolerance; a Gaussian sketch of the
     samples once they far exceed the skeleton) and fits every
     ``A ~ A[:, J] X`` to its sampled rows by least squares. Averaging over
@@ -469,21 +491,46 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
     target). Each result is recompressed by QR/SVD (``tolerance * svd_fraction`` tail).
     Returns a list of ``(u, v)`` and the largest residual estimate relative to
     its tolerance. When supplied, ``submatrix(I, J)`` replaces ``columns(J)``
-    and evaluates only the entries outside the sampled rows.
+    and fetches only entries not already available from complete rows
+    or columns. Cached probe columns enter the fit only if selected by
+    the sampled rows. The fit and validation use disjoint row sets.
+    Set ``grouped`` for coincident densities to sample nearby pairs and
+    score additional probes by the leverage of the column spaces.
     """
     m, n = shape
     tolerance = np.atleast_1d(np.asarray(tolerance, float))
     limit = min(m, n) if max_rank is None else int(max_rank)
     unit = 1. / math.sqrt(m*n)
     sampled = np.zeros(m, bool)
-    first = _spread(min(m, max(8, int(1.25*start_rank) + 16)), m)
+    first = _initial_rows(m, start_rank, grouped)
     sampled[first] = True
     index = first
     with _cross_allocation(16*len(tolerance)*len(first)*n):
         values = rows(first)
     count = len(values)
+    # A column can be cached before its test runs. Keep eligibility for
+    # independent validation separate from availability in the cache.
     have = np.zeros(n, bool)
+    tested = np.zeros(n, bool)
     known = [dict() for _ in range(count)]
+
+    def fetch_rows(ids):
+        # All cached columns cover every row. Only request the remaining
+        # rectangle. This includes probes whose column test is still pending.
+        if submatrix is None or not have.any():
+            with _cross_allocation(16*count*len(ids)*n):
+                return rows(ids)
+        with _cross_allocation(32*count*len(ids)*n + 16*n):
+            missing = np.flatnonzero(~have)
+            cached = np.flatnonzero(have)
+            fetched = [np.empty((len(ids), n), complex) for _ in values]
+            if len(missing):
+                for target, part in zip(fetched, submatrix(ids, missing)):
+                    target[:, missing] = part
+            for target, store in zip(fetched, known):
+                for j in cached:
+                    target[:, j] = store[int(j)][ids]
+            return fetched
 
     def fetch_columns(ids):
         # Only evaluate entries outside the current sampled rows. Reuse
@@ -533,15 +580,14 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
         # Bundle the independent column probes with the skeleton query.
         # None of their unsampled entries enter the fit or row selection.
         probes = _fresh(sampled, PROBES, rng)
-        have[missing] = True
-        probe_cols = _fresh(have, PROBES, rng) if len(probes) else np.empty(0, np.int64)
-        ids = np.concatenate([missing, probe_cols])
-        checks = []
+        tested[skeleton] = True
+        probe_cols = _fresh(tested, PROBES, rng) if len(probes) else np.empty(0, np.int64)
+        ids = np.concatenate([missing, probe_cols[~have[probe_cols]]])
         if len(ids):
             for store, fetched in zip(known, fetch_columns(ids)):
-                for j, column in zip(missing, fetched.T):
+                for j, column in zip(ids, fetched.T):
                     store[int(j)] = column
-                checks.append(fetched[:, len(missing):])
+            have[ids] = True
         bases = [np.stack([store[int(j)] for j in skeleton], axis=1) if len(skeleton) else np.empty((m, 0), complex)
                  for store in known]
         # A ~ B (B_I)^+ V_I: the least-squares fit, applied lazily (only probes
@@ -549,14 +595,21 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
         # solution of B_I^H T^H = B_P^H.
         inverses = [basis[index] for basis in bases]
         if len(skeleton) and np.any(~sampled):
-            weight = sum(np.linalg.norm(basis/np.maximum(np.linalg.norm(basis, axis=0), 1e-300), axis=1) for basis in bases)
+            # At coincident densities, correlated columns can hide weak
+            # independent directions. For a single density, column norms
+            # avoid the extra QR at every pass.
+            if not grouped:
+                weight = sum(np.linalg.norm(basis / np.maximum(np.linalg.norm(
+                    basis, axis=0), 1e-300), axis=1) for basis in bases)
+            else:
+                weight = _probe_weights(bases)
             weight[sampled] = -1; weight[probes] = -1
             heavy = np.argsort(-weight)[:PROBES]
             probes = np.union1d(probes, heavy[weight[heavy] > 0]).astype(np.int64)
         if not len(probes):
             estimate = 0.
             break
-        probe_values = rows(probes)
+        probe_values = fetch_rows(probes)
         passed, ratios = True, []
         for basis, inverse, value, probe, t in zip(bases, inverses, values, probe_values, tolerance):
             transfer = _solve(inverse.conj().T, basis[probes].conj().T).conj().T if basis.shape[1] else None
@@ -570,13 +623,11 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
             if not len(probe_cols):
                 break
             # Only mark probes used if the row test actually passed.
-            for store, check in zip(known, checks):
-                for j, column in zip(probe_cols, check.T):
-                    store[int(j)] = column
-            have[probe_cols] = True
+            tested[probe_cols] = True
             column_ratios = []
             worst = np.zeros(m)
-            for basis, inverse, value, check, t in zip(bases, inverses, values, checks, tolerance):
+            for basis, inverse, value, store, t in zip(bases, inverses, values, known, tolerance):
+                check = np.stack([store[int(j)] for j in probe_cols], axis=1)
                 if basis.shape[1]:
                     check = check - basis @ _solve(inverse, value[:, probe_cols])
                 column_norms = np.linalg.norm(check, axis=0)
@@ -592,9 +643,14 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
             extra = np.argsort(-worst)[:max(PROBES, len(index)//2)]
             extra = extra[worst[extra] > 0]
         else:
-            # Far from the target the sample doubles, near it it grows by half.
-            grow = len(index) if estimate > 1e3 else len(index)//2
-            extra = _fresh(sampled | np.isin(np.arange(m), probes), max(PROBES, grow), rng)
+            # Always promote the failed random and high-weight probes.
+            # Close to convergence, tighten the skeleton before spending
+            # another large batch on randomly chosen rows.
+            grow = len(index) if estimate > 1e3 else len(index)//3
+            if estimate < 100:
+                extra = np.empty(0, np.int64)
+            else:
+                extra = _fresh(sampled | np.isin(np.arange(m), probes), grow, rng)
         if len(skeleton) <= previous_skeleton or 1 < estimate < 100 and 2*len(skeleton) < len(index):
             # A residual within two decades of the target lacks a few weak
             # skeleton columns rather than sample rows.
@@ -603,8 +659,8 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
         sampled[probes] = True
         add = extra[~sampled[extra]]
         sampled[add] = True
-        with _cross_allocation(16*count*n*(len(index)+len(probes)+2*len(add))):
-            added = rows(add) if len(add) else [None]*count
+        added = fetch_rows(add) if len(add) else [None]*count
+        with _cross_allocation(16*count*n*(len(index)+len(probes)+len(add))):
             index = np.r_[index, probes, add].astype(np.int64)
             values = [np.vstack([x for x in (value, probe, more) if x is not None])
                       for value, probe, more in zip(values, probe_values, added)]
@@ -803,7 +859,7 @@ def _assemble(oracle, targets):
             factors, _ = cross_approximation(lambda c: normalized(np.arange(a, b), columns[c]),
                                              None, (w, m), targets_tolerance, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
-                                             svd_fraction=svd_fraction)
+                                             svd_fraction=svd_fraction, grouped=first.density > 1.)
             result, ranks, dense = [], [], None
             for target, (vt, ut) in zip(targets, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)

@@ -31,6 +31,10 @@ CASES = {
     'step': ('studies/creeping_wave_step/geometry/pec_step.geo', 130., 'inches'),
     'foil': ('ghost_backend/airfoil.geo', .65, 'inches'),
     'foil2': ('ghost_backend/airfoil.geo', 1.35, 'inches'),
+    'foil3': ('ghost_backend/airfoil.geo', 2., 'inches'),
+    'step2': ('studies/creeping_wave_step/geometry/pec_step.geo', 265., 'inches'),
+    'trap2': ('ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo',
+              42., 'meters'),
     'trap': ('ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo',
              23., 'meters'),
 }
@@ -40,7 +44,7 @@ ANGLES = np.arange(0., 360., 5.).tolist()
 def geometry(case):
     path, frequency, units = CASES[case]
     snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
-    if case == 'trap':
+    if case.startswith('trap'):
         snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=20))
     # Apply the same map to every occurrence of each endpoint, including
     # material junctions. Leave the original geometry files untouched.
@@ -50,7 +54,7 @@ def geometry(case):
                 x, y = pair['x'+index], pair['y'+index]
                 if case.startswith('foil'):
                     pair['y'+index] = y + .006*x*(x + 11.75)
-                elif case == 'trap':
+                elif case.startswith('trap'):
                     pair['x'+index] = .96*x + .15*y - 2.1*x*y
                     pair['y'+index] = y + .08*x + .86*x*y
     return snapshot, directory, frequency, units
@@ -86,6 +90,13 @@ def run(case, method, threads=1, degree=1):
         report['peak_mib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if method == 'compressed':
         factors = meta['compressed_factors']
+        # A joint TE/TM query is counted by both operators. Report each
+        # operator separately so these counts are never double-counted.
+        report['sampling'] = [
+            {key: f['compressed'][key] for key in
+             ('geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
+              'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
+            for f in factors]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
         report['inverse_bytes_sum'] = sum(f['preconditioners'][-1]['bytes'] for f in factors)
         report['direct_svd_lists'] = sum(f['compressed'].get('direct_svd_lists', 0) for f in factors)

@@ -307,6 +307,11 @@ looks in both polarizations on a cambered version of `airfoil.geo`. The
 script deforms every occurrence of shared endpoints in memory and disables
 reflection splitting. Use `foil` for the lower frequency, `step` for the
 stepped PEC contour or `trap` for a skew magnetic dielectric quadrilateral.
+Use `foil3` (2 GHz), `step2` (265 GHz) or `trap2` (42 GHz) for larger cases.
+The compressed report includes per-operator geometry queries, coefficient
+counts and the fraction of a full matrix requested. When
+`shared_query_targets` is two, both operators report the same shared
+requests. Count that work once when comparing sampling strategies.
 
 ```sh
 python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
