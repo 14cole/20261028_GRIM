@@ -14,7 +14,7 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
                  potential='SLP', density_builder=None, observation_angles=None,
                  element_mask=None, order=8, return_density=False, project=True,
                  second_potential=None, coordinates=None, second_density_builder=None, adaptive_routes=None,
-                 second_element_mask=None, receive_cut=None):
+                 second_element_mask=None, receive_cut=None, coordinate_blocks=None):
     import ghost_backend.twod.solver as rcs
     angles = np.asarray(angles, dtype=float).reshape(-1)
     observations = angles if observation_angles is None else np.asarray(observation_angles, float).reshape(-1)
@@ -42,6 +42,7 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
         for element in mesh.elements:
             xy[list(element.node_ids)] = [mesh.nodes[i].xy for i in element.node_ids]
         coordinates = np.tile(xy, (len(matrix)//len(mesh.nodes), 1))
+        coordinate_blocks = tuple((start, len(xy)) for start in range(0, len(matrix), len(xy)))
     from ghost_backend.compressed.factor import CompressedFactor
     factor_class=getattr(matrix,'factor_class',CompressedFactor) if compressed else DenseFactor
     if checkpoint is not None:
@@ -51,7 +52,7 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
     pending = session.pending if session is not None else None
     retained = pending is not None and isinstance(pending[1],tuple) and pending[1][0] is matrix
     ownership = {} if compressed else dict(owned_matrix=True, force_double=state is not None,
-                                           coordinates=coordinates)
+                                           coordinates=coordinates, coordinate_blocks=coordinate_blocks)
     try:
         factor = None if gpu else factor_class(matrix, diagnostics, label,
             evidence=state.systems if state is not None else None, checkpoint=checkpoint, **ownership)

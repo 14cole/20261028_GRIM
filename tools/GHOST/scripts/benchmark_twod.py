@@ -94,6 +94,8 @@ def benchmark(case, save=None, reference=None, threads=1):
                   stages=profile['stage_seconds'], panels=meta['panel_count'],
                   backend=meta.get('linear_backend'), certified=meta.get('mesh_convergence_certified'),
                   residual=meta['residual_norm_max'], passed=meta['quality_gate']['passed'])
+    report['condition_est_max'] = meta.get('condition_est_max')
+    report['mirror_factors'] = meta.get('mirror_factors', {})
     if case == 'airfoil-checked' and not report['certified']:
         raise ValueError('Expected both airfoil polarizations to pass mesh certification')
     if report['certified']:

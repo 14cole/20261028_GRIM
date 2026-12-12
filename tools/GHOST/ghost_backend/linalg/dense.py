@@ -50,7 +50,8 @@ class DenseFactor:
     lu_direct_min_unknowns = LU_DIRECT_MIN_UNKNOWNS_DENSE_2D
 
     def __init__(self, matrix, diagnostics=None, label='dense system', evidence=None,
-                 checkpoint=None, force_double=False, coordinates=None, owned_matrix=False):
+                 checkpoint=None, force_double=False, coordinates=None, owned_matrix=False,
+                 coordinate_blocks=None):
         started=time.perf_counter()
         import ghost_backend.twod.solver as rcs
         self.a = np.asarray(matrix, dtype=np.complex128)
@@ -67,7 +68,7 @@ class DenseFactor:
         else:
             rcs._ensure_finite_linear_system(self.a, label=label)
             self.matrix_inf = matrix_inf_norm(self.a)
-        self.lu = self.piv = self.mixed = None
+        self.lu = self.piv = self.mixed = self.mirror = None
         self._lu_scaling = None
         self._residual_spool = None
         self._spooled_buffer = None
@@ -126,7 +127,7 @@ class DenseFactor:
             except (np.linalg.LinAlgError, ValueError, FloatingPointError, RuntimeWarning) as exc:
                 self.fallback_reason = 'Mixed precision fell back to double LU: {}'.format(exc)
         if self.mixed is None and self.hierarchical is None:
-            self._factor_double()
+            self._factor_double(coordinates, coordinate_blocks)
         if diagnostics is not None:
             try:
                 self._condition()
@@ -137,8 +138,10 @@ class DenseFactor:
 
     def _record_factor_work(self,seconds):
         self.event['factor_work_seconds']=self.event.get('factor_work_seconds',0.)+seconds
-        self.event['factor_variant']='hodlr' if self.hierarchical is not None else 'mixed_lu' if self.mixed is not None else 'lu'
-        self.event['factor_rebuilds']=max(0,self.event['factorizations']-1)
+        self.event['factor_variant'] = ('hodlr' if self.hierarchical is not None else
+                                        'mixed_lu' if self.mixed is not None else
+                                        'mirror_lu' if self.mirror is not None else 'lu')
+        self.event['factor_rebuilds'] = max(0, self.event['factorizations'] - 1 - int('mirror' in self.event))
         self.event['factor_fallback']=bool(self.fallback_reason)
 
     def _sync_hierarchical_builds(self):
@@ -173,15 +176,41 @@ class DenseFactor:
         x /= right[shape]
         return x
 
-    def _factor_double(self):
+    def _try_mirror(self, coordinates, blocks):
+        from ghost_backend.execution.options import environment_value
+        from ghost_backend.linalg.mirror import MIN_UNKNOWNS, MirrorLU, reflection
+        n = len(self.a)
+        if (n < MIN_UNKNOWNS or self.a.shape != (n, n) or not self.a.flags.f_contiguous
+                or np.shape(coordinates) != (n, 2)
+                or environment_value('GHOST_2D_MIRROR_LU', '1').strip() == '0'):
+            return False
+        try:
+            match = reflection(np.asarray(coordinates, float), blocks or ((0, n),))
+            if match is None:
+                return False
+            self.mirror = MirrorLU(self.a, self._condition_scaling, *match, self.checkpoint)
+        except (np.linalg.LinAlgError, FloatingPointError, MemoryError) as exc:
+            self.fallback_reason = 'Reflection split declined: {}'.format(exc)
+            return False
+        self.event.update(mirror=self.mirror.evidence, factorizations=2)
+        return True
+
+    def _factor_double(self, coordinates=None, coordinate_blocks=None):
         import ghost_backend.twod.solver as rcs
         self._sync_hierarchical_builds()
+        if self.mirror is not None:
+            self.event['mirror']['fallback'] = self.fallback_reason
+            self.mirror = None
         self.mixed = None
         self.hierarchical = None
         if rcs._SCIPY_LINALG is not None:
             from ghost_backend.linalg.residual_spool import ResidualSpool, selected, copy_for_lu
             use_spool = (self._residual_spool is None and requested_precision() == 'double'
                          and selected(self.a, self._owned_matrix, self.factor_mode))
+            if (not use_spool and self._owned_matrix and coordinates is not None
+                    and requested_precision() == 'double' and not self.event['factorizations']
+                    and self._try_mirror(coordinates, coordinate_blocks)):
+                return
             lu_buffer = None
             if use_spool:
                 from ghost_backend.execution.options import temporary_directory, option
@@ -259,6 +288,16 @@ class DenseFactor:
             except (np.linalg.LinAlgError, ValueError, FloatingPointError, RuntimeWarning) as exc:
                 self.fallback_reason = 'Mixed precision fell back to double LU: {}'.format(exc)
                 failed = True
+        elif self.mirror is not None:
+            try:
+                estimate = rcs._equilibrated_condition_from_lu(self.a, None, None,
+                    lambda b, trans=0: self.mirror.probe(self.a, b, trans), scaling=self._condition_scaling)
+                method = 'equilibrated_1norm_checked_mirror_lu'
+                if not math.isfinite(estimate):
+                    raise np.linalg.LinAlgError('Nonfinite condition estimate')
+            except (np.linalg.LinAlgError, FloatingPointError) as exc:
+                self.fallback_reason = 'Reflection condition check fell back to full LU: {}'.format(exc)
+                failed = True
         elif self.lu is not None:
             estimate = rcs._equilibrated_condition_from_lu(self.a, self.lu, self.piv,
                 self._solve_lu, scaling=self._condition_scaling)
@@ -313,7 +352,9 @@ class DenseFactor:
             self._factor_double()
             if self.diagnostics is not None:
                 self._condition()
-        if self.lu is None:
+        if self.mirror is not None:
+            x = timed_stage('rhs_solve')(self.mirror.solve)(b)
+        elif self.lu is None:
             self.event['factorizations'] += 1
             x = np.linalg.solve(self.a, b)
         else:
@@ -351,7 +392,6 @@ class DenseFactor:
     @_timed_factor_work
     @timed_stage('linear_solve')
     def solve(self, rhs):
-        import ghost_backend.twod.solver as rcs
         self.checkpoint()
         b = np.asarray(rhs, dtype=np.complex128)
         vector = b.ndim == 1
@@ -361,29 +401,61 @@ class DenseFactor:
             raise ValueError('RHS must have one or more columns and match the system.')
         if first_nonfinite(b) is not None:
             raise ValueError('Nonfinite RHS')
+        if self.mirror is not None:
+            try:
+                return self._solve_columns(b, vector)
+            except (np.linalg.LinAlgError, FloatingPointError) as exc:
+                self.fallback_reason = 'Reflection solve fell back to full LU: {}'.format(exc)
+            # Leave the exception scope so no traceback pins the half factors.
+            self._factor_double()
+            if self.diagnostics is not None:
+                self._condition()
+        return self._solve_columns(b, vector)
+
+    def _solve_columns(self, b, vector):
+        import ghost_backend.twod.solver as rcs
         x, inner_residual = self._apply_inverse(b, return_residual=True)
         if inner_residual is not None:
             np.negative(inner_residual, out=inner_residual)
             self.event['residual_products_reused'] = self.event.get('residual_products_reused', 0) + 1
 
+        def relative_errors(residual):
+            values = np.empty(b.shape[1], dtype=float)
+            for block in _residual_column_blocks(b):
+                norm = np.linalg.norm(b[:, block], axis=0)
+                values[block] = np.linalg.norm(residual[:, block], axis=0) / np.where(norm <= rcs.EPS, 1., norm)
+            return values
+
         def metrics(candidate, residual=None):
             if residual is None:
                 residual = self.a @ candidate - b
             physical, scaled = self.backward_errors_by_column(candidate, b, residual)
-            return residual, float(np.max(physical)), float(np.max(scaled))
+            error, scaled_error = float(np.max(physical)), float(np.max(scaled))
+            score = max(error / rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX, scaled_error / 3e-15)
+            relative = None
+            if self.mirror is not None:
+                # A weakly excited interface may have a large relative residual
+                # even with small backward errors. Correct it in the full space.
+                relative = relative_errors(residual)
+                score = max(score, float(np.max(relative)) / 8.e-14)
+            return residual, error, scaled_error, relative, score
 
-        residual, error, scaled_error = metrics(x, inner_residual)
+        residual, error, scaled_error, relative, score = metrics(x, inner_residual)
         inner_residual = None
         steps = 0
         for attempt in range(5):
-            if error <= rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX and scaled_error <= 3e-15:
+            if score <= 1.:
                 break
             candidate = x + self._apply_inverse(-residual)
-            updated, candidate_error, candidate_scaled = metrics(candidate)
-            if max(candidate_error/rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX, candidate_scaled/3e-15) >= max(error/rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX, scaled_error/3e-15):
+            updated = metrics(candidate)
+            if updated[-1] >= score:
                 break
-            x, residual, error, scaled_error = candidate, updated, candidate_error, candidate_scaled
+            x = candidate
+            residual, error, scaled_error, relative, score = updated
             steps += 1
+        if self.mirror is not None and not (error <= rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX
+                and scaled_error <= 3e-15 and np.all(relative <= 1.e-12)):
+            raise np.linalg.LinAlgError('Refinement did not reach the full-matrix target.')
         if first_nonfinite(x) is not None:
             raise RuntimeError('{} returned a nonfinite solution: the matrix is singular to working '
                                'precision or contains nonfinite coefficients.'.format(self.label))
@@ -394,10 +466,8 @@ class DenseFactor:
             raise RuntimeError('{} equilibrated backward error {} exceeds the release limit {}.'.format(
                 self.label, scaled_error, rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX))
         self.event['max_equilibrated_backward_error'] = max(self.event.get('max_equilibrated_backward_error', 0.), scaled_error)
-        relative = np.empty(b.shape[1], dtype=float)
-        for block in _residual_column_blocks(b):
-            norm = np.linalg.norm(b[:, block], axis=0)
-            relative[block] = np.linalg.norm(residual[:, block], axis=0) / np.where(norm <= rcs.EPS, 1., norm)
+        if relative is None:
+            relative = relative_errors(residual)
         self.relative_residual = relative
         self.event['rhs_batches'] += 1
         self.event['max_rhs_columns'] = max(self.event['max_rhs_columns'], b.shape[1])
@@ -414,7 +484,7 @@ class DenseFactor:
         rcs._record_dense_backend_event(requested=requested, used='cpu_hierarchical' if self.hierarchical is not None else 'cpu_mixed_lu' if self.mixed is not None else 'cpu',
             n=len(self.a), label=self.label, fallback_reason=self.fallback_reason, gpu_device='',
             refinement_steps=steps, factorizations=self.event['factorizations'] - self.reported_factorizations,
-            rhs_columns=b.shape[1], hierarchical=self.event.get('hierarchical'),
+            rhs_columns=b.shape[1], hierarchical=self.event.get('hierarchical'), mirror=self.event.get('mirror'),
             sweep_compression=self.event.get('sweep_compression'),
             condition_method=(self.diagnostics or {}).get('condition_method'))
         self.reported_factorizations = self.event['factorizations']

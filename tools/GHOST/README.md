@@ -213,6 +213,11 @@ optimizations require no additional Python package or higher minimum version.
 The mesh, precision selection, integration tolerances, retained modes, and
 physical acceptance checks keep their existing meanings.
 
+* In-memory 2D CPU Dense solves can use two smaller LU factorizations
+  for reflection-symmetric systems starting at 3,072 unknowns. GHOST
+  checks the assembled matrix and verifies solutions against the full
+  system. Set `GHOST_2D_MIRROR_LU=0` before launch to compare with full LU.
+  See [reflection symmetry](NUMERICAL_METHODS.md#reflection-symmetry-in-2d).
 * RAM-constrained CPU Dense runs can automatically keep the full original
   matrix on temporary disk, use smaller angle batches, and omit an optional
   second polarization matrix. All requested angles and full residual checks

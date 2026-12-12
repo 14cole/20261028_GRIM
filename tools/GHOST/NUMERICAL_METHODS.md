@@ -62,6 +62,45 @@ condition gate and mesh certification thresholds are unchanged. This corrects
 scale-dependent early stopping and improves LU robustness without another full
 matrix allocation.
 
+### Reflection symmetry in 2D
+
+For owned, column-major 2D systems of at least 3,072 unknowns, in-memory
+double-precision CPU LU can split a reflection-symmetric system into even
+and odd parts. The solver looks for a horizontal or vertical mirror through
+the center of the coordinate bounds. Each position must map back to itself
+after two reflections. Interface sides and co-located density blocks are
+matched separately. More than one quarter of the unknowns on the mirror
+would give poorly balanced blocks, so these systems keep the full LU.
+
+Let `B = diag(1/r) A diag(1/c)` be the usual equilibrated system and `P`
+the inferred permutation. The solver checks every entry of `B - P B P`
+in bounded strips. A maximum absolute difference above 1e-12 rejects the
+split, even when the coordinates match. Pair sums and differences divided
+by √2 define orthonormal bases for the two parity spaces. Fixed points
+belong to the even space. The solver factors both diagonal blocks of the
+transformed system with pivoted complex128 LU. For equal halves this takes
+half the LU coefficient storage and about one quarter of the arithmetic.
+The original matrix, any paired polarization and RHS workspace remain live.
+
+With floating-point quadrature the blocks provide an approximate inverse.
+Both forward and adjoint condition probes use the original matrix for
+verification, targeting a scaled backward error of 1e-14 with up to two
+corrections. Field solves check both usual backward errors and also target
+a relative residual of 8e-14 per incidence. The split requires final
+equilibrated and physical backward errors at most 3e-15 and 1e-12,
+respectively, and a relative residual at most 1e-12. A failed split,
+probe or refinement releases the halves and retries conventional LU.
+The original RAM admission and disk policy stay in force for that retry.
+A disk-backed residual plan skips the split.
+
+Set `GHOST_2D_MIRROR_LU=0` at launch to disable the optimization. The
+`mirror_factors` records give the reflected coordinate, block orders,
+LU coefficient bytes, largest scaled defect and any later fallback.
+The factorization count includes both halves. Timing history keeps this
+variant separate from whole-matrix LU and HODLR crossover measurements.
+
+### Angular reconstruction and storage
+
 Dense angular reconstruction uses both final tests on each physical RHS,
 including weak columns. A failed column gets a direct solve and both checks
 again before release. The sweep records the largest attempted reconstruction
