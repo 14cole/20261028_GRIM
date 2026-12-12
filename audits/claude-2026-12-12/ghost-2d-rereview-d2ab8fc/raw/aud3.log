@@ -1,0 +1,7 @@
+{"geo": "kite_pec.geo", "freq": "12.0", "degree": 1, "dofs": 7886, "full_row_backward_error": 1.652403811202231e-13, "solution_l2": 2.817143718845029e-12, "field": {"VV": 1.2171424427814244e-12, "HH": 8.828913199593084e-13}}
+{"geo": "kite_ibc.geo", "freq": "6.0", "degree": 1, "dofs": 4964, "full_row_backward_error": 2.85629482189595e-13, "solution_l2": 3.3795220968622706e-12, "field": {"VV": 8.850319289410708e-13, "HH": 7.249054527467185e-13}}
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 1.0047646829669145e-12, "solution_l2": 2.1503671506238473e-10, "field": {"VV": 1.750383582492543e-10, "HH": 2.3776844570529415e-10}}
+audit foil2 exit 0
+audit trap exit 0
+audit step exit 0
+AUD DONE

@@ -1,0 +1,35 @@
+{"eta_requested": "1.0", "eta_used": 1.0, "freq": "34", "seconds": 451.3, "peak_mib": 2865, "backend": "cpu_hmatrix", "operators": 202, "assembly": 380, "factorization": 59, "max_rank": 185, "coef_M": 128.6, "retained_mib": 820, "direct_svd_lists": 12, "row_error": 4.004601877995616e-12}
+{"eta_requested": "1.0", "eta_used": 1.0, "freq": "24", "seconds": 177.7, "peak_mib": 1704, "backend": "cpu_hmatrix", "operators": 93, "assembly": 145, "factorization": 25, "max_rank": 138, "coef_M": 63.1, "retained_mib": 496, "direct_svd_lists": 6, "row_error": 2.4751054301966424e-12}
+{"eta_requested": "1.5", "eta_used": 1.5, "freq": "34", "seconds": 638.9, "peak_mib": 4077, "backend": "cpu_hmatrix", "operators": 215, "assembly": 573, "factorization": 55, "max_rank": 330, "coef_M": 154.1, "retained_mib": 827, "direct_svd_lists": 248, "row_error": 2.4365373911289134e-12}
+{"geo": "kite_pec.geo", "freq": "12", "method": "compressed", "import_mib": 67, "peak_mib": 666}
+  /compressed_factors/0/memory_forecast_observation/operator_forecast_bytes                                             186 MiB
+  /compressed_factors/0/memory_forecast_observation/inverse_forecast_bytes                                              259 MiB
+  /compressed_factors/0/memory_forecast_observation/operator_actual_bytes                                               161 MiB
+  /compressed_factors/0/memory_forecast_observation/inverse_actual_bytes                                                115 MiB
+  /compressed_factors/0/memory_forecast_observation/construction/largest_increment_bytes                                100 MiB
+  /compressed_factors/0/memory_forecast_observation/construction/peak_accounted_build_bytes                             215 MiB
+  /compressed_factors/0/memory_forecast_observation/construction/sampled_process_growth_bytes                           104 MiB
+  /compressed_factors/0/memory_forecast_observation/construction_forecast_bytes                                         377 MiB
+  /experimental_cpu/memory_estimates/0/peak_bytes                                                                      1005 MiB
+  /experimental_cpu/memory_estimates/0/process_baseline_bytes                                                           128 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/assembly                                                             620 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/factorization                                                        923 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/solve                                                               1005 MiB
+  /experimental_cpu/memory_estimates/0/process_geometry_bytes                                                           174 MiB
+  /experimental_cpu/memory_estimates/0/projection_cache_bytes                                                             8 MiB
+  /runtime_profile/sampled_peak_process_rss_bytes                                                                       667 MiB
+  /runtime_profile/initial_process_rss_bytes                                                                             69 MiB
+  /runtime_profile/sampled_peak_process_tree_rss_bytes                                                                  649 MiB
+{"geo": "kite_pec.geo", "freq": "12", "method": "dense", "import_mib": 67, "peak_mib": 3071}
+  /experimental_cpu/memory_estimates/0/peak_bytes                                                                      3247 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/assembly                                                            2383 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/factorization                                                       3247 MiB
+  /experimental_cpu/memory_estimates/0/phase_bytes/solve                                                               3247 MiB
+  /experimental_cpu/memory_estimates/0/process_baseline_bytes                                                           128 MiB
+  /experimental_cpu/memory_estimates/0/process_geometry_bytes                                                           224 MiB
+  /experimental_cpu/memory_estimates/0/partner_matrix_bytes                                                             949 MiB
+  /experimental_cpu/memory_estimates/0/paired_worker_reservation_bytes                                                 3247 MiB
+  /runtime_profile/sampled_peak_process_rss_bytes                                                                      3072 MiB
+  /runtime_profile/initial_process_rss_bytes                                                                             69 MiB
+  /runtime_profile/sampled_peak_process_tree_rss_bytes                                                                 3072 MiB
+# later admission-setting runs (12 GHz kite x4, coated egg 3 GHz x2) were printed to the terminal; values are in REVIEW.md section 3
