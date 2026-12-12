@@ -174,6 +174,23 @@ MSYS2 UCRT64 in its standard Windows location and accept `--compiler` and
 `--output-dir`. They compile to a temporary file, check it in a fresh process,
 and replace the previous library only after validation succeeds.
 
+To reproduce the published Windows x64 far DLL, use the original Git
+line endings and a separate output directory. Run from `tools/GHOST`
+on Linux x86-64 or Windows x64. An explicit `--compiler` can name a Zig
+0.13.0 executable in place of the Python package.
+
+```sh
+python -m pip install ziglang==0.13.0
+python ghost_backend/twod/assembly/native/build.py --reproduce-windows-far --output-dir build/verify
+```
+
+The release recipe restores the recorded COFF timestamp and verifies the
+source and binary SHA-256 values in `NATIVE_LIBRARIES.json`. Windows also
+loads the rebuilt DLL and checks its exports before publishing the copy.
+Cross-building on Linux only checks the bytes. Run the regression suite
+and `python scripts/benchmark_twod_asymmetric.py foil2 audit` on Windows
+to exercise the installed native path.
+
 Build the native BoR sampler on the worker machine with:
 
 ```powershell
