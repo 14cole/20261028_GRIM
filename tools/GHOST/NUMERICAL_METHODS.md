@@ -201,7 +201,8 @@ This limits each additional pair to the equivalent of 16 MiB of complex
 double coefficients. Large clusters use the stricter separation test to
 avoid high ranks and large temporary QR workspaces. A list can still
 contain several pairs. The forecast and assembly use the same partition.
-Inadmissible leaf blocks are evaluated exactly by the formulation's coefficient oracle, so near, junction, thin-gap
+Inadmissible leaf blocks are evaluated exactly by the formulation's
+coefficient oracle, so near, junction, thin-gap
 and acute-corner quadrature is unchanged. The admissible partners of one row
 cluster form its interaction list, compressed as one low-rank block: sampled
 columns (spread, random and high-weight), a pivoted-QR skeleton of the long
@@ -217,25 +218,19 @@ row/column multipliers formed from the exterior wavenumber remove those units
 partner satisfying `D > d` uses 75% of that target. Column selection uses
 the triangular factor and pivots of QR.
 
-*Adaptive sampling.* Meshes with coincident unknowns start with pairs of
-adjacent indices spread over the interaction list. Single-density meshes
-start with individually spread indices. Each pass supplements uniform
-random probes with high-weight rows. For coincident densities, leverage
-scores sum the row norms of thin QR bases across targets. For a single
-density, row scores use the column-normalized skeleton directly, avoiding
-another QR per pass. A failed row test promotes its probes and adds
-random rows equal to half the current sample (at least six) or the full
+*Adaptive sampling.* Start with individually spread indices. Each pass
+supplements uniform random probes with high-weight rows, scored by the
+row norms of the column-normalized skeleton across targets. A failed row
+test promotes its probes and adds random rows equal to half the current sample (at least six) or the full
 sample size when the estimated residual exceeds 1,000 times the target,
 subject to availability. This geometric growth avoids repeated QR passes
 on nearly square fits. Independent column checks still follow a
 successful row test. A failed column check targets rows with large errors.
 
-Each list keeps complete sampled rows and columns only during its cross fit.
-New queries exclude their intersections in both directions. A probe column
-can arrive with the skeleton before the row check passes. That column stays
-eligible for an independent check until tested or selected into the skeleton.
-Only the entries in training rows enter the least-squares fit. Validation
-retains the same tolerances, random probes and separate exact-row checks.
+When querying new skeleton and probe columns, the solver reuses entries
+from the complete sampled rows at their intersections. Additional rows
+are fetched in full. Probe columns join the cache only after the row
+check passes.
 
 A high predicted rank can trigger a single full evaluation of a far list.
 For lists of at most 262,144 entries with a smaller dimension of at most 320,

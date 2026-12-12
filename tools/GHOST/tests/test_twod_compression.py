@@ -102,28 +102,6 @@ class AssemblyChecks(unittest.TestCase):
             self.assertIs(u, a)
             self.assertIsNone(v)
 
-    def test_multidensity_samples_cover_ends_and_respect_budget(self):
-        for m in [1, 6, 10, 17, 40, 220]:
-            initial = hm._initial_rows(m, 3, True)
-            self.assertEqual((initial[0], initial[-1]), (0, m-1))
-            self.assertLessEqual(len(initial), min(m, 19))
-            self.assertTrue(np.all(np.diff(initial) > 0))
-            if m <= 19:
-                np.testing.assert_array_equal(initial, np.arange(m))
-            else:
-                self.assertTrue(np.all(np.diff(initial.reshape(-1, 2), axis=1) == 1))
-        np.testing.assert_array_equal(hm._initial_rows(220, 3, False), hm._spread(19, 220))
-
-    def test_probe_scores_track_subspace_under_rescaling(self):
-        rng = np.random.default_rng(618)
-        a = random_matrix(rng, 57, 5)
-        b = random_matrix(rng, 57, 5)
-        expected = sum(np.sqrt(np.diag(x @ np.linalg.pinv(x)).real) for x in (a, b))
-        # Reweight one column and rotate the other basis. Both spaces stay fixed.
-        q, _ = la.qr(random_matrix(rng, 5, 5))
-        actual = hm._probe_weights([a*np.geomspace(1e-4, 1e4, 5), b @ q])
-        np.testing.assert_allclose(actual, expected, atol=2e-14)
-
     def test_failed_wide_fit_grows_even_near_target(self):
         # Mimic a first skeleton missing a weak mode. Adding probes alone
         # led to many nearly square least-squares fits on large PEC lists.
@@ -145,7 +123,7 @@ class AssemblyChecks(unittest.TestCase):
         self.assertLessEqual(estimate, 1.)
         self.assertLess(np.linalg.norm(matrix-u @ v), 1e-6)
 
-    def test_cross_cache_on_failed_row_and_column_tests(self):
+    def test_column_probes_recover_a_row_missed_by_row_probes(self):
         # Force a miss in the fit and the first row probes. A held-out
         # column must detect the isolated entry and promote the missing row.
         m, n = 137, 81
@@ -155,7 +133,6 @@ class AssemblyChecks(unittest.TestCase):
 
         def query(i, j):
             ix = np.ix_(i, j)
-            self.assertFalse(visited[ix].any())
             visited[ix] = True
             return [matrix[ix]]
 
@@ -172,7 +149,7 @@ class AssemblyChecks(unittest.TestCase):
         with patch.object(hm, '_fresh', probes):
             [(u, v)], estimate = hm.cross_approximation(
                 lambda i: query(i, np.arange(n)), None, (m, n), [1e-9], 2,
-                np.random.default_rng(4), submatrix=query, grouped=True)
+                np.random.default_rng(4), submatrix=query)
         self.assertLessEqual(estimate, 1.)
         self.assertEqual(u.shape[1], 1)
         self.assertLess(visited.sum(), m*n)
@@ -197,13 +174,13 @@ class AssemblyChecks(unittest.TestCase):
 
         def run(partial):
             calls = []
-            seen = np.zeros((m, n), bool)
+            sampled_rows = np.zeros(m, bool)
 
             def query(i, j):
-                if partial:
-                    ix = np.ix_(i, j)
-                    self.assertFalse(seen[ix].any())
-                    seen[ix] = True
+                if len(j) == n:
+                    sampled_rows[i] = True
+                elif partial:
+                    self.assertFalse(sampled_rows[i].any())
                 calls.append(len(i)*len(j))
                 return [a[np.ix_(i, j)] for a in pair]
 
