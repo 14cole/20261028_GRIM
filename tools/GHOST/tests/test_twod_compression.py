@@ -275,6 +275,32 @@ class OperatorChecks(unittest.TestCase):
         locations = np.searchsorted(h.tree.stop[leaves], h.sample_rows, side='right')
         self.assertTrue(np.all((edges[:-1] <= locations) & (locations < edges[1:])))
 
+    def test_construction_fault_outside_calibration_rows(self):
+        # Corrupt a completed fit before either gate or the integrity baseline.
+        # All calibration rows must still pass. Only the fresh draw can see it.
+        original = hm.HMatrixOperator._index
+        injected = []
+
+        def corrupt(h):
+            block = max(h.far, key=lambda row: (row.stop-row.start)*row.rank)
+            positions = np.arange(block.start, block.stop)
+            mask = ~np.isin(positions, h.sample_rows)
+            self.assertTrue(mask.any())
+            self.assertFalse(mask.all())
+            block.u[mask] *= 1.1
+            injected.append((h, positions[mask]))
+            original(h)
+
+        with patch.object(hm.HMatrixOperator, '_index', corrupt), \
+             patch.object(hm.secrets, 'randbits', return_value=101):
+            with self.assertRaisesRegex(hm.HMatrixRejected, 'sampled hierarchical operator error'):
+                hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        (h, damaged), = injected
+        self.assertLessEqual(h.scaled_calibration_error, hm.OPERATOR_ERROR_LIMIT)
+        self.assertEqual(h.validation_seed, 101)
+        self.assertTrue(np.isin(h.sample_rows, damaged).any())
+        self.assertGreater(h.scaled_sampled_row_error, hm.OPERATOR_ERROR_LIMIT)
+
     def test_post_validation_fault_outside_every_checked_row(self):
         # An exact-row check alone is blind to this fault. Altering one
         # non-sampled row must also invalidate the factorization.
