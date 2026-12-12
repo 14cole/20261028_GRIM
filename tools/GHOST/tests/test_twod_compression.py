@@ -107,6 +107,27 @@ class AssemblyChecks(unittest.TestCase):
         actual = hm._probe_weights([a*np.geomspace(1e-4, 1e4, 5), b @ q])
         np.testing.assert_allclose(actual, expected, atol=2e-14)
 
+    def test_failed_wide_fit_grows_even_near_target(self):
+        # Mimic a first skeleton missing a weak mode. Adding probes alone
+        # led to many nearly square least-squares fits on large PEC lists.
+        m, n = 600, 240
+        matrix = np.ones((m, n), complex)
+        matrix[::2, 1] += 1e-6
+        sizes = []
+
+        def skeleton(rows, threshold, keep=None):
+            sizes.append(len(rows))
+            return np.arange(min(len(sizes), 2))
+
+        with patch.object(hm, '_leading_columns', skeleton):
+            [(u, v)], estimate = hm.cross_approximation(
+                lambda i: [matrix[i]], None, matrix.shape, [1e-6], 100,
+                np.random.default_rng(53), submatrix=lambda i, j: [matrix[np.ix_(i, j)]])
+        self.assertEqual(len(sizes), 2)
+        self.assertGreaterEqual(sizes[1], sizes[0] + sizes[0]//2)
+        self.assertLessEqual(estimate, 1.)
+        self.assertLess(np.linalg.norm(matrix-u @ v), 1e-6)
+
     def test_cross_cache_on_failed_row_and_column_tests(self):
         # Force a miss in the fit and the first row probes. A held-out
         # column must detect the isolated entry and promote the missing row.

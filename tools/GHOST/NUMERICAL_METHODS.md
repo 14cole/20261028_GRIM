@@ -215,11 +215,11 @@ start with individually spread indices. Each pass supplements uniform
 random probes with high-weight rows. For coincident densities, leverage
 scores sum the row norms of thin QR bases across targets. For a single
 density, row scores use the column-normalized skeleton directly, avoiding
-another QR per pass. After a failed row check the probes join the
-sample. If the estimated residual is below 100 times the target, the next
-pass uses these additions alone. Above 1,000 times the target the algorithm
-also requests as many random rows as the current sample holds. In between,
-it requests a third as many. Independent column checks still follow a
+another QR per pass. A failed row test promotes its probes and adds
+random rows equal to half the current sample (at least six) or the full
+sample size when the estimated residual exceeds 1,000 times the target,
+subject to availability. This geometric growth avoids repeated QR passes
+on nearly square fits. Independent column checks still follow a
 successful row test. A failed column check targets rows with large errors.
 
 Each list keeps complete sampled rows and columns only during its cross fit.

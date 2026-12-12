@@ -643,14 +643,11 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
             extra = np.argsort(-worst)[:max(PROBES, len(index)//2)]
             extra = extra[worst[extra] > 0]
         else:
-            # Always promote the failed random and high-weight probes.
-            # Close to convergence, tighten the skeleton before spending
-            # another large batch on randomly chosen rows.
-            grow = len(index) if estimate > 1e3 else len(index)//3
-            if estimate < 100:
-                extra = np.empty(0, np.int64)
-            else:
-                extra = _fresh(sampled | np.isin(np.arange(m), probes), grow, rng)
+            # A handful of new probes can leave a wide fit nearly square
+            # for many passes. Oversample geometrically before selecting
+            # more pivots, even when the estimated error is close to target.
+            grow = len(index) if estimate > 1e3 else len(index)//2
+            extra = _fresh(sampled | np.isin(np.arange(m), probes), max(PROBES, grow), rng)
         if len(skeleton) <= previous_skeleton or 1 < estimate < 100 and 2*len(skeleton) < len(index):
             # A residual within two decades of the target lacks a few weak
             # skeleton columns rather than sample rows.
