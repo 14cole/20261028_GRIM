@@ -2149,28 +2149,6 @@ def _graded_w_far_order(floor, kl_max, ratio_min, degree):
     return int(floor)
 
 
-def _far_order_masks(active, ratio, minimum, order, order_at):
-    """Disjoint, calibrated subgroups, from most distant to closest.
-
-    The electrical length bound and quadrature floors are those of the
-    original tile. Only separation can reduce the order within it.
-    """
-    remaining = active
-    if _FAR_TABLE_MIN_RATIO <= minimum < 10. and active.size >= 1024:
-        for boundary in (10., 5.):
-            if minimum >= boundary:
-                continue
-            lower = order_at(boundary)
-            if lower >= order:
-                continue
-            selected = remaining & (ratio >= boundary)
-            if selected.any():
-                yield lower, selected
-                remaining = remaining & ~selected
-    if remaining is active or remaining.any():
-        yield order, remaining
-
-
 def _wavenumber_is_real(k0: 'Union[complex, float]') -> 'bool':
     value = complex(k0)
     return value.imag == 0.0 and value.real > 0.0
@@ -3345,29 +3323,9 @@ def _assemble_multi(
         # Unequal rules use the exact same kernels in the two-rule NumPy path.
         if native_far and tile_obs_order == tile_src_order:
             from ghost_backend.twod.assembly.native.far import far_block
-            def order_at(separation):
-                graded = _graded_far_order(kl_max, separation, far_obs_order, width-1, attenuating)
-                if want_w:
-                    graded = max(graded, _graded_w_far_order(w_far_floor, kl_max, separation, width-1),
-                                 explicit if explicit > _DEFAULT_FAR_ORDER else 0)
-                return max(rule_floor, graded)
-
-            groups = ((tile_obs_order, any_far),)
-            if (far_obs_order == far_src_order and tile_obs_order > 5
-                    and option('far_grading', _FAR_GRADED)
-                    and not option('far_quadrature_order', _FAR_QUAD_ORDER)):
-                groups = _far_order_masks(any_far, ratio, ratio_min, tile_obs_order, order_at)
-            for order, mask in groups:
-                if order == tile_obs_order:
-                    op, sp, weights, basis = obs_pts, src_pts, qw_obs, phi_obs_arr
-                else:
-                    nodes, weights, basis = _rule(order)
-                    op = obs_p0[:, None, :] + nodes[None, :, None]*obs_seg[:, None, :]
-                    sp = src_p0[:, None, :] + nodes[None, :, None]*src_seg[:, None, :]
-                native = far_block(far_table, k0, op, sp, weights, basis, obs_norm, src_norm,
-                                   mask, obs_normal_deriv, want_s, want_k, mirrored or want_d, out=native)
-                if native is None:
-                    break
+            native = far_block(far_table, k0, obs_pts, src_pts, qw_obs, phi_obs_arr,
+                               obs_norm, src_norm, any_far, obs_normal_deriv,
+                               want_s, want_k, mirrored or want_d)
         if native is not None:
             acc_s, acc_k, acc_kt = native
         else:

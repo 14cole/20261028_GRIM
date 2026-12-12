@@ -161,8 +161,7 @@ exports with newly generated results.
 far-field block quadrature and scatter, and the near-pair arithmetic of the
 close-pair box recursion and the thin-gap moments. For identical quadrature
 nodes and weights, the first two match the NumPy path bit for bit within
-the kernel table. Native far integration can group pairs by separation
-and use different orders within a tile. See [separated panel
+the kernel table. Native far integration uses one rule per tile. See [separated panel
 integration](NUMERICAL_METHODS.md#separated-panel-integration).
 The near-pair library takes its Hankel, Bessel, logarithm and arctangent values
 from NumPy/SciPy and matches the NumPy path bit for bit everywhere. All are

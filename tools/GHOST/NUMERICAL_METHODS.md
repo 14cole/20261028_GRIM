@@ -24,15 +24,10 @@ Regional assembly evaluates the boundary operators S, K', D and W for each waven
 
 ### Separated panel integration
 
-With automatic grading and equal rules on both axes, native tiles with at
-least 1,024 candidate pairs can integrate disjoint groups at different orders.
-The grouping variable is the centre distance divided by the longer panel
-length. Boundaries at 5 and 10 reuse the existing calibration for ratios of
-at least 3. Each group keeps the whole tile's maximum electrical length and
-all polynomial and W order floors. The P2 and P3 W terms keep at least nine
-points. Small tiles, explicit order overrides and unequal rules retain the
-previous tile selection. A failed subgroup discards the entire native tile
-before recomputing it with NumPy. Only one set of result buffers is needed.
+Each native tile uses its closest eligible pair and largest electrical
+panel length to select one rule. This preserves all polynomial and W
+order floors, including at least nine points for P2 and P3 W terms.
+Unequal axis rules and unavailable native kernels use NumPy.
 
 On supported x86-64 CPUs, the native kernel uses AVX for degree-12
 interpolation tables and five through eight Gauss nodes. Four real lanes

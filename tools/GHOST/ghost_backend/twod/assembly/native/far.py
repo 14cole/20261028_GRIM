@@ -190,13 +190,11 @@ def _double(value):
 
 
 def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals, far,
-              obs_normal_deriv, want_s, want_k, mirrored, *, out=None):
+              obs_normal_deriv, want_s, want_k, mirrored):
     """Accumulators (width**2, mb, nb) for S, K and mirrored K, or None to fall back.
 
     Only pairs marked in `far` are integrated; the others stay zero. None means the
     library or table is unavailable or a far distance fell below the table.
-    Disjoint separation masks can accumulate into one owned output tuple.
-    Discard the whole tuple on any fallback, even after a successful mask.
     """
     fun = library()
     if fun is None or table is None or not getattr(table, 'native_checked', False):
@@ -221,19 +219,7 @@ def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals
 
     shape = (width*width, mb, nb)
     wanted = want_s, want_k, want_k and mirrored
-    if out is None:
-        out = tuple(np.zeros(shape, np.complex128) if flag else None for flag in wanted)
-    else:
-        for flag, array in zip(wanted, out, strict=True):
-            if flag and (not isinstance(array, np.ndarray) or array.shape != shape
-                         or array.dtype != np.complex128 or not array.flags.c_contiguous
-                         or not array.flags.writeable or not array.flags.aligned):
-                raise ValueError('Invalid native far-block accumulator.')
-            if not flag and array is not None:
-                raise ValueError('Unexpected native far-block accumulator.')
-
-    # The tile scheduler owns concurrency. Each invocation adds a disjoint
-    # mask to the same contiguous buffers, with no per-order output copies.
+    out = tuple(np.zeros(shape, np.complex128) if flag else None for flag in wanted)
     status = fun(mb, nb, q, width, obs_pts.ctypes.data, src_pts.ctypes.data,
                  weights.ctypes.data, phi.ctypes.data, obs_normals.ctypes.data,
                  src_normals.ctypes.data, far.ctypes.data,

@@ -12,29 +12,6 @@ from ghost_backend.execution.options import execution_scope
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 
-class SeparationMasks(unittest.TestCase):
-    def test_calibrated_boundaries_and_holes(self):
-        ratios = np.tile([2., 3., 4.999, 5., 7., 9.999, 10., 13.], (128, 1))
-        mask = ratios >= 3.
-        mask[::3, 6:] = False
-        previous = mask.copy()
-        groups = list(op._far_order_masks(mask, ratios, 3., 7, lambda r: 6 if r < 10 else 5))
-        self.assertEqual([q for q, _ in groups], [5, 6, 7])
-        np.testing.assert_array_equal(sum(m.astype(int) for _, m in groups), mask.astype(int))
-        for order, selected in groups:
-            correct = np.where(ratios >= 10, 5, np.where(ratios >= 5, 6, 7))
-            self.assertTrue(np.all(correct[selected] == order))
-        np.testing.assert_array_equal(mask, previous)
-
-    def test_no_split_for_equal_orders_small_tiles_or_uncalibrated_spacing(self):
-        for n, minimum in [(32, 3.), (128, 1.), (128, 10.), (128, 3.)]:
-            mask = np.ones((n, 9), bool)
-            groups = list(op._far_order_masks(mask, np.full(mask.shape, 14.), minimum, 8,
-                                              lambda r: 8 if n == 128 and minimum == 3. else 5))
-            self.assertEqual(len(groups), 1)
-            self.assertIs(groups[0][1], mask)
-
-
 @unittest.skipUnless(far.library() is not None, 'native far kernel unavailable')
 class NativeComparisons(unittest.TestCase):
     def test_independent_integrals(self):
@@ -42,7 +19,7 @@ class NativeComparisons(unittest.TestCase):
             _, errors = compare(k, ratio, degree, .2, 1.2, .5)
             self.assertLess(max(errors.values()), 1e-12)
 
-    def test_disjoint_masks_share_output(self):
+    def test_native_mask_keeps_inactive_pairs_zero(self):
         rng = np.random.default_rng(933)
         for q in (4, 5, 6, 7, 8, 9):
             nodes, weights = op._get_quadrature(q)
@@ -55,27 +32,19 @@ class NativeComparisons(unittest.TestCase):
             select = rng.random((11, 9)) < .5
             full = far.far_block(*args, mask, *flags)
             first = far.far_block(*args, mask & select, *flags)
-            result = far.far_block(*args, mask & ~select, *flags, out=first)
-            self.assertIs(result, first)
-            for a, b in zip(full, result):
-                np.testing.assert_array_equal(a, b)
-            with self.assertRaises(ValueError):
-                far.far_block(*args, mask, *flags, out=(first[0][:, :, ::-1], *first[1:]))
-            with self.assertRaises(ValueError):
-                far.far_block(*args, mask, *flags, out=(None, *first[1:]))
+            second = far.far_block(*args, mask & ~select, *flags)
+            for expected, a, b in zip(full, first, second):
+                np.testing.assert_array_equal(expected, a + b)
+                self.assertFalse(a[:, ~select].any())
+                self.assertFalse(b[:, select].any())
 
-    def test_late_fallback_replaces_all_masks_and_respects_fixed_order(self):
+    def test_tile_fallback_and_fixed_order(self):
         scene, directory, _, units = geometry('step')
         original = far.far_block
         calls = []
 
-        def fail_after_first(*args, out=None):
-            calls.append((len(args[4]), out is not None))
-            if out is not None:
-                for block in out:
-                    if block is not None:
-                        block.fill(np.nan)
-                return None
+        def record(*args):
+            calls.append(len(args[4]))
             return original(*args)
 
         def solve(kernel, **settings):
@@ -88,13 +57,13 @@ class NativeComparisons(unittest.TestCase):
             return np.array([complex(row['rcs_amp_real'], row['rcs_amp_imag'])
                              for row in result['samples']])
 
-        fallback = solve(fail_after_first)
-        self.assertTrue(any(second for _, second in calls))
+        native = solve(record)
+        self.assertTrue(calls)
         reference = solve(lambda *args, **kwargs: None)
-        np.testing.assert_allclose(fallback, reference, rtol=1e-12, atol=1e-14)
+        np.testing.assert_allclose(native, reference, rtol=1e-12, atol=1e-14)
         calls.clear()
-        fixed = solve(fail_after_first, far_grading=False, far_quadrature_order=16)
-        self.assertEqual(set(calls), {(16, False)})
+        fixed = solve(record, far_grading=False, far_quadrature_order=16)
+        self.assertEqual(set(calls), {16})
         self.assertLess(np.max(abs(fixed-reference)), 1e-10*np.max(abs(reference)))
 
     def test_below_table_discards_partial_tile(self):
