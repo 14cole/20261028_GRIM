@@ -22,6 +22,32 @@ Along a closed PEC or impedance contour, a change of impedance flag changes the 
 
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
+### Separated panel integration
+
+With automatic grading and equal rules on both axes, native tiles with at
+least 1,024 candidate pairs can integrate disjoint groups at different orders.
+The grouping variable is the centre distance divided by the longer panel
+length. Boundaries at 5 and 10 reuse the existing calibration for ratios of
+at least 3. Each group keeps the whole tile's maximum electrical length and
+all polynomial and W order floors. The P2 and P3 W terms keep at least nine
+points. Small tiles, explicit order overrides and unequal rules retain the
+previous tile selection. A failed subgroup discards the entire native tile
+before recomputing it with NumPy. Only one set of result buffers is needed.
+
+On supported x86-64 CPUs, the native kernel uses AVX for degree-12
+interpolation tables and five through eight Gauss nodes. Four real lanes
+evaluate the Green function and radial derivative. The polynomial and
+quadrature sums retain their original order. Other cases use scalar
+evaluation. The build disables floating-point contraction. Define
+`GHOST_NO_AVX` at compile time to test the scalar path on an AVX machine.
+
+The independent check in `scripts/check_twod_far_quadrature.py` scales S
+and P1 W errors by the maximum reference block magnitude. It scales the
+two normal derivative errors by the integral of the radial derivative
+magnitude to handle cancellation. The sampled cases test the separation
+boundaries, real and lossy media and P1 through P3 bases. This is a
+regression check on quadrature. Mesh convergence still requires refinement.
+
 ### Mixed sheet and PEC systems
 
 Dense P1 on disjoint, consistently oriented closed PEC loops scatters both

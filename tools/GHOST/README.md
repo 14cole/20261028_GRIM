@@ -159,9 +159,12 @@ exports with newly generated results.
 2-D assembly supports three optional native libraries in
 `ghost_backend/twod/assembly/native/`: the kernel-table evaluator, the
 far-field block quadrature and scatter, and the near-pair arithmetic of the
-close-pair box recursion and the thin-gap moments. The first two match the
-NumPy path bit for bit wherever the kernel table covers the distance; the
-near-pair library takes its Hankel, Bessel, logarithm and arctangent values
+close-pair box recursion and the thin-gap moments. For identical quadrature
+nodes and weights, the first two match the NumPy path bit for bit within
+the kernel table. Native far integration can group pairs by separation
+and use different orders within a tile. See [separated panel
+integration](NUMERICAL_METHODS.md#separated-panel-integration).
+The near-pair library takes its Hankel, Bessel, logarithm and arctangent values
 from NumPy/SciPy and matches the NumPy path bit for bit everywhere. All are
 skipped when they cannot load. The checkout includes Windows x64 and Linux
 x86-64 libraries beside their loaders. For standalone installation, see the
@@ -320,6 +323,28 @@ Use the separate single-method commands to measure elapsed time and Linux
 peak RSS. For changes between revisions, run the same driver in both source
 trees with identical thread settings. These fixed-mesh checks isolate algebraic
 error. Mesh convergence requires a separate refinement study.
+
+### Far integration and iterative solver experiments
+
+Run these from `tools/GHOST` with the native 2-D kernels installed.
+
+```sh
+python scripts/check_twod_far_quadrature.py
+python scripts/benchmark_twod_matrix_free.py small --stream-solve --steps 240
+python scripts/benchmark_twod_matrix_free.py large --stream
+```
+
+The quadrature check compares separated panel blocks with direct Hankel
+evaluation at 48 Gauss nodes on each panel. It fails above a scaled error
+of `1e-12`. The GMRES benchmark takes the first physical right-hand side
+of a checked compressed solve. It measures restarted GMRES with a leaf
+block Jacobi preconditioner. Use `--stream` to also time one matrix product
+by regenerating coefficient tiles and `--stream-solve` to iterate with
+that product. Regeneration can be very slow on large cases. Inspect
+`converged`, the true residual and the solution difference in the JSON.
+The reference operator and inverse stay resident for comparison, so
+process RSS includes both. The benchmark never publishes iterative
+results or changes the production solver.
 
 ## Thin-layer and reactive-sheet qualification
 

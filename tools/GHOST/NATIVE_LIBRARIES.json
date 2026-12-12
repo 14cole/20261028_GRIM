@@ -15,16 +15,18 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_far.dll",
-      "bytes": 68536,
-      "sha256": "aa1bfa7c4eab8de6063818768c586efd03d2c8ce290159f2b473fe7ac27959ff",
+      "bytes": 45056,
+      "sha256": "dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241",
       "source": "ghost_backend/twod/assembly/native/far.c",
-      "source_sha256": "ccbe2dea5c78aa1fda68a158884e8c9121b4448a3ea1e1f416a54d71cd79649b",
+      "source_sha256": "99e4b9c78e8340687eeb6becbfd70536c968b3cfe701c3e4c43242156c27fdc1",
       "required_exports": [
         "ghost_far_block",
         "ghost_scatter_columns",
         "ghost_scatter_tile",
         "ghost_scatter_has_fused"
-      ]
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "AVX when supported, SSE2 baseline"
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_near.dll",

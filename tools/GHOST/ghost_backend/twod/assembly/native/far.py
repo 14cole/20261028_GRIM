@@ -190,11 +190,13 @@ def _double(value):
 
 
 def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals, far,
-              obs_normal_deriv, want_s, want_k, mirrored):
+              obs_normal_deriv, want_s, want_k, mirrored, *, out=None):
     """Accumulators (width**2, mb, nb) for S, K and mirrored K, or None to fall back.
 
     Only pairs marked in `far` are integrated; the others stay zero. None means the
     library or table is unavailable or a far distance fell below the table.
+    Disjoint separation masks can accumulate into one owned output tuple.
+    Discard the whole tuple on any fallback, even after a successful mask.
     """
     fun = library()
     if fun is None or table is None or not getattr(table, 'native_checked', False):
@@ -210,39 +212,36 @@ def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals
             far.shape != (mb, nb)):
         raise ValueError('Invalid native far-block layout.')
     bounds, coefficients = table.bounds, table.normalized_power
-    if (bounds.dtype != np.float64 or not bounds.flags.c_contiguous or coefficients.dtype != np.complex128 or
-            not coefficients.flags.c_contiguous or coefficients.shape[0] != len(bounds)-1 or
-            coefficients.shape[2] != 2):
+    if (bounds.ndim != 1 or bounds.dtype != np.float64 or not bounds.flags.c_contiguous
+            or coefficients.ndim != 3 or coefficients.dtype != np.complex128
+            or not coefficients.flags.c_contiguous or coefficients.shape[0] != len(bounds)-1
+            or coefficients.shape[2] != 2):
         raise ValueError('Invalid native kernel-table layout.')
     k = complex(k)
 
-    def buffer(wanted):
-        return np.zeros((width*width, mb, nb), dtype=np.complex128) if wanted else None
-    acc_s, acc_k, acc_kt = buffer(want_s), buffer(want_k), buffer(want_k and mirrored)
+    shape = (width*width, mb, nb)
+    wanted = want_s, want_k, want_k and mirrored
+    if out is None:
+        out = tuple(np.zeros(shape, np.complex128) if flag else None for flag in wanted)
+    else:
+        for flag, array in zip(wanted, out, strict=True):
+            if flag and (not isinstance(array, np.ndarray) or array.shape != shape
+                         or array.dtype != np.complex128 or not array.flags.c_contiguous
+                         or not array.flags.writeable or not array.flags.aligned):
+                raise ValueError('Invalid native far-block accumulator.')
+            if not flag and array is not None:
+                raise ValueError('Unexpected native far-block accumulator.')
 
-    def run(start, stop):
-        # Rows start:stop of a (width**2, mb, nb) buffer are not contiguous, so
-        # split chunks fill their own buffers and are copied back below.
-        whole = start == 0 and stop == mb
-        parts = [value if whole or value is None else np.zeros((width*width, stop-start, nb), np.complex128)
-                 for value in (acc_s, acc_k, acc_kt)]
-        status = fun(stop-start, nb, q, width, obs_pts[start:].ctypes.data, src_pts.ctypes.data,
-                     weights.ctypes.data, phi.ctypes.data, obs_normals[start:].ctypes.data,
-                     src_normals.ctypes.data, far[start:].ctypes.data,
-                     int(bool(obs_normal_deriv)), int(bool(want_s)), int(bool(want_k)), int(bool(mirrored)),
-                     k.real, k.imag, len(bounds)-1, bounds.ctypes.data, coefficients.shape[1]-1,
-                     coefficients.ctypes.data, *(None if part is None else part.ctypes.data for part in parts))
-        return status, start, stop, parts
-    # The assembly tile scheduler owns concurrency. A second pool both hid the
-    # user's one-thread setting and capped larger runs at four native calls.
-    # One native call also avoids copying partial output buffers back together.
-    results = [run(0, mb)]
-    for status, start, stop, parts in results:
-        if status == 2:
-            return None
-        if status:
-            raise RuntimeError('Native far-block quadrature rejected its inputs.')
-        for target, part in zip((acc_s, acc_k, acc_kt), parts):
-            if target is not None and part is not target:
-                target[:, start:stop] = part
-    return acc_s, acc_k, acc_kt
+    # The tile scheduler owns concurrency. Each invocation adds a disjoint
+    # mask to the same contiguous buffers, with no per-order output copies.
+    status = fun(mb, nb, q, width, obs_pts.ctypes.data, src_pts.ctypes.data,
+                 weights.ctypes.data, phi.ctypes.data, obs_normals.ctypes.data,
+                 src_normals.ctypes.data, far.ctypes.data,
+                 int(bool(obs_normal_deriv)), int(bool(want_s)), int(bool(want_k)), int(bool(mirrored)),
+                 k.real, k.imag, len(bounds)-1, bounds.ctypes.data, coefficients.shape[1]-1,
+                 coefficients.ctypes.data, *(None if part is None else part.ctypes.data for part in out))
+    if status == 2:
+        return None
+    if status:
+        raise RuntimeError('Native far-block quadrature rejected its inputs.')
+    return out

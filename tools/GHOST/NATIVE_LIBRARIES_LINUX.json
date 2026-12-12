@@ -25,10 +25,10 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_far.so",
-      "bytes": 48568,
-      "sha256": "aacfc3c069dc67a704609daeba33c2c98a990f7e9bb23fa427a767c588c48709",
+      "bytes": 61008,
+      "sha256": "9a2f2d769eab4dd6b6763b273422103498fe2c197824ec3ff77583a73aee1686",
       "source": "ghost_backend/twod/assembly/native/far.c",
-      "source_sha256": "ccbe2dea5c78aa1fda68a158884e8c9121b4448a3ea1e1f416a54d71cd79649b",
+      "source_sha256": "99e4b9c78e8340687eeb6becbfd70536c968b3cfe701c3e4c43242156c27fdc1",
       "required_exports": [
         "ghost_far_block",
         "ghost_scatter_columns",
@@ -41,7 +41,9 @@
       ],
       "required_symbol_versions": [
         "GLIBC_2.2.5"
-      ]
+      ],
+      "compiler": "GCC 14.2.0",
+      "vector_dispatch": "AVX when supported, SSE2 baseline"
     },
     {
       "path": "ghost_backend/twod/assembly/native/libghost_near.so",
