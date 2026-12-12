@@ -2,8 +2,8 @@
 
 The inverse tree is the compressed backend's (``compressed.inverse``): every
 node keeps the LU of its Woodbury correction. Its off-diagonal blocks are
-unions of hierarchical blocks, compressed by the adaptive randomized range
-finder (``linalg.hierarchical.compress_sampled``) through products with the
+unions of hierarchical blocks, compressed by a bounded QR or the adaptive
+randomized range finder (``linalg.hierarchical.compress_sampled``) through products with the
 retained factors, so the inverse never reads a coefficient twice.
 
 Solves keep the compressed backend's acceptance (refinement to a normwise
@@ -15,6 +15,7 @@ backward error within the same 1e-12. A failure rebuilds the operator once at
 a tenth of its tolerance, then rejects the solve.
 """
 import numpy as np
+import scipy.linalg as la
 import ghost_backend.linalg.hierarchical as hf
 from ghost_backend.compressed.inverse import CompressedSystem
 from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ERROR_LIMIT,
@@ -30,15 +31,59 @@ PROBES = 8
 PROJECTION_COLUMNS = 64
 
 
+# At the bottom of the inverse tree, a direct rank-revealing QR on
+# retained entries costs less than multiple range passes and a projected
+# SVD. It must never request a whole system or a new geometry evaluation.
+DIRECT_QR_LIMIT = 192
+
+
+def _small_qr(block, tolerance):
+    """Return a truncated pivoted QR, or None to use ordinary range sampling.
+
+    B[:, piv] = Q R. Discarding rows k: of R has exactly the Frobenius
+    error of that tail in exact arithmetic. Keep the same quarter-budget as
+    the sampled path, using the actual block norm instead of a probe estimate.
+    """
+    block = np.asarray(block, dtype=np.complex128)
+    m, n = block.shape
+    if not np.isfinite(block).all():
+        raise ValueError('Nonfinite inverse block.')
+    (householder, tau), r, piv = la.qr(block, mode='raw', pivoting=True, check_finite=False)
+    # Scale before squaring so a change of units cannot overflow or
+    # underflow the rank test. The norm of R is the norm of the block.
+    magnitudes = abs(r)
+    scale = float(magnitudes.max(initial=0.))
+    if not np.isfinite(scale):
+        return None
+    if not scale:
+        return np.empty((m, 0), complex), np.empty((0, n), complex), 0.
+    magnitudes /= scale
+    tail = np.sqrt(np.cumsum(np.sum(magnitudes**2, axis=1)[::-1])[::-1])
+    rank = int(np.count_nonzero(tail > tail[0]*tolerance*.25))
+    if rank > min(m, n)//2:
+        return None
+    # Form only the retained columns and detach both outputs from the
+    # full input and reflector arrays before charging retained storage.
+    q, _, info = la.lapack.zungqr(householder[:, :rank], tau[:rank], lwork=32*rank, overwrite_a=True)
+    if info:
+        return None
+    error = float(scale*tail[rank])
+    return q.copy(), np.ascontiguousarray(r[:rank, np.argsort(piv)]), error
+
+
 class _RangeBlock:
     """Off-diagonal inverse block as permuted ranges of the hierarchical operator."""
     def __init__(self, operator, r0, r1, c0, c1, checkpoint):
         self.operator, self.r0, self.r1, self.c0, self.c1 = operator, r0, r1, c0, c1
         self.shape = (r1 - r0, c1 - c0)
+        # This block lives for only one off-diagonal compression. Reuse
+        # its partition in the workspace checks, probes and projections.
+        self.selected = operator._within(r0, r1, c0, c1)
         self.checkpoint = checkpoint
 
     def matmul(self, rhs):
-        return self.operator.range_matmul(self.r0, self.r1, self.c0, self.c1, np.asarray(rhs, complex))
+        return self.operator.range_matmul(self.r0, self.r1, self.c0, self.c1, np.asarray(rhs, complex),
+                                          selected=self.selected)
 
     def project(self, basis):
         basis = np.asarray(basis, complex)
@@ -50,13 +95,14 @@ class _RangeBlock:
             self.checkpoint()
             stop = min(width, start + PROJECTION_COLUMNS)
             result[start:stop] = self.operator.range_matmul(
-                self.r0, self.r1, self.c0, self.c1, basis[:, start:stop], adjoint=True).conj().T
+                self.r0, self.r1, self.c0, self.c1, basis[:, start:stop], adjoint=True,
+                selected=self.selected).conj().T
         return result
 
     def product_workspace(self, width, adjoint=False):
         active_width = min(width, PROJECTION_COLUMNS) if adjoint else width
         required = self.operator.range_workspace_bytes(
-            self.r0, self.r1, self.c0, self.c1, active_width, adjoint)
+            self.r0, self.r1, self.c0, self.c1, active_width, adjoint, selected=self.selected)
         # Conjugating the adjoint result briefly holds two block outputs after
         # the range tasks finish, even for a structurally empty range.
         return max(required, 32*self.shape[1]*active_width) if adjoint else required
@@ -82,7 +128,7 @@ class HMatrixSystem(CompressedSystem):
         if not np.isfinite(tolerance) or not 0 < tolerance < 1 or not np.isfinite(budget) or budget <= 0:
             raise ValueError('Invalid tolerance or storage budget.')
         self.operator = operator
-        self.range_blocks = 0
+        self.range_blocks = self.direct_qr_blocks = 0
         self.inverse_only = True
         self.n, self.budget = operator.n, budget
         self.checkpoint = checkpoint or (lambda: None)
@@ -105,6 +151,7 @@ class HMatrixSystem(CompressedSystem):
             accesses=operator.entries, oracle_calls=operator.calls, max_query_entries=operator.max_entries,
             relative_inf_error_bound=None, relative_one_error_bound=None, storage_budget=budget,
             inverse_only=True, inverse_builder=self.builder, range_blocks=self.range_blocks,
+            direct_qr_blocks=self.direct_qr_blocks,
             max_inverse_rank=MAX_INVERSE_RANK, inverse_blas_threads=1,
             construction=dict(self.construction.evidence))
         self.evidence.update(dense_fallbacks=self.dense_fallbacks,
@@ -118,6 +165,19 @@ class HMatrixSystem(CompressedSystem):
         operator = self.operator
         r0, r1 = _span(operator.position[np.asarray(rows, np.int64)])
         c0, c1 = _span(operator.position[np.asarray(cols, np.int64)])
+        # Leave the compact retry on its lower-storage sampling path.
+        if self.tolerance < 1.e-6 and max(len(rows), len(cols)) <= DIRECT_QR_LIMIT:
+            # _get gathers the retained operator, including low-rank pieces.
+            # Scope the query, QR workspace and output buffers together.
+            try:
+                with self.construction.step('small inverse QR', 16*len(rows)*len(cols)*10 + 1024**2):
+                    factors = _small_qr(oracle.get(rows, cols), self.tolerance)
+            except (MemoryError, np.linalg.LinAlgError):
+                factors = None
+            if factors is not None:
+                self.direct_qr_blocks += 1
+                self.ranks.append(factors[0].shape[1])
+                return factors
         block = _RangeBlock(operator, r0, r1, c0, c1, self.checkpoint)
         block.construction = self.construction
         rng = np.random.default_rng((hf.SAMPLE_SEED, r1 - r0, c1 - c0, r0, c0))

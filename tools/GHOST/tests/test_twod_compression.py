@@ -1,0 +1,228 @@
+"""Asymmetric complex operators, H-matrix assembly and inverse regressions."""
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import scipy.linalg as la
+
+from ghost_backend.compressed import hmatrix as hm, hmatrix_factor as hf
+from ghost_backend.compressed.inverse import PreparedAccess
+
+
+class ArrayOracle:
+    def __init__(self, matrix):
+        self.matrix = matrix
+        self.n = len(matrix)
+        self.calls = 0
+
+    def get_with_error(self, rows, cols):
+        self.calls += 1
+        value = self.matrix[np.ix_(rows, cols)]
+        return value, np.zeros(value.shape)
+
+
+def random_matrix(rng, rows, cols):
+    return rng.standard_normal((rows, cols)) + 1j*rng.standard_normal((rows, cols))
+
+
+class AssemblyChecks(unittest.TestCase):
+    def test_separation_includes_panel_support(self):
+        def pair(gap):
+            # Each padded box has diameter sqrt(5) and panel length .5.
+            xy = np.array([[0., 0.], [1., 0.], [2.+gap, 0.], [3.+gap, 0.]])
+            tree = hm.ClusterTree(xy, np.full(4, .5), 2)
+            left, right = tree.left[0], tree.right[0]
+            far, near = tree.partition(hm.ETA)
+            return right in far.get(left, []), right in near.get(left, [])
+        self.assertEqual(pair(-.1), (False, True))
+        self.assertEqual(pair(1.1), (False, True))
+        self.assertEqual(pair(1.6), (True, False))
+        self.assertEqual(pair(3.), (True, False))
+        points = hm.ClusterTree(np.zeros((4, 2)), np.zeros(4), 2)
+        self.assertFalse(points.partition(hm.ETA)[0])
+
+    def test_raw_qr_preserves_skeleton(self):
+        rng = np.random.default_rng(45)
+        for shape in ((29, 87), (91, 50)):
+            rows = random_matrix(rng, shape[0], 12) @ random_matrix(rng, 12, shape[1])
+            for keep in ([], [1, 8, 11]):
+                residual = rows.copy()
+                if keep:
+                    q, _ = la.qr(rows[:, keep], mode='economic')
+                    residual -= q @ (q.conj().T @ rows)
+                    residual[:, keep] = 0.
+                _, r, piv = la.qr(residual, mode='economic', pivoting=True)
+                rank = np.count_nonzero(abs(np.diag(r)) > 1e-10)
+                expected = np.union1d(keep, piv[:rank])
+                np.testing.assert_array_equal(hm._leading_columns(rows, 1e-10, keep), expected)
+
+    def test_duplicate_nodes_use_longest_support(self):
+        nodes = [SimpleNamespace(xy=xy) for xy in ((0., 0.), (.2, 0.), (0., 0.), (0., 2.))]
+        elements = [SimpleNamespace(node_ids=[0, 1], length=.2),
+                    SimpleNamespace(node_ids=[2, 3], length=2.)]
+        mesh = SimpleNamespace(nodes=nodes, elements=elements)
+        coordinates = [[0., 0.], [.2, 0.], [0., 2.], [1., 7.]]
+        np.testing.assert_array_equal(hm.support_radius(mesh, coordinates), [2., .2, 2., 2.])
+
+    def test_svd_scaled_far_list_and_fallback(self):
+        rng = np.random.default_rng(163)
+        rows, columns = np.geomspace(.1, 10, 69), np.geomspace(.05, 20, 119)
+        scaled = random_matrix(rng, 69, 5) @ random_matrix(rng, 5, 119)
+        scaled += 1e-10*random_matrix(rng, 69, 119)
+        value = scaled / rows[:, None] / columns[None, :]
+        u, v = hm._compress_exact_list(value, rows, columns, 1e-7)
+        self.assertEqual(u.shape[1], 5)
+        self.assertLess(np.linalg.norm(scaled - (rows[:, None]*u) @ (v*columns)), 5e-8)
+        for reason in (MemoryError, np.linalg.LinAlgError):
+            with patch.object(hm.la, 'svd', side_effect=reason):
+                u, v = hm._compress_exact_list(value, rows, columns, 1e-7)
+            self.assertIs(u, value)
+            self.assertIsNone(v)
+        for size in (48, hm.DIRECT_SVD_WIDTH+1):
+            a = np.eye(size, dtype=complex)
+            u, v = hm._compress_exact_list(a, np.ones(size), np.ones(size), 1e-12)
+            self.assertIs(u, a)
+            self.assertIsNone(v)
+
+    def test_paired_adaptive_sampling_reuses_intersections(self):
+        rng = np.random.default_rng(212)
+        m, n = 159, 114
+        pair = [random_matrix(rng, m, k) @ random_matrix(rng, k, n) for k in (5, 30)]
+
+        def run(partial):
+            calls = []
+
+            def query(i, j):
+                calls.append(len(i)*len(j))
+                return [a[np.ix_(i, j)] for a in pair]
+
+            factors, _ = hm.cross_approximation(
+                lambda i: query(i, np.arange(n)), lambda j: query(np.arange(m), j),
+                (m, n), [1e-8, 1e-8], 1, np.random.default_rng(97),
+                submatrix=query if partial else None)
+            for a, (u, v) in zip(pair, factors):
+                self.assertLess(np.linalg.norm(a-u @ v), 1e-8)
+            return calls
+
+        full, partial = run(False), run(True)
+        self.assertGreater(len(full), 3)  # The initial sample cannot span the second block.
+        self.assertEqual(len(partial), len(full))
+        self.assertLess(sum(partial), sum(full))
+
+
+class FactorChecks(unittest.TestCase):
+    def test_direct_qr_rank_tail_and_ownership(self):
+        rng = np.random.default_rng(48)
+        for m, n in ((63, 64), (94, 62), (64, 64)):
+            a = random_matrix(rng, m, 10) @ random_matrix(rng, 10, n)
+            a += 1e-10*random_matrix(rng, m, n)
+            u, v, error = hf._small_qr(a, 1e-8)
+            self.assertEqual(u.shape, (m, 10))
+            self.assertEqual(v.shape, (10, n))
+            self.assertTrue(u.flags.owndata and v.flags.owndata)
+            residual = np.linalg.norm(a-u @ v)
+            self.assertLessEqual(residual, .25e-8*np.linalg.norm(a))
+            self.assertAlmostEqual(residual, error, delta=1e-14*np.linalg.norm(a))
+
+    def test_qr_rank_survives_large_changes_of_units(self):
+        rng = np.random.default_rng(4)
+        matrix = random_matrix(rng, 49, 9) @ random_matrix(rng, 9, 51)
+        for scale in (1e-180, 1e180):
+            u, v, _ = hf._small_qr(scale*matrix, 1e-8)
+            self.assertEqual(u.shape[1], 9)
+            np.testing.assert_allclose(u @ (v/scale), matrix, atol=1e-12)
+
+    def test_direct_qr_zero_and_rejection(self):
+        u, v, error = hf._small_qr(np.zeros((11, 10), complex), 1e-8)
+        self.assertEqual((u.shape, v.shape, error), ((11, 0), (0, 10), 0.))
+        self.assertIsNone(hf._small_qr(np.eye(64, dtype=complex), 1e-8))
+        with self.assertRaises(ValueError):
+            hf._small_qr(np.array([[complex(np.nan, 1.)]]), 1e-8)
+
+
+class OperatorChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rng = np.random.default_rng(932)
+        n = 513
+        t = rng.random(n)
+        xy = np.column_stack([t, .1*np.sin(8*t)+.2*t*t])
+        matrix = random_matrix(rng, n, 6) @ random_matrix(rng, 6, n) / n
+        matrix += np.diag(3.+t+1j*t)
+        cls.xy, cls.matrix = xy, matrix
+        cls.source = ArrayOracle(matrix)
+        cls.operator = hm.HMatrixOperator(cls.source, xy, leaf=64)
+        cls.b = random_matrix(rng, n, 3)
+
+    def test_forward_transpose_adjoint(self):
+        self.assertTrue(self.operator.far)
+        for mode, matrix in enumerate((self.matrix, self.matrix.T, self.matrix.conj().T)):
+            np.testing.assert_allclose(self.operator.matmul(self.b, mode),
+                                       matrix @ self.b, atol=2e-12, rtol=2e-12)
+
+    def test_one_partition_across_multiple_projections(self):
+        h = self.operator
+        split = len(self.matrix)//2
+        expected = self.matrix[np.ix_(h.order[:split], h.order[split:])]
+        basis = random_matrix(np.random.default_rng(91), split, hf.PROJECTION_COLUMNS+3)
+        with patch.object(h, '_within', wraps=h._within) as select:
+            block = hf._RangeBlock(h, 0, split, split, h.n, lambda: None)
+            self.assertGreater(block.product_workspace(4), 0)
+            self.assertGreater(block.product_workspace(basis.shape[1], True), 0)
+            np.testing.assert_allclose(block.matmul(self.b[split:]), expected @ self.b[split:], atol=1e-12)
+            np.testing.assert_allclose(block.project(basis), basis.conj().T @ expected, atol=1e-12)
+            self.assertEqual(select.call_count, 1)
+
+    def test_mixed_inverse_never_requeries_geometry(self):
+        h = self.operator
+        calls = self.source.calls
+        system = hf.HMatrixSystem(h, self.xy, 1e-8, 128*1024**2, None)
+        self.assertGreater(system.direct_qr_blocks, 0)
+        self.assertGreater(system.range_blocks, 0)
+        self.assertEqual(calls, self.source.calls)
+        for mode, matrix in enumerate((self.matrix, self.matrix.T, self.matrix.conj().T)):
+            x = system.apply(self.b, solve=True, trans=mode)
+            np.testing.assert_allclose(matrix @ x, self.b, rtol=2e-12, atol=2e-12)
+
+    def test_qr_workspace_failure_retries_sampling(self):
+        h = self.operator
+        system = hf.HMatrixSystem(h, self.xy, 1e-8, 128*1024**2, None)
+        initial = system.range_blocks
+        with patch.object(hf, '_small_qr', side_effect=MemoryError):
+            u, v, _ = system.compress_block(PreparedAccess(h), h.order[:64], h.order[64:128])
+        self.assertEqual(system.range_blocks, initial+1)
+        np.testing.assert_allclose(u @ v, self.matrix[np.ix_(h.order[:64], h.order[64:128])],
+                                   atol=1e-12)
+
+    def test_compact_retry_and_cancellation(self):
+        h = self.operator
+        with patch.object(hf, '_small_qr', side_effect=AssertionError('compact retry used QR')):
+            system = hf.HMatrixSystem(h, self.xy, 1e-6, 128*1024**2, None)
+        self.assertEqual(system.direct_qr_blocks, 0)
+        self.assertGreater(system.range_blocks, 0)
+        system.tolerance = 1e-8
+
+        def cancel():
+            raise InterruptedError('cancelled')
+
+        system.checkpoint = cancel
+        with self.assertRaises(InterruptedError):
+            system.compress_block(PreparedAccess(h), h.order[:64], h.order[64:128])
+
+
+class JunctionChecks(unittest.TestCase):
+    def test_cambered_material_interfaces_against_all_dense_rows(self):
+        # A global SVD tail can obscure a weak trace equation even when
+        # both far fields and the exact sample rows look accurate.
+        from scripts.benchmark_twod_asymmetric import audit
+        report = audit('foil')
+        self.assertEqual(sum(r['columns'] for r in report['checks']), 144)
+        for batch in report['checks']:
+            self.assertLessEqual(batch['physical'], 1e-12)
+            self.assertLessEqual(batch['equilibrated'], 1e-12)
+        self.assertLess(max(report['relative_peak_error'].values()), 1e-10)
+
+
+if __name__ == '__main__':
+    unittest.main()

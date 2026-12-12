@@ -297,6 +297,30 @@ separate impedance strip to the stepped PEC contour in memory. The
 regression suite also checks the airfoil's mirror symmetry, stored
 complex amplitudes and cut ordering, and rotation of the stepped scene.
 
+### Asymmetric 2-D compression benchmarks
+
+Run one timing per process. The following commands compare 72 monostatic
+looks in both polarizations on a cambered version of `airfoil.geo`. The
+script deforms every occurrence of shared endpoints in memory and disables
+reflection splitting. Use `foil` for the lower frequency, `step` for the
+stepped PEC contour or `trap` for a skew magnetic dielectric quadrilateral.
+
+```sh
+python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
+python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
+python scripts/benchmark_twod_asymmetric.py foil2 audit
+```
+
+The audit retains all compressed solutions and checks them against every
+row of the independently assembled dense matrix. It requires enough RAM for
+a full in-memory dense solve. A channel's field error is its maximum complex
+amplitude difference divided by its own dense peak. The audit fails above
+`1e-10` on that metric or `1e-12` on either full-matrix backward error.
+Use the separate single-method commands to measure elapsed time and Linux
+peak RSS. For changes between revisions, run the same driver in both source
+trees with identical thread settings. These fixed-mesh checks isolate algebraic
+error. Mesh convergence requires a separate refinement study.
+
 ## Thin-layer and reactive-sheet qualification
 
 Enter thin-layer thickness in the drawing’s geometry units (inches or meters).

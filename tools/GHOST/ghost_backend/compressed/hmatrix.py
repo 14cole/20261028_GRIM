@@ -2,13 +2,15 @@
 
 Panels are clustered by the spatial bisection of ``spatial_order``; a block of
 two clusters is admissible when ``min(diam) <= ETA * dist`` of their bounding
-boxes, inflated by each cluster's largest panel. Inadmissible leaf blocks are
+boxes, inflated by each cluster's largest panel, with a near-panel guard
+for the additional interaction lists. Inadmissible leaf blocks are
 evaluated exactly with the ordinary coefficient oracle (and so with its near,
 junction, thin-gap and acute-corner quadrature). The admissible blocks of one
 row cluster at one tree level (its interaction list) are compressed together
 by a batched adaptive cross approximation that only evaluates selected rows
-and columns, then recompressed by QR/SVD. No dense or full-tile matrix is
-formed: storage and coefficient work are proportional to the retained ranks.
+and columns, then recompressed by QR/SVD. Short lists with little predicted
+gain use one full query and, where affordable, a direct thin SVD. The
+hierarchical path does not materialize the complete system for compression.
 
 The approximation is not certified by a deterministic bound. Its error is
 measured: spread leaf clusters contribute exactly evaluated sample rows (every
@@ -35,7 +37,10 @@ HMATRIX_MIN_UNKNOWNS = 1024
 # (coatings, region interfaces) multiply the unknowns per leaf (at most 512,
 # the inverse tree's leaf limit).
 LEAF = 128
-ETA = 1.
+# Admit moderately separated groups only if the support boxes are at
+# least three local panel lengths apart. Both the planner and the solver
+# use ClusterTree.partition. Intersecting supports always stay dense.
+ETA = 2.25
 # Mean row-sum error target of one compressed interaction list, relative to
 # the sampled operator norm ||A||_inf. Rows meet about one list per tree level.
 TOLERANCE = 1e-12
@@ -55,6 +60,9 @@ PROBES = 6
 # their coefficients are evaluated exactly instead.
 DENSE_LIST_FRACTION = .5
 DENSE_LIST_ENTRIES = 1 << 20
+# Only attempt a direct economy SVD on small, fully evaluated far lists.
+DIRECT_SVD_ENTRIES = 1 << 17
+DIRECT_SVD_WIDTH = 320
 # Lists of one level compressed first to calibrate the level's rank guess.
 PILOT_LISTS = 8
 MAX_PASSES = 64
@@ -180,6 +188,13 @@ def support_radius(mesh, coordinates):
     for element in mesh.elements:
         for node in element.node_ids:
             radius[node] = max(radius[node], float(element.length))
+    # Different interfaces may have coincident nodes. A nearest-neighbour
+    # tie must not pick the shorter basis support.
+    points, ids = np.unique(nodes, axis=0, return_inverse=True)
+    if len(points) != len(nodes):
+        shared = np.zeros(len(points))
+        np.maximum.at(shared, ids.ravel(), radius)
+        nodes, radius = points, shared
     distance, nearest = cKDTree(nodes).query(np.asarray(coordinates, float))
     longest = float(radius.max()) if len(radius) else 0.
     # A DOF not located on a mesh node keeps the conservative global value.
@@ -196,6 +211,7 @@ class ClusterTree:
         xy = coordinates[self.order]
         pad = radius[self.order]
         start, stop, left, right, level, lo, hi = [], [], [], [], [], [], []
+        max_radius = []
         pending = [(0, n, 0, -1, 0)]
         while pending:
             a, b, depth, parent, side = pending.pop()
@@ -203,6 +219,7 @@ class ClusterTree:
             start.append(a); stop.append(b); level.append(depth)
             left.append(-1); right.append(-1)
             inflate = float(pad[a:b].max())
+            max_radius.append(inflate)
             lo.append(xy[a:b].min(axis=0) - inflate); hi.append(xy[a:b].max(axis=0) + inflate)
             if parent >= 0:
                 (left if side == 0 else right)[parent] = index
@@ -215,6 +232,7 @@ class ClusterTree:
         self.left, self.right, self.level = np.asarray(left), np.asarray(right), np.asarray(level)
         self.lo, self.hi = np.asarray(lo), np.asarray(hi)
         self.diameter = np.linalg.norm(self.hi - self.lo, axis=1)
+        self.max_radius = np.asarray(max_radius)
 
     def size(self, k):
         return int(self.stop[k] - self.start[k])
@@ -232,7 +250,10 @@ class ClusterTree:
         pending = [(0, 0)]
         while pending:
             a, b = pending.pop()
-            if min(self.diameter[a], self.diameter[b]) <= eta*self.distance(a, b):
+            distance = self.distance(a, b)
+            diameter = min(self.diameter[a], self.diameter[b])
+            if (distance > 0 and diameter <= eta*distance
+                    and (diameter <= distance or distance >= 3*max(self.max_radius[a], self.max_radius[b]))):
                 far.setdefault(a, []).append(b)
             elif self.leaf(a) or self.leaf(b):
                 near.setdefault(a, []).append(b)
@@ -373,7 +394,9 @@ def _leading_columns(rows, threshold, keep=None):
         q, _ = la.qr(rows[:, keep], mode='economic', check_finite=False)
         residual = rows - q @ (q.conj().T @ rows)
         residual[:, keep] = 0
-    _, r, permutation = la.qr(residual, mode='economic', pivoting=True, check_finite=False)
+    # Pivoting and the diagonal of R determine the skeleton. Do not
+    # expand the Householder reflectors into an unused orthogonal basis.
+    _, r, permutation = la.qr(residual, mode='raw', pivoting=True, check_finite=False)
     diagonal = abs(np.diag(r))
     scale = max(float(diagonal[0]) if len(diagonal) else 0., float(np.max(np.linalg.norm(rows, axis=0))) if rows.size else 0.)
     if not scale > 0:
@@ -398,13 +421,37 @@ def _cross_allocation(count):
     return construction_allocation(int(count), 'Hierarchical compression samples')
 
 
+def _compress_exact_list(value, rows, columns, tail_limit):
+    """Compress an already evaluated far list, or retain its exact entries."""
+    m, n = value.shape
+    if value.size > DIRECT_SVD_ENTRIES or min(m, n) > DIRECT_SVD_WIDTH:
+        return value, None
+    try:
+        # Scaled input, thin factors, LAPACK workspace and detached output.
+        with _cross_allocation(12*value.nbytes + 1024**2):
+            scaled = value * rows[:, None]
+            scaled *= columns[None, :]
+            u, sigma, v = la.svd(scaled, full_matrices=False, overwrite_a=True)
+            tail = np.hypot.accumulate(sigma[::-1])[::-1]
+            rank = int(np.count_nonzero(tail > tail_limit))
+            if rank*(m+n) < m*n:
+                left = (u[:, :rank] * sigma[:rank]) / rows[:, None]
+                right = v[:rank] / columns[None, :]
+                return np.ascontiguousarray(left), np.ascontiguousarray(right)
+    except (MemoryError, np.linalg.LinAlgError):
+        # This is optional. The exact result is already available.
+        pass
+    return value, None
+
+
 def _initial_skeleton_factor(m, n):
     # Large lists can greatly oversample a low-rank result. Start coarser only
     # there; fresh probes, tightening/backtracking and acceptance stay unchanged.
     return 8. if min(m, n) >= LARGE_LIST_MIN_DIMENSION else .5
 
 
-def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None):
+def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
+                        submatrix=None, svd_fraction=.5):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
@@ -419,9 +466,10 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
     fresh probe columns must estimate a Frobenius residual within each
     tolerance, with no probe above four times its mean share; otherwise the
     probes join the sample and the sample grows (doubling while far from the
-    target). Each result is recompressed by QR/SVD (``tolerance/2`` tail).
+    target). Each result is recompressed by QR/SVD (``tolerance * svd_fraction`` tail).
     Returns a list of ``(u, v)`` and the largest residual estimate relative to
-    its tolerance.
+    its tolerance. When supplied, ``submatrix(I, J)`` replaces ``columns(J)``
+    and evaluates only the entries outside the sampled rows.
     """
     m, n = shape
     tolerance = np.atleast_1d(np.asarray(tolerance, float))
@@ -436,6 +484,22 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
     count = len(values)
     have = np.zeros(n, bool)
     known = [dict() for _ in range(count)]
+
+    def fetch_columns(ids):
+        # Only evaluate entries outside the current sampled rows. Reuse
+        # their exact, scaled coefficients at the row/column intersections.
+        if submatrix is None:
+            return columns(ids)
+        with _cross_allocation(32*count*m*len(ids) + 8*m):
+            remaining = np.flatnonzero(~sampled)
+            fetched = [np.empty((m, len(ids)), complex) for _ in values]
+            for target, value in zip(fetched, values):
+                target[index] = value[:, ids]
+            if len(remaining):
+                for target, part in zip(fetched, submatrix(remaining, ids)):
+                    target[remaining] = part
+            return fetched
+
     estimate = math.inf
     skeleton = None
     bases = inverses = None
@@ -466,18 +530,24 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
         if len(skeleton) > limit:
             raise HMatrixRejected('Interaction list rank exceeds {}.'.format(limit))
         missing = skeleton[~have[skeleton]]
-        if len(missing):
-            for store, fetched in zip(known, columns(missing)):
+        # Bundle the independent column probes with the skeleton query.
+        # None of their unsampled entries enter the fit or row selection.
+        probes = _fresh(sampled, PROBES, rng)
+        have[missing] = True
+        probe_cols = _fresh(have, PROBES, rng) if len(probes) else np.empty(0, np.int64)
+        ids = np.concatenate([missing, probe_cols])
+        checks = []
+        if len(ids):
+            for store, fetched in zip(known, fetch_columns(ids)):
                 for j, column in zip(missing, fetched.T):
                     store[int(j)] = column
-            have[missing] = True
+                checks.append(fetched[:, len(missing):])
         bases = [np.stack([store[int(j)] for j in skeleton], axis=1) if len(skeleton) else np.empty((m, 0), complex)
                  for store in known]
         # A ~ B (B_I)^+ V_I: the least-squares fit, applied lazily (only probes
         # need it before convergence); B_P (B_I)^+ is the minimum-norm
         # solution of B_I^H T^H = B_P^H.
         inverses = [basis[index] for basis in bases]
-        probes = _fresh(sampled, PROBES, rng)
         if len(skeleton) and np.any(~sampled):
             weight = sum(np.linalg.norm(basis/np.maximum(np.linalg.norm(basis, axis=0), 1e-300), axis=1) for basis in bases)
             weight[sampled] = -1; weight[probes] = -1
@@ -497,10 +567,9 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
             passed &= current <= t and float(norms.max()) <= 4*t/math.sqrt(m)
         estimate = max(ratios)
         if passed:
-            probe_cols = _fresh(have, PROBES, rng)
             if not len(probe_cols):
                 break
-            checks = columns(probe_cols)
+            # Only mark probes used if the row test actually passed.
             for store, check in zip(known, checks):
                 for j, column in zip(probe_cols, check.T):
                     store[int(j)] = column
@@ -541,7 +610,7 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
                       for value, probe, more in zip(values, probe_values, added)]
     else:
         raise HMatrixRejected('Cross approximation did not converge in {} passes.'.format(MAX_PASSES))
-    return [recompress(basis, _solve(inverse, value), t/2) for basis, inverse, value, t
+    return [recompress(basis, _solve(inverse, value), t*svd_fraction) for basis, inverse, value, t
             in zip(bases, inverses, values, tolerance)], estimate
 
 
@@ -647,7 +716,7 @@ def _assemble(oracle, targets):
         statistics['queries'] += calls; statistics['coefficients'] += entries
     for target in targets:
         target.near, target.far, target.dense_far = [], [], []
-        target.dense_far_rows = 0
+        target.dense_far_rows = target.direct_svd_lists = 0
         # Count all persistent numeric geometry, near-tail and norm vectors.
         # Tree order/position alias the operator's fields and are counted once.
         target._reserve(target.coordinates.nbytes + target.radius.nbytes
@@ -686,6 +755,14 @@ def _assemble(oracle, targets):
         raise HMatrixRejected('Sampled operator rows vanish.')
     # Interaction lists, finest level first; a level's rank guess comes from
     # the finer one, so every list's inputs are fixed in advance.
+    # Combined exterior junctions mix strongly imbalanced trace and flux
+    # equations. Preserve weaker singular directions before unscaling,
+    # without forcing the cross fit below the quadrature noise floor.
+    junctions = any((getattr(target.oracle, 'layout', None) or {}).get('combined_junctions')
+                    for target in targets)
+    svd_fraction = .05 if junctions else .5
+    for target in targets:
+        target.svd_fraction = svd_fraction
     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
     previous, finer = int(16*first.density), None
     for level in levels:
@@ -697,13 +774,22 @@ def _assemble(oracle, targets):
             columns = _range_ids(ranges)
             m, w = b - a, len(columns)
             # Mean row-sum error tolerance*scale: Frobenius tolerance*scale*sqrt(m/w).
-            targets_tolerance = [target.tolerance*scale*math.sqrt(m / w) for target, scale in zip(targets, scales)]
+            # Spend 75% of the usual error budget on lists containing a
+            # partner beyond the original strong admissibility criterion.
+            extended = any(min(tree.diameter[k], tree.diameter[j]) > tree.distance(k, j) for j in far[k])
+            weight = math.sqrt(m / w) * (.75 if extended else 1.)
+            targets_tolerance = [target.tolerance*scale*weight for target, scale in zip(targets, scales)]
             fetch = _Fetcher(oracle, order, check)
             if m*w <= DENSE_LIST_ENTRIES and guess*(m + w) >= DENSE_LIST_FRACTION*m*w:
-                # The expected rank leaves little to compress: one exact query.
-                # Its rank stays unmeasured and does not feed later guesses.
+                # Preserve the one-query shortcut and keep it out of rank
+                # calibration, even when the measured rank saves storage.
                 dense = fetch(np.arange(a, b), columns)
-                return [BlockRow(k, a, b, ranges, value, None, 2) for value in dense], None, (fetch.calls, fetch.entries)
+                result = []
+                for target, value, tol in zip(targets, dense, targets_tolerance):
+                    u, v = _compress_exact_list(value, target.compression_rows[a:b],
+                                                target.compression_columns[columns], svd_fraction*tol)
+                    result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
+                return result, None, (fetch.calls, fetch.entries)
             rng = np.random.default_rng((first.seed, int(k)))
             # Partner lists are wider than their rows: sample (cheap) columns
             # and keep a skeleton of (long) rows, i.e. compress the transpose,
@@ -715,8 +801,9 @@ def _assemble(oracle, targets):
                     value *= target.compression_columns[None, cols]
                 return [value.T for value in values]
             factors, _ = cross_approximation(lambda c: normalized(np.arange(a, b), columns[c]),
-                                             lambda r: normalized(a + r, columns),
-                                             (w, m), targets_tolerance, guess, rng)
+                                             None, (w, m), targets_tolerance, guess, rng,
+                                             submatrix=lambda c, r: normalized(a + r, columns[c]),
+                                             svd_fraction=svd_fraction)
             result, ranks, dense = [], [], None
             for target, (vt, ut) in zip(targets, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
@@ -755,6 +842,8 @@ def _assemble(oracle, targets):
             for target, row in zip(targets, results.pop(k)):
                 if row.v is None:
                     target.dense_far_rows += 1
+                elif ranks[k] is None:
+                    target.direct_svd_lists += 1
                 (target.far if row.v is not None else target.dense_far).append(row)
         # Ranks grow by a level-dependent factor toward the root (about 1.1
         # where clusters are electrically small, 2 to 3 at high frequency).
@@ -979,6 +1068,7 @@ class HMatrixOperator:
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,
             near_rows=len(self.near), interaction_lists=len(self.far), dense_interaction_lists=self.dense_far_rows,
+            direct_svd_lists=self.direct_svd_lists, svd_fraction=self.svd_fraction,
             max_rank=max(far_ranks or [0]), mean_rank=float(np.mean(far_ranks)) if far_ranks else 0.,
             geometry_queries=self.fetch_calls, geometry_coefficients=self.fetch_entries,
             shared_query_targets=self.shared_query_targets,
@@ -1279,9 +1369,10 @@ class HMatrixOperator:
                     selected.setdefault(key, []).append((row, pieces))
         return selected
 
-    def range_workspace_bytes(self, r0, r1, c0, c1, width, adjoint=False):
+    def range_workspace_bytes(self, r0, r1, c0, c1, width, adjoint=False, *, selected=None):
         """Bound output and per-level product temporaries, without coefficient copies."""
-        selected = self._within(r0, r1, c0, c1)
+        if selected is None:
+            selected = self._within(r0, r1, c0, c1)
         peak = 0
         for items in selected.values():
             # Price all tasks in a level, including results waiting for reduction.
@@ -1294,17 +1385,27 @@ class HMatrixOperator:
             peak = max(peak, elements)
         return 16*int(width)*(peak+(c1-c0 if adjoint else r1-r0))
 
-    def range_matmul(self, r0, r1, c0, c1, x, adjoint=False):
+    def range_matmul(self, r0, r1, c0, c1, x, adjoint=False, *, selected=None):
         """``H[r0:r1, c0:c1] @ x`` (or its adjoint applied to ``x``) in permuted numbering."""
-        selected = self._within(r0, r1, c0, c1)
+        if selected is None:
+            selected = self._within(r0, r1, c0, c1)
         if not adjoint:
             out = np.zeros((r1 - r0, x.shape[1]), complex)
             def visit(item):
                 row, pieces = item
-                if row.v is None:
-                    value = sum(row.u[:, o:o + b - a] @ x[a:b] for o, a, b in pieces)
-                else:
-                    value = row.u @ sum(row.v[:, o:o + b - a] @ x[a:b] for o, a, b in pieces)
+                source = row.u if row.v is None else row.v
+                # Every piece product owns its result. Accumulate into the
+                # first one, keeping the existing source order.
+                value = None
+                for o, a, b in pieces:
+                    product = source[:, o:o + b - a] @ x[a:b]
+                    if value is None:
+                        value = product
+                    else:
+                        value += product
+                    del product
+                if row.v is not None:
+                    value = row.u @ value
                 out[row.start - r0:row.stop - r0] += value
             for key in sorted(selected):
                 self._map(visit, selected[key])
@@ -1312,11 +1413,12 @@ class HMatrixOperator:
         out = np.zeros((c1 - c0, x.shape[1]), complex)
         def visit(item):
             row, pieces = item
-            y = x[row.start - r0:row.stop - r0]
-            if row.v is None:
-                return [(a, b, (row.u[:, o:o + b - a].T @ y.conj()).conj()) for o, a, b in pieces]
-            t = (row.u.T @ y.conj()).conj()
-            return [(a, b, (row.v[:, o:o + b - a].T @ t.conj()).conj()) for o, a, b in pieces]
+            y = x[row.start - r0:row.stop - r0].conj()
+            source = row.u
+            if row.v is not None:
+                y = row.u.T @ y
+                source = row.v
+            return [(a, b, (source[:, o:o + b - a].T @ y).conj()) for o, a, b in pieces]
         for key in sorted(selected):
             for parts in self._map(visit, selected[key]):
                 for a, b, value in parts:

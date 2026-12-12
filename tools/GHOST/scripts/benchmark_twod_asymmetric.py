@@ -1,0 +1,165 @@
+"""Compare nonsymmetric H-matrix solves with full double-precision LU.
+
+From tools/GHOST, run each timing in a fresh process, for example
+  python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
+  python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
+  python scripts/benchmark_twod_asymmetric.py foil2 audit
+
+Audit retains the compressed solutions and independently assembles dense A
+to check every row. Its time and memory are not benchmark measurements.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import time
+from unittest.mock import patch
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from ghost_backend.execution.options import execution_scope
+from ghost_backend.linalg import sweep
+from ghost_backend.runs.controls import specified_mesh_snapshot
+from ghost_backend.runs.inputs import load_geometry_snapshot
+from ghost_backend.twod.samples import compact_samples
+from ghost_backend.twod.solver import solve_monostatic_rcs_2d
+
+CASES = {
+    'step': ('studies/creeping_wave_step/geometry/pec_step.geo', 130., 'inches'),
+    'foil': ('ghost_backend/airfoil.geo', .65, 'inches'),
+    'foil2': ('ghost_backend/airfoil.geo', 1.35, 'inches'),
+    'trap': ('ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo',
+             23., 'meters'),
+}
+ANGLES = np.arange(0., 360., 5.).tolist()
+
+
+def geometry(case):
+    path, frequency, units = CASES[case]
+    snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
+    if case == 'trap':
+        snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=20))
+    # Apply the same map to every occurrence of each endpoint, including
+    # material junctions. Leave the original geometry files untouched.
+    for segment in snapshot['segments']:
+        for pair in segment['point_pairs']:
+            for index in ('1', '2'):
+                x, y = pair['x'+index], pair['y'+index]
+                if case.startswith('foil'):
+                    pair['y'+index] = y + .006*x*(x + 11.75)
+                elif case == 'trap':
+                    pair['x'+index] = .96*x + .15*y - 2.1*x*y
+                    pair['y'+index] = y + .08*x + .86*x*y
+    return snapshot, directory, frequency, units
+
+
+def run(case, method, threads=1, degree=1):
+    snapshot, directory, frequency, units = geometry(case)
+    options = dict(basis_order=degree, mesh_strategy='global', factorization=method,
+                   assembly_threads=threads, blas_threads=threads, angle_batch_size=48,
+                   rhs_compression='auto', dense_residual_storage='memory')
+    with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0'):
+        start = time.perf_counter()
+        with execution_scope(options, limit_blas=True), compact_samples():
+            result = solve_monostatic_rcs_2d(snapshot, [frequency], ANGLES,
+                material_base_dir=directory, geometry_units=units, compute_condition_number=True)
+        elapsed = time.perf_counter() - start
+    meta = result['metadata']
+    expected = 'cpu_hmatrix' if method == 'compressed' else 'cpu'
+    if meta['linear_backend'] != expected or not meta['quality_gate']['passed']:
+        raise RuntimeError('Unexpected backend or failed quality gate on ' + case)
+    samples = result['samples']
+    fields = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in samples])
+    if (not np.isfinite(fields).all() or
+            [(s['theta_inc_deg'], s['polarization']) for s in samples] !=
+            [(angle, pol) for angle in ANGLES for pol in ('VV', 'HH')]):
+        raise ValueError('Invalid fields or channel ordering.')
+    report = dict(case=case, frequency_ghz=frequency, threads=threads, degree=degree,
+                  seconds=elapsed, dofs=meta['dense_largest_system'], backend=expected,
+                  stages=meta['runtime_profile']['stage_seconds'],
+                  condition=meta['condition_est_max'], residual=meta['residual_norm_max'])
+    if sys.platform.startswith('linux'):
+        import resource
+        report['peak_mib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    if method == 'compressed':
+        factors = meta['compressed_factors']
+        report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
+        report['inverse_bytes_sum'] = sum(f['preconditioners'][-1]['bytes'] for f in factors)
+        report['direct_svd_lists'] = sum(f['compressed'].get('direct_svd_lists', 0) for f in factors)
+        report['direct_qr_blocks'] = sum(p.get('direct_qr_blocks', 0)
+                                         for f in factors for p in f['preconditioners'])
+        report['sampled_backward_error'] = max(f['max_sampled_backward_error'] for f in factors)
+    return report, fields
+
+
+def compare(fields, reference):
+    if fields.shape != reference.shape or not np.isfinite(reference).all():
+        raise ValueError('Invalid dense reference.')
+    peak = np.max(abs(reference.reshape(-1, 2)), axis=0)
+    delta = np.max(abs((fields - reference).reshape(-1, 2)), axis=0)
+    errors = delta / np.maximum(peak, np.finfo(float).tiny)
+    return dict(zip(('VV', 'HH'), errors.tolist()))
+
+
+def audit(case, threads=1, degree=1):
+    original = sweep.solve
+    batches, checks = [], []
+
+    def capture(factor, rhs, *args, **kwargs):
+        result = original(factor, rhs, *args, **kwargs)
+        batches.append((rhs.copy(), result.copy()))
+        return result
+
+    def verify(factor, rhs, *args, **kwargs):
+        saved_rhs, x = batches[len(checks)]
+        np.testing.assert_allclose(saved_rhs, rhs, rtol=1e-13, atol=0.)
+        residual = rhs - factor.a @ x
+        physical, scaled = factor.backward_errors_by_column(x, rhs, residual)
+        exact = original(factor, rhs, *args, **kwargs)
+        checks.append(dict(rows=rhs.shape[0], columns=rhs.shape[1],
+                           physical=float(np.max(physical)), equilibrated=float(np.max(scaled)),
+                           relative_solution_l2=float(np.linalg.norm(x-exact)/np.linalg.norm(exact))))
+        return exact
+
+    with patch.object(sweep, 'solve', capture):
+        report, fields = run(case, 'compressed', threads, degree)
+    with patch.object(sweep, 'solve', verify):
+        _, reference = run(case, 'dense', threads, degree)
+    if len(checks) != len(batches) or sum(item['columns'] for item in checks) != len(fields):
+        raise RuntimeError('Incomplete all-row audit.')
+    return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
+                relative_peak_error=compare(fields, reference))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('case', choices=CASES)
+    parser.add_argument('method', choices=('compressed', 'dense', 'audit'))
+    parser.add_argument('--threads', type=int, default=1)
+    parser.add_argument('--degree', type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument('--save', type=Path)
+    parser.add_argument('--reference', type=Path)
+    args = parser.parse_args()
+    if args.method == 'audit':
+        if args.save or args.reference:
+            parser.error('audit runs both methods in memory')
+        report = audit(args.case, args.threads, args.degree)
+    else:
+        report, fields = run(args.case, args.method, args.threads, args.degree)
+        if args.reference:
+            with np.load(args.reference) as ref:
+                report['relative_peak_error'] = compare(fields, ref['fields'])
+        if args.save:
+            np.savez(args.save, fields=fields)
+    print(json.dumps(report, indent=2, allow_nan=False))
+    if any(max(item['physical'], item['equilibrated']) > 1e-12 for item in report.get('checks', [])):
+        raise SystemExit('Full-matrix backward error exceeded 1e-12.')
+    if max(report.get('relative_peak_error', {}).values(), default=0.) > 1e-10:
+        raise SystemExit('Complex field error exceeded 1e-10 of channel peak.')
+
+
+if __name__ == '__main__':
+    main()

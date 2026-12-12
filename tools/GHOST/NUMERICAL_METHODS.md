@@ -166,8 +166,12 @@ For supported systems, Compressed uses a hierarchical operator from 1,024 unknow
 *Structure.* Unknowns are clustered by the bisection of `spatial_order`
 (the inverse tree's permutation), leaves holding about 128 distinct points
 times the number of densities sharing a point. Bounding boxes are inflated by
-each cluster's longest adjacent panel; two clusters at one level are
-admissible when `min(diam) <= dist`. Inadmissible leaf blocks are evaluated
+each cluster's longest adjacent panel. At coincident interface nodes the
+largest adjacent support wins. Let `d` be the distance between the inflated
+boxes, `D` the smaller box diameter and `h` the longest panel of either
+cluster. Boxes must have a positive gap. A pair is admissible if `D <= d`
+or if both `D <= 2.25 d` and `d >= 3 h`. The forecast and assembly use the
+same partition. Inadmissible leaf blocks are evaluated
 exactly by the formulation's coefficient oracle, so near, junction, thin-gap
 and acute-corner quadrature is unchanged. The admissible partners of one row
 cluster form its interaction list, compressed as one low-rank block: sampled
@@ -180,7 +184,23 @@ operator `R A C`: Galerkin single-layer, double-layer and hypersingular
 coefficients have length powers two, one and zero. Formulation-specific positive
 row/column multipliers formed from the exterior wavenumber remove those units
 (`compressed.scaling`). The target is a mean row-sum error of
-`1e-12 ||R A C||_inf` per list, estimated from probes. Factors are unscaled
+`1e-12 ||R A C||_inf` per list, estimated from probes. A list with any
+partner satisfying `D > d` uses 75% of that target. Column selection uses
+the triangular factor and pivots of QR. Skeleton columns and independent
+probe columns share a query. The fit excludes the held-out columns' unseen
+entries and reuses the sampled coefficients where rows and columns intersect.
+
+A high predicted rank can trigger a single full evaluation of a far list.
+For lists of at most 131,072 entries with a smaller dimension of at most 320,
+a thin SVD of the scaled coefficients may still save storage. The discarded
+singular values must have a Euclidean norm within half the list's Frobenius
+target. For combined exterior junctions, both direct SVD and recompression
+retain more weak singular directions by using 5% of that target instead.
+This addresses the imbalance of the trace and flux equations without
+tightening the fit to noisy coefficient samples. Evidence records this
+fraction as `svd_fraction`. The solver keeps the exact list when factors would take as much
+space, workspace is unavailable or the SVD fails to converge. The
+`direct_svd_lists` count records successful reductions. Factors are unscaled
 before storage, so public products, densities, physical residuals and field
 normalizations retain their original units. Lists of one level are compressed
 concurrently (single-threaded coefficient queries on all allocated logical
@@ -212,9 +232,19 @@ basis and solves that batch directly. The direct solve can rebuild the
 operator once as described above.
 
 *Factorization.* The compressed backend's inverse tree (Woodbury HODLR at
-`1e-8`, refinement and GMRES) is built from range products with the
-retained factors (adaptive randomized sampling, ranks up to 2,048), so no
-coefficient is read twice. Single-dielectric hierarchical systems with at least
+`1e-8`, refinement and GMRES) uses the retained operator without any
+additional geometry queries. For off-diagonal sibling blocks up to 192 by
+192, a pivoted QR may replace randomized sampling. The retained rank is
+the smallest `k` with the Frobenius norm of the trailing rows of `R` within
+one quarter of the inverse tolerance times the block norm. The solver forms
+only the first `k` columns of `Q` and undoes the column permutation. High
+ranks (over half the smaller dimension), insufficient QR workspace and
+larger blocks use adaptive range sampling with ranks up to 2,048. Products
+and workspace checks reuse one partition for each block. The compact
+inverse retry always uses sampling. Inverse evidence reports
+`direct_qr_blocks` and `range_blocks` for each build.
+
+Single-dielectric hierarchical systems with at least
 4,096 unknowns start at `1e-10`, avoiding the coarse build and subsequent
 upgrade seen in the calibrated large dielectric cases. This is a performance
 heuristic, not an accuracy threshold or size limit. All original refinement,
