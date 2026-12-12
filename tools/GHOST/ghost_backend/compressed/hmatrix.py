@@ -2,10 +2,10 @@
 
 Panels are clustered by the spatial bisection of ``spatial_order``; a block of
 two clusters is admissible when ``min(diam) <= ETA * dist`` of their bounding
-boxes, inflated by each cluster's largest panel, with a near-panel guard
-for the additional interaction lists. Inadmissible leaf blocks are
-evaluated exactly with the ordinary coefficient oracle (and so with its near,
-junction, thin-gap and acute-corner quadrature). The admissible blocks of one
+boxes, inflated by each cluster's largest panel. Relaxing the diameter
+test beyond the gap requires small clusters and well-separated supports.
+Inadmissible leaf blocks are evaluated exactly by the coefficient oracle
+with its near, junction, thin-gap and acute-corner quadrature. The admissible blocks of one
 row cluster at one tree level (its interaction list) are compressed together
 by a batched adaptive cross approximation that only evaluates selected rows
 and columns, then recompressed by QR/SVD. Short lists with little predicted
@@ -43,6 +43,10 @@ LEAF = 128
 # least three local panel lengths apart. Both the planner and the solver
 # use ClusterTree.partition. Intersecting supports always stay dense.
 ETA = 2.25
+# Relaxing the diameter test for large clusters can double the rank and
+# inflate transient QR workspace. Cap both sides symmetrically so one
+# additional pair represents at most 16 MiB of complex128 coefficients.
+EXTENDED_CLUSTER_LIMIT = 1024
 # Mean row-sum error target of one compressed interaction list, relative to
 # the sampled operator norm ||A||_inf. Rows meet about one list per tree level.
 TOLERANCE = 1e-12
@@ -254,8 +258,11 @@ class ClusterTree:
             a, b = pending.pop()
             distance = self.distance(a, b)
             diameter = min(self.diameter[a], self.diameter[b])
-            if (distance > 0 and diameter <= eta*distance
-                    and (diameter <= distance or distance >= 3*max(self.max_radius[a], self.max_radius[b]))):
+            admissible = distance > 0 and diameter <= eta*distance
+            if admissible and diameter > distance:
+                admissible = (max(self.size(a), self.size(b)) <= EXTENDED_CLUSTER_LIMIT
+                              and distance >= 3*max(self.max_radius[a], self.max_radius[b]))
+            if admissible:
                 far.setdefault(a, []).append(b)
             elif self.leaf(a) or self.leaf(b):
                 near.setdefault(a, []).append(b)
@@ -1167,6 +1174,7 @@ class HMatrixOperator:
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,
+            extended_cluster_limit=EXTENDED_CLUSTER_LIMIT,
             near_rows=len(self.near), interaction_lists=len(self.far), dense_interaction_lists=self.dense_far_rows,
             direct_svd_lists=self.direct_svd_lists, svd_fraction=self.svd_fraction,
             max_rank=max(far_ranks or [0]), mean_rank=float(np.mean(far_ranks)) if far_ranks else 0.,

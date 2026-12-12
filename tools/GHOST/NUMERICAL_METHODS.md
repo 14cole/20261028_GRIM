@@ -191,9 +191,17 @@ each cluster's longest adjacent panel. At coincident interface nodes the
 largest adjacent support wins. Let `d` be the distance between the inflated
 boxes, `D` the smaller box diameter and `h` the longest panel of either
 cluster. Boxes must have a positive gap. A pair is admissible if `D <= d`
-or if both `D <= 2.25 d` and `d >= 3 h`. The forecast and assembly use the
-same partition. Inadmissible leaf blocks are evaluated
-exactly by the formulation's coefficient oracle, so near, junction, thin-gap
+or if all three conditions below hold.
+
+- Both clusters have at most 1,024 unknowns.
+- `D <= 2.25 d`.
+- `d >= 3 h`.
+
+This limits each additional pair to the equivalent of 16 MiB of complex
+double coefficients. Large clusters use the stricter separation test to
+avoid high ranks and large temporary QR workspaces. A list can still
+contain several pairs. The forecast and assembly use the same partition.
+Inadmissible leaf blocks are evaluated exactly by the formulation's coefficient oracle, so near, junction, thin-gap
 and acute-corner quadrature is unchanged. The admissible partners of one row
 cluster form its interaction list, compressed as one low-rank block: sampled
 columns (spread, random and high-weight), a pivoted-QR skeleton of the long

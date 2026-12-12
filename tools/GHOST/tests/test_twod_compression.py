@@ -42,6 +42,23 @@ class AssemblyChecks(unittest.TestCase):
         points = hm.ClusterTree(np.zeros((4, 2)), np.zeros(4), 2)
         self.assertFalse(points.partition(hm.ETA)[0])
 
+    def test_wide_admission_is_limited_on_both_sides(self):
+        # Each child spans one unit. At a gap of .6 only the relaxed rule
+        # could accept the pair. Odd n puts the larger child on the right.
+        def pair(n, gap, eta=hm.ETA):
+            x = np.r_[np.linspace(0., 1., n//2), np.linspace(1.+gap, 2.+gap, n-n//2)]
+            tree = hm.ClusterTree(np.column_stack((x, np.zeros(n))), np.zeros(n), hm.LEAF)
+            a, b = tree.left[0], tree.right[0]
+            far, _ = tree.partition(eta)
+            self.assertEqual(b in far.get(a, []), a in far.get(b, []))
+            return b in far.get(a, [])
+
+        self.assertTrue(pair(2048, .6))
+        self.assertFalse(pair(2048, .6, eta=1.))
+        self.assertFalse(pair(2049, .6))
+        self.assertFalse(pair(4096, .6))
+        self.assertTrue(pair(4096, 1.2))
+
     def test_raw_qr_preserves_skeleton(self):
         rng = np.random.default_rng(45)
         for shape in ((29, 87), (91, 50)):
