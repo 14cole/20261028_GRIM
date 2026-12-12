@@ -4,9 +4,12 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
+  python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
 
 Audit retains the compressed solutions and independently assembles dense A
 to check every row. Its time and memory are not benchmark measurements.
+Use kite3 for a dense cross-check. The 21,514-unknown P1 kite34 needs
+about 6.9 GiB per complex dense matrix, before LU copies and workspace.
 """
 import argparse
 import json
@@ -21,6 +24,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ghost_backend.execution.options import execution_scope
+from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.linalg import sweep
 from ghost_backend.runs.controls import specified_mesh_snapshot
 from ghost_backend.runs.inputs import load_geometry_snapshot
@@ -28,6 +32,9 @@ from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
+    'kite3': (None, 3., 'meters'),
+    'kite24': (None, 24., 'meters'),
+    'kite34': (None, 34., 'meters'),
     'step': ('studies/creeping_wave_step/geometry/pec_step.geo', 130., 'inches'),
     'foil': ('ghost_backend/airfoil.geo', .65, 'inches'),
     'foil2': ('ghost_backend/airfoil.geo', 1.35, 'inches'),
@@ -41,8 +48,21 @@ CASES = {
 ANGLES = np.arange(0., 360., 5.).tolist()
 
 
+def kite_snapshot():
+    """Reproduce the review's clockwise, 900-chord PEC kite at .geo precision."""
+    t = np.pi - 2*np.pi*np.arange(900)/900
+    points = np.column_stack((np.cos(t) + .65*np.cos(2*t) - .65, 1.5*np.sin(t)))
+    chords = ''.join('{:.12g} {:.12g} {:.12g} {:.12g}\n'.format(*p, *q)
+                     for p, q in zip(points, np.roll(points, -1, axis=0)))
+    text = ('Title: kite_pec\nSegment: body\nproperties: 2 -20 0 0 0\n'
+            + chords + 'IBCS_Resistances:\n\nDielectrics:\n')
+    return build_geometry_snapshot(*parse_geometry(text))
+
+
 def geometry(case):
     path, frequency, units = CASES[case]
+    if path is None:
+        return kite_snapshot(), str(ROOT), frequency, units
     snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
     if case.startswith('trap'):
         snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=20))
@@ -90,11 +110,13 @@ def run(case, method, threads=1, degree=1):
         report['peak_mib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if method == 'compressed':
         factors = meta['compressed_factors']
+        if case == 'kite34' and degree == 1 and report['dofs'] < 20000:
+            raise RuntimeError('Large kite regression needs at least 20,000 unknowns.')
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
         report['sampling'] = [
             {key: f['compressed'][key] for key in
-             ('geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
+             ('eta', 'max_rank', 'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
               'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
             for f in factors]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
@@ -108,7 +130,7 @@ def run(case, method, threads=1, degree=1):
 
 def compare(fields, reference):
     if fields.shape != reference.shape or not np.isfinite(reference).all():
-        raise ValueError('Invalid dense reference.')
+        raise ValueError('Invalid field reference.')
     peak = np.max(abs(reference.reshape(-1, 2)), axis=0)
     delta = np.max(abs((fields - reference).reshape(-1, 2)), axis=0)
     errors = delta / np.maximum(peak, np.finfo(float).tiny)
