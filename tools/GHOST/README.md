@@ -274,6 +274,24 @@ process, keep thread counts and native libraries identical, and report
 median time and peak RSS. Linux RSS includes the process and native
 libraries. Fixed-mesh timings do not establish mesh convergence.
 
+For the bundled airfoil, use `airfoil` for the 2 GHz specified P2 example
+from [Running 2D solves](RUN_PROFILES.md), or `airfoil-checked` to run the
+independent 2 GHz P1 mesh comparison at the file's original density. Both
+use 180 looks and both polarizations. The checked run publishes the fine
+mesh only after both channels pass. It requires substantially more RAM.
+For example, from this folder run
+
+```sh
+python scripts/benchmark_twod.py airfoil --threads 3
+python scripts/benchmark_twod.py airfoil-checked --threads 3
+```
+
+The lighter `airfoil-disk`, `airfoil-compressed`, `airfoil-cubic` and
+`airfoil-bistatic` cases run at 0.5 GHz. The `step-mixed` case adds a
+separate impedance strip to the stepped PEC contour in memory. The
+regression suite also checks the airfoil's mirror symmetry, stored
+complex amplitudes and cut ordering, and rotation of the stepped scene.
+
 ## Thin-layer and reactive-sheet qualification
 
 Enter thin-layer thickness in the drawing’s geometry units (inches or meters).

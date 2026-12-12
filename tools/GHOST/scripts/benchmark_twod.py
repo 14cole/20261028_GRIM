@@ -17,9 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ghost_backend.execution.options import execution_scope
 from ghost_backend.io.solver_export import export_solver_result
+from ghost_backend.runs.controls import specified_mesh_snapshot
 from ghost_backend.runs.inputs import load_geometry_snapshot
 from ghost_backend.twod.samples import compact_samples
-from ghost_backend.twod.solver import solve_bistatic_rcs_2d, solve_monostatic_rcs_2d
+from ghost_backend.twod.solver import (
+    solve_bistatic_rcs_2d, solve_monostatic_rcs_2d, solve_monostatic_rcs_2d_certified,
+)
 
 # Frequency GHz, direction count, degree, observations, angular batch width
 CASES = {
@@ -30,13 +33,26 @@ CASES = {
     'mixed': (40, 65, 1, 0, 32),
     'export': (4, 80, 1, 180, 64),
     'compressed': (24, 35, 3, 0, 32),
+    'airfoil': (2, 180, 2, 0, 256),
+    'airfoil-checked': (2, 180, 1, 0, 256),
+    'airfoil-disk': (.5, 72, 1, 0, 24),
+    'airfoil-compressed': (.5, 72, 2, 0, 48),
+    'airfoil-bistatic': (.5, 36, 1, 36, 12),
+    'airfoil-cubic': (.5, 256, 3, 0, 128),
+    'step-mixed': (12, 72, 1, 0, 256),
 }
 
 
-def geometry(mixed=False):
-    snapshot, directory = load_geometry_snapshot(
-        str(ROOT / 'studies/surface_waves/geometries/pec_cylinder.geo'), {})
-    if mixed:
+def geometry(mixed=False, *, case=None):
+    file = 'studies/surface_waves/geometries/pec_cylinder.geo'
+    if case and case.startswith('airfoil'):
+        file = 'ghost_backend/airfoil.geo'
+    elif case == 'step-mixed':
+        file = 'studies/creeping_wave_step/geometry/pec_step.geo'
+    snapshot, directory = load_geometry_snapshot(str(ROOT / file), {})
+    if case in ('airfoil', 'airfoil-cubic', 'airfoil-compressed'):
+        snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=10))
+    if mixed or case in ('mixed', 'step-mixed'):
         sheet, _ = load_geometry_snapshot(
             str(ROOT / 'ghost_backend/geometry/geometries/material_examples/type1_impedance_sheet.geo'), {})
         segment = sheet['segments'][0]
@@ -47,27 +63,44 @@ def geometry(mixed=False):
     return snapshot, directory
 
 
-def benchmark(case, save=None, reference=None):
+def benchmark(case, save=None, reference=None, threads=1):
     freq, count, order, receivers, batch = CASES[case]
-    snapshot, directory = geometry(case == 'mixed')
+    snapshot, directory = geometry(case=case)
     angles = np.linspace(0, 360, count, endpoint=False).tolist()
     observations = np.linspace(0, 360, receivers, endpoint=False).tolist()
-    storage = 'disk' if case == 'disk' else 'auto' if case == 'compressed' else 'memory'
-    options = dict(basis_order=order, factorization='compressed' if case == 'compressed' else 'dense',
-                   angle_batch_size=batch, dense_residual_storage=storage, assembly_threads=1,
-                   blas_threads=1, rhs_compression='off' if case == 'cubic' else 'auto')
-    report = dict(case=case)
+    backend = {'airfoil': 'automatic', 'airfoil-compressed': 'compressed',
+               'compressed': 'compressed'}.get(case, 'dense')
+    storage = 'auto' if case.startswith('airfoil') or backend == 'compressed' else 'memory'
+    if case in ('disk', 'airfoil-disk'):
+        storage = 'disk'
+    options = dict(basis_order=order, mesh_strategy='global', factorization=backend,
+                   angle_batch_size=batch, dense_residual_storage=storage, assembly_threads=threads,
+                   blas_threads=threads, rhs_compression='off' if case == 'cubic' else 'auto')
+    report = dict(case=case, threads=threads)
     with execution_scope(options, limit_blas=True), compact_samples():
         solve = solve_bistatic_rcs_2d if receivers else solve_monostatic_rcs_2d
+        kwargs = dict(material_base_dir=directory)
+        if case == 'airfoil-checked':
+            solve = solve_monostatic_rcs_2d_certified
+        else:
+            kwargs['compute_condition_number'] = True
         start = time.perf_counter()
         result = solve(snapshot, [freq], angles, *([observations] if receivers else []),
-                       material_base_dir=directory, compute_condition_number=True)
+                       **kwargs)
         report['seconds'] = time.perf_counter() - start
     meta = result['metadata']
     profile = meta['runtime_profile']
     report.update(assembly_calls=profile['stage_calls'].get('operators', 0),
                   stages=profile['stage_seconds'], panels=meta['panel_count'],
+                  backend=meta.get('linear_backend'), certified=meta.get('mesh_convergence_certified'),
                   residual=meta['residual_norm_max'], passed=meta['quality_gate']['passed'])
+    if case == 'airfoil-checked' and not report['certified']:
+        raise ValueError('Expected both airfoil polarizations to pass mesh certification')
+    if report['certified']:
+        channels = meta['mesh_convergence']['channels']
+        report['mesh_change_over_peak'] = {
+            ch: channel['complex_max_normalized'] for ch, channel in channels.items()
+        }
     if receivers:
         with tempfile.TemporaryDirectory() as tmp:
             start = time.perf_counter()
@@ -109,4 +142,5 @@ if __name__ == '__main__':
     parser.add_argument('case', choices=CASES)
     parser.add_argument('--save')
     parser.add_argument('--reference')
+    parser.add_argument('--threads', type=int, default=1, help='Assembly and BLAS threads per solve')
     print(json.dumps(benchmark(**vars(parser.parse_args()))))
