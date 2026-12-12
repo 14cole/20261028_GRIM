@@ -116,7 +116,8 @@ def run(case, method, threads=1, degree=1):
         # operator separately so these counts are never double-counted.
         report['sampling'] = [
             {key: f['compressed'][key] for key in
-             ('eta', 'max_rank', 'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
+             ('eta', 'extended_cluster_limit', 'max_rank',
+              'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
               'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
             for f in factors]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
