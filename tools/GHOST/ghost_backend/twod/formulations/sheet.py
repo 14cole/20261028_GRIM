@@ -47,29 +47,41 @@ def pec_combination(mesh, infos, pol=None):
     return dict(mask=conductor, sigma=sigma, node_sigma=node_sigma, nodes=np.asarray(nodes, int))
 
 
-def _add_combined_conductor(matrix, mesh, pol, k0, combination, obs_order, src_order):
+def _combined_matrix(mesh, pol, k0, combination, obs_order, src_order):
+    """Accumulate S + gamma D or W - eta K' in a single owned matrix.
+
+    The P1 conductors are disjoint closed loops. Every incident element
+    at a conductor node has the same sign, so filtering source columns
+    is equivalent to applying the signed conductor element masks.
+    """
     import ghost_backend.twod.solver as rcs
+    from ghost_backend.twod.assembly.scatter import MatrixDestination, SystemScatter
+
+    n = len(mesh.nodes)
+    ids = np.arange(n, dtype=np.int64)
+    empty = np.empty(0, dtype=np.int64)
+    matrix = np.zeros((n, n), complex, order='F')
+    primary = MatrixDestination(matrix, n)
+    unused = SystemScatter(matrix, n, empty, empty, [])
+    tm = pol == 'TM'
+    coupling = 1 / (1j * k0) if tm else 1j * k0
+    routes = []
     for sign in (1., -1.):
-        mask = combination['mask'] & (combination['sigma'] == sign)
-        if not np.any(mask):
-            continue
-        if pol == 'TM':
-            gamma = sign/(1j*float(k0))
-            _, operator = rcs._assemble_linear_operator_matrices(mesh, k0, False,
-                obs_order=obs_order, src_order=src_order, source_element_mask=mask,
-                compute_single_layer=False)
-            matrix += gamma*operator
-            # D trace from the exterior: +1/2 where it lies on the minus side.
-            add_mass(matrix, mesh, .5*sign*gamma, mask.astype(float))
-        else:
-            eta = sign*1j*float(k0)
-            _, operator = rcs._assemble_linear_operator_matrices(mesh, k0, True,
-                obs_order=obs_order, src_order=src_order, source_element_mask=mask,
-                compute_single_layer=False)
-            # Rows hold -dn(u_s); dn(S) from the exterior is K' - sign/2.
-            matrix -= eta*operator
-            add_mass(matrix, mesh, .5*sign*eta, mask.astype(float))
-        operator = None
+        selected = combination['node_sigma'] == sign
+        if np.any(selected):
+            columns = np.where(selected, ids, -1)
+            weight = sign * (coupling if tm else -coupling)
+            routes.append((ids, columns, np.full(n, weight, complex)))
+    secondary = SystemScatter(matrix, n, ids, combination['nodes'], routes)
+    rcs._assemble_linear_operator_matrices_multi(
+        mesh, k0, not tm, [None], obs_order=obs_order, src_order=src_order,
+        compute_single_layer=tm, output_node_ids_many=[(ids, ids)],
+        operator_outputs=[(primary if tm else unused, secondary)],
+        additional_operator_outputs=None if tm else [(unused, primary)])
+    # Both trace jumps have the same sign on either orientation because
+    # sigma from the trace and sigma from the potential cancel.
+    add_mass(matrix, mesh, .5 * coupling, combination['mask'].astype(float))
+    return matrix
 
 
 def field_options(mesh, infos, pol, k0, combination=None):
@@ -91,22 +103,19 @@ def assemble_system(mesh, infos, pol, k0, obs_order=8, src_order=8):
         operator,oracle=native(mesh,infos,pol,k0,'sheet',obs_order,src_order)
         return operator,oracle.endpoints
     z = np.asarray([complex(i.robin_impedance) if int(i.seg_type) == 1 else 0.0 for i in infos])
-    if pol == 'TM':
-        operator, _ = rcs._assemble_linear_operator_matrices(mesh, k0, False,
-            obs_order=obs_order, src_order=src_order, compute_double_layer=False)
-        coefficient = z / (1j * float(k0) * rcs.ETA0)
-    else:
-        destination = np.zeros((len(mesh.nodes), len(mesh.nodes)), complex, order='F')
-        operator = rcs._assemble_linear_hypersingular_matrix(mesh, k0,
-            obs_order=obs_order, src_order=src_order, destination=destination)
-        coefficient = (1j * float(k0) / rcs.ETA0) * z
-    matrix = operator
-    operator = None
-    if np.any(coefficient != 0):
-        add_mass(matrix, mesh, -1., coefficient)
     combination = pec_combination(mesh, infos, pol)
     if combination is not None:
-        _add_combined_conductor(matrix, mesh, pol, k0, combination, obs_order, src_order)
+        matrix = _combined_matrix(mesh, pol, k0, combination, obs_order, src_order)
+    elif pol == 'TM':
+        matrix, _ = rcs._assemble_linear_operator_matrices(mesh, k0, False,
+            obs_order=obs_order, src_order=src_order, compute_double_layer=False)
+    else:
+        destination = np.zeros((len(mesh.nodes), len(mesh.nodes)), complex, order='F')
+        matrix = rcs._assemble_linear_hypersingular_matrix(mesh, k0,
+            obs_order=obs_order, src_order=src_order, destination=destination)
+    coefficient = z / (1j * k0 * rcs.ETA0) if pol == 'TM' else (1j * k0 / rcs.ETA0) * z
+    if np.any(coefficient != 0):
+        add_mass(matrix, mesh, -1., coefficient)
     if endpoints.size:
         matrix[endpoints] = 0
         matrix[endpoints, endpoints] = 1

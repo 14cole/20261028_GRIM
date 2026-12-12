@@ -83,6 +83,86 @@ static int kernel(const table_t *t, double r, int *hint, double *out) {
     return 0;
 }
 
+/* Interleave the four real channels of G and its radial derivative.
+   Each lane follows the scalar Horner order. Independent source points
+   overlap the multiply/add chains without reducing across quadrature nodes. */
+#define STRIP_LIMIT 8
+typedef struct {
+    double dx, dy, dist, value[4];
+} sample_t;
+
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && !defined(GHOST_NO_AVX)
+#include <immintrin.h>
+#define GHOST_AVX_STRIP 1
+#ifdef _WIN32
+#include <windows.h>
+#undef far
+#ifndef PF_AVX_INSTRUCTIONS_AVAILABLE
+#define PF_AVX_INSTRUCTIONS_AVAILABLE 39
+#endif
+#define GHOST_HAS_AVX() IsProcessorFeaturePresent(PF_AVX_INSTRUCTIONS_AVAILABLE)
+#else
+#define GHOST_HAS_AVX() __builtin_cpu_supports("avx")
+#endif
+__attribute__((target("avx")))
+static int strip(const table_t *t, double ox, double oy, const double *src,
+                 int q, int *hint, sample_t *points) {
+    const double *base[STRIP_LIMIT];
+    double x[STRIP_LIMIT];
+    const double *bounds = t->bounds;
+    int last = t->intervals, lo = *hint;
+    for (int j = 0; j < q; ++j) {
+        double dx = ox - src[2*j], dy = oy - src[2*j+1];
+        double r = sqrt(dx*dx + dy*dy);
+        if (!(r >= GHOST_EPS)) r = GHOST_EPS;
+        points[j].dx = dx;
+        points[j].dy = dy;
+        points[j].dist = r;
+        if (r < bounds[0] || r > bounds[last]) return 0;
+        if (lo < 0 || r < bounds[lo] || (lo+1 < last && r >= bounds[lo+1])) {
+            if (lo > 0 && r < bounds[lo] && r >= bounds[lo-1]) {
+                --lo;
+            } else if (lo >= 0 && lo+1 < last && r >= bounds[lo+1] &&
+                       (lo+2 == last || r < bounds[lo+2])) {
+                ++lo;
+            } else {
+                int hi = last;
+                lo = 0;
+                while (lo+1 < hi) {
+                    int mid = (lo+hi)/2;
+                    if (r < bounds[mid]) hi = mid; else lo = mid;
+                }
+            }
+        }
+        x[j] = (r-bounds[lo]) / (bounds[lo+1]-bounds[lo]);
+        base[j] = t->coeff + (int64_t)lo * 13 * 4;
+    }
+    *hint = lo;
+    /* Most strips use five or seven points. Process all their independent
+       recurrences together so the compiler can schedule around latency. */
+    #define EVAL(N) do { \
+        __m256d u[N], v[N]; \
+        for (int j=0; j<(N); ++j) { \
+            u[j] = _mm256_set1_pd(x[j]); \
+            v[j] = _mm256_loadu_pd(base[j]+48); \
+        } \
+        for (int d=11; d>=0; --d) \
+            for (int j=0; j<(N); ++j) \
+                v[j] = _mm256_add_pd(_mm256_mul_pd(v[j], u[j]), _mm256_loadu_pd(base[j]+4*d)); \
+        for (int j=0; j<(N); ++j) _mm256_storeu_pd(points[j].value, v[j]); \
+    } while (0)
+    switch (q) {
+        case 5: EVAL(5); break;
+        case 6: EVAL(6); break;
+        case 7: EVAL(7); break;
+        case 8: EVAL(8); break;
+        default: return 0;
+    }
+    #undef EVAL
+    return 1;
+}
+#endif
+
 /* acc[ab] (+)= c * value, matching numpy's complex-by-real products. */
 static inline void first_or_add(double *acc, int first, double re, double im, double c) {
     if (first) {
@@ -113,6 +193,9 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
         return 3;
     table_t table = {intervals, degree, bounds, coeff, k_re, k_im};
     int with_kt = want_k && mirrored;
+#ifdef GHOST_AVX_STRIP
+    int vector = degree == 12 && q >= 5 && q <= STRIP_LIMIT && GHOST_HAS_AVX();
+#endif
     int64_t plane = mb * nb;
     for (int64_t i = 0; i < mb; ++i) {
         const double *on = obs_norm + 2 * i;
@@ -126,13 +209,27 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
             for (int qi = 0; qi < q; ++qi) {
                 double part_s[2 * MAX_WIDTH], part_k[2 * MAX_WIDTH], part_kt[2 * MAX_WIDTH];
                 double ox = obs_pts[(i * q + qi) * 2], oy = obs_pts[(i * q + qi) * 2 + 1];
+                sample_t points[STRIP_LIMIT];
+                int ready = 0;
+#ifdef GHOST_AVX_STRIP
+                if (vector) ready = strip(&table, ox, oy, src_pts + 2*j*q, q, &hint, points);
+#endif
                 for (int qj = 0; qj < q; ++qj) {
-                    double dx = ox - src_pts[(j * q + qj) * 2];
-                    double dy = oy - src_pts[(j * q + qj) * 2 + 1];
-                    double dist = sqrt(dx * dx + dy * dy);
-                    if (!(dist >= GHOST_EPS)) dist = GHOST_EPS;
-                    double value[4];
-                    if (kernel(&table, dist, &hint, value)) return 2;
+                    double dx, dy, dist, scalar[4];
+                    const double *value;
+                    if (ready) {
+                        dx = points[qj].dx;
+                        dy = points[qj].dy;
+                        dist = points[qj].dist;
+                        value = points[qj].value;
+                    } else {
+                        dx = ox - src_pts[(j * q + qj) * 2];
+                        dy = oy - src_pts[(j * q + qj) * 2 + 1];
+                        dist = sqrt(dx * dx + dy * dy);
+                        if (!(dist >= GHOST_EPS)) dist = GHOST_EPS;
+                        if (kernel(&table, dist, &hint, scalar)) return 2;
+                        value = scalar;
+                    }
                     double w = qw[qj];
                     const double *phi_s = phi + qj * width;
                     int first = qj == 0;

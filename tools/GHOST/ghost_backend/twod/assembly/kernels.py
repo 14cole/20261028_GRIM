@@ -224,6 +224,23 @@ def farfield(mesh,density,k_air,observation_angles_deg,potential,order=8,
     return result
 
 
+def _load_rows(ids):
+    """Use a view for a regular, strictly increasing run of node IDs."""
+    if len(ids) >= 2:
+        step = ids[1] - ids[0]
+        if step > 0 and np.all(np.diff(ids) == step):
+            return slice(ids[0], ids[-1]+1, step)
+    return ids
+
+
+def _add_load(target, rows, values):
+    if isinstance(rows, slice):
+        target[rows] += values
+    else:
+        # Junctions may repeat a node. Advanced-index += would lose terms.
+        np.add.at(target, rows, values)
+
+
 @timed_stage("excitation")
 def incident_loads(mesh,k,angles,bu=None,bdn=None, want_u=True, want_dn=True,
                    element_mask=None, observation_coefficients=None, *, retain_projection=True):
@@ -265,32 +282,35 @@ def incident_loads(mesh,k,angles,bu=None,bdn=None, want_u=True, want_dn=True,
     block=max(1,min(256,65536//max(1,len(dirs))))
     for start in range(0,len(ids),block):
         part=slice(start,start+block)
+        rows = [_load_rows(column) for column in ids[part].T]
         def dot2(a):return a[:,0,None]*dirs[None,:,0]+a[:,1,None]*dirs[None,:,1]
         if polynomial:
             moments_all = plane_wave_moments(centers[part], edges[part], lengths[part], k, dirs, ids.shape[1]-1)
             dn = 1j*float(k)*dot2(normals[part])
             if plain_dn is not None:
                 for local in range(ids.shape[1]):
-                    np.add.at(plain_dn, ids[part, local], moments_all[:, local]*dn)
+                    _add_load(plain_dn, rows[local], moments_all[:, local]*dn)
             if coefficients is not None: dn = dn + coefficients[part, None]
             for local in range(ids.shape[1]):
-                if want_u: np.add.at(bu, ids[part, local], moments_all[:, local])
-                if want_dn: np.add.at(bdn, ids[part, local], moments_all[:, local]*dn)
+                if want_u: _add_load(bu, rows[local], moments_all[:, local])
+                if want_dn: _add_load(bdn, rows[local], moments_all[:, local]*dn)
             continue
         f,fp=sinc_and_derivative(.5*float(k)*dot2(edges[part]))
         phase=lengths[part,None]*np.exp(1j*float(k)*dot2(centers[part]))
         i0=phase*(.5*f+1j*fp);i1=phase*(.5*f-1j*fp)
         if want_u:
-            np.add.at(bu,ids[part,0],i0);np.add.at(bu,ids[part,1],i1)
+            _add_load(bu, rows[0], i0)
+            _add_load(bu, rows[1], i1)
         if want_dn:
             dn=1j*float(k)*dot2(normals[part])
             if plain_dn is not None:
-                np.add.at(plain_dn, ids[part,0], i0*dn)
-                np.add.at(plain_dn, ids[part,1], i1*dn)
+                _add_load(plain_dn, rows[0], i0*dn)
+                _add_load(plain_dn, rows[1], i1*dn)
             if coefficients is not None:
                 dn = dn + coefficients[part,None]
             i0*=dn;i1*=dn
-            np.add.at(bdn,ids[part,0],i0);np.add.at(bdn,ids[part,1],i1)
+            _add_load(bdn, rows[0], i0)
+            _add_load(bdn, rows[1], i1)
     if cache is not None:
         # Copies: callers edit their right-hand sides in place (edge pins).
         loads = {}

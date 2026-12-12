@@ -201,7 +201,7 @@ class FrequencyCheckpoints:
     def available(self, frequency):
         """Verify bytes and the result header without decoding sample columns.
 
-        The full reader still validates the columns immediately before export.
+        The full reader validates columns when publishing completed outputs.
         This keeps solve-time memory bounded to one frequency and eliminates
         the former second decompression of every reused result.
         """

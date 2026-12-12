@@ -9,7 +9,7 @@ import uuid
 import zipfile
 
 import numpy as np
-from ghost_backend.execution.recovery import RecoveryRun, sha
+from ghost_backend.execution.recovery import CUT_SCHEMA, RecoveryRun, sha
 
 GRID_KEYS = {'rcs_power', 'rcs_phase', 'rcs_amp_real', 'rcs_amp_imag', 'rcs_complex',
              'combination_estimate_power'}
@@ -33,7 +33,7 @@ def _write_text_file(archive, name, path):
             shutil.copyfileobj(source, stream, 1024*1024)
 
 
-def _metadata_file(paths, result, path, bor):
+def _metadata_file(paths, result, path, bor, shared_metadata=None):
     from ghost_backend.io.grim import _json_safe
     encoder = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)
     def envelope(p):
@@ -62,14 +62,31 @@ def _metadata_file(paths, result, path, bor):
                     if extra in result['metadata']:
                         stream.write(',');write(extra);stream.write(':');write(result['metadata'][extra])
                 stream.write('}')
+            elif key == 'metadata' and shared_metadata is not None:
+                with shared_metadata.open('r', encoding='utf-8') as source:
+                    shutil.copyfileobj(source, stream, 64*1024)
             elif key == 'metadata':
                 write(result['metadata'])
             elif key == 'sample_diagnostics':
                 stream.write('[');count=0
-                for p in paths:
-                    for row in envelope(p).get(key, []) or []:
-                        if count:stream.write(',')
-                        write(row);count+=1
+                for part, p in enumerate(paths):
+                    source = first if part == 0 else envelope(p)
+                    rows = source.get(key) or []
+                    if shared_metadata is not None and rows:
+                        # Validated format-2 records are already JSON-safe.
+                        if source.get('incidence_angle_deg') != first.get('incidence_angle_deg'):
+                            raise ValueError('Incidence differs across frequency files.')
+                        for start in range(0, len(rows), 512):
+                            if count:
+                                stream.write(',')
+                            stream.write(encoder.encode(rows[start:start+512])[1:-1])
+                            count += 1
+                    else:
+                        for row in rows:
+                            if count:
+                                stream.write(',')
+                            write(row)
+                            count += 1
                 stream.write(']')
             else:
                 write(first[key])
@@ -97,7 +114,33 @@ def _write_run_metadata(archive, paths, result, run, workspace):
     _write_text_file(archive, 'recovery_inputs_json', inputs)
 
 
-def join_frequency_files(paths, output, result, run, workspace, *, metadata_archive=None):
+def _verified_cuts(run, frequency, suffixes, work):
+    """Use only current-schema files made from this run's verified checkpoint.
+
+    Copy first so changes to a visible completed file during publication
+    cannot affect the verified bytes. An old or damaged cache is disposable.
+    """
+    checkpoint = run.store._path(frequency)
+    try:
+        index = json.loads(checkpoint.with_suffix('.cuts.json').read_text(encoding='utf-8'))
+        names = [f'{checkpoint.stem}_{suffix}.grim' for suffix in suffixes.values()]
+        if (index['schema'] != CUT_SCHEMA or index['identity'] != run.store.identity
+                or index['checkpoint'] != sha(checkpoint) or set(index['files']) != set(names)):
+            return None
+        copies = []
+        for name in names:
+            path = work / name
+            shutil.copyfile(run.directory/'completed'/name, path)
+            if sha(path) != index['files'][name]:
+                return None
+            copies.append(path)
+        return copies
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+
+
+def join_frequency_files(paths, output, result, run, workspace, *, metadata_archive=None,
+                         provenance=None, inputs_archive=None):
     """Stream frequency planes into Fortran-order NPY entries inside GRIM."""
     with np.load(paths[0], allow_pickle=False) as data:
         keys = data.files
@@ -112,6 +155,8 @@ def join_frequency_files(paths, output, result, run, workspace, *, metadata_arch
                 raise ValueError('Expected one frequency in each intermediate export.')
             frequencies.append(float(values['frequencies'][0]))
             for key,value in reference.items():
+                if provenance and key in provenance:
+                    continue  # Replaced with the final publication's provenance below.
                 if key == 'requested_radar_grid_json':
                     declared = json.loads(str(values[key]))
                     expected = json.loads(str(value))
@@ -127,6 +172,8 @@ def join_frequency_files(paths, output, result, run, workspace, *, metadata_arch
                 value=values[key]
                 if value.shape != shape or value.dtype != dtype:
                     raise ValueError('Frequency exports disagree on '+key+' dimensions or precision.')
+    if provenance:
+        reference.update(provenance)
     if frequencies != sorted(set(frequencies)):
         raise ValueError('Final export requires distinct, sorted frequencies.')
     if 'requested_radar_grid_json' in reference:
@@ -135,10 +182,11 @@ def join_frequency_files(paths, output, result, run, workspace, *, metadata_arch
         reference['requested_radar_grid_json'] = np.asarray(json.dumps(
             declared, sort_keys=True, separators=(',', ':')))
     with open(output,'w+b') as handle:
-        if metadata_archive is not None:
-            with metadata_archive.open('rb') as source:
+        base_archive = metadata_archive or inputs_archive
+        if base_archive is not None:
+            with base_archive.open('rb') as source:
                 shutil.copyfileobj(source, handle, 1024*1024)
-        mode = 'w' if metadata_archive is None else 'a'
+        mode = 'w' if base_archive is None else 'a'
         with zipfile.ZipFile(handle,mode,compression=zipfile.ZIP_DEFLATED,allowZip64=True) as archive:
             for key,value in reference.items():
                 _write_array(archive,key,np.asarray(frequencies,dtype=value.dtype) if key=='frequencies' else value)
@@ -157,7 +205,11 @@ def join_frequency_files(paths, output, result, run, workspace, *, metadata_arch
                                 grid=values[key]
                                 plane=grid[:,:,0,polarization] if axis==2 else grid[:,0]
                                 stream.write(plane.tobytes(order='F'))
-            if metadata_archive is None:
+            if inputs_archive is not None:
+                path = workspace/'metadata.utf32'
+                _metadata_file(paths, result, path, False, workspace/'run_metadata.json')
+                _write_text_file(archive, 'solver_metadata_json', path)
+            elif metadata_archive is None:
                 _write_run_metadata(archive, paths, result, run, workspace)
         handle.flush();os.fsync(handle.fileno())
     # CRC validation streams each member; checking headers avoids loading the
@@ -195,8 +247,22 @@ def export_run(result, output_paths, export_frequency=None, *, source_path='', h
         if standard_writer:
             from ghost_backend.io.solver_export import export_solver_result
             export_frequency = partial(export_solver_result, source_path=source_path, history=history, context=context)
+        from ghost_backend.io.grim import _resolve_grim_format_version, incidence_suffixes
+        suffixes = {}
+        if (standard_writer and run.manifest['solver_kind'] == '2d'
+                and result.get('scattering_mode') == 'bistatic' and _resolve_grim_format_version() == 2):
+            angles = run.request()['arguments'].get('incidence_angles_deg')
+            if angles is not None:
+                suffixes = incidence_suffixes(angles)
+                if len(suffixes) != len(output_paths):
+                    raise ValueError('Expected one output file per incident angle.')
         parts=[]
         for index,frequency in enumerate(frequencies):
+            if suffixes:
+                cached = _verified_cuts(run, frequency, suffixes, work)
+                if cached is not None:
+                    parts.append(cached)
+                    continue
             single=run.load(frequency)
             paths=export_frequency(single,str(work/('frequency_{:06d}.grim'.format(index))))
             if len(paths)!=len(output_paths):
@@ -204,15 +270,33 @@ def export_run(result, output_paths, export_frequency=None, *, source_path='', h
             parts.append(paths)
             del single
         join_options = {}
-        if standard_writer and len(output_paths) > 1 and result.get('scattering_mode') == 'bistatic':
-            # The standard bistatic writer includes identical all-incidence
-            # diagnostics in each cut. A custom writer can supply distinct ones.
+        if (standard_writer and len(output_paths) > 1 and result.get('scattering_mode') == 'bistatic'
+                and _resolve_grim_format_version() == 1):
+            # Only the legacy writer shares the same diagnostics across cuts.
+            # Format 2 must join each incidence's own rows across frequencies.
             shared = work/'shared_metadata.zip'
             with zipfile.ZipFile(shared, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
                 _write_run_metadata(archive, [paths[0] for paths in parts], result, run, work)
             join_options['metadata_archive'] = shared
+        elif suffixes:
+            # Every cut is standalone. Compress common recovery inputs once
+            # and stream the same run summary into each distinct envelope.
+            from ghost_backend.io.grim import _json_safe
+            with (work/'run_metadata.json').open('w', encoding='utf-8') as stream:
+                json.dump(_json_safe(result['metadata']), stream, sort_keys=True,
+                          separators=(',', ':'), ensure_ascii=False, allow_nan=False)
+            inputs = work/'inputs.utf32'
+            _inputs_file(run, inputs)
+            shared = work/'shared_inputs.zip'
+            with zipfile.ZipFile(shared, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                _write_text_file(archive, 'recovery_inputs_json', inputs)
+            join_options['inputs_archive'] = shared
         records=[]
+        angles = list(suffixes)
         for index,output in enumerate(output_paths):
+            if suffixes:
+                join_options['provenance'] = dict(source_path=source_path,
+                    history=(history + f' | theta_inc_deg={angles[index]!r}').strip(' |'))
             joined=work/('joined_{:06d}.grim'.format(index))
             join_frequency_files([p[index] for p in parts],joined,result,run,work, **join_options)
             transaction.stage_copy(joined,output)

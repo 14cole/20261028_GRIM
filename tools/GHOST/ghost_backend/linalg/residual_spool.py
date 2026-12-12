@@ -147,8 +147,8 @@ _PENDING_WORKSPACE_BYTES = 0
 
 
 @contextmanager
-def reserve_factor_workspace(nbytes):
-    """Account for unfinished hierarchical builds during matrix-copy admission.
+def reserve_factor_workspace(nbytes, *, check_copy=False):
+    """Account for unfinished factor builds during matrix-copy admission.
 
     Retaining the full reservation until a build finishes is conservative:
     resident partial factors may also appear in RSS. It prevents simultaneous
@@ -156,6 +156,8 @@ def reserve_factor_workspace(nbytes):
     """
     global _PENDING_WORKSPACE_BYTES
     with _COPY_LOCK:
+        if check_copy:
+            require_copy_capacity(nbytes)
         _PENDING_WORKSPACE_BYTES += int(nbytes)
     try:
         yield

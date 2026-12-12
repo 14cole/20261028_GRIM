@@ -159,9 +159,11 @@ exports with newly generated results.
 2-D assembly supports three optional native libraries in
 `ghost_backend/twod/assembly/native/`: the kernel-table evaluator, the
 far-field block quadrature and scatter, and the near-pair arithmetic of the
-close-pair box recursion and the thin-gap moments. The first two match the
-NumPy path bit for bit wherever the kernel table covers the distance; the
-near-pair library takes its Hankel, Bessel, logarithm and arctangent values
+close-pair box recursion and the thin-gap moments. For identical quadrature
+nodes and weights, the first two match the NumPy path bit for bit within
+the kernel table. Native far integration uses one rule per tile. See [separated panel
+integration](NUMERICAL_METHODS.md#separated-panel-integration).
+The near-pair library takes its Hankel, Bessel, logarithm and arctangent values
 from NumPy/SciPy and matches the NumPy path bit for bit everywhere. All are
 skipped when they cannot load. The checkout includes Windows x64 and Linux
 x86-64 libraries beside their loaders. For standalone installation, see the
@@ -171,6 +173,23 @@ After editing `table.c`, `far.c` or `near.c`, run
 MSYS2 UCRT64 in its standard Windows location and accept `--compiler` and
 `--output-dir`. They compile to a temporary file, check it in a fresh process,
 and replace the previous library only after validation succeeds.
+
+To reproduce the published Windows x64 far DLL, use the original Git
+line endings and a separate output directory. Run from `tools/GHOST`
+on Linux x86-64 or Windows x64. An explicit `--compiler` can name a Zig
+0.13.0 executable in place of the Python package.
+
+```sh
+python -m pip install ziglang==0.13.0
+python ghost_backend/twod/assembly/native/build.py --reproduce-windows-far --output-dir build/verify
+```
+
+The release recipe restores the recorded COFF timestamp and verifies the
+source and binary SHA-256 values in `NATIVE_LIBRARIES.json`. Windows also
+loads the rebuilt DLL and checks its exports before publishing the copy.
+Cross-building on Linux only checks the bytes. Run the regression suite
+and `python scripts/benchmark_twod_asymmetric.py foil2 audit` on Windows
+to exercise the installed native path.
 
 Build the native BoR sampler on the worker machine with:
 
@@ -213,6 +232,11 @@ optimizations require no additional Python package or higher minimum version.
 The mesh, precision selection, integration tolerances, retained modes, and
 physical acceptance checks keep their existing meanings.
 
+* In-memory 2D CPU Dense solves can use two smaller LU factorizations
+  for reflection-symmetric systems starting at 3,072 unknowns. GHOST
+  checks the assembled matrix and verifies solutions against the full
+  system. Set `GHOST_2D_MIRROR_LU=0` before launch to compare with full LU.
+  See [reflection symmetry](NUMERICAL_METHODS.md#reflection-symmetry-in-2d).
 * RAM-constrained CPU Dense runs can automatically keep the full original
   matrix on temporary disk, use smaller angle batches, and omit an optional
   second polarization matrix. All requested angles and full residual checks
@@ -256,6 +280,92 @@ parent-plus-worker samples. Shared pages can be counted more than once in
 those sums. Windows private committed memory, when available, is reported
 separately from resident RAM. These samples include other concurrent work and
 are not an exclusive allocation peak.
+
+### Reproducing the 2D checks
+
+From `tools/GHOST`, run `python -m unittest discover -s tests -v` for the
+numerical, storage, recovery and export regression tests. Run
+`python studies/surface_waves/curve_convergence.py` to compare cylinder
+amplitude and phase with an analytical solution as the contour is refined.
+
+For a before/after performance comparison, use the same
+`scripts/benchmark_twod.py` in both checkouts. First run
+`python scripts/benchmark_twod.py mixed --save reference.npz` in the
+baseline checkout, then use `--reference` with that file in the revised
+checkout. The script checks all returned complex fields and the existing
+quality gate. Use `--help` for the other cases. Run each trial in a new
+process, keep thread counts and native libraries identical, and report
+median time and peak RSS. Linux RSS includes the process and native
+libraries. Fixed-mesh timings do not establish mesh convergence.
+
+For the bundled airfoil, use `airfoil` for the 2 GHz specified P2 example
+from [Running 2D solves](RUN_PROFILES.md), or `airfoil-checked` to run the
+independent 2 GHz P1 mesh comparison at the file's original density. Both
+use 180 looks and both polarizations. The checked run publishes the fine
+mesh only after both channels pass. It requires substantially more RAM.
+For example, from this folder run
+
+```sh
+python scripts/benchmark_twod.py airfoil --threads 3
+python scripts/benchmark_twod.py airfoil-checked --threads 3
+```
+
+The lighter `airfoil-disk`, `airfoil-compressed`, `airfoil-cubic` and
+`airfoil-bistatic` cases run at 0.5 GHz. The `step-mixed` case adds a
+separate impedance strip to the stepped PEC contour in memory. The
+regression suite also checks the airfoil's mirror symmetry, stored
+complex amplitudes and cut ordering, and rotation of the stepped scene.
+
+### Asymmetric 2-D compression benchmarks
+
+Run one timing per process. The following commands compare 72 monostatic
+looks in both polarizations on a cambered version of `airfoil.geo`. The
+script deforms every occurrence of shared endpoints in memory and disables
+reflection splitting. Use `foil` for the lower frequency, `step` for the
+stepped PEC contour or `trap` for a skew magnetic dielectric quadrilateral.
+Use `foil3` (2 GHz), `step2` (265 GHz) or `trap2` (42 GHz) for larger cases.
+The compressed report includes per-operator geometry queries, coefficient
+counts and the fraction of a full matrix requested. When
+`shared_query_targets` is two, both operators report the same shared
+requests. Count that work once when comparing sampling strategies.
+
+```sh
+python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
+python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
+python scripts/benchmark_twod_asymmetric.py foil2 audit
+```
+
+The audit retains all compressed solutions and checks them against every
+row of the independently assembled dense matrix. It requires enough RAM for
+a full in-memory dense solve. A channel's field error is its maximum complex
+amplitude difference divided by its own dense peak. The audit fails above
+`1e-10` on that metric or `1e-12` on either full-matrix backward error.
+Use the separate single-method commands to measure elapsed time and Linux
+peak RSS. For changes between revisions, run the same driver in both source
+trees with identical thread settings. These fixed-mesh checks isolate algebraic
+error. Mesh convergence requires a separate refinement study.
+
+### Far integration and iterative solver experiments
+
+Run these from `tools/GHOST` with the native 2-D kernels installed.
+
+```sh
+python scripts/check_twod_far_quadrature.py
+python scripts/benchmark_twod_matrix_free.py small --stream-solve --steps 240
+python scripts/benchmark_twod_matrix_free.py large --stream
+```
+
+The quadrature check compares separated panel blocks with direct Hankel
+evaluation at 48 Gauss nodes on each panel. It fails above a scaled error
+of `1e-12`. The GMRES benchmark takes the first physical right-hand side
+of a checked compressed solve. It measures restarted GMRES with a leaf
+block Jacobi preconditioner. Use `--stream` to also time one matrix product
+by regenerating coefficient tiles and `--stream-solve` to iterate with
+that product. Regeneration can be very slow on large cases. Inspect
+`converged`, the true residual and the solution difference in the JSON.
+The reference operator and inverse stay resident for comparison, so
+process RSS includes both. The benchmark never publishes iterative
+results or changes the production solver.
 
 ## Thin-layer and reactive-sheet qualification
 

@@ -205,8 +205,13 @@ def _prepare_formulation_mesh(mesh, interface_infos, materials, frequency_ghz):
 def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
                             epsilon, permeability, thickness_m, *,
                             observation_angles_deg=None,
-                            condition_diagnostics=None, order=8, _resource_record=None):
+                            condition_diagnostics=None, order=8, _resource_record=None,
+                            per_incidence=False, receive_cut=None):
     """Return width, stored complex field, residual and approximation evidence.
+
+    The default residual is a scalar maximum. Set per_incidence to keep
+    all residuals. A receive_cut callback consumes each receiver vector
+    and replaces the returned width and field grids with None.
 
     The midsurface is a smooth closed curve or an open sheet. Junctions with
     other material models are deliberately not inferred from this API.
@@ -225,6 +230,8 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
     angles = np.asarray(incidence_angles_deg, float).reshape(-1)
     if n == 0 or not angles.size or not np.all(np.isfinite(angles)):
         raise ValueError("A thin-layer solve needs a mesh and finite incidence angles.")
+    if receive_cut is not None and observation_angles_deg is None:
+        raise ValueError('A cut consumer requires observation angles.')
     if observation_angles_deg is not None:
         observation_angles_deg = np.asarray(observation_angles_deg, float).reshape(-1)
         if not observation_angles_deg.size or not np.all(np.isfinite(observation_angles_deg)):
@@ -272,11 +279,19 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
         raise MemoryError(rcs._memory_gate_message(required, limit, 'Thin-layer solve', unit='GiB'))
     if zero_contrast:
         shape = len(angles) if observation_angles_deg is None else (len(angles), len(observation_angles_deg))
-        field = np.zeros(shape, complex)
+        if receive_cut is None:
+            field = np.zeros(shape, complex)
+        else:
+            cut = np.zeros(len(observation_angles_deg), complex)
+            for index in range(len(angles)):
+                receive_cut(index, cut, 0.)
         if condition_diagnostics is not None:
             condition_diagnostics.update(condition_est=1., condition_method='analytic_zero_contrast',
                 linear_backward_error=0., linear_backward_error_limit=rcs.DENSE_LINEAR_BACKWARD_ERROR_MAX)
-        return rcs._rcs_sigma_from_amp(field, k0), field, 0., evidence
+        residual = np.zeros(len(angles)) if per_incidence else 0.
+        if receive_cut is not None:
+            return None, None, residual, evidence
+        return rcs._rcs_sigma_from_amp(field, k0), field, residual, evidence
 
     from ghost_backend.twod.assembly.mass import sparse_mass, add_mass
     from ghost_backend.twod.assembly.kernels import incident_loads
@@ -284,10 +299,10 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
     from ghost_backend.compressed.runtime import enabled, thin
     if enabled():
         matrix,rhs_builder=thin(mesh,k0,pol,eps,mu,d,order)
-        _,field,residual,_=rcs._solve_fields(mesh,matrix,k0,angles,rhs_builder,condition_diagnostics,
-            'thin dielectric layer',observation_angles=observation_angles_deg,order=order,
+        widths,field,residual,_=rcs._solve_fields(mesh,matrix,k0,angles,rhs_builder,condition_diagnostics,
+            'thin dielectric layer',observation_angles=observation_angles_deg,order=order,receive_cut=receive_cut,
             second_potential='DLP' if B!=0 else None)
-        return rcs._rcs_sigma_from_amp(field,k0),field,residual,evidence
+        return widths, field, residual if per_incidence else float(np.max(residual)), evidence
     if B == 0:
         S, _ = rcs._assemble_linear_operator_matrices(mesh, k0, obs_normal_deriv=False,
             compute_double_layer=False, obs_order=order, src_order=order)
@@ -342,8 +357,8 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
             rhs[n:] = -B * bq
             rhs[n+endpoints] = 0
             return rhs
-    _, field, residual, _ = rcs._solve_fields(mesh, matrix, k0, angles,
+    widths, field, residual, _ = rcs._solve_fields(mesh, matrix, k0, angles,
         rhs_builder, condition_diagnostics, "thin dielectric layer",
-        observation_angles=observation_angles_deg, order=order,
+        observation_angles=observation_angles_deg, order=order, receive_cut=receive_cut,
         second_potential='DLP' if B != 0 else None)
-    return rcs._rcs_sigma_from_amp(field, k0), field, residual, evidence
+    return widths, field, residual if per_incidence else float(np.max(residual)), evidence

@@ -18,6 +18,7 @@ import numpy as np
 from ghost_backend.twod.checkpoints import FrequencyCheckpoints
 
 SCHEMA = 'ghost.run-recovery.v1'
+CUT_SCHEMA = 'ghost.bistatic-cuts.v1'
 _READERS = {}
 _READER_LOCK = threading.RLock()
 
@@ -68,6 +69,11 @@ class RecoveryRun:
                source_path='', context=None):
         from ghost_backend.twod.geometry import _material_base_dir_for_snapshot, _resolve_material_file
         from ghost_backend.geometry.io import material_filename_from_row, Segment, build_geometry_text
+        if solver_kind == '2d' and 'incidence_angles_deg' in arguments:
+            # Resolve exactly the same ordered names as the GUI and writer
+            # before capturing inputs or starting any frequency jobs.
+            from ghost_backend.io.grim import incidence_suffixes
+            incidence_suffixes(arguments['incidence_angles_deg'])
         run_id = uuid.uuid4().hex
         directory = Path(root).expanduser().resolve() / ('run_' + datetime.now().strftime('%Y%m%d_%H%M%S') + '_' + run_id)
         directory.mkdir(parents=True, exist_ok=False)
@@ -176,7 +182,16 @@ class RecoveryRun:
             **{p:len(result['co_solved_samples'][p]) for p in ('VV','HH')})
         self.store.save(frequency, value)
         self.load(frequency)
-        self.export_completed_frequency(frequency, result)
+        paths = self.export_completed_frequency(frequency, result)
+        from ghost_backend.io.grim import _resolve_grim_format_version
+        if (self.manifest['solver_kind'] == '2d' and result.get('scattering_mode') == 'bistatic'
+                and _resolve_grim_format_version() == 2):
+            # Bind the complete, validated writer output (including axes,
+            # units, provenance and normalization) to this exact checkpoint.
+            checkpoint = self.store._path(frequency)
+            index = dict(schema=CUT_SCHEMA, identity=self.store.identity,
+                         checkpoint=sha(checkpoint), files={Path(p).name: sha(p) for p in paths})
+            atomic_bytes(checkpoint.with_suffix('.cuts.json'), json_bytes(index))
 
     def export_completed_frequency(self, frequency, result=None):
         """Publish a native, directly loadable result without loading the sweep."""

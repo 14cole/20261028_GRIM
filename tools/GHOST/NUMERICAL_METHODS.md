@@ -22,6 +22,53 @@ Along a closed PEC or impedance contour, a change of impedance flag changes the 
 
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
+### Separated panel integration
+
+Each native tile uses its closest eligible pair and largest electrical
+panel length to select one rule. This preserves all polynomial and W
+order floors, including at least nine points for P2 and P3 W terms.
+Unequal axis rules and unavailable native kernels use NumPy.
+
+On supported x86-64 CPUs, the native kernel uses AVX for degree-12
+interpolation tables and five through eight Gauss nodes. Four real lanes
+evaluate the Green function and radial derivative. The polynomial and
+quadrature sums retain their original order. Other cases use scalar
+evaluation. The build disables floating-point contraction. Define
+`GHOST_NO_AVX` at compile time to test the scalar path on an AVX machine.
+
+The independent check in `scripts/check_twod_far_quadrature.py` scales S
+and P1 W errors by the maximum reference block magnitude. It scales the
+two normal derivative errors by the integral of the radial derivative
+magnitude to handle cancellation. The sampled cases test the separation
+boundaries, real and lossy media and P1 through P3 bases. This is a
+regression check on quadrature. Mesh convergence still requires refinement.
+
+### Mixed sheet and PEC systems
+
+Dense P1 on disjoint, consistently oriented closed PEC loops scatters both
+operators into one owned complex system. The conductor source columns carry
+the signed coupling and the mass contribution is independent of orientation.
+Open contours, higher orders and compressed monostatic systems retain their
+single-potential formulation. The forecast reports conductor resonance
+protection by backend. Mixed bistatic runs require Dense P1.
+
+### Excitation and source geometry
+
+For P2 and P3 elements with absolute electrical length and projected phase
+span at most 3 radians, the solver integrates the degree-24 midpoint Taylor
+series against the polynomial bases. The exponential remainder is bounded by
+`1.5**25 / 25!` before rounding. Longer panels use the existing Gauss rule
+and retain its order limit. No polynomial enrichment changes the contour.
+
+For an explicitly known circle or arc, use
+`ghost_backend.twod.curves.circular_arc_pairs` with a signed sweep and either
+`segments` or `max_sagitta` in the input length units. Replace only the
+intended segment's `point_pairs`. Preserve its material-side orientation.
+Check complex fields at a fixed total panel count while refining the curve.
+The reproducible example in `studies/surface_waves/curve_convergence.py`
+compares against an analytic PEC solution. Mesh certification covers the
+supplied segments and cannot bound deviations from a CAD curve.
+
 ## Dense factorization and residual storage
 
 Dense double-precision LU factors the row/column-equilibrated matrix using
@@ -36,6 +83,51 @@ condition gate and mesh certification thresholds are unchanged. This corrects
 scale-dependent early stopping and improves LU robustness without another full
 matrix allocation.
 
+### Reflection symmetry in 2D
+
+For owned, column-major 2D systems of at least 3,072 unknowns, in-memory
+double-precision CPU LU can split a reflection-symmetric system into even
+and odd parts. The solver looks for a horizontal or vertical mirror through
+the center of the coordinate bounds. Each position must map back to itself
+after two reflections. Interface sides and co-located density blocks are
+matched separately. More than one quarter of the unknowns on the mirror
+would give poorly balanced blocks, so these systems keep the full LU.
+
+Let `B = diag(1/r) A diag(1/c)` be the usual equilibrated system and `P`
+the inferred permutation. The solver checks every entry of `B - P B P`
+in bounded strips. A maximum absolute difference above 1e-12 rejects the
+split, even when the coordinates match. Pair sums and differences divided
+by √2 define orthonormal bases for the two parity spaces. Fixed points
+belong to the even space. The solver factors both diagonal blocks of the
+transformed system with pivoted complex128 LU. For equal halves this takes
+half the LU coefficient storage and about one quarter of the arithmetic.
+The original matrix, any paired polarization and RHS workspace remain live.
+
+With floating-point quadrature the blocks provide an approximate inverse.
+Both forward and adjoint condition probes use the original matrix for
+verification, targeting a scaled backward error of 1e-14 with up to two
+corrections. Field solves check both usual backward errors and also target
+a relative residual of 8e-14 per incidence. The split requires final
+equilibrated and physical backward errors at most 3e-15 and 1e-12,
+respectively, and a relative residual at most 1e-12. A failed split,
+probe or refinement releases the halves and retries conventional LU.
+The original RAM admission and disk policy stay in force for that retry.
+A disk-backed residual plan skips the split.
+
+Set `GHOST_2D_MIRROR_LU=0` at launch to disable the optimization. The
+`mirror_factors` records give the reflected coordinate, block orders,
+LU coefficient bytes, largest scaled defect and any later fallback.
+The factorization count includes both halves. Timing history keeps this
+variant separate from whole-matrix LU and HODLR crossover measurements.
+
+### Angular reconstruction and storage
+
+Dense angular reconstruction uses both final tests on each physical RHS,
+including weak columns. A failed column gets a direct solve and both checks
+again before release. The sweep records the largest attempted reconstruction
+error separately from the final accepted errors. Each sample carries the
+residual of its own incident direction, shared over that cut's receivers.
+
 Dense double-precision LU can spool an exclusively owned original matrix to
 temporary disk storage and overwrite its RAM buffer with LU. Every residual
 product still uses every original row; condition scaling is computed before
@@ -45,8 +137,10 @@ the spool into the same buffer after solving. `dense_residual_storage` accepts `
 mesh, including the original/LU storage policy, RHS width, optional paired
 polarization, retained workers and temporary-disk requirement. `auto` keeps
 in-memory residuals when the full forecast fits. Automatic applies its 20%
-headroom target before choosing this storage plan: a memory plan outside that
-target is repriced with disk residuals even if it fits the whole reservation.
+headroom target before choosing this plan. When reducing the batch to at
+least half the requested width brings the RAM plan within target and the
+LU copy margin fits the reservation, the planner prefers that width. With no usable scratch, any fitting width is considered.
+Otherwise it prices the disk-backed plan.
 The selected per-mesh storage and batch plan survives nested polarization solves
 and cached-forecast repricing. Execution rechecks scratch and live RAM; a missing
 selected disk plan rejects that backend attempt instead of silently spending its
@@ -56,7 +150,11 @@ peak, the solver keeps the widest requested angle batch that fits under that
 peak. Just before writing the original matrix to disk, it checks live RAM and
 shrinks the actual solve batch if necessary. If a single angle no longer fits,
 the attempt stops before writing the spool or modifying the matrix.
-A constrained or disk plan does not retain an optional second TE/TM matrix.
+A disk plan can assemble a useful regional polarization partner when
+verified scratch and the full additional matrix fit the target, including
+any automatic margin. Live admission also reserves solve workspace. A live
+refusal or failed paired allocation retries with a single matrix. A narrowed
+RAM plan skips this optional partner.
 Automatic assembly tiles are capped at 128 in a constrained plan, while the
 forecast retains the conservative original assembly workspace allowance.
 Explicit tile settings remain respected. Every remesh replans; submitting-host
@@ -89,9 +187,22 @@ For supported systems, Compressed uses a hierarchical operator from 1,024 unknow
 *Structure.* Unknowns are clustered by the bisection of `spatial_order`
 (the inverse tree's permutation), leaves holding about 128 distinct points
 times the number of densities sharing a point. Bounding boxes are inflated by
-each cluster's longest adjacent panel; two clusters at one level are
-admissible when `min(diam) <= dist`. Inadmissible leaf blocks are evaluated
-exactly by the formulation's coefficient oracle, so near, junction, thin-gap
+each cluster's longest adjacent panel. At coincident interface nodes the
+largest adjacent support wins. Let `d` be the distance between the inflated
+boxes, `D` the smaller box diameter and `h` the longest panel of either
+cluster. Boxes must have a positive gap. A pair is admissible if `D <= d`
+or if all three conditions below hold.
+
+- Both clusters have at most 1,024 unknowns.
+- `D <= 2.25 d`.
+- `d >= 3 h`.
+
+This limits each additional pair to the equivalent of 16 MiB of complex
+double coefficients. Large clusters use the stricter separation test to
+avoid high ranks and large temporary QR workspaces. A list can still
+contain several pairs. The forecast and assembly use the same partition.
+Inadmissible leaf blocks are evaluated exactly by the formulation's
+coefficient oracle, so near, junction, thin-gap
 and acute-corner quadrature is unchanged. The admissible partners of one row
 cluster form its interaction list, compressed as one low-rank block: sampled
 columns (spread, random and high-weight), a pivoted-QR skeleton of the long
@@ -103,7 +214,35 @@ operator `R A C`: Galerkin single-layer, double-layer and hypersingular
 coefficients have length powers two, one and zero. Formulation-specific positive
 row/column multipliers formed from the exterior wavenumber remove those units
 (`compressed.scaling`). The target is a mean row-sum error of
-`1e-12 ||R A C||_inf` per list, estimated from probes. Factors are unscaled
+`1e-12 ||R A C||_inf` per list, estimated from probes. A list with any
+partner satisfying `D > d` uses 75% of that target. Column selection uses
+the triangular factor and pivots of QR.
+
+*Adaptive sampling.* Start with individually spread indices. Each pass
+supplements uniform random probes with high-weight rows, scored by the
+row norms of the column-normalized skeleton across targets. A failed row
+test promotes its probes and adds random rows equal to half the current sample (at least six) or the full
+sample size when the estimated residual exceeds 1,000 times the target,
+subject to availability. This geometric growth avoids repeated QR passes
+on nearly square fits. Independent column checks still follow a
+successful row test. A failed column check targets rows with large errors.
+
+When querying new skeleton and probe columns, the solver reuses entries
+from the complete sampled rows at their intersections. Additional rows
+are fetched in full. Probe columns join the cache only after the row
+check passes.
+
+A high predicted rank can trigger a single full evaluation of a far list.
+For lists of at most 262,144 entries with a smaller dimension of at most 320,
+a thin SVD of the scaled coefficients may still save storage. The discarded
+singular values must have a Euclidean norm within half the list's Frobenius
+target. For combined exterior junctions, both direct SVD and recompression
+retain more weak singular directions by using 5% of that target instead.
+This addresses the imbalance of the trace and flux equations without
+tightening the fit to noisy coefficient samples. Evidence records this
+fraction as `svd_fraction`. The solver keeps the exact list when factors would take as much
+space, workspace is unavailable or the SVD fails to converge. The
+`direct_svd_lists` count records successful reductions. Factors are unscaled
 before storage, so public products, densities, physical residuals and field
 normalizations retain their original units. Lists of one level are compressed
 concurrently (single-threaded coefficient queries on all allocated logical
@@ -114,10 +253,25 @@ its solve.
 
 *Error measurement.* No per-row deterministic bound is claimed. Exactly
 evaluated rows are retained within a 256 MiB coefficient-storage allowance.
-There is one middle row per leaf plus random rows up to at least 64 while
-that allowance permits. When there are too many leaves, a spread subset of
-leaf middle rows is used. Evidence records the total and sampled leaf counts,
-coverage fraction, whether coverage is limited, and retained sample-row bytes.
+A calibration pass uses leaf centers plus seeded extra samples to set the
+scale for compression. The operator must pass the calibration check. A
+second pass reuses the buffers for a fresh random validation sample drawn
+after the fit, including on rebuild. A complete first pass needs no redraw.
+Both passes use at least 64 rows and one per leaf where size and the byte
+cap permit. When capped, the second pass samples one leaf per contiguous
+stratum of leaves. It chooses one uniform row within each selected leaf,
+then fills remaining slots uniformly without replacement. Paired operators
+share the draw. The random check cannot change a successful fit, but it
+can trigger rejection or a tighter rebuild.
+
+Evidence records both calibration errors, the validation seed for replay,
+leaf and row coverage, and the fraction of untested rows. The latter is
+the miss probability for a single uniformly located bad row independent
+of the draw. It does not estimate the probability of an incorrect solve.
+Before factorization the solver verifies a CRC32 of the stored low-rank
+factors against their state at validation. This checks for subsequent
+mutation, including on unsampled rows. It cannot detect an approximation
+error already in those factors. Both samples remain statistical checks.
 After assembly the complete row errors `sum_j |A_ij - H_ij|` of these rows
 must stay below `1e-11 ||A||_inf`; the dimensionless sample-row error must
 also stay below `1e-11 ||R A C||_inf`, otherwise the tile operator is used. Every field solve must then pass the backend's existing
@@ -135,9 +289,19 @@ basis and solves that batch directly. The direct solve can rebuild the
 operator once as described above.
 
 *Factorization.* The compressed backend's inverse tree (Woodbury HODLR at
-`1e-8`, refinement and GMRES) is built from range products with the
-retained factors (adaptive randomized sampling, ranks up to 2,048), so no
-coefficient is read twice. Single-dielectric hierarchical systems with at least
+`1e-8`, refinement and GMRES) uses the retained operator without any
+additional geometry queries. For off-diagonal sibling blocks up to 192 by
+192, a pivoted QR may replace randomized sampling. The retained rank is
+the smallest `k` with the Frobenius norm of the trailing rows of `R` within
+one quarter of the inverse tolerance times the block norm. The solver forms
+only the first `k` columns of `Q` and undoes the column permutation. High
+ranks (over half the smaller dimension), insufficient QR workspace and
+larger blocks use adaptive range sampling with ranks up to 2,048. Products
+and workspace checks reuse one partition for each block. The compact
+inverse retry always uses sampling. Inverse evidence reports
+`direct_qr_blocks` and `range_blocks` for each build.
+
+Single-dielectric hierarchical systems with at least
 4,096 unknowns start at `1e-10`, avoiding the coarse build and subsequent
 upgrade seen in the calibrated large dielectric cases. This is a performance
 heuristic, not an accuracy threshold or size limit. All original refinement,
