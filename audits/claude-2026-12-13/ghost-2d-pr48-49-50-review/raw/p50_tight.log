@@ -1,0 +1,12 @@
+== audit circ_coat 0.6 GHz degree 1 standard
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 1.01045574364517e-12, "solution_l2": 2.151153322308244e-10, "field": {"VV": 1.92933822719098e-10, "HH": 2.471111292506498e-10}}
+== audit circ_coat 0.6 GHz degree 1 tight
+{"geo": "circ_coat.geo", "freq": "0.6", "degree": 1, "dofs": 4320, "full_row_backward_error": 9.543043363246269e-14, "solution_l2": 6.053769454784641e-12, "field": {"VV": 3.2332826718746943e-11, "HH": 1.9030135636926097e-11}}
+== audit egg_coat 1.5 GHz degree 1 standard
+{"geo": "egg_coat.geo", "freq": "1.5", "degree": 1, "error": "ValueError: Quality gate failed: condition_est_max=2.77308e+06 exceeds limit 1e+06"}
+== audit egg_coat 1.5 GHz degree 1 tight
+{"geo": "egg_coat.geo", "freq": "1.5", "degree": 1, "error": "ValueError: Quality gate failed: condition_est_max=2.77308e+06 exceeds limit 1e+06"}
+== audit egg_coat 0.8 GHz degree 2 standard
+{"geo": "egg_coat.geo", "freq": "0.8", "degree": 2, "error": "ValueError: Quality gate failed: condition_est_max=5.81784e+06 exceeds limit 1e+06"}
+== audit egg_coat 0.8 GHz degree 2 tight
+{"geo": "egg_coat.geo", "freq": "0.8", "degree": 2, "error": "ValueError: Quality gate failed: condition_est_max=5.81784e+06 exceeds limit 1e+06"}

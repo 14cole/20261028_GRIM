@@ -1,0 +1,13 @@
+case | channel | certified-vs-reference (of peak) | max dB error | GHOST base-fine delta | GHOST estimated published error | ratio true/estimated | base panels, degree
+Y100 VV  true 1.32e-02  dB 0.0568  delta 8.77e-04  estimated 2.06e-03  true/est 6.4   panels 476 P1  passed=True
+Y100 HH  true 1.23e-05  dB 0.0002  delta 4.15e-05  estimated 9.73e-05  true/est 0.1   panels 476 P1  passed=True
+Zl  VV  true 5.56e-03  dB 0.0365  delta 6.41e-04  estimated 1.87e-03  true/est 3.0   panels 269 P1  passed=True
+Zl  HH  true 1.71e-06  dB 0.0000  delta 2.69e-06  estimated 7.87e-06  true/est 0.2   panels 269 P1  passed=True
+Y100 fixed mesh P1 n=16  dofs 492   cond 5.4e+03 | TE/VV vs ref 1.41e-02 (change from previous row nan) | TM/HH vs ref 1.19e-03
+Y100 fixed mesh P1 n=64  dofs 1538  cond 2.0e+04 | TE/VV vs ref 1.40e-02 (change from previous row 2.0e-04) | TM/HH vs ref 8.74e-06
+Y100 fixed mesh P2 n=32  dofs 1677  cond 4.0e+04 | TE/VV vs ref 1.19e-02 (change from previous row 2.1e-03) | TM/HH vs ref 2.86e-05
+Y100 fixed mesh P3 n=32  dofs 2515  cond 8.4e+04 | TE/VV vs ref 1.07e-02 (change from previous row 1.2e-03) | TM/HH vs ref 2.89e-05
+Zl fixed mesh P1 n=16  dofs 490   cond 4.5e+03 | TE/VV vs ref 5.92e-03 (change from previous row nan) | TM/HH vs ref 7.48e-06
+Zl fixed mesh P1 n=64  dofs 1558  cond 1.7e+04 | TE/VV vs ref 6.04e-03 (change from previous row 2.7e-04) | TM/HH vs ref 7.51e-07
+Zl fixed mesh P2 n=32  dofs 1683  cond 3.6e+04 | TE/VV vs ref 4.84e-03 (change from previous row 1.5e-03) | TM/HH vs ref 5.44e-07
+Zl fixed mesh P3 n=32  dofs 2524  cond 7.6e+04 | TE/VV vs ref 4.19e-03 (change from previous row 8.3e-04) | TM/HH vs ref 4.18e-07

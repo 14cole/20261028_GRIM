@@ -1,0 +1,26 @@
+== main
+diel only 1|0                            ACCEPTED [-0.81994+0.51742j  0.04853-2.37374j]
+diel only 1|2                            ACCEPTED [-0.81994+0.51742j  0.04853-2.37374j]
+diel only 2|0                            ACCEPTED [-0.53726+0.314j   0.5382 -1.1068j]
+   1|2 vs 1|0 diff 0.0
+sheet only 0|0                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+sheet only 1|0                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+sheet only 1|1                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+   sheet 1|0 vs 0|0 diff 0.0
+sheet+diel 0|0 , 1|0                     REJECTED ValueError: Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / layered coating) geometries are not currently supported. Supported options: all-sheet (any number of TYPE 1 sheets, each with its 
+sheet 1|0 + diel 1|0                     REJECTED ValueError: Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / layered coating) geometries are not currently supported. Supported options: all-sheet (any number of TYPE 1 sheets, each with its 
+sheet 0|0 + diel 1|2                     REJECTED ValueError: Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / layered coating) geometries are not currently supported. Supported options: all-sheet (any number of TYPE 1 sheets, each with its 
+sheet 2|2 + diel 1|2                     REJECTED ValueError: Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / layered coating) geometries are not currently supported. Supported options: all-sheet (any number of TYPE 1 sheets, each with its 
+== p49
+diel only 1|0                            ACCEPTED [-0.81994+0.51742j  0.04853-2.37374j]
+diel only 1|2                            ACCEPTED [-0.81994+0.51742j  0.04853-2.37374j]
+diel only 2|0                            ACCEPTED [-0.53726+0.314j   0.5382 -1.1068j]
+   1|2 vs 1|0 diff 0.0
+sheet only 0|0                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+sheet only 1|0                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+sheet only 1|1                           ACCEPTED [ 0.02305-0.00738j -0.3551 +0.83818j]
+   sheet 1|0 vs 0|0 diff 0.0
+sheet+diel 0|0 , 1|0                     ACCEPTED [-0.81106+0.50983j -1.02036-0.19329j]
+sheet 1|0 + diel 1|0                     ACCEPTED [-0.81106+0.50983j -1.02036-0.19329j]
+sheet 0|0 + diel 1|2                     ACCEPTED [-0.81106+0.50983j -1.02036-0.19329j]
+sheet 2|2 + diel 1|2                     ACCEPTED [-0.81106+0.50983j -1.02036-0.19329j]

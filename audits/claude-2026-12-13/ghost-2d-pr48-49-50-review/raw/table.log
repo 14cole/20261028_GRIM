@@ -1,0 +1,6 @@
+['frequency_hz', 'resistance_ohm', 'reactance_ohm'] ['frequency_hz', 'eps_real', 'eps_imag', 'mu_real', 'mu_imag']
+multi-frequency table run: None 273
+0.90 GHz Zs=13-3.5j eps=3.19-0.0425j mu=1+0j : table-vs-constant VV 1.6e-15 HH 2.0e-15
+1.00 GHz Zs=14-3j eps=3.18-0.045j mu=1+0j : table-vs-constant VV 0.0e+00 HH 0.0e+00
+1.13 GHz Zs=15.95-1.7j eps=3.16-0.04955j mu=1+0j : table-vs-constant VV 0.0e+00 HH 2.5e-15
+outside table range: ValueError: Material-table sample frequency 1.5 GHz is outside the characterized range [0.80000000000000004, 1.2] GHz.

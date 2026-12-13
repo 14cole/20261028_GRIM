@@ -1,0 +1,21 @@
+Y100 TE L 12 292052 20s
+Y100 TE L 16 346596 26s
+Y100 TE L 20 374532 31s
+Y100 TE L 24 403492 26s
+Y100 TE L 28 433476 34s
+Y100 TM L 14 332919 22s
+Y100 TE: successive L differences 5.6e-03 3.5e-03 2.3e-03 1.6e-03 ; Aitken(12,20,28) vs Aitken(20,24,28): 9.5e-04, vs Aitken(12,16,20): 8.9e-04 ; L28 vs extrapolated: 3.0e-03
+Yb TE L 12 267676 16s
+Yb TE L 16 319916 22s
+Yb TE L 20 346860 27s
+Yb TE L 24 374828 29s
+Yb TE L 28 403820 29s
+Yb TM L 14 306735 24s
+Yb TE: successive L differences 6.7e-03 3.7e-03 2.1e-03 1.1e-03 ; Aitken(12,20,28) vs Aitken(20,24,28): 4.0e-04, vs Aitken(12,16,20): 2.3e-04 ; L28 vs extrapolated: 1.4e-03
+Zl TE L 12 229116 13s
+Zl TE L 16 277516 18s
+Zl TE L 20 302796 22s
+Zl TE L 24 329100 23s
+Zl TE L 28 356428 23s
+Zl TM L 14 265167 17s
+Zl TE: successive L differences 4.2e-03 2.3e-03 1.3e-03 7.0e-04 ; Aitken(12,20,28) vs Aitken(20,24,28): 2.2e-05, vs Aitken(12,16,20): 7.8e-05 ; L28 vs extrapolated: 6.8e-04

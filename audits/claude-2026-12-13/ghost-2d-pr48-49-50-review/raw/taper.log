@@ -1,0 +1,7 @@
+main sheet-only taper P1 panels 32  TE/VV 1.47e-04  TM/HH 2.85e-03
+main sheet-only taper P1 panels 64  TE/VV 3.68e-05  TM/HH 1.05e-03
+main sheet-only taper P1 panels 128 TE/VV 2.45e-06  TM/HH 3.31e-04
+main sheet-only taper P1 panels 256 TE/VV 9.54e-06  TM/HH 9.73e-05
+main sheet-only taper P2 panels 32  TE/VV 2.64e-05  TM/HH 2.71e-03
+main sheet-only taper P2 panels 64  TE/VV 7.74e-06  TM/HH 1.01e-03
+main sheet-only taper P3 panels 32  TE/VV 2.08e-05  TM/HH 2.10e-03

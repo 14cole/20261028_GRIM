@@ -1,0 +1,42 @@
+T linear taper 30-10j to 600+100j fem TE 315952 21s
+T linear taper 30-10j to 600+100j fem TM 174363 9s
+T linear taper 30-10j to 600+100j    P1 n=16  dofs 462   cond 3.4e+03 | TE/VV 2.49e-04  TM/HH 2.23e-03 | recip TE 0.0e+00 TM 0.0e+00
+T linear taper 30-10j to 600+100j    P1 n=32  dofs 844   cond 8.6e+03 | TE/VV 6.29e-05  TM/HH 8.30e-04 | recip TE 0.0e+00 TM 0.0e+00
+T linear taper 30-10j to 600+100j    P1 n=64  dofs 1557  cond 1.6e+04 | TE/VV 4.19e-05  TM/HH 2.63e-04 | recip TE 0.0e+00 TM 0.0e+00
+T linear taper 30-10j to 600+100j    P2 n=16  dofs 923   cond 1.7e+04 | TE/VV 8.30e-05  TM/HH 2.12e-03 | recip TE 0.0e+00 TM 0.0e+00
+U corner contact both ends fem TE 244762 23s
+U corner contact both ends fem TM 147269 6s
+U corner contact both ends           P1 n=16  dofs 384   cond 1.7e+03 | TE/VV 5.93e-04  TM/HH 1.20e-05 | recip TE 0.0e+00 TM 0.0e+00
+U corner contact both ends           P1 n=32  dofs 694   cond 4.1e+03 | TE/VV 1.29e-04  TM/HH 3.47e-06 | recip TE 0.0e+00 TM 0.0e+00
+U corner contact both ends           P1 n=64  dofs 1285  cond 9.7e+03 | TE/VV 2.53e-05  TM/HH 1.33e-06 | recip TE 0.0e+00 TM 0.0e+00
+U corner contact both ends           P2 n=16  dofs 767   cond 7.0e+03 | TE/VV 2.28e-04  TM/HH 3.02e-06 | recip TE 0.0e+00 TM 0.0e+00
+V electrically small 0.1 GHz fem TE 1366514 977s
+V electrically small 0.1 GHz fem TM 1050609 157s
+V electrically small 0.1 GHz         P1 n=16  dofs 533   cond 1.2e+04 | TE/VV 1.00e-04  TM/HH 2.70e-06 | recip TE 0.0e+00 TM 0.0e+00
+V electrically small 0.1 GHz         P1 n=32  dofs 885   cond 2.8e+04 | TE/VV 6.60e-05  TM/HH 6.48e-07 | recip TE 0.0e+00 TM 0.0e+00
+V electrically small 0.1 GHz         P1 n=64  dofs 1589  cond 7.3e+04 | TE/VV 4.06e-05  TM/HH 3.89e-07 | recip TE 0.0e+00 TM 0.0e+00
+V electrically small 0.1 GHz         P2 n=16  dofs 1065  cond 6.1e+04 | TE/VV 2.78e-05  TM/HH 8.58e-07 | recip TE 0.0e+00 TM 0.0e+00
+W 6 GHz fem TE 317932 22s
+W 6 GHz fem TM 173595 9s
+W 6 GHz                              P1 n=32  dofs 803   cond 2.7e+03 | TE/VV 1.63e-04  TM/HH 1.77e-04 | recip TE 0.0e+00 TM 0.0e+00
+W 6 GHz                              P1 n=64  dofs 1507  cond 4.6e+03 | TE/VV 1.02e-04  TM/HH 1.44e-04 | recip TE 0.0e+00 TM 0.0e+00
+W 6 GHz                              P1 n=128 dofs 2935  cond 1.2e+04 | TE/VV 7.05e-05  TM/HH 1.43e-04 | recip TE 0.0e+00 TM 0.0e+00
+W 6 GHz                              P2 n=32  dofs 1605  cond 8.9e+03 | TE/VV 8.11e-05  TM/HH 1.44e-04 | recip TE 0.0e+00 TM 0.0e+00
+X three bodies, two cards fem TE 520035 52s
+X three bodies, two cards fem TM 262913 16s
+X three bodies, two cards            P1 n=16  dofs 860   cond 6.5e+03 | TE/VV 6.34e-04  TM/HH 7.80e-06 | recip TE 0.0e+00 TM 0.0e+00
+X three bodies, two cards            P1 n=32  dofs 1456  cond 1.1e+04 | TE/VV 4.84e-04  TM/HH 4.20e-06 | recip TE 0.0e+00 TM 0.0e+00
+X three bodies, two cards            P1 n=64  dofs 2616  cond 2.2e+04 | TE/VV 4.56e-04  TM/HH 1.67e-06 | recip TE 0.0e+00 TM 0.0e+00
+X three bodies, two cards            P2 n=16  dofs 1718  cond 3.0e+04 | TE/VV 2.49e-04  TM/HH 1.97e-06 | recip TE 0.0e+00 TM 0.0e+00
+Y eps 40 lossless + eps 2 fem TE 315952 20s
+Y eps 40 lossless + eps 2 fem TM 174363 8s
+Y eps 40 lossless + eps 2            P1 n=32  dofs 839   cond 1.5e+04 | TE/VV 4.67e-03  TM/HH 8.92e-04 | recip TE 0.0e+00 TM 0.0e+00
+Y eps 40 lossless + eps 2            P1 n=64  dofs 1543  cond 4.2e+04 | TE/VV 4.65e-03  TM/HH 1.40e-03 | recip TE 0.0e+00 TM 0.0e+00
+Y eps 40 lossless + eps 2            P1 n=128 dofs 2966  cond 1.3e+05 | TE/VV 4.63e-03  TM/HH 1.47e-03 | recip TE 0.0e+00 TM 0.0e+00
+Y eps 40 lossless + eps 2            P2 n=32  dofs 1677  cond 7.2e+04 | TE/VV 3.14e-03  TM/HH 1.48e-03 | recip TE 0.0e+00 TM 0.0e+00
+Z very lossy eps 4-20j fem TE 315952 21s
+Z very lossy eps 4-20j fem TM 174363 9s
+Z very lossy eps 4-20j               P1 n=16  dofs 490   cond 4.5e+03 | TE/VV 3.67e-03  TM/HH 5.97e-06 | recip TE 0.0e+00 TM 0.0e+00
+Z very lossy eps 4-20j               P1 n=32  dofs 842   cond 8.2e+03 | TE/VV 3.73e-03  TM/HH 1.87e-06 | recip TE 0.0e+00 TM 0.0e+00
+Z very lossy eps 4-20j               P1 n=64  dofs 1558  cond 1.7e+04 | TE/VV 3.75e-03  TM/HH 1.78e-06 | recip TE 0.0e+00 TM 0.0e+00
+Z very lossy eps 4-20j               P2 n=16  dofs 979   cond 1.9e+04 | TE/VV 2.52e-03  TM/HH 1.93e-06 | recip TE 0.0e+00 TM 0.0e+00

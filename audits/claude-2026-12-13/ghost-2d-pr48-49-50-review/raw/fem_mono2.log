@@ -1,0 +1,6 @@
+A TE: successive L differences 9.3e-05 1.6e-05 2.5e-06 6.6e-07 ; Aitken(12,20,28) vs Aitken(20,24,28): 3.1e-06, vs Aitken(12,16,20): 3.1e-06 ; L28 vs extrapolated: 3.6e-06
+D TE: successive L differences 3.8e-05 4.9e-06 5.3e-07 1.3e-06 ; Aitken(12,20,28) vs Aitken(20,24,28): 9.9e-07, vs Aitken(12,16,20): 1.2e-06 ; L28 vs extrapolated: 1.4e-07
+E TE: successive L differences 2.6e-04 9.1e-05 3.3e-05 2.3e-05 ; Aitken(12,20,28) vs Aitken(20,24,28): 2.5e-05, vs Aitken(12,16,20): 2.5e-05 ; L28 vs extrapolated: 1.5e-05
+Y TE: successive L differences 5.8e-03 3.2e-03 1.8e-03 1.0e-03 ; Aitken(12,20,28) vs Aitken(20,24,28): 4.1e-05, vs Aitken(12,16,20): 1.6e-04 ; L28 vs extrapolated: 1.3e-03
+K5 TE: successive L differences 2.2e-05 2.1e-06 3.8e-07 9.9e-07 ; Aitken(12,20,28) vs Aitken(20,24,28): 1.2e-06, vs Aitken(12,16,20): 1.2e-06 ; L28 vs extrapolated: 8.0e-07
+K6 TE: successive L differences 3.3e-05 2.9e-06 3.6e-07 8.3e-07 ; Aitken(12,20,28) vs Aitken(20,24,28): 2.5e-06, vs Aitken(12,16,20): 2.5e-06 ; L28 vs extrapolated: 3.1e-06

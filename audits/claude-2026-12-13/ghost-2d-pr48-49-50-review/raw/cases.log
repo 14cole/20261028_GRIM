@@ -1,0 +1,96 @@
+A bridge fem TE 315952 21s
+A bridge fem TM 174363 9s
+A bridge                             P1 n=16  dofs 462   cond 2.4e+03 | TE/VV 3.18e-04  TM/HH 1.58e-05 | recip TE 0.0e+00 TM 0.0e+00
+A bridge                             P1 n=32  dofs 844   cond 6.1e+03 | TE/VV 7.73e-05  TM/HH 4.82e-06 | recip TE 0.0e+00 TM 0.0e+00
+A bridge                             P1 n=64  dofs 1557  cond 1.3e+04 | TE/VV 4.61e-05  TM/HH 1.35e-06 | recip TE 0.0e+00 TM 0.0e+00
+A bridge                             P2 n=16  dofs 923   cond 1.1e+04 | TE/VV 1.09e-04  TM/HH 3.44e-06 | recip TE 0.0e+00 TM 0.0e+00
+B left attached, right free fem TE 359544 185s
+B left attached, right free fem TM 192717 14s
+B left attached, right free          P1 n=16  dofs 411   cond 2.9e+03 | TE/VV 1.96e-04  TM/HH 1.54e-05 | recip TE 0.0e+00 TM 0.0e+00
+B left attached, right free          P1 n=32  dofs 747   cond 6.2e+03 | TE/VV 5.90e-05  TM/HH 4.50e-06 | recip TE 0.0e+00 TM 0.0e+00
+B left attached, right free          P1 n=64  dofs 1385  cond 1.2e+04 | TE/VV 4.01e-05  TM/HH 1.20e-06 | recip TE 0.0e+00 TM 0.0e+00
+B left attached, right free          P2 n=16  dofs 821   cond 1.3e+04 | TE/VV 4.33e-05  TM/HH 3.51e-06 | recip TE 0.0e+00 TM 0.0e+00
+C both free (10 mm gaps) fem TE 403148 143s
+C both free (10 mm gaps) fem TM 211071 412s
+C both free (10 mm gaps)             P1 n=16  dofs 333   cond 1.0e+03 | TE/VV 1.56e-04  TM/HH 1.33e-05 | recip TE 0.0e+00 TM 0.0e+00
+C both free (10 mm gaps)             P1 n=32  dofs 631   cond 2.8e+03 | TE/VV 3.10e-05  TM/HH 4.26e-06 | recip TE 0.0e+00 TM 0.0e+00
+C both free (10 mm gaps)             P1 n=64  dofs 1209  cond 8.5e+03 | TE/VV 2.72e-06  TM/HH 1.60e-06 | recip TE 0.0e+00 TM 0.0e+00
+C both free (10 mm gaps)             P2 n=16  dofs 665   cond 2.2e+03 | TE/VV 2.55e-05  TM/HH 3.58e-06 | recip TE 0.0e+00 TM 0.0e+00
+D corner contact left fem TE 283182 112s
+D corner contact left fem TM 163001 8s
+D corner contact left                P1 n=16  dofs 418   cond 2.0e+03 | TE/VV 5.54e-04  TM/HH 1.27e-05 | recip TE 0.0e+00 TM 0.0e+00
+D corner contact left                P1 n=32  dofs 764   cond 5.1e+03 | TE/VV 1.26e-04  TM/HH 3.47e-06 | recip TE 0.0e+00 TM 0.0e+00
+D corner contact left                P1 n=64  dofs 1422  cond 1.2e+04 | TE/VV 2.46e-05  TM/HH 1.27e-06 | recip TE 0.0e+00 TM 0.0e+00
+D corner contact left                P2 n=16  dofs 835   cond 8.4e+03 | TE/VV 2.16e-04  TM/HH 3.25e-06 | recip TE 0.0e+00 TM 0.0e+00
+E high contrast lossless fem TE 315952 20s
+E high contrast lossless fem TM 174363 8s
+E high contrast lossless             P1 n=16  dofs 543   cond 5.3e+03 | TE/VV 2.67e-04  TM/HH 1.15e-05 | recip TE 0.0e+00 TM 0.0e+00
+E high contrast lossless             P1 n=32  dofs 885   cond 8.7e+03 | TE/VV 2.58e-04  TM/HH 1.75e-05 | recip TE 0.0e+00 TM 0.0e+00
+E high contrast lossless             P1 n=64  dofs 1581  cond 1.7e+04 | TE/VV 2.53e-04  TM/HH 2.00e-05 | recip TE 0.0e+00 TM 0.0e+00
+E high contrast lossless             P2 n=16  dofs 1085  cond 2.3e+04 | TE/VV 1.44e-04  TM/HH 2.07e-05 | recip TE 0.0e+00 TM 0.0e+00
+F low Zs 5+2j fem TE 315952 44s
+F low Zs 5+2j fem TM 174363 100s
+F low Zs 5+2j                        P1 n=16  dofs 462   cond 3.6e+03 | TE/VV 5.54e-04  TM/HH 3.25e-05 | recip TE 0.0e+00 TM 0.0e+00
+F low Zs 5+2j                        P1 n=32  dofs 844   cond 7.7e+03 | TE/VV 1.37e-04  TM/HH 2.14e-05 | recip TE 0.0e+00 TM 0.0e+00
+F low Zs 5+2j                        P1 n=64  dofs 1557  cond 1.5e+04 | TE/VV 7.83e-05  TM/HH 1.89e-05 | recip TE 0.0e+00 TM 0.0e+00
+F low Zs 5+2j                        P2 n=16  dofs 923   cond 2.0e+04 | TE/VV 1.94e-04  TM/HH 2.16e-05 | recip TE 0.0e+00 TM 0.0e+00
+G high Zs 3000-1000j fem TE 315952 29s
+G high Zs 3000-1000j fem TM 174363 8s
+G high Zs 3000-1000j                 P1 n=16  dofs 462   cond 2.4e+03 | TE/VV 4.98e-05  TM/HH 2.86e-05 | recip TE 0.0e+00 TM 0.0e+00
+G high Zs 3000-1000j                 P1 n=32  dofs 844   cond 6.1e+03 | TE/VV 8.79e-06  TM/HH 4.14e-06 | recip TE 0.0e+00 TM 0.0e+00
+G high Zs 3000-1000j                 P1 n=64  dofs 1557  cond 1.3e+04 | TE/VV 3.50e-06  TM/HH 1.13e-06 | recip TE 0.0e+00 TM 0.0e+00
+G high Zs 3000-1000j                 P2 n=16  dofs 923   cond 1.0e+04 | TE/VV 1.92e-05  TM/HH 6.96e-06 | recip TE 0.0e+00 TM 0.0e+00
+H reactive -200j lossless fem TE 315952 20s
+H reactive -200j lossless fem TM 174363 8s
+H reactive -200j lossless            P1 n=16  dofs 462   cond 2.4e+03 | TE/VV 2.76e-04  TM/HH 2.44e-05 | recip TE 0.0e+00 TM 0.0e+00
+H reactive -200j lossless            P1 n=32  dofs 844   cond 6.2e+03 | TE/VV 6.41e-05  TM/HH 2.86e-06 | recip TE 0.0e+00 TM 0.0e+00
+H reactive -200j lossless            P1 n=64  dofs 1557  cond 1.6e+04 | TE/VV 3.71e-05  TM/HH 1.35e-06 | recip TE 0.0e+00 TM 0.0e+00
+H reactive -200j lossless            P2 n=16  dofs 923   cond 1.1e+04 | TE/VV 9.35e-05  TM/HH 5.65e-06 | recip TE 0.0e+00 TM 0.0e+00
+I bridge 3 GHz fem TE 324902 21s
+I bridge 3 GHz fem TM 179625 9s
+I bridge 3 GHz                       P1 n=16  dofs 451   cond 1.8e+03 | TE/VV 2.11e-04  TM/HH 9.76e-05 | recip TE 0.0e+00 TM 0.0e+00
+I bridge 3 GHz                       P1 n=32  dofs 803   cond 2.9e+03 | TE/VV 1.25e-04  TM/HH 1.73e-05 | recip TE 0.0e+00 TM 0.0e+00
+I bridge 3 GHz                       P1 n=64  dofs 1528  cond 7.5e+03 | TE/VV 2.78e-05  TM/HH 9.27e-06 | recip TE 0.0e+00 TM 0.0e+00
+I bridge 3 GHz                       P2 n=16  dofs 901   cond 6.2e+03 | TE/VV 8.85e-05  TM/HH 1.53e-05 | recip TE 0.0e+00 TM 0.0e+00
+J two cards, free ends, different Zs fem TE 403227 32s
+J two cards, free ends, different Zs fem TM 211071 13s
+J two cards, free ends, different Zs P1 n=16  dofs 529   cond 3.9e+03 | TE/VV 1.93e-04  TM/HH 1.79e-05 | recip TE 0.0e+00 TM 0.0e+00
+J two cards, free ends, different Zs P1 n=32  dofs 934   cond 7.7e+03 | TE/VV 4.89e-05  TM/HH 4.90e-06 | recip TE 0.0e+00 TM 0.0e+00
+J two cards, free ends, different Zs P1 n=64  dofs 1703  cond 2.0e+04 | TE/VV 2.90e-05  TM/HH 2.05e-06 | recip TE 0.0e+00 TM 0.0e+00
+J two cards, free ends, different Zs P2 n=16  dofs 1056  cond 1.8e+04 | TE/VV 3.59e-05  TM/HH 4.84e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-3 fem TE 351726 25s
+K gap 1e-3 fem TM 187131 10s
+K gap 1e-3                           P1 n=16  dofs 390   cond 1.7e+03 | TE/VV 5.00e-04  TM/HH 1.65e-05 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-3                           P1 n=32  dofs 729   cond 4.5e+03 | TE/VV 1.71e-04  TM/HH 4.43e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-3                           P1 n=64  dofs 1380  cond 1.2e+04 | TE/VV 2.36e-05  TM/HH 1.73e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-3                           P2 n=16  dofs 779   cond 7.8e+03 | TE/VV 1.92e-04  TM/HH 3.36e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-4 fem TE 345018 24s
+K gap 1e-4 fem TM 182343 9s
+K gap 1e-4                           P1 n=16  dofs 390   cond 1.7e+03 | TE/VV 2.94e-03  TM/HH 2.44e-05 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-4                           P1 n=32  dofs 729   cond 4.5e+03 | TE/VV 2.67e-03  TM/HH 5.65e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-4                           P1 n=64  dofs 1380  cond 1.2e+04 | TE/VV 9.32e-04  TM/HH 1.91e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-4                           P2 n=16  dofs 779   cond 7.7e+03 | TE/VV 2.72e-03  TM/HH 3.97e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-5 fem TE 338310 24s
+K gap 1e-5 fem TM 177555 9s
+K gap 1e-5                           P1 n=16  dofs 390   cond 1.7e+03 | TE/VV 5.74e-03  TM/HH 2.60e-05 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-5                           P1 n=32  dofs 729   cond 4.5e+03 | TE/VV 5.48e-03  TM/HH 6.71e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-5                           P1 n=64  dofs 1380  cond 1.2e+04 | TE/VV 2.97e-03  TM/HH 2.24e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-5                           P2 n=16  dofs 779   cond 7.7e+03 | TE/VV 5.55e-03  TM/HH 4.23e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-6 fem TE 329366 22s
+K gap 1e-6 fem TM 175161 8s
+K gap 1e-6                           P1 n=16  dofs 390   cond 1.7e+03 | TE/VV 6.78e-03  TM/HH 2.63e-05 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-6                           P1 n=32  dofs 729   cond 4.5e+03 | TE/VV 6.51e-03  TM/HH 6.78e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-6                           P1 n=64  dofs 1380  cond 1.2e+04 | TE/VV 3.90e-03  TM/HH 2.22e-06 | recip TE 0.0e+00 TM 0.0e+00
+K gap 1e-6                           P2 n=16  dofs 779   cond 7.7e+03 | TE/VV 6.59e-03  TM/HH 4.34e-06 | recip TE 0.0e+00 TM 0.0e+00
+L magnetic lossy both fem TE 315952 21s
+L magnetic lossy both fem TM 174363 9s
+L magnetic lossy both                P1 n=16  dofs 461   cond 2.5e+03 | TE/VV 2.71e-04  TM/HH 3.29e-05 | recip TE 0.0e+00 TM 0.0e+00
+L magnetic lossy both                P1 n=32  dofs 827   cond 5.5e+03 | TE/VV 1.01e-04  TM/HH 7.40e-06 | recip TE 0.0e+00 TM 0.0e+00
+L magnetic lossy both                P1 n=64  dofs 1541  cond 1.2e+04 | TE/VV 8.53e-05  TM/HH 4.87e-06 | recip TE 0.0e+00 TM 0.0e+00
+L magnetic lossy both                P2 n=16  dofs 921   cond 1.1e+04 | TE/VV 1.15e-04  TM/HH 5.67e-06 | recip TE 0.0e+00 TM 0.0e+00
+M inductive +300j fem TE 315952 22s
+M inductive +300j fem TM 174363 9s
+M inductive +300j                    P1 n=16  dofs 462   cond 2.9e+03 | TE/VV 9.46e-04  TM/HH 2.65e-05 | recip TE 0.0e+00 TM 0.0e+00
+M inductive +300j                    P1 n=32  dofs 844   cond 8.0e+03 | TE/VV 2.35e-04  TM/HH 5.36e-06 | recip TE 0.0e+00 TM 0.0e+00
+M inductive +300j                    P1 n=64  dofs 1557  cond 2.2e+04 | TE/VV 1.42e-04  TM/HH 1.41e-06 | recip TE 0.0e+00 TM 0.0e+00
+M inductive +300j                    P2 n=16  dofs 923   cond 1.1e+04 | TE/VV 3.04e-04  TM/HH 7.67e-06 | recip TE 0.0e+00 TM 0.0e+00

@@ -1,0 +1,12 @@
+main P1 dense      bistatic cpu          cond 9.40e+01 | VV 4.43e-05 HH 2.33e-05 (vs analytic, at the TM interior resonance)
+main P1 compressed bistatic: ValueError: Compressed bistatic assembly does not implement the combined sheet and PEC formulation. Select Dense and P1.
+main P2 dense      bistatic: ValueError: Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor require P1 for the conductor's resonance-protected formulation. Select
+main P2 compressed bistatic: ValueError: Compressed bistatic assembly does not implement the combined sheet and PEC formulation. Select Dense and P1.
+p48  P1 dense      bistatic cpu          cond 9.40e+01 | VV 4.43e-05 HH 2.33e-05 (vs analytic, at the TM interior resonance)
+p48  P1 compressed bistatic cpu_hmatrix  cond 9.40e+01 | VV 4.43e-05 HH 2.33e-05 (vs analytic, at the TM interior resonance)
+p48  P2 dense      bistatic: ValueError: Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor require P1 for the conductor's resonance-protected formulation. Select
+p48  P2 compressed bistatic: ValueError: Compressed bistatic sheet and PEC scenes require closed, consistently oriented P1 conductors.
+main open PEC strip + card dense     : ValueError: Open TYPE 2 PEC/IBC contours are not supported for TE polarization: the available TE Robin MFIE is a closed-
+main open PEC strip + card compressed: ValueError: Open TYPE 2 PEC/IBC contours are not supported for TE polarization: the available TE Robin MFIE is a closed-
+p48  open PEC strip + card dense     : ValueError: Open TYPE 2 PEC/IBC contours are not supported for TE polarization: the available TE Robin MFIE is a closed-
+p48  open PEC strip + card compressed: ValueError: Open TYPE 2 PEC/IBC contours are not supported for TE polarization: the available TE Robin MFIE is a closed-

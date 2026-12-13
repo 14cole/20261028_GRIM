@@ -1,0 +1,15 @@
+h1.7 L14 TM 776825 101.3 s
+h10 L10 TE diff to finest 4.29e-04 TM diff to finest 7.70e-06
+h5 L10 TE diff to finest 2.65e-04 TM diff to finest 1.01e-06
+h5 L20 TE diff to finest 8.19e-06 TM diff to finest 1.03e-06
+h2.5 L10 TE diff to finest 1.56e-04 TM diff to finest 1.90e-07
+h2.5 L16 TE diff to finest 7.26e-06 TM diff to finest 1.91e-07
+h2.5 L10 pml2x TE diff to finest 1.56e-04 TM diff to finest 1.95e-07
+h2.5 L10 buf2x TE diff to finest 1.56e-04 TM diff to finest 2.02e-07
+h1.7 L14 TE diff to finest 0.00e+00 TM diff to finest 0.00e+00
+TE array([-1.40047386+0.65622264j, -1.50801766-1.15417549j,
+        2.31354906-4.09129369j, -1.40657485+0.60860689j,
+       -1.34758776+0.12228203j])
+TM array([ 0.24806973+0.21009808j,  1.60038779+0.23183032j,
+       -2.88088962+3.04594544j,  2.37783605-1.23356908j,
+        1.25430565-2.14770898j])

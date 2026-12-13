@@ -1,0 +1,7 @@
+n=16  Zs=1e9 vs dielectric-only(dofs 462 vs 344): VV 4.71e-04 HH 2.57e-04 | eps=1+1e-9 vs sheet-only(dofs 405 vs 45): VV 1.30e-04 HH 1.44e-04
+n=32  Zs=1e9 vs dielectric-only(dofs 844 vs 672): VV 1.39e-04 HH 5.16e-05 | eps=1+1e-9 vs sheet-only(dofs 767 vs 79): VV 4.08e-05 HH 4.74e-05
+n=64  Zs=1e9 vs dielectric-only(dofs 1557 vs 1314): VV 5.00e-05 HH 1.61e-05 | eps=1+1e-9 vs sheet-only(dofs 1481 vs 145): VV 1.29e-05 HH 1.53e-05
+n=128 Zs=1e9 vs dielectric-only(dofs 2969 vs 2606): VV 1.22e-05 HH 3.76e-06 | eps=1+1e-9 vs sheet-only(dofs 2899 vs 275): VV 4.07e-06 HH 4.91e-06
+n=16 self-convergence to n=128: diel-only VV 5.3e-04 diel-only HH 2.4e-04 mixed-Zinf VV 8.1e-05 mixed-Zinf HH 4.6e-05 sheet-only VV 2.3e-04 sheet-only HH 1.7e-07 mixed-eps1 VV 2.1e-04 mixed-eps1 HH 1.4e-04
+n=32 self-convergence to n=128: diel-only VV 1.4e-04 diel-only HH 4.9e-05 mixed-Zinf VV 1.5e-05 mixed-Zinf HH 8.3e-06 sheet-only VV 6.6e-05 sheet-only HH 1.9e-08 mixed-eps1 VV 5.7e-05 mixed-eps1 HH 4.2e-05
+n=64 self-convergence to n=128: diel-only VV 4.0e-05 diel-only HH 1.2e-05 mixed-Zinf VV 4.5e-06 mixed-Zinf HH 2.0e-06 sheet-only VV 1.6e-05 sheet-only HH 1.8e-09 mixed-eps1 VV 1.4e-05 mixed-eps1 HH 1.0e-05

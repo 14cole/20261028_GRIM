@@ -1,0 +1,40 @@
+sheet cw  | off-resonance                    0.080000 GHz | main dense      cpu          cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet cw  | off-resonance                    0.080000 GHz | main compressed cpu_hmatrix  cond 9.26e+02 | VV 3.89e-06 HH 8.48e-06
+sheet cw  | off-resonance                    0.080000 GHz | p48  dense      cpu          cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet cw  | off-resonance                    0.080000 GHz | p48  compressed cpu_hmatrix  cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet cw  | TM J0 zero (interior Dirichlet)  0.114737 GHz | main dense      cpu          cond 1.52e+02 | VV 8.82e-06 HH 7.80e-06
+sheet cw  | TM J0 zero (interior Dirichlet)  0.114737 GHz | main compressed cpu_hmatrix  cond 2.12e+04 | VV 9.60e-06 HH 7.75e-06
+sheet cw  | TM J0 zero (interior Dirichlet)  0.114737 GHz | p48  dense      cpu          cond 1.52e+02 | VV 8.82e-06 HH 7.80e-06
+sheet cw  | TM J0 zero (interior Dirichlet)  0.114737 GHz | p48  compressed cpu_hmatrix  cond 1.52e+02 | VV 8.82e-06 HH 7.80e-06
+sheet cw  | TM J1 zero                       0.182815 GHz | main dense      cpu          cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet cw  | TM J1 zero                       0.182815 GHz | main compressed cpu_hmatrix  cond 6.48e+04 | VV 6.68e-06 HH 5.43e-06
+sheet cw  | TM J1 zero                       0.182815 GHz | p48  dense      cpu          cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet cw  | TM J1 zero                       0.182815 GHz | p48  compressed cpu_hmatrix  cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet cw  | TE J1' zero (interior Neumann)   0.087845 GHz | main dense      cpu          cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet cw  | TE J1' zero (interior Neumann)   0.087845 GHz | main compressed cpu_hmatrix  cond 4.25e+05 | VV 4.59e-06 HH 8.47e-06
+sheet cw  | TE J1' zero (interior Neumann)   0.087845 GHz | p48  dense      cpu          cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet cw  | TE J1' zero (interior Neumann)   0.087845 GHz | p48  compressed cpu_hmatrix  cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet cw  | TE J0' zero                      0.182815 GHz | main dense      cpu          cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet cw  | TE J0' zero                      0.182815 GHz | main compressed cpu_hmatrix  cond 6.48e+04 | VV 6.68e-06 HH 5.43e-06
+sheet cw  | TE J0' zero                      0.182815 GHz | p48  dense      cpu          cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet cw  | TE J0' zero                      0.182815 GHz | p48  compressed cpu_hmatrix  cond 1.16e+02 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | off-resonance                    0.080000 GHz | main dense      cpu          cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet ccw | off-resonance                    0.080000 GHz | main compressed cpu_hmatrix  cond 9.26e+02 | VV 3.89e-06 HH 8.48e-06
+sheet ccw | off-resonance                    0.080000 GHz | p48  dense      cpu          cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet ccw | off-resonance                    0.080000 GHz | p48  compressed cpu_hmatrix  cond 1.98e+02 | VV 4.08e-06 HH 8.52e-06
+sheet ccw | TM J0 zero (interior Dirichlet)  0.114737 GHz | main dense      cpu          cond 1.27e+02 | VV 8.82e-06 HH 7.80e-06
+sheet ccw | TM J0 zero (interior Dirichlet)  0.114737 GHz | main compressed cpu_hmatrix  cond 2.12e+04 | VV 9.60e-06 HH 7.75e-06
+sheet ccw | TM J0 zero (interior Dirichlet)  0.114737 GHz | p48  dense      cpu          cond 1.27e+02 | VV 8.82e-06 HH 7.80e-06
+sheet ccw | TM J0 zero (interior Dirichlet)  0.114737 GHz | p48  compressed cpu_hmatrix  cond 1.27e+02 | VV 8.82e-06 HH 7.80e-06
+sheet ccw | TM J1 zero                       0.182815 GHz | main dense      cpu          cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | TM J1 zero                       0.182815 GHz | main compressed cpu_hmatrix  cond 6.48e+04 | VV 6.68e-06 HH 5.43e-06
+sheet ccw | TM J1 zero                       0.182815 GHz | p48  dense      cpu          cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | TM J1 zero                       0.182815 GHz | p48  compressed cpu_hmatrix  cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | TE J1' zero (interior Neumann)   0.087845 GHz | main dense      cpu          cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet ccw | TE J1' zero (interior Neumann)   0.087845 GHz | main compressed cpu_hmatrix  cond 4.25e+05 | VV 4.59e-06 HH 8.47e-06
+sheet ccw | TE J1' zero (interior Neumann)   0.087845 GHz | p48  dense      cpu          cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet ccw | TE J1' zero (interior Neumann)   0.087845 GHz | p48  compressed cpu_hmatrix  cond 1.60e+02 | VV 4.76e-06 HH 8.51e-06
+sheet ccw | TE J0' zero                      0.182815 GHz | main dense      cpu          cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | TE J0' zero                      0.182815 GHz | main compressed cpu_hmatrix  cond 6.48e+04 | VV 6.68e-06 HH 5.43e-06
+sheet ccw | TE J0' zero                      0.182815 GHz | p48  dense      cpu          cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06
+sheet ccw | TE J0' zero                      0.182815 GHz | p48  compressed cpu_hmatrix  cond 9.74e+01 | VV 9.83e-07 HH 5.51e-06

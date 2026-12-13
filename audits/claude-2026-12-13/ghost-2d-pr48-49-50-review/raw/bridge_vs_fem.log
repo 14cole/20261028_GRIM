@@ -1,0 +1,16 @@
+Codex stored FEM vs my FEM: TE 8.46e-04  TM 1.38e-04
+global    P1 n=3    dofs 165   TE/VV 2.28e-03  TM/HH 6.24e-04   cond 1.1e+03
+global    P1 n=8    dofs 275   TE/VV 1.09e-03  TM/HH 7.30e-05   cond 1.3e+03
+global    P1 n=16   dofs 462   TE/VV 3.58e-04  TM/HH 2.24e-05   cond 2.4e+03
+global    P1 n=32   dofs 844   TE/VV 9.26e-05  TM/HH 5.79e-06   cond 6.1e+03
+global    P1 n=64   dofs 1557  TE/VV 4.77e-05  TM/HH 1.21e-06   cond 1.3e+04
+global    P1 n=128  dofs 2969  TE/VV 3.63e-05  TM/HH 6.24e-07   cond 3.2e+04
+global    P2 n=3    dofs 329   TE/VV 8.91e-04  TM/HH 1.08e-04   cond 3.6e+03
+global    P2 n=8    dofs 549   TE/VV 4.55e-04  TM/HH 1.80e-05   cond 5.0e+03
+global    P2 n=16   dofs 923   TE/VV 1.21e-04  TM/HH 5.68e-06   cond 1.1e+04
+global    P2 n=32   dofs 1687  TE/VV 5.58e-06  TM/HH 1.54e-06   cond 2.8e+04
+global    P3 n=3    dofs 493   TE/VV 5.48e-04  TM/HH 3.56e-05   cond 5.9e+03
+global    P3 n=8    dofs 823   TE/VV 2.73e-04  TM/HH 7.19e-06   cond 1.1e+04
+global    P3 n=16   dofs 1384  TE/VV 6.27e-05  TM/HH 2.37e-06   cond 2.2e+04
+adaptive  P1 n=16   dofs 462   TE/VV 3.58e-04  TM/HH 2.24e-05   cond 2.4e+03
+local     P1 n=16   dofs 462   TE/VV 3.58e-04  TM/HH 2.24e-05   cond 2.4e+03

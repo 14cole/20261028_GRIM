@@ -1,0 +1,21 @@
+A floor 1e-05 m: dofs 799   cond 3.6e+03 res 2.7e-15 | TE/VV error 8.11e-04  TM/HH error 6.66e-06
+A floor 1e-06 m: dofs 829   cond 4.7e+03 res 3.3e-15 | TE/VV error 2.28e-04  TM/HH error 6.66e-06
+A floor 1e-07 m: dofs 844   cond 6.1e+03 res 3.6e-15 | TE/VV error 9.87e-05  TM/HH error 6.66e-06
+A floor 1e-08 m: dofs 844   cond 6.1e+03 res 3.6e-15 | TE/VV error 9.87e-05  TM/HH error 6.66e-06
+A floor 3e-09 m: dofs 844   cond 6.1e+03 res 3.6e-15 | TE/VV error 9.87e-05  TM/HH error 6.66e-06
+E floor 1e-05 m: dofs 821   cond 5.2e+03 res 3.9e-15 | TE/VV error 1.69e-03  TM/HH error 5.39e-06
+E floor 1e-06 m: dofs 851   cond 6.6e+03 res 4.2e-15 | TE/VV error 7.66e-04  TM/HH error 5.39e-06
+E floor 1e-07 m: dofs 885   cond 8.7e+03 res 4.1e-15 | TE/VV error 3.45e-04  TM/HH error 5.39e-06
+E floor 1e-08 m: dofs 921   cond 1.1e+04 res 4.7e-15 | TE/VV error 1.37e-04  TM/HH error 5.39e-06
+E floor 3e-09 m: dofs 933   cond 1.2e+04 res 4.7e-15 | TE/VV error 1.09e-04  TM/HH error 5.39e-06
+Y floor 1e-05 m: dofs 807   cond 1.4e+04 res 4.0e-15 | TE/VV error 3.16e-02  TM/HH error 7.40e-04
+Y floor 1e-06 m: dofs 822   cond 1.4e+04 res 4.2e-15 | TE/VV error 2.00e-02  TM/HH error 7.40e-04
+Y floor 1e-07 m: dofs 839   cond 1.5e+04 res 4.0e-15 | TE/VV error 1.26e-02  TM/HH error 7.40e-04
+Y floor 1e-08 m: dofs 857   cond 1.5e+04 res 4.2e-15 | TE/VV error 7.23e-03  TM/HH error 7.40e-04
+Y floor 3e-09 m: dofs 864   cond 1.6e+04 res 4.4e-15 | TE/VV error 6.17e-03  TM/HH error 7.40e-04
+A  Aitken extrapolation over floors (1e-05, 1e-06, 1e-07): TE/VV error 6.26e-05
+A  Aitken extrapolation over floors (1e-06, 1e-07, 1e-08): TE/VV error 9.87e-05
+E  Aitken extrapolation over floors (1e-05, 1e-06, 1e-07): TE/VV error 4.85e-05
+E  Aitken extrapolation over floors (1e-06, 1e-07, 1e-08): TE/VV error 9.27e-05
+Y  Aitken extrapolation over floors (1e-05, 1e-06, 1e-07): TE/VV error 5.29e-04
+Y  Aitken extrapolation over floors (1e-06, 1e-07, 1e-08): TE/VV error 7.02e-03

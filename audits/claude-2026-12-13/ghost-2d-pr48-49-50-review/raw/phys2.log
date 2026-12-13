@@ -1,0 +1,30 @@
+oblique polyline card  n=8  dofs 306   cond 1.5e+03
+     rot30 VV 2.0e-14 HH 2.6e-14
+     inch-units VV 2.6e-14 HH 2.3e-14
+curved card            n=8  dofs 427   cond 2.8e+03
+     rot30 VV 2.3e-14 HH 2.6e-14
+     inch-units VV 2.5e-14 HH 1.8e-14
+straight bridge        n=8  dofs 275   cond 1.3e+03
+     rot30 VV 1.4e-14 HH 2.1e-14
+     inch-units VV 1.8e-14 HH 1.9e-14
+== power balance: (ext - scat)/ext; lossless bodies
+lossless diel, reactive -200j    straight n=8  VV -3.66e-04 -1.49e-04 -1.33e-04 HH -4.67e-05 -3.81e-05 -3.09e-05
+lossless diel, reactive -200j    straight n=32 VV -8.23e-06 -7.72e-08 -2.75e-06 HH +1.54e-06 -2.25e-06 -1.07e-06
+lossless diel, reactive -200j    oblique  n=8  VV -1.49e-04 -1.40e-04 -2.66e-04 HH -3.84e-05 -8.19e-05 -2.30e-05
+lossless diel, reactive -200j    oblique  n=32 VV +4.26e-07 -5.08e-06 -5.92e-06 HH +1.04e-06 +1.85e-06 -1.09e-06
+lossless diel, reactive +150j    straight n=8  VV -2.33e-04 -8.51e-05 -7.75e-05 HH -3.32e-05 +4.63e-08 -1.53e-05
+lossless diel, reactive +150j    straight n=32 VV -2.97e-06 -1.53e-06 -2.94e-06 HH +7.62e-07 -2.58e-06 -3.54e-06
+lossless diel, reactive +150j    oblique  n=8  VV -6.19e-05 -1.52e-04 -1.14e-04 HH -1.31e-05 -1.87e-05 -2.39e-05
+lossless diel, reactive +150j    oblique  n=32 VV +2.56e-06 +3.22e-06 -6.81e-06 HH +1.61e-06 -2.57e-06 -5.20e-06
+lossless diel, R=120             straight n=8  VV +1.29e-01 +4.27e-01 +4.12e-01 HH +3.93e-01 +1.61e-01 +1.13e-01
+lossless diel, R=120             straight n=32 VV +1.29e-01 +4.28e-01 +4.12e-01 HH +3.93e-01 +1.61e-01 +1.13e-01
+lossless diel, R=120             oblique  n=8  VV +4.68e-01 +4.36e-01 +4.94e-01 HH +3.39e-01 +2.74e-01 +3.28e-01
+lossless diel, R=120             oblique  n=32 VV +4.68e-01 +4.36e-01 +4.94e-01 HH +3.39e-01 +2.74e-01 +3.28e-01
+lossy diel, reactive             straight n=8  VV +1.69e-01 +9.49e-02 +8.84e-02 HH +5.17e-02 +5.41e-02 +6.36e-02
+lossy diel, reactive             straight n=32 VV +1.69e-01 +9.51e-02 +8.86e-02 HH +5.18e-02 +5.41e-02 +6.37e-02
+lossy diel, reactive             oblique  n=8  VV +8.36e-02 +8.20e-02 +8.69e-02 HH +4.05e-02 +4.24e-02 +9.68e-02
+lossy diel, reactive             oblique  n=32 VV +8.38e-02 +8.21e-02 +8.71e-02 HH +4.06e-02 +4.25e-02 +9.68e-02
+lossless diel, NEGATIVE R=-120 straight 8 ValueError: taper z_start has negative resistance Re(Zs)=-120 ohm. Active/gain surface impedances are not supported.
+lossless diel, NEGATIVE R=-120 straight 32 ValueError: taper z_start has negative resistance Re(Zs)=-120 ohm. Active/gain surface impedances are not supported.
+lossless diel, NEGATIVE R=-120 oblique 8 ValueError: taper z_start has negative resistance Re(Zs)=-120 ohm. Active/gain surface impedances are not supported.
+lossless diel, NEGATIVE R=-120 oblique 32 ValueError: taper z_start has negative resistance Re(Zs)=-120 ohm. Active/gain surface impedances are not supported.

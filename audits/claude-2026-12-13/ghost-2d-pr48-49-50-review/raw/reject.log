@@ -1,0 +1,24 @@
+baseline                               ACCEPTED dofs 275 cond 1.3e+03  diff to baseline VV 0.00e+00 HH 0.00e+00  warn=0
+unsplit left edge                      REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'body0' primitive 3 and 'card' primitive 1.
+unsplit both edges                     REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'body0' primitive 3 and 'card' primitive 1.
+gap 1e-9 m left                        ACCEPTED dofs 275 cond 1.3e+03  diff to baseline VV 2.01e-07 HH 1.84e-08  warn=0
+gap 1e-6 m left                        ACCEPTED dofs 236 cond 7.8e+02  diff to baseline VV 1.21e-02 HH 2.47e-05  warn=0
+overshoot 1e-6 m into body             REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'body0' primitive 3 and 'card' primitive 1.
+card inside body                       REJECTED: ValueError: Geometry material-region check failed:   - Material regions disagree: one region is declared as dielectric 1 by 'body0'; air by 'card'. Most of its 
+card crossing body                     REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'body0' primitive 3 and 'card' primitive 1.
+card along face (shares 2 nodes)       REJECTED: ValueError: Duplicate primitive: 'body0' primitive 3 and 'card' primitive 1 have identical endpoints. Remove one -- a doubled boundary doubles the surface curre
+card along face (no shared nodes)      REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'body0' primitive 3 and 'card' primitive 1.
+card along face then out               REJECTED: ValueError: Duplicate primitive: 'body0' primitive 3 and 'card' primitive 1 have identical endpoints. Remove one -- a doubled boundary doubles the surface curre
+nested inclusion in body0              REJECTED: ValueError: Geometry orientation check failed:   - Segment 'inc' (TYPE 3) is a closed contour drawn CW, but the air side is the enclosed interior (nested void),
+inclusion flagged 2|1                  REJECTED: ValueError: Geometry orientation check failed:   - Segment 'inc' (TYPE 3) is a closed contour drawn CW, but the air side is the enclosed interior (nested void),
+body0 outside medium flagged 2         ACCEPTED dofs 275 cond 1.3e+03  diff to baseline VV 0.00e+00 HH 0.00e+00  warn=0
+two cards at one vertex                REJECTED: ValueError: Only nonbranching sheets ending at a dielectric boundary are supported.
+T junction card on card                REJECTED: ValueError: Geometry contains an unsupported segment intersection between 'card' primitive 1 and 'card2' primitive 1.
+card to corner                         ACCEPTED dofs 260 cond 1.1e+03  diff to baseline VV 8.66e-01 HH 4.30e-01  warn=0
+card both ends same body (handle)      ACCEPTED dofs 372 cond 3.0e+03  diff to baseline VV 1.07e+00 HH 9.96e-01  warn=0
+counterclockwise body1                 REJECTED: ValueError: Geometry orientation check failed:   - Segment 'body1' (TYPE 3) is a closed contour drawn CCW, but the air side is the unbounded exterior, so the dr
+open type3                             REJECTED: ValueError: Geometry material-region check failed:   - Open material boundary: the dielectric 2 boundary is open: 'body1' (TYPE 3) ends at (0.055, -0.025) and (
+bodies abutting (shared edge)          REJECTED: ValueError: Segment 'card' primitive 1 is 0 m long, not longer than the 1e-09 m mesh node tolerance, so its two ends would be one mesh node (a degenerate elemen
+sheet with material flag 1 on a face   ACCEPTED dofs 275 cond 1.3e+03  diff to baseline VV 0.00e+00 HH 0.00e+00  warn=0
+pec strip added                        REJECTED: ValueError: Mixed TYPE 1 sheet + (IBC-coated body / composite body / layered coating) geometries are not currently supported. Supported options: all-sheet (any 
+zero impedance card                    REJECTED: ValueError: TYPE 1 panel 'card' has zero impedance; provide non-zero IBC for sheet mode.

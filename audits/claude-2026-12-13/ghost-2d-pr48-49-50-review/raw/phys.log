@@ -1,0 +1,64 @@
+== reciprocity (12x12 bistatic), reversal, rotation, translation, scaling
+oblique polyline card  n=8  dofs 306   cond 1.5e+03
+     VV recip 4.6e-05
+     HH recip 5.1e-05
+     reversal VV 2.6e-15 HH 2.7e-15
+     rot30 VV 9.2e-01 HH 9.8e-01
+     shift VV 4.2e-15 HH 3.5e-15
+     mm-units: ValueError: Unsupported geometry units 'mm'. Use inches or meters.
+     x2.5 size, f/2.5: VV 5.6e-15 HH 2.4e-15
+oblique polyline card  n=16 dofs 531   cond 2.9e+03
+     VV recip 1.7e-05
+     HH recip 1.5e-05
+     reversal VV 2.6e-15 HH 2.8e-15
+     rot30 VV 9.2e-01 HH 9.8e-01
+     shift VV 3.6e-15 HH 3.2e-15
+curved card            n=8  dofs 427   cond 2.8e+03
+     VV recip 4.7e-05
+     HH recip 5.8e-05
+     reversal VV 2.5e-15 HH 2.3e-15
+     rot30 VV 8.5e-01 HH 9.0e-01
+     shift VV 3.2e-14 HH 3.0e-14
+     mm-units: ValueError: Unsupported geometry units 'mm'. Use inches or meters.
+     x2.5 size, f/2.5: VV 1.5e-14 HH 1.1e-14
+curved card            n=16 dofs 789   cond 5.0e+03
+     VV recip 1.7e-05
+     HH recip 1.7e-05
+     reversal VV 6.3e-15 HH 2.7e-15
+     rot30 VV 8.5e-01 HH 9.0e-01
+     shift VV 3.3e-14 HH 2.9e-14
+straight bridge        n=8  dofs 275   cond 1.3e+03
+     VV recip 3.8e-05
+     HH recip 4.3e-05
+     reversal VV 3.5e-15 HH 1.5e-15
+     rot30 VV 1.0e+00 HH 1.1e+00
+     shift VV 5.0e-15 HH 3.1e-15
+     mm-units: ValueError: Unsupported geometry units 'mm'. Use inches or meters.
+     x2.5 size, f/2.5: VV 3.4e-15 HH 3.0e-15
+straight bridge        n=16 dofs 462   cond 2.4e+03
+     VV recip 1.3e-05
+     HH recip 1.4e-05
+     reversal VV 3.5e-15 HH 3.1e-15
+     rot30 VV 1.0e+00 HH 1.1e+00
+     shift VV 4.2e-15 HH 4.7e-15
+== power balance: (ext - scat)/ext; lossless bodies
+lossless diel, reactive -200j straight 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive -200j straight 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive -200j oblique 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive -200j oblique 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive +150j straight 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive +150j straight 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive +150j oblique 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, reactive +150j oblique 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, R=120 straight 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, R=120 straight 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, R=120 oblique 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, R=120 oblique 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossy diel, reactive straight 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossy diel, reactive straight 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossy diel, reactive oblique 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossy diel, reactive oblique 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, NEGATIVE R=-120 straight 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, NEGATIVE R=-120 straight 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, NEGATIVE R=-120 oblique 8 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.
+lossless diel, NEGATIVE R=-120 oblique 32 ValueError: observation_angles_deg contains 200 more than once; a co-polarized 2-D result grid needs distinct angles. Remove the repeated value.

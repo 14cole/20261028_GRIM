@@ -1,0 +1,2 @@
+/tmp/claude-0/-home-user-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/r4/t/p50/tools/GHOST/ghost_backend/compressed/runtime.py:570: RuntimeWarning: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.
+  admission=admit_tile_fallback(oracle,xy,next((getattr(o,'hmatrix_rejected',None) for o in oracle.oracles
