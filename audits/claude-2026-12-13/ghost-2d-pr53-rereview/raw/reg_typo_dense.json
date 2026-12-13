@@ -1,0 +1,1 @@
+{"root": "NEW/tools/GHOST", "geo": "bodies600.geo", "freq": [1.0], "method": "dense", "kw": {"exp": "typo", "step": "90"}, "error": "ValueError: GHOST_HMATRIX_EXPERIMENT must be standard, contact, weighted or both.", "contact_events": {"middle": [], "strip": []}, "contact_calls": 0, "contact_counts": [], "contact_none_large": [], "peak_mib": 68.1328125}
