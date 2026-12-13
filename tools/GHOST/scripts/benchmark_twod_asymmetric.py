@@ -4,6 +4,8 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
+  python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
+  python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
   python scripts/benchmark_twod_asymmetric.py blob34 compressed --save blob34.npz
 
@@ -33,6 +35,12 @@ from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
+    'slabs4': (None, 1., 'meters'),
+    'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
+    'bridge600': ('scripts/benchmark_geometries/bridge600.geo', 1., 'meters'),
+    'tilted60': ('scripts/benchmark_geometries/tilted60.geo', 1., 'meters'),
+    'bodies600': ('scripts/benchmark_geometries/bodies600.geo', 1., 'meters'),
+    'bodies100mm': ('scripts/benchmark_geometries/bodies100mm.geo', 1., 'meters'),
     'blob3': (None, 3., 'meters'),
     'blob34': (None, 34., 'meters'),
     'blob47': (None, 47., 'meters'),
@@ -71,8 +79,32 @@ def kite_snapshot(asymmetric=False):
     return build_geometry_snapshot(*parse_geometry(text))
 
 
+def slabs_snapshot(h=6.e-4):
+    """Four clockwise slabs from the independent PR 53 regression, in metres."""
+    lines = ['Title: Four stacked dielectric slabs']
+    y = 0.
+    for i, height in enumerate((.030, .022, .030, .022)):
+        x = -.1 + .013*i
+        length = .2*(1-.11*i)
+        corners = np.array([[x, y], [x, y+height], [x+length, y+height], [x+length, y]])
+        lines.extend([f'Segment: b{i} 3', f'properties: 3 1 0 {i+1} 0'])
+        for a, b in zip(corners, np.roll(corners, -1, axis=0)):
+            count = max(1, round(np.linalg.norm(b-a)/h))
+            for j in range(count):
+                left = a+(b-a)*j/count
+                right = a+(b-a)*(j+1)/count if j+1 < count else b
+                lines.append(' '.join(f'{v:.14g}' for v in (*left, *right)))
+        lines.append('')
+        y += height+.0006
+    lines.extend(['IBCS_Resistances:', '', 'Dielectrics:', '1 3.4 -0.08 1 0',
+                  '2 2.2 -0.18 1.1 -0.015', '3 6 -1 1.5 -0.2', '4 12 0 1 0', ''])
+    return build_geometry_snapshot(*parse_geometry('\n'.join(lines)))
+
+
 def geometry(case):
     path, frequency, units = CASES[case]
+    if case == 'slabs4':
+        return slabs_snapshot(), str(ROOT), frequency, units
     if path is None:
         return kite_snapshot(case.startswith('blob')), str(ROOT), frequency, units
     snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
@@ -126,6 +158,8 @@ def run(case, method, threads=1, degree=1):
             raise RuntimeError('Large geometry regression needs at least 20,000 unknowns.')
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
+        report['experiment'] = factors[0]['compressed']['experiment']
+        report['inverse_max_rank'] = max(p['max_rank'] for f in factors for p in f['preconditioners'])
         report['sampling'] = [
             {key: f['compressed'][key] for key in
              ('eta', 'extended_cluster_limit', 'max_rank',
@@ -177,6 +211,7 @@ def audit(case, threads=1, degree=1):
     if len(checks) != len(batches) or sum(item['columns'] for item in checks) != len(fields):
         raise RuntimeError('Incomplete all-row audit.')
     return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
+                experiment=report['experiment'], inverse_max_rank=report['inverse_max_rank'],
                 relative_peak_error=compare(fields, reference))
 
 
@@ -188,7 +223,30 @@ def main():
     parser.add_argument('--degree', type=int, choices=(1, 2, 3), default=1)
     parser.add_argument('--save', type=Path)
     parser.add_argument('--reference', type=Path)
+    parser.add_argument('--experiment', choices=('standard', 'contact', 'weighted', 'both'),
+                        help='override GHOST_HMATRIX_EXPERIMENT for this process')
+    parser.add_argument('--check-contact-rank', action='store_true',
+                        help='run standard and contact on slabs4 and fail on any inverse rank increase')
     args = parser.parse_args()
+    if args.check_contact_rank:
+        if (args.case != 'slabs4' or args.method != 'compressed' or args.degree != 1
+                or args.experiment or args.save or args.reference):
+            parser.error('--check-contact-rank requires slabs4 compressed, P1, without other modes or files')
+        ranks = {}
+        for mode in ('standard', 'contact'):
+            with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT=mode):
+                trial, _ = run(args.case, 'compressed', args.threads, args.degree)
+            if trial['dofs'] != 5276 or trial['experiment'] != mode:
+                raise SystemExit('Unexpected geometry or experiment for stacked slab regression.')
+            ranks[mode] = trial['inverse_max_rank']
+        print(json.dumps(dict(case=args.case, inverse_max_rank=ranks), indent=2))
+        if ranks['contact'] > ranks['standard']:
+            raise SystemExit('Contact raised the stacked slab inverse rank.')
+        return
+    if args.experiment:
+        if args.method == 'dense':
+            parser.error('the experiment only applies to H-matrix assembly')
+        os.environ['GHOST_HMATRIX_EXPERIMENT'] = args.experiment
     if args.method == 'audit':
         if args.save or args.reference:
             parser.error('audit runs both methods in memory')

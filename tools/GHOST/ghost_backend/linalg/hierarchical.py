@@ -78,23 +78,84 @@ def factor_storage_budget(matrix_bytes):
     return max(16*512**2, int(matrix_bytes*.65))
 
 
-def spatial_order(coordinates, ids, leaf=128):
+def _order_split_tie(xy, ids, axis, cut):
+    """Break only a straddling median tie, preserving coincident point order."""
+    value = xy[ids[cut], axis]
+    if xy[ids[cut - 1], axis] == value:
+        tied = np.flatnonzero(xy[ids, axis] == value)
+        along = np.argsort(xy[ids[tied], 1 - axis], kind='stable')
+        ids[tied] = ids[tied[along]]
+
+
+def _extended_contact(xy, ids, axis, values, cut, reach, minimum):
+    """Require neighbours along a connected length on both sides of a cut."""
+    if values[cut] - values[cut - 1] >= reach:
+        return None
+    start = np.searchsorted(values, values[cut] - reach)
+    stop = np.searchsorted(values, values[cut - 1] + reach, side='right')
+    if min(cut - start, stop - cut) < minimum:
+        return None
+    from scipy.spatial import cKDTree
+    left, right = xy[ids[start:cut]], xy[ids[cut:stop]]
+    for source, queries in ((left, right), (right, left)):
+        distances, _ = cKDTree(source).query(queries, distance_upper_bound=reach)
+        matched = np.isfinite(distances)
+        if np.count_nonzero(matched) < minimum:
+            return None
+        # Distinct transverse crossings and coincident density copies can
+        # inflate the count. Require a continuous span of ten reaches
+        # (20% of the shorter box side), with no gap larger than one.
+        along = np.sort(queries[matched, 1 - axis])
+        breaks = np.flatnonzero(np.diff(along) > reach)
+        lengths = along[np.r_[breaks, len(along)-1]] - along[np.r_[0, breaks+1]]
+        if np.max(lengths) < 10*reach:
+            return None
+    return start, stop
+
+
+def _contact_order(xy, ids, axis, span, mid):
+    """Keep facing boundaries together without splitting other close faces."""
+    reach = .02 * min(span)
+    values = xy[ids, axis]
+    minimum = max(64, .06 * len(ids))
+    bounds = _extended_contact(xy, ids, axis, values, mid, reach, minimum)
+    if bounds is None:
+        return ids
+    start, stop = bounds
+    # Take exactly mid entries. At each new cut handle a tied face just
+    # as at an ordinary split. If the strip is too wide, split along it.
+    lo = (len(ids) - mid) // 2
+    hi = lo + mid
+    if start >= lo and stop <= hi:
+        # A middle child replaces one interface by two. On stacked layers
+        # those two new boundaries can each cut another extended gap.
+        # Sort ties on a tentative copy so a veto preserves standard order.
+        trial = ids.copy()
+        for cut in (lo, hi):
+            _order_split_tie(xy, trial, axis, cut)
+        for cut in (lo, hi):
+            if _extended_contact(xy, trial, axis, values, cut, reach, minimum) is not None:
+                return ids
+        return np.r_[trial[lo:hi], trial[:lo], trial[hi:]]
+    strip = ids[start:stop]
+    ids[start:stop] = strip[np.argsort(xy[strip, 1 - axis], kind='stable')]
+    return ids
+
+
+def spatial_order(coordinates, ids, leaf=128, *, contact=False):
     """Spatial permutation without a recursive closure retaining coordinates."""
     if len(ids) <= leaf:
         return ids
-    axis = int(np.argmax(np.ptp(coordinates[ids], axis=0)))
+    span = np.ptp(coordinates[ids], axis=0)
+    axis = int(np.argmax(span))
     ids = ids[np.argsort(coordinates[ids, axis], kind='mergesort')]
     mid = len(ids)//2
-    # A flat face can place hundreds of unknowns on the median. Stable
-    # input order can then split the two densities at every physical node.
-    # Order only the straddling tie by the other coordinate. Keep equal
-    # points stable and preserve the exact half sizes used by both trees.
-    if coordinates.shape[1] == 2 and coordinates[ids[mid-1], axis] == coordinates[ids[mid], axis]:
-        tied = np.flatnonzero(coordinates[ids, axis] == coordinates[ids[mid], axis])
-        along = np.argsort(coordinates[ids[tied], 1-axis], kind='stable')
-        ids[tied] = ids[tied[along]]
-    return np.r_[spatial_order(coordinates, ids[:mid], leaf),
-                 spatial_order(coordinates, ids[mid:], leaf)]
+    if coordinates.shape[1] == 2:
+        _order_split_tie(coordinates, ids, axis, mid)
+        if contact and len(ids) >= 512:
+            ids = _contact_order(coordinates, ids, axis, span, mid)
+    return np.r_[spatial_order(coordinates, ids[:mid], leaf, contact=contact),
+                 spatial_order(coordinates, ids[mid:], leaf, contact=contact)]
 
 
 # A block gathers on one thread per this many entries (up to the dense-algebra threads).

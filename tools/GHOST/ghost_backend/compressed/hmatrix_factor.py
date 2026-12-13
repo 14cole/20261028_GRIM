@@ -138,7 +138,8 @@ class HMatrixSystem(CompressedSystem):
         self.bytes = 0; self.ranks = []; self.leaves = 0
         self.dense_fallbacks = 0; self.largest_dense_fallback = 0
         self.sampled_blocks = self.sampled_fallbacks = 0
-        self.permutation = hf.spatial_order(np.asarray(coordinates, float), np.arange(operator.n), self.leaf)
+        self.permutation = hf.spatial_order(np.asarray(coordinates, float), np.arange(operator.n),
+                                            self.leaf, contact=operator.tree.contact)
         if not np.array_equal(self.permutation, operator.order):
             raise ValueError('Inverse and operator trees differ.')
         self.reserve(self.permutation.nbytes)

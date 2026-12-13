@@ -480,6 +480,78 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
+### Experimental near-contact ordering and weighted approximation
+
+The 2D CPU H-matrix path reads `GHOST_HMATRIX_EXPERIMENT` at launch.
+The default is `standard`. The other values below are for comparative
+testing. The operator records the selected mode in its evidence. Dense LU
+and the tiled compressed solver retain their usual ordering and scaling.
+
+* `contact` changes how the tree splits clusters of at least 512 unknowns.
+  A narrow strip across the median must have at least 64 unknowns and
+  at least 6% of the cluster **on each side** with a neighbour on the
+  opposite side closer than 2% of the shorter cluster span. This distance
+  is the search radius. On each side, matching neighbours must span at
+  least ten radii along the cut, without a gap exceeding one radius.
+  When a central half contains the strip it can become one child, provided
+  neither proposed boundary also separates an extended contact. This
+  avoids trading one close interface for two on stacked layers. If the
+  strip is too wide, the split sorts the strip along the other coordinate.
+  The half sizes remain unchanged.
+  The forecast, operator and inverse use the same rule. It can reduce
+  off-diagonal rank across extended facing surfaces. It can also enlarge
+  the boxes for other blocks and increase assembly work. Orientation and
+  grading affect when the heuristic triggers. The cuts follow the coordinate
+  axes. Expect the largest changes on axis-aligned interfaces. An oblique
+  interface may leave the original split unchanged.
+* `weighted` estimates the strength of each row and column from the largest
+  absolute entry in its exact near blocks after dimensionless scaling.
+  For strength `s` and the largest strength `M` on that axis, the extra
+  factor is `clip(0.5 sqrt(M/s), 1, 8)`. A zero strength gets 8 unless
+  all strengths vanish, in which case the factors are 1. Only the far
+  fits use the extra weights. Both QR and direct SVD return factors in
+  physical units. The original validation scales, operator tolerance and
+  solve limits remain in force. Emphasizing weak directions may cost
+  extra storage or samples.
+* `both` applies the ordering first and computes the weights on the
+  resulting near blocks.
+
+With standard ordering, an axis-aligned narrow gap at a median can
+separate two long, strongly coupled surfaces. Inverse rank and transient
+memory can then grow faster than forecast. In a reviewed 15k-unknown
+case, four-thread peak memory reached 2,347 MiB against a 1,769 MiB
+forecast. Larger cases reached the rank cap before a dense retry could
+fit. Treat the estimate as a planning aid. Allow headroom and compare
+`contact` with `standard` on the actual geometry. No mode guarantees a
+fit within the estimate.
+
+These settings do not change the physical geometry, refine a gap or
+certify the mesh. Compression validation can miss a sparse perturbation
+outside its probes. Compare against dense LU on the same mesh and use a
+separate refinement study to assess discretization error.
+
+From `tools/GHOST`, run
+`python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both`.
+Repeat for `standard`, `contact` and `weighted`. Use `compressed` in fresh
+processes for timing and peak memory. The audit holds dense reference
+data and checks all rows over 72 angles and both polarizations.
+The two audit criteria are separate. Both physical and equilibrated
+full-row backward errors must be at most 1e-12. The peak complex field
+difference must also be at most 1e-10 of each dense channel peak.
+The production sampled checks do not replace either audit.
+
+Run `python scripts/benchmark_twod_asymmetric.py slabs4 compressed --check-contact-rank`
+to compare inverse ranks on four stacked dielectric slabs. This P1 check
+fails if contact ordering increases the maximum rank. Run the separate
+`slabs4 audit --experiment contact` comparison for accuracy.
+
+| Case | Geometry at 1 GHz |
+| --- | --- |
+| `slabs4` | Four offset dielectric slabs with 600 micrometre gaps and 5,276 unknowns |
+| `bridge60`, `bridge600` | Asymmetric solids bridged by a 60 or 600 micrometre impedance card |
+| `tilted60` | The 60 micrometre bridge rotated by 0.011 radians |
+| `bodies600`, `bodies100mm` | Two dielectric bodies without a card, 600 micrometres or 100 mm apart |
+
 ## BoR formulations and geometry
 
 Closed uniform IBC dispatch selects CFIE for reactive and resistive impedance.

@@ -211,7 +211,12 @@ class ClusterTree:
     """Bisection tree in ``spatial_order``'s permutation: clusters are ranges."""
     def __init__(self, coordinates, radius, leaf):
         n = len(coordinates)
-        self.order = spatial_order(coordinates, np.arange(n), leaf)
+        from ghost_backend.execution.options import hmatrix_experiment
+        mode = hmatrix_experiment()
+        self.experiment = mode
+        self.contact = mode in ('contact', 'both')
+        self.weighted = mode in ('weighted', 'both')
+        self.order = spatial_order(coordinates, np.arange(n), leaf, contact=self.contact)
         self.position = np.empty(n, np.int64)
         self.position[self.order] = np.arange(n)
         xy = coordinates[self.order]
@@ -713,6 +718,39 @@ class _Ledger:
         self.bytes = updated
 
 
+def _fit_multiplier(peaks):
+    """Protect weak test or source directions without loosening any target."""
+    largest = float(peaks.max())
+    if largest == 0.:
+        return np.ones_like(peaks)
+    # Unit weight down to 1/4 of peak. Cap at eight below 1/256
+    # so a locally zero direction cannot dominate a far-list fit.
+    floor = max(largest / 256., np.finfo(float).tiny)
+    return np.clip(.5 * np.sqrt(largest / np.maximum(peaks, floor)), 1., 8.)
+
+
+def _fit_scales(target):
+    """Additional weights apply only during approximation, never validation."""
+    rows, cols = target.compression_rows, target.compression_columns
+    if not target.tree.weighted:
+        return rows, cols
+
+    row_peak, col_peak = np.zeros(target.n), np.zeros(target.n)
+    for block in target.near:
+        columns = block.columns
+        step = max(1, VALIDATION_CHUNK_BYTES // (8 * len(columns)))
+        for start in range(0, block.stop - block.start, step):
+            target.checkpoint()
+            magnitude = np.abs(block.u[start:start+step])
+            section = slice(block.start + start, block.start + start + len(magnitude))
+            magnitude *= cols[None, columns]
+            magnitude *= rows[section, None]
+            row_peak[section] = np.maximum(row_peak[section], magnitude.max(axis=1))
+            col_peak[columns] = np.maximum(col_peak[columns], magnitude.max(axis=0))
+            del magnitude
+    return rows * _fit_multiplier(row_peak), cols * _fit_multiplier(col_peak)
+
+
 @timed_stage('hmatrix_assembly')
 def _assemble(oracle, targets):
     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
@@ -772,6 +810,7 @@ def _assemble(oracle, targets):
     svd_fraction = .05 if junctions else .5
     for target in targets:
         target.svd_fraction = svd_fraction
+    fit_scales = [_fit_scales(target) for target in targets] if far else []
     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
     previous, finer = int(16*first.density), None
     for level in levels:
@@ -794,9 +833,9 @@ def _assemble(oracle, targets):
                 # calibration, even when the measured rank saves storage.
                 dense = fetch(np.arange(a, b), columns)
                 result = []
-                for target, value, tol in zip(targets, dense, targets_tolerance):
-                    u, v = _compress_exact_list(value, target.compression_rows[a:b],
-                                                target.compression_columns[columns], svd_fraction*tol)
+                for (row_scale, col_scale), value, tol in zip(fit_scales, dense, targets_tolerance):
+                    u, v = _compress_exact_list(value, row_scale[a:b],
+                                                col_scale[columns], svd_fraction*tol)
                     result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
                 return result, None, (fetch.calls, fetch.entries)
             rng = np.random.default_rng((first.seed, int(k)))
@@ -805,19 +844,19 @@ def _assemble(oracle, targets):
             # so long rows are evaluated about once per rank.
             def normalized(rows, cols):
                 values = fetch(rows, cols)
-                for target, value in zip(targets, values):
-                    value *= target.compression_rows[rows, None]
-                    value *= target.compression_columns[None, cols]
+                for (row_scale, col_scale), value in zip(fit_scales, values):
+                    value *= row_scale[rows, None]
+                    value *= col_scale[None, cols]
                 return [value.T for value in values]
             factors, _ = cross_approximation(lambda c: normalized(np.arange(a, b), columns[c]),
                                              None, (w, m), targets_tolerance, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
                                              svd_fraction=svd_fraction)
             result, ranks, dense = [], [], None
-            for target, (vt, ut) in zip(targets, factors):
+            for (row_scale, col_scale), (vt, ut) in zip(fit_scales, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
-                u /= target.compression_rows[a:b, None]
-                v /= target.compression_columns[None, columns]
+                u /= row_scale[a:b, None]
+                v /= col_scale[None, columns]
                 ranks.append(u.shape[1])
                 if u.shape[1]*(m + w) >= m*w:
                     # No storage gain: keep the exact coefficients instead.
@@ -1039,6 +1078,10 @@ def forecast_storage(coordinates, radius, wavenumber, leaf=None, eta=ETA):
         samples_work.append(sample_work)
         workspaces.append(max(64*(m+w)*rank, sample_work))
     workspace = sum(sorted(workspaces, reverse=True)[:threads])
+    if tree.weighted and far:
+        # Fit scales persist across far lists. The earlier serial scan
+        # uses bounded real-valued chunks, extrema and index gathers.
+        workspace = max(workspace + 16*n, VALIDATION_CHUNK_BYTES + 64*n)
     return dict(method='hmatrix_model', operator_bytes=int(operator), operator_allowance_bytes=int(operator),
                 inverse_bytes=int(inverse), inverse_peak_bytes=int(inverse + peak), assembly_workspace_bytes=int(workspace),
                 assembly_sample_workspace_bytes=int(sum(sorted(samples_work, reverse=True)[:threads])),
@@ -1137,6 +1180,7 @@ class HMatrixOperator:
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
         self.evidence = dict(operator='hmatrix', unknowns=self.n, leaf=self.leaf, eta=self.eta,
+            experiment=self.tree.experiment,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,
