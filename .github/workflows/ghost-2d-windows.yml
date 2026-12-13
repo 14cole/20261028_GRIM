@@ -6,7 +6,7 @@ on:
       - 'tools/GHOST/**'
       - '.github/workflows/ghost-2d-windows.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'ghost-2d/**']
     paths:
       - 'tools/GHOST/**'
       - '.github/workflows/ghost-2d-windows.yml'
