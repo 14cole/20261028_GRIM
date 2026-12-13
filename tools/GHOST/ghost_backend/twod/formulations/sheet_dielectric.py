@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from ghost_backend.twod.constants import EPS, ETA0
+from ghost_backend.twod.constants import C0, EPS, ETA0
 from ghost_backend.twod.assembly.mass import sparse_mass
 
 
@@ -28,14 +28,65 @@ JUNCTION_WARNING = (
 )
 
 
+GAP_WARNING = (
+    "TE/VV mesh certification is junction-limited at a free sheet endpoint near a "
+    "high-permittivity dielectric. Keep the air gap open and refine both facing "
+    "boundaries independently on a specified mesh."
+)
+
+
 class JunctionLimitedError(ValueError):
     """A specified mesh remains available, but TE cannot be certified."""
 
     junction_limited = True
 
 
+def junction_warning(records):
+    """Prefer the gap advisory when contact-only refinement would be misleading."""
+    if any(c.get('kind') == 'air_gap' for c in records):
+        return GAP_WARNING
+    return JUNCTION_WARNING
+
+
+def junction_error(records):
+    flagged = [c for c in records if c['junction_limited']]
+    message = junction_warning(flagged)
+    if flagged:
+        message = f"At {flagged[0]['frequency_ghz']:.12g} GHz, " + message
+    return JunctionLimitedError(message)
+
+
+def _gap_records(free, panels, frequency_ghz):
+    """Nearest sensitive segment per free end. A gap never creates a weld."""
+    if not free or not panels:
+        return []
+    # Free-space wavelength keeps the test independent of endpoint grading.
+    limit = C0 / (frequency_ghz * 1.e9 * 50.)
+    starts = np.asarray([e.p0 for e, _, _ in panels])
+    directions = np.asarray([e.tangent for e, _, _ in panels])
+    lengths = np.asarray([e.length for e, _, _ in panels])
+    records = []
+    for point, length in free:
+        # Projection onto finite panels includes their interiors and corners.
+        offsets = point - starts
+        along = np.clip(np.einsum('ij,ij->i', offsets, directions), 0., lengths)
+        delta = offsets - along[:, None] * directions
+        squared = np.einsum('ij,ij->i', delta, delta)
+        i = int(np.argmin(squared))
+        gap = math.sqrt(squared[i])
+        if gap <= limit:
+            _, eps_abs, nu = panels[i]
+            records.append(dict(kind='air_gap', frequency_ghz=float(frequency_ghz),
+                                polarization='TE', point_m=list(map(float, point)),
+                                nearest_point_m=list(map(float, point - delta[i])),
+                                gap_m=gap, screen_distance_m=float(limit), eps_abs=eps_abs,
+                                normal_nu=nu, junction_limited=True,
+                                panel_lengths_m=[float(length), float(lengths[i])]))
+    return records
+
+
 def screen_junctions(mesh, infos, frequency_ghz, notices, certifying):
-    """Screen actual welded TE contacts, including on ungraded and hp meshes."""
+    """Screen welded contacts and nearby free ends on the current TE mesh."""
     from ghost_backend.twod.geometry import SHEET_JUNCTION_NU_LIMIT, _wedge_exponent, sheet_junction_nu
 
     # The sheet and body have separate unknowns but common geometric keys.
@@ -61,9 +112,10 @@ def screen_junctions(mesh, infos, frequency_ghz, notices, certifying):
         if b in ends:
             incoming[b] = e
 
-    records = []
+    records, free = [], []
     for key, (point, tangent, length) in ends.items():
         if key not in outgoing or key not in incoming:
+            free.append((point, length))
             continue
         after, eps_abs = outgoing[key]
         before = incoming[key]
@@ -76,16 +128,27 @@ def screen_junctions(mesh, infos, frequency_ghz, notices, certifying):
                    ((card - stop) % math.tau, 1.0)]
         normal_nu = sheet_junction_nu(eps_abs)
         wedge_nu = _wedge_exponent(sectors, True, 'TE')
-        records.append(dict(frequency_ghz=float(frequency_ghz), polarization='TE',
+        records.append(dict(kind='welded', frequency_ghz=float(frequency_ghz), polarization='TE',
                             point_m=list(map(float, point)), eps_abs=eps_abs,
                             normal_nu=normal_nu, wedge_nu=wedge_nu,
                             junction_limited=min(normal_nu, wedge_nu) < SHEET_JUNCTION_NU_LIMIT,
                             panel_lengths_m=[float(v) for v in (length, before.length, after.length)]))
+    if free:
+        # Filter by material before the nearest-panel query. A closer
+        # low-contrast face must not hide a sensitive one.
+        sensitive = []
+        for e, info in zip(mesh.elements, infos):
+            if e.seg_type == 3:
+                eps_abs = abs(complex(info.eps_plus))
+                nu = sheet_junction_nu(eps_abs)
+                if nu < SHEET_JUNCTION_NU_LIMIT:
+                    sensitive.append((e, eps_abs, nu))
+        records.extend(_gap_records(free, sensitive, frequency_ghz))
     if any(c['junction_limited'] for c in records):
-        notices.warn_once(JUNCTION_WARNING)
+        notices.warn_once(junction_warning(records))
         if certifying:
             # Avoid assembling a matrix that could never pass certification.
-            raise JunctionLimitedError(JUNCTION_WARNING)
+            raise junction_error(records)
     return records
 
 

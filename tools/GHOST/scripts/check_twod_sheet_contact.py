@@ -43,6 +43,8 @@ def study(snapshot, frequency, angles, units, directory=None, degree=1, backend=
                 compute_condition_number=True, strict_quality_gate=True)
             meta = result['metadata']
             contacts = [c for c in meta['sheet_dielectric_junctions'] if c['junction_limited']]
+            if any(c.get('kind') == 'air_gap' for c in contacts):
+                raise ValueError('The welded contact study cannot refine a free-end air gap.')
             if not contacts:
                 raise ValueError('No junction-limited TE sheet endpoints found.')
             lengths = np.array([c['panel_lengths_m'] for c in contacts])
