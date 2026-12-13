@@ -211,7 +211,13 @@ class ClusterTree:
     """Bisection tree in ``spatial_order``'s permutation: clusters are ranges."""
     def __init__(self, coordinates, radius, leaf):
         n = len(coordinates)
-        self.order = spatial_order(coordinates, np.arange(n), leaf)
+        from ghost_backend.execution.options import environment_value
+        mode = environment_value('GHOST_HMATRIX_EXPERIMENT', 'standard').strip().lower() or 'standard'
+        if mode not in ('standard', 'contact'):
+            raise ValueError('GHOST_HMATRIX_EXPERIMENT must be standard or contact.')
+        self.experiment = mode
+        self.contact = mode == 'contact'
+        self.order = spatial_order(coordinates, np.arange(n), leaf, contact=self.contact)
         self.position = np.empty(n, np.int64)
         self.position[self.order] = np.arange(n)
         xy = coordinates[self.order]
@@ -1137,6 +1143,7 @@ class HMatrixOperator:
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
         self.evidence = dict(operator='hmatrix', unknowns=self.n, leaf=self.leaf, eta=self.eta,
+            experiment=self.tree.experiment,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,

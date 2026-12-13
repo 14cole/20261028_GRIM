@@ -78,23 +78,63 @@ def factor_storage_budget(matrix_bytes):
     return max(16*512**2, int(matrix_bytes*.65))
 
 
-def spatial_order(coordinates, ids, leaf=128):
+def _order_split_tie(xy, ids, axis, cut):
+    """Break only a straddling median tie, preserving coincident point order."""
+    value = xy[ids[cut], axis]
+    if xy[ids[cut - 1], axis] == value:
+        tied = np.flatnonzero(xy[ids, axis] == value)
+        along = np.argsort(xy[ids[tied], 1 - axis], kind='stable')
+        ids[tied] = ids[tied[along]]
+
+
+def _contact_order(xy, ids, axis, span, mid):
+    """Try to keep two extended, closely facing boundaries in one child."""
+    reach = .02 * min(span)
+    values = xy[ids, axis]
+    if values[mid] - values[mid - 1] >= reach:
+        return ids
+    start = np.searchsorted(values, values[mid] - reach)
+    stop = np.searchsorted(values, values[mid - 1] + reach, side='right')
+    minimum = max(64, .06 * len(ids))
+    if min(mid - start, stop - mid) < minimum:
+        return ids
+
+    # Proximity along the split axis alone can mistake distant corners
+    # for facing panels. Require actual neighbours on both sides.
+    from scipy.spatial import cKDTree
+    left, right = xy[ids[start:mid]], xy[ids[mid:stop]]
+    for source, queries in ((left, right), (right, left)):
+        distances, _ = cKDTree(source).query(queries, distance_upper_bound=reach)
+        if np.count_nonzero(np.isfinite(distances)) < minimum:
+            return ids
+
+    # Take exactly mid entries. At each new cut handle a tied face just
+    # as at an ordinary split. If the strip is too wide, split along it.
+    lo = (len(ids) - mid) // 2
+    hi = lo + mid
+    if start >= lo and stop <= hi:
+        _order_split_tie(xy, ids, axis, lo)
+        _order_split_tie(xy, ids, axis, hi)
+        return np.r_[ids[lo:hi], ids[:lo], ids[hi:]]
+    strip = ids[start:stop]
+    ids[start:stop] = strip[np.argsort(xy[strip, 1 - axis], kind='stable')]
+    return ids
+
+
+def spatial_order(coordinates, ids, leaf=128, *, contact=False):
     """Spatial permutation without a recursive closure retaining coordinates."""
     if len(ids) <= leaf:
         return ids
-    axis = int(np.argmax(np.ptp(coordinates[ids], axis=0)))
+    span = np.ptp(coordinates[ids], axis=0)
+    axis = int(np.argmax(span))
     ids = ids[np.argsort(coordinates[ids, axis], kind='mergesort')]
     mid = len(ids)//2
-    # A flat face can place hundreds of unknowns on the median. Stable
-    # input order can then split the two densities at every physical node.
-    # Order only the straddling tie by the other coordinate. Keep equal
-    # points stable and preserve the exact half sizes used by both trees.
-    if coordinates.shape[1] == 2 and coordinates[ids[mid-1], axis] == coordinates[ids[mid], axis]:
-        tied = np.flatnonzero(coordinates[ids, axis] == coordinates[ids[mid], axis])
-        along = np.argsort(coordinates[ids[tied], 1-axis], kind='stable')
-        ids[tied] = ids[tied[along]]
-    return np.r_[spatial_order(coordinates, ids[:mid], leaf),
-                 spatial_order(coordinates, ids[mid:], leaf)]
+    if coordinates.shape[1] == 2:
+        _order_split_tie(coordinates, ids, axis, mid)
+        if contact and len(ids) >= 512:
+            ids = _contact_order(coordinates, ids, axis, span, mid)
+    return np.r_[spatial_order(coordinates, ids[:mid], leaf, contact=contact),
+                 spatial_order(coordinates, ids[mid:], leaf, contact=contact)]
 
 
 # A block gathers on one thread per this many entries (up to the dense-algebra threads).
