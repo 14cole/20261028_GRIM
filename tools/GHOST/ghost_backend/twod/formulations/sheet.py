@@ -13,7 +13,7 @@ the conductor's fictitious interior resonances are removed:
 sigma = +1 where the exterior lies on the panel's minus side. The sheet rows
 receive the conductor's second potential through its (disjoint, regular)
 kernels; no sheet may touch a conductor (rejected upstream). Open TYPE 2
-strips, polynomial bases and the compressed engine keep the former equations;
+strips and polynomial bases keep the single-potential equations;
 the solver then reports that the conductor is not resonance-protected.
 """
 import numpy as np
@@ -22,8 +22,7 @@ from ghost_backend.twod.assembly.mass import add_mass
 
 def pec_combination(mesh, infos, pol=None):
     """Element signs of the closed conductor loops of a sheet+PEC scene, or None."""
-    from ghost_backend.compressed.runtime import enabled
-    if enabled() or not mesh.elements or any(len(e.node_ids) != 2 for e in mesh.elements):
+    if not mesh.elements or any(len(e.node_ids) != 2 for e in mesh.elements):
         return None
     conductor = np.array([int(info.seg_type) != 1 for info in infos], bool)
     if not np.any(conductor) or np.all(conductor):
@@ -54,33 +53,60 @@ def _combined_matrix(mesh, pol, k0, combination, obs_order, src_order):
     at a conductor node has the same sign, so filtering source columns
     is equivalent to applying the signed conductor element masks.
     """
+    matrix = combined_kernels(mesh, pol, k0, combination, obs_order, src_order)
+    # The trace and potential signs cancel on both loop orientations.
+    add_mass(matrix, mesh, .5 * coupling_weight(pol, k0), combination['mask'].astype(float))
+    return matrix
+
+
+def coupling_weight(pol, k0):
+    return 1 / (1j * k0) if pol == 'TM' else 1j * k0
+
+
+def combined_kernels(mesh, pol, k0, combination, obs_order, src_order, *,
+                     query=None, prepared_geometry=None):
+    """Scatter the two potentials together, without mass terms or endpoint conditions.
+
+    The dense solver owns the full destination. A compressed query owns only
+    the requested rectangle. Keep global source signs even for permuted IDs.
+    """
     import ghost_backend.twod.solver as rcs
     from ghost_backend.twod.assembly.scatter import MatrixDestination, SystemScatter
 
     n = len(mesh.nodes)
-    ids = np.arange(n, dtype=np.int64)
     empty = np.empty(0, dtype=np.int64)
-    matrix = np.zeros((n, n), complex, order='F')
-    primary = MatrixDestination(matrix, n)
+    if query is None:
+        rows = cols = row_map = col_map = np.arange(n, dtype=np.int64)
+        matrix = np.zeros((n, n), complex, order='F')
+        primary = MatrixDestination(matrix, n)
+    else:
+        rows, cols = query
+        matrix = np.zeros((len(rows), len(cols)), complex)
+        if not len(rows) or not len(cols):
+            return matrix
+        row_map = np.full(n, -1, np.int64)
+        col_map = np.full(n, -1, np.int64)
+        row_map[rows] = np.arange(len(rows))
+        col_map[cols] = np.arange(len(cols))
+        primary = SystemScatter(matrix, n, rows, cols, [(row_map, col_map, None)])
     unused = SystemScatter(matrix, n, empty, empty, [])
     tm = pol == 'TM'
-    coupling = 1 / (1j * k0) if tm else 1j * k0
+    coupling = coupling_weight(pol, k0)
     routes = []
     for sign in (1., -1.):
         selected = combination['node_sigma'] == sign
-        if np.any(selected):
-            columns = np.where(selected, ids, -1)
+        if np.any(selected[cols]):
+            columns = np.where(selected, col_map, -1)
             weight = sign * (coupling if tm else -coupling)
-            routes.append((ids, columns, np.full(n, weight, complex)))
-    secondary = SystemScatter(matrix, n, ids, combination['nodes'], routes)
+            routes.append((row_map, columns, np.full(n, weight, complex)))
+    conductors = cols[combination['node_sigma'][cols] != 0]
+    secondary = SystemScatter(matrix, n, rows, conductors, routes)
     rcs._assemble_linear_operator_matrices_multi(
         mesh, k0, not tm, [None], obs_order=obs_order, src_order=src_order,
-        compute_single_layer=tm, output_node_ids_many=[(ids, ids)],
+        compute_single_layer=tm, compute_double_layer=bool(routes),
+        output_node_ids_many=[(rows, cols)], prepared_geometry=prepared_geometry,
         operator_outputs=[(primary if tm else unused, secondary)],
         additional_operator_outputs=None if tm else [(unused, primary)])
-    # Both trace jumps have the same sign on either orientation because
-    # sigma from the trace and sigma from the potential cancel.
-    add_mass(matrix, mesh, .5 * coupling, combination['mask'].astype(float))
     return matrix
 
 
@@ -89,7 +115,7 @@ def field_options(mesh, infos, pol, k0, combination=None):
     combination = pec_combination(mesh, infos, pol) if combination is None else combination
     if combination is None:
         return {}
-    weight = combination['node_sigma']*(1/(1j*float(k0)) if pol == 'TM' else 1j*float(k0))
+    weight = combination['node_sigma'] * coupling_weight(pol, float(k0))
     return dict(second_potential='DLP' if pol == 'TM' else 'SLP',
                 second_density_builder=lambda solution: weight[:, None]*solution[:len(mesh.nodes)],
                 second_element_mask=combination['mask'])

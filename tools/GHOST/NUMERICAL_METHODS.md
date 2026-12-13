@@ -45,12 +45,18 @@ regression check on quadrature. Mesh convergence still requires refinement.
 
 ### Mixed sheet and PEC systems
 
-Dense P1 on disjoint, consistently oriented closed PEC loops scatters both
-operators into one owned complex system. The conductor source columns carry
-the signed coupling and the mass contribution is independent of orientation.
-Open contours, higher orders and compressed monostatic systems retain their
-single-potential formulation. The forecast reports conductor resonance
-protection by backend. Mixed bistatic runs require Dense P1.
+On disjoint, consistently oriented closed PEC loops, both CPU backends use
+the same combined potential for P1. In compressed assembly a query scatters
+the primary kernel and the signed PEC source contribution into one rectangle
+in the requested node order. The sparse sheet mass also carries the
+orientation-independent trace jump. TE endpoint constraints are imposed
+last. Both monostatic and bistatic field projection include the second
+potential. The forecast reports protection for each backend.
+
+The monostatic fallback for open contours or higher orders retains the
+single-potential formulation where supported. TE contour checks still
+apply. Mixed bistatic runs require P1. Compressed bistatic runs additionally
+require the closed, consistently oriented conductor layout above.
 
 ### Excitation and source geometry
 
