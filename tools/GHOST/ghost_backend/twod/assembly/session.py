@@ -77,7 +77,8 @@ def reusable_dense_bytes(mesh, infos, polarization, formulation, dofs):
     session=current_session()
     if factor_mode() not in ('dense', 'auto') or polarization!='TM' or session is None or session.pending is None:
         return 0
-    kind={'robin':'robin','single_dielectric':'dielectric','multi_region':'multi_region'}.get(formulation)
+    kind={'robin':'robin','single_dielectric':'dielectric','multi_region':'multi_region',
+          'sheet_dielectric':'sheet_dielectric'}.get(formulation)
     if kind is None:return 0
     key,value=session.pending
     if key!=system_key(mesh,infos,kind,8,8):return 0

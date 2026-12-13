@@ -11,6 +11,7 @@ from ghost_backend.execution.options import execution_scope
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.runs.quality import solver_report_text
 from ghost_backend.twod import solver
+from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.sheet_dielectric import JunctionLimitedError
 from scripts.check_twod_sheet_contact import extrapolate, study
 
@@ -164,6 +165,52 @@ class SheetDielectricTests(unittest.TestCase):
         estimate, valid = extrapolate([1, 1, 1, 1], [.5, 1, 2, 2], [.25, 1, 3, 3.5])
         self.assertEqual(list(valid), [True, False, False, False])
         self.assertAlmostEqual(estimate[0], 0.)
+
+    def test_fused_permuted_tiles_match_independent_operators(self):
+        dense = sheet_dielectric._dense_matrix
+        checked = []
+
+        def separate(oracle, k, trace, flux, single, double):
+            return tuple(oracle.primitive(op, rows, cols, k=k)
+                         for op, rows, cols in (('S', trace, single), ('KP', flux, single),
+                                               ('K', trace, double), ('W', flux, double)))
+
+        def check(oracle):
+            layout = oracle.mixed
+            rng = np.random.default_rng(431)
+            # Include both equation types at the same physical nodes, both
+            # solids, the sheet, and the two TE pins in shuffled subsets.
+            body = np.arange(0, len(layout.body), 7)
+            card = np.flatnonzero(layout.region < 0)
+            rows = rng.permutation(np.r_[layout.body[body], layout.nn+body, card])
+            cols = rng.permutation(np.r_[layout.body[body], layout.nn+body, card[::2]])
+            with patch.object(solver, '_assemble_linear_operator_matrices_multi',
+                              wraps=solver._assemble_linear_operator_matrices_multi) as assemble:
+                actual = oracle.get(rows, cols)
+                self.assertEqual(assemble.call_count, 3)  # air and two solids
+            with patch.object(sheet_dielectric, '_layers', separate):
+                reference = oracle.get(rows, cols)
+            np.testing.assert_allclose(actual, reference, rtol=1e-11, atol=1e-12)
+            checked.append(oracle.pol)
+            return dense(oracle)
+
+        with patch.object(sheet_dielectric, '_dense_matrix', check):
+            fields(bridge(4), degree=2)
+        self.assertEqual(checked, ['TE', 'TM'])
+
+    def test_shared_dense_matrix_matches_fresh_tm(self):
+        # The two solids have distinct complex eps and mu. Reusing the
+        # TE matrix must replace sheet rows, columns and the interior ratios.
+        text = bridge(8)
+        pair, meta = fields(text)
+        self.assertEqual(meta['assembled_system_reuses'], 1)
+        with execution_scope(dict(factorization='dense', basis_order=1, mesh_strategy='global',
+                                  assembly_threads=1, blas_threads=1), limit_blas=True):
+            result = solver.solve_monostatic_rcs_2d_single_polarization(
+                build_geometry_snapshot(*parse_geometry(text)), [1.], ANGLES, 'TM',
+                geometry_units='meters', compute_condition_number=True)
+        standalone = [complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in result['samples']]
+        np.testing.assert_allclose(pair[1], standalone, rtol=1e-11, atol=1e-12)
 
     def test_endpoints_direction_and_bistatic(self):
         text = bridge(3)
