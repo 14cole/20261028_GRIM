@@ -319,6 +319,14 @@ def admit_tile_fallback(oracle, xy, reason):
         envelope['peak_bytes'] = max(p['peak_bytes'] for p in plans)
         envelope['process_geometry_bytes'] = max(p['process_geometry_bytes'] for p in plans)
         record_plan(envelope)
+    if reason.startswith(('HMatrixRejected:', 'MemoryError:')):
+        # A performance warning must not count against the physics quality gate.
+        # Emit only after tile admission. A paired storage retry may instead
+        # succeed with separate hierarchical operators.
+        import warnings
+        warnings.warn('GHOST switched from hierarchical to tiled compression. '
+                      'Runtime and peak memory may increase. ' + reason, RuntimeWarning,
+                      stacklevel=2)
     event = dict(method='tile_fallback_admission', reason=reason, angle_batch_size=batch,
         released_worker_allowance_bytes=released, forecasts=plans)
     if state is not None:

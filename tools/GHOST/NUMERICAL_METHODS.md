@@ -355,7 +355,22 @@ Thin layers with a magnetic contrast keep the tile operator (each coefficient
 column is a solve with the inverse mass matrix), as do the experimental
 `verified_cur` far method and the polynomial fine-to-coarse projection
 (those systems are assembled on the coarse mesh directly). The fallback is
-recorded as `hmatrix_fallback` in the factor evidence.
+recorded as `hmatrix_fallback` in the factor evidence. A rejection followed
+by successful tile admission also emits a performance warning and records
+the reason in the solve information. A planned tile backend needs no warning.
+
+The 1e-12 backward-error limit covers the retained operator and the exact
+sample rows. It is a sampled check against the uncompressed system. A full
+row audit can still exceed that value. The factor record includes coverage
+and the observed maximum on sampled rows. This check does not bound field
+or geometry error.
+
+For a 2D hierarchical solve, setting `GHOST_HMATRIX_COATING_ACCURACY=tight`
+before launch requests a 1e-13 initial fit only when the regional system
+contains a conductor bounded by a non-incident material. The default is
+`standard` (1e-12). The tighter fit may increase kernel work, rank and peak
+memory. Storage admission and validation thresholds are unchanged. Compare
+the fields with dense LU on a representative smaller mesh before use.
 
 ## BoR formulations and geometry
 

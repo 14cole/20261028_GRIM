@@ -5,6 +5,7 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
+  python scripts/benchmark_twod_asymmetric.py blob34 compressed --save blob34.npz
 
 Audit retains the compressed solutions and independently assembles dense A
 to check every row. Its time and memory are not benchmark measurements.
@@ -32,6 +33,9 @@ from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
+    'blob3': (None, 3., 'meters'),
+    'blob34': (None, 34., 'meters'),
+    'blob47': (None, 47., 'meters'),
     'kite3': (None, 3., 'meters'),
     'kite24': (None, 24., 'meters'),
     'kite34': (None, 34., 'meters'),
@@ -48,21 +52,29 @@ CASES = {
 ANGLES = np.arange(0., 360., 5.).tolist()
 
 
-def kite_snapshot():
+def kite_snapshot(asymmetric=False):
     """Reproduce the review's clockwise, 900-chord PEC kite at .geo precision."""
     t = np.pi - 2*np.pi*np.arange(900)/900
     points = np.column_stack((np.cos(t) + .65*np.cos(2*t) - .65, 1.5*np.sin(t)))
+    if asymmetric:
+        # The 22,007 and 30,277 unknown regressions from the independent
+        # 28bd5c9 review. The shear uses the already perturbed x coordinate.
+        points[:, 0] += .12*np.sin(3*t + .9)
+        points[:, 1] += .30*points[:, 0]
+        points[:, 1] += .15*np.cos(3*t + .4)
     chords = ''.join('{:.12g} {:.12g} {:.12g} {:.12g}\n'.format(*p, *q)
                      for p, q in zip(points, np.roll(points, -1, axis=0)))
     text = ('Title: kite_pec\nSegment: body\nproperties: 2 -20 0 0 0\n'
             + chords + 'IBCS_Resistances:\n\nDielectrics:\n')
+    if asymmetric:
+        text = text.replace('kite_pec', 'blob_pec')
     return build_geometry_snapshot(*parse_geometry(text))
 
 
 def geometry(case):
     path, frequency, units = CASES[case]
     if path is None:
-        return kite_snapshot(), str(ROOT), frequency, units
+        return kite_snapshot(case.startswith('blob')), str(ROOT), frequency, units
     snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
     if case.startswith('trap'):
         snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=20))
@@ -110,8 +122,8 @@ def run(case, method, threads=1, degree=1):
         report['peak_mib'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if method == 'compressed':
         factors = meta['compressed_factors']
-        if case == 'kite34' and degree == 1 and report['dofs'] < 20000:
-            raise RuntimeError('Large kite regression needs at least 20,000 unknowns.')
+        if case in ('kite34', 'blob34', 'blob47') and degree == 1 and report['dofs'] < 20000:
+            raise RuntimeError('Large geometry regression needs at least 20,000 unknowns.')
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
         report['sampling'] = [

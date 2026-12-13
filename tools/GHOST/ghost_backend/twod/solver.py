@@ -876,6 +876,20 @@ def _rcs_db_from_sigma(
     return np.asarray(10.0 * np.log10(np.maximum(sigma, floor_eval)), dtype=float)
 
 
+def _report_compression_checks(metadata):
+    """Expose checked rows and performance changes outside the numerical gate."""
+    for factor in metadata['compressed_factors']:
+        operator = factor.get('compressed', {})
+        reason = operator.get('hmatrix_fallback')
+        if reason:
+            note = 'Tiled compression selected after hierarchical assessment. ' + str(reason)
+            if note not in metadata['information']:
+                metadata['information'].append(note)
+        if operator.get('operator') == 'hmatrix':
+            factor['backward_error_scope'] = 'retained operator and exact sample rows'
+            factor['exact_sample_row_limit'] = 1e-12
+
+
 class _SolveNotices:
     """Warnings and information raised by one scalar solve.
 
@@ -2950,7 +2964,9 @@ def solve_monostatic_rcs_2d_single_polarization(
         **_dense_backend_summary(),
     }
 
-    if metadata.get('compressed_factors'):metadata['solver_method']='compressed_cpu'
+    if metadata.get('compressed_factors'):
+        metadata['solver_method'] = 'compressed_cpu'
+        _report_compression_checks(metadata)
     metadata["amplitude_version"] = RCS_AMPLITUDE_VERSION
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate
@@ -3915,7 +3931,9 @@ def solve_bistatic_rcs_2d_single_polarization(
         "preflight": dict(preflight_report),
         **_dense_backend_summary(),
     }
-    if metadata.get('compressed_factors'):metadata['solver_method']='compressed_cpu'
+    if metadata.get('compressed_factors'):
+        metadata['solver_method'] = 'compressed_cpu'
+        _report_compression_checks(metadata)
     metadata["amplitude_version"] = RCS_AMPLITUDE_VERSION
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate
