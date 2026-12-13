@@ -1,0 +1,64 @@
+name: GHOST 2D Windows sheet assembly
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, 'ghost-2d/**']
+    paths:
+      - '.github/workflows/ghost-2d-sheet-pair.yml'
+      - 'tools/GHOST/ghost_backend/compressed/sheet_spool.py'
+      - 'tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py'
+      - 'tools/GHOST/tests/test_twod_sheet_pair.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        pairing: [memory, disk]
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    env:
+      GHOST_HMATRIX_SHEET_PAIR: ${{ matrix.pairing }}
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install solver dependencies and require the native DLL
+        run: |
+          python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "from ghost_backend.twod.assembly.native import far; assert far.library() is not None"
+      - name: Audit paired assembly and independent fallback against dense LU
+        shell: python
+        run: |
+          import json, os, subprocess, sys
+          mode = os.environ['GHOST_HMATRIX_SHEET_PAIR']
+          for case, degree, expected in [('sheet192', 1, 4375), ('sheet40', 3, 4711)]:
+              result = subprocess.run([sys.executable, 'scripts/benchmark_twod_asymmetric.py',
+                                       case, 'audit', '--degree', str(degree), '--sheet-pair', mode],
+                                      stdout=subprocess.PIPE, text=True)
+              print(result.stdout, flush=True)
+              result.check_returncode()
+              report = json.loads(result.stdout)
+              assert report['dofs'] == expected
+              assert sum(c['columns'] for c in report['checks']) == 144
+              for check in report['checks']:
+                  assert check['equilibrated'] <= 1e-12 and check['physical'] <= 1e-12
+              assert all(e <= 1e-10 for e in report['relative_peak_error'].values())
+              if degree == 1:
+                  assert report['sheet_pair'] == mode
+                  assert (report['sheet_scratch_bytes'] > 0) == (mode == 'disk')
+              elif report['sheet_pair'] != mode:
+                  assert report['sheet_pair'] == 'separate' and report['tm_fallback']
