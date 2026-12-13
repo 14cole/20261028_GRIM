@@ -792,12 +792,15 @@ def _assemble(oracle, targets):
         return values, fetch.tails, (fetch.calls, fetch.entries)
     for target in targets:
         target.near_tail = np.zeros(n)
+    partner_spool = getattr(oracle, 'partner_spool', None)
     def store_near(index, result):
         k, a, b, ranges, _ = plans[index]
         values, tails, queries = result
         for target, value, tail in zip(targets, values, tails):
             target.near.append(BlockRow(k, a, b, ranges, value, None, 0))
             target.near_tail[a:b] += tail
+        if partner_spool is not None:
+            partner_spool.store_near(targets[1].near[-1])
         count(queries)
     _run([lambda check, p=p: exact(p, check) for p in plans], store_near, checkpoint)
     near_entries = statistics['coefficients']

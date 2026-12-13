@@ -263,7 +263,10 @@ class Layout:
         if len(outside):
             c = cols[outside]
             single, double = np.flatnonzero(self.s[c]), np.flatnonzero(self.d[c])
-            s, kp, d, w = _layers(oracle, oracle.k0, r, q, c[single], c[double])
+            if oracle.query_cache is None:
+                s, kp, d, w = _layers(oracle, oracle.k0, r, q, c[single], c[double])
+            else:
+                s, kp, d, w = self._paired_layers(oracle, rows, c, single, double)
             for tests, nodes, jump, first, second, sign in (
                     (trace, r, .5, d, s, 1), (flux, q, .5*self.eta, w, kp, -1)):
                 if not len(tests):
@@ -281,7 +284,16 @@ class Layout:
                 j = np.flatnonzero(self.region[interior] == index)
                 _, wave, ratio = self.components[index]
                 cc = interior[j]
-                s, kp, _, _ = _layers(oracle, wave, r[a], q[b], cc, [])
+                # Both traces of the same interior surface are common to TE
+                # and TM. Apply the material ratio after retrieving the tile.
+                cache = oracle.query_cache
+                key = ('mixed_interior', index, wave)
+                if cache is not None and key in cache:
+                    s, kp = cache[key]
+                else:
+                    s, kp, _, _ = _layers(oracle, wave, r[a], q[b], cc, [])
+                    if cache is not None:
+                        cache[key] = s, kp
                 result[np.ix_(trace[a], inside[j])] = -s
                 if len(b):
                     kp = kp + .5 * oracle.mass[q[b], :][:, cc].toarray()
@@ -291,6 +303,35 @@ class Layout:
         result *= self.row_scale[rows, None]
         result *= self.col_scale[None, cols]
         return result
+
+    def _paired_layers(self, oracle, rows, c, single, double):
+        """Consume the same four layer blocks with different sheet tests.
+
+        PairedNativeOracle gives both targets identical ordered queries and
+        owns an empty cache for that query only. Keep TE pins and mass terms
+        outside the cache. Sheet tests are trace in TM and flux in TE.
+        """
+        cache = oracle.query_cache
+        key = 'mixed_exterior'
+        if key not in cache:
+            tests = self.ids[rows]
+            solid = self.region[tests] >= 0
+            r = tests[rows < self.nn]
+            q = tests[(rows >= self.nn) | ~solid]
+            cache[key] = (_layers(oracle, oracle.k0, r, q, c, c),
+                          np.flatnonzero(self.region[r] >= 0), np.flatnonzero(self.region[q] >= 0))
+        (s, kp, d, w), tr, fl = cache[key]
+
+        def select(value, row_ids, col_ids):
+            if len(row_ids) == len(value):
+                return value if len(col_ids) == value.shape[1] else value[:, col_ids]
+            if len(col_ids) == value.shape[1]:
+                return value[row_ids]
+            return value[np.ix_(row_ids, col_ids)]
+
+        if oracle.pol == 'TE':
+            return select(s, tr, single), kp if len(single) == len(c) else kp[:, single], select(d, tr, double), w
+        return s, select(kp, fl, single), d if len(double) == len(c) else d[:, double], select(w, fl, double)
 
     def rhs(self, mesh, k0, angles):
         from ghost_backend.twod.assembly.kernels import incident_loads
@@ -370,17 +411,85 @@ def _dense_matrix(oracle):
     return matrix
 
 
+def _shared_matrix(oracle, xy, session, mode):
+    """Try adjacent monostatic operators. Keep the material equations independent."""
+    from ghost_backend.twod.assembly.session import system_key
+    from ghost_backend.compressed.coefficients import NativeOracle, PairedNativeOracle
+    from ghost_backend.compressed import runtime
+    from ghost_backend.compressed.sheet_spool import SheetSpool
+    from ghost_backend.execution.metrics import timed_stage
+
+    def key(infos):
+        return system_key(oracle.mesh, infos, 'compressed_sheet_dielectric',
+                          oracle.obs_order, oracle.src_order)
+
+    if oracle.pol == 'TM':
+        previous = session.take(key(oracle.infos), 'TM')
+        return previous.load() if isinstance(previous, SheetSpool) else previous
+
+    partner = session.compressed_partner
+    if (oracle.pol != 'TE' or partner is None or partner[0] is not oracle.mesh
+            or not matches(partner[1])):
+        return None
+    session.compressed_partner = None
+    other = NativeOracle(oracle.mesh, partner[1], 'TM', oracle.k0, oracle.kind,
+                         oracle.obs_order, oracle.src_order)
+    left, right = oracle.mixed, other.mixed
+    if (not np.array_equal(left.region, right.region) or not np.array_equal(left.ids, right.ids)
+            or [c[1] for c in left.components] != [c[1] for c in right.components]):
+        return None
+
+    paired = PairedNativeOracle(oracle, other)
+    spool = None
+    if mode == 'disk':
+        spool = SheetSpool.try_open()
+        if spool is None:
+            return None
+    try:
+        paired.partner_spool = spool
+        pair, _ = timed_stage('compressed_assembly')(runtime.hierarchical)(paired, xy)
+        if pair is None:
+            return None
+        if spool is not None:
+            spool.finish(pair[1])
+        for matrix in pair:
+            matrix.evidence['sheet_partner_storage'] = mode
+        pending = spool if spool is not None else pair[1]
+        pair[0].reserved_partner_bytes = runtime.payload_bytes(pending)
+        session.save(key(partner[1]), 'TE', pending)
+        spool = None  # The session now owns the file until the matching TM solve.
+        return pair[0]
+    finally:
+        if spool is not None:
+            spool.close()
+
+
+def _compressed_matrix(oracle, xy):
+    from ghost_backend.twod.assembly.session import current_session
+    from ghost_backend.compressed import runtime
+    from ghost_backend.compressed.pilots import attach
+    from ghost_backend.execution.options import sheet_pairing
+
+    attach(oracle, oracle.mesh, oracle.infos, oracle.pol, 'sheet_dielectric', oracle.k0)
+    session = current_session()
+    mode = sheet_pairing()
+    if (mode != 'separate' and session is not None and session.copolarized
+            and runtime.hierarchical_selected(oracle.n)):
+        matrix = _shared_matrix(oracle, xy, session, mode)
+        if matrix is not None:
+            return matrix
+    return runtime.build(oracle, xy)
+
+
 def solve(mesh, infos, pol, k0, angles, diagnostics, **options):
     from ghost_backend.compressed.coefficients import NativeOracle
-    from ghost_backend.compressed.runtime import enabled, build
+    from ghost_backend.compressed.runtime import enabled
     from ghost_backend.twod.solver import _solve_fields
     oracle = NativeOracle(mesh, infos, pol, k0, 'sheet_dielectric')
     layout = oracle.mixed
     xy = coordinates(mesh, layout.body)
     if enabled():
-        from ghost_backend.compressed.pilots import attach
-        attach(oracle, mesh, infos, pol, 'sheet_dielectric', k0)
-        matrix = build(oracle, xy)
+        matrix = _compressed_matrix(oracle, xy)
     else:
         matrix = _dense_matrix(oracle)
     source_s = layout.s * layout.col_scale[:layout.nn]

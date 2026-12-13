@@ -78,6 +78,14 @@ _ENV_FIELDS = {
 }
 
 
+def sheet_pairing():
+    """Opt-in joint assembly of adjacent compressed sheet polarizations."""
+    mode = os.environ.get('GHOST_HMATRIX_SHEET_PAIR', '').strip().lower() or 'separate'
+    if mode not in ('separate', 'memory', 'disk'):
+        raise ValueError('GHOST_HMATRIX_SHEET_PAIR must be separate, memory or disk.')
+    return mode
+
+
 def hmatrix_experiment():
     """Check launch spelling before a run chooses its linear backend."""
     mode = os.environ.get('GHOST_HMATRIX_EXPERIMENT', '').strip().lower() or 'standard'
@@ -89,6 +97,7 @@ def hmatrix_experiment():
 def validate_options(value):
     """Return a complete independent JSON record; reject unsupported values."""
     hmatrix_experiment()
+    sheet_pairing()
     # Older saved GUI profiles included this disabled experimental setting.
     # Normalize those profiles, but never silently accept a request to reuse.
     if isinstance(value, dict) and 'frequency_preconditioner' in value:

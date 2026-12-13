@@ -2609,7 +2609,10 @@ def solve_monostatic_rcs_2d_single_polarization(
                     "{} {} of {} angles at {} GHz".format(batch_label, completed, total, freq_ghz))
         select_formulation(resources, batch_progress, frequency_ghz=freq_ghz, polarization=pol)
         from ghost_backend.compressed.runtime import enabled as compressed_enabled
-        if compressed_enabled() and pol == 'TE' and not any(int(i.seg_type) == 1 for i in coupled_infos):
+        from ghost_backend.execution.options import sheet_pairing
+        if compressed_enabled() and pol == 'TE' and (
+                (resources['formulation'] == 'sheet_dielectric' and sheet_pairing() != 'separate') or
+                not any(int(i.seg_type) == 1 for i in coupled_infos)):
             from ghost_backend.twod.assembly.session import current_session
             assembly=current_session()
             if assembly is not None:

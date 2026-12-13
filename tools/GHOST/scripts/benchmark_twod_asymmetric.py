@@ -5,6 +5,7 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
   python scripts/benchmark_twod_asymmetric.py sheet40 audit
+  python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk
   python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
   python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
@@ -35,7 +36,10 @@ from ghost_backend.runs.inputs import load_geometry_snapshot
 from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
+BRIDGE = 'ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo'
 CASES = {
+    'sheet192': (BRIDGE, 1., 'meters'),
+    'sheet384': (BRIDGE, 1., 'meters'),
     'slabs4': (None, 1., 'meters'),
     'sheet40': ('scripts/benchmark_geometries/sheet40.geo', 1., 'meters'),
     'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
@@ -115,6 +119,9 @@ def geometry(case):
     # Apply the same map to every occurrence of each endpoint, including
     # material junctions. Leave the original geometry files untouched.
     for segment in snapshot['segments']:
+        if case in ('sheet192', 'sheet384'):
+            count = 192 if case == 'sheet192' else 384
+            segment['properties'][1] = str(count * (2 if segment['seg_type'] == '1' else 1))
         for pair in segment['point_pairs']:
             for index in ('1', '2'):
                 x, y = pair['x'+index], pair['y'+index]
@@ -161,6 +168,9 @@ def run(case, method, threads=1, degree=1):
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
         report['experiment'] = factors[0]['compressed']['experiment']
+        if case in ('sheet40', 'sheet192', 'sheet384'):
+            report['sheet_pair'] = factors[0]['compressed'].get('sheet_partner_storage', 'separate')
+            report['sheet_scratch_bytes'] = sum(f['compressed'].get('spooled_bytes', 0) for f in factors)
         report['inverse_max_rank'] = max(p['max_rank'] for f in factors for p in f['preconditioners'])
         report['sampling'] = [
             {key: f['compressed'][key] for key in
@@ -214,7 +224,8 @@ def audit(case, threads=1, degree=1):
         raise RuntimeError('Incomplete all-row audit.')
     return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
                 experiment=report['experiment'], inverse_max_rank=report['inverse_max_rank'],
-                relative_peak_error=compare(fields, reference))
+                relative_peak_error=compare(fields, reference),
+                **{k: report[k] for k in ('sheet_pair', 'sheet_scratch_bytes') if k in report})
 
 
 def main():
@@ -229,7 +240,13 @@ def main():
                         help='override GHOST_HMATRIX_EXPERIMENT for this process')
     parser.add_argument('--check-contact-rank', action='store_true',
                         help='run standard and contact on slabs4 and fail on any inverse rank increase')
+    parser.add_argument('--sheet-pair', choices=('separate', 'memory', 'disk'),
+                        help='opt in to paired compressed assembly for a mixed sheet bridge')
     args = parser.parse_args()
+    if args.sheet_pair:
+        if args.case not in ('sheet40', 'sheet192', 'sheet384') or args.method == 'dense':
+            parser.error('--sheet-pair requires a compressed or audit mixed sheet bridge case')
+        os.environ['GHOST_HMATRIX_SHEET_PAIR'] = args.sheet_pair
     if args.check_contact_rank:
         if (args.case != 'slabs4' or args.method != 'compressed' or args.degree != 1
                 or args.experiment or args.save or args.reference):

@@ -499,6 +499,31 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
+### Experimental joint sheet and dielectric assembly
+
+`GHOST_HMATRIX_SHEET_PAIR` controls sharing for adjacent monostatic TE
+and TM solves on the same mixed sheet and dielectric mesh. The default
+`separate` builds each operator independently. For admitted H-matrix
+pairs, `memory` shares the layer queries and retains the TM operator in
+RAM during TE. Each polarization still applies its own tests, material
+ratios, pins and error gates. Shared sampling can change rounding and
+the low-rank fit. Compare against dense LU on a representative mesh.
+
+`disk` uses the configured temporary directory. The solver streams TM near
+blocks of at most 4 MiB each during assembly, then writes the remaining
+payload after validation. The forecast includes scratch for one operator
+and extra read buffers. Paired RAM admission stays conservative. Space
+on a writable local drive is required. Unavailable scratch at preflight
+causes a warning and separate assembly. Insufficient RAM for a pair also
+selects separate assembly. Reload checks available memory and verifies
+each block with SHA-256. A damaged file or a failed write stops the solve.
+The private file closes on reload or when the session discards its partner.
+
+From tools/GHOST, run `python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk`.
+Use `sheet384 compressed` for the larger timing case. The report identifies
+the actual mode and temporary file size. Use fresh processes to compare
+peak memory. An audit holds extra dense data and is unsuitable for timing.
+
 ### Experimental near-contact ordering and weighted approximation
 
 The 2D CPU H-matrix path reads `GHOST_HMATRIX_EXPERIMENT` at launch.
