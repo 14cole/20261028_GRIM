@@ -35,6 +35,7 @@ from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
+    'slabs4': (None, 1., 'meters'),
     'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
     'bridge600': ('scripts/benchmark_geometries/bridge600.geo', 1., 'meters'),
     'tilted60': ('scripts/benchmark_geometries/tilted60.geo', 1., 'meters'),
@@ -78,8 +79,32 @@ def kite_snapshot(asymmetric=False):
     return build_geometry_snapshot(*parse_geometry(text))
 
 
+def slabs_snapshot(h=6.e-4):
+    """Four clockwise slabs from the independent PR 53 regression, in metres."""
+    lines = ['Title: Four stacked dielectric slabs']
+    y = 0.
+    for i, height in enumerate((.030, .022, .030, .022)):
+        x = -.1 + .013*i
+        length = .2*(1-.11*i)
+        corners = np.array([[x, y], [x, y+height], [x+length, y+height], [x+length, y]])
+        lines.extend([f'Segment: b{i} 3', f'properties: 3 1 0 {i+1} 0'])
+        for a, b in zip(corners, np.roll(corners, -1, axis=0)):
+            count = max(1, round(np.linalg.norm(b-a)/h))
+            for j in range(count):
+                left = a+(b-a)*j/count
+                right = a+(b-a)*(j+1)/count if j+1 < count else b
+                lines.append(' '.join(f'{v:.14g}' for v in (*left, *right)))
+        lines.append('')
+        y += height+.0006
+    lines.extend(['IBCS_Resistances:', '', 'Dielectrics:', '1 3.4 -0.08 1 0',
+                  '2 2.2 -0.18 1.1 -0.015', '3 6 -1 1.5 -0.2', '4 12 0 1 0', ''])
+    return build_geometry_snapshot(*parse_geometry('\n'.join(lines)))
+
+
 def geometry(case):
     path, frequency, units = CASES[case]
+    if case == 'slabs4':
+        return slabs_snapshot(), str(ROOT), frequency, units
     if path is None:
         return kite_snapshot(case.startswith('blob')), str(ROOT), frequency, units
     snapshot, directory = load_geometry_snapshot(str(ROOT / path), {})
@@ -200,7 +225,24 @@ def main():
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--experiment', choices=('standard', 'contact', 'weighted', 'both'),
                         help='override GHOST_HMATRIX_EXPERIMENT for this process')
+    parser.add_argument('--check-contact-rank', action='store_true',
+                        help='run standard and contact on slabs4 and fail on any inverse rank increase')
     args = parser.parse_args()
+    if args.check_contact_rank:
+        if (args.case != 'slabs4' or args.method != 'compressed' or args.degree != 1
+                or args.experiment or args.save or args.reference):
+            parser.error('--check-contact-rank requires slabs4 compressed, P1, without other modes or files')
+        ranks = {}
+        for mode in ('standard', 'contact'):
+            with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT=mode):
+                trial, _ = run(args.case, 'compressed', args.threads, args.degree)
+            if trial['dofs'] != 5276 or trial['experiment'] != mode:
+                raise SystemExit('Unexpected geometry or experiment for stacked slab regression.')
+            ranks[mode] = trial['inverse_max_rank']
+        print(json.dumps(dict(case=args.case, inverse_max_rank=ranks), indent=2))
+        if ranks['contact'] > ranks['standard']:
+            raise SystemExit('Contact raised the stacked slab inverse rank.')
+        return
     if args.experiment:
         if args.method == 'dense':
             parser.error('the experiment only applies to H-matrix assembly')

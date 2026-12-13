@@ -87,35 +87,56 @@ def _order_split_tie(xy, ids, axis, cut):
         ids[tied] = ids[tied[along]]
 
 
-def _contact_order(xy, ids, axis, span, mid):
-    """Try to keep two extended, closely facing boundaries in one child."""
-    reach = .02 * min(span)
-    values = xy[ids, axis]
-    if values[mid] - values[mid - 1] >= reach:
-        return ids
-    start = np.searchsorted(values, values[mid] - reach)
-    stop = np.searchsorted(values, values[mid - 1] + reach, side='right')
-    minimum = max(64, .06 * len(ids))
-    if min(mid - start, stop - mid) < minimum:
-        return ids
-
-    # Proximity along the split axis alone can mistake distant corners
-    # for facing panels. Require actual neighbours on both sides.
+def _extended_contact(xy, ids, axis, values, cut, reach, minimum):
+    """Require neighbours along a connected length on both sides of a cut."""
+    if values[cut] - values[cut - 1] >= reach:
+        return None
+    start = np.searchsorted(values, values[cut] - reach)
+    stop = np.searchsorted(values, values[cut - 1] + reach, side='right')
+    if min(cut - start, stop - cut) < minimum:
+        return None
     from scipy.spatial import cKDTree
-    left, right = xy[ids[start:mid]], xy[ids[mid:stop]]
+    left, right = xy[ids[start:cut]], xy[ids[cut:stop]]
     for source, queries in ((left, right), (right, left)):
         distances, _ = cKDTree(source).query(queries, distance_upper_bound=reach)
-        if np.count_nonzero(np.isfinite(distances)) < minimum:
-            return ids
+        matched = np.isfinite(distances)
+        if np.count_nonzero(matched) < minimum:
+            return None
+        # Distinct transverse crossings and coincident density copies can
+        # inflate the count. Require a continuous span of ten reaches
+        # (20% of the shorter box side), with no gap larger than one.
+        along = np.sort(queries[matched, 1 - axis])
+        breaks = np.flatnonzero(np.diff(along) > reach)
+        lengths = along[np.r_[breaks, len(along)-1]] - along[np.r_[0, breaks+1]]
+        if np.max(lengths) < 10*reach:
+            return None
+    return start, stop
 
+
+def _contact_order(xy, ids, axis, span, mid):
+    """Keep facing boundaries together without splitting other close faces."""
+    reach = .02 * min(span)
+    values = xy[ids, axis]
+    minimum = max(64, .06 * len(ids))
+    bounds = _extended_contact(xy, ids, axis, values, mid, reach, minimum)
+    if bounds is None:
+        return ids
+    start, stop = bounds
     # Take exactly mid entries. At each new cut handle a tied face just
     # as at an ordinary split. If the strip is too wide, split along it.
     lo = (len(ids) - mid) // 2
     hi = lo + mid
     if start >= lo and stop <= hi:
-        _order_split_tie(xy, ids, axis, lo)
-        _order_split_tie(xy, ids, axis, hi)
-        return np.r_[ids[lo:hi], ids[:lo], ids[hi:]]
+        # A middle child replaces one interface by two. On stacked layers
+        # those two new boundaries can each cut another extended gap.
+        # Sort ties on a tentative copy so a veto preserves standard order.
+        trial = ids.copy()
+        for cut in (lo, hi):
+            _order_split_tie(xy, trial, axis, cut)
+        for cut in (lo, hi):
+            if _extended_contact(xy, trial, axis, values, cut, reach, minimum) is not None:
+                return ids
+        return np.r_[trial[lo:hi], trial[:lo], trial[hi:]]
     strip = ids[start:stop]
     ids[start:stop] = strip[np.argsort(xy[strip, 1 - axis], kind='stable')]
     return ids

@@ -39,6 +39,33 @@ class ContactOrderingTests(unittest.TestCase):
             np.testing.assert_array_equal(spatial_order(xy, ids, 600, contact=True),
                                           spatial_order(xy, ids, 600))
 
+    def test_crossings_are_not_extended_faces(self):
+        # Eight unrelated crossings with many density copies per point.
+        y = np.repeat(np.linspace(-1., 1., 8), 40)
+        xy = np.vstack([np.column_stack((np.full_like(y, x), y))
+                        for x in (-2., -.002, .002, 2.)])
+        ids = np.arange(len(xy))
+        np.testing.assert_array_equal(spatial_order(xy, ids, 640, contact=True),
+                                      spatial_order(xy, ids, 640))
+
+    def test_middle_child_must_not_cut_two_other_gaps(self):
+        y = np.linspace(-1., 1., 160)
+        xy = np.vstack([np.column_stack((np.full_like(y, x), y))
+                        for x in (-4., -3.001, -2.999, -.001, .001, 2.999, 3.001, 4.)])
+        ids = np.random.default_rng(641).permutation(len(xy))
+        for points in (xy, xy[:, ::-1], 1.e-3*xy + 5.):
+            np.testing.assert_array_equal(spatial_order(points, ids, 640, contact=True),
+                                          spatial_order(points, ids, 640))
+
+    def test_mode_checked_before_backend_selection(self):
+        from ghost_backend.execution.options import from_environment, validate_options
+        with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='typo'):
+            with self.assertRaisesRegex(ValueError, 'GHOST_HMATRIX_EXPERIMENT'):
+                from_environment()
+            with self.assertRaisesRegex(ValueError, 'GHOST_HMATRIX_EXPERIMENT'):
+                validate_options({'factorization': 'dense'})
+
+
     def test_long_strip_and_odd_size(self):
         y = np.linspace(-1., 1., 270)
         face = np.column_stack([np.full_like(y, .002), y])

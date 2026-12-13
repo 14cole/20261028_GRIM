@@ -78,8 +78,17 @@ _ENV_FIELDS = {
 }
 
 
+def hmatrix_experiment():
+    """Check launch spelling before a run chooses its linear backend."""
+    mode = os.environ.get('GHOST_HMATRIX_EXPERIMENT', '').strip().lower() or 'standard'
+    if mode not in ('standard', 'contact', 'weighted', 'both'):
+        raise ValueError('GHOST_HMATRIX_EXPERIMENT must be standard, contact, weighted or both.')
+    return mode
+
+
 def validate_options(value):
     """Return a complete independent JSON record; reject unsupported values."""
+    hmatrix_experiment()
     # Older saved GUI profiles included this disabled experimental setting.
     # Normalize those profiles, but never silently accept a request to reuse.
     if isinstance(value, dict) and 'frequency_preconditioner' in value:

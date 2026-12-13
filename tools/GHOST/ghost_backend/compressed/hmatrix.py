@@ -211,10 +211,8 @@ class ClusterTree:
     """Bisection tree in ``spatial_order``'s permutation: clusters are ranges."""
     def __init__(self, coordinates, radius, leaf):
         n = len(coordinates)
-        from ghost_backend.execution.options import environment_value
-        mode = environment_value('GHOST_HMATRIX_EXPERIMENT', 'standard').strip().lower() or 'standard'
-        if mode not in ('standard', 'contact', 'weighted', 'both'):
-            raise ValueError('GHOST_HMATRIX_EXPERIMENT must be standard, contact, weighted or both.')
+        from ghost_backend.execution.options import hmatrix_experiment
+        mode = hmatrix_experiment()
         self.experiment = mode
         self.contact = mode in ('contact', 'both')
         self.weighted = mode in ('weighted', 'both')
