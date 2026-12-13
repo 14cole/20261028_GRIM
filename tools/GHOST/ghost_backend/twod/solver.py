@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 import threading
-from ghost_backend.execution.runtime import dataclass
+from ghost_backend.execution.runtime import ScopedValue, dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
@@ -20,6 +20,7 @@ from ghost_backend.linalg.workspace import matrix_inf_norm
 from ghost_backend.twod.assembly.mass import add_mass
 from ghost_backend.twod.assembly.session import shared_assembly
 from ghost_backend.execution.metrics import active_metrics, profiled_solve, timed_stage
+from ghost_backend.twod.formulations import sheet_dielectric
 from ghost_backend.twod.formulations.thin_layer import (
     ThinLayerDefinition,
     layer_for_mesh,
@@ -1725,7 +1726,7 @@ def _estimate_memory_gb(
     eligible = (not gpu and factorization in ('dense', 'auto') and not hierarchical_default
                 and requested_precision() == 'double' and kind in
                 ('robin', 'te_robin', 'single_dielectric', 'multi_region', 'sheet',
-                 'mixed_sheet_pec', 'thin_dielectric_layer'))
+                 'mixed_sheet_pec', 'sheet_dielectric', 'thin_dielectric_layer'))
     plan = dense_forecast(d, count, batch, assembly, solve,
         extra + count*4096 + retained_worker_bytes(), eligible=eligible,
         submission=submission_planning, execution=activate_memory_plan)
@@ -1764,9 +1765,9 @@ def _has_sheet(infos: 'List[PanelCoupledInfo]') -> 'bool':
     pre-existing sign/normalization issues in the sheet case that produce
     unphysical results.
 
-    The public RCS dispatch routes all-sheet and sheet + pure-PEC geometries
-    to dedicated sheet solvers. It rejects TYPE 1 mixed with an IBC body,
-    dielectric body, or layered coating rather than silently sending that
+    The public RCS dispatch routes all-sheet, sheet + pure PEC, and sheet +
+    solid dielectric geometries to dedicated solvers. It rejects TYPE 1 mixed
+    with an IBC body, layered coating or composite body instead of sending that
     combination through an operator that omits the sheet admittance. For a
     tapered resistance treatment on a conducting body, use TYPE 2 with a
     tapered IBC instead--that path is validated.
@@ -1815,17 +1816,18 @@ def _assert_no_type1_sheet_for_mixed(infos: 'List[PanelCoupledInfo]') -> 'None':
     """Validate TYPE 1 sheet combinations before operator assembly.
 
     Accept all-sheet geometries and sheets combined with pure PEC TYPE 2
-    bodies. Raise ValueError for sheets combined with IBC, dielectric, or
-    layered boundaries."""
+    bodies or homogeneous TYPE 3 solids. Reject other mixtures."""
     if any(info.bc_kind == "thin_layer" for info in infos) and not all(
             info.bc_kind == "thin_layer" for info in infos):
         raise ValueError("Thin dielectric layers currently require an all-layer geometry; coupling to other boundary models is not implemented.")
+    if sheet_dielectric.matches(infos):
+        return
     if _has_sheet(infos) and not _is_all_sheet(infos) and not _is_sheet_plus_pec(infos):
         raise ValueError(
-            "Mixed TYPE 1 sheet + (IBC-coated body / dielectric body / "
+            "Mixed TYPE 1 sheet + (IBC-coated body / composite body / "
             "layered coating) geometries are not currently supported. "
             "Supported options: all-sheet (any number of TYPE 1 sheets, "
-            "each with its own Z_s), or sheet + pure-PEC TYPE 2 body (mixed "
+            "each with its own Z_s), sheet + TYPE 3 solids, or sheet + pure-PEC TYPE 2 body (mixed "
             "sheet+PEC is handled by _solve_mixed_sheet_pec).  For a "
             "tapered resistive treatment on a coated body, use TYPE 2 with "
             "a tapered IBC row -- that's the physically correct model for "
@@ -2105,6 +2107,12 @@ def _dense_formulation_resources(
                 system_dofs = 0
                 storage['analytic_zero'] = True
         operator_matrices = 2
+    elif sheet_dielectric.matches(infos):
+        formulation = "sheet_dielectric"
+        system_dofs = nnodes + len(sheet_dielectric.body_nodes(mesh))
+        operator_matrices = 0
+        storage.update(assembly_operator_entries=0, assembly_direct_destinations=False,
+                       assembly_observer_order=obs_order, assembly_source_order=src_order)
     elif _is_all_sheet(infos):
         formulation = "sheet"
         system_dofs = nnodes
@@ -2346,6 +2354,7 @@ def solve_monostatic_rcs_2d_single_polarization(
     mesh_max_index_values: 'List[float]' = []
     mesh_material_flags_used: 'Set[int]' = set()
     panel_count_values: 'List[int]' = []
+    sheet_contacts = []
     surface_wave_sampling = []
     quadrature_qualification = []
     panel_length_min_values: 'List[float]' = []
@@ -2589,6 +2598,9 @@ def solve_monostatic_rcs_2d_single_polarization(
 
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        if resources['formulation'] == 'sheet_dielectric' and pol == 'TE':
+            sheet_contacts.extend(sheet_dielectric.screen_junctions(
+                mesh, coupled_infos, freq_ghz, notices, _CERTIFYING.get()))
         batch_label = "Experimental CPU: solved" if solver_method == EXPERIMENTAL_METHOD else "Solved"
         def batch_progress(completed, total):
             if progress_callback is not None:
@@ -2670,6 +2682,18 @@ def solve_monostatic_rcs_2d_single_polarization(
         junction_stats["linear_node_count"] = int(len(mesh.nodes))
         junction_stats["linear_element_count"] = int(len(mesh.elements))
         low_frequency_scale = _low_frequency_condition_scale(mesh, k0, coupled_infos)
+
+        if resources['formulation'] == 'sheet_dielectric':
+            junction_treatment = "dielectric_transmission_and_sheet_edge"
+            formulation_label = "2D impedance sheet and dielectric transmission"
+            condition_diagnostics = {} if compute_condition_number else None
+            widths, amplitudes, residuals, _ = sheet_dielectric.solve(
+                mesh, coupled_infos, pol, k0, elevations_arr, condition_diagnostics)
+            _consume_condition_estimate(cond_values, condition_diagnostics, formulation_label,
+                scaled_values=cond_scaled_values, scale=low_frequency_scale)
+            reused_matrix_solve_count += len(elevations)
+            record_samples(widths, _rcs_db_from_sigma(widths), amplitudes, residuals, formulation_label)
+            continue
 
         if _is_all_sheet(coupled_infos):
             formulation_label = (
@@ -2893,6 +2917,8 @@ def solve_monostatic_rcs_2d_single_polarization(
         "mesh_wavelength_max_m": float(np.max(mesh_wavelength_values)) if mesh_wavelength_values else 0.0,
         "mesh_max_refractive_index": float(np.max(mesh_max_index_values)) if mesh_max_index_values else 1.0,
         "mesh_material_flags": sorted(mesh_material_flags_used),
+        "sheet_dielectric_junctions": sheet_contacts,
+        "junction_limited": any(c['junction_limited'] for c in sheet_contacts),
         "surface_wave_sampling": surface_wave_sampling,
         "quadrature_qualification": quadrature_qualification,
         "polarization_internal": pol,
@@ -3262,6 +3288,9 @@ def _merge_co_polarized_2d_results(
         "thin_layer": {label: channel_metadata[label].get("thin_layer", []) for label in expected_channels},
         "quadrature_qualification": [record for label in expected_channels
                                      for record in channel_metadata[label].get("quadrature_qualification", [])],
+        "sheet_dielectric_junctions": [record for label in expected_channels
+                                       for record in channel_metadata[label].get('sheet_dielectric_junctions', [])],
+        "junction_limited": any(m.get('junction_limited', False) for m in channel_metadata.values()),
         "surface_wave_sampling": [record for label in expected_channels
                                   for record in channel_metadata[label].get('surface_wave_sampling', [])],
         "amplitude_version": RCS_AMPLITUDE_VERSION,
@@ -3456,7 +3485,7 @@ def _merge_frequency_results(results, frequencies):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
         if all(isinstance(v, bool) for v in items):
-            return all(items)
+            return any(items) if field == 'junction_limited' else all(items)
         if all(isinstance(v, (int, float)) for v in items):
             if '_min' in field or field.startswith('min_'):
                 return _merged_extreme(items, largest=False)
@@ -3674,6 +3703,7 @@ def solve_bistatic_rcs_2d_single_polarization(
     thin_layer_evidence = []
     panel_counts = []
     max_nodes = 0
+    sheet_contacts = []
     surface_wave_sampling = []
     quadrature_qualification = []
     mesh_wavelength_values: 'List[float]' = []
@@ -3777,6 +3807,9 @@ def solve_bistatic_rcs_2d_single_polarization(
         panel_counts.append(len(mesh.elements))
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        if resources['formulation'] == 'sheet_dielectric' and pol == 'TE':
+            sheet_contacts.extend(sheet_dielectric.screen_junctions(
+                mesh, coupled_infos, freq_ghz, notices, _CERTIFYING.get()))
         if compressed_enabled():
             # Price the receiver grid before choosing the retained-storage cap, including
             # a possible tile fallback and the thin-layer formulation's live recheck.
@@ -3843,6 +3876,9 @@ def solve_bistatic_rcs_2d_single_polarization(
                 observation_angles_deg=obs_arr, condition_diagnostics=condition_diagnostics,
                 _resource_record=resources, per_incidence=True, receive_cut=receive_cut)
             thin_layer_evidence.append(dict(evidence, frequency_ghz=float(freq_ghz), polarization=pol))
+        elif resources['formulation'] == 'sheet_dielectric':
+            sheet_dielectric.solve(mesh, coupled_infos, pol, k0, inc_all_arr, condition_diagnostics,
+                observation_angles=obs_arr, receive_cut=receive_cut)
         elif use_multi_region:
             _solve_multi_region_indirect(
                 mesh, coupled_infos, pol, k0, inc_all_arr,
@@ -3876,7 +3912,7 @@ def solve_bistatic_rcs_2d_single_polarization(
             matrix = rhs_builder = None
         if condition_diagnostics is not None:
             from ghost_backend.twod.formulations.sheet import pec_combination
-            structural = (use_multi_region or use_diel_indirect or
+            structural = (resources['formulation'] == 'sheet_dielectric' or use_multi_region or use_diel_indirect or
                           (use_mixed_sheet and pec_combination(mesh, coupled_infos, pol) is not None))
             _consume_condition_estimate(cond_values, condition_diagnostics, "bistatic system",
                 scaled_values=cond_scaled_values,
@@ -3907,6 +3943,8 @@ def solve_bistatic_rcs_2d_single_polarization(
         "mesh_wavelength_max_m": float(np.max(mesh_wavelength_values)) if mesh_wavelength_values else 0.0,
         "mesh_max_refractive_index": float(np.max(mesh_max_index_values)) if mesh_max_index_values else 1.0,
         "mesh_material_flags": sorted(mesh_material_flags_used),
+        "sheet_dielectric_junctions": sheet_contacts,
+        "junction_limited": any(c['junction_limited'] for c in sheet_contacts),
         "surface_wave_sampling": surface_wave_sampling,
         "quadrature_qualification": quadrature_qualification,
         "residual_norm_max": residual_norm_max,
@@ -4019,6 +4057,10 @@ def solve_bistatic_rcs_2d(
     return merged
 
 
+_CERTIFYING = ScopedValue('ghost_2d_certifying', default=False)
+
+
+@_CERTIFYING.override(True)
 def _run_certified_2d_pair(*args, **kwargs):
     from ghost_backend.execution.options import execution_scope
     if option('mesh_strategy', 'global') == 'adaptive':
@@ -4156,6 +4198,14 @@ def _finish_certified_2d_pair(base_result, fine_result, policy):
     return _certify_2d_results(base_result, fine_result, policy)
 
 
+def _require_resolved_junctions(result):
+    # Refinement of the bulk or an increase in polynomial degree cannot
+    # establish an error bound for a barely resolved contact singularity.
+    if result.get('metadata', {}).get('junction_limited'):
+        raise sheet_dielectric.junction_error(
+            result['metadata'].get('sheet_dielectric_junctions', []))
+
+
 def _require_quadrature_qualification(result, phase):
     records = result.get('metadata', {}).get('quadrature_qualification', [])
     if not records or any(not record.get('qualified', False) for record in records):
@@ -4185,8 +4235,10 @@ def _require_surface_wave_sampling(result, phase):
 @timed_stage('mesh_certification')
 def _certify_2d_results(base_result, fine_result, policy):
     from ghost_backend.runs.quality import evaluate_mesh_convergence
+    _require_resolved_junctions(base_result)
     _require_surface_wave_sampling(base_result, 'base')
     _require_quadrature_qualification(base_result, 'base')
+    _require_resolved_junctions(fine_result)
     _require_surface_wave_sampling(fine_result, 'fine')
     _require_quadrature_qualification(fine_result, 'fine')
     base_panel_count = int(

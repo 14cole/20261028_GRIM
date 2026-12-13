@@ -420,6 +420,34 @@ Conventional impedance rows are supported on TYPE 1, TYPE 2, and TYPE 4 in 2D.
 They are rejected on TYPE 3 and TYPE 5 transmission interfaces. The special
 `thin_dielectric` row is supported **only on TYPE 1**.
 
+## An impedance card spanning two dielectric bodies in 2D
+
+[Load the 100 mm bridge](ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo)
+in metres at 1 GHz. The card is a TYPE 1 line in air with a nonzero electric
+sheet impedance. Each TYPE 3 body is a closed clockwise contour around a
+homogeneous solid. Different bodies may use the same or different material
+flags. To attach an endpoint, **split the dielectric edge at the contact**
+and use exactly the same coordinates for the card endpoint. A sheet may
+also end freely in air. Refine the mesh near contacts and narrow gaps.
+
+This combination assumes a terminating electric sheet with air on both
+faces. It excludes branched sheets, a trace running along the dielectric
+face, embedded sheets, cavities, thin dielectric sheet models and additional
+opaque, layered or TYPE 5 boundaries. It applies to 2D scattering only.
+
+**Check TE/VV at high contrast.** A card ending on a high-permittivity
+body can converge very slowly. A perpendicular contact on a flat face
+triggers the junction warning above about 5.83 in relative permittivity
+magnitude. A corner can also trigger it. The certified two-polarization
+solve stops in that case. Use a specified mesh for both fields and see
+[the contact refinement study](NUMERICAL_METHODS.md#checking-a-sheet-contact-in-te)
+before drawing conclusions from TE. A separate TM/HH solve can still certify.
+
+A narrow air gap needs its own refinement check. Keep a real gap in the
+geometry and refine both opposing edges. The solver does not automatically
+size those panels to the gap. Endpoints within the 1 nm node welding
+tolerance may be treated as touching.
+
 ## Impedance tapers
 
 Tapers are hard-coded, spatial, and frequency independent:

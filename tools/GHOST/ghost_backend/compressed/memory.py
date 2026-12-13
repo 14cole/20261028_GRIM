@@ -9,6 +9,7 @@ GIB = 1024**3
 SAMPLES_PER_BAND = 4
 SMALL_DENSE_DOFS = 8192
 _NATIVE_ORACLE_KINDS = {'te_robin': 'robin', 'robin': 'robin', 'single_dielectric': 'dielectric',
+                        'sheet_dielectric': 'sheet_dielectric',
                         'sheet': 'sheet', 'mixed_sheet_pec': 'sheet', 'thin_dielectric_layer': 'thin'}
 
 
@@ -143,7 +144,10 @@ def hmatrix_storage(mesh, infos, formulation, system_dofs, layout=None, pressure
         return None
     if formulation == 'thin_dielectric_layer' and system_dofs != len(mesh.nodes):
         return None
-    if layout is not None:
+    if formulation == 'sheet_dielectric':
+        from ghost_backend.twod.formulations import sheet_dielectric
+        xy = sheet_dielectric.coordinates(mesh, sheet_dielectric.body_nodes(mesh))
+    elif layout is not None:
         from ghost_backend.twod.formulations.regions import dof_coordinates
         xy = dof_coordinates(mesh, layout)
     else:
@@ -193,7 +197,11 @@ def geometry_storage(mesh, infos, pol, kind, k0, layer=None, dofs=None):
     else:
         native_kind = _NATIVE_ORACLE_KINDS[kind]
         oracle = NativeOracle(mesh, infos, pol, k0, native_kind, layer=layer)
-        xy = coordinates(mesh, oracle.n)
+        if kind == 'sheet_dielectric':
+            from ghost_backend.twod.formulations import sheet_dielectric
+            xy = sheet_dielectric.coordinates(mesh, oracle.mixed.body)
+        else:
+            xy = coordinates(mesh, oracle.n)
     if oracle.n <= SMALL_DENSE_DOFS:
 
         size = 16*oracle.n**2 + 144*oracle.n

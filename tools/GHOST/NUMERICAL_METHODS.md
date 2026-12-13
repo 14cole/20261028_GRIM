@@ -58,6 +58,102 @@ single-potential formulation where supported. TE contour checks still
 apply. Mixed bistatic runs require P1. Compressed bistatic runs additionally
 require the closed, consistently oriented conductor layout above.
 
+### Impedance sheets and solid dielectric bodies in 2D
+
+For disjoint closed TYPE 3 solids and TYPE 1 electric sheets in air, each
+solid carries an exterior combined potential (D + ikS) and one independent
+interior single layer. Each sheet contributes S in TM or D in TE. All
+exterior sources interact. Each solid uses its own interior operator, even
+if several disconnected solids share the same material flag. Transmission
+matches the total field and the normal derivative divided by permeability
+(TM) or permittivity (TE). The sheet impedance enters through its weak mass.
+
+At a sheet endpoint on a dielectric vertex the dielectric density stays
+continuous around the loop. The two sheet lips meet the same interior
+magnetic trace, so the TE magnetic jump is zero there. The TM longitudinal
+current runs parallel to the junction and remains unconstrained. The sheet
+and solid keep distinct basis functions. Coincident endpoints use the
+touching-panel quadrature. The solver assumes no additional line source or
+electrode at the junction.
+
+There is one exterior unknown per mesh node and an extra interior unknown
+per dielectric node. Trace equations and their incident loads are divided
+by half the incident support length. Single-layer trial densities are
+expressed in units of the air wavenumber. Both CPU paths use these same
+normalized equations, including the far-field conversion back to physical
+densities. The dense path fills one system with bounded rectangular queries.
+For the compressed solver the interior coordinates duplicate only body
+nodes. The two backends share coefficient code, so agreement on a fixed
+mesh checks compression. Independent cylindrical modes and mesh refinement
+check the formulation.
+
+#### Checking a sheet contact in TE
+
+At a perpendicular card endpoint on a flat face, the static angular
+problem gives `nu = (2/pi) atan(1/sqrt(eps_r))` for real positive
+permittivity. The TE field error can decay as slowly as `h_min^(2 nu)`,
+where `h_min` is the smallest panel at the contact. Refining the rest of
+the contour can then give a small change between meshes while the contact
+error persists. The usual first-order published-field estimate can be
+optimistic even if the algebraic residual is tiny.
+
+For each welded sheet endpoint on a body, the TE solver evaluates the
+flat-face expression and the angular transmission problem using the actual
+incident panel directions. Both use `|eps_r|`. These are screening values,
+especially for lossy media, corners and oblique contacts. They provide no
+error bound. If either is below 0.25 (flat-face threshold `|eps_r| > 5.8284`),
+a specified-mesh solve reports `junction_limited` and a warning. See
+`sheet_dielectric_junctions` for the frequency, position, permittivity
+magnitude, both exponents and incident panel lengths. A certified TE or
+two-channel request raises `JunctionLimitedError` before assembling that
+system. The TM-only certification tests are unchanged.
+
+On the graded mesh, a sensitive sheet contact uses a lower panel-size
+limit of `max(s / 2^18, 4 nm)`, where `s` is the largest ungraded end
+panel incident there. The 4 nm safety limit keeps subdivisions above the
+1 nm node welding tolerance. The two polarizations share the mesh. Raising
+polynomial degree alone may leave a substantial contact error.
+
+For a diagnostic run from `tools/GHOST`, copy the bridge example to
+`bridge40.geo` and replace its two dielectric rows with `1 40 0 1 0` and
+`2 2 0 1 0`. Run
+
+```text
+python scripts/check_twod_sheet_contact.py bridge40.geo 1 7 46 84 171 217 --units meters
+```
+
+The script solves three monostatic TE systems with fixed bulk sizing,
+removing six, three and zero local halvings at sensitive contacts. It
+checks each arm for an eightfold refinement at each step. For successive
+complex amplitudes `a, b, c` it reports `c - (c-b)^2 / (c-2b+a)` per angle
+only when the last change is above a numerical noise floor and below 90%
+of the preceding change. This Aitken estimate assumes one dominant error
+term. Multiple singularities can violate that assumption. The script
+reports the three raw fields separately and never certifies the estimate.
+Repeat with increased bulk density and compare with an independent
+solution where possible. No extrapolation is applied in normal solves.
+
+A free sheet end remains electrically separate across an air gap. For
+each frequency the TE solver checks the distance to the nearest TYPE 3
+panel with flat-face `nu < 0.25`, including panel interiors and corners.
+Within one fiftieth of the free-space wavelength, the solver flags the
+end as junction-limited and refuses TE and paired certification. This is
+a conservative proximity screen, independent of local mesh grading. It
+does not imply convergence outside that distance. Specified-mesh runs
+remain available. Their `sheet_dielectric_junctions` entries distinguish
+`kind=air_gap` from `kind=welded` and report the measured gap, screening
+distance and closest point in metres for a gap. The normal exponent is
+a material screen only. There is no welded wedge exponent for a gap.
+
+In the 1 GHz bridge comparison against an independent volume FEM solution,
+the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometre gaps
+applied to the low-contrast example (`eps_r = 3.4 - 0.08j`). For a real
+relative permittivity of 40, discrepancies reached about 5% at 10
+micrometres and 6.75% at 1 micrometre in the independent review. These
+are case-specific measurements. Preserve the physical gap, refine both
+facing boundaries and compare complex fields across refinements. The
+welded-contact grading and extrapolation study do not apply to gaps.
+
 ### Excitation and source geometry
 
 For P2 and P3 elements with absolute electrical length and projected phase

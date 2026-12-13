@@ -10,7 +10,8 @@ MATERIAL_MODELS = {
         "2D approximation for a uniform layer in air: electrical thickness <= "
         "0.15 and thickness/curvature radius <= 0.05. Validate against bulk for "
         "your application. Thin layers currently require an all-layer geometry. "
-        "Impedance sheets can also couple to pure PEC in 2D. BoR supports "
+        "In 2D, ordinary impedance sheets can couple to pure PEC or to separate solid "
+        "TYPE 3 bodies. Split the dielectric edge at each card endpoint. BoR supports "
         "electric impedance sheets alone or joined to PEC along one meridian; "
         "disconnected sheets and thin dielectric layers are not yet supported there."),
     2: ("Opaque conductor: PEC / IBC", ("Air", "Surface", "Conductor"),

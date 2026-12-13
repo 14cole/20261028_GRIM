@@ -72,6 +72,10 @@ def run_twod_unit(unit, context, destination, adapter):
     adapter.verify_run(context)
     adapter.check_inputs([unit], context)
     adapter.record_memory(result, context, unit, peak_reset)
+    if result["metadata"].get("junction_limited"):
+        from ghost_backend.twod.formulations.sheet_dielectric import junction_warning
+        warning = junction_warning(result["metadata"].get("sheet_dielectric_junctions", []))
+        print(f"      [warn] {out_path.name} at {unit['frequency_ghz']} GHz: {warning}", flush=True)
     for line in specified_mesh_lines(result["metadata"]):
         print(f"      {out_path.name}: {line}", flush=True)
 

@@ -31,6 +31,11 @@ class NativeOracle:
             if not media:media={complex(i.k_minus) for i in infos if i.minus_region>0}
             if len(media)!=1:raise ValueError('Native dielectric requires one interior medium.')
             self.k1=media.pop()
+        elif kind == 'sheet_dielectric':
+            from ghost_backend.twod.formulations.sheet_dielectric import Layout
+            self.mixed = Layout(mesh, infos, pol, k0)
+            self.n = self.mixed.n
+            self.endpoints = self.mixed.ends
         elif kind=='sheet':
             z=np.asarray([complex(i.robin_impedance) if int(i.seg_type)==1 else 0 for i in infos])
             c=z/(1j*float(k0)*rcs.ETA0) if pol=='TM' else (1j*float(k0)/rcs.ETA0)*z
@@ -176,6 +181,9 @@ class NativeOracle:
         if len(rows)*len(cols)*24>16*1024**2:raise MemoryError('Native tile exceeds workspace cap.')
         entries = len(rows)*len(cols)
         self.entries+=entries;self.calls+=1;self.max_entries=max(self.max_entries,entries)
+        if self.kind == 'sheet_dielectric':
+            block = self.mixed.tile(self, rows, cols)
+            return block, np.zeros(block.shape)
         if self.kind == 'dielectric' and self.obs_order == self.src_order:
             result = self._dielectric_tile(rows, cols)
             return result, np.zeros(result.shape)
