@@ -1,0 +1,13 @@
+eps 3.4 (ordinary contact)   n=16  size x2.5   f/2.5  : VV ratio spread 5.5e-15  HH ratio spread 6.6e-15  (mean ratio 1) panels 256 vs 256
+eps 3.4 (ordinary contact)   n=16  size x40    f/40   : VV ratio spread 5.2e-15  HH ratio spread 8.1e-15  (mean ratio 1) panels 256 vs 256
+eps 3.4 (ordinary contact)   n=64  size x2.5   f/2.5  : VV ratio spread 3.5e-05  HH ratio spread 3.3e-14  (mean ratio 1.00001) panels 859 vs 854
+eps 3.4 (ordinary contact)   n=64  size x40    f/40   : VV ratio spread 4.4e-05  HH ratio spread 3.5e-14  (mean ratio 1.00001) panels 862 vs 854
+eps 12 (flagged contact)     n=16  size x2.5   f/2.5  : VV ratio spread 2.6e-14  HH ratio spread 6.2e-15  (mean ratio 1) panels 281 vs 281
+eps 12 (flagged contact)     n=16  size x40    f/40   : VV ratio spread 2.6e-14  HH ratio spread 5.7e-15  (mean ratio 1) panels 281 vs 281
+eps 12 (flagged contact)     n=64  size x2.5   f/2.5  : VV ratio spread 6.8e-05  HH ratio spread 9.0e-15  (mean ratio 0.99999) panels 871 vs 869
+eps 12 (flagged contact)     n=64  size x40    f/40   : VV ratio spread 6.8e-05  HH ratio spread 7.4e-15  (mean ratio 0.99999) panels 871 vs 869
+eps 40 (flagged contact)     n=16  size x2.5   f/2.5  : VV ratio spread 1.5e-13  HH ratio spread 1.3e-14  (mean ratio 1) panels 282 vs 282
+eps 40 (flagged contact)     n=16  size x40    f/40   : VV ratio spread 1.6e-13  HH ratio spread 8.6e-15  (mean ratio 1) panels 282 vs 282
+eps 40 (flagged contact)     n=64  size x2.5   f/2.5  : VV ratio spread 5.1e-04  HH ratio spread 1.5e-14  (mean ratio 1.00011) panels 864 vs 862
+eps 40 (flagged contact)     n=64  size x40    f/40   : VV ratio spread 5.1e-04  HH ratio spread 2.1e-14  (mean ratio 1.00011) panels 864 vs 862
+inches (electrically tiny, f=0.0254 GHz): p51 vs p49 dense VV 1.3e-09 HH 5.9e-13 ; p49 compressed vs dense VV 2.5e-09 HH 3.6e-12 ; cond 1.2e+06

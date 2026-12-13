@@ -1,0 +1,5 @@
+16:  [   1/2] FAILED   1.000GHz_Y.grim
+105:          sheet_contacts.extend(sheet_dielectric.screen_junctions(
+109:        File "prod/out/run_20261213_031741_934294/runtime/ghost_backend/twod/formulations/sheet_dielectric.py", line 88, in screen_junctions
+111:      ghost_backend.twod.formulations.sheet_dielectric.JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The local singularity can leave a large field error even when two meshes agree. Use a specif
+116:  Done. wrote=1, skipped=0, failed=1.  5.2 s elapsed.

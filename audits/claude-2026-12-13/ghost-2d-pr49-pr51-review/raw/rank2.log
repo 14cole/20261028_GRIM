@@ -1,0 +1,4 @@
+bridge N=192 backend=dense save=br192_dense.npz SOLVED unknowns 4375 backend cpu cond 5.79e+04 resid 2.3e-15 42s []
+bridge N=192 order=tie cmp=br192_dense.npz SOLVED unknowns 4375 backend cpu_hmatrix cond 5.79e+04 resid 5.1e-16 33s | vs br192_dense.npz: VV 1.5e-11 HH 1.0e-11 []
+bridge N=192 rot=7.3 backend=dense save=br192r_dense.npz SOLVED unknowns 4375 backend cpu cond 5.79e+04 resid 2.3e-15 42s []
+bridge N=192 rot=7.3 cmp=br192r_dense.npz SOLVED unknowns 4375 backend cpu_hmatrix cond 5.79e+04 resid 5.1e-16 33s | vs br192r_dense.npz: VV 7.1e-12 HH 1.3e-11 []

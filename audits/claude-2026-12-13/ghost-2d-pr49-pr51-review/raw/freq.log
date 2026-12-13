@@ -1,0 +1,17 @@
+table header: frequency_hz,eps_real,eps_imag,mu_real,mu_imag
+sweep specified: junction_limited=True warned=True
+   0.8 GHz x=-0.045 |eps|=3 nu=0.3333 limited=False h_min=1.3e-06
+   0.8 GHz x=+0.055 |eps|=2 nu=0.3918 limited=False h_min=6.8e-06
+   1.0 GHz x=-0.045 |eps|=5 nu=0.2677 limited=False h_min=3.8e-07
+   1.0 GHz x=+0.055 |eps|=2 nu=0.3918 limited=False h_min=1.4e-05
+   1.2 GHz x=-0.045 |eps|=40 nu=0.0998 limited=True h_min=1.2e-08
+   1.2 GHz x=+0.055 |eps|=2 nu=0.3918 limited=False h_min=2.4e-05
+0.8 GHz eps=3: sweep-with-table vs single constant run VV 0.0e+00 HH 0.0e+00 ; single run limited=False panels 258 (sweep max panels 282)
+1.0 GHz eps=5: sweep-with-table vs single constant run VV 0.0e+00 HH 0.0e+00 ; single run limited=False panels 264 (sweep max panels 282)
+1.2 GHz eps=40: sweep-with-table vs single constant run VV 0.0e+00 HH 0.0e+00 ; single run limited=True panels 282 (sweep max panels 282)
+certified pair all three        : JunctionLimitedError
+certified TM   all three        : certified=True limited=False
+certified pair 0.8 and 1.0 only : certified=True limited=False
+certified TM   0.8 and 1.0 only : certified=True limited=False
+certified pair 1.2 only         : JunctionLimitedError
+certified TM   1.2 only         : certified=True limited=False

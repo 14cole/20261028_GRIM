@@ -1,0 +1,8 @@
+plain geometry,  16 panels per edge : unknowns   400  VV vs FEM 4.39e-02  HH vs FEM 6.05e-03
+plain geometry,  64 panels per edge : unknowns  1366  VV vs FEM 2.68e-02  HH vs FEM 3.54e-05
+plain geometry, 128 panels per edge : unknowns  2665  VV vs FEM 1.49e-02  HH vs FEM 1.33e-04
+hand-graded to 3.9e-05 m, 24 pieces/edge: unknowns   902  VV vs FEM 9.17e-04  HH vs FEM 1.44e-03  cond 1.7e+04
+hand-graded to 2.4e-06 m, 24 pieces/edge: unknowns   938  VV vs FEM 2.28e-04  HH vs FEM 1.44e-03  cond 1.7e+04  change from previous row 7.0e-04
+hand-graded to 1.5e-07 m, 24 pieces/edge: unknowns   974  VV vs FEM 2.27e-04  HH vs FEM 1.44e-03  cond 1.9e+04  change from previous row 1.3e-06
+hand-graded to 1.5e-07 m, 48 pieces/edge: unknowns  1705  VV vs FEM 1.23e-04  HH vs FEM 1.21e-03  cond 4.8e+04  change from previous row 1.1e-04
+hand-graded to 9.5e-09 m, 48 pieces/edge: unknowns  1745  VV vs FEM 1.08e-04  HH vs FEM 1.21e-03  cond 5.0e+04  change from previous row 1.8e-05

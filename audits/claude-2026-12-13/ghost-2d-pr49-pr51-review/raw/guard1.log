@@ -1,0 +1,28 @@
+A     specified n=16: junction_limited=False  contacts=[(0.3163, 0.3163, False, '1.5e-06'), (0.3772, 0.3772, False, '1.2e-05')]  warned=False  panels=256 cond=2.4e+03 resid=3.6e-15 | VV err 3.64e-04  HH err 2.15e-05
+      certified global   pair: certified=True limited=False | VV true 1.80e-04 est 4.02e-04 ratio 0.4 ; HH true 4.10e-06 est 5.54e-05 ratio 0.1
+      certified global   TE  : certified=True limited=False | VV true 1.80e-04 est 4.02e-04 ratio 0.4
+      certified global   TM  : certified=True limited=False | HH true 4.10e-06 est 5.54e-05 ratio 0.1
+      certified adaptive pair: certified=True limited=False | VV true 1.80e-04 est 4.02e-04 ratio 0.4 ; HH true 4.10e-06 est 5.54e-05 ratio 0.1
+      certified adaptive TE  : certified=True limited=False | VV true 1.80e-04 est 4.02e-04 ratio 0.4
+      certified adaptive TM  : certified=True limited=False | HH true 4.10e-06 est 5.54e-05 ratio 0.1
+E     specified n=16: junction_limited=True  contacts=[(0.1789, 0.1789, True, '1.2e-08'), (0.2048, 0.2048, True, '4.8e-08')]  warned=True  panels=316 cond=7.0e+03 resid=5.0e-15 | VV err 1.78e-04  HH err 5.47e-05
+      certified global   pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TM  : certified=True limited=False | HH true 1.10e-05 est 1.46e-04 ratio 0.1
+      certified adaptive pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TM  : certified=True limited=False | HH true 1.10e-05 est 1.46e-04 ratio 0.1
+Y     specified n=16: junction_limited=True  contacts=[(0.0998, 0.0998, True, '1.2e-08'), (0.3918, 0.3918, False, '2.4e-05')]  warned=True  panels=282 cond=7.5e+03 resid=4.6e-15 | VV err 7.62e-03  HH err 5.76e-03
+      certified global   pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TM  : certified=True limited=False | HH true 8.82e-04 est 1.35e-02 ratio 0.1
+      certified adaptive pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TM  : certified=True limited=False | HH true 8.82e-04 est 1.35e-02 ratio 0.1
+Zl    specified n=16: junction_limited=True  contacts=[(0.1387, 0.1387, True, '1.2e-08'), (0.3772, 0.3772, False, '2.4e-05')]  warned=True  panels=281 cond=5.9e+03 resid=4.2e-15 | VV err 3.31e-03  HH err 7.48e-06
+      certified global   pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TM  : certified=True limited=False | HH true 1.41e-06 est 1.84e-05 ratio 0.1
+      certified adaptive pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TM  : certified=True limited=False | HH true 1.41e-06 est 1.84e-05 ratio 0.1

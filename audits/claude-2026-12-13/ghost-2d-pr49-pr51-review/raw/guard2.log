@@ -1,0 +1,35 @@
+T55   specified n=16: junction_limited=False  contacts=[(0.2566, 0.2566, False, '3.4e-07'), (0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=264 cond=3.6e+03 resid=3.7e-15 | VV err 5.49e-04  HH err 2.93e-05
+      certified global   pair: certified=True limited=False | VV true 2.96e-04 est 5.92e-04 ratio 0.5 ; HH true 2.41e-06 est 6.32e-05 ratio 0.0
+      certified global   TE  : certified=True limited=False | VV true 2.96e-04 est 5.92e-04 ratio 0.5
+      certified global   TM  : certified=True limited=False | HH true 2.41e-06 est 6.32e-05 ratio 0.0
+      certified adaptive pair: certified=True limited=False | VV true 2.96e-04 est 5.92e-04 ratio 0.5 ; HH true 2.41e-06 est 6.32e-05 ratio 0.0
+      certified adaptive TE  : certified=True limited=False | VV true 2.96e-04 est 5.92e-04 ratio 0.5
+      certified adaptive TM  : certified=True limited=False | HH true 2.41e-06 est 6.32e-05 ratio 0.0
+T59   specified n=16: junction_limited=True  contacts=[(0.2486, 0.2486, True, '1.9e-07'), (0.3918, 0.3918, False, '2.4e-05')]  warned=True  panels=266 cond=3.9e+03 resid=4.0e-15 | VV err nan  HH err nan
+      certified global   pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TM  : certified=True limited=False | HH true nan est 7.15e-05 ratio nan
+      certified adaptive pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TM  : certified=True limited=False | HH true nan est 7.15e-05 ratio nan
+Y100  specified n=16: junction_limited=True  contacts=[(0.0635, 0.0635, True, '1.2e-08'), (0.3918, 0.3918, False, '2.4e-05')]  warned=True  panels=282 cond=7.2e+03 resid=4.0e-15 | VV err 9.62e-03  HH err 1.19e-03
+      certified global   pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified global   TM  : certified=True limited=False | HH true 1.71e-04 est 2.83e-03 ratio 0.1
+      certified adaptive pair: JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TE  : JunctionLimitedError: TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The
+      certified adaptive TM  : certified=True limited=False | HH true 1.71e-04 est 2.83e-03 ratio 0.1
+KY5   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=221 cond=4.1e+03 resid=3.6e-15 | VV err 4.39e-02  HH err 6.05e-03
+      certified global   pair: certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5 ; HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified global   TE  : certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5
+      certified global   TM  : certified=True limited=False | HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified adaptive pair: certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5 ; HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified adaptive TE  : certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5
+      certified adaptive TM  : certified=True limited=False | HH true 1.43e-03 est 1.12e-02 ratio 0.1
+M40   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.1e-05'), (0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=250 cond=4.8e+03 resid=4.1e-15 | VV err nan  HH err 1.40e-04
+      certified global   pair: certified=True limited=False | VV true nan est 1.92e-03 ratio nan ; HH true 4.88e-05 est 2.52e-04 ratio 0.2
+      certified global   TE  : certified=True limited=False | VV true nan est 1.92e-03 ratio nan
+      certified global   TM  : certified=True limited=False | HH true 4.88e-05 est 2.52e-04 ratio 0.2
+      certified adaptive pair: certified=True limited=False | VV true nan est 1.92e-03 ratio nan ; HH true 4.88e-05 est 2.52e-04 ratio 0.2
+      certified adaptive TE  : certified=True limited=False | VV true nan est 1.92e-03 ratio nan
+      certified adaptive TM  : certified=True limited=False | HH true 4.88e-05 est 2.52e-04 ratio 0.2

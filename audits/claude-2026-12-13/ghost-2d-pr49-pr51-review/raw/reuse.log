@@ -1,0 +1,12 @@
+bridge n=24  mirror LU on             reuses 1  p51 vs p49 default: VV 1.9e-15 HH 3.3e-15  resid 3.7e-15
+bridge n=24 mixed precision ValueError: Execution settings must contain supported fields only.
+bridge n=24  disk residual + mirror   reuses 1  p51 vs p49 default: VV 1.9e-15 HH 3.3e-15  resid 3.7e-15
+bridge n=24  4 threads                reuses 1  p51 vs p49 default: VV 2.1e-15 HH 1.8e-15  resid 4.0e-15
+bridge n=24  auto backend             reuses 1  p51 vs p49 default: VV 1.9e-15 HH 3.3e-15  resid 3.7e-15
+bridge n=24  angle batch 2            reuses 1  p51 vs p49 default: VV 1.8e-15 HH 3.3e-15  resid 3.7e-15
+blobs 2 GHz  mirror LU on             reuses 1  p51 vs p49 default: VV 4.2e-15 HH 3.0e-15  resid 4.8e-15
+blobs 2 GHz mixed precision ValueError: Execution settings must contain supported fields only.
+blobs 2 GHz  disk residual + mirror   reuses 1  p51 vs p49 default: VV 4.2e-15 HH 3.0e-15  resid 4.8e-15
+blobs 2 GHz  4 threads                reuses 1  p51 vs p49 default: VV 6.2e-15 HH 3.5e-15  resid 4.9e-15
+blobs 2 GHz  auto backend             reuses 1  p51 vs p49 default: VV 4.2e-15 HH 3.0e-15  resid 4.8e-15
+blobs 2 GHz  angle batch 2            reuses 1  p51 vs p49 default: VV 4.2e-15 HH 3.0e-15  resid 4.8e-15

@@ -1,0 +1,28 @@
+p49 scene_1400 dense storage=memory  dofs 5489 cpu 73.5s peak 1083 MiB forecast 1228 MiB cond 8.3e+03 res 8e-16 stages {'operators': 40.8, 'near_and_hypersingular': 10.4, 'factorization': 12.0, 'condition_estimation': 0.6, 'linear_solve': 0.9, 'rhs_compression': 0.9}
+p49 scene_1400 dense storage=disk  dofs 5489 cpu 69.6s peak 625 MiB forecast 898 MiB cond 8.3e+03 res 8e-16 stages {'operators': 40.0, 'near_and_hypersingular': 9.8, 'factorization': 11.7, 'condition_estimation': 0.6, 'linear_solve': 0.9, 'rhs_compression': 0.9}
+p49 scene_1400 compressed   dofs 5489 cpu_hmatrix 54.4s peak 329 MiB forecast 649 MiB cond 8.3e+03 res 9e-16 stages {'operators': 35.7, 'near_and_hypersingular': 7.7, 'hmatrix_assembly': 49.5, 'compressed_assembly': 49.6, 'factorization': 2.6, 'condition_estimation': 1.2}
+p51 scene_1400 dense storage=memory  dofs 5489 cpu 30.7s peak 1072 MiB forecast 1228 MiB cond 8.3e+03 res 1e-13 stages {'operators': 14.0, 'factorization': 11.3, 'condition_estimation': 0.5, 'linear_solve': 0.8, 'rhs_compression': 0.8}
+p51 scene_1400 dense storage=disk  dofs 5489 cpu 30.5s peak 625 MiB forecast 898 MiB cond 8.3e+03 res 1e-13 stages {'operators': 13.9, 'factorization': 11.5, 'condition_estimation': 0.6, 'linear_solve': 0.7, 'rhs_compression': 0.7}
+p51 scene_1400 compressed   dofs 5489 cpu_hmatrix 34.7s peak 328 MiB forecast 649 MiB cond 8.3e+03 res 9e-16 stages {'operators': 23.8, 'hmatrix_assembly': 29.9, 'compressed_assembly': 30.0, 'factorization': 2.5, 'condition_estimation': 1.1}
+   scene_1400 dense p51 vs p49: HH field 2.60e-13 dB 1.10e-11 VV field 1.87e-15 dB 7.91e-14
+   scene_1400 dense_disk p51 vs p49: HH field 2.60e-13 dB 1.10e-11 VV field 1.87e-15 dB 7.91e-14
+   scene_1400 compressed p51 vs p49: HH field 3.91e-15 dB 1.03e-13 VV field 3.78e-15 dB 2.51e-13
+   scene_1400 p51 compressed vs dense: HH field 6.47e-12 dB 1.63e-10 VV field 1.13e-11 dB 7.52e-10
+p49 scene_2800 dense storage=memory  dofs 10923 cpu 263.9s peak 3838 MiB forecast 3961 MiB cond 1.4e+04 res 8e-16 stages {'operators': 122.7, 'near_and_hypersingular': 32.0, 'factorization': 85.3, 'condition_estimation': 2.2, 'rhs_solve': 1.4, 'linear_solve': 3.5, 'rhs_compression': 3.5}
+p49 scene_2800 dense storage=disk  dofs 10923 cpu 258.5s peak 2024 MiB forecast 2281 MiB cond 1.4e+04 res 8e-16 stages {'operators': 118.4, 'near_and_hypersingular': 31.3, 'factorization': 83.1, 'condition_estimation': 2.3, 'rhs_solve': 1.4, 'linear_solve': 3.4, 'rhs_compression': 3.4}
+p49 scene_2800 compressed   dofs 10923 cpu_hmatrix 129.6s peak 647 MiB forecast 1470 MiB cond 1.4e+04 res 9e-16 stages {'operators': 80.8, 'near_and_hypersingular': 17.7, 'hmatrix_norms': 2.0, 'hmatrix_assembly': 117.0, 'compressed_assembly': 117.1, 'factorization': 6.8, 'condition_estimation': 3.6}
+p51 scene_2800 dense storage=memory  dofs 10923 cpu 144.8s peak 3829 MiB forecast 3961 MiB cond 1.4e+04 res 8e-16 stages {'operators': 44.1, 'factorization': 83.0, 'condition_estimation': 2.2, 'rhs_solve': 1.4, 'linear_solve': 3.4, 'rhs_compression': 3.4}
+p51 scene_2800 dense storage=disk  dofs 10923 cpu 145.8s peak 2026 MiB forecast 2281 MiB cond 1.4e+04 res 8e-16 stages {'operators': 43.4, 'factorization': 81.9, 'condition_estimation': 2.2, 'rhs_solve': 1.4, 'linear_solve': 3.4, 'rhs_compression': 3.4}
+p51 scene_2800 compressed   dofs 10923 cpu_hmatrix 85.4s peak 652 MiB forecast 1470 MiB cond 1.4e+04 res 9e-16 stages {'operators': 54.8, 'hmatrix_norms': 1.9, 'hmatrix_assembly': 72.9, 'compressed_assembly': 72.9, 'factorization': 6.8, 'condition_estimation': 3.5}
+   scene_2800 dense p51 vs p49: HH field 2.35e-15 dB 1.30e-13 VV field 3.19e-15 dB 4.63e-14
+   scene_2800 dense_disk p51 vs p49: HH field 2.35e-15 dB 1.30e-13 VV field 3.19e-15 dB 4.63e-14
+   scene_2800 compressed p51 vs p49: HH field 1.73e-14 dB 3.21e-12 VV field 6.06e-15 dB 7.56e-13
+   scene_2800 p51 compressed vs dense: HH field 1.47e-11 dB 7.71e-10 VV field 5.14e-11 dB 1.20e-09
+p49 scene_1400 dense threads=4  dofs 5489 cpu 28.8s peak 1085 MiB forecast 1282 MiB cond 8.3e+03 res 1e-13 stages {'operators': 16.1, 'near_and_hypersingular': 4.0, 'factorization': 2.8}
+p49 scene_1400 compressed threads=4  dofs 5489 cpu_hmatrix 28.6s peak 385 MiB forecast 649 MiB cond 8.3e+03 res 9e-16 stages {'operators': 51.4, 'near_and_hypersingular': 11.2, 'hmatrix_assembly': 24.2, 'compressed_assembly': 24.2, 'factorization': 2.5, 'condition_estimation': 0.8}
+p51 scene_1400 dense threads=4  dofs 5489 cpu 13.8s peak 1097 MiB forecast 1282 MiB cond 8.3e+03 res 2e-13 stages {'operators': 6.7, 'factorization': 2.7}
+p51 scene_1400 compressed threads=4  dofs 5489 cpu_hmatrix 20.4s peak 405 MiB forecast 649 MiB cond 8.3e+03 res 9e-16 stages {'operators': 32.8, 'hmatrix_assembly': 16.0, 'compressed_assembly': 16.1, 'factorization': 2.5, 'condition_estimation': 0.8}
+p51 scene_5600 compressed   dofs 21790 cpu_hmatrix 250.8s peak 1519 MiB forecast 4263 MiB cond 2.4e+04 res 1e-15 stages {'operators': 148.6, 'hmatrix_norms': 9.5, 'hmatrix_validation': 0.8, 'hmatrix_assembly': 210.7, 'compressed_assembly': 210.8, 'factorization': 21.5, 'condition_estimation': 14.1, 'linear_solve': 1.3, 'rhs_compression': 1.3}
+p49 scene_5600 compressed   dofs 21790 cpu_hmatrix 368.7s peak 1497 MiB forecast 4263 MiB cond 2.4e+04 res 1e-15 stages {'operators': 215.6, 'near_and_hypersingular': 47.9, 'hmatrix_norms': 9.9, 'hmatrix_validation': 0.9, 'hmatrix_assembly': 327.3, 'compressed_assembly': 327.5, 'factorization': 22.7, 'condition_estimation': 14.2, 'linear_solve': 1.3, 'rhs_compression': 1.3}
+   scene_5600 compressed p51 vs p49: HH field 6.62e-15 dB 9.84e-14 VV field 1.11e-14 dB 6.79e-12
+PROF5 DONE

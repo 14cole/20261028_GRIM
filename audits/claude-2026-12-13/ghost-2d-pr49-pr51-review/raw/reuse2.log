@@ -1,0 +1,6 @@
+unknowns 2769 reuses 1
+reused TM matrix vs fresh TM matrix: max |diff| 6.61e-17 (matrix max 1.01e+00), max entrywise relative diff where |fresh| > 1e-12*max: 8.18e-14
+  largest difference at row 767 col 1393: reused (-0.0019427909432904594+0.012091324090069449j) fresh (-0.0019427909432903948+0.012091324090069463j)
+  row scale range of the system: 9.25e-02 .. 1.01e+00 ; diff relative to row max: 2.42e-16
+HH pair vs standalone TM: 1.45e-13 ; residuals: pair VV 4.8e-14, pair HH 4.2e-14, standalone TM 4.0e-14
+  fresh matrix, plain LAPACK solve residual 1.9e-13 ; reused matrix 1.2e-13

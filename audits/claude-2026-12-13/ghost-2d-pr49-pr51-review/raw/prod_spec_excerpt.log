@@ -1,0 +1,12 @@
+  Mesh comparison is off: downstream use remains enabled; the
+  user owns the mesh-resolution decision.
+======================================================================
+  prod/FRD/Y.geo | Preparing geometry | 0.0s; RSS 0.09 GiB
+      memory 1.000GHz_Y.grim: forecast 1.67 GiB, measured peak 0.19 GiB (worker_process_since_unit_start, 0.11 of forecast)
+  [   1/2] written  1.000GHz_Y.grim
+  prod/FRD/A.geo | Preparing geometry | 0.0s; RSS 0.12 GiB
+      memory 1.000GHz_A.grim: forecast 1.66 GiB, measured peak 0.18 GiB (worker_process_since_unit_start, 0.11 of forecast)
+  [   2/2] written  1.000GHz_A.grim
+
+  Done. wrote=2, skipped=0, failed=0.  6.4 s elapsed.
+  Outputs: prod/outs/run_20261213_031747_968726/results/

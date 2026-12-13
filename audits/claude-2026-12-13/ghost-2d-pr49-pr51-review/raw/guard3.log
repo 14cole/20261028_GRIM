@@ -1,0 +1,12 @@
+KY5   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=221 cond=4.1e+03 resid=3.6e-15 | VV err 4.39e-02  HH err 6.05e-03
+      certified adaptive pair: certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5 ; HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified adaptive TE  : certified=True limited=False | VV true 4.98e-02 est 1.43e-02 ratio 3.5
+KY4   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=221 cond=4.1e+03 resid=3.4e-15 | VV err 1.78e-02  HH err 6.05e-03
+      certified adaptive pair: certified=True limited=False | VV true 2.26e-02 est 1.16e-02 ratio 1.9 ; HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified adaptive TE  : certified=True limited=False | VV true 2.26e-02 est 1.16e-02 ratio 1.9
+KY6   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=221 cond=4.1e+03 resid=3.3e-15 | VV err 6.16e-02  HH err 6.05e-03
+      certified adaptive pair: certified=True limited=False | VV true 6.75e-02 est 1.46e-02 ratio 4.6 ; HH true 1.43e-03 est 1.12e-02 ratio 0.1
+      certified adaptive TE  : certified=True limited=False | VV true 6.75e-02 est 1.46e-02 ratio 4.6
+KE5   specified n=16: junction_limited=False  contacts=[(0.3918, 0.3918, False, '2.4e-05')]  warned=False  panels=221 cond=1.7e+03 resid=3.0e-15 | VV err 1.76e-02  HH err 8.38e-05
+      certified adaptive pair: certified=True limited=False | VV true 1.98e-02 est 5.23e-03 ratio 3.8 ; HH true 3.29e-05 est 1.22e-04 ratio 0.3
+      certified adaptive TE  : certified=True limited=False | VV true 1.98e-02 est 5.23e-03 ratio 3.8

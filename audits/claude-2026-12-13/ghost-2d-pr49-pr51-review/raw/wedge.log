@@ -1,0 +1,39 @@
+contact                      eps    GHOST wedge   mine      flat formula
+perpendicular, flat face                   2.20  0.3776       0.3776    0.3776   
+oblique 45 deg, flat face                  2.20  0.4021       0.4021    0.3776   
+oblique 20 deg, flat face                  2.20  0.4440       0.4440    0.3776   
+outer corner (90 deg solid), bisector      2.20  0.4021       0.4021    0.3776   
+outer corner, along one face extension     2.20  0.4170       0.4170    0.3776   
+inner corner (270 deg solid), bisector     2.20  0.4021       0.4021    0.3776   
+perpendicular, flat face                   3.40  0.3164       0.3164    0.3164   
+oblique 45 deg, flat face                  3.40  0.3453       0.3453    0.3164   
+oblique 20 deg, flat face                  3.40  0.4021       0.4021    0.3164   
+outer corner (90 deg solid), bisector      3.40  0.3453       0.3453    0.3164   
+outer corner, along one face extension     3.40  0.3615       0.3615    0.3164   
+inner corner (270 deg solid), bisector     3.40  0.3453       0.3453    0.3164   
+perpendicular, flat face                   5.83  0.2500       0.2500    0.2500   
+oblique 45 deg, flat face                  5.83  0.2787       0.2787    0.2500   
+oblique 20 deg, flat face                  5.83  0.3433       0.3433    0.2500   
+outer corner (90 deg solid), bisector      5.83  0.2787       0.2787    0.2500   
+outer corner, along one face extension     5.83  0.2937       0.2937    0.2500   
+inner corner (270 deg solid), bisector     5.83  0.2787       0.2787    0.2500   
+perpendicular, flat face                  12.00  0.1789       0.1789    0.1789   
+oblique 45 deg, flat face                 12.00  0.2030       0.2030    0.1789   
+oblique 20 deg, flat face                 12.00  0.2633       0.2633    0.1789   
+outer corner (90 deg solid), bisector     12.00  0.2030       0.2030    0.1789   
+outer corner, along one face extension    12.00  0.2147       0.2147    0.1789   
+inner corner (270 deg solid), bisector    12.00  0.2030       0.2030    0.1789   
+perpendicular, flat face                  40.00  0.0998       0.0998    0.0998   
+oblique 45 deg, flat face                 40.00  0.1146       0.1146    0.0998   
+oblique 20 deg, flat face                 40.00  0.1549       0.1549    0.0998   
+outer corner (90 deg solid), bisector     40.00  0.1146       0.1146    0.0998   
+outer corner, along one face extension    40.00  0.1215       0.1215    0.0998   
+inner corner (270 deg solid), bisector    40.00  0.1146       0.1146    0.0998   
+perpendicular, flat face                 100.00  0.0635       0.0635    0.0635   
+oblique 45 deg, flat face                100.00  0.0731       0.0731    0.0635   
+oblique 20 deg, flat face                100.00  0.0999       0.0999    0.0635   
+outer corner (90 deg solid), bisector    100.00  0.0731       0.0731    0.0635   
+outer corner, along one face extension   100.00  0.0775       0.0775    0.0635   
+inner corner (270 deg solid), bisector   100.00  0.0731       0.0731    0.0635   
+
+[exited with code 0]

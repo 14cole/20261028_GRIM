@@ -1,0 +1,8 @@
+bridge n=24  m49 (merged with main) vs p49, dense     : VV 0.0e+00 HH 0.0e+00 
+bridge n=24  m49 (merged with main) vs p49, compressed: VV 0.0e+00 HH 0.0e+00 
+bridge n=24  m51 (merged with main) vs p51, dense     : VV 0.0e+00 HH 0.0e+00 
+bridge n=24  m51 (merged with main) vs p51, compressed: VV 0.0e+00 HH 0.0e+00 
+blobs 4 GHz  m49 (merged with main) vs p49, dense     : VV 0.0e+00 HH 0.0e+00 
+blobs 4 GHz  m49 (merged with main) vs p49, compressed: VV 0.0e+00 HH 0.0e+00 
+blobs 4 GHz  m51 (merged with main) vs p51, dense     : VV 0.0e+00 HH 0.0e+00 
+blobs 4 GHz  m51 (merged with main) vs p51, compressed: VV 0.0e+00 HH 0.0e+00 

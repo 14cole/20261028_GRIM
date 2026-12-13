@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "s/t_rank2.py", line 16, in <module>
+    text = open(ex, encoding='utf-8').read().replace('3 16 0 ', '3 %d 0 ' % n).replace('1 32 10 ', '1 %d 10 ' % (2*n))
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 't/main/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo'
+Traceback (most recent call last):
+  File "s/t_rank2.py", line 16, in <module>
+    text = open(ex, encoding='utf-8').read().replace('3 16 0 ', '3 %d 0 ' % n).replace('1 32 10 ', '1 %d 10 ' % (2*n))
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 't/main/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo'
+rect N=550                                     SOLVED unknowns 4432 backend cpu_hmatrix cond 1.17e+05 resid 1.1e-13 13s []
+rect N=550 order=tie                           SOLVED unknowns 4432 backend cpu_hmatrix cond 1.17e+05 resid 1.5e-13 12s []
+bridge N=192                                   FAILED HierarchicalCapacityRejected: Off-diagonal rank exceeds 273 (sampled residual 0.00373). Dense override fo (12s)
+bridge N=192 order=tie cmp=br192_dense.npz SOLVED unknowns 4375 backend cpu_hmatrix cond 5.79e+04 resid 5.3e-16 22s | vs br192_dense.npz: VV 1.5e-11 HH 1.0e-11 []
+bodies N=192                                   SOLVED unknowns 3888 backend cpu_hmatrix cond 1.64e+04 resid 6.4e-14 12s []
+bodies N=260                                   FAILED HierarchicalCapacityRejected: Off-diagonal rank exceeds 328 (sampled residual 0.0399). Dense override for (16s)
+bodies N=192                                   SOLVED unknowns 3888 backend cpu_hmatrix cond 1.64e+04 resid 6.4e-14 12s []
+bridge N=96                                    SOLVED unknowns 2259 backend cpu_hmatrix cond 2.13e+04 resid 3.4e-15 15s []
+bridge N=128                                   SOLVED unknowns 2969 backend cpu_hmatrix cond 3.15e+04 resid 5.5e-16 19s []
+bridge N=160                                   SOLVED unknowns 3669 backend cpu_hmatrix cond 4.32e+04 resid 5.0e-16 25s []
+bridge N=224                                   FAILED HierarchicalCapacityRejected: Off-diagonal rank exceeds 317 (sampled residual 0.00361). Dense override fo (19s)
+bodies N=260 backend=dense save=bod260.npz SOLVED unknowns 5248 backend cpu cond 2.27e+04 resid 4.8e-13 20s []
+bodies N=260 order=tie cmp=bod260.npz SOLVED unknowns 5248 backend cpu_hmatrix cond 2.27e+04 resid 7.1e-14 17s | vs bod260.npz: VV 3.0e-11 HH 5.7e-12 []
+bodies N=260 backend=auto cmp=bod260.npz SOLVED unknowns 5248 backend cpu cond 2.27e+04 resid 4.8e-13 20s | vs bod260.npz: VV 0.0e+00 HH 0.0e+00 []
+bridge N=192 backend=auto cmp=br192_dense.npz SOLVED unknowns 4375 backend cpu cond 5.79e+04 resid 2.3e-15 44s | vs br192_dense.npz: VV 0.0e+00 HH 0.0e+00 []

@@ -1,0 +1,21 @@
+KY4 TE L 12 277014 17s
+KY4 TE L 16 334334 22s
+KY4 TE L 20 361726 27s
+KY4 TE L 24 390142 32s
+KY4 TE L 28 419582 33s
+KY4 TM L 14 320931 23s
+KY4 TE: successive L differences 2.0e-05 1.6e-06 1.6e-06 7.2e-05 ; Aitken(12,20,28) vs Aitken(20,24,28): 1.8e-05, vs Aitken(12,16,20): 1.8e-05 ; L28 vs extrapolated: 6.1e-05
+KY6 TE L 12 268610 15s
+KY6 TE L 16 320944 21s
+KY6 TE L 20 347920 28s
+KY6 TE L 24 375920 28s
+KY6 TE L 28 404944 29s
+KY6 TM L 14 308763 25s
+KY6 TE: successive L differences 3.5e-04 2.2e-05 3.6e-06 7.4e-05 ; Aitken(12,20,28) vs Aitken(20,24,28): 6.1e-05, vs Aitken(12,16,20): 6.2e-05 ; L28 vs extrapolated: 3.9e-05
+KE5 TE L 12 232658 14s
+KE5 TE L 16 285370 18s
+KE5 TE L 20 310906 21s
+KE5 TE L 24 337466 26s
+KE5 TE L 28 365050 30s
+KE5 TM L 14 272895 18s
+KE5 TE: successive L differences 2.7e-05 1.8e-06 8.0e-07 2.8e-05 ; Aitken(12,20,28) vs Aitken(20,24,28): 1.9e-05, vs Aitken(12,16,20): 2.0e-05 ; L28 vs extrapolated: 2.8e-05

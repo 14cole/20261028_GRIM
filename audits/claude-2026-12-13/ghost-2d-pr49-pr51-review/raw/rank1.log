@@ -1,0 +1,16 @@
+REJECTED block 547x547 tol 1.0e-08: Off-diagonal rank exceeds 273 (sampled residual 0.00373).
+  singular values: s0 5.239e-01 ; rank at 1e-6/1e-8/1e-10/1e-12 relative: [352, 356, 359, 362]
+  dense fallback limit 1024 leaf 234
+FAILED HierarchicalCapacityRejected Off-diagonal rank exceeds 273 (sampled residual 0.00373). Dense override for this mesh at angle batch size 256 is estimated at 0.86 GiB; fits the currently estimated 13.61 GiB allowance after releasin
+  tol 1e-08 node size  1094: off-diagonal ranks [-1]
+  tol 1e-08 node size  1093: off-diagonal ranks [48, 49]
+  tol 1e-08 node size   547: off-diagonal ranks [17, 17, 19, 17, 32, 2]
+  tol 1e-08 node size   546: off-diagonal ranks [28, 27]
+  tol 1e-08 node size   274: off-diagonal ranks [23, 23, 12, 12, 14, 12]
+  tol 1e-08 node size   273: off-diagonal ranks [24, 24, 25, 24, 22, 22, 22, 22, 1, 1]
+  tol 2e-10 node size  1094: off-diagonal ranks [-1]
+  tol 2e-10 node size  1093: off-diagonal ranks [58, 58]
+  tol 2e-10 node size   547: off-diagonal ranks [20, 20, 22, 21, 35, 2]
+  tol 2e-10 node size   546: off-diagonal ranks [34, 33]
+  tol 2e-10 node size   274: off-diagonal ranks [27, 26, 14, 15, 17, 14]
+  tol 2e-10 node size   273: off-diagonal ranks [28, 28, 29, 27, 25, 25, 26, 25, 1, 1]
