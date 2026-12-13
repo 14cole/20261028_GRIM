@@ -1120,10 +1120,13 @@ def fit_tolerance(oracle):
     if mode not in ('', 'standard', 'tight'):
         raise ValueError('GHOST_HMATRIX_COATING_ACCURACY must be standard or tight.')
     layout = getattr(oracle, 'layout', None)
-    # Unweighted regional fits can lose weak trace equations even with
-    # accurate fields. Leave extra headroom in the contact-only experiment.
+    # Unweighted fits across several transmitting interfaces can lose
+    # weak trace equations even with accurate fields. A single interface
+    # and conductor boundaries keep their existing tolerance policy.
     if layout and hmatrix_experiment() == 'contact':
-        return min(1e-13, TOLERANCE)
+        interfaces = layout['ifaces']
+        if len(interfaces) > 1 and all(min(i['r_m'], i['r_p']) >= 0 for i in interfaces):
+            return min(1e-13, TOLERANCE)
     if layout and mode == 'tight':
         for interface in layout['ifaces']:
             low, high = sorted((interface['r_m'], interface['r_p']))
