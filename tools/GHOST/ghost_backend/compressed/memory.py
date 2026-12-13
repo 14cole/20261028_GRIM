@@ -243,6 +243,10 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
             operator_allowance_bytes=size, sampled=False, samples=0)
     expected = sample['operator_bytes']
     operator = max(sample['operator_allowance_bytes'], int(math.ceil(expected*safety))) if sample['sampled'] else expected
+    # A sampled model already includes both vectors in the operator shell.
+    if not sample['sampled'] and resources.get('formulation') == 'sheet_dielectric':
+        expected += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+        operator += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
     inverse, construction = inverse_storage(d)
 
     resident = min(storage_limit, operator+inverse)
@@ -343,14 +347,14 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
     # later change of payload cap cannot silently invalidate their forecast.
     assembly_copies = (2 if paired else 1) if pairing is not None else 2
     # Preserve the paired RAM reservation even when the TM payload goes
-    # to scratch. Include at most one temporary near-block read per worker.
+    # to scratch. Include at most one temporary block-row read per worker.
     scratch = read_work = 0
     if paired and resources.get('formulation') == 'sheet_dielectric':
         from ghost_backend.execution.options import sheet_pairing
         if sheet_pairing() == 'disk':
-            from ghost_backend.compressed.sheet_spool import NEAR_READ_LIMIT
+            from ghost_backend.compressed.sheet_spool import BLOCK_READ_LIMIT
             scratch = int(operator)
-            read_work = max(1, int(threads))*NEAR_READ_LIMIT
+            read_work = max(1, int(threads))*BLOCK_READ_LIMIT
             phases['assembly'] += read_work
     nonstorage = dict(assembly=assembly_copies*model['assembly_workspace_bytes']+read_work+overhead,
         factorization=max(0, construction-inverse)+overhead,

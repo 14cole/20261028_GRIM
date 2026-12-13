@@ -9,6 +9,7 @@ TE jump terminates at zero. A TM current runs parallel to the junction and
 has no such constraint. Neither unknown is a dielectric source density.
 """
 import math
+import warnings
 
 import numpy as np
 
@@ -440,6 +441,7 @@ def _shared_matrix(oracle, xy, session, mode):
         return None
 
     paired = PairedNativeOracle(oracle, other)
+    paired.retry_individually = True
     spool = None
     if mode == 'disk':
         spool = SheetSpool.try_open()
@@ -447,8 +449,11 @@ def _shared_matrix(oracle, xy, session, mode):
             return None
     try:
         paired.partner_spool = spool
-        pair, _ = timed_stage('compressed_assembly')(runtime.hierarchical)(paired, xy)
+        pair, reason = timed_stage('compressed_assembly')(runtime.hierarchical)(paired, xy)
         if pair is None:
+            if reason and reason.startswith('HMatrixRejected:'):
+                warnings.warn('Joint sheet assembly rejected. Retrying TE and TM independently. '
+                              + reason, RuntimeWarning, stacklevel=2)
             return None
         if spool is not None:
             spool.finish(pair[1])
@@ -475,9 +480,20 @@ def _compressed_matrix(oracle, xy):
     mode = sheet_pairing()
     if (mode != 'separate' and session is not None and session.copolarized
             and runtime.hierarchical_selected(oracle.n)):
-        matrix = _shared_matrix(oracle, xy, session, mode)
-        if matrix is not None:
-            return matrix
+        from ghost_backend.compressed.sheet_spool import SheetScratchError
+        try:
+            matrix = _shared_matrix(oracle, xy, session, mode)
+            if matrix is not None:
+                return matrix
+        except (SheetScratchError, MemoryError) as exc:
+            if mode != 'disk' or (isinstance(exc, MemoryError) and oracle.pol != 'TM'):
+                raise
+            warnings.warn(f'Rebuilding {oracle.pol} separately after TM scratch failure ({exc}).',
+                          RuntimeWarning, stacklevel=2)
+        # Leave the exception handler before retrying. A traceback can hold
+        # the partially loaded TM operator and the joint assembly buffers.
+        from ghost_backend.execution.memory_budget import admit_phase
+        admit_phase('assembly')
     return runtime.build(oracle, xy)
 
 

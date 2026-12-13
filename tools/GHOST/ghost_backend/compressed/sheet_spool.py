@@ -3,6 +3,7 @@ import hashlib
 import tempfile
 import warnings
 import weakref
+from contextlib import contextmanager
 from threading import Lock
 
 import numpy as np
@@ -12,11 +13,25 @@ from ghost_backend.execution.options import temporary_directory
 
 # Assembly can read one such block per worker for weighting, norm and
 # validation passes. Larger blocks stay resident until validation is over.
-NEAR_READ_LIMIT = 4 * 1024**2
+BLOCK_READ_LIMIT = 16 * 1024**2
+
+
+class SheetScratchError(OSError):
+    """Only scratch I/O errors permit independent reassembly."""
+
+
+@contextmanager
+def _scratch_io():
+    try:
+        yield
+    except InterruptedError:
+        raise
+    except OSError as exc:
+        raise SheetScratchError(str(exc)) from exc
 
 
 class _StoredBlock:
-    """A read-only near block during assembly. Reload ordinary arrays before use."""
+    """A read-only block during assembly. Reload ordinary arrays before use."""
 
     def __init__(self, file, lock, value):
         self.file, self.lock = file, lock
@@ -30,12 +45,12 @@ class _StoredBlock:
     def read(self):
         value = np.empty(self.shape, dtype=self.dtype)
         data = memoryview(value).cast('B')
-        with self.lock:
+        with _scratch_io(), self.lock:
             self.file.seek(self.offset)
             if self.file.readinto(data) != self.nbytes:
                 raise OSError('Truncated TM block.')
         if hashlib.sha256(data).digest() != self.digest:
-            raise OSError('TM block checksum mismatch.')
+            raise SheetScratchError('TM block checksum mismatch.')
         return value
 
     def __getitem__(self, indices):
@@ -70,20 +85,28 @@ class SheetSpool:
         self._cleanup = weakref.finalize(self, self.file.close)
         self.lock = Lock()
         self.records = []
-        self.near_bytes = 0
+        self.near_bytes = self.far_bytes = 0
 
     def _store(self, owner, name):
         value = getattr(owner, name)
         if value is None or isinstance(value, _StoredBlock) or not value.nbytes:
             return
-        record = _StoredBlock(self.file, self.lock, value)
+        with _scratch_io():
+            record = _StoredBlock(self.file, self.lock, value)
         self.records.append((owner, name, record))
         setattr(owner, name, record)
 
     def store_near(self, row):
-        if row.u.nbytes <= NEAR_READ_LIMIT:
+        if row.u.nbytes <= BLOCK_READ_LIMIT:
             self._store(row, 'u')
             self.near_bytes += row.u.nbytes
+
+    def store_far(self, row):
+        size = row.u.nbytes + (0 if row.v is None else row.v.nbytes)
+        if size <= BLOCK_READ_LIMIT:
+            self._store(row, 'u')
+            self._store(row, 'v')
+            self.far_bytes += size
 
     @timed_stage('compressed_spool_write')
     def finish(self, operator):
@@ -94,9 +117,11 @@ class SheetSpool:
                 self._store(row, 'u')
                 self._store(row, 'v')
         self._store(operator, 'sample_values')
-        self.file.flush()
-        self.size = self.file.seek(0, 2)
-        operator.evidence.update(spooled_bytes=self.size, streamed_near_bytes=self.near_bytes)
+        with _scratch_io():
+            self.file.flush()
+            self.size = self.file.seek(0, 2)
+        operator.evidence.update(spooled_bytes=self.size, streamed_near_bytes=self.near_bytes,
+                                 streamed_far_bytes=self.far_bytes)
         self.resident_bytes = operator.resident_bytes = operator.bytes - self.size
 
     @timed_stage('compressed_spool_read')
@@ -128,4 +153,5 @@ class SheetSpool:
 
     def close(self):
         self.records.clear()
-        self._cleanup()
+        with _scratch_io():
+            self._cleanup()

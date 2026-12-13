@@ -473,15 +473,16 @@ row audit can still exceed that value. The factor record includes coverage
 and the observed maximum on sampled rows. This check does not bound field
 or geometry error.
 
-For mixed sheet and dielectric H-matrices the solver also checks the
+For mixed sheets and dielectrics both compressed backends check the
 equilibrated 1-norm backward error on the retained operator using the
 same per-column formula as dense LU. A value above 1e-12 triggers one
 correction of the entire incident batch using the current approximate
 inverse. Adjacent columns can straddle the limit on the retained and
-dense matrices. The corrected result must pass the physical, dimensionless,
-exact sample-row and equilibrated checks. Reconstructed angular columns
-also undergo the equilibrated check. Failed reconstructions use the
-existing direct batch retry. Condition probes keep their existing rules.
+dense matrices. The corrected result must pass physical, dimensionless
+and equilibrated checks. Hierarchical solves also check exact sample rows.
+Tiled solves retain their coefficient error bounds. Reconstructed columns
+also receive the equilibrated check. Failed reconstructions use the
+existing direct retry. Condition probes keep their existing rules.
 
 The factor records the maximum initial equilibrated error in `sheet_before`
 and the checked error in `sheet_checked_error` (including all checks after
@@ -491,6 +492,14 @@ present when the correction runs. The two cached scale vectors require
 the physical junction limits in force. Run
 `python scripts/benchmark_twod_asymmetric.py sheet40 audit` from tools/GHOST
 to compare the fixed high-contrast bridge mesh against dense LU.
+
+For dielectric-only systems, a small residual on the retained operator
+can coexist with a larger residual against dense assembly. With standard
+compression, the two-body examples bodies600 and bodies100mm can exceed
+1e-12 in full-row equilibrated error despite passing sampled checks.
+Run `python scripts/benchmark_twod_asymmetric.py bodies600 audit` to
+measure the discrepancy. A solve correction on the same approximate
+operator cannot generally remove error in that operator.
 
 For a 2D hierarchical solve, setting `GHOST_HMATRIX_COATING_ACCURACY=tight`
 before launch requests a 1e-13 initial fit only when the regional system
@@ -509,15 +518,26 @@ RAM during TE. Each polarization still applies its own tests, material
 ratios, pins and error gates. Shared sampling can change rounding and
 the low-rank fit. Compare against dense LU on a representative mesh.
 
-`disk` uses the configured temporary directory. The solver streams TM near
-blocks of at most 4 MiB each during assembly, then writes the remaining
-payload after validation. The forecast includes scratch for one operator
-and extra read buffers. Paired RAM admission stays conservative. Space
-on a writable local drive is required. Unavailable scratch at preflight
-causes a warning and separate assembly. Insufficient RAM for a pair also
-selects separate assembly. Reload checks available memory and verifies
-each block with SHA-256. A damaged file or a failed write stops the solve.
-The private file closes on reload or when the session discards its partner.
+`disk` uses the configured temporary directory. The solver streams TM
+near and far block rows up to 16 MiB during assembly. That bound covers
+both factors of a low-rank row together. Larger rows stay resident until
+validation finishes. The forecast includes scratch for one operator and
+an extra read buffer per worker. Peak RAM can exceed separate assembly
+because the joint build retains two sets of workspaces and some TM data.
+The operating system may also cache the temporary file.
+
+A rejected joint fit retries each polarization independently before
+using tiled compression for any individual rejection. Insufficient RAM
+for pairing or unavailable local scratch selects separate assembly.
+Reload checks the live memory budget and verifies blocks with SHA-256.
+Scratch errors and refused reloads discard the affected data, warn and
+retry separate assembly subject to fresh memory admission. A failed
+retry propagates. Cancellation still stops the solve. The private file
+closes on reload or when the session discards its partner.
+
+Run `python scripts/benchmark_twod_asymmetric.py sheet40 audit --degree 3 --sheet-pair disk`
+to test independent fallback. The regression requires hierarchical TE
+and checks both polarizations against full dense matrices.
 
 From tools/GHOST, run `python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk`.
 Use `sheet384 compressed` for the larger timing case. The report identifies

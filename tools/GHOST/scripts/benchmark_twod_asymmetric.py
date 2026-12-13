@@ -5,6 +5,7 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
   python scripts/benchmark_twod_asymmetric.py sheet40 audit
+  python scripts/benchmark_twod_asymmetric.py sheet40 audit --degree 3 --sheet-pair disk
   python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk
   python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
   python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
@@ -146,6 +147,15 @@ def run(case, method, threads=1, degree=1):
         elapsed = time.perf_counter() - start
     meta = result['metadata']
     expected = 'cpu_hmatrix' if method == 'compressed' else 'cpu'
+    # At P3 on sheet40 the TM fit can fail validation. TE must still use
+    # its own hierarchical solve. Both polarizations must pass the audit.
+    if (case == 'sheet40' and degree == 3 and method == 'compressed'
+            and meta['linear_backend'] == 'mixed'):
+        te, tm = meta['compressed_factors']
+        if (te['compressed'].get('operator') == 'hmatrix'
+                and tm['compressed'].get('hmatrix_fallback')
+                and 'sheet_checked_error' in tm):
+            expected = 'mixed'
     if meta['linear_backend'] != expected or not meta['quality_gate']['passed']:
         raise RuntimeError('Unexpected backend or failed quality gate on ' + case)
     samples = result['samples']
@@ -172,18 +182,21 @@ def run(case, method, threads=1, degree=1):
             report['sheet_pair'] = factors[0]['compressed'].get('sheet_partner_storage', 'separate')
             report['sheet_scratch_bytes'] = sum(f['compressed'].get('spooled_bytes', 0) for f in factors)
         report['inverse_max_rank'] = max(p['max_rank'] for f in factors for p in f['preconditioners'])
+        hierarchical = factors[:1] if expected == 'mixed' else factors
+        if expected == 'mixed':
+            report['tm_fallback'] = tm['compressed']['hmatrix_fallback']
         report['sampling'] = [
             {key: f['compressed'][key] for key in
              ('eta', 'extended_cluster_limit', 'max_rank',
               'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
               'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
-            for f in factors]
+            for f in hierarchical]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
         report['inverse_bytes_sum'] = sum(f['preconditioners'][-1]['bytes'] for f in factors)
         report['direct_svd_lists'] = sum(f['compressed'].get('direct_svd_lists', 0) for f in factors)
         report['direct_qr_blocks'] = sum(p.get('direct_qr_blocks', 0)
                                          for f in factors for p in f['preconditioners'])
-        report['sampled_backward_error'] = max(f['max_sampled_backward_error'] for f in factors)
+        report['sampled_backward_error'] = max(f['max_sampled_backward_error'] for f in hierarchical)
     return report, fields
 
 
@@ -225,7 +238,7 @@ def audit(case, threads=1, degree=1):
     return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
                 experiment=report['experiment'], inverse_max_rank=report['inverse_max_rank'],
                 relative_peak_error=compare(fields, reference),
-                **{k: report[k] for k in ('sheet_pair', 'sheet_scratch_bytes') if k in report})
+                **{k: report[k] for k in ('sheet_pair', 'sheet_scratch_bytes', 'tm_fallback') if k in report})
 
 
 def main():

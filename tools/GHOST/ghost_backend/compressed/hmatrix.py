@@ -886,6 +886,8 @@ def _assemble(oracle, targets):
             first.ledger.reserve(sum(sizes))
             for target, size in zip(targets, sizes):
                 target.bytes += size
+            if partner_spool is not None:
+                partner_spool.store_far(rows[1])
             results[k], ranks[k] = rows, rank
             count(queries)
         _run([lambda check, k=k: compress(k, check) for k in pilot],
@@ -1186,8 +1188,8 @@ class HMatrixOperator:
             self.checkpoint()
             # Both factors are C contiguous. Feed buffers directly, without
             # duplicating the compressed operator or revisiting geometry.
-            checksum = zlib.crc32(row.u, checksum)
-            checksum = zlib.crc32(row.v, checksum)
+            checksum = zlib.crc32(row.u[:], checksum)
+            checksum = zlib.crc32(row.v[:], checksum)
         return checksum
 
     def _evidence(self, near_entries):
@@ -1266,8 +1268,13 @@ class HMatrixOperator:
             scaled_sum = np.zeros(b - a) if include_dimensionless else None
             scaled_columns = np.zeros(len(row.columns)) if include_dimensionless else None
             scale = None if row_scale is None else row_scale[a:b, None]
+            # Load a spooled partner row once per pass, even if several
+            # reconstruction chunks use its factors. In-memory slices are views.
+            u = row.u[:]
+            v = None if row.v is None else row.v[:]
             for c0 in range(0, len(row.columns), width):
-                value = abs(row.values(None, slice(c0, c0 + width)))
+                cols = slice(c0, c0 + width)
+                value = abs(u[:, cols] if v is None else u @ v[:, cols])
                 if scale is not None:
                     value /= scale
                 if dimensionless:

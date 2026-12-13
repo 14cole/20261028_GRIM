@@ -236,9 +236,11 @@ def hierarchical(oracle,xy):
             budget=hmatrix_storage_budget(),checkpoint=checkpoint),None
     except (hmatrix.HMatrixRejected,MemoryError) as exc:
         reason='{}: {}'.format(type(exc).__name__,exc)
-        # A pair over its storage cap is retried one polarization at a time;
-        # otherwise the tile operator assembles this system (and its partner).
-        if not (sources and isinstance(exc,MemoryError)):
+        # Retry over-budget pairs independently. Mixed sheets also retry
+        # a joint fit rejection since the other polarization may still
+        # benefit from a hierarchical solve. All other rejections use tiles.
+        if not (sources and (isinstance(exc, MemoryError) or
+                             getattr(oracle, 'retry_individually', False))):
             for source in sources or [oracle]:source.hmatrix_rejected=reason
         return None,reason
 

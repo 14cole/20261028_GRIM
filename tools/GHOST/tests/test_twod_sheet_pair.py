@@ -9,7 +9,7 @@ from unittest.mock import patch
 import numpy as np
 
 from ghost_backend.compressed import hmatrix, memory, runtime
-from ghost_backend.compressed.sheet_spool import NEAR_READ_LIMIT, SheetSpool
+from ghost_backend.compressed.sheet_spool import BLOCK_READ_LIMIT, SheetSpool
 from ghost_backend.execution.options import validate_options
 from scripts import benchmark_twod_asymmetric as benchmark
 
@@ -33,7 +33,10 @@ class SheetSpoolChecks(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=3) as pool:
             samples = list(pool.map(lambda j: self.row.u[:, j], range(9)))
         np.testing.assert_array_equal(np.column_stack(samples), a)
+        self.spool.store_far(self.far)
+        np.testing.assert_array_equal(self.far.u[:], a[:, :2])
         self.spool.finish(self.operator)
+        self.assertEqual(self.operator.evidence['streamed_far_bytes'], (8*2+2*9)*a.itemsize)
         self.assertEqual(self.spool.resident_bytes, 512)
         self.assertEqual(runtime.payload_bytes(self.operator), 512)
         self.assertEqual(self.operator.evidence['streamed_near_bytes'], a.nbytes)
@@ -82,7 +85,7 @@ class SheetSpoolChecks(unittest.TestCase):
         self.assertTrue(handle.closed)
 
     def test_large_near_blocks_defer_storage(self):
-        row = SimpleNamespace(u=np.empty((1, NEAR_READ_LIMIT//16+1), complex))
+        row = SimpleNamespace(u=np.empty((1, BLOCK_READ_LIMIT//16+1), complex))
         self.spool.store_near(row)
         self.assertIsInstance(row.u, np.ndarray)
 
@@ -100,7 +103,7 @@ class PairedAssemblyChecks(unittest.TestCase):
         self.assertEqual(price('disk', False)['temporary_disk_bytes'], 0)
         self.assertEqual(ram['temporary_disk_bytes'], 0)
         for name in ('nonstorage_phase_bytes', 'phase_bytes'):
-            self.assertEqual(disk[name]['assembly']-ram[name]['assembly'], 2*NEAR_READ_LIMIT)
+            self.assertEqual(disk[name]['assembly']-ram[name]['assembly'], 2*BLOCK_READ_LIMIT)
             self.assertEqual(disk[name]['factorization'], ram[name]['factorization'])
         with patch.dict(os.environ, GHOST_HMATRIX_SHEET_PAIR='typo'):
             with self.assertRaisesRegex(ValueError, 'GHOST_HMATRIX_SHEET_PAIR'):
@@ -120,6 +123,13 @@ class PairedAssemblyChecks(unittest.TestCase):
                  patch.object(benchmark, 'ANGLES', [7., 42., 123.]):
                 return benchmark.run('bridge_test', method, threads=2)
         baseline, plain = run('separate')
+        # This exercises the same joint rejection as sheet40 P3, without
+        # adding two large matrices to every test run.
+        with patch.object(hmatrix, 'build_pair', side_effect=hmatrix.HMatrixRejected('joint fit')), \
+             self.assertWarnsRegex(RuntimeWarning, 'Retrying TE and TM independently'):
+            retried, fields = run('memory')
+        self.assertEqual([v['shared_query_targets'] for v in retried['sampling']], [1, 1])
+        np.testing.assert_array_equal(fields, plain)
         _, reference = run('separate', 'dense')
         memory_report, ram = run('memory')
         with patch('ghost_backend.execution.dense_memory.scratch_available', return_value=(True, None)):
@@ -132,3 +142,30 @@ class PairedAssemblyChecks(unittest.TestCase):
              self.assertWarnsRegex(RuntimeWarning, 'TM scratch is unavailable'):
             _, fallback = run('disk')
         np.testing.assert_array_equal(fallback, plain)
+
+    def test_scratch_failure_retries_and_cancellation_propagates(self):
+        path = 'ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo'
+        def solve():
+            with patch.dict(os.environ, GHOST_HMATRIX_SHEET_PAIR='disk', GHOST_HMATRIX_MIN_UNKNOWNS='1'), \
+                 patch.dict(benchmark.CASES, bridge_test=(path, 1., 'meters')), \
+                 patch('ghost_backend.execution.dense_memory.scratch_available', return_value=(True, None)), \
+                 patch.object(benchmark, 'ANGLES', [7., 42.]):
+                return benchmark.run('bridge_test', 'compressed')
+        from ghost_backend.compressed import sheet_spool
+        original = SheetSpool.finish
+        def corrupt(spool, operator):
+            original(spool, operator)
+            spool.file.truncate(0)
+        for target, method, failure, expected in (
+            (sheet_spool._StoredBlock, '__init__', OSError(28, 'out of space'), [1, 1]),
+            (SheetSpool, 'finish', corrupt, [2, 1]),
+            (SheetSpool, 'load', MemoryError('reload denied'), [2, 1]),
+        ):
+            with self.subTest(method=method), patch.object(target, method, autospec=True, side_effect=failure), \
+                 self.assertWarnsRegex(RuntimeWarning, 'Rebuilding'):
+                report, fields = solve()
+            self.assertTrue(np.isfinite(fields).all())
+            self.assertEqual([v['shared_query_targets'] for v in report['sampling']], expected)
+        with patch.object(sheet_spool._StoredBlock, '__init__', side_effect=InterruptedError()), \
+             self.assertRaises(InterruptedError):
+            solve()

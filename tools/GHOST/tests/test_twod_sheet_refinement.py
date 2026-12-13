@@ -96,6 +96,33 @@ class CorrectionChecks(unittest.TestCase):
         self.assertLess(max(sampled), 1.e-12)
         self.assertGreater(max(checked), 1.e-12)
 
+    def test_tile_correction_and_reconstruction(self):
+        from ghost_backend.compressed.factor import CompressedFactor
+        from ghost_backend.compressed.operator import StreamedOperator
+        from ghost_backend.linalg.hierarchical import HierarchicalRejected
+        def tiled(sheet):
+            source = DiagonalOracle(len(self.xy), sheet)
+            source.calls = source.entries = source.dropped_routes = 0
+            return StreamedOperator(source, self.xy, tile=len(self.xy))
+        operator = tiled(True)
+        self.assertEqual(operator.bytes - tiled(False).bytes, len(self.xy)*16)
+        self.assertIs(operator.equilibrate(), operator.equilibrate())
+        f = CompressedFactor.__new__(CompressedFactor)
+        f.a, f.checkpoint, f.factor = operator, self.f.checkpoint, self.f.factor
+        f.event = {'max_backward_error': 0.}
+        r = operator.matmul(self.x) - self.b
+        errors, sampled = f.reconstruction_errors(self.x, self.b, r)
+        self.assertIsNone(sampled)
+        self.assertGreater(max(errors), 1.e-12)
+        f._sheet_refine(self.x, self.b, r)
+        self.assertEqual(f.event['sheet_corrected_columns'], 3)
+        np.testing.assert_allclose(self.x, 1.)
+        self.assertLess(max(f.reconstruction_errors(self.x, self.b, r)[0]), 1.e-12)
+        f.factor.apply.side_effect = lambda x, **kw: np.zeros_like(x)
+        self.x[0, 0] += .01
+        with self.assertRaises(HierarchicalRejected):
+            f._sheet_refine(self.x, self.b, operator.matmul(self.x) - self.b)
+
     def test_high_contrast_bridge_against_full_dense_matrix(self):
         from scripts import benchmark_twod_asymmetric as benchmark
         result = benchmark.audit('sheet40')
