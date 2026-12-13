@@ -47,6 +47,8 @@ ETA = 2.25
 # inflate transient QR workspace. Cap both sides symmetrically so one
 # additional pair represents at most 16 MiB of complex128 coefficients.
 EXTENDED_CLUSTER_LIMIT = 1024
+# Cached float64 row and column scales for the mixed sheet residual check.
+SHEET_SCALING_BYTES_PER_DOF = 2 * np.dtype(float).itemsize
 # Mean row-sum error target of one compressed interaction list, relative to
 # the sampled operator norm ||A||_inf. Rows meet about one list per tree level.
 TOLERANCE = 1e-12
@@ -764,6 +766,10 @@ def _assemble(oracle, targets):
     for target in targets:
         target.near, target.far, target.dense_far = [], [], []
         target.dense_far_rows = target.direct_svd_lists = 0
+        # A tighter rebuild changes both the operator and its equilibration.
+        target._sheet_scaling = None
+        if getattr(target.oracle, 'kind', None) == 'sheet_dielectric':
+            target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
         # Count all persistent numeric geometry, near-tail and norm vectors.
         # Tree order/position alias the operator's fields and are counted once.
         target._reserve(target.coordinates.nbytes + target.radius.nbytes
@@ -1584,12 +1590,17 @@ class HMatrixOperator:
             return executor.map(function, items)
 
     def equilibrate(self):
+        if self._sheet_scaling is not None:
+            return self._sheet_scaling
         row = np.where(self.row_max > 0, self.row_max, 1.)
         _, _, sums, column = self._absolute(row[self.order])
         scale = np.empty(self.n); scale[self.order] = column
         total = np.empty(self.n); total[self.order] = sums
         scale = np.where(scale > 0, scale, 1.)
-        return row, scale, float(np.max(total/scale))
+        result = row, scale, float(np.max(total/scale))
+        if getattr(self.oracle, 'kind', None) == 'sheet_dielectric':
+            self._sheet_scaling = result
+        return result
 
     def rebuild(self, tolerance):
         """Assemble again at another tolerance, in place (factors keep this object)."""

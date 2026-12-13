@@ -22,6 +22,7 @@ from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ER
                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
 from ghost_backend.compressed.hmatrix import HMatrixRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT
 from ghost_backend.execution.metrics import timed_stage
+from ghost_backend.linalg.workspace import equilibrated_backward_errors
 from ghost_backend.execution.options import factor_blas_threads
 
 # Hierarchical inverse ranks of electrically large 2-D bodies exceed the 256
@@ -264,6 +265,42 @@ class HMatrixFactor(CompressedFactor):
         scaled = np.max(abs(residual)*rows[sample_rows, None], axis=0)/scaled_denominator
         return np.maximum(physical, scaled)
 
+    def _sheet_errors(self, x, b, residual):
+        """Equilibrated 1-norm residual on the retained operator, as in dense LU."""
+        scaling = self.a.equilibrate()
+        width = max(1, (4 * 1024**2) // (x.dtype.itemsize * len(x)))
+        errors = np.empty(x.shape[1], dtype=float)
+        for first in range(0, len(errors), width):
+            self.checkpoint()
+            sl = slice(first, first + width)
+            errors[sl] = equilibrated_backward_errors(x[:, sl], b[:, sl], residual[:, sl], scaling)
+        return errors
+
+    def _sheet_refine(self, x, b, residual):
+        """Correct one whole incident batch in place, preserving the accepted operator."""
+        before = float(np.max(self._sheet_errors(x, b, residual)))
+        if not np.isfinite(before):
+            raise HMatrixRejected('Nonfinite equilibrated sheet solve residual.')
+        self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
+        after = before
+        if before > SOLVE_BACKWARD_ERROR_LIMIT:
+            # The retained and exact operators can straddle the limit for
+            # adjacent incident angles. Correct the complete batch once.
+            # inverse() returns A x - b, so subtract the approximate solve.
+            self.checkpoint()
+            x -= self.factor.apply(residual, solve=True, trans=0)
+            np.subtract(self.a.matmul(x), b, out=residual)
+            checked, sampled = self.reconstruction_errors(x, b, residual)
+            after = float(np.max(checked))
+            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:
+                raise HMatrixRejected('Sheet correction failed its backward error checks.')
+            self.event['max_sampled_backward_error'] = max(
+                self.event['max_sampled_backward_error'], float(np.max(sampled)))
+            self.event['sheet_corrected_columns'] = self.event.get('sheet_corrected_columns', 0) + x.shape[1]
+            self.event['sheet_corrected_batches'] = self.event.get('sheet_corrected_batches', 0) + 1
+        self.event['sheet_checked_error'] = max(self.event.get('sheet_checked_error', 0.), after)
+        self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
+
     def reconstruction_errors(self, x, b, residual):
         """Check physical, scaled and exact-row errors on every reconstructed column."""
         # Exact sample products gather x in tree order. Limit that gather to
@@ -279,6 +316,9 @@ class HMatrixFactor(CompressedFactor):
             scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
             sampled[cols] = self.sampled_errors(x_block, b_block)
             errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
+            if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+                equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
+                errors[cols] = np.maximum(errors[cols], equilibrated)
         return errors, sampled
 
     @factor_blas_threads
@@ -354,6 +394,8 @@ class HMatrixFactor(CompressedFactor):
         if vector:
             b = b[:, None]
         x, residual = self.inverse(b, return_residual=True)
+        if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+            self._sheet_refine(x, b, residual)
         from ghost_backend.compressed.preconditioner_hints import remember
         remember(self)
         self.relative_residual = self.relative_errors(x, b, residual)

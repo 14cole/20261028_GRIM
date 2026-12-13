@@ -473,6 +473,25 @@ row audit can still exceed that value. The factor record includes coverage
 and the observed maximum on sampled rows. This check does not bound field
 or geometry error.
 
+For mixed sheet and dielectric H-matrices the solver also checks the
+equilibrated 1-norm backward error on the retained operator using the
+same per-column formula as dense LU. A value above 1e-12 triggers one
+correction of the entire incident batch using the current approximate
+inverse. Adjacent columns can straddle the limit on the retained and
+dense matrices. The corrected result must pass the physical, dimensionless,
+exact sample-row and equilibrated checks. Reconstructed angular columns
+also undergo the equilibrated check. Failed reconstructions use the
+existing direct batch retry. Condition probes keep their existing rules.
+
+The factor records the maximum initial equilibrated error in `sheet_before`
+and the checked error in `sheet_checked_error` (including all checks after
+a correction). `sheet_corrected_batches` and `sheet_corrected_columns` are
+present when the correction runs. The two cached scale vectors require
+16 bytes per unknown and are discarded on reassembly. These checks leave
+the physical junction limits in force. Run
+`python scripts/benchmark_twod_asymmetric.py sheet40 audit` from tools/GHOST
+to compare the fixed high-contrast bridge mesh against dense LU.
+
 For a 2D hierarchical solve, setting `GHOST_HMATRIX_COATING_ACCURACY=tight`
 before launch requests a 1e-13 initial fit only when the regional system
 contains a conductor bounded by a non-incident material. The default is

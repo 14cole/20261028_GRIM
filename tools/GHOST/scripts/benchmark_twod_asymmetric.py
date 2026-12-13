@@ -4,6 +4,7 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
+  python scripts/benchmark_twod_asymmetric.py sheet40 audit
   python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
   python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
@@ -36,6 +37,7 @@ from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
     'slabs4': (None, 1., 'meters'),
+    'sheet40': ('scripts/benchmark_geometries/sheet40.geo', 1., 'meters'),
     'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
     'bridge600': ('scripts/benchmark_geometries/bridge600.geo', 1., 'meters'),
     'tilted60': ('scripts/benchmark_geometries/tilted60.geo', 1., 'meters'),
