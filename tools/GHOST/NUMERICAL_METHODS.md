@@ -523,7 +523,8 @@ and the tiled compressed solver retain their usual ordering and scaling.
   grading affect when the heuristic triggers. The cuts follow the coordinate
   axes. Expect the largest changes on axis-aligned interfaces. An oblique
   interface may leave the original split unchanged.
-  In contact-only mode, multi-region H-matrices use a 1e-13 initial fit.
+  In contact-only mode, regional H-matrices with multiple transmitting
+  interfaces and no conductors use a 1e-13 initial fit.
   The unweighted 1e-12 fit missed the full-row equilibrated criterion on
   two disjoint dielectric cases even though their fields agreed with dense
   LU. This tighter target can increase rank and work. Account for the
