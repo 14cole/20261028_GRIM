@@ -1,0 +1,15 @@
+slab0 1 slabs WORK/geo/r_slab0.geo h=5e-4
+slab7 1 slabs WORK/geo/r_slab7.geo h=5e-4 angle=7.3
+slab45 1 slabs WORK/geo/r_slab45.geo h=5e-4 angle=45
+slabtiny 1 slabs WORK/geo/r_slabtiny.geo h=5e-4 gap=5e-5
+slabwide 1 slabs WORK/geo/r_slabwide.geo h=5e-4 gap=8e-3
+slab4 1 slabs WORK/geo/r_slab4.geo h=9e-4 count=4
+wedge 1 wedge WORK/geo/r_wedge.geo h=5e-4
+hug 1 hug WORK/geo/r_hug.geo m=1300
+lens 1 lens WORK/geo/r_lens.geo h=3e-4
+thin 1 thin WORK/geo/r_thin.geo h=3e-4
+pecpair 1 pecpair WORK/geo/r_pecpair.geo h=2e-4
+ibcpair 1 pecpair WORK/geo/r_ibcpair.geo h=2e-4 typ=ibc
+cardface 1 cardface WORK/geo/r_cardface.geo h=3.5e-4
+far 1 far WORK/geo/r_far.geo m=1100
+single 1 single WORK/geo/r_single.geo m=2200

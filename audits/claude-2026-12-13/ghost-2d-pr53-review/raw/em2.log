@@ -1,0 +1,21 @@
+em.sh: line 4: 12164 Killed                  python hx.py $R/t/p53/tools/GHOST $SRC/$c.geo $F meters dense $R/out/emprobe_$tag.json step=180 degree=$deg > /dev/null 2>&1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('WORK/out/emprobe_circ_coat_p1.json'))['dofs'];print(max(1.,3600/d) if d else 0)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'dofs'
+Traceback (most recent call last):
+  File "WORK/s/scale.py", line 3, in <module>
+    src, dst, factor = sys.argv[1], sys.argv[2], float(sys.argv[3]); out = []
+                                                       ~~~~~~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json;d=json.load(open('WORK/out/emprobe_kite_diel_p2.json'))['dofs'];print(max(1.,3600/d) if d else 0)
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+KeyError: 'dofs'
+Traceback (most recent call last):
+  File "WORK/s/scale.py", line 3, in <module>
+    src, dst, factor = sys.argv[1], sys.argv[2], float(sys.argv[3]); out = []
+                                                       ~~~~~~~~^^^
+IndexError: list index out of range

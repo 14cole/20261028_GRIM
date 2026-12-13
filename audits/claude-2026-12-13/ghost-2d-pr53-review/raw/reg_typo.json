@@ -1,0 +1,1 @@
+{"root": "PR53/tools/GHOST", "geo": "bodies600.geo", "freq": [1.0], "method": "compressed", "kw": {"exp": "typo", "step": "90"}, "error": "ValueError: GHOST_HMATRIX_EXPERIMENT must be standard, contact, weighted or both.", "contact_events": {"middle": [], "strip": []}, "contact_calls": 0, "peak_mib": 83.55859375}
