@@ -81,7 +81,19 @@ per dielectric node. Trace equations and their incident loads are divided
 by half the incident support length. Single-layer trial densities are
 expressed in units of the air wavenumber. Both CPU paths use these same
 normalized equations, including the far-field conversion back to physical
-densities. The dense path fills one system with bounded rectangular queries.
+densities. Both backends assemble bounded rectangular queries. For matching
+observer and source rules, the exterior S, K-prime, D and Maue W operators
+share one quadrature traversal per query. The interior S and K-prime
+operators share a separate traversal on each solid. The quadrature order
+floor for W still applies. Unequal rules use independent operator calls.
+
+The dense solver groups the trace and derivative tests at each physical
+node in its row ordering. For adjacent TE and TM solves with the same
+assembly key, the solver reuses the original coefficient buffer after TE.
+It rescales the interior derivative rows of each body from 1/eps to 1/mu
+and recomputes the affected sheet rows and columns. Each polarization
+gets its own factorization. Compressed solves assemble their own tiles.
+
 For the compressed solver the interior coordinates duplicate only body
 nodes. The two backends share coefficient code, so agreement on a fixed
 mesh checks compression. Independent cylindrical modes and mesh refinement

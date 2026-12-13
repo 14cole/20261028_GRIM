@@ -254,44 +254,38 @@ class Layout:
                                      else (self.eta/ETA0)*z)
 
     def tile(self, oracle, rows, cols):
-        """Apply physical trace equations on arbitrary permuted row/column subsets."""
+        """Apply both trace equations to arbitrary permuted row and column subsets."""
         result = np.zeros((len(rows), len(cols)), complex)
+        trace, flux = (np.flatnonzero(self.derivative[rows] == value) for value in (False, True))
+        r, q = self.ids[rows[trace]], self.ids[rows[flux]]
         outside = np.flatnonzero(cols < self.nn)
         inside = np.flatnonzero(cols >= self.nn)
-        for derivative in (False, True):
-            tests = np.flatnonzero(self.derivative[rows] == derivative)
-            if not len(tests):
-                continue
-            r = self.ids[rows[tests]]
-            if len(outside):
-                c = cols[outside]
-                mass = oracle.mass[r, :][:, c].toarray()
-                # Exterior field and negative exterior normal derivative.
-                block = (.5*self.eta if derivative else .5) * mass
+        if len(outside):
+            c = cols[outside]
+            single, double = np.flatnonzero(self.s[c]), np.flatnonzero(self.d[c])
+            s, kp, d, w = _layers(oracle, oracle.k0, r, q, c[single], c[double])
+            for tests, nodes, jump, first, second, sign in (
+                    (trace, r, .5, d, s, 1), (flux, q, .5*self.eta, w, kp, -1)):
+                if not len(tests):
+                    continue
+                block = jump * oracle.mass[nodes, :][:, c].toarray()
                 block[:, self.region[c] < 0] = 0
-                for op, weights in (('W' if derivative else 'K', self.d),
-                                    ('KP' if derivative else 'S', self.s)):
-                    active = np.flatnonzero(weights[c])
-                    if len(active):
-                        selected = c[active]
-                        sign = -1 if op == 'KP' else 1
-                        block[:, active] += oracle.primitive(op, r, selected) * (sign*weights[selected])
-                block -= self.sheet_mass[r, :][:, c].toarray()
+                block[:, double] += first * self.d[c[double]]
+                block[:, single] += second * (sign*self.s[c[single]])
+                block -= self.sheet_mass[nodes, :][:, c].toarray()
                 result[np.ix_(tests, outside)] = block
-            if not len(inside):
-                continue
+        if len(inside):
             interior = self.ids[cols[inside]]
-            for index in np.intersect1d(self.region[r], self.region[interior]):
-                a = np.flatnonzero(self.region[r] == index)
-                b = np.flatnonzero(self.region[interior] == index)
+            for index in np.intersect1d(self.region[self.ids[rows]], self.region[interior]):
+                a, b = np.flatnonzero(self.region[r] == index), np.flatnonzero(self.region[q] == index)
+                j = np.flatnonzero(self.region[interior] == index)
                 _, wave, ratio = self.components[index]
-                rr, cc = r[a], interior[b]
-                if derivative:
-                    block = ratio*(oracle.primitive('KP', rr, cc, k=wave)
-                                   + .5*oracle.mass[rr, :][:, cc].toarray())
-                else:
-                    block = -oracle.primitive('S', rr, cc, k=wave)
-                result[np.ix_(tests[a], inside[b])] = block
+                cc = interior[j]
+                s, kp, _, _ = _layers(oracle, wave, r[a], q[b], cc, [])
+                result[np.ix_(trace[a], inside[j])] = -s
+                if len(b):
+                    kp = kp + .5 * oracle.mass[q[b], :][:, cc].toarray()
+                    result[np.ix_(flux[b], inside[j])] = ratio * kp
         pins = np.flatnonzero(np.isin(rows, self.ends))
         result[pins] = rows[pins, None] == cols[None, :]
         result *= self.row_scale[rows, None]
@@ -308,9 +302,77 @@ class Layout:
         return rhs
 
 
+def _layers(oracle, k, trace, flux, single, double):
+    """One quadrature traversal for S, K-prime, D and Maue W at one wavenumber."""
+    from ghost_backend.twod.assembly.compact import CompactOperator
+    from ghost_backend.twod.solver import _assemble_linear_operator_matrices_multi
+    # D is obtained from reverse K-prime pairs. Unequal rules require a
+    # separate source-normal integration. A single requested layer needs
+    # no fusion or extra destinations.
+    if (oracle.obs_order != oracle.src_order or
+            (not len(trace) or not len(flux)) and (not len(single) or not len(double))):
+        return (oracle.primitive('S', trace, single, k=k),
+                oracle.primitive('KP', flux, single, k=k),
+                oracle.primitive('K', trace, double, k=k),
+                oracle.primitive('W', flux, double, k=k))
+
+    s, kp, d, w = (CompactOperator(oracle.nn, rows, cols)
+                   for cols in (single, double) for rows in (trace, flux))
+    _assemble_linear_operator_matrices_multi(
+        oracle.mesh, k, True, [None], obs_order=oracle.obs_order, src_order=oracle.src_order,
+        compute_single_layer=bool(s.values.size), compute_double_layer=bool(kp.values.size),
+        output_node_ids_many=[(trace, single)], operator_outputs=[(s, kp)],
+        additional_operator_outputs=[(d, w)] if len(double) else None,
+        prepared_geometry=oracle.geometry)
+    return s.values, kp.values, d.values, w.values
+
+
+def _dense_matrix(oracle):
+    """Keep a single owned matrix across adjacent TE and TM solves."""
+    from ghost_backend.twod.assembly.session import current_session, system_key
+    from ghost_backend.compressed.runtime import checkpoint
+    layout = oracle.mixed
+    session = current_session()
+    share = session is not None and session.copolarized
+    if share:
+        key = system_key(oracle.mesh, oracle.infos, 'sheet_dielectric', oracle.obs_order, oracle.src_order)
+    previous = session.take(key, oracle.pol) if share else None
+    ids = np.arange(layout.n)
+    exterior = ids[:layout.nn]
+
+    def fill(rows, cols):
+        for j in range(0, len(cols), 512):
+            for i in range(0, len(rows), 512):
+                checkpoint()
+                rr, cc = rows[i:i+512], cols[j:j+512]
+                matrix[np.ix_(rr, cc)] = oracle.get(rr, cc)
+
+    if previous is not None:
+        matrix, old = previous
+        # Exterior body traces and interior S are identical. Only the
+        # interior derivative rows change from 1/eps to 1/mu. Off-body
+        # entries of this block are zero, even for repeated material IDs.
+        ratios = np.asarray([component[2] for component in layout.components])
+        matrix[layout.nn:, layout.nn:] *= (ratios / old)[layout.region[layout.body], None]
+        sheet = exterior[layout.region < 0]
+        fill(sheet, exterior)
+        body_rows = np.column_stack((layout.body, ids[layout.nn:])).ravel()
+        fill(body_rows, sheet)
+        return matrix
+
+    matrix = np.empty((layout.n, layout.n), complex, order='F')
+    # Keep both tests on a physical body node in the same row tile. The
+    # kernel traversal can then serve its trace and flux together even if
+    # their global equation numbers are thousands of positions apart.
+    fill(np.argsort(layout.ids, kind='stable'), ids)
+    if share and oracle.pol == 'TE':
+        session.save(key, 'TE', (matrix, np.asarray([c[2] for c in layout.components])))
+    return matrix
+
+
 def solve(mesh, infos, pol, k0, angles, diagnostics, **options):
     from ghost_backend.compressed.coefficients import NativeOracle
-    from ghost_backend.compressed.runtime import enabled, build, checkpoint
+    from ghost_backend.compressed.runtime import enabled, build
     from ghost_backend.twod.solver import _solve_fields
     oracle = NativeOracle(mesh, infos, pol, k0, 'sheet_dielectric')
     layout = oracle.mixed
@@ -320,13 +382,7 @@ def solve(mesh, infos, pol, k0, angles, diagnostics, **options):
         attach(oracle, mesh, infos, pol, 'sheet_dielectric', k0)
         matrix = build(oracle, xy)
     else:
-        # Keep the dense reference within one owned system plus bounded queries.
-        matrix = np.empty((layout.n, layout.n), complex, order='F')
-        ids = np.arange(layout.n)
-        for j in range(0, layout.n, 512):
-            for i in range(0, layout.n, 512):
-                checkpoint()
-                matrix[i:i+512, j:j+512] = oracle.get(ids[i:i+512], ids[j:j+512])
+        matrix = _dense_matrix(oracle)
     source_s = layout.s * layout.col_scale[:layout.nn]
     return _solve_fields(mesh, matrix, k0, angles,
         lambda batch: layout.rhs(mesh, k0, batch), diagnostics, 'sheet and dielectric transmission',
