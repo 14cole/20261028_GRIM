@@ -948,13 +948,21 @@ def _grade_toward_junctions(pts, junctions, wavelength=None):
 # 0.9, the threshold, not graded) it gained under 1.5x and only below 0.001 dB.
 SHARP_GRADING_MAX_EXPONENT = 0.90
 SHARP_GRADING_MIN_PANEL_M = 1.0e-7
+SHEET_JUNCTION_NU_LIMIT = 0.25
+
+
+def sheet_junction_nu(eps_abs):
+    """TE exponent for a card perpendicular to a flat face. A proxy for lossy media."""
+    return (2.0 / math.pi) * math.atan2(1.0, math.sqrt(eps_abs))
+
+
 # Walk at most this many primitives to find the point one panel away.
 _SHARP_GRADING_MAX_WALK = 64
 _SHARP_EXPONENT_SAMPLES = 512
 
 
 class _SharpVertices(dict):
-    """Welded vertex key -> (exponent nu, coarsest end panel s), queried with ``at(point)``."""
+    """Welded vertex key -> (exponent nu, coarsest end panel s, sensitive contact), queried with ``at(point)``."""
 
     def __init__(self, items=(), welder: 'Optional[_NodeWelder]' = None) -> 'None':
         super().__init__(items)
@@ -1021,7 +1029,8 @@ def _wedge_exponent(sectors, walled: 'bool', polarization: 'str') -> 'float':
     return _first_exponent(lambda x: _sector_transfer(x, sectors)[:, entry[0], entry[1]], nu)
 
 
-def _sharp_grading_levels(nu: 'float', end_panel: 'float', scale: 'float', wavelength) -> 'int':
+def _sharp_grading_levels(nu: 'float', end_panel: 'float', scale: 'float', wavelength,
+                          sensitive=False, coarsening=0) -> 'int':
     """Levels for a primitive end at a vertex of exponent ``nu`` whose coarsest end panel is ``scale``."""
 
     if not (end_panel > 0.0 and scale > 0.0 and 0.0 < nu < 1.0):
@@ -1030,8 +1039,17 @@ def _sharp_grading_levels(nu: 'float', end_panel: 'float', scale: 'float', wavel
     if wavelength is not None and math.isfinite(wavelength) and wavelength > 0.0:
         depth = max(depth, math.log2(float(wavelength) / (2.0 * scale)))
     levels = int(math.ceil(math.log2(end_panel / scale) + (1.0 / nu - 1.0) * depth - 1.0e-9))
-    floor = int(math.floor(math.log2(max(end_panel / SHARP_GRADING_MIN_PANEL_M, 1.0))))
-    return max(0, min(levels, floor))
+    minimum = SHARP_GRADING_MIN_PANEL_M
+    if sensitive:
+        # Keep refining the contact as the surrounding mesh shrinks. Never
+        # grade down to the node welding tolerance. Coarsening is used only
+        # by the optional three-mesh study, in equal steps on all three arms.
+        minimum = max(4.0 * NODE_WELD_TOLERANCE_M, scale * 2.0**-18)
+    # A relative floor often gives an exact power of two. Rounding the
+    # endpoint coordinates in the reverse direction must not drop a level.
+    depth_limit = math.log2(max(end_panel / minimum, 1.0))
+    floor = math.floor(depth_limit + (1.e-9 if sensitive else 0.0))
+    return max(0, min(levels, floor) - (coarsening if sensitive else 0))
 
 
 def _boundary_sides(seg_type: 'int', pos_mat: 'int', neg_mat: 'int'):
@@ -1161,14 +1179,22 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
                         break
                 if all(m is not None for _, m in run):
                     arcs.append((True, run))
+        contact = sorted(edges[i][4] for i, _ in ends) == [1, 3, 3]
         nu = 1.0
+        sensitive = False
         for walled, run in arcs:
             for freq in frequencies:
                 for pol, slot in (("TM", 0), ("TE", 1)):
-                    nu = min(nu, _wedge_exponent(
-                        [(w, k_values(m, freq)[slot]) for w, m in run], walled, pol))
+                    sectors_k = [(w, k_values(m, freq)[slot]) for w, m in run]
+                    exponent = _wedge_exponent(sectors_k, walled, pol)
+                    if contact and pol == 'TE':
+                        screen = sheet_junction_nu(1.0 / min(k for _, k in sectors_k))
+                        if min(screen, exponent) < SHEET_JUNCTION_NU_LIMIT:
+                            sensitive = True
+                            exponent = min(exponent, screen)
+                    nu = min(nu, exponent)
         if nu < SHARP_GRADING_MAX_EXPONENT - 1.0e-9:
-            result[key] = (nu, scale)
+            result[key] = (nu, scale, sensitive)
     return result
 
 
@@ -1177,7 +1203,7 @@ def _outgoing(edge, at_start: 'bool') -> 'np.ndarray':
     return (p1 - p0) / length if at_start else (p0 - p1) / length
 
 
-def _grade_primitive_ends(pts, junctions, sharp, wavelength=None):
+def _grade_primitive_ends(pts, junctions, sharp, wavelength=None, contact_coarsening=0):
     """Junction grading plus sharp-vertex grading of one primitive's end panels."""
 
     pts = [np.asarray(point, dtype=float) for point in pts]
@@ -1194,7 +1220,9 @@ def _grade_primitive_ends(pts, junctions, sharp, wavelength=None):
     def levels(junction, vertex, end_panel):
         count = _junction_grading_levels(end_panel, wavelength) if junction else 0
         if vertex is not None:
-            count = max(count, _sharp_grading_levels(vertex[0], end_panel, vertex[1], wavelength))
+            nu, scale, sensitive = vertex
+            count = max(count, _sharp_grading_levels(nu, end_panel, scale, wavelength,
+                                                     sensitive, contact_coarsening))
         return count
     if len(pts) == 2 and (start_j or start_sharp is not None) and (end_j or end_sharp is not None):
         # One panel graded at both ends is halved first, as at junctions; a
@@ -2309,6 +2337,9 @@ def _build_panels(
     from ghost_backend.execution.options import option
     grading = option('mesh_grading', True)
     hp = '_2d_hp_coarsening' in geometry_snapshot
+    contact_coarsening = geometry_snapshot.get('_2d_sheet_contact_coarsening', 0)
+    if contact_coarsening not in (0, 3, 6):
+        raise ValueError('Unsupported sheet contact coarsening.')
     protected = protected_vertices(geometry_snapshot, meters_scale) if hp and grading else set()
     panels: 'List[Panel]' = []
     segments = geometry_snapshot.get("segments", []) or []
@@ -2472,7 +2503,7 @@ def _build_panels(
                     )
                 pts = _discretize_primitive(p0, p1, count)
             if junctions or sharp:
-                pts = _grade_primitive_ends(pts, junctions, sharp, wavelength)
+                pts = _grade_primitive_ends(pts, junctions, sharp, wavelength, contact_coarsening)
                 count = len(pts) - 1
             if len(panels) + count > panel_limit:
                 raise ValueError('Discretization exceeds the configured panel limit.')

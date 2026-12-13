@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 import threading
-from ghost_backend.execution.runtime import dataclass
+from ghost_backend.execution.runtime import ScopedValue, dataclass
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 import numpy as np
@@ -2341,6 +2341,7 @@ def solve_monostatic_rcs_2d_single_polarization(
     mesh_max_index_values: 'List[float]' = []
     mesh_material_flags_used: 'Set[int]' = set()
     panel_count_values: 'List[int]' = []
+    sheet_contacts = []
     surface_wave_sampling = []
     quadrature_qualification = []
     panel_length_min_values: 'List[float]' = []
@@ -2584,6 +2585,9 @@ def solve_monostatic_rcs_2d_single_polarization(
 
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        if resources['formulation'] == 'sheet_dielectric' and pol == 'TE':
+            sheet_contacts.extend(sheet_dielectric.screen_junctions(
+                mesh, coupled_infos, freq_ghz, notices, _CERTIFYING.get()))
         batch_label = "Experimental CPU: solved" if solver_method == EXPERIMENTAL_METHOD else "Solved"
         def batch_progress(completed, total):
             if progress_callback is not None:
@@ -2900,6 +2904,8 @@ def solve_monostatic_rcs_2d_single_polarization(
         "mesh_wavelength_max_m": float(np.max(mesh_wavelength_values)) if mesh_wavelength_values else 0.0,
         "mesh_max_refractive_index": float(np.max(mesh_max_index_values)) if mesh_max_index_values else 1.0,
         "mesh_material_flags": sorted(mesh_material_flags_used),
+        "sheet_dielectric_junctions": sheet_contacts,
+        "junction_limited": any(c['junction_limited'] for c in sheet_contacts),
         "surface_wave_sampling": surface_wave_sampling,
         "quadrature_qualification": quadrature_qualification,
         "polarization_internal": pol,
@@ -3267,6 +3273,9 @@ def _merge_co_polarized_2d_results(
         "thin_layer": {label: channel_metadata[label].get("thin_layer", []) for label in expected_channels},
         "quadrature_qualification": [record for label in expected_channels
                                      for record in channel_metadata[label].get("quadrature_qualification", [])],
+        "sheet_dielectric_junctions": [record for label in expected_channels
+                                       for record in channel_metadata[label].get('sheet_dielectric_junctions', [])],
+        "junction_limited": any(m.get('junction_limited', False) for m in channel_metadata.values()),
         "surface_wave_sampling": [record for label in expected_channels
                                   for record in channel_metadata[label].get('surface_wave_sampling', [])],
         "amplitude_version": RCS_AMPLITUDE_VERSION,
@@ -3461,7 +3470,7 @@ def _merge_frequency_results(results, frequencies):
             return {key: combine([v[key] for v in items if key in v], key)
                     for key in dict.fromkeys(k for v in items for k in v)}
         if all(isinstance(v, bool) for v in items):
-            return all(items)
+            return any(items) if field == 'junction_limited' else all(items)
         if all(isinstance(v, (int, float)) for v in items):
             if '_min' in field or field.startswith('min_'):
                 return _merged_extreme(items, largest=False)
@@ -3679,6 +3688,7 @@ def solve_bistatic_rcs_2d_single_polarization(
     thin_layer_evidence = []
     panel_counts = []
     max_nodes = 0
+    sheet_contacts = []
     surface_wave_sampling = []
     quadrature_qualification = []
     mesh_wavelength_values: 'List[float]' = []
@@ -3781,6 +3791,9 @@ def solve_bistatic_rcs_2d_single_polarization(
         panel_counts.append(len(mesh.elements))
         mesh, coupled_infos, layer = _prepare_formulation_mesh(mesh, coupled_infos, materials, freq_ghz)
         resources = _dense_formulation_resources(mesh, coupled_infos, pol, layer)
+        if resources['formulation'] == 'sheet_dielectric' and pol == 'TE':
+            sheet_contacts.extend(sheet_dielectric.screen_junctions(
+                mesh, coupled_infos, freq_ghz, notices, _CERTIFYING.get()))
         if compressed_enabled():
             # Price the receiver grid before choosing the retained-storage cap, including
             # a possible tile fallback and the thin-layer formulation's live recheck.
@@ -3914,6 +3927,8 @@ def solve_bistatic_rcs_2d_single_polarization(
         "mesh_wavelength_max_m": float(np.max(mesh_wavelength_values)) if mesh_wavelength_values else 0.0,
         "mesh_max_refractive_index": float(np.max(mesh_max_index_values)) if mesh_max_index_values else 1.0,
         "mesh_material_flags": sorted(mesh_material_flags_used),
+        "sheet_dielectric_junctions": sheet_contacts,
+        "junction_limited": any(c['junction_limited'] for c in sheet_contacts),
         "surface_wave_sampling": surface_wave_sampling,
         "quadrature_qualification": quadrature_qualification,
         "residual_norm_max": residual_norm_max,
@@ -4024,6 +4039,10 @@ def solve_bistatic_rcs_2d(
     return merged
 
 
+_CERTIFYING = ScopedValue('ghost_2d_certifying', default=False)
+
+
+@_CERTIFYING.override(True)
 def _run_certified_2d_pair(*args, **kwargs):
     from ghost_backend.execution.options import execution_scope
     if option('mesh_strategy', 'global') == 'adaptive':
@@ -4161,6 +4180,13 @@ def _finish_certified_2d_pair(base_result, fine_result, policy):
     return _certify_2d_results(base_result, fine_result, policy)
 
 
+def _require_resolved_junctions(result):
+    # Refinement of the bulk or an increase in polynomial degree cannot
+    # establish an error bound for a barely resolved contact singularity.
+    if result.get('metadata', {}).get('junction_limited'):
+        raise sheet_dielectric.JunctionLimitedError(sheet_dielectric.JUNCTION_WARNING)
+
+
 def _require_quadrature_qualification(result, phase):
     records = result.get('metadata', {}).get('quadrature_qualification', [])
     if not records or any(not record.get('qualified', False) for record in records):
@@ -4190,8 +4216,10 @@ def _require_surface_wave_sampling(result, phase):
 @timed_stage('mesh_certification')
 def _certify_2d_results(base_result, fine_result, policy):
     from ghost_backend.runs.quality import evaluate_mesh_convergence
+    _require_resolved_junctions(base_result)
     _require_surface_wave_sampling(base_result, 'base')
     _require_quadrature_qualification(base_result, 'base')
+    _require_resolved_junctions(fine_result)
     _require_surface_wave_sampling(fine_result, 'fine')
     _require_quadrature_qualification(fine_result, 'fine')
     base_panel_count = int(

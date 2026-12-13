@@ -8,6 +8,8 @@ an insulating solid both lips see the same interior magnetic trace, so the
 TE jump terminates at zero. A TM current runs parallel to the junction and
 has no such constraint. Neither unknown is a dielectric source density.
 """
+import math
+
 import numpy as np
 
 from ghost_backend.twod.constants import EPS, ETA0
@@ -17,6 +19,74 @@ from ghost_backend.twod.assembly.mass import sparse_mass
 def matches(infos):
     return (bool(infos) and {int(i.seg_type) for i in infos} == {1, 3}
             and all(i.bc_kind == 'transmission' for i in infos))
+
+
+JUNCTION_WARNING = (
+    "TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric "
+    "body. The local singularity can leave a large field error even when two meshes "
+    "agree. Use a specified mesh and check contact refinement independently."
+)
+
+
+class JunctionLimitedError(ValueError):
+    """A specified mesh remains available, but TE cannot be certified."""
+
+    junction_limited = True
+
+
+def screen_junctions(mesh, infos, frequency_ghz, notices, certifying):
+    """Screen actual welded TE contacts, including on ungraded and hp meshes."""
+    from ghost_backend.twod.geometry import SHEET_JUNCTION_NU_LIMIT, _wedge_exponent, sheet_junction_nu
+
+    # The sheet and body have separate unknowns but common geometric keys.
+    # Only unmatched sheet ends survive. Branches are rejected by _components.
+    ends = {}
+    for e in mesh.elements:
+        if e.seg_type == 1:
+            for i in (0, 1):
+                node = mesh.nodes[e.node_ids[i]]
+                if node.key in ends:
+                    del ends[node.key]
+                else:
+                    ends[node.key] = (node.xy, e.tangent if i == 0 else -e.tangent, e.length)
+    if not ends:
+        return []
+    incoming, outgoing = {}, {}
+    for e, info in zip(mesh.elements, infos):
+        if e.seg_type != 3:
+            continue
+        a, b = (mesh.nodes[node].key for node in e.node_ids[:2])
+        if a in ends:
+            outgoing[a] = (e, abs(complex(info.eps_plus)))
+        if b in ends:
+            incoming[b] = e
+
+    records = []
+    for key, (point, tangent, length) in ends.items():
+        if key not in outgoing or key not in incoming:
+            continue
+        after, eps_abs = outgoing[key]
+        before = incoming[key]
+        # The solid is on the left of the internally oriented body. Walk
+        # counterclockwise from the sheet through air, solid, then air.
+        card, start, stop = (math.atan2(t[1], t[0]) for t in
+                             (tangent, after.tangent, -before.tangent))
+        sectors = [((start - card) % math.tau, 1.0),
+                   ((stop - start) % math.tau, 1.0 / max(eps_abs, EPS)),
+                   ((card - stop) % math.tau, 1.0)]
+        normal_nu = sheet_junction_nu(eps_abs)
+        wedge_nu = _wedge_exponent(sectors, True, 'TE')
+        records.append(dict(frequency_ghz=float(frequency_ghz), polarization='TE',
+                            point_m=list(map(float, point)), eps_abs=eps_abs,
+                            normal_nu=normal_nu, wedge_nu=wedge_nu,
+                            junction_limited=min(normal_nu, wedge_nu) < SHEET_JUNCTION_NU_LIMIT,
+                            panel_lengths_m=[float(v) for v in (length, before.length, after.length)]))
+    if any(c['junction_limited'] for c in records):
+        notices.warn_once(JUNCTION_WARNING)
+        if certifying:
+            # Avoid assembling a matrix that could never pass certification.
+            raise JunctionLimitedError(JUNCTION_WARNING)
+    return records
 
 
 def body_nodes(mesh):

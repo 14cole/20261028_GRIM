@@ -145,7 +145,10 @@ def solver_report_text(metadata):
         if values:
             lines.append(f"{title}: {max(values)*scale:.4g}{unit}")
     estimates = measurements(mesh, "estimated_published_complex_max_normalized")
-    if estimates:
+    if metadata.get("junction_limited"):
+        lines.append("TE/VV is junction-limited at a dielectric contact. Mesh changes can "
+                     "understate the field error. Check contact refinement independently.")
+    elif estimates:
         lines.append("Estimated error of the published (fine) result, delta/(r^p-1) with p=1: "
                      f"{max(estimates)*100.:.4g}%")
     waves = [segment for record in metadata.get('surface_wave_sampling', [])

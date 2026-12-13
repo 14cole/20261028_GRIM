@@ -9,7 +9,10 @@ from scipy import special
 
 from ghost_backend.execution.options import execution_scope
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
+from ghost_backend.runs.quality import solver_report_text
 from ghost_backend.twod import solver
+from ghost_backend.twod.formulations.sheet_dielectric import JunctionLimitedError
+from scripts.check_twod_sheet_contact import extrapolate, study
 
 
 EXAMPLE = (Path(__file__).resolve().parents[1] / 'ghost_backend' / 'geometry' /
@@ -83,17 +86,84 @@ class SheetDielectricTests(unittest.TestCase):
         self.assertLess(max(errors[1]), .0022)
 
     def test_bridge_convergence_and_independent_volume_model(self):
-        # Separate Q1 volume discretization with a PML and split TE trace.
-        # Reference spacing 0.8 mm with ten additional local halvings.
-        ref = np.array([[-1.40044436+.65619217j, -1.50627588-1.15373377j, 2.31666953-4.08886088j,
-                         -1.40654533+.60857557j, -1.34683425+.12260541j],
-                        [.24787583+.20974667j, 1.60021973+.23169028j, -2.88047666+3.04553908j,
-                         2.37758222-1.23359775j, 1.25432666-2.14767875j]])
+        # Independent graded Q2 volume FEM with PML and a split TE trace.
+        # Audit 9663e95, ghost-2d-pr48-49-50-review, section 8.
+        ref = np.array([[-1.40047386+.65622264j, -1.50801766-1.15417549j, 2.31354906-4.09129369j,
+                         -1.40657485+.60860689j, -1.34758776+.12228203j],
+                        [.24806973+.21009808j, 1.60038779+.23183032j, -2.88088962+3.04594544j,
+                         2.37783605-1.23356908j, 1.25430565-2.14770898j]])
         trial = [fields(bridge(n))[0] for n in (3, 8, 16)]
         peak = np.max(abs(ref), axis=1)
-        self.assertLess(max(np.max(abs(trial[-1] - ref), axis=1)/peak), .0015)
+        self.assertLess(max(np.max(abs(trial[-1] - ref), axis=1)/peak), .0005)
         self.assertTrue(np.all(np.max(abs(trial[2]-trial[1]), axis=1)
                                < np.max(abs(trial[1]-trial[0]), axis=1)))
+
+    def test_junction_limited_te(self):
+        text = bridge(8).replace('3.4 -0.08', '4 -20')
+        _, meta = fields(text, backend='compressed', bistatic=True)
+        self.assertTrue(meta['junction_limited'])
+        self.assertFalse(meta['mesh_convergence_certified'])
+        self.assertTrue(any('junction-limited' in w for w in meta['warnings']))
+        self.assertIn('junction-limited', solver_report_text(meta))
+        channel = meta['channel_metadata']
+        self.assertFalse(channel['HH']['junction_limited'])
+        self.assertTrue(channel['VV']['junction_limited'])
+        self.assertNotIn('estimated_published_error', channel['VV'])
+        contacts = sorted(meta['sheet_dielectric_junctions'], key=lambda c: c['point_m'][0])
+        self.assertEqual([c['junction_limited'] for c in contacts], [True, False])
+        nu = 2/np.pi * np.arctan(abs(4-20j)**-.5)
+        self.assertAlmostEqual(contacts[0]['normal_nu'], nu)
+        self.assertAlmostEqual(contacts[0]['wedge_nu'], nu)
+        # Even a micron of air breaks the attachment on the left.
+        gap = text.replace(CARD, '-0.044999 0.0 0.055 0.0')
+        _, free = fields(gap)
+        self.assertFalse(free['junction_limited'])
+        self.assertEqual(len(free['sheet_dielectric_junctions']), 1)
+
+    def test_certificate_refuses_unresolved_contact_before_assembly(self):
+        high = bridge(16).replace('3.4 -0.08', '40 0')
+        snapshot = build_geometry_snapshot(*parse_geometry(high))
+        args = (snapshot, [1.], ANGLES)
+        for strategy in ('global', 'local', 'adaptive'):
+            with self.subTest(strategy=strategy), execution_scope(
+                    dict(mesh_strategy=strategy, factorization='dense', mesh_grading=False)):
+                with patch('ghost_backend.twod.formulations.sheet_dielectric.solve',
+                           side_effect=AssertionError('unnecessary matrix assembly')):
+                    with self.assertRaisesRegex(JunctionLimitedError, 'junction-limited'):
+                        solver.solve_monostatic_rcs_2d_certified(*args, geometry_units='meters')
+                    if strategy == 'global':
+                        with self.assertRaises(JunctionLimitedError):
+                            solver.solve_bistatic_rcs_2d_certified(*args, ANGLES, geometry_units='meters')
+        with execution_scope(dict(mesh_strategy='global', factorization='dense', basis_order=1)):
+            result = solver.solve_monostatic_rcs_2d_certified_single_polarization(
+                *args, 'TM', geometry_units='meters')
+        self.assertTrue(result['metadata']['mesh_convergence_certified'])
+
+    def test_contact_study_vs_graded_fem(self):
+        # Same independent Q2 FEM, raw/fem_references.json, case Y.
+        text = bridge(16).replace('3.4 -0.08', '40 0').replace('2.2 -0.18 1.1 -0.015', '2 0 1 0')
+        ref = np.array([-2.35394538+1.09803272j, -1.71409672-1.50717108j, .56292011-3.40586322j,
+                        -2.44133110+.35369164j, -1.83197119+.00499787j])
+        result = study(build_geometry_snapshot(*parse_geometry(text)), 1., ANGLES, 'meters')
+        self.assertFalse(result['mesh_convergence_certified'])
+        errors = []
+        for key in ('coarse', 'middle', 'fine', 'aitken'):
+            field = np.array([complex(*s[key]) for s in result['amplitudes']])
+            errors.append(np.max(abs(field-ref)) / np.max(abs(ref)))
+        self.assertTrue(np.all(np.diff(errors) < 0.))
+        self.assertLess(errors[2], .009)
+        self.assertLess(errors[3], .0012)
+        # The relative floor lies exactly on a binary subdivision here.
+        # Reversing the card must not change the number of halvings.
+        reverse, meta = fields(text.replace(CARD, '0.055 0.0 -0.045 0.0'))
+        self.assertEqual(meta['panel_count'], result['levels'][-1]['panels'])
+        fine = np.array([complex(*s['fine']) for s in result['amplitudes']])
+        np.testing.assert_allclose(reverse[0], fine, rtol=1.e-10, atol=1.e-11)
+
+    def test_aitken_withholds_unstable_estimates(self):
+        estimate, valid = extrapolate([1, 1, 1, 1], [.5, 1, 2, 2], [.25, 1, 3, 3.5])
+        self.assertEqual(list(valid), [True, False, False, False])
+        self.assertAlmostEqual(estimate[0], 0.)
 
     def test_endpoints_direction_and_bistatic(self):
         text = bridge(3)

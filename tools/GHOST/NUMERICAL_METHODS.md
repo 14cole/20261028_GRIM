@@ -81,6 +81,58 @@ nodes. The two backends share coefficient code, so agreement on a fixed
 mesh checks compression. Independent cylindrical modes and mesh refinement
 check the formulation.
 
+#### Checking a sheet contact in TE
+
+At a perpendicular card endpoint on a flat face, the static angular
+problem gives `nu = (2/pi) atan(1/sqrt(eps_r))` for real positive
+permittivity. The TE field error can decay as slowly as `h_min^(2 nu)`,
+where `h_min` is the smallest panel at the contact. Refining the rest of
+the contour can then give a small change between meshes while the contact
+error persists. The usual first-order published-field estimate can be
+optimistic even if the algebraic residual is tiny.
+
+For each welded sheet endpoint on a body, the TE solver evaluates the
+flat-face expression and the angular transmission problem using the actual
+incident panel directions. Both use `|eps_r|`. These are screening values,
+especially for lossy media, corners and oblique contacts. They provide no
+error bound. If either is below 0.25 (flat-face threshold `|eps_r| > 5.8284`),
+a specified-mesh solve reports `junction_limited` and a warning. See
+`sheet_dielectric_junctions` for the frequency, position, permittivity
+magnitude, both exponents and incident panel lengths. A certified TE or
+two-channel request raises `JunctionLimitedError` before assembling that
+system. The TM-only certification tests are unchanged.
+
+On the graded mesh, a sensitive sheet contact uses a lower panel-size
+limit of `max(s / 2^18, 4 nm)`, where `s` is the largest ungraded end
+panel incident there. The 4 nm safety limit keeps subdivisions above the
+1 nm node welding tolerance. The two polarizations share the mesh. Raising
+polynomial degree alone may leave a substantial contact error.
+
+For a diagnostic run from `tools/GHOST`, copy the bridge example to
+`bridge40.geo` and replace its two dielectric rows with `1 40 0 1 0` and
+`2 2 0 1 0`. Run
+
+```text
+python scripts/check_twod_sheet_contact.py bridge40.geo 1 7 46 84 171 217 --units meters
+```
+
+The script solves three monostatic TE systems with fixed bulk sizing,
+removing six, three and zero local halvings at sensitive contacts. It
+checks each arm for an eightfold refinement at each step. For successive
+complex amplitudes `a, b, c` it reports `c - (c-b)^2 / (c-2b+a)` per angle
+only when the last change is above a numerical noise floor and below 90%
+of the preceding change. This Aitken estimate assumes one dominant error
+term. Multiple singularities can violate that assumption. The script
+reports the three raw fields separately and never certifies the estimate.
+Repeat with increased bulk density and compare with an independent
+solution where possible. No extrapolation is applied in normal solves.
+
+A free endpoint separated from the body by a narrow air gap does not
+receive contact grading. In the 1 GHz bridge study, 1–10 micrometre
+gaps produced TE discrepancies around 0.9% of peak against a volume FEM
+solution. Refine the two facing boundaries and test the complex field
+against further refinement. Closing a physical gap changes the model.
+
 ### Excitation and source geometry
 
 For P2 and P3 elements with absolute electrical length and projected phase
