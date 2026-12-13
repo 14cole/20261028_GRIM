@@ -1,0 +1,60 @@
+{
+  "case": "sheet384",
+  "frequency_ghz": 1.0,
+  "threads": 1,
+  "degree": 1,
+  "seconds": 38.02778906099957,
+  "dofs": 8595,
+  "backend": "cpu_hmatrix",
+  "stages": {
+    "operators": 19.090718935009136,
+    "hmatrix_norms": 1.3439959599982103,
+    "hmatrix_validation": 0.33586872999876505,
+    "hmatrix_assembly": 28.011460202000308,
+    "compressed_assembly": 28.063411498998903,
+    "compressed_spool_write": 0.18876536000061606,
+    "factorization": 3.6517861650008854,
+    "condition_estimation": 3.080114586999116,
+    "excitation": 0.10510079700179631,
+    "linear_solve": 1.6631514579985378,
+    "rhs_compression": 1.7107744389995787,
+    "far_field": 0.020399184002599213,
+    "compressed_spool_read": 0.27287279599840986
+  },
+  "condition": 189190.41832371659,
+  "residual": 8.534983097889611e-16,
+  "peak_mib": 427.796875,
+  "experiment": "standard",
+  "sheet_pair": "disk",
+  "sheet_scratch_bytes": 153698288,
+  "inverse_max_rank": 84,
+  "sampling": [
+    {
+      "eta": 2.25,
+      "extended_cluster_limit": 1024,
+      "max_rank": 35,
+      "geometry_queries": 744,
+      "geometry_coefficients": 16943226,
+      "coefficient_fraction": 0.22935295592733712,
+      "shared_query_targets": 2,
+      "interaction_lists": 121,
+      "dense_interaction_lists": 0
+    },
+    {
+      "eta": 2.25,
+      "extended_cluster_limit": 1024,
+      "max_rank": 33,
+      "geometry_queries": 744,
+      "geometry_coefficients": 16943226,
+      "coefficient_fraction": 0.22935295592733712,
+      "shared_query_targets": 2,
+      "interaction_lists": 121,
+      "dense_interaction_lists": 0
+    }
+  ],
+  "operator_bytes_sum": 314851664,
+  "inverse_bytes_sum": 164574888,
+  "direct_svd_lists": 0,
+  "direct_qr_blocks": 128,
+  "sampled_backward_error": 5.327988591741941e-15
+}

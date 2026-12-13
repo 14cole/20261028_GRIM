@@ -1,0 +1,21 @@
+Hosted Windows CI evidence for PRs #54 and #55 -- INSPECTED, NOT EXECUTED by this review.
+Source: GitHub REST API (run metadata) and downloaded job logs, read as untrusted text.
+
+run 49138195101  PR #54 head b8380280  job 151156746253 "windows"            completed/success  "Ran 99 tests ... OK"
+run 49138195122  PR #54 head b8380280  job 151156746492 "audit (weighted)"   completed/success  99 tests; 8 audit cases
+                                       job 151156746452 "audit (contact)"    completed/success  99 tests; 8 audit cases + slabs4 rank check
+                                       job 151156746050 "audit (both)"       completed/success  99 tests; 8 audit cases
+run 49138254521  PR #55 head b396049d  job 151156934336 "windows"            completed/success  "Ran 108 tests ... OK"
+Runner image: Windows Server 2022.
+
+Worst figures read from the audit logs (all-row check against dense LU inside the job):
+  mode      physical BE   equilibrated BE   field error
+  weighted  1.32e-13      2.07e-13          9.09e-11
+  contact   1.64e-13      1.5e-13           5.85e-11     slabs4 inverse rank: standard 151, contact 151
+  both      3.51e-13      2.07e-13          6.97e-11
+These agree with the figures in the Codex handoff (2.07e-13 / 1.64e-13 / 3.51e-13 worst backward error;
+9.09e-11 / 5.85e-11 / 6.97e-11 worst field error; 99 and 108 tests; rank 151 in both modes).
+
+Not covered by the hosted runs: GHOST_HMATRIX_SHEET_PAIR=memory or disk on Windows beyond the unit tests
+(no Windows audit or timing of the shared assembly), scratch-file behaviour on NTFS, and any problem above
+the unit-test sizes.  This review had no Windows or macOS machine.

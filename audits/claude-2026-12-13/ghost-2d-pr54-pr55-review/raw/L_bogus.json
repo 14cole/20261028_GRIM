@@ -1,0 +1,1 @@
+{"root": "WORK/p55/tools/GHOST", "geo": "sc380.geo", "freq": [4.342857], "method": "compressed", "kw": {"pair": "bogus"}, "error": "ValueError: GHOST_HMATRIX_SHEET_PAIR must be separate, memory or disk.", "contact_events": {"middle": [], "strip": []}, "contact_calls": 0, "contact_counts": [], "contact_none_large": [], "peak_mib": 69.09375}

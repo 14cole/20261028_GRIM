@@ -1,0 +1,9 @@
+
+Unaffected formulations: main vs p54 vs p55 field differences
+circ_mag           n=  5760 backend=cpu_hmatrix equil=2.12e-13 field=1.21e-11  p54-main=0.00e+00 p55-main=0.00e+00
+egg_coat           n=  6631 backend=cpu_hmatrix equil=1.21e-12 field=7.60e-10  p54-main=0.00e+00 p55-main=0.00e+00
+egg_tight          n=  6631 backend=cpu_hmatrix equil=1.15e-13 field=6.35e-11  p54-main=0.00e+00 p55-main=   -    
+em_kite_ibc_p1     n=  3518 backend=cpu_hmatrix equil=4.43e-14 field=4.48e-13  p54-main=0.00e+00 p55-main=0.00e+00
+em_kite_pec_p1     n=  3346 backend=cpu_hmatrix equil=4.34e-14 field=4.72e-13  p54-main=0.00e+00 p55-main=0.00e+00
+em_sheet_only_p1   n=  2910 backend=cpu_hmatrix equil=5.55e-14 field=1.02e-12  p54-main=0.00e+00 p55-main=0.00e+00
+em_sheet_pec_p1    n=  3138 backend=cpu_hmatrix equil=4.95e-14 field=7.28e-13  p54-main=0.00e+00 p55-main=0.00e+00

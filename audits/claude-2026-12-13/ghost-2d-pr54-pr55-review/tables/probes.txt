@@ -1,0 +1,84 @@
+D_sc2180_memory            n=8517   backend=cpu_hmatrix  pair=['memory', 'memory']   equil=8.6e-14 phys=2.4e-13 field=7.8e-12 peak=4043
+D_sc2180_separate          n=8517   backend=cpu_hmatrix  pair=[None, None]           equil=1.6e-13 phys=8.7e-13 field=6.0e-11 peak=4027
+D_sc2800_disk              n=10923  backend=cpu_hmatrix  pair=['disk', 'disk']       equil=7.9e-14 phys=1.5e-13 field=7.1e-12 peak=6459 spooled=283MiB
+L_auto_disk                n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=205
+L_auto_memory              n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=204
+L_auto_separate            n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=204
+L_b16_disk                 n=1527   backend=cpu_hmatrix  pair=['disk', 'disk']       vs_sep=2.1e-12 peak=162 spooled=22MiB
+L_b16_memory               n=1527   backend=cpu_hmatrix  pair=['memory', 'memory']   vs_sep=2.1e-12 peak=181
+L_b16_separate             n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=160
+L_bi_disk                  n=1527   backend=cpu_hmatrix  pair=[None, None]           peak=158
+L_bi_memory                n=1527   backend=cpu_hmatrix  pair=[None, None]           peak=161
+L_bi_separate              n=1527   backend=cpu_hmatrix  pair=[None, None]           peak=160
+L_bogus                    n=None   backend=None         pair=None                   peak=69 ERROR=ValueError: GHOST_HMATRIX_SHEET_PAIR must be separate, memory or disk.
+L_corrupt                  n=None   backend=None         pair=None                   peak=162 fault={"mode": "corrupt", "fired": 1, "spools": 1, "files_closed": [true], "left_in_tmpdir": []} ERROR=OSError: TM block checksum mismatch.
+L_corrupt_auto             n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=209 fault={"mode": "corrupt", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+L_interrupt                n=1527   backend=cpu_hmatrix  pair=['disk', 'disk']       vs_sep=2.1e-12 peak=162 spooled=22MiB fault={"mode": "interrupt", "fired": 29, "spools": 1, "files_closed": [true], "left_in_tmpdir": []}
+L_interrupt_auto           n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=194 fault={"mode": "interrupt", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+L_loadmem                  n=None   backend=None         pair=None                   peak=163 fault={"mode": "loadmem", "fired": 1, "spools": 1, "files_closed": [true], "left_in_tmpdir": []} ERROR=MemoryError: injected reload refusal
+L_loadmem_auto             n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=205 fault={"mode": "loadmem", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+L_lowmem_disk              n=1527   backend=cpu_hmatrix  pair=['disk', 'disk']       vs_sep=2.1e-12 peak=161 spooled=22MiB
+L_lowmem_mem               n=1527   backend=cpu_hmatrix  pair=['memory', 'memory']   vs_sep=2.1e-12 peak=181
+L_lowmem_sep               n=1527   backend=cpu_hmatrix  pair=[None, None]           peak=159
+L_nospace                  n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=160 fault={"mode": "nospace", "fired": 1, "files_closed": [], "left_in_tmpdir": []} WARN=Separate sheet assembly because TM scratch is unavailable ([Errno 28] No space left on device (injected)).
+L_nospace_auto             n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=195 fault={"mode": "nospace", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+L_notmp                    n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=159 WARN=Separate sheet assembly because TM scratch is unavailable (Temporary directory is not available on this host: 
+L_ref_mem                  n=1527   backend=cpu_hmatrix  pair=['memory', 'memory']   vs_sep=2.1e-12 peak=181
+L_ref_sep                  n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=159
+L_shm                      n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=159 WARN=Separate sheet assembly because TM scratch is unavailable (scratch is RAM-backed or its backing filesystem is 
+L_sweep_disk               n=1527   backend=cpu_hmatrix  pair=['disk', 'disk', 'disk', 'disk'] peak=167 spooled=45MiB
+L_sweep_memory             n=1527   backend=cpu_hmatrix  pair=['memory', 'memory', 'memory', 'memory'] peak=187
+L_sweep_separate           n=1527   backend=cpu_hmatrix  pair=[None, None, None, None] peak=161
+L_thr4_disk                n=1527   backend=cpu_hmatrix  pair=['disk', 'disk']       vs_sep=2.1e-12 peak=225 spooled=22MiB
+L_thr4_memory              n=1527   backend=cpu_hmatrix  pair=['memory', 'memory']   vs_sep=2.1e-12 peak=226
+L_thr4_separate            n=1527   backend=cpu_hmatrix  pair=[None, None]           vs_sep=0.0e+00 peak=237
+L_truncate                 n=None   backend=None         pair=None                   peak=163 fault={"mode": "truncate", "fired": 1, "spools": 1, "files_closed": [true], "left_in_tmpdir": []} ERROR=OSError: Truncated TM block.
+L_truncate_auto            n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=209 fault={"mode": "truncate", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+L_writefail                n=1527   backend=cpu_hmatrix  pair=['disk', 'disk']       vs_sep=2.1e-12 peak=163 spooled=22MiB fault={"mode": "writefail", "fired": 29, "spools": 1, "files_closed": [true], "left_in_tmpdir": []}
+L_writefail_auto           n=1527   backend=cpu          pair=None                   vs_sep=4.7e-12 peak=205 fault={"mode": "writefail", "fired": 0, "files_closed": [], "left_in_tmpdir": []}
+M_auto_nan                 n=1571   backend=cpu          pair=None                   peak=201
+M_auto_nocorr              n=1571   backend=cpu          pair=None                   peak=201
+M_auto_wrongsign           n=1571   backend=cpu          pair=None                   peak=200
+M_cbase_main_both          n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=5.5e-12 phys=1.1e-14 field=6.3e-09 peak=1143
+M_cbase_main_contact       n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=5.5e-12 phys=4.8e-14 field=6.4e-09 peak=1142
+M_cbase_main_weighted      n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=5.5e-12 phys=1.1e-14 field=6.3e-09 peak=1142
+M_cbase_p54_both           n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=6.1e-14 phys=1.1e-14 field=5.8e-11 corrected=24 before=5.5e-12 peak=1144
+M_cbase_p54_contact        n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-13 phys=4.8e-14 field=1.8e-10 corrected=24 before=5.5e-12 peak=1142
+M_cbase_p54_weighted       n=4190   backend=cpu_hmatrix  pair=[None, None]           equil=6.1e-14 phys=1.1e-14 field=5.8e-11 corrected=24 before=5.5e-12 peak=1144
+M_dense                    n=1571   backend=cpu          pair=None                   peak=200
+M_sheet40_main_bi          n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-11 phys=1.2e-14 field=1.5e-09 peak=287
+M_sheet40_main_both        n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-11 phys=1.1e-14 field=2.0e-09 peak=302
+M_sheet40_main_contact     n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-11 phys=1.4e-14 field=2.0e-09 peak=302
+M_sheet40_main_p2          n=3141   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-13 phys=1.0e-13 field=8.6e-11 peak=756
+M_sheet40_main_p3          n=4711   backend=mixed        pair=[None, None]           equil=4.0e-12 phys=3.9e-13 field=6.7e-09 peak=1592 WARN=GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: 
+M_sheet40_main_weighted    n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-11 phys=1.1e-14 field=2.0e-09 peak=302
+M_sheet40_p54_bi           n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=3.5e-14 phys=1.2e-14 field=8.3e-12 corrected=12 before=1.1e-11 peak=287
+M_sheet40_p54_both         n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.9e-14 phys=1.1e-14 field=6.3e-12 corrected=72 before=1.1e-11 peak=296
+M_sheet40_p54_contact      n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=3.5e-14 phys=1.4e-14 field=1.3e-11 corrected=72 before=1.1e-11 peak=295
+M_sheet40_p54_p2           n=3141   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-13 phys=1.0e-13 field=8.6e-11 peak=756
+M_sheet40_p54_p3           n=4711   backend=mixed        pair=[None, None]           equil=2.9e-14 phys=3.9e-13 field=5.6e-11 corrected=24 before=4.0e-12 peak=1591 WARN=GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: 
+M_sheet40_p54_weighted     n=1571   backend=cpu_hmatrix  pair=[None, None]           equil=1.9e-14 phys=1.1e-14 field=6.3e-12 corrected=72 before=1.1e-11 peak=301
+M_sheet40_p55disk_p2       n=3141   backend=cpu_hmatrix  pair=['disk', 'disk']       equil=1.0e-13 phys=1.0e-13 field=7.2e-11 peak=755 spooled=53MiB
+M_sheet40_p55disk_p3       n=4711   backend=cpu_compressed pair=[None, None]           equil=2.0e-12 phys=3.9e-13 field=2.2e-09 peak=1848 WARN=GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected:  | GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: 
+M_sheet40_p55memory_p2     n=3141   backend=cpu_hmatrix  pair=['memory', 'memory']   equil=1.0e-13 phys=1.0e-13 field=7.2e-11 peak=761
+M_sheet40_p55memory_p3     n=4711   backend=cpu_compressed pair=[None, None]           equil=2.0e-12 phys=3.9e-13 field=2.2e-09 peak=1849 WARN=GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected:  | GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: 
+M_sheet40_p55separate_p2   n=3141   backend=cpu_hmatrix  pair=[None, None]           equil=1.1e-13 phys=1.0e-13 field=8.6e-11 peak=755
+M_sheet40_p55separate_p3   n=4711   backend=mixed        pair=[None, None]           equil=2.9e-14 phys=3.9e-13 field=5.6e-11 corrected=24 before=4.0e-12 peak=1591 WARN=GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: 
+pc_bridge60                n=4473   backend=cpu_hmatrix  pair=['memory', 'memory']   peak=449 paircheck={"queries": 379, "entries": 18131664, "max_abs": 0.0, "max_rel": 0.0, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_base                  n=4190   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=5.4e-12 peak=305 paircheck={"queries": 357, "entries": 15938938, "max_abs": 9.7e-19, "max_rel": 2.1e-16, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_gap                   n=3950   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=1.2e-12 peak=305 paircheck={"queries": 256, "entries": 17303854, "max_abs": 1.7e-18, "max_rel": 9.7e-18, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_hi                    n=4185   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=4.3e-12 peak=309 paircheck={"queries": 365, "entries": 16236186, "max_abs": 9.7e-19, "max_rel": 1.6e-16, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_lossy                 n=4198   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=5.1e-12 peak=305 paircheck={"queries": 378, "entries": 16735390, "max_abs": 2.2e-18, "max_rel": 3.1e-16, "shuffled": 40, "shuffled_max_abs": 6.5e-19}
+pc_c_mag                   n=4182   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=1.1e-12 peak=306 paircheck={"queries": 371, "entries": 16040662, "max_abs": 2.2e-18, "max_rel": 2.1e-16, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_rev                   n=4190   backend=cpu_hmatrix  pair=['memory', 'memory']   peak=306 paircheck={"queries": 357, "entries": 15937670, "max_abs": 1.8e-18, "max_rel": 3.2e-16, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_c_two                   n=3263   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=4.6e-11 peak=279 paircheck={"queries": 162, "entries": 12037592, "max_abs": 4.4e-18, "max_rel": 2e-16, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_r_cardface              n=5678   backend=cpu_hmatrix  pair=['memory', 'memory']   peak=453 paircheck={"queries": 367, "entries": 25823486, "max_abs": 0.0, "max_rel": 0.0, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_sheet40                 n=1571   backend=cpu_hmatrix  pair=['memory', 'memory']   corrected=12 before=1.1e-11 peak=183 paircheck={"queries": 76, "entries": 4737158, "max_abs": 0.0, "max_rel": 0.0, "shuffled": 40, "shuffled_max_abs": 0.0}
+pc_tilted60                n=4473   backend=cpu_hmatrix  pair=['memory', 'memory']   peak=369 paircheck={"queries": 369, "entries": 19199594, "max_abs": 0.0, "max_rel": 0.0, "shuffled": 40, "shuffled_max_abs": 0.0}
+thr4 memory-vs-separate 2.1e-12 disk-vs-memory 0.0e+00
+b16 memory-vs-separate 2.1e-12 disk-vs-memory 0.0e+00
+bi memory-vs-separate 0.0e+00 disk-vs-memory 0.0e+00
+sweep memory-vs-separate 2.9e-12 disk-vs-memory 0.0e+00
+auto memory-vs-separate 0.0e+00 disk-vs-memory 0.0e+00
+P2 memory-vs-separate 2.1e-11 disk-vs-memory 0.0e+00
+P3 memory-vs-separate 9.6e-10 disk-vs-memory 0.0e+00
