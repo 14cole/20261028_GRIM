@@ -127,11 +127,26 @@ reports the three raw fields separately and never certifies the estimate.
 Repeat with increased bulk density and compare with an independent
 solution where possible. No extrapolation is applied in normal solves.
 
-A free endpoint separated from the body by a narrow air gap does not
-receive contact grading. In the 1 GHz bridge study, 1–10 micrometre
-gaps produced TE discrepancies around 0.9% of peak against a volume FEM
-solution. Refine the two facing boundaries and test the complex field
-against further refinement. Closing a physical gap changes the model.
+A free sheet end remains electrically separate across an air gap. For
+each frequency the TE solver checks the distance to the nearest TYPE 3
+panel with flat-face `nu < 0.25`, including panel interiors and corners.
+Within one fiftieth of the free-space wavelength, the solver flags the
+end as junction-limited and refuses TE and paired certification. This is
+a conservative proximity screen, independent of local mesh grading. It
+does not imply convergence outside that distance. Specified-mesh runs
+remain available. Their `sheet_dielectric_junctions` entries distinguish
+`kind=air_gap` from `kind=welded` and report the measured gap, screening
+distance and closest point in metres for a gap. The normal exponent is
+a material screen only. There is no welded wedge exponent for a gap.
+
+In the 1 GHz bridge comparison against an independent volume FEM solution,
+the roughly 0.9% peak-normalized TE discrepancy for 1–10 micrometre gaps
+applied to the low-contrast example (`eps_r = 3.4 - 0.08j`). For a real
+relative permittivity of 40, discrepancies reached about 5% at 10
+micrometres and 6.75% at 1 micrometre in the independent review. These
+are case-specific measurements. Preserve the physical gap, refine both
+facing boundaries and compare complex fields across refinements. The
+welded-contact grading and extrapolation study do not apply to gaps.
 
 ### Excitation and source geometry
 

@@ -4184,7 +4184,8 @@ def _require_resolved_junctions(result):
     # Refinement of the bulk or an increase in polynomial degree cannot
     # establish an error bound for a barely resolved contact singularity.
     if result.get('metadata', {}).get('junction_limited'):
-        raise sheet_dielectric.JunctionLimitedError(sheet_dielectric.JUNCTION_WARNING)
+        raise sheet_dielectric.junction_error(
+            result['metadata'].get('sheet_dielectric_junctions', []))
 
 
 def _require_quadrature_qualification(result, phase):

@@ -117,8 +117,59 @@ class SheetDielectricTests(unittest.TestCase):
         # Even a micron of air breaks the attachment on the left.
         gap = text.replace(CARD, '-0.044999 0.0 0.055 0.0')
         _, free = fields(gap)
-        self.assertFalse(free['junction_limited'])
-        self.assertEqual(len(free['sheet_dielectric_junctions']), 1)
+        self.assertTrue(free['junction_limited'])
+        records = {c['kind']: c for c in free['sheet_dielectric_junctions']}
+        self.assertFalse(records['welded']['junction_limited'])
+        self.assertAlmostEqual(records['air_gap']['gap_m'], 1.e-6, places=13)
+        self.assertNotIn('wedge_nu', records['air_gap'])
+        self.assertIn('air gap', solver_report_text(free))
+
+    def test_high_contrast_gap_refuses_te_and_pair_only(self):
+        text = bridge(16).replace('3.4 -0.08', '40 0').replace(CARD, '-0.04499 0.0 0.055 0.0')
+        snapshot = build_geometry_snapshot(*parse_geometry(text))
+        args = (snapshot, [1.], ANGLES)
+        for strategy in ('global', 'local', 'adaptive'):
+            with self.subTest(strategy=strategy), execution_scope(
+                    dict(mesh_strategy=strategy, mesh_grading=False,
+                         factorization='dense' if strategy == 'global' else 'compressed')):
+                with patch('ghost_backend.twod.formulations.sheet_dielectric.solve',
+                           side_effect=AssertionError('unnecessary matrix assembly')):
+                    with self.assertRaisesRegex(JunctionLimitedError, '1 GHz.*air gap'):
+                        solver.solve_monostatic_rcs_2d_certified_single_polarization(
+                            *args, 'TE', geometry_units='meters')
+                    with self.assertRaises(JunctionLimitedError):
+                        solver.solve_monostatic_rcs_2d_certified(*args, geometry_units='meters')
+                    if strategy == 'global':
+                        with self.assertRaises(JunctionLimitedError):
+                            solver.solve_bistatic_rcs_2d_certified(*args, ANGLES, geometry_units='meters')
+        with execution_scope(dict(mesh_strategy='global', factorization='dense')):
+            tm = solver.solve_monostatic_rcs_2d_certified_single_polarization(
+                *args, 'TM', geometry_units='meters')
+        self.assertTrue(tm['metadata']['mesh_convergence_certified'])
+        with self.assertRaisesRegex(ValueError, 'air gap'):
+            study(snapshot, 1., ANGLES, 'meters')
+
+    def test_gap_screen_projects_onto_face_and_tracks_wavelength(self):
+        # No vertex at the projection. The 7 mm gap is within lambda/50
+        # at 0.8 GHz and outside it at 1 GHz.
+        text = bridge(8).replace(CARD, '-0.038 0.01234 0.055 0.0')
+        _, low = fields(text, frequency=.8)
+        self.assertFalse(low['junction_limited'])
+        high = text.replace('3.4 -0.08', '12 0')
+        _, far = fields(high)
+        self.assertFalse(far['junction_limited'])
+        _, near = fields(high, 'compressed', frequency=.8)
+        self.assertTrue(near['junction_limited'])
+        self.assertFalse(near['channel_metadata']['HH']['junction_limited'])
+        record, = [c for c in near['sheet_dielectric_junctions'] if c['kind'] == 'air_gap']
+        self.assertAlmostEqual(record['gap_m'], .007, places=13)
+        self.assertAlmostEqual(record['screen_distance_m'], 299792458./(.8e9*50))
+        np.testing.assert_allclose(record['nearest_point_m'], [-.045, .01234], atol=1.e-14)
+        snapshot = build_geometry_snapshot(*parse_geometry(high))
+        with execution_scope(dict(mesh_strategy='global', factorization='dense')):
+            with self.assertRaisesRegex(JunctionLimitedError, r'0\.8 GHz.*air gap'):
+                solver.solve_monostatic_rcs_2d_certified(
+                    snapshot, [1., .8], ANGLES, geometry_units='meters')
 
     def test_certificate_refuses_unresolved_contact_before_assembly(self):
         high = bridge(16).replace('3.4 -0.08', '40 0')

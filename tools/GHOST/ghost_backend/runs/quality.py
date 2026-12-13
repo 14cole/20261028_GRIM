@@ -146,8 +146,8 @@ def solver_report_text(metadata):
             lines.append(f"{title}: {max(values)*scale:.4g}{unit}")
     estimates = measurements(mesh, "estimated_published_complex_max_normalized")
     if metadata.get("junction_limited"):
-        lines.append("TE/VV is junction-limited at a dielectric contact. Mesh changes can "
-                     "understate the field error. Check contact refinement independently.")
+        from ghost_backend.twod.formulations.sheet_dielectric import junction_warning
+        lines.append(junction_warning(metadata.get('sheet_dielectric_junctions', [])))
     elif estimates:
         lines.append("Estimated error of the published (fine) result, delta/(r^p-1) with p=1: "
                      f"{max(estimates)*100.:.4g}%")
