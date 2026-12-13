@@ -4,6 +4,8 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 dense --save dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
+  python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
+  python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
   python scripts/benchmark_twod_asymmetric.py blob34 compressed --save blob34.npz
 
@@ -33,6 +35,11 @@ from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
 CASES = {
+    'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
+    'bridge600': ('scripts/benchmark_geometries/bridge600.geo', 1., 'meters'),
+    'tilted60': ('scripts/benchmark_geometries/tilted60.geo', 1., 'meters'),
+    'bodies600': ('scripts/benchmark_geometries/bodies600.geo', 1., 'meters'),
+    'bodies100mm': ('scripts/benchmark_geometries/bodies100mm.geo', 1., 'meters'),
     'blob3': (None, 3., 'meters'),
     'blob34': (None, 34., 'meters'),
     'blob47': (None, 47., 'meters'),
@@ -126,6 +133,8 @@ def run(case, method, threads=1, degree=1):
             raise RuntimeError('Large geometry regression needs at least 20,000 unknowns.')
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
+        report['experiment'] = factors[0]['compressed']['experiment']
+        report['inverse_max_rank'] = max(p['max_rank'] for f in factors for p in f['preconditioners'])
         report['sampling'] = [
             {key: f['compressed'][key] for key in
              ('eta', 'extended_cluster_limit', 'max_rank',
@@ -177,6 +186,7 @@ def audit(case, threads=1, degree=1):
     if len(checks) != len(batches) or sum(item['columns'] for item in checks) != len(fields):
         raise RuntimeError('Incomplete all-row audit.')
     return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
+                experiment=report['experiment'], inverse_max_rank=report['inverse_max_rank'],
                 relative_peak_error=compare(fields, reference))
 
 
@@ -188,7 +198,13 @@ def main():
     parser.add_argument('--degree', type=int, choices=(1, 2, 3), default=1)
     parser.add_argument('--save', type=Path)
     parser.add_argument('--reference', type=Path)
+    parser.add_argument('--experiment', choices=('standard', 'contact', 'weighted', 'both'),
+                        help='override GHOST_HMATRIX_EXPERIMENT for this process')
     args = parser.parse_args()
+    if args.experiment:
+        if args.method == 'dense':
+            parser.error('the experiment only applies to H-matrix assembly')
+        os.environ['GHOST_HMATRIX_EXPERIMENT'] = args.experiment
     if args.method == 'audit':
         if args.save or args.reference:
             parser.error('audit runs both methods in memory')
