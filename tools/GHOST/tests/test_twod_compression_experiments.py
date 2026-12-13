@@ -69,3 +69,69 @@ class ContactOrderingTests(unittest.TestCase):
         with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='typo'):
             with self.assertRaisesRegex(ValueError, 'GHOST_HMATRIX_EXPERIMENT'):
                 hm.ClusterTree(np.zeros((4, 2)), np.zeros(4), 2)
+
+
+class MatrixOracle:
+    def __init__(self, matrix):
+        self.matrix = matrix
+        self.n = len(matrix)
+
+    def get_with_error(self, rows, columns):
+        block = self.matrix[np.ix_(rows, columns)]
+        return block, np.zeros(block.shape)
+
+
+class AdaptiveFitTests(unittest.TestCase):
+    def test_weight_bounds_and_unit_invariance(self):
+        peaks = np.array([1., .25, 1/16, 1/256, 1.e-8, 0.])
+        for scale in (1.e-100, 1., 1.e100):
+            np.testing.assert_allclose(hm._fit_multiplier(peaks*scale), [1., 1., 2., 8., 8., 8.])
+        np.testing.assert_array_equal(hm._fit_multiplier(np.zeros(3)), np.ones(3))
+
+    def test_weak_equation_and_weak_source(self):
+        # This direct SVD would lose the weak off-diagonal direction at
+        # the standard truncation threshold. Exercise both orientations.
+        n = 128
+        x = np.r_[np.linspace(0., .1, n//2), np.linspace(1., 1.1, n//2)]
+        xy = np.column_stack([x, np.zeros(n)])
+        matrix = np.diag(np.where(np.arange(n) % 2 == 0, 1., 1.e-4)).astype(complex)
+        matrix[3, -3] = 2.e-13 + 1.e-13j
+        matrix[4, -1] = 1.e-3
+        matrix[-4, 2] = -.01j
+        ids = np.arange(n)
+        for values in (matrix, matrix.T):
+            with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='weighted'):
+                h = hm.HMatrixOperator(MatrixOracle(values), xy, leaf=64)
+            self.assertTrue(h.direct_svd_lists)
+            self.assertEqual(h.tolerance, hm.TOLERANCE)
+            np.testing.assert_allclose(h.get(ids, ids), values, atol=1.e-15, rtol=1.e-13)
+            np.testing.assert_array_equal(h.compression_rows, np.ones(n))
+            np.testing.assert_array_equal(h.compression_columns, np.ones(n))
+
+    def test_cross_fit_recovers_physical_coefficients(self):
+        n = 384
+        ids = np.arange(n)
+        xy = np.column_stack([np.r_[np.linspace(0., .1, n//2),
+                                    np.linspace(1., 1.1, n//2)], np.zeros(n)])
+        amp = np.where(ids % 3, 1., .001)
+        values = np.outer(amp * np.exp(.3j*ids), amp[::-1]) + np.diag(amp*amp[::-1])
+        rng = np.random.default_rng(43)
+        rhs = rng.normal(size=(n, 3)) + 1j*rng.normal(size=(n, 3))
+        for mode in ('standard', 'both'):
+            with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT=mode), patch.object(
+                    hm, 'DENSE_LIST_ENTRIES', 0):
+                h = hm.HMatrixOperator(MatrixOracle(values), xy, leaf=n//2)
+            self.assertTrue(h.far)
+            self.assertEqual(h.direct_svd_lists, 0)
+            self.assertEqual(h.evidence['experiment'], mode)
+            np.testing.assert_allclose(h @ rhs, values @ rhs, atol=1.e-11, rtol=1.e-12)
+
+    def test_forecast_includes_scan_workspace(self):
+        x = np.r_[np.linspace(0., .1, 64), np.linspace(1., 1.1, 64)]
+        xy = np.column_stack([x, np.zeros(len(x))])
+        with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='standard'):
+            standard = hm.forecast_storage(xy, None, 1., leaf=64)
+        with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='weighted'):
+            weighted = hm.forecast_storage(xy, None, 1., leaf=64)
+        self.assertGreater(weighted['assembly_workspace_bytes'], standard['assembly_workspace_bytes'])
+        self.assertEqual(weighted['operator_bytes'], standard['operator_bytes'])
