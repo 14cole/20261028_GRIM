@@ -85,6 +85,14 @@ def spatial_order(coordinates, ids, leaf=128):
     axis = int(np.argmax(np.ptp(coordinates[ids], axis=0)))
     ids = ids[np.argsort(coordinates[ids, axis], kind='mergesort')]
     mid = len(ids)//2
+    # A flat face can place hundreds of unknowns on the median. Stable
+    # input order can then split the two densities at every physical node.
+    # Order only the straddling tie by the other coordinate. Keep equal
+    # points stable and preserve the exact half sizes used by both trees.
+    if coordinates.shape[1] == 2 and coordinates[ids[mid-1], axis] == coordinates[ids[mid], axis]:
+        tied = np.flatnonzero(coordinates[ids, axis] == coordinates[ids[mid], axis])
+        along = np.argsort(coordinates[ids[tied], 1-axis], kind='stable')
+        ids[tied] = ids[tied[along]]
     return np.r_[spatial_order(coordinates, ids[:mid], leaf),
                  spatial_order(coordinates, ids[mid:], leaf)]
 

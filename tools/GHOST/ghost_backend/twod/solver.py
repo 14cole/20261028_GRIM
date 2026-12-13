@@ -877,6 +877,20 @@ def _rcs_db_from_sigma(
     return np.asarray(10.0 * np.log10(np.maximum(sigma, floor_eval)), dtype=float)
 
 
+def _report_compression_checks(metadata):
+    """Expose checked rows and performance changes outside the numerical gate."""
+    for factor in metadata['compressed_factors']:
+        operator = factor.get('compressed', {})
+        reason = operator.get('hmatrix_fallback')
+        if reason:
+            note = 'Tiled compression selected after hierarchical assessment. ' + str(reason)
+            if note not in metadata['information']:
+                metadata['information'].append(note)
+        if operator.get('operator') == 'hmatrix':
+            factor['backward_error_scope'] = 'retained operator and exact sample rows'
+            factor['exact_sample_row_limit'] = 1e-12
+
+
 class _SolveNotices:
     """Warnings and information raised by one scalar solve.
 
@@ -2108,12 +2122,11 @@ def _dense_formulation_resources(
         system_dofs = nnodes
         operator_matrices = 1
         # Report the change in formulation on the candidate mesh before
-        # automatic ranking. Only the eligible dense P1 system adds the
-        # combined potential, scattered directly into the owned matrix.
+        # automatic ranking. Both backends use the same P1 eligibility.
         if not sample_compression:
             from ghost_backend.twod.formulations.sheet import pec_combination
-            storage['conductor_resonance_protection'] = dict(
-                dense=pec_combination(mesh, infos, pol) is not None, compressed=False)
+            protected = pec_combination(mesh, infos, pol) is not None
+            storage['conductor_resonance_protection'] = dict(dense=protected, compressed=protected)
         storage.update(assembly_operator_entries=0, assembly_direct_destinations=True,
                        assembly_observer_order=obs_order, assembly_source_order=src_order)
     elif robin_layout is not None:
@@ -2728,7 +2741,7 @@ def solve_monostatic_rcs_2d_single_polarization(
             if not protected:
                 notices.warn_once(
                     "Sheet+PEC scene: the conductor uses a single-potential representation "
-                    "(open TYPE 2 contour, polynomial basis or compressed factorization), "
+                    "(open or inconsistently oriented TYPE 2 contour, or polynomial basis), "
                     "which is not protected against fictitious interior resonances of "
                     "closed conductors. Near such a frequency the condition estimate "
                     "rises sharply; confirm with a neighbouring frequency."
@@ -2977,7 +2990,9 @@ def solve_monostatic_rcs_2d_single_polarization(
         **_dense_backend_summary(),
     }
 
-    if metadata.get('compressed_factors'):metadata['solver_method']='compressed_cpu'
+    if metadata.get('compressed_factors'):
+        metadata['solver_method'] = 'compressed_cpu'
+        _report_compression_checks(metadata)
     metadata["amplitude_version"] = RCS_AMPLITUDE_VERSION
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate
@@ -3771,10 +3786,11 @@ def solve_bistatic_rcs_2d_single_polarization(
         use_sheet = _is_all_sheet(coupled_infos)
         use_mixed_sheet = _is_sheet_plus_pec(coupled_infos)
         if use_mixed_sheet:
-            if compressed_enabled():
+            from ghost_backend.twod.formulations.sheet import pec_combination
+            if compressed_enabled() and pec_combination(mesh, coupled_infos, pol) is None:
                 raise ValueError(
-                    "Compressed bistatic assembly does not implement the combined sheet and PEC "
-                    "formulation. Select Dense and P1.")
+                    "Compressed bistatic sheet and PEC scenes require closed, consistently "
+                    "oriented P1 conductors.")
             if len(mesh.elements[0].node_ids) > 2:
                 raise ValueError(
                     "Bistatic scenes combining a TYPE 1 sheet and a TYPE 2 PEC conductor "
@@ -3953,7 +3969,9 @@ def solve_bistatic_rcs_2d_single_polarization(
         "preflight": dict(preflight_report),
         **_dense_backend_summary(),
     }
-    if metadata.get('compressed_factors'):metadata['solver_method']='compressed_cpu'
+    if metadata.get('compressed_factors'):
+        metadata['solver_method'] = 'compressed_cpu'
+        _report_compression_checks(metadata)
     metadata["amplitude_version"] = RCS_AMPLITUDE_VERSION
     quality_gate = evaluate_quality_gate(metadata, thresholds=quality_thresholds)
     metadata["quality_gate"] = quality_gate

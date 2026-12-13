@@ -27,6 +27,57 @@ def random_matrix(rng, rows, cols):
 
 
 class AssemblyChecks(unittest.TestCase):
+    def test_two_rectangles_keep_densities_local_at_every_level(self):
+        # Two independent TYPE 3 contours, with exterior and interior IDs
+        # assigned in separate ranges. No sheet or reflection is needed.
+        def rectangle(x0, x1, y0, y1):
+            vertices = np.array([[x0, y0], [x0, y1], [x1, y1], [x1, y0]])
+            return np.vstack([np.linspace(p, q, 260, endpoint=False)
+                              for p, q in zip(vertices, np.roll(vertices, -1, axis=0))])
+
+        points = np.vstack([rectangle(-120, -45, -22, 32), rectangle(55, 115, -25, 28)])
+        xy = np.tile(points, (2, 1))
+        tree = hm.ClusterTree(xy, np.zeros(len(xy)), hm.leaf_size(xy))
+        for i, left in enumerate(tree.left):
+            if left < 0:
+                continue
+            start, cut, stop = tree.start[i], tree.stop[left], tree.stop[i]
+            a = tree.order[start:cut] % len(points)
+            b = tree.order[cut:stop] % len(points)
+            # The exact midpoint may fall inside one coincident pair.
+            self.assertLessEqual(len(np.intersect1d(a, b)), 1)
+
+    def test_flat_face_bisection_keeps_coincident_densities_together(self):
+        # At a sheet/dielectric junction both body densities share each
+        # boundary point, but their global IDs occur in separate ranges.
+        # This split has the dimensions of the 1 GHz bridge's failing node.
+        from ghost_backend.linalg.hierarchical import spatial_order
+        boundary = np.column_stack((np.zeros(400), np.linspace(-1., 1., 400)))
+        side = np.column_stack((np.full(147, 2.), np.linspace(-1., 1., 147)))
+        xy = np.vstack((-side, boundary, boundary, side))
+        ids = np.arange(len(xy))
+        for coords in (xy, xy[:, ::-1]):
+            tree = hm.ClusterTree(coords, np.zeros(len(ids)), 128)
+            np.testing.assert_array_equal(tree.order, spatial_order(coords, ids))
+            np.testing.assert_array_equal(np.sort(tree.order), ids)
+            self.assertEqual(tree.size(tree.left[0]), 547)
+            left = tree.position < 547
+            np.testing.assert_array_equal(left[147:547], left[547:947])
+            self.assertTrue(left[147:347].all())
+            self.assertFalse(left[347:547].any())
+
+    def test_median_ties_preserve_balance_and_stable_exact_duplicates(self):
+        from ghost_backend.linalg.hierarchical import spatial_order
+        xy = np.array([[-5., 0.], [0., 1.], [0., -1.], [0., 1.],
+                       [0., -1.], [0., 0.], [5., 0.]])
+        # One split, two coincident pairs and an odd number of nodes.
+        ids = np.arange(len(xy))
+        np.testing.assert_array_equal(spatial_order(xy, ids, 4), [0, 2, 4, 5, 1, 3, 6])
+        # Ties wholly to one side of the cut keep their input order.
+        xy[1:5, 0] = [-1., -1., 1., 1.]
+        np.testing.assert_array_equal(spatial_order(xy, ids, 4), [0, 1, 2, 5, 3, 4, 6])
+        np.testing.assert_array_equal(ids, np.arange(len(xy)))
+
     def test_separation_includes_panel_support(self):
         def pair(gap):
             # Each padded box has diameter sqrt(5) and panel length .5.

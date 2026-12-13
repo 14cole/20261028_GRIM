@@ -1061,15 +1061,34 @@ def build_pair(oracle, coordinates, radius=None, **options):
     return targets
 
 
+def fit_tolerance(oracle):
+    """Optional tighter fit for a conductor inside a material region."""
+    from ghost_backend.execution.options import environment_value
+    mode = environment_value('GHOST_HMATRIX_COATING_ACCURACY', 'standard').strip().lower()
+    if mode in ('', 'standard'):
+        return TOLERANCE
+    if mode != 'tight':
+        raise ValueError('GHOST_HMATRIX_COATING_ACCURACY must be standard or tight.')
+    layout = getattr(oracle, 'layout', None)
+    if layout:
+        for interface in layout['ifaces']:
+            low, high = sorted((interface['r_m'], interface['r_p']))
+            if low < 0 < high and not layout['region_props'][high]['has_incident']:
+                return min(1e-13, TOLERANCE)
+    return TOLERANCE
+
+
 class HMatrixOperator:
     """Hierarchical operator with the compressed backend's operator interface."""
     compressed_operator = True
 
-    def __init__(self, oracle, coordinates, radius=None, leaf=None, eta=ETA, tolerance=TOLERANCE,
+    def __init__(self, oracle, coordinates, radius=None, leaf=None, eta=ETA, tolerance=None,
                  budget=512*1024**2, checkpoint=None, seed=20261017, assemble=True, ledger=None):
         coordinates = np.asarray(coordinates, float)
         if oracle.n <= 0 or coordinates.ndim != 2 or coordinates.shape[0] != oracle.n or not np.all(np.isfinite(coordinates)):
             raise ValueError('Coordinates must be finite and match the nonempty system.')
+        if tolerance is None:
+            tolerance = fit_tolerance(oracle)
         if not np.isfinite(tolerance) or not 0 < tolerance < 1 or not np.isfinite(budget) or budget <= 0:
             raise ValueError('Invalid tolerance or storage budget.')
         self.n = int(oracle.n); self.shape = (self.n, self.n)
