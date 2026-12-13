@@ -523,6 +523,12 @@ and the tiled compressed solver retain their usual ordering and scaling.
   grading affect when the heuristic triggers. The cuts follow the coordinate
   axes. Expect the largest changes on axis-aligned interfaces. An oblique
   interface may leave the original split unchanged.
+  In contact-only mode, multi-region H-matrices use a 1e-13 initial fit.
+  The unweighted 1e-12 fit missed the full-row equilibrated criterion on
+  two disjoint dielectric cases even though their fields agreed with dense
+  LU. This tighter target can increase rank and work. Account for the
+  fit change as well as ordering when comparing regional benchmarks.
+  Weighted modes retain their own approximation policy.
 * `weighted` estimates the strength of each row and column from the largest
   absolute entry in its exact near blocks after dimensionless scaling.
   For strength `s` and the largest strength `M` on that axis, the extra

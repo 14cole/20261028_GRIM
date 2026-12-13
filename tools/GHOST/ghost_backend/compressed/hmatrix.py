@@ -1111,15 +1111,17 @@ def build_pair(oracle, coordinates, radius=None, **options):
 
 
 def fit_tolerance(oracle):
-    """Optional tighter fit for a conductor inside a material region."""
-    from ghost_backend.execution.options import environment_value
+    """Initial approximation target. Never change the solve or validation limits."""
+    from ghost_backend.execution.options import environment_value, hmatrix_experiment
     mode = environment_value('GHOST_HMATRIX_COATING_ACCURACY', 'standard').strip().lower()
-    if mode in ('', 'standard'):
-        return TOLERANCE
-    if mode != 'tight':
+    if mode not in ('', 'standard', 'tight'):
         raise ValueError('GHOST_HMATRIX_COATING_ACCURACY must be standard or tight.')
     layout = getattr(oracle, 'layout', None)
-    if layout:
+    # Unweighted regional fits can lose weak trace equations even with
+    # accurate fields. Leave extra headroom in the contact-only experiment.
+    if layout and hmatrix_experiment() == 'contact':
+        return min(1e-13, TOLERANCE)
+    if layout and mode == 'tight':
         for interface in layout['ifaces']:
             low, high = sorted((interface['r_m'], interface['r_p']))
             if low < 0 < high and not layout['region_props'][high]['has_incident']:

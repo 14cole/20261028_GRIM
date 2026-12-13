@@ -109,6 +109,20 @@ class MatrixOracle:
 
 
 class AdaptiveFitTests(unittest.TestCase):
+    def test_contact_only_tightens_unweighted_regional_fits(self):
+        from types import SimpleNamespace
+        regional = SimpleNamespace(layout={'ifaces': []})
+        for mode in ('contact', 'standard', 'both', 'weighted'):
+            with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT=mode,
+                            GHOST_HMATRIX_COATING_ACCURACY='standard'):
+                expected = 1e-13 if mode == 'contact' else hm.TOLERANCE
+                self.assertEqual(hm.fit_tolerance(regional), expected)
+                self.assertEqual(hm.fit_tolerance(SimpleNamespace()), hm.TOLERANCE)
+        with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='contact',
+                        GHOST_HMATRIX_COATING_ACCURACY='invalid'):
+            with self.assertRaisesRegex(ValueError, 'GHOST_HMATRIX_COATING_ACCURACY'):
+                hm.fit_tolerance(regional)
+
     def test_weight_bounds_and_unit_invariance(self):
         peaks = np.array([1., .25, 1/16, 1/256, 1.e-8, 0.])
         for scale in (1.e-100, 1., 1.e100):

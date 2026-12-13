@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/ghost-2d-compression.yml'
+      - 'tools/GHOST/tests/test_twod_compression_experiments.py'
 permissions:
   contents: read
 jobs:
