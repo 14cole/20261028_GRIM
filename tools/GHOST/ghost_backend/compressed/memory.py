@@ -243,6 +243,10 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
             operator_allowance_bytes=size, sampled=False, samples=0)
     expected = sample['operator_bytes']
     operator = max(sample['operator_allowance_bytes'], int(math.ceil(expected*safety))) if sample['sampled'] else expected
+    # A sampled model already includes both vectors in the operator shell.
+    if not sample['sampled'] and resources.get('formulation') == 'sheet_dielectric':
+        expected += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+        operator += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
     inverse, construction = inverse_storage(d)
 
     resident = min(storage_limit, operator+inverse)

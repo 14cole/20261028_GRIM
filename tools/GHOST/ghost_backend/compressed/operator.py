@@ -272,6 +272,11 @@ class StreamedOperator:
                                         self.column_error,self.column_norm,self.row_max,self.coordinates,self.group_bounds,
                                         self.compression_rows,self.compression_columns,self.scaled_row_norm,
                                         self.scaled_column_norm,self.scaled_row_error,self.scaled_column_error))
+        self.sheet_dielectric = getattr(oracle, 'kind', None) == 'sheet_dielectric'
+        self._sheet_scaling = None
+        if self.sheet_dielectric:
+            from ghost_backend.compressed.hmatrix import SHEET_SCALING_BYTES_PER_DOF
+            self.bytes += SHEET_SCALING_BYTES_PER_DOF * self.n
         if self.bytes>budget:
             raise MemoryError('Compressed operator exceeded its retained-storage cap: '
                 '{} bytes required for geometry, {} bytes allowed ({} unknowns).'.format(self.bytes,budget,self.n))
@@ -417,6 +422,8 @@ class StreamedOperator:
         Column groups run on threads and sum their tiles in the serial order.
         """
         self.iter_tiles().close()  # spooled operators must be loaded first
+        if self._sheet_scaling is not None:
+            return self._sheet_scaling
         row=np.where(self.row_max>0,self.row_max,1.)
         column=np.zeros(self.n);sums=np.zeros(self.n)
         by_column={}
@@ -433,7 +440,10 @@ class StreamedOperator:
             sums[cols]=total
         _run_groups(by_column, group, MATMUL_WORKERS)
         column=np.where(column>0,column,1.)
-        return row,column,float(np.max(sums/column))
+        result = row, column, float(np.max(sums/column))
+        if self.sheet_dielectric:
+            self._sheet_scaling = result
+        return result
 
     def get(self,rows,cols):
         rows,cols=CompactOperator._ids(rows,self.n),CompactOperator._ids(cols,self.n)

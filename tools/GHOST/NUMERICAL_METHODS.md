@@ -473,15 +473,16 @@ row audit can still exceed that value. The factor record includes coverage
 and the observed maximum on sampled rows. This check does not bound field
 or geometry error.
 
-For mixed sheet and dielectric H-matrices the solver also checks the
+For mixed sheets and dielectrics both compressed backends check the
 equilibrated 1-norm backward error on the retained operator using the
 same per-column formula as dense LU. A value above 1e-12 triggers one
 correction of the entire incident batch using the current approximate
 inverse. Adjacent columns can straddle the limit on the retained and
-dense matrices. The corrected result must pass the physical, dimensionless,
-exact sample-row and equilibrated checks. Reconstructed angular columns
-also undergo the equilibrated check. Failed reconstructions use the
-existing direct batch retry. Condition probes keep their existing rules.
+dense matrices. The corrected result must pass physical, dimensionless
+and equilibrated checks. Hierarchical solves also check exact sample rows.
+Tiled solves retain their coefficient error bounds. Reconstructed columns
+also receive the equilibrated check. Failed reconstructions use the
+existing direct retry. Condition probes keep their existing rules.
 
 The factor records the maximum initial equilibrated error in `sheet_before`
 and the checked error in `sheet_checked_error` (including all checks after
@@ -491,6 +492,14 @@ present when the correction runs. The two cached scale vectors require
 the physical junction limits in force. Run
 `python scripts/benchmark_twod_asymmetric.py sheet40 audit` from tools/GHOST
 to compare the fixed high-contrast bridge mesh against dense LU.
+
+For dielectric-only systems, a small residual on the retained operator
+can coexist with a larger residual against dense assembly. With standard
+compression, the two-body examples bodies600 and bodies100mm can exceed
+1e-12 in full-row equilibrated error despite passing sampled checks.
+Run `python scripts/benchmark_twod_asymmetric.py bodies600 audit` to
+measure the discrepancy. A solve correction on the same approximate
+operator cannot generally remove error in that operator.
 
 For a 2D hierarchical solve, setting `GHOST_HMATRIX_COATING_ACCURACY=tight`
 before launch requests a 1e-13 initial fit only when the regional system

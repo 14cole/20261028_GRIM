@@ -198,6 +198,7 @@ class HMatrixFactor(CompressedFactor):
 
     small_product_blas_threads = 1
     _condition_stall_error = hf.HierarchicalProbeStall
+    _sheet_rejection = HMatrixRejected
 
     @factor_blas_threads
     def __init__(self, operator, *args, storage_budget_bytes=None, **kwargs):
@@ -264,42 +265,6 @@ class HMatrixFactor(CompressedFactor):
         sample_rows = self.a.order[self.a.sample_rows]
         scaled = np.max(abs(residual)*rows[sample_rows, None], axis=0)/scaled_denominator
         return np.maximum(physical, scaled)
-
-    def _sheet_errors(self, x, b, residual):
-        """Equilibrated 1-norm residual on the retained operator, as in dense LU."""
-        scaling = self.a.equilibrate()
-        width = max(1, (4 * 1024**2) // (x.dtype.itemsize * len(x)))
-        errors = np.empty(x.shape[1], dtype=float)
-        for first in range(0, len(errors), width):
-            self.checkpoint()
-            sl = slice(first, first + width)
-            errors[sl] = equilibrated_backward_errors(x[:, sl], b[:, sl], residual[:, sl], scaling)
-        return errors
-
-    def _sheet_refine(self, x, b, residual):
-        """Correct one whole incident batch in place, preserving the accepted operator."""
-        before = float(np.max(self._sheet_errors(x, b, residual)))
-        if not np.isfinite(before):
-            raise HMatrixRejected('Nonfinite equilibrated sheet solve residual.')
-        self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
-        after = before
-        if before > SOLVE_BACKWARD_ERROR_LIMIT:
-            # The retained and exact operators can straddle the limit for
-            # adjacent incident angles. Correct the complete batch once.
-            # inverse() returns A x - b, so subtract the approximate solve.
-            self.checkpoint()
-            x -= self.factor.apply(residual, solve=True, trans=0)
-            np.subtract(self.a.matmul(x), b, out=residual)
-            checked, sampled = self.reconstruction_errors(x, b, residual)
-            after = float(np.max(checked))
-            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:
-                raise HMatrixRejected('Sheet correction failed its backward error checks.')
-            self.event['max_sampled_backward_error'] = max(
-                self.event['max_sampled_backward_error'], float(np.max(sampled)))
-            self.event['sheet_corrected_columns'] = self.event.get('sheet_corrected_columns', 0) + x.shape[1]
-            self.event['sheet_corrected_batches'] = self.event.get('sheet_corrected_batches', 0) + 1
-        self.event['sheet_checked_error'] = max(self.event.get('sheet_checked_error', 0.), after)
-        self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
 
     def reconstruction_errors(self, x, b, residual):
         """Check physical, scaled and exact-row errors on every reconstructed column."""
