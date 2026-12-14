@@ -382,11 +382,38 @@ Evidence records both calibration errors, the validation seed for replay,
 leaf and row coverage, and the fraction of untested rows. The latter is
 the miss probability for a single uniformly located bad row independent
 of the draw. It does not estimate the probability of an incorrect solve.
-Before factorization the solver verifies a CRC32 of the stored low-rank
-factors against their state immediately after assembly, before indexing,
-norm calculation and both validation passes. This detects subsequent
-mutation even on unsampled rows. It cannot detect an approximation error
-already in the assembled factors. Both samples remain statistical checks.
+The evidence also reports the sum of absolute row errors including the
+dropped-tail allowance divided by the sampled row's own absolute sum
+(including that allowance, denominator floored at `1e-300`). The
+`sampled_relative_row_errors` map uses zero-based original matrix rows.
+`max_sampled_relative_row_error` and `sampled_relative_row_exceedances`
+summarize this diagnostic against the operator tolerance. It highlights
+quiet rows that a normwise comparison can mask. The acceptance gates
+below still use the physical and dimensionless operator norms.
+
+*Retained operator integrity.* Each worker records a CRC32 of the block
+coefficients and placement when it constructs a dense near block, a
+dense far list or a pair of low-rank factors. The solver checks these
+values before indexing, before each factorization (including optional
+inverse upgrades), before a rebuild and before releasing solutions.
+Buffered fields share one release check per polarization and frequency.
+Streaming bistatic solves check each batch before calling the consumer.
+Standalone factor solves check each return. These scans require no
+additional coefficient queries. The checks cover changes to retained
+blocks, including unsampled rows. CRC32 can collide and cannot verify
+the original coefficients, the inverse or the accuracy of the fit.
+
+A worker checksum mismatch during assembly uses the existing rejection
+path. The solver can rebuild the polarizations separately or price new
+tiles against live memory. Once a hierarchical operator is in use,
+`OperatorIntegrityError` bypasses optional inverse fallback. Explicit
+compression stops. Automatic discards the failed request, warns and
+tries remaining admitted candidates before one freshly assembled tiled
+replay, subject to memory admission and the usual numerical gates. The
+backend selection records failed attempts and any successful
+`integrity_tile_retry`. A failed replay propagates the error.
+
+*Optional fit verification.*
 The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each
 compressed far list as it is generated. The default is 0. A reproducible
 complex unit vector with independently drawn phases on the row cluster

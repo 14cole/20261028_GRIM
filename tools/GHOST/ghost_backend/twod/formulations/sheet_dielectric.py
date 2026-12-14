@@ -451,7 +451,7 @@ def _shared_matrix(oracle, xy, session, mode):
         paired.partner_spool = spool
         pair, reason = timed_stage('compressed_assembly')(runtime.hierarchical)(paired, xy)
         if pair is None:
-            if reason and reason.startswith('HMatrixRejected:'):
+            if reason and reason.startswith(('HMatrixRejected:', 'OperatorIntegrityError:')):
                 warnings.warn('Joint sheet assembly rejected. Retrying TE and TM independently. '
                               + reason, RuntimeWarning, stacklevel=2)
             return None
@@ -473,12 +473,13 @@ def _compressed_matrix(oracle, xy):
     from ghost_backend.twod.assembly.session import current_session
     from ghost_backend.compressed import runtime
     from ghost_backend.compressed.pilots import attach
-    from ghost_backend.execution.options import sheet_pairing, sheet_tile_retry
+    from ghost_backend.execution.options import integrity_tile_retry, sheet_pairing, sheet_tile_retry
 
     attach(oracle, oracle.mesh, oracle.infos, oracle.pol, 'sheet_dielectric', oracle.k0)
-    if sheet_tile_retry.get():
+    retry = sheet_tile_retry.get() or integrity_tile_retry.get()
+    if retry:
         # Reprice this polarization against live RAM before creating any tiles.
-        return runtime.build(oracle, xy, tile_reason=sheet_tile_retry.get())
+        return runtime.build(oracle, xy, tile_reason=retry)
     session = current_session()
     mode = sheet_pairing()
     if (mode != 'separate' and session is not None and session.copolarized

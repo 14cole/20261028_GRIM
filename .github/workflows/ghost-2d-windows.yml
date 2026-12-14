@@ -17,10 +17,15 @@ jobs:
     # The review branch already gets a push build. PRs also test the merge commit.
     runs-on: windows-2022
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        projection: ['0', '1']
     defaults:
       run:
         working-directory: tools/GHOST
     env:
+      GHOST_HMATRIX_PROJECTION_CHECK: ${{ matrix.projection }}
       OPENBLAS_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'

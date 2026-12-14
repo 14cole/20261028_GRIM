@@ -57,6 +57,7 @@ _PUBLIC_DEPTH = ScopedValue('ghost_public_execution_depth',default=0)
 _AUTOMATIC_REQUEST = ScopedValue('ghost_automatic_backend_request', default=False)
 _AUTOMATIC_POLICY = ScopedValue('ghost_automatic_backend_policy', default=False)
 sheet_tile_retry = ScopedValue('ghost_sheet_tile_retry', default=None)
+integrity_tile_retry = ScopedValue('ghost_integrity_tile_retry', default=None)
 _FACTOR_EVIDENCE = ScopedValue('ghost_measured_factor_evidence', default=None)
 
 
@@ -784,44 +785,52 @@ def configured_execution(function):
         def invoke():
             from ghost_backend.execution.policy import layer_lu_attempt
             nonlocal value,selection
-            from ghost_backend.execution.errors import BackendNumericalError
+            from ghost_backend.execution.errors import BackendNumericalError, OperatorIntegrityError
             from ghost_backend.execution.selection import request_selection_scope, current_request_selection
             from numpy.linalg import LinAlgError
             failures=[]
             modes=[value['factorization']]+(selection.get('retry_order',[]) if selection else [])
-            attempts = [(mode, None) for mode in modes]
+            attempts = [(mode, None, None) for mode in modes]
             configured_threads = value['assembly_threads']
             # The forecast of this request (its candidate meshes, priced and
             # admitted) is visible to the adaptive controller, which would
             # otherwise rebuild and re-price the same meshes per candidate step.
             forecast=selection if selection is not None and selection.get('meshes') else current_request_selection()
-            # A failed sheet correction can occur after some angles were already
+            # A failed correction or integrity check can occur after angles were
             # projected. Replay the request with a fresh assembly session so no
             # partial fields, adaptive indicators or shared TM operator survive.
-            for index, (mode, tile_reason) in enumerate(attempts):
+            for index, (mode, tile_reason, retry) in enumerate(attempts):
                 # With automatic worker sizing, leave more of the reservation
                 # for retained tiles and the inverse. Honor explicit limits.
                 serial = tile_reason is not None and configured_threads == 'auto'
                 value = dict(value, factorization=mode,
                              assembly_threads=1 if serial else configured_threads)
-                retry_scope = sheet_tile_retry.override(tile_reason) if tile_reason else nullcontext()
+                retry_scope = retry.override(tile_reason) if retry is not None else nullcontext()
                 attempt_start=time.perf_counter()
                 try:
                     with (execution_scope(value), request_selection_scope(forecast),
                           layer_lu_attempt(selection, mode), retry_scope):
                         result=function(*args,**kwargs)
-                except (MemoryError,BackendNumericalError,LinAlgError) as exc:
+                except (MemoryError, BackendNumericalError, LinAlgError, OperatorIntegrityError) as exc:
                     if selection is None:
                         raise
                     if (mode == 'compressed' and automatic_policy_requested()
                             and _PUBLIC_DEPTH.get() == 1 and tile_reason is None):
                         from ghost_backend.compressed.hmatrix import SheetCorrectionRejected
-                        if isinstance(exc, SheetCorrectionRejected):
-                            reason = 'HMatrixRejected: ' + str(exc)
+                        if isinstance(exc, (SheetCorrectionRejected, OperatorIntegrityError)):
+                            if isinstance(exc, OperatorIntegrityError):
+                                import warnings
+                                reason = 'OperatorIntegrityError: ' + str(exc)
+                                warnings.warn('Discarding the damaged operator and replaying the request. '
+                                              + reason, RuntimeWarning, stacklevel=2)
+                                retry = integrity_tile_retry
+                            else:
+                                reason = 'HMatrixRejected: ' + str(exc)
+                                retry = sheet_tile_retry
                             # Keep all remaining admitted candidates (including
                             # dense LU) ahead of the more expensive tile replay.
                             # Never add an unpriced dense attempt or repeat it.
-                            attempts.append(('compressed', reason))
+                            attempts.append(('compressed', reason, retry))
                     if index == len(attempts)-1:
                         raise
                     failures.append(dict(backend=mode,error=type(exc).__name__,message=str(exc),
@@ -831,8 +840,8 @@ def configured_execution(function):
                         selection=dict(selection,initial_selection=selection['selected'],selected=mode,
                                        failed_attempts=failures,reason='Selected after an admitted numerical/resource retry.')
                     if tile_reason:
-                        selection['sheet_tile_retry'] = dict(reason=tile_reason,
-                                                             assembly_threads=value['assembly_threads'])
+                        key = 'integrity_tile_retry' if retry is integrity_tile_retry else 'sheet_tile_retry'
+                        selection[key] = dict(reason=tile_reason, assembly_threads=value['assembly_threads'])
                     return result
                 # Exception tracebacks no longer own failed native workspaces.
                 import gc

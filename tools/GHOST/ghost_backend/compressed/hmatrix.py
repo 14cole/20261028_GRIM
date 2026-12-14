@@ -27,6 +27,7 @@ from contextlib import contextmanager
 import numpy as np
 import scipy.linalg as la
 from ghost_backend.linalg.hierarchical import spatial_order, HierarchicalRejected
+from ghost_backend.execution.errors import OperatorIntegrityError
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.execution.runtime import ScopedValue
 from ghost_backend.linalg.products import adjoint_product
@@ -297,13 +298,29 @@ def _range_ids(ranges):
 
 class BlockRow:
     """One row cluster's partners at one level: dense ``u`` (v None) or ``u @ v``."""
-    __slots__ = ('row', 'start', 'stop', 'ranges', 'columns', 'u', 'v', 'offsets', 'kind')
+    __slots__ = ('row', 'start', 'stop', 'ranges', 'columns', 'u', 'v', 'offsets', 'kind', 'checksum')
 
     def __init__(self, row, start, stop, ranges, u, v, kind=0):
         self.row, self.start, self.stop, self.ranges, self.kind = row, start, stop, ranges, kind
         self.columns = _range_ids(ranges)
         self.u, self.v = u, v
         self.offsets = np.r_[0, np.cumsum([b - a for a, b in ranges])].astype(np.int64)
+
+        # Establish the baseline in the worker, before publishing or spooling.
+        self.checksum = self._checksum()
+
+    def _checksum(self):
+        # Include the placement of each block as well as its coefficients.
+        # A spooled TM slice reads one bounded array and verifies its SHA-256.
+        meta = (self.kind, self.row, self.start, self.stop, self.ranges,
+                self.u.shape, None if self.v is None else self.v.shape)
+        crc = zlib.crc32(repr(meta).encode('ascii'))
+        crc = zlib.crc32(self.columns, crc)
+        crc = zlib.crc32(self.offsets, crc)
+        for value in (self.u, self.v):
+            if value is not None and value.nbytes:
+                crc = zlib.crc32(np.ascontiguousarray(value[:]), crc)
+        return crc
 
     @property
     def nbytes(self):
@@ -875,16 +892,16 @@ def _assemble(oracle, targets):
         rows = np.arange(a, b)
         fetch = _Fetcher(oracle, order, check, tail_rows=rows)
         values = fetch(rows, columns)
-        return values, fetch.tails, (fetch.calls, fetch.entries)
+        blocks = [BlockRow(k, a, b, ranges, value, None, 0) for value in values]
+        return blocks, fetch.tails, (fetch.calls, fetch.entries)
     for target in targets:
         target.near_tail = np.zeros(n)
     partner_spool = getattr(oracle, 'partner_spool', None)
     def store_near(index, result):
-        k, a, b, ranges, _ = plans[index]
-        values, tails, queries = result
-        for target, value, tail in zip(targets, values, tails):
-            target.near.append(BlockRow(k, a, b, ranges, value, None, 0))
-            target.near_tail[a:b] += tail
+        blocks, tails, queries = result
+        for target, block, tail in zip(targets, blocks, tails):
+            target.near.append(block)
+            target.near_tail[block.start:block.stop] += tail
         if partner_spool is not None:
             partner_spool.store_near(targets[1].near[-1])
         count(queries)
@@ -1032,9 +1049,9 @@ def _assemble(oracle, targets):
             growth = max(1., min(3., rank_max/finer)) if finer else 1.5
             previous, finer = int(growth*rank_max) + 8, max(rank_max, 1)
     for target in targets:
-        # Establish the integrity baseline before indexing, norms or either
-        # sample check. The existing pre-factorization pass compares it.
-        target.far_checksum = target._far_checksum()
+        # Check worker results before building indexes or accepting samples.
+        target._block_layout = target._layout()
+        target.verify_integrity('during assembly')
         target.projection_check = verify
         target._index()
         target._norms()
@@ -1099,7 +1116,7 @@ def _sample(oracle, targets, count, *, validation=False):
     for target in targets:
         if not validation:
             # Row ids, exact coefficients, tails, norms and measured row errors.
-            target._reserve(16*len(rows)*n + 32*len(rows))
+            target._reserve(16*len(rows)*n + 40*len(rows))
             target.sample_values = np.empty((len(rows), n), complex)
             target.sample_tail = np.zeros(len(rows))
         target.sample_rows = rows
@@ -1305,16 +1322,21 @@ class HMatrixOperator:
         self.ledger.reserve(count)
         self.bytes += int(count)
 
-    def _far_checksum(self):
-        """Detect unintended changes to either low-rank factor after assembly."""
-        checksum = 0
-        for row in self.far:
-            self.checkpoint()
-            # Both factors are C contiguous. Feed buffers directly, without
-            # duplicating the compressed operator or revisiting geometry.
-            checksum = zlib.crc32(row.u[:], checksum)
-            checksum = zlib.crc32(row.v[:], checksum)
-        return checksum
+    def _layout(self):
+        # Preserve membership and order without pinning any arrays on rebuild.
+        return tuple(tuple(row.checksum for row in group)
+                     for group in (self.near, self.dense_far, self.far))
+
+    def verify_integrity(self, stage):
+        if self._layout() != self._block_layout:
+            raise OperatorIntegrityError(f'Hierarchical block layout changed {stage}.')
+        for kind, group in (('near', self.near), ('dense far', self.dense_far),
+                            ('low-rank', self.far)):
+            for row in group:
+                self.checkpoint()
+                if row._checksum() != row.checksum:
+                    raise OperatorIntegrityError(
+                        f'Hierarchical {kind} block {row.row} changed {stage}.')
 
     def _evidence(self, near_entries):
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
@@ -1337,6 +1359,11 @@ class HMatrixOperator:
             validation_seed=self.validation_seed, sampled_row_fraction=len(self.sample_rows)/self.n,
             uniform_single_row_miss_probability=1.-len(self.sample_rows)/self.n,
             far_factor_integrity='crc32_before_factorization',
+            block_integrity='crc32_worker_assembly_factorization_release',
+            max_sampled_relative_row_error=float(self.relative_row_errors.max()),
+            sampled_relative_row_exceedances=int(np.count_nonzero(self.relative_row_errors > OPERATOR_ERROR_LIMIT)),
+            sampled_relative_row_errors={int(i): float(e) for i, e in
+                                         zip(self.order[self.sample_rows], self.relative_row_errors)},
             sample_leaf_count=self.sample_leaf_count, sampled_leaf_count=self.sampled_leaf_count,
             sampled_leaf_fraction=self.sampled_leaf_count/float(self.sample_leaf_count),
             sample_coverage_limited=self.sampled_leaf_count < self.sample_leaf_count,
@@ -1470,6 +1497,9 @@ class HMatrixOperator:
         norm = max(float(self.row_norm.max()), float(self.sample_norm.max()))
         self.operator_norm = norm
         self.sampled_row_errors = (difference + self.sample_tail)/norm
+        # Diagnostic only. Quiet rows can be inaccurate relative to their own
+        # scale while the physical and dimensionless normwise gates both pass.
+        self.relative_row_errors = (difference + self.sample_tail)/np.maximum(self.sample_norm, 1e-300)
         self.sampled_row_error = float(self.sampled_row_errors.max())
         self.scaled_sampled_row_error = float(scaled_difference.max()/self.compression_norm)
         if not np.isfinite(self.scaled_sampled_row_error) or self.scaled_sampled_row_error > OPERATOR_ERROR_LIMIT:
@@ -1743,6 +1773,7 @@ class HMatrixOperator:
 
     def rebuild(self, tolerance):
         """Assemble again at another tolerance, in place (factors keep this object)."""
+        self.verify_integrity('after assembly, before rebuild')
         self.tolerance = float(tolerance)
         self.ledger.bytes -= self.bytes
         self.bytes = 0
