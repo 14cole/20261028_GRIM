@@ -1574,6 +1574,7 @@ def validate_geometry_snapshot_for_solver(
     warnings: 'List[str]' = []
     primitives: 'List[Tuple[int, int, str, Tuple[float, float], Tuple[float, float]]]' = []
     all_points: 'List[Tuple[float, float]]' = []
+    ignored_type3 = []
     chain_discontinuities: 'List[Tuple[str, int]]' = []
 
     for seg_idx, seg in enumerate(segments):
@@ -1711,6 +1712,8 @@ def validate_geometry_snapshot_for_solver(
                 raise ValueError(f"TYPE 3 segment '{seg_name}' requires pos_mat > 0.")
             if pos_mat not in diel_flags:
                 raise ValueError(f"TYPE 3 segment '{seg_name}' references undefined dielectric flag {pos_mat}.")
+            if mode == "2d" and neg_mat > 0:
+                ignored_type3.append((seg_name, neg_mat))
         elif seg_type == 4:
             if pos_mat <= 0:
                 raise ValueError(f"TYPE 4 segment '{seg_name}' requires pos_mat > 0.")
@@ -1875,6 +1878,9 @@ def validate_geometry_snapshot_for_solver(
     region_report = _check_segment_orientation_or_raise(
         segments, meters_scale, mode, regions=mode == "2d", checkpoint=checkpoint)
     if mode == "2d":
+        if ignored_type3:
+            from ghost_backend.geometry.validation import type3_air_warning
+            warnings.append(type3_air_warning(ignored_type3))
         for miss in region_report.near_misses_of_type(2):
             warnings.append(
                 f"Open TYPE 2 boundary: {miss.message} TM solves this gap as a slit "

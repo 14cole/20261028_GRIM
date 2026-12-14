@@ -126,6 +126,8 @@ def solver_report_text(metadata):
     if '2d' in str(metadata.get('formulation', '')).lower() or 'linear_node_count' in metadata:
         lines.append("Mesh checks compare solutions on the supplied straight segments. "
                      "For curves, also check complex fields after refining the source contour.")
+    from ghost_backend.geometry.validation import type3_air_warnings
+    lines.extend(type3_air_warnings(metadata))
     manual_mesh = specified_mesh_lines(metadata)
     if manual_mesh:
         lines.extend(manual_mesh)
