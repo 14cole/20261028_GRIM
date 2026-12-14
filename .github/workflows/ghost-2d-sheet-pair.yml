@@ -8,6 +8,8 @@ on:
       - 'tools/GHOST/ghost_backend/compressed/sheet_spool.py'
       - 'tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py'
       - 'tools/GHOST/tests/test_twod_sheet_pair.py'
+      - 'tools/GHOST/ghost_backend/compressed/operator.py'
+      - 'tools/GHOST/ghost_backend/compressed/polarization_cache.py'
 permissions:
   contents: read
 jobs:
@@ -18,10 +20,12 @@ jobs:
       fail-fast: false
       matrix:
         pairing: [memory, disk]
+        projection: ['0', '1']
     defaults:
       run:
         working-directory: tools/GHOST
     env:
+      GHOST_HMATRIX_PROJECTION_CHECK: ${{ matrix.projection }}
       GHOST_HMATRIX_SHEET_PAIR: ${{ matrix.pairing }}
       OPENBLAS_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'

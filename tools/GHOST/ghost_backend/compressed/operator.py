@@ -1,5 +1,7 @@
 """One-pass tile assembly and compressed operator storage."""
 import collections
+import zlib
+from ghost_backend.execution.errors import OperatorIntegrityError
 import contextvars
 from contextlib import ExitStack
 from concurrent.futures import ThreadPoolExecutor
@@ -227,12 +229,31 @@ class TileWriter:
         return False
 
 
+def _array_crc(array, crc):
+    """Canonical C order survives process transfer and disk round trips."""
+    crc = zlib.crc32(repr((array.shape, array.dtype.str)).encode('ascii'), crc)
+    if array.flags.c_contiguous:
+        return zlib.crc32(array, crc)
+    # A QR view can be strided. Bound staging to 256 KiB per worker.
+    step = max(1, (256 * 1024) // max(1, array[0:1].nbytes))
+    for start in range(0, len(array), step):
+        crc = zlib.crc32(np.ascontiguousarray(array[start:start+step]), crc)
+    return crc
+
+
+def _tile_crc(i, j, payload):
+    left, right = payload
+    crc = zlib.crc32(repr((int(i), int(j), right is None)).encode('ascii'))
+    crc = _array_crc(left, crc)
+    return crc if right is None else _array_crc(right, crc)
+
+
 class StreamedOperator:
     @property
     def resident_bytes(self):
         return max(0,self.bytes-getattr(self,'spooled_payload_bytes',0))
 
-    def __init__(self,oracle,coordinates,tile=128,tolerance=1e-14,budget=512*1024**2,checkpoint=None,compression='qr',assemble=True):
+    def __init__(self,oracle,coordinates,tile=128,tolerance=1e-14,budget=512*1024**2,checkpoint=None,compression='qr',assemble=True,*,verify_tiles=True):
         if not isinstance(tile,(int,np.integer)) or not 1 <= tile <= 1024:
             raise ValueError('Tile size must be an integer in 1..1024.')
         if not np.isfinite(tolerance) or not 0<tolerance<1 or not np.isfinite(budget) or budget<=0:
@@ -272,6 +293,13 @@ class StreamedOperator:
                                         self.column_error,self.column_norm,self.row_max,self.coordinates,self.group_bounds,
                                         self.compression_rows,self.compression_columns,self.scaled_row_norm,
                                         self.scaled_column_norm,self.scaled_row_error,self.scaled_column_error))
+        self.verify_tiles = verify_tiles
+        self._tile_checksums = None
+        if verify_tiles:
+            # Forecast shells never populate the grid. Charge the completed
+            # table up front, but allocate it only on the first actual store.
+            self.bytes += np.dtype(np.uint32).itemsize * len(self.groups)**2
+            self._placement_crc = self._placement_signature()
         self.sheet_dielectric = getattr(oracle, 'kind', None) == 'sheet_dielectric'
         self._sheet_scaling = None
         if self.sheet_dielectric:
@@ -360,12 +388,14 @@ class StreamedOperator:
               np.sum(magnitude,axis=0),np.sum(tail,axis=0),
               np.sum(scaled_magnitude,axis=1),np.sum(scaled_magnitude,axis=0),
               np.sum(scaled_tail,axis=1),np.sum(scaled_tail,axis=0))
-        return i,j,size,payload,accepted,sums
+        # Seal in the compression worker, before transfer, pilot reuse or spool.
+        checksum = _tile_crc(i, j, payload) if self.verify_tiles else None
+        return i,j,size,payload,accepted,sums,checksum
 
     def store_tile(self,compressed):
         """Account one compressed tile; callers store tiles in assembly order."""
         i,j,size,payload,accepted,(row_norm,row_max,row_error,column_norm,column_error,
-                                 scaled_row_norm,scaled_column_norm,scaled_row_error,scaled_column_error)=compressed
+                                 scaled_row_norm,scaled_column_norm,scaled_row_error,scaled_column_error),checksum=compressed
         if (i,j) in self.tiles:raise ValueError('Duplicate or incorrectly shaped tile.')
         rows,cols=self.groups[i],self.groups[j]
         required=self.bytes+sum(a.nbytes for a in payload if a is not None)
@@ -386,6 +416,32 @@ class StreamedOperator:
         self.scaled_column_error[cols]+=scaled_column_error
         self.bytes=required
         self.tiles[i,j]=payload
+        if self.verify_tiles:
+            if self._tile_checksums is None:
+                n = len(self.groups)
+                self._tile_checksums = np.empty((n, n), np.uint32)
+            self._tile_checksums[i, j] = checksum
+
+    def _placement_signature(self):
+        crc = zlib.crc32(repr(self.group_slices).encode('ascii'))
+        for index in (self.order, self.group_id, self.local_id, *self.groups):
+            crc = _array_crc(index, crc)
+        return crc
+
+    def verify_integrity(self, stage):
+        if not self.verify_tiles:
+            return
+        n = len(self.groups)
+        if (len(self.tiles) != n*n or self._tile_checksums is None
+                or self._placement_signature() != self._placement_crc):
+            raise OperatorIntegrityError(f'Tiled operator layout changed {stage}.')
+        for index, (key, payload) in enumerate(self.tiles.items()):
+            self.checkpoint()
+            # Products traverse canonical column-major order.
+            if key != (index % n, index // n) or payload is None:
+                raise OperatorIntegrityError(f'Tiled operator placement changed {stage}.')
+            if _tile_crc(*key, payload) != self._tile_checksums[key]:
+                raise OperatorIntegrityError(f'Compressed tile {key} changed {stage}.')
 
     def finalize(self,oracle):
         if len(self.tiles)!=len(self.groups)**2:raise ValueError('Operator has missing tiles.')
@@ -401,6 +457,12 @@ class StreamedOperator:
             row_error_bound=float(self.row_error.max()),storage_budget=self.budget,compression=self.compression)
         self.evidence['compression_scaling'] = self.compression_scaling
         self.evidence['reused_admission_tiles'] = self.pilot_reuses
+        if self.verify_tiles:
+            # A disk partner has placeholders until load(). Verify the actual
+            # contents there against the original worker checksums.
+            if getattr(self, 'loaded', True):
+                self.verify_integrity('during assembly')
+            self.evidence['tile_integrity'] = 'crc32_worker_factorization_release'
         if hasattr(self, 'worker_moment_cache'):
             self.evidence['worker_moment_cache'] = self.worker_moment_cache
         if hasattr(self, 'assembly_components'):

@@ -791,6 +791,7 @@ def configured_execution(function):
             failures=[]
             modes=[value['factorization']]+(selection.get('retry_order',[]) if selection else [])
             attempts = [(mode, None, None) for mode in modes]
+            integrity_cause = None
             configured_threads = value['assembly_threads']
             # The forecast of this request (its candidate meshes, priced and
             # admitted) is visible to the adaptive controller, which would
@@ -820,6 +821,9 @@ def configured_execution(function):
                         if isinstance(exc, (SheetCorrectionRejected, OperatorIntegrityError)):
                             if isinstance(exc, OperatorIntegrityError):
                                 import warnings
+                                # Keep the original error without a traceback that
+                                # would pin the failed operator through the retry.
+                                integrity_cause = OperatorIntegrityError(str(exc))
                                 reason = 'OperatorIntegrityError: ' + str(exc)
                                 warnings.warn('Discarding the damaged operator and replaying the request. '
                                               + reason, RuntimeWarning, stacklevel=2)
@@ -832,6 +836,8 @@ def configured_execution(function):
                             # Never add an unpriced dense attempt or repeat it.
                             attempts.append(('compressed', reason, retry))
                     if index == len(attempts)-1:
+                        if integrity_cause is not None:
+                            raise exc from integrity_cause
                         raise
                     failures.append(dict(backend=mode,error=type(exc).__name__,message=str(exc),
                                          wall_seconds=time.perf_counter()-attempt_start))

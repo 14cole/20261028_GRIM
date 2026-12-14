@@ -95,6 +95,7 @@ class CompressedFactor:
     def _build(self,tolerance):
         self.factor=None
         self.checkpoint()
+        self.a.verify_integrity('before factorization')
         self.factor=CompressedSystem(self.a,self.a.coordinates,tolerance=tolerance,
             budget=self.budget,checkpoint=self.checkpoint,inverse_only=True)
         self.tolerance=tolerance;self.event['factorizations']+=1
@@ -433,4 +434,12 @@ class CompressedFactor:
             factorizations=self.event['factorizations']-self.reported,rhs_columns=b.shape[1],compressed=self.event,
             sweep_compression=self.event.get('sweep_compression'),condition_method=(self.diagnostics or {}).get('condition_method'))
         self.reported=self.event['factorizations']
+        if not self.buffered_fields:
+            self.verify_release()
         return x[:,0] if vector else x
+
+    # The field driver verifies buffered outputs together, or each streamed cut.
+    buffered_fields = False
+
+    def verify_release(self):
+        self.a.verify_integrity('before solution release')

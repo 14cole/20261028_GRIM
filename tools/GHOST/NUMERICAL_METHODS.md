@@ -420,9 +420,21 @@ tries remaining admitted candidates before one freshly assembled tiled
 replay, subject to memory admission and the usual numerical gates. The
 backend selection records failed attempts and any successful
 `integrity_tile_retry`. A failed replay propagates the error.
-The tiled backend has no retained-block or index checksums, including
-when Automatic uses it for replay. Its numerical acceptance checks can
-miss a change to a retained tile.
+If the final retry fails, the exception reports the original integrity
+failure as its cause without retaining the failed solve's traceback.
+
+*Retained tile integrity.* In 2D, each worker computes a CRC32 over the
+tile coordinates, array shapes, scalar types and coefficients of the
+dense tile or both low-rank factors. The solver budgets four bytes per
+tile and retains the worker value across pilot reuse and spooling.
+It checks the spatial permutation, groups, lookup maps, tile order and
+payloads after assembly or reload, before factorization and at the same
+solution release boundaries as the hierarchical backend. Polynomial
+projection rechecks the fine operator before accepting the projected
+result. These checks also apply to Automatic's tiled replay. The
+`tile_integrity` field records this coverage. Checksums cannot detect
+an incorrect coefficient already present when a worker computes its
+checksum. They do not replace numerical acceptance checks.
 
 *Optional fit verification.*
 The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each

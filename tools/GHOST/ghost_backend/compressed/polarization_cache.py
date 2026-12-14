@@ -73,6 +73,7 @@ class SpooledOperator(StreamedOperator):
                     payload.append(value.reshape(shape))
                 self.tiles[key]=tuple(payload)
                 self.loaded_bytes+=sum(a.nbytes for a in payload if a is not None)
+            self.verify_integrity('after partner reload')
         except BaseException:
 
 
