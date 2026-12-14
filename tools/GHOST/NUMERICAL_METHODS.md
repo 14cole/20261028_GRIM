@@ -584,8 +584,21 @@ and the tiled compressed solver retain their usual ordering and scaling.
   physical units. The original validation scales, operator tolerance and
   solve limits remain in force. Emphasizing weak directions may cost
   extra storage or samples.
+  For multiple transmitting interfaces without conductor boundaries,
+  `weighted` samples co-located densities together, halves the cross-fit
+  allowance and limits the discarded singular-value tail to 5% of the
+  original list tolerance. This applies to the entire eligible system.
+  The stricter fit can raise rank and storage even away from a gap.
+  In one three-body test near 14,500 unknowns it increased elapsed time
+  by 24% and peak RAM by 14% relative to the previous weighted mode.
+  Lower equilibrated residuals do not guarantee more accurate fields.
+  A nested TYPE 5 core with relative permittivity 25 - 1j at 1.7 GHz
+  reached a VV discrepancy of 1.3e-10 relative to same-mesh dense LU.
+  Check both polarizations against dense LU at representative sizes
+  before relying on this opt-in mode.
 * `both` applies the ordering first and computes the weights on the
-  resulting near blocks.
+  resulting near blocks. It does not use the paired sampling and tighter
+  fit specific to standalone `weighted`.
 
 With standard ordering, an axis-aligned narrow gap at a median can
 separate two long, strongly coupled surfaces. Inverse rank and transient
