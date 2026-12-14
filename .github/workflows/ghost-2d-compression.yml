@@ -1,0 +1,62 @@
+name: GHOST 2D Windows compression audits
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ghost-2d-compression.yml'
+      - 'tools/GHOST/tests/test_twod_compression_experiments.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [weighted, contact, both]
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    env:
+      GHOST_HMATRIX_EXPERIMENT: ${{ matrix.mode }}
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install solver dependencies and load the native library
+        run: |
+          python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "from ghost_backend.twod.assembly.native import far; assert far.library() is not None"
+      - name: Run regression suite
+        run: python -m unittest discover -s tests -v
+      - name: Check inverse rank on four stacked slabs
+        if: (success() || failure()) && matrix.mode == 'contact'
+        run: python scripts/benchmark_twod_asymmetric.py slabs4 compressed --check-contact-rank
+      - name: Compare all rows and complex fields with dense LU
+        if: success() || failure()
+        shell: python
+        run: |
+          import json, os, subprocess, sys
+          mode = os.environ['GHOST_HMATRIX_EXPERIMENT']
+          failed = []
+          for case in ('bridge60', 'bodies600', 'foil2', 'tilted60', 'bodies100mm', 'bridge600', 'slabs4', 'sheet40'):
+              print(f'::group::{case} ({mode})', flush=True)
+              p = subprocess.run([sys.executable, 'scripts/benchmark_twod_asymmetric.py',
+                                  case, 'audit', '--experiment', mode], stdout=subprocess.PIPE, text=True)
+              print(p.stdout, flush=True)
+              print('::endgroup::', flush=True)
+              if p.returncode or json.loads(p.stdout)['experiment'] != mode:
+                  failed.append(case)
+          if failed:
+              raise SystemExit(f'{mode} audit failures {failed}')

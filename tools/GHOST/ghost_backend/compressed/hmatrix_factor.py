@@ -22,6 +22,7 @@ from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ER
                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
 from ghost_backend.compressed.hmatrix import HMatrixRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT
 from ghost_backend.execution.metrics import timed_stage
+from ghost_backend.linalg.workspace import equilibrated_backward_errors
 from ghost_backend.execution.options import factor_blas_threads
 
 # Hierarchical inverse ranks of electrically large 2-D bodies exceed the 256
@@ -197,6 +198,7 @@ class HMatrixFactor(CompressedFactor):
 
     small_product_blas_threads = 1
     _condition_stall_error = hf.HierarchicalProbeStall
+    _sheet_rejection = HMatrixRejected
 
     @factor_blas_threads
     def __init__(self, operator, *args, storage_budget_bytes=None, **kwargs):
@@ -279,6 +281,9 @@ class HMatrixFactor(CompressedFactor):
             scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
             sampled[cols] = self.sampled_errors(x_block, b_block)
             errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
+            if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+                equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
+                errors[cols] = np.maximum(errors[cols], equilibrated)
         return errors, sampled
 
     @factor_blas_threads
@@ -354,6 +359,8 @@ class HMatrixFactor(CompressedFactor):
         if vector:
             b = b[:, None]
         x, residual = self.inverse(b, return_residual=True)
+        if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+            self._sheet_refine(x, b, residual)
         from ghost_backend.compressed.preconditioner_hints import remember
         remember(self)
         self.relative_residual = self.relative_errors(x, b, residual)

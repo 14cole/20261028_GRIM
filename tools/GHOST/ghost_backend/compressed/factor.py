@@ -5,6 +5,7 @@ from ghost_backend.linalg.onenorm import onenormest
 from ghost_backend.compressed.inverse import CompressedSystem
 from ghost_backend.linalg.hierarchical import HierarchicalRejected
 from ghost_backend.execution.metrics import timed_stage
+from ghost_backend.linalg.workspace import equilibrated_backward_errors
 
 # Solves that produce fields must meet this original-coefficient backward error.
 SOLVE_BACKWARD_ERROR_LIMIT=1e-12
@@ -29,6 +30,7 @@ UPGRADED_PRECONDITIONER_TOLERANCE=1e-10
 
 class CompressedFactor:
     _condition_stall_error = HierarchicalRejected
+    _sheet_rejection = HierarchicalRejected
 
     def __init__(self,operator,diagnostics=None,label='compressed system',evidence=None,checkpoint=None,
                  storage_budget_bytes=None, check_precision=True):
@@ -366,12 +368,58 @@ class CompressedFactor:
         self.diagnostics.update(condition_est=estimate,condition_label=self.label,
             condition_method='equilibrated_1norm_compressed_refined_inverse'+('_block_balanced' if blocks is not None else ''))
 
+    def _sheet_errors(self, x, b, residual):
+        """Equilibrated 1-norm residual on the retained operator, as in dense LU."""
+        scaling = self.a.equilibrate()
+        width = max(1, (4 * 1024**2) // (x.dtype.itemsize * len(x)))
+        errors = np.empty(x.shape[1], dtype=float)
+        for first in range(0, len(errors), width):
+            self.checkpoint()
+            sl = slice(first, first + width)
+            errors[sl] = equilibrated_backward_errors(x[:, sl], b[:, sl], residual[:, sl], scaling)
+        return errors
+
+    def _sheet_refine(self, x, b, residual):
+        """Correct one whole incident batch in place, preserving the accepted operator."""
+        before = float(np.max(self._sheet_errors(x, b, residual)))
+        if not np.isfinite(before):
+            raise self._sheet_rejection('Nonfinite equilibrated sheet solve residual.')
+        self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
+        after = before
+        if before > SOLVE_BACKWARD_ERROR_LIMIT:
+            # The retained and exact operators can straddle the limit for
+            # adjacent incident angles. Correct the complete batch once.
+            # inverse() returns A x - b, so subtract the approximate solve.
+            self.checkpoint()
+            x -= self.factor.apply(residual, solve=True, trans=0)
+            np.subtract(self.a.matmul(x), b, out=residual)
+            checked, sampled = self.reconstruction_errors(x, b, residual)
+            after = float(np.max(checked))
+            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:
+                raise self._sheet_rejection('Sheet correction failed its backward error checks.')
+            if sampled is not None:
+                self.event['max_sampled_backward_error'] = max(
+                    self.event['max_sampled_backward_error'], float(np.max(sampled)))
+            self.event['sheet_corrected_columns'] = self.event.get('sheet_corrected_columns', 0) + x.shape[1]
+            self.event['sheet_corrected_batches'] = self.event.get('sheet_corrected_batches', 0) + 1
+        self.event['sheet_checked_error'] = max(self.event.get('sheet_checked_error', 0.), after)
+        self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
+
+    def reconstruction_errors(self, x, b, residual):
+        """Tile bounds cover all rows. Mixed sheets also need equilibration."""
+        errors = self.physical_errors(x, b, residual)
+        if getattr(self.a, 'sheet_dielectric', False):
+            errors = np.maximum(errors, self._sheet_errors(x, b, residual))
+        return errors, None
+
     @timed_stage('linear_solve')
     def solve(self,rhs):
         import ghost_backend.twod.solver as rcs
         b=np.asarray(rhs,complex);vector=b.ndim==1
         if vector:b=b[:,None]
         x,residual=self.inverse(b,return_residual=True)
+        if getattr(self.a, 'sheet_dielectric', False):
+            self._sheet_refine(x, b, residual)
         self.relative_residual=self.relative_errors(x,b,residual)
         self.event['rhs_batches']+=1
         self.event['max_rhs_columns']=max(self.event['max_rhs_columns'],b.shape[1])

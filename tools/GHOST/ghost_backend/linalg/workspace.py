@@ -3,6 +3,20 @@ import numpy as np
 from ghost_backend.execution.metrics import timed_stage
 
 
+def equilibrated_backward_errors(x, b, residual, scaling):
+    """Equilibrated 1-norm backward error per column of a bounded RHS block."""
+    rows, columns, norm_a = scaling
+    numerator = np.sum(abs(residual)/rows[:, None], axis=0)
+    denominator = (norm_a*np.sum(abs(x)*columns[:, None], axis=0)
+                   + np.sum(abs(b)/rows[:, None], axis=0))
+    # An exactly zero column is valid. Nonfinite norms must fail the check
+    # even if division by an infinite denominator would give zero.
+    values = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
+    values[(denominator <= 0) & (numerator > 0)] = np.inf
+    values[~(np.isfinite(numerator) & np.isfinite(denominator))] = np.inf
+    return values
+
+
 def first_nonfinite(value, block_bytes=1024*1024):
     array = np.asarray(value)
     if array.ndim == 0:

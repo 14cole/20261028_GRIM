@@ -157,6 +157,9 @@ def hmatrix_storage(mesh, infos, formulation, system_dofs, layout=None, pressure
     waves = [complex(value) for info in infos for value in (info.k_plus, info.k_minus) if value is not None]
     wavenumber = max(abs(value) for value in waves) if waves else 0.
     model = hmatrix.forecast_storage(xy, hmatrix.support_radius(mesh, xy), wavenumber)
+    if formulation == 'sheet_dielectric':
+        for key in ('operator_bytes', 'operator_allowance_bytes'):
+            model[key] += hmatrix.SHEET_SCALING_BYTES_PER_DOF*system_dofs
     media = sorted(set(waves), key=lambda k: (k.real, k.imag))
     # Preserve loss information for matched calibration without treating one
     # lossy-inlet experiment as permission to discount future allocations.
@@ -240,6 +243,10 @@ def forecast(n, d, count, batch, threads, storage_limit, resources=None, safety=
             operator_allowance_bytes=size, sampled=False, samples=0)
     expected = sample['operator_bytes']
     operator = max(sample['operator_allowance_bytes'], int(math.ceil(expected*safety))) if sample['sampled'] else expected
+    # A sampled model already includes both vectors in the operator shell.
+    if not sample['sampled'] and resources.get('formulation') == 'sheet_dielectric':
+        expected += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+        operator += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
     inverse, construction = inverse_storage(d)
 
     resident = min(storage_limit, operator+inverse)

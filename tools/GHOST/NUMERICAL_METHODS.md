@@ -473,6 +473,34 @@ row audit can still exceed that value. The factor record includes coverage
 and the observed maximum on sampled rows. This check does not bound field
 or geometry error.
 
+For mixed sheets and dielectrics both compressed backends check the
+equilibrated 1-norm backward error on the retained operator using the
+same per-column formula as dense LU. A value above 1e-12 triggers one
+correction of the entire incident batch using the current approximate
+inverse. Adjacent columns can straddle the limit on the retained and
+dense matrices. The corrected result must pass physical, dimensionless
+and equilibrated checks. Hierarchical solves also check exact sample rows.
+Tiled solves retain their coefficient error bounds. Reconstructed columns
+also receive the equilibrated check. Failed reconstructions use the
+existing direct retry. Condition probes keep their existing rules.
+
+The factor records the maximum initial equilibrated error in `sheet_before`
+and the checked error in `sheet_checked_error` (including all checks after
+a correction). `sheet_corrected_batches` and `sheet_corrected_columns` are
+present when the correction runs. The two cached scale vectors require
+16 bytes per unknown and are discarded on reassembly. These checks leave
+the physical junction limits in force. Run
+`python scripts/benchmark_twod_asymmetric.py sheet40 audit` from tools/GHOST
+to compare the fixed high-contrast bridge mesh against dense LU.
+
+For dielectric-only systems, a small residual on the retained operator
+can coexist with a larger residual against dense assembly. With standard
+compression, the two-body examples bodies600 and bodies100mm can exceed
+1e-12 in full-row equilibrated error despite passing sampled checks.
+Run `python scripts/benchmark_twod_asymmetric.py bodies600 audit` to
+measure the discrepancy. A solve correction on the same approximate
+operator cannot generally remove error in that operator.
+
 For a 2D hierarchical solve, setting `GHOST_HMATRIX_COATING_ACCURACY=tight`
 before launch requests a 1e-13 initial fit only when the regional system
 contains a conductor bounded by a non-incident material. The default is
@@ -504,6 +532,13 @@ and the tiled compressed solver retain their usual ordering and scaling.
   grading affect when the heuristic triggers. The cuts follow the coordinate
   axes. Expect the largest changes on axis-aligned interfaces. An oblique
   interface may leave the original split unchanged.
+  In contact-only mode, regional H-matrices with multiple transmitting
+  interfaces and no conductors use a 1e-13 initial fit.
+  The unweighted 1e-12 fit missed the full-row equilibrated criterion on
+  two disjoint dielectric cases even though their fields agreed with dense
+  LU. This tighter target can increase rank and work. Account for the
+  fit change as well as ordering when comparing regional benchmarks.
+  Weighted modes retain their own approximation policy.
 * `weighted` estimates the strength of each row and column from the largest
   absolute entry in its exact near blocks after dimensionless scaling.
   For strength `s` and the largest strength `M` on that axis, the extra

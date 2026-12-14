@@ -5,7 +5,7 @@ import time
 from functools import wraps
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.linalg.workspace import (matrix_inf_norm, first_nonfinite, checked_row_norms,
-                                            equilibrated_scaling_and_norm_1)
+                                            equilibrated_backward_errors, equilibrated_scaling_and_norm_1)
 from ghost_backend.linalg.refined_lu import requested_precision
 from ghost_backend.linalg.sweep import LU_DIRECT_MIN_UNKNOWNS_DENSE_2D
 
@@ -379,13 +379,7 @@ class DenseFactor:
             physical[block] = errors
             values = errors
             if scaling is not None:
-                rows, columns, norm_a = scaling
-                numerator = np.sum(abs(residual)/rows[:, None], axis=0)
-                denominator = (norm_a*np.sum(abs(candidate)*columns[:, None], axis=0)
-                               + np.sum(abs(rhs_block)/rows[:, None], axis=0))
-                values = np.divide(numerator, denominator, out=np.zeros_like(numerator), where=denominator > 0)
-                values[(denominator <= 0) & (numerator > 0)] = np.inf
-                values[~(np.isfinite(numerator) & np.isfinite(denominator))] = np.inf
+                values = equilibrated_backward_errors(candidate, rhs_block, residual, scaling)
             scaled[block] = values
         return physical, scaled
 
