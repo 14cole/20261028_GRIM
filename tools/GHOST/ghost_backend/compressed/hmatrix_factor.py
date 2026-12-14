@@ -234,7 +234,7 @@ class HMatrixFactor(CompressedFactor):
         self.factor = None
         self.checkpoint()
         if self.a._far_checksum() != self.a.far_checksum:
-            raise HMatrixRejected('Low-rank factors changed after operator validation.')
+            raise HMatrixRejected('Low-rank factors changed after assembly, during or after operator validation.')
         self.factor = timed_stage('factorization')(HMatrixSystem)(self.a, self.a.coordinates, tolerance,
                                                                   self.budget, self.checkpoint)
         self.tolerance = tolerance; self.event['factorizations'] += 1

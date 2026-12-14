@@ -95,9 +95,18 @@ def hmatrix_experiment():
     return mode
 
 
+def hmatrix_projection_check():
+    """Optional independent check of the final far-list transformation."""
+    mode = os.environ.get('GHOST_HMATRIX_PROJECTION_CHECK', '').strip() or '0'
+    if mode not in ('0', '1'):
+        raise ValueError('GHOST_HMATRIX_PROJECTION_CHECK must be 0 or 1.')
+    return mode == '1'
+
+
 def validate_options(value):
     """Return a complete independent JSON record; reject unsupported values."""
     hmatrix_experiment()
+    hmatrix_projection_check()
     sheet_pairing()
     # Older saved GUI profiles included this disabled experimental setting.
     # Normalize those profiles, but never silently accept a request to reuse.

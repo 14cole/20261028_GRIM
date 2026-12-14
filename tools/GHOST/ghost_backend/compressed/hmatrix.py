@@ -508,7 +508,7 @@ def _initial_skeleton_factor(m, n):
 
 
 def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
-                        submatrix=None, svd_fraction=.5, initial_rows=None):
+                        submatrix=None, svd_fraction=.5, initial_rows=None, projection=None):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
@@ -667,8 +667,17 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
                       for value, probe, more in zip(values, probe_values, added)]
     else:
         raise HMatrixRejected('Cross approximation did not converge in {} passes.'.format(MAX_PASSES))
-    return [recompress(basis, _solve(inverse, value), t*svd_fraction) for basis, inverse, value, t
-            in zip(bases, inverses, values, tolerance)], estimate
+    result = []
+    for basis, inverse, value, t in zip(bases, inverses, values, tolerance):
+        coeff = _solve(inverse, value)
+        if projection is not None:
+            # The cross approximation acts on the transposed list. Form
+            # its action before QR/SVD, unscaling and block construction.
+            vector, expected = projection
+            expected.append(basis @ (coeff @ vector))
+        result.append(recompress(basis, coeff, t*svd_fraction))
+        del coeff
+    return result, estimate
 
 
 def recompress(u, v, tolerance):
@@ -813,9 +822,26 @@ def _truncation_fraction(targets):
     return .05 if _paired_densities(targets) else .5
 
 
+def _verify_list_action(row, vector, expected, scales, limit):
+    """Compare an assembled factor pair to a unit-vector projection of its input."""
+    rows, cols = scales
+    left = vector * rows[row.start:row.stop]
+    action = ((left @ row.u) @ row.v) * cols[row.columns]
+    # Unit vector, so the Euclidean norm of this discrepancy is bounded
+    # by the discarded Frobenius tail in exact arithmetic. Allow additional
+    # rounding in the two differently associated matrix products.
+    allowance = 32 * np.finfo(float).eps * max(len(left), row.rank, 1)
+    bound = limit + allowance * np.linalg.norm(expected)
+    error = np.linalg.norm(action - expected)
+    if not np.isfinite(error) or not np.isfinite(bound) or error > bound:
+        raise HMatrixRejected('Far-list projection differs from the pre-compression fit.')
+
+
 @timed_stage('hmatrix_assembly')
 def _assemble(oracle, targets):
     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
+    from ghost_backend.execution.options import hmatrix_projection_check
+    verify = hmatrix_projection_check()
     first = targets[0]
     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
     far, near = tree.partition(first.eta)
@@ -886,6 +912,20 @@ def _assemble(oracle, targets):
         checkpoint()
         lists = sorted((k for k in far if tree.level[k] == level), key=lambda c: tree.start[c])
         def compress(k, check, guess=previous):
+            if not verify:
+                return fit(k, check, guess)
+            m = int(tree.stop[k] - tree.start[k])
+            w = sum(tree.size(j) for j in far[k])
+            # One expected action per target, two products and residual
+            # buffers per worker. No matrix or oracle query is added.
+            with _cross_allocation(16 * (8 + len(targets)) * (m + w)):
+                draw = np.random.default_rng((first.seed, int(k), 78237))
+                # Independent phases avoid the frequent exact cancellations
+                # of a short, discrete phase alphabet.
+                vector = np.exp(2j * np.pi * draw.random(m)) / math.sqrt(m)
+                return fit(k, check, guess, (vector, []))
+
+        def fit(k, check, guess, projection=None):
             a, b = int(tree.start[k]), int(tree.stop[k])
             ranges = _ranges(tree, far[k])
             columns = _range_ids(ranges)
@@ -903,9 +943,16 @@ def _assemble(oracle, targets):
                 dense = fetch(np.arange(a, b), columns)
                 result = []
                 for (row_scale, col_scale), value, tol in zip(fit_scales, dense, targets_tolerance):
+                    if projection is not None:
+                        vector, expected = projection
+                        expected.append(((vector * row_scale[a:b]) @ value) * col_scale[columns])
                     u, v = _compress_exact_list(value, row_scale[a:b],
                                                 col_scale[columns], svd_fraction*tol)
                     result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
+                if projection is not None:
+                    for row, ref, scales0, tol in zip(result, expected, fit_scales, targets_tolerance):
+                        if row.v is not None:
+                            _verify_list_action(row, vector, ref, scales0, svd_fraction*tol)
                 return result, None, (fetch.calls, fetch.entries)
             rng = np.random.default_rng((first.seed, int(k)))
             # Partner lists are wider than their rows: sample (cheap) columns
@@ -930,7 +977,7 @@ def _assemble(oracle, targets):
                                              None, (w, m), fit_tolerances, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
                                              svd_fraction=svd_fraction/fit_fraction,
-                                             initial_rows=initial)
+                                             initial_rows=initial, projection=projection)
             result, ranks, dense = [], [], None
             for (row_scale, col_scale), (vt, ut) in zip(fit_scales, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
@@ -943,6 +990,11 @@ def _assemble(oracle, targets):
                         dense = fetch(np.arange(a, b), columns)
                     u, v = dense[len(result)], None
                 result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
+            if projection is not None:
+                vector, expected = projection
+                for row, ref, scales0, tol in zip(result, expected, fit_scales, targets_tolerance):
+                    if row.v is not None:
+                        _verify_list_action(row, vector, ref, scales0, svd_fraction*tol)
             return result, max(ranks), (fetch.calls, fetch.entries)
         # A spread pilot wave calibrates the guess for the rest of the level.
         pilot = sorted(set(lists[::max(1, len(lists)//PILOT_LISTS)][:PILOT_LISTS]))
@@ -980,6 +1032,10 @@ def _assemble(oracle, targets):
             growth = max(1., min(3., rank_max/finer)) if finer else 1.5
             previous, finer = int(growth*rank_max) + 8, max(rank_max, 1)
     for target in targets:
+        # Establish the integrity baseline before indexing, norms or either
+        # sample check. The existing pre-factorization pass compares it.
+        target.far_checksum = target._far_checksum()
+        target.projection_check = verify
         target._index()
         target._norms()
         target._validate()
@@ -994,7 +1050,6 @@ def _assemble(oracle, targets):
     for target in targets:
         target.fetch_calls, target.fetch_entries = statistics['queries'], statistics['coefficients']
         target.shared_query_targets = len(targets)
-        target.far_checksum = target._far_checksum()
         target._evidence(near_entries)
 
 
@@ -1251,7 +1306,7 @@ class HMatrixOperator:
         self.bytes += int(count)
 
     def _far_checksum(self):
-        """Detect unintended changes to either low-rank factor after validation."""
+        """Detect unintended changes to either low-rank factor after assembly."""
         checksum = 0
         for row in self.far:
             self.checkpoint()
@@ -1264,7 +1319,7 @@ class HMatrixOperator:
     def _evidence(self, near_entries):
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
-        self.evidence = dict(operator='hmatrix', unknowns=self.n, leaf=self.leaf, eta=self.eta,
+        self.evidence = dict(operator='hmatrix', projection_check=self.projection_check, unknowns=self.n, leaf=self.leaf, eta=self.eta,
             experiment=self.tree.experiment, paired_density_sampling=self.paired_density_sampling,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,

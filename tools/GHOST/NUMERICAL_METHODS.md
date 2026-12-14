@@ -383,9 +383,23 @@ leaf and row coverage, and the fraction of untested rows. The latter is
 the miss probability for a single uniformly located bad row independent
 of the draw. It does not estimate the probability of an incorrect solve.
 Before factorization the solver verifies a CRC32 of the stored low-rank
-factors against their state at validation. This checks for subsequent
-mutation, including on unsampled rows. It cannot detect an approximation
-error already in those factors. Both samples remain statistical checks.
+factors against their state immediately after assembly, before indexing,
+norm calculation and both validation passes. This detects subsequent
+mutation even on unsampled rows. It cannot detect an approximation error
+already in the assembled factors. Both samples remain statistical checks.
+The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each
+compressed far list as it is generated. The default is 0. A reproducible
+complex unit vector with independently drawn phases on the row cluster
+projects the normalized list before and after QR/SVD, unscaling and block construction. For a direct SVD the
+reference is the evaluated list. For a sampled cross approximation it is
+the computed fit before recompression. The discrepancy must fit within
+the allowed Frobenius tail plus a floating-point margin. A mismatch
+rejects the hierarchical build. This costs additional matrix-vector
+products and bounded temporary vectors without extra coefficient queries.
+One projection can miss cancelling errors. It cannot validate the input
+to a bad fit or detect an oracle contribution that was never queried.
+The normal exact-row checks and solve gates are unchanged.
+
 After assembly the complete row errors `sum_j |A_ij - H_ij|` of these rows
 must stay below `1e-11 ||A||_inf`; the dimensionless sample-row error must
 also stay below `1e-11 ||R A C||_inf`, otherwise the tile operator is used. Every field solve must then pass the backend's existing
