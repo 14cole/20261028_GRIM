@@ -9,6 +9,83 @@ from ghost_backend.compressed import hmatrix as hm
 from ghost_backend.linalg.hierarchical import spatial_order
 
 
+class TruncationTests(unittest.TestCase):
+    @staticmethod
+    def target(mode, *interfaces, junction=False):
+        from types import SimpleNamespace
+        tree = SimpleNamespace(experiment=mode)
+        layout = dict(ifaces=[dict(r_m=m, r_p=p) for m, p in interfaces],
+                      combined_junctions=junction)
+        return SimpleNamespace(tree=tree, oracle=SimpleNamespace(layout=layout))
+
+    def test_weighted_multi_interface_only(self):
+        for mode in ('standard', 'weighted', 'contact', 'both'):
+            for interfaces in [((0, 1), (2, 0)), ((0, 1), (1, 2))]:
+                t = self.target(mode, *interfaces)
+                expected = .05 if mode == 'weighted' else .5
+                self.assertEqual(hm._truncation_fraction([t, t]), expected)
+
+    def test_exclusions_and_mixed_pair(self):
+        t = self.target('weighted', (0, 1), (1, 2))
+        for interfaces in [(), ((0, 1),), ((0, 1), (1, -1)), ((-1, 0), (1, 2))]:
+            other = self.target('weighted', *interfaces)
+            self.assertEqual(hm._truncation_fraction([other]), .5)
+            self.assertEqual(hm._truncation_fraction([t, other]), .5)
+        del t.oracle.layout
+        self.assertEqual(hm._truncation_fraction([t]), .5)
+
+    def test_junction_override_preserved(self):
+        for mode in ('standard', 'weighted', 'contact', 'both'):
+            pair = [self.target(mode), self.target(mode, junction=True)]
+            self.assertEqual(hm._truncation_fraction(pair), .05)
+
+
+class DensitySampleTests(unittest.TestCase):
+    def test_trace_and_flux_share_sites_in_tree_order(self):
+        x = np.arange(16., dtype=float)
+        xy = np.column_stack((x, x*x))
+        coords = np.vstack((xy, xy))
+        order = (np.arange(32) * 7) % 32
+        columns = np.arange(32)[::-1]
+        sample = hm._density_sample(coords, order, columns, 10)
+        self.assertEqual(len(sample), 10)
+        _, counts = np.unique(coords[order[columns[sample]]], axis=0, return_counts=True)
+        np.testing.assert_array_equal(counts, np.full(5, 2))
+        # Rotation must not replace the supplied order with a coordinate sort.
+        rotated = np.column_stack((-coords[:, 1], coords[:, 0]))
+        np.testing.assert_array_equal(sample, hm._density_sample(rotated, order, columns, 10))
+
+    def test_mixed_multiplicities_and_split_pairs(self):
+        x = np.repeat(np.arange(7), [2, 1, 1, 3, 1, 2, 2])
+        coords = np.column_stack((x, x))
+        ids = np.arange(len(coords))
+        for n in range(len(coords) + 1):
+            for count in range(n + 1):
+                sample = hm._density_sample(coords, ids, ids[:n], count)
+                self.assertEqual(sample.shape, (count,))
+                self.assertTrue(np.all(np.diff(sample) > 0))
+                self.assertTrue(np.all((0 <= sample) & (sample < n)))
+
+    def test_close_distinct_sites_keep_spread(self):
+        x = np.arange(12., dtype=float)
+        x[5] = np.nextafter(x[4], np.inf)
+        ids = np.arange(len(x))
+        coords = np.column_stack((x, x))
+        np.testing.assert_array_equal(hm._density_sample(coords, ids, ids, 7), hm._spread(7, 12))
+
+    def test_rotated_gap_against_all_dense_rows(self):
+        from scripts.benchmark_twod_asymmetric import audit
+        with patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='weighted'):
+            report = audit('rotated80')
+        self.assertEqual(report['experiment'], 'weighted')
+        self.assertEqual(sum(r['columns'] for r in report['checks']), 144)
+        for batch in report['checks']:
+            self.assertLessEqual(batch['physical'], 1e-12)
+            self.assertLessEqual(batch['equilibrated'], 1e-12)
+        for error in report['relative_peak_error'].values():
+            self.assertLessEqual(error, 1e-10)
+
+
 class ContactOrderingTests(unittest.TestCase):
     def test_parallel_faces(self):
         y = np.linspace(-1., 1., 160)
