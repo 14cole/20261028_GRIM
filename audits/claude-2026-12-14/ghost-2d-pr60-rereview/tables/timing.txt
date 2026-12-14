@@ -1,0 +1,50 @@
+sc3850 threads=1 separate  unknowns=15026  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldon   wall s [103.57, 110.71]  cpu s [102.8, 110.3]  peak MiB [759.2, 759.0]  operator bytes 755220096
+    newoff  wall s [102.98, 110.06]  cpu s [102.2, 109.7]  peak MiB [758.5, 765.7]  operator bytes 755221120
+    newon   wall s [105.4, 106.64]  cpu s [104.5, 106.1]  peak MiB [759.0, 759.4]  operator bytes 755221120
+sc3850 threads=4 separate  unknowns=15026  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldon   wall s [57.91, 65.66]  cpu s [124.3, 142.7]  peak MiB [963.6, 1003.0]  operator bytes 755220096
+    newoff  wall s [60.02, 64.51]  cpu s [127.4, 140.2]  peak MiB [908.0, 925.8]  operator bytes 755221120
+    newon   wall s [58.98, 62.96]  cpu s [125.0, 135.5]  peak MiB [957.8, 975.3]  operator bytes 755221120
+sc5600 threads=4 separate  unknowns=21819  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldon   wall s [109.76, 127.19]  cpu s [222.9, 264.5]  peak MiB [1113.0, 1121.6]  operator bytes 1009963248
+    newoff  wall s [122.94, 118.5]  cpu s [253.1, 246.2]  peak MiB [1095.2, 1090.7]  operator bytes 1009965296
+    newon   wall s [117.21, 121.12]  cpu s [240.0, 251.6]  peak MiB [1090.3, 1114.9]  operator bytes 1009965296
+sc7700 threads=1 _crc  unknowns=29974  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    newon   wall s [256.11]  cpu s [254.9]  peak MiB [1481.7]  operator bytes 1591993408
+      CRC scans: 6 total s 1.410 bytes/scan max 693 MiB worker checksum s 0.443 (748 calls) non-contiguous arrays 0 spooled arrays read 0 largest spooled MiB 0.0
+         during assembly                            0.238 s  693 MiB  374 blocks  rate 2.84 GiB/s  spooled 0
+         after assembly, before factorization       0.238 s  693 MiB  374 blocks  rate 2.84 GiB/s  spooled 0
+         after assembly, before solution release    0.245 s  693 MiB  374 blocks  rate 2.76 GiB/s  spooled 0
+         during assembly                            0.238 s  689 MiB  374 blocks  rate 2.82 GiB/s  spooled 0
+         after assembly, before factorization       0.227 s  689 MiB  374 blocks  rate 2.97 GiB/s  spooled 0
+         after assembly, before solution release    0.223 s  689 MiB  374 blocks  rate 3.01 GiB/s  spooled 0
+sc7700 threads=4 separate  unknowns=29974  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldon   wall s [143.57, 147.78]  cpu s [306.0, 318.6]  peak MiB [1622.9, 1586.7]  operator bytes 1591991360
+    newoff  wall s [147.49, 169.53]  cpu s [313.6, 372.3]  peak MiB [1588.5, 1611.9]  operator bytes 1591993408
+    newon   wall s [145.89, 155.31]  cpu s [309.0, 335.1]  peak MiB [1601.3, 1594.8]  operator bytes 1591993408
+sc7700 threads=4 _crc  unknowns=29974  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    newon   wall s [144.46]  cpu s [310.7]  peak MiB [1634.3]  operator bytes 1591993408
+      CRC scans: 6 total s 1.421 bytes/scan max 693 MiB worker checksum s 0.611 (748 calls) non-contiguous arrays 0 spooled arrays read 0 largest spooled MiB 0.0
+         during assembly                            0.237 s  693 MiB  374 blocks  rate 2.86 GiB/s  spooled 0
+         after assembly, before factorization       0.231 s  693 MiB  374 blocks  rate 2.93 GiB/s  spooled 0
+         after assembly, before solution release    0.244 s  693 MiB  374 blocks  rate 2.78 GiB/s  spooled 0
+         during assembly                            0.234 s  689 MiB  374 blocks  rate 2.87 GiB/s  spooled 0
+         after assembly, before factorization       0.244 s  689 MiB  374 blocks  rate 2.75 GiB/s  spooled 0
+         after assembly, before solution release    0.230 s  689 MiB  374 blocks  rate 2.92 GiB/s  spooled 0
+sc7700 threads=4 _crcdisk  unknowns=29974  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    newon   wall s [111.11]  cpu s [230.4]  peak MiB [1738.5]  operator bytes 1592896416
+      CRC scans: 6 total s 2.206 bytes/scan max 694 MiB worker checksum s 0.678 (748 calls) non-contiguous arrays 0 spooled arrays read 620 largest spooled MiB 8.4
+         during assembly                            0.241 s  694 MiB  374 blocks  rate 2.81 GiB/s  spooled 0
+         during assembly                            0.951 s  689 MiB  374 blocks  rate 0.71 GiB/s  spooled 620
+         after assembly, before factorization       0.250 s  694 MiB  374 blocks  rate 2.71 GiB/s  spooled 0
+         after assembly, before solution release    0.236 s  694 MiB  374 blocks  rate 2.87 GiB/s  spooled 0
+         after assembly, before factorization       0.302 s  689 MiB  374 blocks  rate 2.23 GiB/s  spooled 0
+         after assembly, before solution release    0.226 s  689 MiB  374 blocks  rate 2.98 GiB/s  spooled 0
+sc7700 threads=4 _disk  unknowns=29974  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldon   wall s [120.96, 107.02]  cpu s [251.9, 225.3]  peak MiB [1752.0, 1710.4]  operator bytes 1592894368
+    newoff  wall s [128.05, 110.0]  cpu s [266.6, 226.0]  peak MiB [1762.7, 1732.5]  operator bytes 1592896416
+    newon   wall s [121.78, 106.33]  cpu s [249.5, 221.5]  peak MiB [1726.5, 1720.9]  operator bytes 1592896416
+sc7770 threads=4 _disk  unknowns=30242  fields bit-identical across all runs: True  same counts/ranks/storage: True
+    oldoff  wall s [115.3, 114.33]  cpu s [244.3, 246.3]  peak MiB [1735.3, 1735.0]  operator bytes 1611043312
+    newoff  wall s [115.17, 112.98]  cpu s [239.6, 236.9]  peak MiB [1775.3, 1768.2]  operator bytes 1611045360

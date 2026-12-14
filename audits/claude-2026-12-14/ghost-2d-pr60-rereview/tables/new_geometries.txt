@@ -1,0 +1,23 @@
+case | unknowns | backend | bit-identical (main,old,new off,new on) | same counts | field vs dense HH/VV | physical | equilibrated | cond | F9 reported max / exceed | F9 recomputed (all rows) max / exceed | F9 ratio min..max
+bridge           1344 ['hmatrix', 'hmatrix'] True (4) operator_bytes 2.10e-11/3.24e-12 8.60e-14 3.55e-14 5.9e+03 2.99e-12/0 vs 9.07e-12/0 r=0.447..1.000 ; 3.19e-12/0 vs 6.79e-12/0 r=0.940..1.000
+coatibc          3805 ['hmatrix', 'hmatrix'] True (4) operator_bytes 6.28e-11/9.58e-11 2.16e-13 4.53e-13 1.1e+05 2.13e-12/0 vs 3.95e-12/0 r=0.991..1.006 ; 5.49e-12/0 vs 9.26e-12/0 r=0.994..1.003
+coatpec          3803 ['hmatrix', 'hmatrix'] True (4) operator_bytes 5.25e-11/5.81e-11 2.16e-13 3.57e-13 8.4e+04 1.78e-12/0 vs 3.45e-12/0 r=0.989..1.000 ; 5.31e-12/0 vs 1.40e-11/8 r=0.989..1.006
+coatpec_hi       7583 ['hmatrix', 'hmatrix'] True (3) operator_bytes 1.51e-10/4.08e-11 3.33e-13 6.83e-13 1.7e+05 2.59e-12/0 vs 6.44e-12/0 r=0.977..1.009 ; 9.89e-12/0 vs 2.42e-11/114 r=0.964..1.012
+coatpec_w        3803 ['hmatrix', 'hmatrix'] True (4) operator_bytes 2.30e-11/1.98e-11 1.21e-13 1.13e-13 8.4e+04 1.13e-12/0 vs 3.34e-12/0 r=0.982..1.000 ; 1.27e-12/0 vs 3.05e-12/0 r=0.987..1.002
+ctwo             3265 ['hmatrix', 'hmatrix'] True (4) operator_bytes 2.66e-11/4.28e-11 4.28e-14 6.83e-14 5.4e+04 3.77e-12/0 vs 7.06e-12/0 r=0.971..1.006 ; 3.50e-12/0 vs 8.44e-12/0 r=0.993..1.003
+diel             3244 ['hmatrix', 'hmatrix'] True (4) operator_bytes 1.71e-13/3.72e-13 3.86e-16 1.16e-13 4.1e+03 7.63e-13/0 vs 2.40e-12/0 r=0.959..1.013 ; 1.10e-12/0 vs 2.13e-12/0 r=0.967..1.001
+diel_p3          4872 ['hmatrix', 'hmatrix'] True (4) operator_bytes 9.68e-13/1.57e-12 8.11e-16 2.57e-13 1.1e+04 4.39e-12/0 vs 1.39e-11/6 r=0.985..1.003 ; 3.71e-12/0 vs 6.88e-12/0 r=0.965..1.001
+ibc               827 [None, None]           True (4) -            9.24e-16/6.30e-16 2.23e-16 1.02e-16 1.3e+02 
+ibc_hi           2704 ['hmatrix', 'hmatrix'] True (4) operator_bytes 3.89e-14/1.60e-13 2.65e-13 5.28e-14 1.7e+02 8.74e-13/0 vs 1.67e-12/0 r=0.914..1.048 ; 1.10e-12/0 vs 2.30e-12/0 r=0.968..1.054
+mag              2910 ['hmatrix', 'hmatrix'] True (4) operator_bytes 1.05e-12/3.45e-12 4.16e-16 6.52e-14 4.2e+03 9.62e-13/0 vs 3.08e-12/0 r=0.959..1.034 ; 2.31e-12/0 vs 4.08e-12/0 r=0.976..1.027
+nested           3304 ['hmatrix', 'hmatrix'] True (4) operator_bytes 7.09e-13/2.06e-12 1.99e-15 1.27e-13 4.1e+04 1.20e-11/1 vs 2.42e-11/36 r=0.917..1.018 ; 6.83e-12/0 vs 1.62e-11/15 r=0.912..1.012
+nested_b         3304 ['hmatrix', 'hmatrix'] True (4) operator_bytes 3.49e-13/6.83e-13 2.84e-16 5.47e-15 4.1e+04 1.22e-12/0 vs 3.04e-12/0 r=0.904..1.015 ; 5.07e-12/0 vs 5.07e-12/0 r=0.901..1.017
+pec               828 [None, None]           True (4) -            1.58e-15/5.81e-16 5.60e-16 2.45e-16 1.2e+02 
+pec_hi           2706 ['hmatrix', 'hmatrix'] True (4) operator_bytes 3.32e-14/1.37e-13 2.21e-13 5.23e-14 1.8e+02 7.91e-13/0 vs 2.33e-12/0 r=0.928..1.184 ; 2.93e-12/0 vs 3.75e-12/0 r=1.000..1.000
+sheet            1352 ['hmatrix', 'hmatrix'] True (4) operator_bytes 5.83e-15/2.00e-13 3.22e-13 4.64e-14 3.2e+03 8.85e-13/0 vs 1.08e-12/0 r=0.786..1.007 ; 2.44e-12/0 vs 2.44e-12/0 r=1.000..1.000
+thin ERROR ValueError: Thin-layer electrical thickness 0.1815 exceeds k*d*max(1,|sqrt(epsilon*mu)|) <= 0.15. Use explicit bulk geometry.
+two              5080 ['hmatrix', 'hmatrix'] True (4) operator_bytes 1.98e-10/3.73e-10 3.29e-13 2.80e-13 2.6e+05 4.32e-12/0 vs 2.13e-11/8 r=0.987..1.013 ; 3.06e-12/0 vs 7.88e-12/0 r=0.982..1.003
+two_p2           6800 ['hmatrix', 'hmatrix'] True (4) operator_bytes 1.78e-10/2.12e-10 2.07e-13 3.29e-13 5.6e+05 8.60e-12/0 vs 3.05e-11/58 r=0.985..1.000 ; 1.20e-11/1 vs 1.94e-11/40 r=0.986..1.000
+wbridge          4473 ['hmatrix', 'hmatrix'] True (4) operator_bytes 2.33e-11/2.20e-11 4.17e-14 1.90e-14 8.3e+04 1.95e-11/1 vs 2.12e-11/40 r=0.993..1.001 ; 6.50e-12/0 vs 1.87e-11/21 r=0.951..1.002
+wbridge_disk     4473 ['hmatrix', 'hmatrix'] True (4) operator_bytes 5.23e-12/4.81e-11 5.45e-14 2.72e-14 8.3e+04 7.85e-12/0 vs 2.11e-11/31 r=0.996..1.003 ; 8.34e-12/0 vs 1.86e-11/20 r=0.996..1.003
+wbridge_mem      4473 ['hmatrix', 'hmatrix'] True (4) operator_bytes 5.23e-12/4.81e-11 5.45e-14 2.72e-14 8.3e+04 1.04e-11/1 vs 2.11e-11/31 r=0.995..1.000 ; 7.77e-12/0 vs 1.86e-11/20 r=0.993..1.000

@@ -1,0 +1,36 @@
+EXACT DISTORTED COATING (type4_pec_backed_coating.geo, 1 GHz, degree 3 unless noted, properties[1]=48, Codex map, 72 angles)
+  main_std           unknowns 1866 field {'HH': '9.463e-12', 'VV': '2.630e-12'} physical 1.146e-13 equilibrated 3.8283e-12 cond 8.5e+03 worst relative operator row error (all rows) 3.37e-10 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): []
+  noff_degree2       unknowns 1244 field {'HH': '4.077e-12', 'VV': '2.324e-12'} physical 2.047e-13 equilibrated 1.1052e-12 cond 5.2e+03 worst relative operator row error (all rows) 1.38e-10 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('1.27e-11', '2/64', '13/1244'), ('5.69e-11', '5/64', '156/1244')]
+  noff_expboth       unknowns 1866 field {'HH': '3.631e-12', 'VV': '3.123e-12'} physical 1.335e-13 equilibrated 4.5349e-13 cond 8.5e+03 worst relative operator row error (all rows) 3.09e-11 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('5.96e-12', '0/64', '0/1866'), ('1.61e-11', '3/64', '74/1866')]
+  noff_expweighted   unknowns 1866 field {'HH': '3.631e-12', 'VV': '3.123e-12'} physical 1.335e-13 equilibrated 4.5349e-13 cond 8.5e+03 worst relative operator row error (all rows) 3.09e-11 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('2.32e-12', '0/64', '0/1866'), ('2.12e-11', '4/64', '74/1866')]
+  noff_std           unknowns 1866 field {'HH': '9.463e-12', 'VV': '2.630e-12'} physical 1.146e-13 equilibrated 3.8283e-12 cond 8.5e+03 worst relative operator row error (all rows) 3.37e-10 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('2.83e-11', '3/64', '181/1866'), ('1.73e-10', '21/64', '873/1866')]
+  noff_tol1e-13      unknowns 1866 field {'HH': '8.871e-13', 'VV': '3.755e-13'} physical 1.536e-14 equilibrated 2.2918e-13 cond 8.5e+03 worst relative operator row error (all rows) 4.76e-11 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('1.35e-12', '0/64', '0/1866'), ('7.52e-12', '0/64', '54/1866')]
+  non_projtrace1     unknowns 1866 field {'HH': '9.463e-12', 'VV': '2.630e-12'} physical 1.146e-13 equilibrated 3.8283e-12 cond 8.5e+03 worst relative operator row error (all rows) 3.37e-10 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): [('1.87e-11', '5/64', '181/1866'), ('1.92e-10', '29/64', '873/1866')]
+  old_std            unknowns 1866 field {'HH': '9.463e-12', 'VV': '2.630e-12'} physical 1.146e-13 equilibrated 3.8283e-12 cond 8.5e+03 worst relative operator row error (all rows) 3.37e-10 F9 per operator (reported max, flagged/sampled, all rows over 1e-11/all): []
+BODIES600 (my harness, 1 GHz)
+  bodies600_std  field {'HH': '7.347e-12', 'VV': '1.521e-11'} physical 1.877e-13 equilibrated 1.5382e-12 F9: [('4.07e-11', 'reported 31/64', 'recomputed at same rows 31', 'all rows 2016/4348 max 1.38e-10'), ('5.98e-11', 'reported 30/64', 'recomputed at same rows 30', 'all rows 2113/4348 max 2.48e-10')]
+  bodies600_w    field {'HH': '1.338e-12', 'VV': '2.457e-12'} physical 2.619e-14 equilibrated 3.6775e-14 F9: [('1.76e-12', 'reported 0/64', 'recomputed at same rows 0', 'all rows 0/4348 max 2.66e-12'), ('1.53e-12', 'reported 0/64', 'recomputed at same rows 0', 'all rows 0/4348 max 2.94e-12')]
+PROJECTION MARGINS (new head, projection on): comparisons, max difference/bound, max roundoff allowance/truncation allowance
+  pt_coatpec             108 0.133 0.163
+  pt_nested              40 0.077 0.020
+  pt_rot                 48 0.075 0.007
+  pt_two                 104 0.111 0.151
+  pt_wbridge             110 0.111 0.260
+  coat_non_projtrace1    44 0.150 0.004
+CODEX COMMANDS on the new head (suffix _0 projection disabled, _1 enabled)
+  bodies600_0      unknowns 4348 peak {'VV': '1.521e-11', 'HH': '7.347e-12'} equilibrated 1.538e-12 physical 1.877e-13 stderr: Full-matrix backward error exceeded 1e-12.
+  bodies600_1      unknowns 4348 peak {'VV': '1.521e-11', 'HH': '7.347e-12'} equilibrated 1.538e-12 physical 1.877e-13 stderr: Full-matrix backward error exceeded 1e-12.
+  bodies600w_0     unknowns 4348 peak {'VV': '2.457e-12', 'HH': '1.338e-12'} equilibrated 3.678e-14 physical 2.619e-14 stderr: 
+  bodies600w_1     unknowns 4348 peak {'VV': '2.457e-12', 'HH': '1.338e-12'} equilibrated 3.678e-14 physical 2.619e-14 stderr: 
+  foil2_0          unknowns 4162 peak {'VV': '9.180e-13', 'HH': '5.328e-13'} equilibrated 1.495e-13 physical 1.334e-14 stderr: 
+  foil2_1          unknowns 4162 peak {'VV': '9.180e-13', 'HH': '5.328e-13'} equilibrated 1.495e-13 physical 1.334e-14 stderr: 
+  kite3_0          unknowns 2322 peak {'VV': '5.292e-13', 'HH': '4.480e-13'} equilibrated 5.306e-14 physical 1.754e-13 stderr: 
+  kite3_1          unknowns 2322 peak {'VV': '5.292e-13', 'HH': '4.480e-13'} equilibrated 5.306e-14 physical 1.754e-13 stderr: 
+  rotated80w_0     unknowns 2896 peak {'VV': '4.612e-12', 'HH': '1.353e-12'} equilibrated 2.083e-14 physical 2.247e-14 stderr: 
+  rotated80w_1     unknowns 2896 peak {'VV': '4.612e-12', 'HH': '1.353e-12'} equilibrated 2.083e-14 physical 2.247e-14 stderr: 
+  sheet40p3disk_0  unknowns 4711 peak {'VV': '5.545e-11', 'HH': '1.019e-13'} equilibrated 2.853e-14 physical 3.858e-13 stderr: trixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.
+  sheet40p3disk_1  unknowns 4711 peak {'VV': '5.545e-11', 'HH': '1.019e-13'} equilibrated 2.853e-14 physical 3.858e-13 stderr: trixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.
+  slabs4both_0     unknowns 5276 peak {'VV': '9.037e-11', 'HH': '1.081e-11'} equilibrated 5.739e-14 physical 6.901e-14 stderr: 
+  slabs4both_1     unknowns 5276 peak {'VV': '9.037e-11', 'HH': '1.081e-11'} equilibrated 5.739e-14 physical 6.901e-14 stderr: 
+  trap2_0          unknowns 4026 peak {'VV': '1.373e-12', 'HH': '8.998e-13'} equilibrated 8.046e-14 physical 2.005e-16 stderr: 
+  trap2_1          unknowns 4026 peak {'VV': '1.373e-12', 'HH': '8.998e-13'} equilibrated 8.046e-14 physical 2.005e-16 stderr: 

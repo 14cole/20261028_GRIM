@@ -1,0 +1,27 @@
+cases 95  complete 95  bit-identical (new off = new on = old head = main) 95  identical counts 95  worst {'field': 1.3799332037097377e-09, 'phys': 5.07756588015852e-13, 'eq': 8.079636899853868e-11}  F9 operators 0 mismatching 0
+differing metadata: {}
+not bit-identical: []
+exceptions (equilibrated > 1e-12 or field > 1e-10):
+  b_egg_coat         n=  5801 field 1.44e-10 (old 1.44e-10) phys 4.45e-14 eq 8.196e-14 (old 8.196e-14) cond 2.5e+06 F9 
+  bi_rotated80       n=  2896 field 7.39e-12 (old 7.39e-12) phys 1.41e-13 eq 1.109e-12 (old 1.109e-12) cond 2.7e+04 F9 
+  f03_rt             n=  2910 field 3.49e-11 (old 3.49e-11) phys 2.90e-13 eq 2.824e-12 (old 2.824e-12) cond 1.2e+04 F9 
+  f2_bodies600       n=  8676 field 3.42e-11 (old 3.42e-11) phys 3.20e-13 eq 1.464e-12 (old 1.464e-12) cond 1.7e+05 F9 
+  std_bodies100mm    n=  4348 field 7.95e-12 (old 7.95e-12) phys 1.95e-13 eq 1.646e-12 (old 1.646e-12) cond 1.2e+04 F9 
+  std_bodies600      n=  4348 field 1.52e-11 (old 1.52e-11) phys 1.88e-13 eq 1.538e-12 (old 1.538e-12) cond 2.9e+04 F9 
+  std_c_base         n=  4190 field 1.77e-10 (old 1.77e-10) phys 4.78e-14 eq 1.093e-13 (old 1.093e-13) cond 1.0e+05 F9 
+  std_c_hi           n=  4185 field 5.04e-10 (old 5.04e-10) phys 5.72e-14 eq 2.002e-13 (old 2.002e-13) cond 5.1e+04 F9 
+  std_c_mag          n=  4182 field 3.68e-10 (old 3.68e-10) phys 2.73e-14 eq 9.922e-13 (old 9.922e-13) cond 4.2e+04 F9 
+  std_d_unequal      n=  2488 field 1.94e-10 (old 1.94e-10) phys 1.31e-13 eq 2.297e-12 (old 2.297e-12) cond 8.9e+04 F9 
+  std_egg_coat       n=  5801 field 1.38e-09 (old 1.38e-09) phys 2.03e-13 eq 1.176e-12 (old 1.176e-12) cond 2.5e+06 F9 
+  std_n5_cw_m100     n=  3320 field 6.76e-10 (old 6.76e-10) phys 8.73e-14 eq 8.080e-11 (old 8.080e-11) cond 2.8e+05 F9 
+  std_n5_cw_m25      n=  3304 field 3.04e-11 (old 3.04e-11) phys 1.05e-13 eq 3.893e-12 (old 3.893e-12) cond 1.0e+05 F9 
+  std_n5_cw_m25l     n=  3304 field 8.37e-11 (old 8.37e-11) phys 5.46e-14 eq 5.622e-12 (old 5.622e-12) cond 1.1e+05 F9 
+  std_n5_cw_m9       n=  3304 field 2.11e-11 (old 2.11e-11) phys 1.32e-13 eq 1.086e-12 (old 1.086e-12) cond 5.7e+04 F9 
+  std_p3             n=  4458 field 5.41e-10 (old 5.41e-10) phys 2.23e-13 eq 1.883e-12 (old 1.883e-12) cond 7.5e+04 F9 
+  std_rt_100         n=  2908 field 7.19e-10 (old 7.19e-10) phys 9.41e-14 eq 6.108e-12 (old 6.108e-12) cond 2.2e+06 F9 
+  std_rt_hi          n=  2932 field 3.09e-10 (old 3.09e-10) phys 1.33e-13 eq 2.634e-12 (old 2.634e-12) cond 9.0e+05 F9 
+  std_rt_lossy       n=  2926 field 9.82e-11 (old 9.82e-11) phys 1.46e-13 eq 3.426e-12 (old 3.426e-12) cond 1.3e+05 F9 
+  std_rt_mag         n=  2908 field 2.81e-11 (old 2.81e-11) phys 8.58e-14 eq 1.842e-12 (old 1.842e-12) cond 4.3e+04 F9 
+  std_tilted60       n=  4473 field 1.80e-10 (old 1.80e-10) phys 5.08e-13 eq 2.048e-14 (old 2.048e-14) cond 8.3e+04 F9 
+  w_egg_coat         n=  5801 field 1.44e-10 (old 1.44e-10) phys 4.45e-14 eq 8.196e-14 (old 8.196e-14) cond 2.5e+06 F9 
+integrity / rejections: {'p3_sheet40': ([], ['Dimensionless sampled hierarchical operator error exceeds the release limit.', 'Dimensionless sampled hierarchical operator error exceeds the release limit.'])}

@@ -1,0 +1,27 @@
+group | head | applied | accepted wrong (silent+ignored) | stopped by integrity error | stopped by other error | recovered accurately | harmless | not applied | worst accepted field error | worst recovered field error
+1 before the checksum exists (inside recompression) | new 996f167 (projection off) | 8 | 6 | 0 | 0 | 2 | 0 | 0 | 0.0009361622466723072 | 4.714701422189518e-12
+1 before the checksum exists (inside recompression) | new 996f167 (projection on) | 8 | 0 | 0 | 0 | 8 | 0 | 0 |  | 4.714701422189518e-12
+1 before the checksum exists (inside recompression) | old 81b8aed (projection on) | 8 | 0 | 0 | 0 | 8 | 0 | 0 |  | 4.714701422189518e-12
+2a worker checksum -> storage | new 996f167 (projection off) | 65 | 0 | 0 | 2 | 63 | 0 | 0 |  | 5.241527562341248e-11
+2a worker checksum -> storage | new 996f167 (projection on) | 22 | 0 | 0 | 0 | 22 | 0 | 2 |  | 4.714701422189518e-12
+2a worker checksum -> storage | old 81b8aed (projection on) | 31 | 11 | 0 | 2 | 17 | 1 | 6 | 0.0009361622466723072 | 4.714701422189518e-12
+2b storage -> factorization | new 996f167 (projection off) | 66 | 0 | 49 | 0 | 17 | 0 | 2 |  | 4.714701422189518e-12
+2b storage -> factorization | new 996f167 (projection on) | 44 | 0 | 40 | 0 | 4 | 0 | 4 |  | 4.714701422189518e-12
+2b storage -> factorization | old 81b8aed (projection on) | 70 | 20 | 0 | 42 | 8 | 0 | 6 | 0.05745687869855819 | 4.714701422189518e-12
+2c after factorization, before solve | new 996f167 (projection off) | 98 | 0 | 81 | 12 | 5 | 0 | 6 |  | 4.968329586775868e-13
+2c after factorization, before solve | new 996f167 (projection on) | 20 | 0 | 20 | 0 | 0 | 0 | 0 |  | 
+2c after factorization, before solve | old 81b8aed (projection on) | 47 | 39 | 0 | 4 | 0 | 4 | 3 | 0.032493624047995155 | 
+2d during solve batches / after last residual | new 996f167 (projection off) | 108 | 0 | 99 | 3 | 6 | 0 | 14 |  | 4.968329586775868e-13
+2d during solve batches / after last residual | old 81b8aed (projection on) | 38 | 35 | 0 | 0 | 0 | 3 | 7 | 0.0324936240289025 | 
+3a block order, membership, columns, offsets, placement | new 996f167 (projection off) | 25 | 0 | 25 | 0 | 0 | 0 | 0 |  | 
+3a block order, membership, columns, offsets, placement | old 81b8aed (projection on) | 15 | 0 | 0 | 7 | 0 | 8 | 0 |  | 
+3b product index / permutation (outside checksum) | new 996f167 (projection off) | 70 | 2 | 0 | 15 | 0 | 53 | 0 | 0.0003743021879489532 | 
+3b product index / permutation (outside checksum) | old 81b8aed (projection on) | 12 | 0 | 0 | 3 | 0 | 9 | 0 |  | 
+4 inverse only | new 996f167 (projection off) | 88 | 0 | 0 | 23 | 0 | 65 | 0 |  | 
+5 after the release check | new 996f167 (projection off) | 6 | 0 | 0 | 0 | 0 | 6 | 6 |  | 
+6 tiled operator (no checksum) | main | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 3.9249684277319415e-05 | 
+6 tiled operator (no checksum) | new 996f167 (projection off) | 8 | 4 | 0 | 0 | 0 | 4 | 0 | 3.9249684277319415e-05 | 
+NEW HEAD retained blocks (groups 2a-2d, 3a) applied 448 accepted wrong 0 {'recovered_integrity': 94, 'stopped_integrity': 314, 'recovered_reject': 23, 'not_applied': 28, 'stopped_reject': 5, 'stopped_other': 12}
+NEW HEAD all groups applied 636 accepted wrong 12 {'recovered_integrity': 94, 'stopped_integrity': 314, 'recovered_reject': 33, 'SILENT': 12, 'not_applied': 34, 'harmless': 128, 'stopped_other': 50, 'stopped_reject': 5}
+OLD HEAD retained blocks (groups 2a-2d, 3a) applied 201 accepted wrong 105 {'recovered_reject': 25, 'stopped_reject': 54, 'SILENT': 94, 'IGNORED': 11, 'not_applied': 22, 'harmless': 16, 'stopped_other': 1}
+OLD HEAD all groups applied 221 accepted wrong 105 {'recovered_reject': 33, 'stopped_reject': 54, 'SILENT': 94, 'IGNORED': 11, 'not_applied': 22, 'harmless': 25, 'stopped_other': 4}

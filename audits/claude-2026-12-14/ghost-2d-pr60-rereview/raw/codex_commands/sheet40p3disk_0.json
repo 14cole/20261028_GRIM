@@ -1,0 +1,45 @@
+{
+  "case": "sheet40",
+  "threads": 1,
+  "degree": 3,
+  "dofs": 4711,
+  "checks": [
+    {
+      "rows": 4711,
+      "columns": 48,
+      "physical": 9.70479153069575e-18,
+      "equilibrated": 2.852759914955875e-14,
+      "relative_solution_l2": 6.572194871428157e-10
+    },
+    {
+      "rows": 4711,
+      "columns": 24,
+      "physical": 4.921199400948081e-18,
+      "equilibrated": 2.498442346865287e-14,
+      "relative_solution_l2": 5.977424409643947e-10
+    },
+    {
+      "rows": 4711,
+      "columns": 48,
+      "physical": 3.857619379300791e-13,
+      "equilibrated": 1.4535065741784134e-15,
+      "relative_solution_l2": 9.769908427699079e-09
+    },
+    {
+      "rows": 4711,
+      "columns": 24,
+      "physical": 3.6658819672236203e-13,
+      "equilibrated": 8.61687167716303e-16,
+      "relative_solution_l2": 7.1575253375487906e-09
+    }
+  ],
+  "experiment": "standard",
+  "inverse_max_rank": 110,
+  "relative_peak_error": {
+    "VV": 5.545036234991301e-11,
+    "HH": 1.0186868653901968e-13
+  },
+  "sheet_pair": "separate",
+  "sheet_scratch_bytes": 0,
+  "tm_fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit."
+}

@@ -1,0 +1,8 @@
+pec_hi_noff SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters audit SCRATCH/out/new/pec_hi_noff.json save=SCRATCH/out/new/pec_hi_noff.npz env=GHOST_HMATRIX_PROJECTION_CHECK:0 ppw=200
+pec_hi_non SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed SCRATCH/out/new/pec_hi_non.json save=SCRATCH/out/new/pec_hi_non.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=200
+pec_hi_old SCRATCH/t/old/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed SCRATCH/out/new/pec_hi_old.json save=SCRATCH/out/new/pec_hi_old.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=200
+pec_hi_main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed SCRATCH/out/new/pec_hi_main.json save=SCRATCH/out/new/pec_hi_main.npz  ppw=200
+ibc_hi_noff SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters audit SCRATCH/out/new/ibc_hi_noff.json save=SCRATCH/out/new/ibc_hi_noff.npz env=GHOST_HMATRIX_PROJECTION_CHECK:0 ppw=200
+ibc_hi_non SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed SCRATCH/out/new/ibc_hi_non.json save=SCRATCH/out/new/ibc_hi_non.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=200
+ibc_hi_old SCRATCH/t/old/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed SCRATCH/out/new/ibc_hi_old.json save=SCRATCH/out/new/ibc_hi_old.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=200
+ibc_hi_main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed SCRATCH/out/new/ibc_hi_main.json save=SCRATCH/out/new/ibc_hi_main.npz  ppw=200

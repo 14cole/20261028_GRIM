@@ -1,0 +1,7 @@
+bodies600_std SCRATCH/t/new/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters audit SCRATCH/out/f9/bodies600_std.json opcheck=1
+bodies600_w SCRATCH/t/new/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters audit SCRATCH/out/f9/bodies600_w.json opcheck=1 exp=weighted
+pt_coatpec SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed SCRATCH/out/f9/pt_coatpec.json projtrace=1 env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=60
+pt_nested SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 1 meters compressed SCRATCH/out/f9/pt_nested.json projtrace=1 env=GHOST_HMATRIX_PROJECTION_CHECK:1
+pt_wbridge SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_bridge60.geo 1 meters compressed SCRATCH/out/f9/pt_wbridge.json projtrace=1 env=GHOST_HMATRIX_PROJECTION_CHECK:1
+pt_two SCRATCH/t/new/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed SCRATCH/out/f9/pt_two.json projtrace=1 env=GHOST_HMATRIX_PROJECTION_CHECK:1 ppw=60
+pt_rot SCRATCH/t/new/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/f9/pt_rot.json projtrace=1 env=GHOST_HMATRIX_PROJECTION_CHECK:1

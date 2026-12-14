@@ -1,0 +1,42 @@
+{
+  "case": "bodies600",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 4348,
+  "checks": [
+    {
+      "rows": 4348,
+      "columns": 48,
+      "physical": 1.1343414581814296e-13,
+      "equilibrated": 1.5381549622336992e-12,
+      "relative_solution_l2": 2.7467205344184284e-11
+    },
+    {
+      "rows": 4348,
+      "columns": 24,
+      "physical": 1.0443183444016192e-13,
+      "equilibrated": 1.4678634069611852e-12,
+      "relative_solution_l2": 2.449287022300053e-11
+    },
+    {
+      "rows": 4348,
+      "columns": 48,
+      "physical": 1.8774205454458026e-13,
+      "equilibrated": 1.4644440676956178e-12,
+      "relative_solution_l2": 2.4638452026846638e-11
+    },
+    {
+      "rows": 4348,
+      "columns": 24,
+      "physical": 1.7953455828882855e-13,
+      "equilibrated": 1.3127817225789326e-12,
+      "relative_solution_l2": 2.3446958499968227e-11
+    }
+  ],
+  "experiment": "standard",
+  "inverse_max_rank": 287,
+  "relative_peak_error": {
+    "VV": 1.5206502612135818e-11,
+    "HH": 7.346601507927819e-12
+  }
+}

@@ -1,0 +1,4 @@
+SCRATCH/t/new/tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py:489: RuntimeWarning: Joint sheet assembly rejected. Retrying TE and TM independently. HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.
+  matrix = _shared_matrix(oracle, xy, session, mode)
+SCRATCH/t/new/tools/GHOST/ghost_backend/compressed/runtime.py:360: RuntimeWarning: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.
+  admission=admit_tile_fallback(oracle,xy,reason)

@@ -1,0 +1,130 @@
+=== job 151751548438
+2026-12-14T15:07:42.6303129Z Version: 20261207.648
+2026-12-14T15:07:42.6312313Z Image: windows-2022
+2026-12-14T15:07:42.6312883Z Version: 20261207.389.1
+2026-12-14T15:07:43.7659658Z   GHOST_HMATRIX_PROJECTION_CHECK: 1
+2026-12-14T15:07:49.7788857Z HEAD is now at a7c0b86 Merge 996f16758e0e4d2d854181f3772156dc0de435e3 into f388d65bb7ab1353f552c73bb6153b7b1608bc7d
+2026-12-14T15:07:51.5718787Z Successfully set up CPython (3.13.17)
+2026-12-14T15:08:11.3518487Z Successfully installed numpy-2.4.6 psutil-7.2.2 scipy-1.17.1
+2026-12-14T15:08:12.0561244Z Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+2026-12-14T15:08:35.9107177Z test_damaged_operator_discards_buffered_angles_and_replays_once (test_twod_automatic_sheet_retry.SheetRetry.test_damaged_operator_discards_buffered_angles_and_replays_once) ... ok
+2026-12-14T15:08:53.5606543Z test_integrity_failure_prefers_admitted_dense_or_stops (test_twod_automatic_sheet_retry.SheetRetry.test_integrity_failure_prefers_admitted_dense_or_stops) ... ok
+2026-12-14T15:09:33.0866381Z test_optional_upgrade_cannot_hide_integrity_failure (test_twod_compression.OperatorChecks.test_optional_upgrade_cannot_hide_integrity_failure) ... ok
+2026-12-14T15:09:34.1845728Z test_release_covers_block_order_and_column_indices (test_twod_compression.OperatorChecks.test_release_covers_block_order_and_column_indices) ... ok
+2026-12-14T15:09:34.3773290Z test_release_detects_damage_after_last_residual (test_twod_compression.OperatorChecks.test_release_detects_damage_after_last_residual) ... ok
+2026-12-14T15:09:34.3776209Z test_sampled_row_evidence_uses_individual_norms_and_original_indices (test_twod_compression.OperatorChecks.test_sampled_row_evidence_uses_individual_norms_and_original_indices) ... ok
+2026-12-14T15:09:34.5622587Z test_streamed_cut_checks_each_batch_including_reconstructed_angles (test_twod_compression.OperatorChecks.test_streamed_cut_checks_each_batch_including_reconstructed_angles) ... ok
+2026-12-14T15:09:34.7593495Z test_worker_checksum_precedes_storage_for_all_block_types (test_twod_compression.OperatorChecks.test_worker_checksum_precedes_storage_for_all_block_types) ... ok
+2026-12-14T15:11:48.5972268Z Ran 139 tests in 213.678s
+2026-12-14T15:12:34.4909263Z   "case": "foil2",
+2026-12-14T15:12:34.4912137Z       "physical": 1.2791697658986073e-14,
+2026-12-14T15:12:34.4912610Z       "equilibrated": 1.5022969565591628e-13,
+2026-12-14T15:12:34.4914785Z       "physical": 8.022323435489735e-15,
+2026-12-14T15:12:34.4915595Z       "equilibrated": 1.2617750363819973e-13,
+2026-12-14T15:12:34.4917934Z       "physical": 1.1655847665746281e-14,
+2026-12-14T15:12:34.4918373Z       "equilibrated": 4.3390218064990164e-14,
+2026-12-14T15:12:34.4920619Z       "physical": 1.3070562135979493e-14,
+2026-12-14T15:12:34.4921066Z       "equilibrated": 4.468025821988374e-14,
+2026-12-14T15:12:34.4923826Z     "VV": 8.601457432978162e-13,
+2026-12-14T15:12:34.4924238Z     "HH": 5.530691632102088e-13
+=== job 151751548882
+2026-12-14T15:07:41.6576275Z Version: 20261207.648
+2026-12-14T15:07:41.6584090Z Image: windows-2022
+2026-12-14T15:07:41.6584620Z Version: 20261207.389.1
+2026-12-14T15:07:42.5269531Z   GHOST_HMATRIX_PROJECTION_CHECK: 0
+2026-12-14T15:07:47.3778855Z HEAD is now at a7c0b86 Merge 996f16758e0e4d2d854181f3772156dc0de435e3 into f388d65bb7ab1353f552c73bb6153b7b1608bc7d
+2026-12-14T15:07:49.2478057Z Successfully set up CPython (3.13.17)
+2026-12-14T15:08:08.2649217Z Successfully installed numpy-2.4.6 psutil-7.2.2 scipy-1.17.1
+2026-12-14T15:08:08.9677396Z Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+2026-12-14T15:08:30.2942455Z test_damaged_operator_discards_buffered_angles_and_replays_once (test_twod_automatic_sheet_retry.SheetRetry.test_damaged_operator_discards_buffered_angles_and_replays_once) ... ok
+2026-12-14T15:08:46.7141132Z test_integrity_failure_prefers_admitted_dense_or_stops (test_twod_automatic_sheet_retry.SheetRetry.test_integrity_failure_prefers_admitted_dense_or_stops) ... ok
+2026-12-14T15:09:24.2034440Z test_optional_upgrade_cannot_hide_integrity_failure (test_twod_compression.OperatorChecks.test_optional_upgrade_cannot_hide_integrity_failure) ... ok
+2026-12-14T15:09:25.1960281Z test_release_covers_block_order_and_column_indices (test_twod_compression.OperatorChecks.test_release_covers_block_order_and_column_indices) ... ok
+2026-12-14T15:09:25.3700366Z test_release_detects_damage_after_last_residual (test_twod_compression.OperatorChecks.test_release_detects_damage_after_last_residual) ... ok
+2026-12-14T15:09:25.3703198Z test_sampled_row_evidence_uses_individual_norms_and_original_indices (test_twod_compression.OperatorChecks.test_sampled_row_evidence_uses_individual_norms_and_original_indices) ... ok
+2026-12-14T15:09:25.5355664Z test_streamed_cut_checks_each_batch_including_reconstructed_angles (test_twod_compression.OperatorChecks.test_streamed_cut_checks_each_batch_including_reconstructed_angles) ... ok
+2026-12-14T15:09:25.7101753Z test_worker_checksum_precedes_storage_for_all_block_types (test_twod_compression.OperatorChecks.test_worker_checksum_precedes_storage_for_all_block_types) ... ok
+2026-12-14T15:11:36.2668510Z Ran 139 tests in 205.360s
+2026-12-14T15:12:22.5089936Z   "case": "foil2",
+2026-12-14T15:12:22.5092988Z       "physical": 1.2791697658986073e-14,
+2026-12-14T15:12:22.5093452Z       "equilibrated": 1.5022969565591628e-13,
+2026-12-14T15:12:22.5095603Z       "physical": 8.022323435489735e-15,
+2026-12-14T15:12:22.5096050Z       "equilibrated": 1.2617750363819973e-13,
+2026-12-14T15:12:22.5098302Z       "physical": 1.1655847665746281e-14,
+2026-12-14T15:12:22.5098774Z       "equilibrated": 4.3390218064990164e-14,
+2026-12-14T15:12:22.5100967Z       "physical": 1.3070562135979493e-14,
+2026-12-14T15:12:22.5101439Z       "equilibrated": 4.468025821988374e-14,
+2026-12-14T15:12:22.5104540Z     "VV": 8.601457432978162e-13,
+2026-12-14T15:12:22.5104919Z     "HH": 5.530691632102088e-13
+=== job 151751547761
+2026-12-14T15:07:41.6110454Z Version: 20261207.648
+2026-12-14T15:07:41.6118198Z Image: windows-2022
+2026-12-14T15:07:41.6118710Z Version: 20261207.389.1
+2026-12-14T15:07:42.4649134Z   GHOST_HMATRIX_SHEET_PAIR: memory
+2026-12-14T15:07:47.3990021Z HEAD is now at a7c0b86 Merge 996f16758e0e4d2d854181f3772156dc0de435e3 into f388d65bb7ab1353f552c73bb6153b7b1608bc7d
+2026-12-14T15:07:49.1070880Z Successfully set up CPython (3.13.17)
+2026-12-14T15:08:07.1774211Z Successfully installed numpy-2.4.6 psutil-7.2.2 scipy-1.17.1
+2026-12-14T15:08:07.6714294Z [36;1m        assert report['sheet_pair'] == 'separate' and report['tm_fallback'][0m
+2026-12-14T15:08:54.1562907Z   "case": "sheet192",
+2026-12-14T15:08:54.1564787Z       "physical": 1.3479026516843223e-15,
+2026-12-14T15:08:54.1565069Z       "equilibrated": 1.3063046098300373e-14,
+2026-12-14T15:08:54.1566327Z       "physical": 5.479497594652843e-16,
+2026-12-14T15:08:54.1566595Z       "equilibrated": 1.3549332737570755e-14,
+2026-12-14T15:08:54.1568009Z       "physical": 2.3490327872466202e-14,
+2026-12-14T15:08:54.1570637Z       "equilibrated": 5.995665220298689e-15,
+2026-12-14T15:08:54.1572001Z       "physical": 1.5533518217764238e-14,
+2026-12-14T15:08:54.1572275Z       "equilibrated": 6.500899723580819e-15,
+2026-12-14T15:08:54.1574744Z     "VV": 5.727782563197543e-12,
+2026-12-14T15:08:54.1575108Z     "HH": 3.6825795508070835e-12
+2026-12-14T15:08:54.1575717Z   "sheet_pair": "memory",
+2026-12-14T15:08:54.1576055Z   "sheet_scratch_bytes": 0
+2026-12-14T15:10:42.4124756Z   "case": "sheet40",
+2026-12-14T15:10:42.4126236Z       "physical": 9.704413822128301e-18,
+2026-12-14T15:10:42.4128128Z       "equilibrated": 2.6435156237198777e-14,
+2026-12-14T15:10:42.4130193Z       "physical": 4.921805883751863e-18,
+2026-12-14T15:10:42.4130449Z       "equilibrated": 2.478032634948942e-14,
+2026-12-14T15:10:42.4131693Z       "physical": 3.8579526389467455e-13,
+2026-12-14T15:10:42.4131947Z       "equilibrated": 1.4526358409499497e-15,
+2026-12-14T15:10:42.4133149Z       "physical": 3.6662148698127395e-13,
+2026-12-14T15:10:42.4133392Z       "equilibrated": 8.628684697693317e-16,
+2026-12-14T15:10:42.4134862Z     "VV": 4.9144944927491056e-11,
+2026-12-14T15:10:42.4135828Z     "HH": 1.1122273938906631e-13
+2026-12-14T15:10:42.4136244Z   "sheet_pair": "separate",
+2026-12-14T15:10:42.4136473Z   "sheet_scratch_bytes": 0,
+2026-12-14T15:10:42.4136936Z   "tm_fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit."
+=== job 151751548427
+2026-12-14T15:07:42.3540579Z Version: 20261207.648
+2026-12-14T15:07:42.3547133Z Image: windows-2022
+2026-12-14T15:07:42.3547563Z Version: 20261207.389.1
+2026-12-14T15:07:43.7856410Z   GHOST_HMATRIX_SHEET_PAIR: disk
+2026-12-14T15:07:48.6530056Z HEAD is now at a7c0b86 Merge 996f16758e0e4d2d854181f3772156dc0de435e3 into f388d65bb7ab1353f552c73bb6153b7b1608bc7d
+2026-12-14T15:07:50.2739518Z Successfully set up CPython (3.13.17)
+2026-12-14T15:08:06.8350876Z Successfully installed numpy-2.4.6 psutil-7.2.2 scipy-1.17.1
+2026-12-14T15:08:07.1719688Z [36;1m        assert report['sheet_pair'] == 'separate' and report['tm_fallback'][0m
+2026-12-14T15:08:35.2207796Z   "case": "sheet192",
+2026-12-14T15:08:35.2208812Z       "physical": 1.348072244707281e-15,
+2026-12-14T15:08:35.2208977Z       "equilibrated": 1.306439339016483e-14,
+2026-12-14T15:08:35.2209739Z       "physical": 5.479421939209868e-16,
+2026-12-14T15:08:35.2209888Z       "equilibrated": 1.355084166551718e-14,
+2026-12-14T15:08:35.2210601Z       "physical": 2.3485288375444785e-14,
+2026-12-14T15:08:35.2213269Z       "equilibrated": 5.996029339571366e-15,
+2026-12-14T15:08:35.2214050Z       "physical": 1.5531679873813612e-14,
+2026-12-14T15:08:35.2214241Z       "equilibrated": 6.500435593739429e-15,
+2026-12-14T15:08:35.2215300Z     "VV": 5.7168280146863996e-12,
+2026-12-14T15:08:35.2215434Z     "HH": 3.6701421185409044e-12
+2026-12-14T15:08:35.2215651Z   "sheet_pair": "disk",
+2026-12-14T15:08:35.2215780Z   "sheet_scratch_bytes": 72386960
+2026-12-14T15:09:39.3929492Z   "case": "sheet40",
+2026-12-14T15:09:39.3930816Z       "physical": 9.708614682770805e-18,
+2026-12-14T15:09:39.3931047Z       "equilibrated": 2.848907281770504e-14,
+2026-12-14T15:09:39.3933180Z       "physical": 4.922345866365164e-18,
+2026-12-14T15:09:39.3933335Z       "equilibrated": 2.4992041399055978e-14,
+2026-12-14T15:09:39.3934078Z       "physical": 3.8576674331794184e-13,
+2026-12-14T15:09:39.3934228Z       "equilibrated": 1.45313906759856e-15,
+2026-12-14T15:09:39.3934945Z       "physical": 3.6660123265705313e-13,
+2026-12-14T15:09:39.3935093Z       "equilibrated": 8.608032224724624e-16,
+2026-12-14T15:09:39.3935987Z     "VV": 5.2756170078027365e-11,
+2026-12-14T15:09:39.3936573Z     "HH": 1.395213369063108e-13
+2026-12-14T15:09:39.3936797Z   "sheet_pair": "separate",
+2026-12-14T15:09:39.3936920Z   "sheet_scratch_bytes": 0,
+2026-12-14T15:09:39.3937183Z   "tm_fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit."

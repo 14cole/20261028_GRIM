@@ -1,0 +1,1528 @@
+A rot blockrow entry 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot blockrow pair 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot blockrow rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot blockrow row 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot index entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot index pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot index rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot index row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postasm entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postasm pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postasm rank1 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postasm row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.7e-06]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postfactor pair 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 5.3e-05]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postfactor rank1 1e-2 0
+    old   n=  1  IGNORED:1   [worst accepted 2.3e-02]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot postfactor row 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 7.4e-05]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot recompress entry 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  SILENT:1   [worst accepted 1.9e-07]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot recompress pair 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  SILENT:1   [worst accepted 3.7e-08]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot recompress rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot recompress row 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  SILENT:1   [worst accepted 5.4e-05]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot store entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 9.2e-08]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+A rot store pair 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+A rot store rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+A rot store row 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+A rot validate entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot validate pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A rot validate rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+A rot validate row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc blockrow entry 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc blockrow pair 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc blockrow rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc blockrow row 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc index entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc index pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc index rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc index row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postasm entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postasm pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postasm rank1 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postasm row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 7.7e-07]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postfactor pair 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.6e-05]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postfactor rank1 1e-2 0
+    old   n=  1  IGNORED:1   [worst accepted 2.8e-03]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc postfactor row 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.3e-04]
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc recompress entry 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  SILENT:1   [worst accepted 4.8e-06]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc recompress pair 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  SILENT:1   [worst accepted 3.1e-06]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc recompress rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc recompress row 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  SILENT:1   [worst accepted 9.4e-04]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc store entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 4.8e-06]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+A sc store pair 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.1e-06]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+A sc store rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+A sc store row 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 9.4e-04]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.7e-12]
+A sc validate entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+A sc validate pair 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    non   n=  1  stopped_integrity:1
+A sc validate rank1 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+    non   n=  1  recovered_reject:1   [worst recovered 4.7e-12]
+A sc validate row 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+    non   n=  1  stopped_integrity:1
+B rot postfactor entry 10 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 10 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-3 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-3 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-5 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-5 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-9 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor entry 1e-9 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 10 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 10 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-3 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-3 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-5 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-5 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-9 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor near 1e-9 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 10 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 10 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-3 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-3 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-5 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-5 1
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-9 0
+    noff  n=  1  stopped_integrity:1
+B rot postfactor rank1 1e-9 1
+    noff  n=  1  stopped_integrity:1
+B rot store entry 10 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 10 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-3 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-3 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-5 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-5 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-9 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store entry 1e-9 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 10 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 10 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-3 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-3 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-5 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-5 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-9 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store near 1e-9 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 10 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 10 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-3 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-3 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-5 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-5 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-9 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+B rot store rank1 1e-9 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C br index densefar 1e-2 0
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+C br index near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    noff  n=  1  stopped_integrity:1
+C br postasm densefar 1e-2 0
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+C br postasm near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    noff  n=  1  stopped_integrity:1
+C br postfactor densefar 1e-2 0
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+C br postfactor near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    noff  n=  1  stopped_integrity:1
+C brd index entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brd index entry 1e-2 0_tm
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C brd index near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    non   n=  1  stopped_integrity:1
+C brd index near 1e-2 0_tm
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C brd postasm entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brd postasm entry 1e-2 0_tm
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C brd postasm near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    non   n=  1  stopped_integrity:1
+C brd postasm near 1e-2 0_tm
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C brd postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.4e-05]
+    non   n=  1  stopped_integrity:1
+C brd postfactor entry 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 1.1e-05]
+    non   n=  1  stopped_integrity:1
+C brd postfactor near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.9e-07]
+    non   n=  1  stopped_integrity:1
+C brd postfactor near 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 3.0e-07]
+    non   n=  1  stopped_integrity:1
+C brm index entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brm index entry 1e-2 0_tm
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brm index near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.6e-05]
+    non   n=  1  stopped_integrity:1
+C brm index near 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 3.3e-05]
+    non   n=  1  stopped_integrity:1
+C brm postasm entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brm postasm entry 1e-2 0_tm
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C brm postasm near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.9e-07]
+    non   n=  1  stopped_integrity:1
+C brm postasm near 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 3.3e-05]
+    non   n=  1  stopped_integrity:1
+C brm postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.0e-07]
+    non   n=  1  stopped_integrity:1
+C brm postfactor entry 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 1.1e-05]
+    non   n=  1  stopped_integrity:1
+C brm postfactor near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 1.9e-07]
+    non   n=  1  stopped_integrity:1
+C brm postfactor near 1e-2 0_tm
+    old   n=  1  SILENT:1   [worst accepted 3.0e-07]
+    non   n=  1  stopped_integrity:1
+C rot index bitflip 51 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot index bitflip 51 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot index bitflip 62 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot index bitflip 62 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot index nan 1 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rot index nan 1 1
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rot index near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+C rot index near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+C rot index scale 1e-6 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rot index scale 1e-6 1
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rot postasm bitflip 51 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm bitflip 51 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm bitflip 62 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm bitflip 62 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm nan 1 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm nan 1 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    noff  n=  1  stopped_integrity:1
+C rot postasm near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 5.7e-02]
+    noff  n=  1  stopped_integrity:1
+C rot postasm scale 1e-6 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postasm scale 1e-6 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor bitflip 51 0
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor bitflip 51 1
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor bitflip 62 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor bitflip 62 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor nan 1 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor nan 1 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    noff  n=  1  stopped_integrity:1
+C rot postfactor near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+C rot postfactor scale 1e-6 0
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+C rot postfactor scale 1e-6 1
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+C rot store bitflip 51 0
+    old   n=  1  SILENT:1   [worst accepted 2.3e-09]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store bitflip 51 1
+    old   n=  1  harmless:1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store bitflip 62 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store bitflip 62 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store nan 1 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store nan 1 1
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store near 1e-2 0
+    old   n=  1  not_applied:1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store near 1e-2 1
+    old   n=  1  not_applied:1
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store scale 1e-6 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rot store scale 1e-6 1
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rotw blockrow entry 1e-2 0
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rotw blockrow entry 1e-2 1
+    old   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+    non   n=  1  recovered_reject:1   [worst recovered 4.9e-13]
+C rotw blockrow near 1e-2 0
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C rotw blockrow near 1e-2 1
+    old   n=  1  not_applied:1
+    non   n=  1  not_applied:1
+C rotw index entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C rotw index entry 1e-2 1
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C rotw index near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    non   n=  1  stopped_integrity:1
+C rotw index near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    non   n=  1  stopped_integrity:1
+C rotw postasm entry 1e-2 0
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C rotw postasm entry 1e-2 1
+    old   n=  1  stopped_reject:1
+    non   n=  1  stopped_integrity:1
+C rotw postasm near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    non   n=  1  stopped_integrity:1
+C rotw postasm near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 5.7e-02]
+    non   n=  1  stopped_integrity:1
+C rotw postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    non   n=  1  stopped_integrity:1
+C rotw postfactor entry 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 3.6e-05]
+    non   n=  1  stopped_integrity:1
+C rotw postfactor near 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    non   n=  1  stopped_integrity:1
+C rotw postfactor near 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    non   n=  1  stopped_integrity:1
+C rotw store entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 9.2e-08]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rotw store entry 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 1.9e-07]
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rotw store near 1e-2 0
+    old   n=  1  not_applied:1
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+C rotw store near 1e-2 1
+    old   n=  1  not_applied:1
+    non   n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+D rot beforesolve entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 2.7e-06]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve entry 1e-2 0_at2
+    old   n=  1  SILENT:1   [worst accepted 1.4e-06]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve entry 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve entry 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve entry 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 0_at2
+    old   n=  1  SILENT:1   [worst accepted 2.6e-02]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve near 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 0_at0
+    old   n=  1  IGNORED:1   [worst accepted 2.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 0_at1
+    old   n=  1  IGNORED:1   [worst accepted 2.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 0_at2
+    old   n=  1  IGNORED:1   [worst accepted 9.8e-03]
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot beforesolve rank1 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 2.7e-06]
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_at3
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_at30
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rot matmul entry 1e-2 0_at9
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_start0
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_start2
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 0_start7
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_at3
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_at30
+    noff  n=  1  not_applied:1
+D rot matmul entry 1e-2 1_at9
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_start0
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_start2
+    noff  n=  1  stopped_integrity:1
+D rot matmul entry 1e-2 1_start7
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 0_at3
+    old   n=  1  SILENT:1   [worst accepted 3.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 0_at30
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rot matmul near 1e-2 0_at9
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 1_at3
+    noff  n=  1  stopped_integrity:1
+D rot matmul near 1e-2 1_at30
+    noff  n=  1  not_applied:1
+D rot matmul near 1e-2 1_at9
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 0_at0
+    old   n=  1  IGNORED:1   [worst accepted 1.8e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 0_at1
+    old   n=  1  IGNORED:1   [worst accepted 2.2e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 0_at3
+    old   n=  1  IGNORED:1   [worst accepted 2.1e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 0_at30
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rot matmul rank1 1e-2 0_at9
+    old   n=  1  IGNORED:1   [worst accepted 2.0e-02]
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 1_at3
+    noff  n=  1  stopped_integrity:1
+D rot matmul rank1 1e-2 1_at30
+    noff  n=  1  not_applied:1
+D rot matmul rank1 1e-2 1_at9
+    noff  n=  1  stopped_integrity:1
+D rot release entry 1e-2 0_at0
+    noff  n=  1  harmless:1
+D rot release entry 1e-2 0_at2
+    noff  n=  1  not_applied:1
+D rot release entry 1e-2 1_at0
+    noff  n=  1  harmless:1
+D rot release entry 1e-2 1_at2
+    noff  n=  1  not_applied:1
+D rot release near 1e-2 0_at0
+    noff  n=  1  harmless:1
+D rot release near 1e-2 0_at2
+    noff  n=  1  not_applied:1
+D rot release near 1e-2 1_at0
+    noff  n=  1  harmless:1
+D rot release near 1e-2 1_at2
+    noff  n=  1  not_applied:1
+D rot release rank1 1e-2 0_at0
+    noff  n=  1  harmless:1
+D rot release rank1 1e-2 0_at2
+    noff  n=  1  not_applied:1
+D rot release rank1 1e-2 1_at0
+    noff  n=  1  harmless:1
+D rot release rank1 1e-2 1_at2
+    noff  n=  1  not_applied:1
+D rot relerr entry 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr entry 1e-2 0_at2
+    noff  n=  1  stopped_integrity:1
+D rot relerr entry 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr entry 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot relerr near 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr near 1e-2 0_at2
+    noff  n=  1  stopped_integrity:1
+D rot relerr near 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr near 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot relerr rank1 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr rank1 1e-2 0_at2
+    noff  n=  1  stopped_integrity:1
+D rot relerr rank1 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot relerr rank1 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 1.4e-06]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 0_at2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall entry 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 2.1e-03]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 0_at2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall near 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 0_at0
+    old   n=  1  IGNORED:1   [worst accepted 2.4e-02]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 0_at1
+    old   n=  1  IGNORED:1   [worst accepted 8.8e-03]
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 0_at2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 1_at0
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 1_at1
+    noff  n=  1  stopped_integrity:1
+D rot solvecall rank1 1e-2 1_at2
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm entry 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm entry 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm entry 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm entry 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm near 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm near 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm near 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postasm near 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor entry 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor entry 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor entry 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor entry 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor near 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor near 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor near 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f postfactor near 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall entry 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall entry 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall entry 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall entry 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall near 1e-2 0_at0_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall near 1e-2 0_at0_p3
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall near 1e-2 0_at3_p2
+    noff  n=  1  stopped_integrity:1
+D rot2f solvecall near 1e-2 0_at3_p3
+    noff  n=  1  stopped_integrity:1
+D rotbi beforesolve entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi beforesolve entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi beforesolve entry 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rotbi beforesolve near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi beforesolve near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi beforesolve near 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rotbi matmul entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi matmul entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi matmul entry 1e-2 0_at4
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi matmul near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 3.3e-04]
+    noff  n=  1  stopped_integrity:1
+D rotbi matmul near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 3.3e-04]
+    noff  n=  1  stopped_integrity:1
+D rotbi matmul near 1e-2 0_at4
+    old   n=  1  SILENT:1   [worst accepted 3.3e-04]
+    noff  n=  1  stopped_integrity:1
+D rotbi relerr entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 3.4e-07]
+    noff  n=  1  stopped_integrity:1
+D rotbi relerr entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 2.9e-07]
+    noff  n=  1  stopped_integrity:1
+D rotbi relerr entry 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rotbi relerr near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi relerr near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi relerr near 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rotbi solvecall entry 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 6.8e-06]
+    noff  n=  1  stopped_integrity:1
+D rotbi solvecall entry 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 2.9e-07]
+    noff  n=  1  stopped_integrity:1
+D rotbi solvecall entry 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D rotbi solvecall near 1e-2 0_at0
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi solvecall near 1e-2 0_at1
+    old   n=  1  SILENT:1   [worst accepted 5.7e-03]
+    noff  n=  1  stopped_integrity:1
+D rotbi solvecall near 1e-2 0_at4
+    old   n=  1  not_applied:1
+    noff  n=  1  not_applied:1
+D sc beforesolve entry 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc beforesolve entry 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc beforesolve entry 1e-2 0_at4
+    noff  n=  1  not_applied:1
+D sc beforesolve near 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc beforesolve near 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc beforesolve near 1e-2 0_at4
+    noff  n=  1  not_applied:1
+D sc matmul entry 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc matmul entry 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc matmul entry 1e-2 0_at4
+    noff  n=  1  stopped_integrity:1
+D sc matmul near 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc matmul near 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc matmul near 1e-2 0_at4
+    noff  n=  1  stopped_integrity:1
+D sc relerr entry 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc relerr entry 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc relerr entry 1e-2 0_at4
+    noff  n=  1  not_applied:1
+D sc relerr near 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc relerr near 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc relerr near 1e-2 0_at4
+    noff  n=  1  not_applied:1
+D sc solvecall entry 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc solvecall entry 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc solvecall entry 1e-2 0_at4
+    noff  n=  1  not_applied:1
+D sc solvecall near 1e-2 0_at0
+    noff  n=  1  stopped_integrity:1
+D sc solvecall near 1e-2 0_at1
+    noff  n=  1  stopped_integrity:1
+D sc solvecall near 1e-2 0_at4
+    noff  n=  1  not_applied:1
+E br layout columns 1e-2 0
+    noff  n=  1  stopped_integrity:1
+E br layout columns 1e-2 1
+    noff  n=  1  stopped_integrity:1
+E br layout groupdrop 1e-2 0
+    noff  n=  1  harmless:1
+E br layout groupdrop 1e-2 1
+    noff  n=  1  harmless:1
+E br layout groupdup 1e-2 0
+    noff  n=  1  harmless:1
+E br layout groupdup 1e-2 1
+    noff  n=  1  harmless:1
+E br layout order 1e-2 0
+    noff  n=  1  stopped_other:1
+E br layout order 1e-2 1
+    noff  n=  1  stopped_other:1
+E rot layout columns 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout columns 1e-2 1
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout columns 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout drop 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E rot layout drop 1e-2 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E rot layout drop 1e-2 2
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E rot layout groupdrop 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout groupdrop 1e-2 1
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout groupdrop 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout groupdup 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout groupdup 1e-2 1
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout groupdup 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout offsets 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout offsets 1e-2 1
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout offsets 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout order 1e-2 0
+    old   n=  1  stopped_other:1
+    noff  n=  1  stopped_other:1
+E rot layout order 1e-2 1
+    old   n=  1  stopped_other:1
+    noff  n=  1  stopped_other:1
+E rot layout order 1e-2 2
+    old   n=  1  stopped_other:1
+    noff  n=  1  stopped_other:1
+E rot layout samplevalues 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout samplevalues 1e-2 1
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout samplevalues 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  harmless:1
+E rot layout start 1e-2 0
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout start 1e-2 1
+    old   n=  1  stopped_other:1
+    noff  n=  1  stopped_integrity:1
+E rot layout start 1e-2 2
+    old   n=  1  harmless:1
+    noff  n=  1  stopped_integrity:1
+E rot layout swap 1e-2 0
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E rot layout swap 1e-2 1
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E rot layout swap 1e-2 2
+    old   n=  1  stopped_reject:1
+    noff  n=  1  stopped_integrity:1
+E sc layout columns 1e-2 0
+    noff  n=  1  stopped_integrity:1
+E sc layout columns 1e-2 1
+    noff  n=  1  stopped_integrity:1
+E sc layout groupdrop 1e-2 0
+    noff  n=  1  harmless:1
+E sc layout groupdrop 1e-2 1
+    noff  n=  1  harmless:1
+E sc layout groupdup 1e-2 0
+    noff  n=  1  harmless:1
+E sc layout groupdup 1e-2 1
+    noff  n=  1  harmless:1
+E sc layout order 1e-2 0
+    noff  n=  1  stopped_other:1
+E sc layout order 1e-2 1
+    noff  n=  1  stopped_other:1
+F br inverse entry 1 0_lu
+    noff  n=  1  harmless:1
+F br inverse entry 1e-2 0_lu
+    noff  n=  1  harmless:1
+F br inverse entry 1e2 0_lu
+    noff  n=  1  harmless:1
+F br inverse entry 1e4 0_lu
+    noff  n=  1  stopped_other:1
+F br inverse nan 0 0_lu
+    noff  n=  1  stopped_other:1
+F br inverse noise 1e-1 0_lu
+    noff  n=  1  stopped_other:1
+F br inverse noise 1e-3 0_lu
+    noff  n=  1  stopped_other:1
+F br inverse noise 1e-6 0_lu
+    noff  n=  1  harmless:1
+F br inverse scale 1 0_lu
+    noff  n=  1  stopped_other:1
+F br inverse scale 1e-3 0_lu
+    noff  n=  1  harmless:1
+F br inverse zero 0 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse entry 1 0_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1 0_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1 0_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1 1_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1 1_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1 1_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 0_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 0_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 0_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 1_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 1_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e-2 1_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 0_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 0_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 0_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 1_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 1_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e2 1_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 0_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 0_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 0_v12
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 1_e1
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 1_lu
+    noff  n=  1  harmless:1
+F rot inverse entry 1e4 1_v12
+    noff  n=  1  harmless:1
+F rot inverse nan 0 0_e1
+    noff  n=  1  stopped_other:1
+F rot inverse nan 0 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse nan 0 0_v12
+    noff  n=  1  stopped_other:1
+F rot inverse nan 0 1_e1
+    noff  n=  1  stopped_other:1
+F rot inverse nan 0 1_lu
+    noff  n=  1  stopped_other:1
+F rot inverse nan 0 1_v12
+    noff  n=  1  stopped_other:1
+F rot inverse noise 1e-1 0_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-1 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse noise 1e-1 0_v12
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-1 1_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-1 1_lu
+    noff  n=  1  stopped_other:1
+F rot inverse noise 1e-1 1_v12
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-3 0_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-3 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse noise 1e-3 0_v12
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-3 1_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-3 1_lu
+    noff  n=  1  stopped_other:1
+F rot inverse noise 1e-3 1_v12
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 0_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 0_lu
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 0_v12
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 1_e1
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 1_lu
+    noff  n=  1  harmless:1
+F rot inverse noise 1e-6 1_v12
+    noff  n=  1  harmless:1
+F rot inverse scale 1 0_e1
+    noff  n=  1  harmless:1
+F rot inverse scale 1 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse scale 1 0_v12
+    noff  n=  1  harmless:1
+F rot inverse scale 1 1_e1
+    noff  n=  1  harmless:1
+F rot inverse scale 1 1_lu
+    noff  n=  1  stopped_other:1
+F rot inverse scale 1 1_v12
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 0_e1
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 0_lu
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 0_v12
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 1_e1
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 1_lu
+    noff  n=  1  harmless:1
+F rot inverse scale 1e-3 1_v12
+    noff  n=  1  harmless:1
+F rot inverse zero 0 0_e1
+    noff  n=  1  harmless:1
+F rot inverse zero 0 0_lu
+    noff  n=  1  stopped_other:1
+F rot inverse zero 0 0_v12
+    noff  n=  1  harmless:1
+F rot inverse zero 0 1_e1
+    noff  n=  1  harmless:1
+F rot inverse zero 0 1_lu
+    noff  n=  1  stopped_other:1
+F rot inverse zero 0 1_v12
+    noff  n=  1  harmless:1
+F sc inverse entry 1 0_lu
+    noff  n=  1  harmless:1
+F sc inverse entry 1e-2 0_lu
+    noff  n=  1  harmless:1
+F sc inverse entry 1e2 0_lu
+    noff  n=  1  harmless:1
+F sc inverse entry 1e4 0_lu
+    noff  n=  1  harmless:1
+F sc inverse nan 0 0_lu
+    noff  n=  1  stopped_other:1
+F sc inverse noise 1e-1 0_lu
+    noff  n=  1  harmless:1
+F sc inverse noise 1e-3 0_lu
+    noff  n=  1  harmless:1
+F sc inverse noise 1e-6 0_lu
+    noff  n=  1  harmless:1
+F sc inverse scale 1 0_lu
+    noff  n=  1  stopped_other:1
+F sc inverse scale 1e-3 0_lu
+    noff  n=  1  harmless:1
+F sc inverse zero 0 0_lu
+    noff  n=  1  stopped_other:1
+G br postfactor entry 1e-2 0_disk0
+    noff  n=  1  stopped_reject:1
+G br postfactor entry 1e-2 0_disk1
+    noff  n=  1  stopped_reject:1
+G br postfactor entry 1e-2 0_memory0
+    noff  n=  1  stopped_reject:1
+G br postfactor entry 1e-2 0_memory1
+    noff  n=  1  stopped_reject:1
+G br store entry 1e-2 0_disk0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.2e-11]
+G br store entry 1e-2 0_disk1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.2e-11]
+G br store entry 1e-2 0_memory0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.2e-11]
+G br store entry 1e-2 0_memory1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.2e-11]
+G rot beforesolve entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot beforesolve near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot blockrow entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot blockrow entry 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot index entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot index entry 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot index near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot index near 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot matmul entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot matmul near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postasm entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postasm entry 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postasm near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postasm near 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postfactor entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postfactor entry 1e-2 0_explicit
+    noff  n=  1  stopped_integrity:1
+G rot postfactor entry 1e-2 0_ram0.25
+    noff  n=  1  not_applied:1
+G rot postfactor entry 1e-2 0_ram0.3
+    noff  n=  1  stopped_other:1
+G rot postfactor entry 1e-2 0_ram0.4
+    noff  n=  1  stopped_other:1
+G rot postfactor entry 1e-2 0_tileintegrity
+    noff  n=  1  stopped_integrity:1
+G rot postfactor entry 1e-2 0_tileinterrupt
+    noff  n=  1  stopped_other:1
+G rot postfactor entry 1e-2 0_tilememerr
+    noff  n=  1  stopped_other:1
+G rot postfactor entry 1e-2 0_tilereject
+    noff  n=  1  stopped_reject:1
+G rot postfactor entry 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot postfactor near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot relerr entry 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot relerr near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot solvecall entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 4.4e-05]
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot solvecall entry 1e-2 0_explicit
+    noff  n=  1  stopped_integrity:1
+G rot solvecall near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot store entry 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 9.2e-08]
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot store entry 1e-2 0_explicit
+    noff  n=  1  recovered_integrity:1   [worst recovered 4.9e-13]
+G rot store entry 1e-2 1
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot store near 1e-2 0
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.0e-13]
+G rot2f postfactor entry 1e-2 0_f2
+    noff  n=  1  stopped_other:1
+G rot2f solvecall entry 1e-2 0_f2
+    noff  n=  1  stopped_other:1
+G rot2f store entry 1e-2 0_f2
+    noff  n=  1  recovered_integrity:1   [worst recovered 3.2e-11]
+G sc postfactor entry 1e-2 0
+    noff  n=  1  stopped_other:1
+G sc postfactor near 1e-2 0
+    noff  n=  1  stopped_other:1
+G sc solvecall entry 1e-2 0
+    noff  n=  1  stopped_other:1
+G sc solvecall near 1e-2 0
+    noff  n=  1  stopped_other:1
+G sc store entry 1e-2 0
+    noff  n=  1  stopped_other:1
+G sc store near 1e-2 0
+    noff  n=  1  stopped_other:1
+H br layout groupdrop q 0
+    noff  n=  1  harmless:1
+H br layout groupdrop q 1
+    noff  n=  1  harmless:1
+H br layout groupdup q 0
+    noff  n=  1  harmless:1
+H br layout groupdup q 1
+    noff  n=  1  harmless:1
+H rot layout columns pf 0
+    noff  n=  1  stopped_integrity:1
+H rot layout columns pf 1
+    noff  n=  1  stopped_integrity:1
+H rot layout groupdrop q 0
+    noff  n=  1  harmless:1
+H rot layout groupdrop q 1
+    noff  n=  1  harmless:1
+H rot layout groupdrop q 2
+    noff  n=  1  harmless:1
+H rot layout groupdrop q 3
+    noff  n=  1  harmless:1
+H rot layout groupdrop qpf 0
+    noff  n=  1  harmless:1
+H rot layout groupdrop qpf 1
+    noff  n=  1  harmless:1
+H rot layout groupdrop qpf 2
+    noff  n=  1  harmless:1
+H rot layout groupdrop qpf 3
+    noff  n=  1  harmless:1
+H rot layout groupdup q 0
+    noff  n=  1  harmless:1
+H rot layout groupdup q 1
+    noff  n=  1  harmless:1
+H rot layout groupdup q 2
+    noff  n=  1  harmless:1
+H rot layout groupdup q 3
+    noff  n=  1  harmless:1
+H rot layout groupdup qpf 0
+    noff  n=  1  harmless:1
+H rot layout groupdup qpf 1
+    noff  n=  1  harmless:1
+H rot layout groupdup qpf 2
+    noff  n=  1  harmless:1
+H rot layout groupdup qpf 3
+    noff  n=  1  harmless:1
+H rot layout order pf 0
+    noff  n=  1  SILENT:1   [worst accepted 3.7e-04]
+H rot layout order pf 1
+    noff  n=  1  stopped_other:1
+H rot layout start pf 0
+    noff  n=  1  stopped_integrity:1
+H rot layout start pf 1
+    noff  n=  1  stopped_integrity:1
+H rot layout swap pf 0
+    noff  n=  1  stopped_integrity:1
+H rot layout swap pf 1
+    noff  n=  1  stopped_integrity:1
+H sc layout groupdrop q 0
+    noff  n=  1  harmless:1
+H sc layout groupdrop q 1
+    noff  n=  1  harmless:1
+H sc layout groupdup q 0
+    noff  n=  1  harmless:1
+H sc layout groupdup q 1
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdrop q 0
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdrop q 1
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdrop q 2
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdrop q 3
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdup q 0
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdup q 1
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdup q 2
+    noff  n=  1  harmless:1
+H2 sc2180 layout groupdup q 3
+    noff  n=  1  harmless:1
+J core index densefar 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 5.9e-07]
+    noff  n=  1  stopped_integrity:1
+J core index densefar 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 6.3e-08]
+    noff  n=  1  stopped_integrity:1
+J core postasm densefar 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.9e-08]
+    noff  n=  1  stopped_integrity:1
+J core postasm densefar 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 7.2e-06]
+    noff  n=  1  stopped_integrity:1
+J core postfactor densefar 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 5.8e-07]
+    noff  n=  1  stopped_integrity:1
+J core postfactor densefar 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 6.3e-08]
+    noff  n=  1  stopped_integrity:1
+J core solvecall densefar 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 3.6e-08]
+    noff  n=  1  stopped_integrity:1
+J core solvecall densefar 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 5.0e-06]
+    noff  n=  1  stopped_integrity:1
+J core store densefar 1e-2 0
+    old   n=  1  SILENT:1   [worst accepted 6.5e-06]
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.8e-13]
+J core store densefar 1e-2 1
+    old   n=  1  SILENT:1   [worst accepted 1.2e-08]
+    noff  n=  1  recovered_integrity:1   [worst recovered 5.8e-13]
+K rot tile entry 1e-2 0_at0
+    noff  n=  1  harmless:1
+K rot tile entry 1e-2 0_at1
+    noff  n=  1  harmless:1
+K rot tile entry 1e-2 1_at0
+    noff  n=  1  harmless:1
+K rot tile entry 1e-2 1_at1
+    noff  n=  1  harmless:1
+K rot tile near 1e-2 0_at0
+    noff  n=  1  SILENT:1   [worst accepted 3.9e-05]
+K rot tile near 1e-2 0_at1
+    noff  n=  1  SILENT:1   [worst accepted 3.9e-05]
+K rot tile near 1e-2 1_at0
+    noff  n=  1  SILENT:1   [worst accepted 2.7e-05]
+K rot tile near 1e-2 1_at1
+    noff  n=  1  SILENT:1   [worst accepted 2.7e-05]
+L rot layout order pf 0
+    noff  n=  1  SILENT:1   [worst accepted 3.7e-04]
+L rot layout order pf 1
+    noff  n=  1  stopped_other:1
+L rot layout order pf 2
+    noff  n=  1  stopped_other:1
+L rot layout order pf 3
+    noff  n=  1  stopped_other:1
+L rot layout orderdup pf 0
+    noff  n=  1  stopped_other:1
+L rot layout orderdup pf 1
+    noff  n=  1  stopped_other:1
+L rot layout orderdup pf 2
+    noff  n=  1  stopped_other:1
+L rot layout orderdup pf 3
+    noff  n=  1  stopped_other:1
+L rot layout position pf 0
+    noff  n=  1  harmless:1
+L rot layout position pf 1
+    noff  n=  1  harmless:1
+L rot layout position pf 2
+    noff  n=  1  harmless:1
+L rot layout position pf 3
+    noff  n=  1  harmless:1
+TOTAL {'noff': {'recovered_integrity': 82, 'stopped_integrity': 254, 'recovered_reject': 11, 'SILENT': 12, 'not_applied': 28, 'harmless': 128, 'stopped_other': 50, 'stopped_reject': 5}, 'non': {'recovered_reject': 22, 'stopped_integrity': 60, 'recovered_integrity': 12, 'not_applied': 6}, 'old': {'recovered_reject': 33, 'stopped_reject': 54, 'SILENT': 94, 'IGNORED': 11, 'not_applied': 22, 'harmless': 25, 'stopped_other': 4}, 'main': {'harmless': 1, 'SILENT': 1}}

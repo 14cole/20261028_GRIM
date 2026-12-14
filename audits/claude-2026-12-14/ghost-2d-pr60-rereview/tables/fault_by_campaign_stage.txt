@@ -1,0 +1,119 @@
+A blockrow
+    old   n=  8  recovered_reject:8   [worst recovered 4.7e-12]
+    noff  n=  8  recovered_integrity:8   [worst recovered 4.7e-12]
+    non   n=  8  recovered_reject:8   [worst recovered 4.7e-12]
+A index
+    old   n=  8  recovered_reject:2  stopped_reject:6   [worst recovered 4.7e-12]
+    noff  n=  8  recovered_reject:2  stopped_integrity:6   [worst recovered 4.7e-12]
+    non   n=  8  recovered_reject:2  stopped_integrity:6   [worst recovered 4.7e-12]
+A postasm
+    old   n=  8  stopped_reject:8
+    noff  n=  8  stopped_integrity:8
+    non   n=  8  stopped_integrity:8
+A postfactor
+    old   n=  8  IGNORED:2  SILENT:6   [worst accepted 2.3e-02]
+    noff  n=  8  stopped_integrity:8
+    non   n=  8  stopped_integrity:8
+A recompress
+    old   n=  8  recovered_reject:8   [worst recovered 4.7e-12]
+    noff  n=  8  SILENT:6  recovered_reject:2   [worst accepted 9.4e-04]   [worst recovered 4.7e-12]
+    non   n=  8  recovered_reject:8   [worst recovered 4.7e-12]
+A store
+    old   n=  8  SILENT:5  recovered_reject:3   [worst accepted 9.4e-04]   [worst recovered 4.7e-12]
+    noff  n=  8  recovered_integrity:8   [worst recovered 4.7e-12]
+    non   n=  8  recovered_integrity:8   [worst recovered 4.7e-12]
+A validate
+    old   n=  8  recovered_reject:2  stopped_reject:6   [worst recovered 4.7e-12]
+    noff  n=  8  recovered_reject:3  stopped_integrity:5   [worst recovered 4.7e-12]
+    non   n=  8  recovered_reject:2  stopped_integrity:6   [worst recovered 4.7e-12]
+B postfactor
+    noff  n= 24  stopped_integrity:24
+B store
+    noff  n= 24  recovered_integrity:24   [worst recovered 4.9e-13]
+C blockrow
+    old   n=  4  not_applied:2  recovered_reject:2   [worst recovered 4.9e-13]
+    non   n=  4  not_applied:2  recovered_reject:2   [worst recovered 4.9e-13]
+C index
+    old   n= 24  SILENT:8  not_applied:3  recovered_reject:4  stopped_reject:9   [worst accepted 2.1e-03]   [worst recovered 4.9e-13]
+    noff  n= 12  not_applied:1  recovered_reject:4  stopped_integrity:7   [worst recovered 4.9e-13]
+    non   n= 12  not_applied:2  stopped_integrity:10
+C postasm
+    old   n= 24  SILENT:8  not_applied:3  stopped_reject:13   [worst accepted 5.7e-02]
+    noff  n= 12  not_applied:1  stopped_integrity:11
+    non   n= 12  not_applied:2  stopped_integrity:10
+C postfactor
+    old   n= 24  SILENT:15  harmless:4  not_applied:1  stopped_reject:4   [worst accepted 3.2e-02]
+    noff  n= 12  not_applied:1  stopped_integrity:11
+    non   n= 12  stopped_integrity:12
+C store
+    old   n= 14  SILENT:3  harmless:1  not_applied:4  recovered_reject:4  stopped_reject:2   [worst accepted 1.9e-07]   [worst recovered 4.9e-13]
+    noff  n= 10  recovered_integrity:10   [worst recovered 4.9e-13]
+    non   n=  4  recovered_integrity:4   [worst recovered 4.9e-13]
+D beforesolve
+    old   n= 15  IGNORED:3  SILENT:10  not_applied:2   [worst accepted 3.2e-02]
+    noff  n= 30  not_applied:4  stopped_integrity:26
+D matmul
+    old   n= 21  IGNORED:4  SILENT:14  not_applied:3   [worst accepted 3.2e-02]
+    noff  n= 48  not_applied:6  stopped_integrity:42
+D postasm
+    noff  n=  8  stopped_integrity:8
+D postfactor
+    noff  n=  8  stopped_integrity:8
+D release
+    noff  n= 12  harmless:6  not_applied:6
+D relerr
+    old   n=  6  SILENT:4  not_applied:2   [worst accepted 5.7e-03]
+    noff  n= 24  not_applied:4  stopped_integrity:20
+D solvecall
+    old   n= 15  IGNORED:2  SILENT:8  harmless:3  not_applied:2   [worst accepted 2.4e-02]
+    noff  n= 38  not_applied:4  stopped_integrity:34
+E layout
+    old   n= 27  harmless:17  stopped_other:4  stopped_reject:6
+    noff  n= 43  harmless:17  stopped_integrity:19  stopped_other:7
+F inverse
+    noff  n= 88  harmless:65  stopped_other:23
+G beforesolve
+    noff  n=  2  recovered_integrity:2   [worst recovered 5.0e-13]
+G blockrow
+    noff  n=  2  recovered_integrity:2   [worst recovered 5.0e-13]
+G index
+    noff  n=  4  recovered_integrity:4   [worst recovered 5.0e-13]
+G matmul
+    noff  n=  2  recovered_integrity:2   [worst recovered 5.0e-13]
+G postasm
+    noff  n=  4  recovered_integrity:4   [worst recovered 5.0e-13]
+G postfactor
+    old   n=  1  SILENT:1   [worst accepted 5.2e-05]
+    noff  n= 18  not_applied:1  recovered_integrity:3  stopped_integrity:2  stopped_other:7  stopped_reject:5   [worst recovered 5.0e-13]
+G relerr
+    noff  n=  2  recovered_integrity:2   [worst recovered 5.0e-13]
+G solvecall
+    old   n=  1  SILENT:1   [worst accepted 4.4e-05]
+    noff  n=  6  recovered_integrity:2  stopped_integrity:1  stopped_other:3   [worst recovered 5.0e-13]
+G store
+    old   n=  1  SILENT:1   [worst accepted 9.2e-08]
+    noff  n= 11  recovered_integrity:9  stopped_other:2   [worst recovered 5.2e-11]
+H layout
+    noff  n= 32  SILENT:1  harmless:24  stopped_integrity:6  stopped_other:1   [worst accepted 3.7e-04]
+H2 layout
+    noff  n=  8  harmless:8
+J index
+    old   n=  2  SILENT:2   [worst accepted 5.9e-07]
+    noff  n=  2  stopped_integrity:2
+J postasm
+    old   n=  2  SILENT:2   [worst accepted 7.2e-06]
+    noff  n=  2  stopped_integrity:2
+J postfactor
+    old   n=  2  SILENT:2   [worst accepted 5.8e-07]
+    noff  n=  2  stopped_integrity:2
+J solvecall
+    old   n=  2  SILENT:2   [worst accepted 5.0e-06]
+    noff  n=  2  stopped_integrity:2
+J store
+    old   n=  2  SILENT:2   [worst accepted 6.5e-06]
+    noff  n=  2  recovered_integrity:2   [worst recovered 5.8e-13]
+K tile
+    noff  n=  8  SILENT:4  harmless:4   [worst accepted 3.9e-05]
+L layout
+    noff  n= 12  SILENT:1  harmless:4  stopped_other:7   [worst accepted 3.7e-04]
+TOTAL {'noff': {'recovered_integrity': 82, 'stopped_integrity': 254, 'recovered_reject': 11, 'SILENT': 12, 'not_applied': 28, 'harmless': 128, 'stopped_other': 50, 'stopped_reject': 5}, 'non': {'recovered_reject': 22, 'stopped_integrity': 60, 'recovered_integrity': 12, 'not_applied': 6}, 'old': {'recovered_reject': 33, 'stopped_reject': 54, 'SILENT': 94, 'IGNORED': 11, 'not_applied': 22, 'harmless': 25, 'stopped_other': 4}, 'main': {'harmless': 1, 'SILENT': 1}}
