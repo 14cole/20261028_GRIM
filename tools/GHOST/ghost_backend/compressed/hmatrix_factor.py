@@ -20,7 +20,9 @@ import ghost_backend.linalg.hierarchical as hf
 from ghost_backend.compressed.inverse import CompressedSystem
 from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ERROR_LIMIT,
                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
-from ghost_backend.compressed.hmatrix import HMatrixRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT
+from ghost_backend.compressed.hmatrix import (
+    HMatrixRejected, SheetCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
+)
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.linalg.workspace import equilibrated_backward_errors
 from ghost_backend.execution.options import factor_blas_threads
@@ -199,6 +201,7 @@ class HMatrixFactor(CompressedFactor):
     small_product_blas_threads = 1
     _condition_stall_error = hf.HierarchicalProbeStall
     _sheet_rejection = HMatrixRejected
+    _sheet_correction_rejection = SheetCorrectionRejected
 
     @factor_blas_threads
     def __init__(self, operator, *args, storage_budget_bytes=None, **kwargs):

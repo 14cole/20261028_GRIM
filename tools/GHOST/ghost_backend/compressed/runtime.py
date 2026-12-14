@@ -345,9 +345,9 @@ def record_paired_admission(pair, admission):
 
 
 @timed_stage('compressed_assembly')
-def build(oracle,xy):
+def build(oracle,xy,*,tile_reason=None):
     from ghost_backend.compressed.operator import StreamedOperator
-    operator,reason=hierarchical(oracle,xy)
+    operator,reason=hierarchical(oracle,xy) if tile_reason is None else (None,tile_reason)
     if operator is not None:return operator
     admission=admit_tile_fallback(oracle,xy,reason)
     operator=StreamedOperator(oracle,xy,tile=min(512,getattr(oracle,'maximum_tile',512)),

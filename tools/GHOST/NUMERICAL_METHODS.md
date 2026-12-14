@@ -484,6 +484,21 @@ Tiled solves retain their coefficient error bounds. Reconstructed columns
 also receive the equilibrated check. Failed reconstructions use the
 existing direct retry. Condition probes keep their existing rules.
 
+When a finite hierarchical sheet correction still exceeds the backward-error
+limit, Automatic keeps the planner's admitted retry order. If dense LU is
+admitted and untried, it runs first. When dense LU is unavailable or fails
+with a retryable error, Automatic can replay the entire request once with
+checked tiles, including frequencies and angles already computed. Dense LU
+is never added outside the planner's reservation or retried twice. The tile
+path assembles each sheet polarization independently, checks live memory before allocating
+tile workers, and applies the same correction and acceptance tests. Automatic
+worker sizing uses one assembly worker on this retry to reserve storage for the
+inverse. Explicit worker counts remain in force. The retry can cost more time
+than the original solve and can still fail if the tiles or inverse do not fit.
+The backend selection records the failed attempt and successful tile retry.
+Explicit compression, cancellation and nonfinite residuals do not trigger this
+retry.
+
 The factor records the maximum initial equilibrated error in `sheet_before`
 and the checked error in `sheet_checked_error` (including all checks after
 a correction). `sheet_corrected_batches` and `sheet_corrected_columns` are

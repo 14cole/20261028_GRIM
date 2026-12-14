@@ -473,9 +473,12 @@ def _compressed_matrix(oracle, xy):
     from ghost_backend.twod.assembly.session import current_session
     from ghost_backend.compressed import runtime
     from ghost_backend.compressed.pilots import attach
-    from ghost_backend.execution.options import sheet_pairing
+    from ghost_backend.execution.options import sheet_pairing, sheet_tile_retry
 
     attach(oracle, oracle.mesh, oracle.infos, oracle.pol, 'sheet_dielectric', oracle.k0)
+    if sheet_tile_retry.get():
+        # Reprice this polarization against live RAM before creating any tiles.
+        return runtime.build(oracle, xy, tile_reason=sheet_tile_retry.get())
     session = current_session()
     mode = sheet_pairing()
     if (mode != 'separate' and session is not None and session.copolarized
