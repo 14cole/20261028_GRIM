@@ -391,6 +391,43 @@ def _spread(count, size):
     return np.unique(np.linspace(0, size - 1, min(count, size)).round().astype(np.int64))
 
 
+def _initial_count(m, start_rank):
+    return min(m, max(8, int(1.25*start_rank) + 16))
+
+
+def _density_sample(coordinates, order, columns, count):
+    """Spread the initial cross sample over positions, keeping co-located
+    trace and flux columns together where the sample budget permits.
+
+    A cut can split a pair. Keep the original count even with singleton
+    positions or an odd budget. No columns are identified in the system.
+    """
+    size = len(columns)
+    if count >= size or count <= 0:
+        return _spread(count, size)
+    # Bounded scratch for gathers, coordinate sorting and group maps. The
+    # temporary arrays are gone before the first coefficient query.
+    with _cross_allocation(256*size + 65536):
+        xy = coordinates[order[columns]]
+        _, first, inverse = np.unique(xy, axis=0, return_index=True, return_inverse=True)
+        groups = len(first)
+        if groups == size:
+            return _spread(count, size)
+        # Respect tree order, independent of how unique() sorts x and y.
+        take = max(1, round(count*groups/size))
+        chosen = np.zeros(groups, dtype=bool)
+        chosen[np.argsort(first)[_spread(take, groups)]] = True
+        mask = chosen[inverse.ravel()]
+        sample = np.flatnonzero(mask)
+        if len(sample) < count:
+            other = np.flatnonzero(~mask)
+            fill = other[_spread(count-len(sample), len(other))]
+            return np.sort(np.concatenate((sample, fill)))
+        if len(sample) > count:
+            return sample[_spread(count, len(sample))]
+        return sample
+
+
 def _fresh(used, count, rng):
     free = np.flatnonzero(~used)
     if not len(free):
@@ -467,7 +504,7 @@ def _initial_skeleton_factor(m, n):
 
 
 def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
-                        submatrix=None, svd_fraction=.5):
+                        submatrix=None, svd_fraction=.5, initial_rows=None):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
@@ -492,7 +529,7 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
     limit = min(m, n) if max_rank is None else int(max_rank)
     unit = 1. / math.sqrt(m*n)
     sampled = np.zeros(m, bool)
-    first = _spread(min(m, max(8, int(1.25*start_rank) + 16)), m)
+    first = _spread(_initial_count(m, start_rank), m) if initial_rows is None else initial_rows
     sampled[first] = True
     index = first
     with _cross_allocation(16*len(tolerance)*len(first)*n):
@@ -753,6 +790,25 @@ def _fit_scales(target):
     return rows * _fit_multiplier(row_peak), cols * _fit_multiplier(col_peak)
 
 
+def _multiple_transmitting_interfaces(layout):
+    interfaces = (layout or {}).get('ifaces', ())
+    return len(interfaces) > 1 and all(min(i['r_m'], i['r_p']) >= 0 for i in interfaces)
+
+
+def _paired_densities(targets):
+    return (targets[0].tree.experiment == 'weighted'
+            and all(_multiple_transmitting_interfaces(getattr(t.oracle, 'layout', None))
+                    for t in targets))
+
+
+def _truncation_fraction(targets):
+    """Final SVD allowance as a fraction of the original list tolerance."""
+    layouts = [getattr(t.oracle, 'layout', None) or {} for t in targets]
+    if any(layout.get('combined_junctions') for layout in layouts):
+        return .05
+    return .05 if _paired_densities(targets) else .5
+
+
 @timed_stage('hmatrix_assembly')
 def _assemble(oracle, targets):
     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
@@ -814,11 +870,11 @@ def _assemble(oracle, targets):
     # Combined exterior junctions mix strongly imbalanced trace and flux
     # equations. Preserve weaker singular directions before unscaling,
     # without forcing the cross fit below the quadrature noise floor.
-    junctions = any((getattr(target.oracle, 'layout', None) or {}).get('combined_junctions')
-                    for target in targets)
-    svd_fraction = .05 if junctions else .5
+    svd_fraction = _truncation_fraction(targets)
+    paired_densities = _paired_densities(targets)
     for target in targets:
         target.svd_fraction = svd_fraction
+        target.paired_density_sampling = paired_densities
     fit_scales = [_fit_scales(target) for target in targets] if far else []
     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
     previous, finer = int(16*first.density), None
@@ -857,10 +913,20 @@ def _assemble(oracle, targets):
                     value *= row_scale[rows, None]
                     value *= col_scale[None, cols]
                 return [value.T for value in values]
+            # The fit is transposed. Its sampled rows are source columns.
+            initial = (_density_sample(first.coordinates, order, columns,
+                                       _initial_count(w, guess)) if paired_densities else None)
+            # Pairing can halve the number of distinct spatial sites in the
+            # initial sample. Require a tighter cross fit before accepting
+            # the interpolation, keeping the absolute SVD tail unchanged.
+            fit_fraction = .5 if paired_densities else 1.
+            fit_tolerances = ([fit_fraction*t for t in targets_tolerance] if paired_densities
+                              else targets_tolerance)
             factors, _ = cross_approximation(lambda c: normalized(np.arange(a, b), columns[c]),
-                                             None, (w, m), targets_tolerance, guess, rng,
+                                             None, (w, m), fit_tolerances, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
-                                             svd_fraction=svd_fraction)
+                                             svd_fraction=svd_fraction/fit_fraction,
+                                             initial_rows=initial)
             result, ranks, dense = [], [], None
             for (row_scale, col_scale), (vt, ut) in zip(fit_scales, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
@@ -1126,8 +1192,7 @@ def fit_tolerance(oracle):
     # weak trace equations even with accurate fields. A single interface
     # and conductor boundaries keep their existing tolerance policy.
     if layout and hmatrix_experiment() == 'contact':
-        interfaces = layout['ifaces']
-        if len(interfaces) > 1 and all(min(i['r_m'], i['r_p']) >= 0 for i in interfaces):
+        if _multiple_transmitting_interfaces(layout):
             return min(1e-13, TOLERANCE)
     if layout and mode == 'tight':
         for interface in layout['ifaces']:
@@ -1196,7 +1261,7 @@ class HMatrixOperator:
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
         self.evidence = dict(operator='hmatrix', unknowns=self.n, leaf=self.leaf, eta=self.eta,
-            experiment=self.tree.experiment,
+            experiment=self.tree.experiment, paired_density_sampling=self.paired_density_sampling,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,

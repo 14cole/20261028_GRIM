@@ -9,6 +9,7 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk
   python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
   python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
+  python scripts/benchmark_twod_asymmetric.py rotated80 audit --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
   python scripts/benchmark_twod_asymmetric.py blob34 compressed --save blob34.npz
 
@@ -46,6 +47,7 @@ CASES = {
     'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
     'bridge600': ('scripts/benchmark_geometries/bridge600.geo', 1., 'meters'),
     'tilted60': ('scripts/benchmark_geometries/tilted60.geo', 1., 'meters'),
+    'rotated80': ('scripts/benchmark_geometries/rotated80.geo', 1.46, 'meters'),
     'bodies600': ('scripts/benchmark_geometries/bodies600.geo', 1., 'meters'),
     'bodies100mm': ('scripts/benchmark_geometries/bodies100mm.geo', 1., 'meters'),
     'blob3': (None, 3., 'meters'),
