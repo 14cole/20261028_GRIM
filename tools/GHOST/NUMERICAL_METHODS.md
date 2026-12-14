@@ -43,6 +43,41 @@ magnitude to handle cancellation. The sampled cases test the separation
 boundaries, real and lossy media and P1 through P3 bases. This is a
 regression check on quadrature. Mesh convergence still requires refinement.
 
+### Experimental direct evaluation of separated dielectric flux terms
+
+Set `GHOST_2D_DIRECT_FLUX=1` to try a different evaluation of the
+hypersingular operator W on disjoint supports. The default is off. On
+fine meshes the four tangential derivative terms in the weak Maue form
+can nearly cancel. The resulting rounding noise can inflate numerical
+rank even for two distant bodies.
+
+Integration by parts over two complete continuous, piecewise linear
+hats cancels the endpoint terms. For separated hats the integrand can
+then use the radial Hessian of G directly. With r the separation,
+a and b the projections of the two normals onto the separation direction,
+the kernel is `-k² G a b + (G′/r) (n_obs · n_src - 2 a b)`. The native
+kernel reuses the Green function and radial derivative in the same
+quadrature pass. Without a compatible native kernel the SciPy path
+computes these terms separately and may be slower.
+
+The mesh must consist of closed, consistently oriented TYPE 3 P1 loops
+with continuous material flags and complete source masks. For longest
+panel h the experiment requires positive real wavenumber part, nonpositive
+imaginary part, `0 < |k| h <= 0.05`, and attenuation below the cutoff
+across the bounding box. Node pairs must be at least
+`max(24, far_ratio + 2) h` apart, with a 1e-12 m floor on h for this
+distance test. Selecting each node pair once across both supports keeps
+all four panel contributions in the same formulation even for compact
+matrix queries. The original weak treatment handles other pairs,
+including singular pairs. The same switch applies to dense and compressed
+assembly. It changes no compression tolerance or validation threshold.
+
+These are conservative experimental limits. Lower cancellation error
+can reduce the rank of separated lists. It does not guarantee lower
+far-field error on every geometry. Compare against both a same-mesh
+dense solve and the default method before using the option on a new
+geometry. A sampled backward error leaves untested rows.
+
 ### Mixed sheet and PEC systems
 
 On disjoint, consistently oriented closed PEC loops, both CPU backends use

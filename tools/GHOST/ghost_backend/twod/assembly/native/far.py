@@ -185,14 +185,27 @@ def library():
     return fun
 
 
+@lru_cache(None)
+def flux_library():
+    base = library()
+    fun = getattr(_dll(), 'ghost_far_flux_p1', None)
+    if base is None or fun is None:
+        return None
+    fun.argtypes = [*base.argtypes, ct.c_void_p]
+    fun.restype = ct.c_int
+    return fun
+
+
 def _double(value):
     return np.ascontiguousarray(value, dtype=np.float64)
 
 
 def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals, far,
-              obs_normal_deriv, want_s, want_k, mirrored):
+              obs_normal_deriv, want_s, want_k, mirrored, *, direct_flux=False):
     """Accumulators (width**2, mb, nb) for S, K and mirrored K, or None to fall back.
 
+    With direct_flux, append the P1 Hessian integral as a fourth accumulator
+    if the native library supports it. Older builds return three as usual.
     Only pairs marked in `far` are integrated; the others stay zero. None means the
     library or table is unavailable or a far distance fell below the table.
     """
@@ -219,6 +232,9 @@ def far_block(table, k, obs_pts, src_pts, weights, phi, obs_normals, src_normals
 
     shape = (width*width, mb, nb)
     wanted = want_s, want_k, want_k and mirrored
+    if direct_flux and width == 2 and flux_library() is not None:
+        fun = flux_library()
+        wanted += (True,)
     out = tuple(np.zeros(shape, np.complex128) if flag else None for flag in wanted)
     status = fun(mb, nb, q, width, obs_pts.ctypes.data, src_pts.ctypes.data,
                  weights.ctypes.data, phi.ctypes.data, obs_normals.ctypes.data,
