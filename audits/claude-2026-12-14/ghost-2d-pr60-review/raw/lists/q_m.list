@@ -1,0 +1,173 @@
+../m/std_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/std_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/w_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/b_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/t13_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/t14_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/w14_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rotated80 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed SCRATCH/out/m/t15_rotated80.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/std_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/w_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/b_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/t13_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/t14_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/w14_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rt_g5e-6 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed SCRATCH/out/m/t15_rt_g5e-6.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/std_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/w_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/b_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/t13_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/t14_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/w14_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rt_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_three.geo 1.46 meters compressed SCRATCH/out/m/t15_rt_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/std_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/w_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/b_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/t13_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/t14_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/w14_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rt_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed SCRATCH/out/m/t15_rt_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/std_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/w_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/b_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/t13_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/t14_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/w14_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed SCRATCH/out/m/t15_rt_100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/std_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/w_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/b_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/t13_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/t14_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/w14_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_rt_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed SCRATCH/out/m/t15_rt_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/std_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/w_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/b_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/t13_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/t14_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/w14_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/t15_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/std_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/w_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/b_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/t13_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/t14_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/w14_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_tilted60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters compressed SCRATCH/out/m/t15_tilted60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/std_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/w_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/b_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/t13_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/t14_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/w14_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/t15_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/std_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/w_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/b_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/t13_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/t14_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/w14_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_c_hi SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters compressed SCRATCH/out/m/t15_c_hi.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/std_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/w_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/b_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/t13_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/t14_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/w14_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/t15_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/std_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/w_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/b_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/t13_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/t14_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/w14_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/t15_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/std_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/w_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/b_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/t13_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/t14_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/w14_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed SCRATCH/out/m/t15_n5_cw_m100.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/std_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/w_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/b_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/t13_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/t14_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/w14_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_d_three SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed SCRATCH/out/m/t15_d_three.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/std_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/w_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/b_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/t13_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/t14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/w14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/t15_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/std_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/w_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/b_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/t13_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/t14_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/w14_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_se_20_0 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/se_20_0.geo 1 meters compressed SCRATCH/out/m/t15_se_20_0.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/std_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/w_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/b_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/t13_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/t14_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/w14_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/t15_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/std_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/w_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/b_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/t13_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/t14_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/w14_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_sc380 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc380.geo 4.342857 meters compressed SCRATCH/out/m/t15_sc380.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/std_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/w_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/b_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/t13_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/t14_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/w14_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_sc770 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc770.geo 4.342857 meters compressed SCRATCH/out/m/t15_sc770.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/std_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/std_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/w_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/w_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted
+../m/b_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/b_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=both
+../m/t13_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/t13_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-13
+../m/t14_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/t14_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14
+../m/w14_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/w14_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 exp=weighted tol=1e-14
+../m/t15_circ_mag SCRATCH/t/p60/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed SCRATCH/out/m/t15_circ_mag.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-15
+../m/tight_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/tight_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_HMATRIX_COATING_ACCURACY:tight projtrace=1
+../m/tight_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed SCRATCH/out/m/tight_egg_coat.json env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_HMATRIX_COATING_ACCURACY:tight projtrace=1
+../m/tight_n5_cw_m25 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed SCRATCH/out/m/tight_n5_cw_m25.json env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_HMATRIX_COATING_ACCURACY:tight projtrace=1
+../m/p2_rt_n90 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed SCRATCH/out/m/p2_rt_n90.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2
+../m/p2w14_rt_n90 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed SCRATCH/out/m/p2w14_rt_n90.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2 exp=weighted tol=1e-14
+../m/p3_rt_n90 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed SCRATCH/out/m/p3_rt_n90.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3
+../m/p3w14_rt_n90 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed SCRATCH/out/m/p3w14_rt_n90.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3 exp=weighted tol=1e-14
+../m/p2_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/p2_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2
+../m/p2w14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/p2w14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2 exp=weighted tol=1e-14
+../m/p3_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/p3_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3
+../m/p3w14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/p3w14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3 exp=weighted tol=1e-14
+../m/p2_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/p2_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2
+../m/p2w14_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/p2w14_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=2 exp=weighted tol=1e-14
+../m/p3_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/p3_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3
+../m/p3w14_bodies600 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed SCRATCH/out/m/p3w14_bodies600.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3 exp=weighted tol=1e-14
+../m/memory_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/memory_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory
+../m/memory14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/memory14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory tol=1e-14
+../m/disk_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/disk_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk
+../m/disk14_sheet40 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sheet40.geo 1 meters compressed SCRATCH/out/m/disk14_sheet40.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk tol=1e-14
+../m/memory_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/memory_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory
+../m/memory14_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/memory14_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory tol=1e-14
+../m/disk_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/disk_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk
+../m/disk14_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/disk14_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk tol=1e-14
+../m/memory_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/memory_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory
+../m/memory14_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/memory14_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=memory tol=1e-14
+../m/disk_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/disk_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk
+../m/disk14_c_base SCRATCH/t/p60/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed SCRATCH/out/m/disk14_c_base.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 pair=disk tol=1e-14
+../m/thr1_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/thr1_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 threads=1
+../m/thr4_bridge60 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed SCRATCH/out/m/thr4_bridge60.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 threads=4
+../m/coat5_p3 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters compressed SCRATCH/out/m/coat5_p3.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3 ppw=20 distort=trap
+../m/coat23_p3 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters compressed SCRATCH/out/m/coat23_p3.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 degree=3 ppw=20 distort=trap
+../m/sc2180 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc2180.geo 4.342857 meters compressed SCRATCH/out/m/sc2180.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1
+../m/sc2180_t14 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/sc2180.geo 4.342857 meters compressed SCRATCH/out/m/sc2180_t14.json env=GHOST_HMATRIX_PROJECTION_CHECK:1 projtrace=1 tol=1e-14

@@ -1,0 +1,35 @@
+../eq/std_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters audit SCRATCH/out/eq/std_n5_cw_m100.json opcheck=1
+../eq/w_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters audit SCRATCH/out/eq/w_n5_cw_m100.json opcheck=1  exp=weighted
+../eq/t13_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters audit SCRATCH/out/eq/t13_n5_cw_m100.json opcheck=1  tol=1e-13
+../eq/t14_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters audit SCRATCH/out/eq/t14_n5_cw_m100.json opcheck=1  tol=1e-14
+../eq/w14_n5_cw_m100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters audit SCRATCH/out/eq/w14_n5_cw_m100.json opcheck=1  exp=weighted tol=1e-14
+../eq/std_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters audit SCRATCH/out/eq/std_rt_100.json opcheck=1
+../eq/w_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters audit SCRATCH/out/eq/w_rt_100.json opcheck=1  exp=weighted
+../eq/t13_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters audit SCRATCH/out/eq/t13_rt_100.json opcheck=1  tol=1e-13
+../eq/t14_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters audit SCRATCH/out/eq/t14_rt_100.json opcheck=1  tol=1e-14
+../eq/w14_rt_100 SCRATCH/t/p60/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters audit SCRATCH/out/eq/w14_rt_100.json opcheck=1  exp=weighted tol=1e-14
+../eq/std_n5_cw_m25l SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters audit SCRATCH/out/eq/std_n5_cw_m25l.json opcheck=1
+../eq/w_n5_cw_m25l SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters audit SCRATCH/out/eq/w_n5_cw_m25l.json opcheck=1  exp=weighted
+../eq/t13_n5_cw_m25l SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters audit SCRATCH/out/eq/t13_n5_cw_m25l.json opcheck=1  tol=1e-13
+../eq/t14_n5_cw_m25l SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters audit SCRATCH/out/eq/t14_n5_cw_m25l.json opcheck=1  tol=1e-14
+../eq/w14_n5_cw_m25l SCRATCH/t/p60/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters audit SCRATCH/out/eq/w14_n5_cw_m25l.json opcheck=1  exp=weighted tol=1e-14
+../eq/std_d_unequal SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters audit SCRATCH/out/eq/std_d_unequal.json opcheck=1
+../eq/w_d_unequal SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters audit SCRATCH/out/eq/w_d_unequal.json opcheck=1  exp=weighted
+../eq/t13_d_unequal SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters audit SCRATCH/out/eq/t13_d_unequal.json opcheck=1  tol=1e-13
+../eq/t14_d_unequal SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters audit SCRATCH/out/eq/t14_d_unequal.json opcheck=1  tol=1e-14
+../eq/w14_d_unequal SCRATCH/t/p60/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters audit SCRATCH/out/eq/w14_d_unequal.json opcheck=1  exp=weighted tol=1e-14
+../eq/std_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters audit SCRATCH/out/eq/std_egg_coat.json opcheck=1
+../eq/w_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters audit SCRATCH/out/eq/w_egg_coat.json opcheck=1  exp=weighted
+../eq/t13_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters audit SCRATCH/out/eq/t13_egg_coat.json opcheck=1  tol=1e-13
+../eq/t14_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters audit SCRATCH/out/eq/t14_egg_coat.json opcheck=1  tol=1e-14
+../eq/w14_egg_coat SCRATCH/t/p60/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters audit SCRATCH/out/eq/w14_egg_coat.json opcheck=1  exp=weighted tol=1e-14
+../eq/std_coat5 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters audit SCRATCH/out/eq/std_coat5.json opcheck=1 degree=3 ppw=20 distort=trap
+../eq/w_coat5 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters audit SCRATCH/out/eq/w_coat5.json opcheck=1 degree=3 ppw=20 distort=trap exp=weighted
+../eq/t13_coat5 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters audit SCRATCH/out/eq/t13_coat5.json opcheck=1 degree=3 ppw=20 distort=trap tol=1e-13
+../eq/t14_coat5 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters audit SCRATCH/out/eq/t14_coat5.json opcheck=1 degree=3 ppw=20 distort=trap tol=1e-14
+../eq/w14_coat5 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 5 meters audit SCRATCH/out/eq/w14_coat5.json opcheck=1 degree=3 ppw=20 distort=trap exp=weighted tol=1e-14
+../eq/std_coat23 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters audit SCRATCH/out/eq/std_coat23.json opcheck=1 degree=3 ppw=20 distort=trap
+../eq/w_coat23 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters audit SCRATCH/out/eq/w_coat23.json opcheck=1 degree=3 ppw=20 distort=trap exp=weighted
+../eq/t13_coat23 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters audit SCRATCH/out/eq/t13_coat23.json opcheck=1 degree=3 ppw=20 distort=trap tol=1e-13
+../eq/t14_coat23 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters audit SCRATCH/out/eq/t14_coat23.json opcheck=1 degree=3 ppw=20 distort=trap tol=1e-14
+../eq/w14_coat23 SCRATCH/t/p60/tools/GHOST SCRATCH/t/p60/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo 23 meters audit SCRATCH/out/eq/w14_coat23.json opcheck=1 degree=3 ppw=20 distort=trap exp=weighted tol=1e-14

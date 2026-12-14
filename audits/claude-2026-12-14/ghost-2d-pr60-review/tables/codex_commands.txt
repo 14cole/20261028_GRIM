@@ -1,0 +1,15 @@
+Codex's benchmark script, audit mode: case | config | unknowns | worst relative peak field error | physical | equilibrated | inverse max rank
+foil2 | main | 4162 | 9.180e-13 | 1.33e-14 | 1.50e-13 | 74
+foil2 | off | 4162 | 9.180e-13 | 1.33e-14 | 1.50e-13 | 74
+foil2 | on | 4162 | 9.180e-13 | 1.33e-14 | 1.50e-13 | 74
+kite3 | main | 2322 | 5.292e-13 | 1.75e-13 | 5.31e-14 | 75
+kite3 | off | 2322 | 5.292e-13 | 1.75e-13 | 5.31e-14 | 75
+kite3 | on | 2322 | 5.292e-13 | 1.75e-13 | 5.31e-14 | 75
+rotated80w | main | 2896 | 4.612e-12 | 2.25e-14 | 2.08e-14 | 87
+rotated80w | off | 2896 | 4.612e-12 | 2.25e-14 | 2.08e-14 | 87
+rotated80w | on | 2896 | 4.612e-12 | 2.25e-14 | 2.08e-14 | 87
+sheet40d | main | 1571 | 1.060e-11 | 3.49e-14 | 3.59e-14 | 62
+sheet40d | off | 1571 | 1.060e-11 | 3.49e-14 | 3.59e-14 | 62
+sheet40d | on | 1571 | 1.060e-11 | 3.49e-14 | 3.59e-14 | 62
+trap_p3 | on | 6630 | 5.737e-12 | 2.38e-16 | 1.36e-13 | 100
+trap2_p3 | on | 12078 | 2.057e-12 | 1.17e-16 | 1.85e-13 | 135

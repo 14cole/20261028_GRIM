@@ -1,0 +1,12 @@
+distorted TYPE 4 coatings, P3, 20 panels per wavelength: run | unknowns | field vs dense | physical | equilibrated | error
+pec_4.69_off | 1863 | 4.6e-11 | 1.4716637989286813e-13 | 5.30293987391873e-13 | 
+pec_4.7_off | 1866 | 4.5e-11 | 1.4796957395653456e-13 | 4.754153591848879e-13 | 
+type4_ibc_backed_coating_23_on | 8673 | 2.0e-09 | 5.40638479986763e-13 | 3.995839227689084e-13 | 
+type4_ibc_backed_coating_5_main | 1989 | 1.8e-11 | 9.700577456790167e-14 | 3.7758297062735036e-13 | 
+type4_ibc_backed_coating_5_off | 1989 | 1.8e-11 | 9.700577456790167e-14 | 3.7758297062735036e-13 | 
+type4_ibc_backed_coating_5_on | 1989 | 1.8e-11 | 9.700577456790167e-14 | 3.7758297062735036e-13 | 
+type4_pec_backed_coating_23_on | 8673 | 1.1e-09 | 2.5621727149742576e-13 | 6.135994676867705e-13 | 
+type4_pec_backed_coating_42_on | 15726 | None | None | None | MemoryError: Dense LU and its original-matrix residual copy do not fit the remai
+type4_pec_backed_coating_5_main | 1989 | 3.6e-11 | 1.22982743554035e-13 | 4.879482254397809e-13 | 
+type4_pec_backed_coating_5_off | 1989 | 3.6e-11 | 1.22982743554035e-13 | 4.879482254397809e-13 | 
+type4_pec_backed_coating_5_on | 1989 | 3.6e-11 | 1.22982743554035e-13 | 4.879482254397809e-13 | 

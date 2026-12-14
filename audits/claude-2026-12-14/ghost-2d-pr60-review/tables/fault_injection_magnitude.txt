@@ -1,0 +1,94 @@
+blockrow entry 1e-9
+    off   n=  3  none/harmless:3
+    on    n=  4  none/harmless:4
+blockrow entry 1e-7
+    off   n=  4  none/harmless:4
+    on    n=  4  none/harmless:4
+blockrow entry 1e-6
+    off   n=  4  none/harmless:4
+    on    n=  4  projection/recovered:4
+blockrow entry 1e-5
+    off   n=  4  none/harmless:4
+    on    n=  4  projection/recovered:4
+blockrow entry 1e-4
+    off   n=  4  none/harmless:1  none/silent:3   [worst accepted field error 4.5e-09]
+    on    n=  4  projection/recovered:4
+blockrow entry 1e-3
+    off   n=  4  none/silent:4   [worst accepted field error 4.5e-08]
+    on    n=  4  projection/recovered:4
+blockrow entry 1e-1
+    off   n=  4  none/silent:4   [worst accepted field error 4.5e-06]
+    on    n=  4  projection/recovered:4
+blockrow pair 1e-7
+    off   n=  4  none/harmless:4
+    on    n=  4  none/harmless:2  projection/recovered:2
+blockrow pair 1e-6
+    off   n=  4  none/harmless:4
+    on    n=  4  none/harmless:1  projection/recovered:3
+blockrow pair 1e-5
+    off   n=  4  none/harmless:2  none/silent:2   [worst accepted field error 7.3e-09]
+    on    n=  4  projection/recovered:4
+blockrow pair 1e-4
+    off   n=  4  none/harmless:1  none/silent:3   [worst accepted field error 7.3e-08]
+    on    n=  4  projection/recovered:4
+blockrow pair 1e-3
+    off   n=  4  none/silent:3  sampled_rows/recovered:1   [worst accepted field error 7.3e-07]
+    on    n=  4  projection/recovered:4
+blockrow pair 1e-1
+    off   n=  4  none/silent:4   [worst accepted field error 7.3e-05]
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-7
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-6
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-5
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-4
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-3
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+blockrow rank1 1e-1
+    off   n=  4  sampled_rows/recovered:4
+    on    n=  4  projection/recovered:4
+store entry 1e-7
+    on    n=  4  none/harmless:4
+store entry 1e-6
+    on    n=  4  none/harmless:4
+store entry 1e-5
+    on    n=  4  none/harmless:3  none/silent:1   [worst accepted field error 3.9e-09]
+store entry 1e-4
+    on    n=  4  none/harmless:2  none/silent:2   [worst accepted field error 3.9e-08]
+store entry 1e-3
+    on    n=  4  none/silent:4   [worst accepted field error 3.9e-07]
+store entry 1e-1
+    on    n=  4  none/silent:4   [worst accepted field error 3.9e-05]
+store pair 1e-7
+    on    n=  4  none/harmless:4
+store pair 1e-6
+    on    n=  4  none/harmless:2  none/silent:1  sampled_rows/recovered:1   [worst accepted field error 4.8e-09]
+store pair 1e-5
+    on    n=  4  none/harmless:2  none/silent:2   [worst accepted field error 4.8e-08]
+store pair 1e-4
+    on    n=  4  none/harmless:1  none/silent:3   [worst accepted field error 4.8e-07]
+store pair 1e-3
+    on    n=  4  none/silent:4   [worst accepted field error 4.8e-06]
+store pair 1e-1
+    on    n=  4  none/silent:4   [worst accepted field error 4.8e-04]
+store rank1 1e-7
+    on    n=  4  sampled_rows/recovered:4
+store rank1 1e-6
+    on    n=  4  sampled_rows/recovered:4
+store rank1 1e-5
+    on    n=  4  sampled_rows/recovered:4
+store rank1 1e-4
+    on    n=  4  sampled_rows/recovered:4
+store rank1 1e-3
+    on    n=  4  sampled_rows/recovered:4
+store rank1 1e-1
+    on    n=  4  sampled_rows/recovered:4
+TOTAL {'off': {'silent': 23, 'harmless': 27, 'recovered': 25}, 'on': {'recovered': 90, 'harmless': 33, 'silent': 25}}

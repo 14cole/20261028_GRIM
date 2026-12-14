@@ -1,0 +1,1308 @@
+{
+ "clean": [
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.1213234502114079
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.09027721861379837
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.150381454563509
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.10464244009273521
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.18897205550059487
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.13684910659641833
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.09531671247251104
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.11781662973643348
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.15055736013993132
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.05796634938047386
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.12907465018042646
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.189599185045507
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 38,
+   "worst_ratio": 11.122126623795962
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 33,
+   "worst_ratio": 23.630953820687637
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 46,
+   "worst_ratio": 8.125315064375735
+  },
+  {
+   "reltol": 1e-06,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 36,
+   "worst_ratio": 6.58441593956602
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.10176178846942277
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.04065280003696713
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.08204182702291886
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.08003525223719023
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.07277316509055114
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.057817329314758324
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.1021378453630731
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.04815916425156351
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 49,
+   "worst_ratio": 15.655302913068006
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 48,
+   "worst_ratio": 16.28272710217418
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 51,
+   "worst_ratio": 10.037046957601298
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 49,
+   "worst_ratio": 7.565761558288381
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 176059.99129935322
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 280205.51924528234
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 177863.97705062182
+  },
+  {
+   "reltol": 1e-10,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 152389.40298247966
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.08406848943342383
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.10359091179819457
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.06901747104406962
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.21316408553354022
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.13149083478186924
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.1655768848796688
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.25557469510404973
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.1535381237076398
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 478.48429014876643
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 1141.9685596329884
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 1551.9149561758657
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 664.9077439312133
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 23906555.543261524
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 9021529.936429506
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 7897859.522335508
+  },
+  {
+   "reltol": 1e-12,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 14930348.146029953
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.0931173877053486
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.09341432856277763
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.0651841132667589
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.09164679901030384
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 1,
+   "worst_ratio": 1.0140934457357438
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 2,
+   "worst_ratio": 1.1690869477597163
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 1,
+   "worst_ratio": 1.2893846167006733
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 1,
+   "worst_ratio": 1.157045675644872
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 6939.056786130311
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 4512.362916898217
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 15895.176739548313
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 5047.689774160546
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 57313462.256636575
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 63863327.299018115
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 77135538.32530522
+  },
+  {
+   "reltol": 1e-13,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 41654289.852493815
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.0104987946904897
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.05973547763466363
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.014247196950168389
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.05247579580315845
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 8,
+   "worst_ratio": 1.9346732448348631
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 6,
+   "worst_ratio": 7.432730396704936
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 9,
+   "worst_ratio": 4.703556849743973
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 8,
+   "worst_ratio": 4.926183293215297
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 51479.229117142684
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 36298.22057863757
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 61244.46055521666
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 9927.766013099636
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 245728647.79686618
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 117254463.12970956
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 240756839.1193586
+  },
+  {
+   "reltol": 1e-14,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 326909756.7648324
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.017552116406586847
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.019235519833198045
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.014292607172972899
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.017945011960452426
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 8,
+   "worst_ratio": 8.980145490457174
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 3,
+   "worst_ratio": 3.141973616163565
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 3,
+   "worst_ratio": 3.2474526808517585
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 3,
+   "worst_ratio": 2.488903728092285
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 56248.11609580534
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 91145.79649648198
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 47389.17646465152
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 27004.448724934136
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 1198820947.2932916
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 1118048557.7467358
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 447804702.54066736
+  },
+  {
+   "reltol": 1e-15,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 229760514.58909836
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.13434280715776245
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.05994799687773222
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.04569180679108439
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 0,
+   "worst_ratio": 0.043361115806504466
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 7,
+   "worst_ratio": 11.439403821116604
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 5,
+   "worst_ratio": 3.168341491028351
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 10,
+   "worst_ratio": 7.939688627058695
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 10000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 4,
+   "worst_ratio": 2.927710748498805
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 136201.5096087379
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 27586.723389928364
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 79549.13463048557
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 100000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 33884.306354140266
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 226270799.8309021
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 202768655.59236968
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 139457008.9885854
+  },
+  {
+   "reltol": 1e-16,
+   "skeleton_condition": 1000000000000.0,
+   "scale_range": 1000000000000.0,
+   "trials": 60,
+   "rejected": 60,
+   "worst_ratio": 176713120.60341156
+  }
+ ],
+ "small": [
+  {
+   "m": 1,
+   "w": 1,
+   "rank": 0,
+   "tol_over_norm": 10.0,
+   "rejected": false
+  },
+  {
+   "m": 1,
+   "w": 1,
+   "rank": 1,
+   "tol_over_norm": 1e-13,
+   "rejected": false
+  },
+  {
+   "m": 1,
+   "w": 40,
+   "rank": 0,
+   "tol_over_norm": 10.0,
+   "rejected": false
+  },
+  {
+   "m": 1,
+   "w": 40,
+   "rank": 1,
+   "tol_over_norm": 1e-13,
+   "rejected": false
+  },
+  {
+   "m": 40,
+   "w": 1,
+   "rank": 0,
+   "tol_over_norm": 10.0,
+   "rejected": false
+  },
+  {
+   "m": 40,
+   "w": 1,
+   "rank": 1,
+   "tol_over_norm": 1e-13,
+   "rejected": false
+  },
+  {
+   "m": 3,
+   "w": 3,
+   "rank": 0,
+   "tol_over_norm": 10.0,
+   "rejected": false
+  },
+  {
+   "m": 3,
+   "w": 3,
+   "rank": 3,
+   "tol_over_norm": 1e-13,
+   "rejected": false
+  },
+  {
+   "m": 200,
+   "w": 2,
+   "rank": 0,
+   "tol_over_norm": 10.0,
+   "rejected": false
+  },
+  {
+   "m": 200,
+   "w": 2,
+   "rank": 2,
+   "tol_over_norm": 1e-13,
+   "rejected": false
+  }
+ ],
+ "detection": [
+  {
+   "kind": "entry",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 187
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "entry",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 165
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 361
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 397
+  },
+  {
+   "kind": "pair",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 399
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 162
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "row",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 2
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 161
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 388
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "col",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 1
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 143
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 376
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "rank1",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 0.1,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 0.5,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 1.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 2.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 5.0,
+   "trials": 400,
+   "detected": 0
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 20.0,
+   "trials": 400,
+   "detected": 168
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 100.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 1000.0,
+   "trials": 400,
+   "detected": 400
+  },
+  {
+   "kind": "multi8",
+   "change_over_allowance": 10000.0,
+   "trials": 400,
+   "detected": 400
+  }
+ ],
+ "pairs": {
+  "continuous": {
+   "trials": 4096,
+   "detected": 4096
+  },
+  "four": {
+   "trials": 4096,
+   "detected": 3029
+  }
+ }
+}

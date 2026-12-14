@@ -1,0 +1,29 @@
+blockrow
+    main  n= 55  error/aborted:2  none/harmless:6  none/silent:30  sampled_rows/aborted:2  sampled_rows/recovered:15   [worst accepted field error 9.4e-04]
+    off   n= 90  none/harmless:27  none/silent:35  sampled_rows/recovered:28   [worst accepted field error 1.1e-04]
+    on    n=131  none/harmless:16  projection/aborted:4  projection/recovered:111
+index
+    main  n= 56  error/aborted:1  none/harmless:7  none/not_applied:2  none/silent:28  sampled_rows/aborted:2  sampled_rows/recovered:16   [worst accepted field error 2.1e-03]
+    off   n= 12  checksum/aborted:9  sampled_rows/recovered:3
+    on    n= 56  checksum/aborted:33  none/not_applied:2  none/silent:4  sampled_rows/aborted:2  sampled_rows/recovered:15   [worst accepted field error 2.1e-03]
+postasm
+    main  n= 46  checksum/aborted:40  none/not_applied:2  none/silent:4   [worst accepted field error 5.7e-02]
+    off   n= 12  checksum/aborted:12
+    on    n= 46  checksum/aborted:40  none/not_applied:2  none/silent:4   [worst accepted field error 3.2e-02]
+postfactor
+    main  n= 24  checksum/ignored:5  none/silent:19   [worst accepted field error 2.4e-02]
+    off   n= 12  checksum/ignored:3  none/silent:9   [worst accepted field error 2.3e-02]
+    on    n= 24  checksum/ignored:5  none/silent:19   [worst accepted field error 2.1e-02]
+recompress
+    main  n= 28  none/silent:20  sampled_rows/recovered:8   [worst accepted field error 9.4e-04]
+    off   n= 16  none/silent:11  sampled_rows/recovered:5   [worst accepted field error 1.7e-04]
+    on    n= 28  projection/recovered:28
+store
+    main  n= 52  error/aborted:2  none/harmless:5  none/silent:27  sampled_rows/aborted:2  sampled_rows/recovered:16   [worst accepted field error 9.4e-04]
+    off   n= 12  none/silent:9  sampled_rows/recovered:3   [worst accepted field error 8.5e-05]
+    on    n=124  error/aborted:2  none/harmless:27  none/silent:52  sampled_rows/aborted:2  sampled_rows/recovered:41   [worst accepted field error 9.4e-04]
+validate
+    main  n= 24  none/silent:17  sampled_rows/recovered:7   [worst accepted field error 1.4e-03]
+    off   n= 12  checksum/aborted:8  sampled_rows/recovered:4
+    on    n= 24  checksum/aborted:18  sampled_rows/recovered:6
+TOTAL {'main': {'silent': 145, 'recovered': 62, 'aborted': 51, 'ignored': 5, 'not_applied': 4, 'harmless': 18}, 'off': {'silent': 64, 'recovered': 43, 'aborted': 29, 'ignored': 3, 'harmless': 27}, 'on': {'recovered': 201, 'aborted': 101, 'silent': 79, 'ignored': 5, 'harmless': 43, 'not_applied': 4}}

@@ -1,0 +1,29 @@
+bitflip
+    main  n= 30  error/aborted:5  none/harmless:18  none/silent:6  sampled_rows/recovered:1   [worst accepted field error 8.0e-09]
+    on    n= 30  checksum/aborted:10  error/aborted:2  none/harmless:10  none/silent:3  projection/recovered:5   [worst accepted field error 8.0e-09]
+entry
+    main  n= 76  checksum/aborted:12  none/not_applied:4  none/silent:58  sampled_rows/recovered:2   [worst accepted field error 5.2e-05]
+    off   n= 23  checksum/aborted:8  none/silent:14  sampled_rows/recovered:1   [worst accepted field error 2.7e-06]
+    on    n= 76  checksum/aborted:30  none/not_applied:4  none/silent:20  projection/aborted:2  projection/recovered:20   [worst accepted field error 3.6e-05]
+nan
+    main  n=  8  checksum/aborted:2  sampled_rows/recovered:6
+    on    n=  8  checksum/aborted:2  projection/recovered:2  sampled_rows/recovered:4
+near
+    main  n=  8  none/silent:8   [worst accepted field error 5.7e-02]
+    on    n=  8  none/silent:8   [worst accepted field error 3.2e-02]
+pair
+    main  n= 44  checksum/aborted:6  none/silent:36  sampled_rows/recovered:2   [worst accepted field error 3.8e-05]
+    off   n= 23  checksum/aborted:9  none/silent:13  sampled_rows/recovered:1   [worst accepted field error 3.8e-05]
+    on    n= 44  checksum/aborted:17  none/silent:11  projection/recovered:14  sampled_rows/recovered:2   [worst accepted field error 3.7e-05]
+rank1
+    main  n= 67  checksum/aborted:12  checksum/ignored:5  none/silent:1  sampled_rows/aborted:6  sampled_rows/recovered:43   [worst accepted field error 2.4e-02]
+    off   n= 22  checksum/aborted:3  checksum/ignored:3  sampled_rows/recovered:16   [worst accepted field error 2.3e-02]
+    on    n= 67  checksum/aborted:12  checksum/ignored:5  none/silent:1  projection/aborted:2  projection/recovered:17  sampled_rows/aborted:4  sampled_rows/recovered:26   [worst accepted field error 2.1e-02]
+row
+    main  n= 44  checksum/aborted:6  none/silent:36  sampled_rows/recovered:2   [worst accepted field error 1.4e-03]
+    off   n= 23  checksum/aborted:9  none/silent:14   [worst accepted field error 1.4e-03]
+    on    n= 44  checksum/aborted:18  none/silent:11  projection/recovered:14  sampled_rows/recovered:1   [worst accepted field error 9.4e-04]
+scale
+    main  n=  8  checksum/aborted:2  sampled_rows/recovered:6
+    on    n=  8  checksum/aborted:2  projection/recovered:2  sampled_rows/recovered:4
+TOTAL {'main': {'silent': 145, 'recovered': 62, 'aborted': 51, 'ignored': 5, 'not_applied': 4, 'harmless': 18}, 'off': {'silent': 41, 'recovered': 18, 'aborted': 29, 'ignored': 3}, 'on': {'recovered': 111, 'aborted': 101, 'silent': 54, 'ignored': 5, 'not_applied': 4, 'harmless': 10}}

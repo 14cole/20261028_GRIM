@@ -1,0 +1,33 @@
+run | fit read the coefficient (hits) | rejections | field error vs dense (reference without the spike)
+S_rot_main_fetch_spike_1e-6_0 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_1 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_2 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_3 | 2 | [] | 6.4e-04
+S_rot_main_fetch_spike_1e-6_4 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_5 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_6 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-6_7 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_0 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_1 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_2 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_3 | 2 | [] | 6.4e-06
+S_rot_main_fetch_spike_1e-8_4 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_5 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_6 | None | [] | 4.5e-11
+S_rot_main_fetch_spike_1e-8_7 | 1 | ['Dimensionless sampled hierarchical opera'] | 4.9e-13
+S_rot_on_fetch_spike_1e-6_0 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_1 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_2 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_3 | 2 | [] | 6.4e-04
+S_rot_on_fetch_spike_1e-6_4 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_5 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_6 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-6_7 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_0 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_1 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_2 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_3 | 2 | [] | 6.4e-06
+S_rot_on_fetch_spike_1e-8_4 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_5 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_6 | None | [] | 4.5e-11
+S_rot_on_fetch_spike_1e-8_7 | None | [] | 4.5e-11

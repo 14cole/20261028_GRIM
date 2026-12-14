@@ -1,0 +1,941 @@
+campaign,case,cfg,stage,kind,mag,seed,layer,outcome,field_error,fallback,operators,list_rows,list_columns,list_rank,delta,where,seconds,error
+A,rot,main,blockrow,entry,1e-2,0,none,silent,9.245465056395287e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,10.810985071999994,
+A,rot,main,blockrow,entry,1e-2,1,none,silent,4.458902115033733e-07,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,9.870228719000124,
+A,rot,main,blockrow,entry,1e-2,2,none,silent,1.6383986769272507e-07,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,9.481601760000103,
+A,rot,main,blockrow,entry,1e-2,3,none,silent,3.807560532800889e-07,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,10.484003643000051,
+A,rot,main,blockrow,pair,1e-2,0,none,silent,1.8142550424809957e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,10.344700298999669,
+A,rot,main,blockrow,pair,1e-2,1,none,silent,1.1811837561270242e-07,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,10.361190175000047,
+A,rot,main,blockrow,pair,1e-2,2,none,silent,3.7638539023888046e-06,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,10.382303064000098,
+A,rot,main,blockrow,pair,1e-2,3,none,silent,7.321466080729115e-06,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,9.771322558000065,
+A,rot,main,blockrow,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,blockrow,19.744491227999788,
+A,rot,main,blockrow,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599865e-09,blockrow,20.07229788800032,
+A,rot,main,blockrow,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2542745303971374e-09,blockrow,20.48203873400007,
+A,rot,main,blockrow,row,1e-2,0,none,silent,2.6372650404974915e-05,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,10.435403825000321,
+A,rot,main,blockrow,row,1e-2,1,none,silent,1.3423532115768969e-05,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,10.703158327999972,
+A,rot,main,blockrow,row,1e-2,2,none,silent,0.00010843891090778393,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,10.535307073999775,
+A,rot,main,blockrow,row,1e-2,3,none,silent,1.436367018794342e-05,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,11.286147018000065,
+A,rot,main,index,entry,1e-2,0,none,silent,5.2405863101693276e-05,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,index,10.259319945999778,
+A,rot,main,index,entry,1e-2,1,none,silent,1.812017525577839e-06,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,index,10.445129682999323,
+A,rot,main,index,entry,1e-2,2,none,silent,2.106084709558563e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,index,10.369345819000046,
+A,rot,main,index,pair,1e-2,0,none,silent,3.035225454917595e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,index,9.535420784999587,
+A,rot,main,index,pair,1e-2,1,none,silent,3.768304547173094e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,index,10.293807026000195,
+A,rot,main,index,pair,1e-2,2,none,silent,2.093975195581544e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,index,10.49505210999996,
+A,rot,main,index,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,index,21.29992249499992,
+A,rot,main,index,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,index,20.705008867000288,
+A,rot,main,index,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,index,21.090275513999586,
+A,rot,main,index,row,1e-2,0,none,silent,0.001352363956490081,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,index,10.393223835999379,
+A,rot,main,index,row,1e-2,1,none,silent,5.486631485091011e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,index,10.270041552999828,
+A,rot,main,index,row,1e-2,2,none,silent,0.0011287628072076178,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,index,9.982368764999592,
+A,rot,main,postasm,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,rank1,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,rank1,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,rank1,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postasm,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,rot,main,postfactor,entry,1e-2,0,none,silent,2.6987301339939915e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.122264047000044,
+A,rot,main,postfactor,entry,1e-2,1,none,silent,3.623685907576367e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.57931769600009,
+A,rot,main,postfactor,entry,1e-2,2,none,silent,2.0405681416738502e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.290224387000308,
+A,rot,main,postfactor,pair,1e-2,0,none,silent,1.7786998103358983e-07,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,9.807577112999752,
+A,rot,main,postfactor,pair,1e-2,1,none,silent,3.768304547638012e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.134813953000048,
+A,rot,main,postfactor,pair,1e-2,2,none,silent,1.3846620971491015e-08,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.297007143999963,
+A,rot,main,postfactor,rank1,1e-2,0,checksum,ignored,0.0220963079280919,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.59391670399964,
+A,rot,main,postfactor,rank1,1e-2,1,checksum,ignored,0.013117981174237684,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.49875840499999,
+A,rot,main,postfactor,rank1,1e-2,2,checksum,ignored,0.02406429149525799,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,11.002946872999928,
+A,rot,main,postfactor,row,1e-2,0,none,silent,0.0013523639564947919,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.944575034999616,
+A,rot,main,postfactor,row,1e-2,1,none,silent,0.0011475167646027395,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,9.78343695500007,
+A,rot,main,postfactor,row,1e-2,2,none,silent,0.001087513412368845,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.653582765000465,
+A,rot,main,recompress,entry,1e-2,0,none,silent,1.8992493718208422e-07,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.480232391999834,
+A,rot,main,recompress,entry,1e-2,1,none,silent,7.03214441443779e-07,,hmatrix;hmatrix,181,543,23,1.9026049067361678e-07,recompress,10.148834267999973,
+A,rot,main,recompress,entry,1e-2,2,none,silent,2.49891794939281e-07,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,9.921579702000145,
+A,rot,main,recompress,entry,1e-2,3,none,silent,6.19790239383886e-07,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,10.030124204000003,
+A,rot,main,recompress,pair,1e-2,0,none,silent,3.723376105849627e-08,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.315065299000025,
+A,rot,main,recompress,pair,1e-2,1,none,silent,1.862888370506028e-07,,hmatrix;hmatrix,181,543,23,1.9026049067361678e-07,recompress,10.157578094999963,
+A,rot,main,recompress,pair,1e-2,2,none,silent,4.0455837327869114e-07,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,10.43072704899987,
+A,rot,main,recompress,pair,1e-2,3,none,silent,6.916818336127161e-07,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,9.529674666999881,
+A,rot,main,recompress,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,1.72609344229633e-07,recompress,20.540800740000122,
+A,rot,main,recompress,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,1.9026049067361678e-07,recompress,19.566054468999937,
+A,rot,main,recompress,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,1.98561739076509e-07,recompress,18.991398762000017,
+A,rot,main,recompress,rank1,1e-2,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,1.9601961412089564e-07,recompress,20.049367821999795,
+A,rot,main,recompress,row,1e-2,0,none,silent,5.417890145887066e-05,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.282453080000096,
+A,rot,main,recompress,row,1e-2,1,none,silent,2.117034358445682e-05,,hmatrix;hmatrix,181,543,23,1.9026049067361678e-07,recompress,10.074064614999998,
+A,rot,main,recompress,row,1e-2,2,none,silent,0.00016540352115184076,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,10.055998391000003,
+A,rot,main,recompress,row,1e-2,3,none,silent,2.3380932981420043e-05,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,9.658066771999984,
+A,rot,main,store,entry,1e-2,0,none,silent,9.245465056395287e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,9.714114166999934,
+A,rot,main,store,entry,1e-2,1,none,silent,1.8701269799315708e-07,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.541653342000245,
+A,rot,main,store,entry,1e-2,2,none,silent,7.636294162872809e-08,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.335927322000316,
+A,rot,main,store,pair,1e-2,0,none,silent,1.8142550424809957e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,10.370708825000293,
+A,rot,main,store,pair,1e-2,1,none,silent,1.0220243242916025e-07,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.476819333999629,
+A,rot,main,store,pair,1e-2,2,none,silent,1.183829486724866e-06,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.184443871999974,
+A,rot,main,store,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,store,20.527754268999615,
+A,rot,main,store,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-09,store,20.069459450000068,
+A,rot,main,store,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252403e-09,store,19.375930175999656,
+A,rot,main,store,row,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,store,21.008696379999947,
+A,rot,main,store,row,1e-2,1,none,silent,8.524069761964732e-05,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,9.994975235999846,
+A,rot,main,store,row,1e-2,2,none,silent,3.254712567607583e-05,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.534480466999867,
+A,rot,main,validate,entry,1e-2,0,none,silent,5.2405863101693276e-05,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_first_validation,10.35457388199984,
+A,rot,main,validate,entry,1e-2,1,none,silent,1.812017525577839e-06,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_first_validation,10.678866283999923,
+A,rot,main,validate,entry,1e-2,2,none,silent,2.106084709558563e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_first_validation,9.804379500999858,
+A,rot,main,validate,pair,1e-2,0,none,silent,3.035225454917595e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_first_validation,10.389721914999882,
+A,rot,main,validate,pair,1e-2,1,none,silent,3.768304547173094e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_first_validation,10.32710662799991,
+A,rot,main,validate,pair,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,after_first_validation,21.56157214199993,
+A,rot,main,validate,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,after_first_validation,21.360915874000057,
+A,rot,main,validate,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,after_first_validation,19.70865980399958,
+A,rot,main,validate,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,after_first_validation,21.089223832000243,
+A,rot,main,validate,row,1e-2,0,none,silent,0.001352363956490081,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_first_validation,10.407128929999999,
+A,rot,main,validate,row,1e-2,1,none,silent,5.486631485091011e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_first_validation,10.447839202000068,
+A,rot,main,validate,row,1e-2,2,none,silent,0.0011287628072076178,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_first_validation,10.717493417999776,
+A,rot,off,blockrow,entry,1e-2,0,none,silent,9.245465056395287e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,9.806109354,
+A,rot,off,blockrow,entry,1e-2,1,none,silent,4.458902115033733e-07,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,9.895506704000127,
+A,rot,off,blockrow,entry,1e-2,2,none,silent,1.6383986769272507e-07,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,10.339018614999986,
+A,rot,off,blockrow,entry,1e-2,3,none,silent,3.807560532800889e-07,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,10.407449202999942,
+A,rot,off,blockrow,pair,1e-2,0,none,silent,1.8142550424809957e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,10.462631250999948,
+A,rot,off,blockrow,pair,1e-2,1,none,silent,1.1811837561270242e-07,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,10.418785421999928,
+A,rot,off,blockrow,pair,1e-2,2,none,silent,3.7638539023888046e-06,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,10.394265333000021,
+A,rot,off,blockrow,pair,1e-2,3,none,silent,7.321466080729115e-06,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,10.587216890000036,
+A,rot,off,blockrow,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,blockrow,20.114513180999893,
+A,rot,off,blockrow,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599865e-09,blockrow,20.34507137499986,
+A,rot,off,blockrow,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2542745303971374e-09,blockrow,20.52973086699967,
+A,rot,off,blockrow,row,1e-2,0,none,silent,2.6372650404974915e-05,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,blockrow,10.44126193000011,
+A,rot,off,blockrow,row,1e-2,1,none,silent,1.3423532115768969e-05,,hmatrix;hmatrix,181,543,23,3.942530398599865e-09,blockrow,10.289866675000212,
+A,rot,off,blockrow,row,1e-2,2,none,silent,0.00010843891090778393,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-09,blockrow,10.961166877000323,
+A,rot,off,blockrow,row,1e-2,3,none,silent,1.436367018794342e-05,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-09,blockrow,10.837068501999966,
+A,rot,off,index,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,index,21.03557956200075,
+A,rot,off,index,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,index,21.012841238999954,
+A,rot,off,index,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,index,21.316728208999848,
+A,rot,off,index,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,index,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,rank1,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,rank1,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,rank1,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postasm,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,postfactor,entry,1e-2,0,none,silent,2.6987301339939915e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.053815600000235,
+A,rot,off,postfactor,entry,1e-2,1,none,silent,1.81201751224208e-06,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,9.795344225999997,
+A,rot,off,postfactor,entry,1e-2,2,none,silent,2.0405681416738502e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.407276938999985,
+A,rot,off,postfactor,pair,1e-2,0,none,silent,3.0413375868372253e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.783745988000192,
+A,rot,off,postfactor,pair,1e-2,1,none,silent,3.77382924394038e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,9.524659902999701,
+A,rot,off,postfactor,pair,1e-2,2,none,silent,2.9204325072672324e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,9.75258888100052,
+A,rot,off,postfactor,rank1,1e-2,0,checksum,ignored,0.017661573317699086,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.560662720000437,
+A,rot,off,postfactor,rank1,1e-2,1,checksum,ignored,0.01104296876159361,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.02331227500008,
+A,rot,off,postfactor,rank1,1e-2,2,checksum,ignored,0.023256677761842693,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,11.231947660999595,
+A,rot,off,postfactor,row,1e-2,0,none,silent,0.0013523639564947919,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,9.87760491500012,
+A,rot,off,postfactor,row,1e-2,1,none,silent,5.486631485438627e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.526879939000537,
+A,rot,off,postfactor,row,1e-2,2,none,silent,6.088978296254523e-05,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.440127915000176,
+A,rot,off,recompress,entry,1e-2,0,none,silent,1.8992493718208422e-07,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.170870185000012,
+A,rot,off,recompress,entry,1e-2,1,none,silent,7.03214441443779e-07,,hmatrix;hmatrix,181,543,23,1.9026049067361678e-07,recompress,10.403546359000075,
+A,rot,off,recompress,entry,1e-2,2,none,silent,2.49891794939281e-07,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,10.136327969000149,
+A,rot,off,recompress,entry,1e-2,3,none,silent,6.19790239383886e-07,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,10.153426430999843,
+A,rot,off,recompress,pair,1e-2,0,none,silent,3.723376105849627e-08,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.467174409000108,
+A,rot,off,recompress,pair,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,1.9026049067361678e-07,recompress,20.3042472300001,
+A,rot,off,recompress,pair,1e-2,2,none,silent,4.0455837327869114e-07,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,10.441403977999926,
+A,rot,off,recompress,pair,1e-2,3,none,silent,6.916818336127161e-07,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,9.754274183999996,
+A,rot,off,recompress,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,1.72609344229633e-07,recompress,18.995116296999868,
+A,rot,off,recompress,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,1.9026049067361678e-07,recompress,19.884250844000007,
+A,rot,off,recompress,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,1.98561739076509e-07,recompress,19.773384691000047,
+A,rot,off,recompress,rank1,1e-2,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,1.9601961412089564e-07,recompress,19.73496869099995,
+A,rot,off,recompress,row,1e-2,0,none,silent,5.417890145887066e-05,,hmatrix;hmatrix,181,543,26,1.72609344229633e-07,recompress,10.190557173999878,
+A,rot,off,recompress,row,1e-2,1,none,silent,2.117034358445682e-05,,hmatrix;hmatrix,181,543,23,1.9026049067361678e-07,recompress,10.165162867999925,
+A,rot,off,recompress,row,1e-2,2,none,silent,0.00016540352115184076,,hmatrix;hmatrix,181,1448,25,1.98561739076509e-07,recompress,10.397218157999987,
+A,rot,off,recompress,row,1e-2,3,none,silent,2.3380932981420043e-05,,hmatrix;hmatrix,181,1448,24,1.9601961412089564e-07,recompress,10.15001430999996,
+A,rot,off,store,entry,1e-2,0,none,silent,9.245465056395287e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,10.216404340999816,
+A,rot,off,store,entry,1e-2,1,none,silent,1.8701269799315708e-07,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.552745720000075,
+A,rot,off,store,entry,1e-2,2,none,silent,7.636294162872809e-08,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,9.92903730199987,
+A,rot,off,store,pair,1e-2,0,none,silent,1.8142550424809957e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,9.728417827999692,
+A,rot,off,store,pair,1e-2,1,none,silent,1.0220243242916025e-07,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,9.870152991000396,
+A,rot,off,store,pair,1e-2,2,none,silent,1.183829486724866e-06,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.190329625000231,
+A,rot,off,store,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,store,21.03836275499998,
+A,rot,off,store,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-09,store,20.513662048000242,
+A,rot,off,store,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252403e-09,store,19.05443581199961,
+A,rot,off,store,row,1e-2,0,none,silent,2.6372650404974915e-05,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,10.315493244999743,
+A,rot,off,store,row,1e-2,1,none,silent,8.524069761964732e-05,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.595811747000425,
+A,rot,off,store,row,1e-2,2,none,silent,3.254712567607583e-05,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.718458636999912,
+A,rot,off,validate,entry,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,after_first_validation,22.401608045999637,
+A,rot,off,validate,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,after_first_validation,21.103500209999766,
+A,rot,off,validate,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,after_first_validation,21.904413215000204,
+A,rot,off,validate,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,after_first_validation,21.761296765000225,
+A,rot,off,validate,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,off,validate,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,blockrow,entry,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-09,blockrow,16.920862983999996,
+A,rot,on,blockrow,entry,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-09,blockrow,17.59167857700004,
+A,rot,on,blockrow,entry,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-09,blockrow,17.595278334000113,
+A,rot,on,blockrow,entry,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-09,blockrow,18.303751649000333,
+A,rot,on,blockrow,pair,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-09,blockrow,16.853177494000192,
+A,rot,on,blockrow,pair,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-09,blockrow,18.022554715000297,
+A,rot,on,blockrow,pair,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-09,blockrow,17.653360323000015,
+A,rot,on,blockrow,pair,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-09,blockrow,18.595270703000097,
+A,rot,on,blockrow,rank1,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-09,blockrow,18.67845048700019,
+A,rot,on,blockrow,rank1,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-09,blockrow,17.756201582999893,
+A,rot,on,blockrow,rank1,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-09,blockrow,17.211715097000706,
+A,rot,on,blockrow,row,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-09,blockrow,19.14506794099998,
+A,rot,on,blockrow,row,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-09,blockrow,17.38714303000006,
+A,rot,on,blockrow,row,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-09,blockrow,19.109744552999928,
+A,rot,on,blockrow,row,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-09,blockrow,18.821356224999818,
+A,rot,on,index,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,index,22.001034582000102,
+A,rot,on,index,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,index,21.537972672999786,
+A,rot,on,index,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,index,22.036563401999956,
+A,rot,on,index,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,index,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,rank1,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,rank1,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,rank1,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postasm,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,postfactor,entry,1e-2,0,none,silent,2.706160970258561e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.069917787000122,
+A,rot,on,postfactor,entry,1e-2,1,none,silent,3.623685907576367e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.315448669999569,
+A,rot,on,postfactor,entry,1e-2,2,none,silent,2.106084716382217e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.373809766000704,
+A,rot,on,postfactor,pair,1e-2,0,none,silent,3.0352254633556474e-06,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.060967784999775,
+A,rot,on,postfactor,pair,1e-2,1,none,silent,3.733767884723461e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.272510826999678,
+A,rot,on,postfactor,pair,1e-2,2,none,silent,3.346698579129626e-06,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.057704635999471,
+A,rot,on,postfactor,rank1,1e-2,0,checksum,ignored,0.017982310999447252,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,10.546374389999983,
+A,rot,on,postfactor,rank1,1e-2,1,checksum,ignored,0.015334453053055046,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.17187556800036,
+A,rot,on,postfactor,rank1,1e-2,2,checksum,ignored,0.021087531319057107,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.25991434000025,
+A,rot,on,postfactor,row,1e-2,0,none,silent,7.358937357659051e-05,,hmatrix;hmatrix,362,1448,49,3.2129649006952957e-09,after_factorization,9.989767269999902,
+A,rot,on,postfactor,row,1e-2,1,none,silent,5.4912137151688964e-05,,hmatrix;hmatrix,181,1629,28,4.171056910533757e-09,after_factorization,10.337939667999763,
+A,rot,on,postfactor,row,1e-2,2,none,silent,6.088978296254523e-05,,hmatrix;hmatrix,362,1448,49,3.642066373030596e-09,after_factorization,10.612996193000072,
+A,rot,on,recompress,entry,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.72609344229633e-07,recompress,17.474705388000075,
+A,rot,on,recompress,entry,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,1.9026049067361678e-07,recompress,17.198212184000113,
+A,rot,on,recompress,entry,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,1.98561739076509e-07,recompress,17.637836077999964,
+A,rot,on,recompress,entry,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,1.9601961412089564e-07,recompress,17.355161826000085,
+A,rot,on,recompress,pair,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.72609344229633e-07,recompress,17.982479828000123,
+A,rot,on,recompress,pair,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,1.9026049067361678e-07,recompress,18.16919827300012,
+A,rot,on,recompress,pair,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,1.98561739076509e-07,recompress,17.63784157699979,
+A,rot,on,recompress,pair,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,1.9601961412089564e-07,recompress,17.910223362000124,
+A,rot,on,recompress,rank1,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.72609344229633e-07,recompress,17.28808311900002,
+A,rot,on,recompress,rank1,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,1.9026049067361678e-07,recompress,17.117876354999908,
+A,rot,on,recompress,rank1,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,1.98561739076509e-07,recompress,16.35622205300001,
+A,rot,on,recompress,rank1,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,1.9601961412089564e-07,recompress,18.818506963000118,
+A,rot,on,recompress,row,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.72609344229633e-07,recompress,16.531392538999853,
+A,rot,on,recompress,row,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,1.9026049067361678e-07,recompress,17.868904361999967,
+A,rot,on,recompress,row,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,1.98561739076509e-07,recompress,17.402730966000036,
+A,rot,on,recompress,row,1e-2,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,1.9601961412089564e-07,recompress,17.777778946999888,
+A,rot,on,store,entry,1e-2,0,none,silent,9.245465056395287e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,9.566157662000478,
+A,rot,on,store,entry,1e-2,1,none,silent,1.8701269799315708e-07,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.363464276000286,
+A,rot,on,store,entry,1e-2,2,none,silent,7.636294162872809e-08,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.322245546999966,
+A,rot,on,store,pair,1e-2,0,none,silent,1.8142550424809957e-08,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,10.242980553000052,
+A,rot,on,store,pair,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-09,store,21.48437178200038,
+A,rot,on,store,pair,1e-2,2,none,silent,1.183829486724866e-06,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.753860325999995,
+A,rot,on,store,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-09,store,21.123983894999583,
+A,rot,on,store,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-09,store,20.480456505999427,
+A,rot,on,store,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252403e-09,store,20.35076431499965,
+A,rot,on,store,row,1e-2,0,none,silent,2.6372650404974915e-05,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-09,store,10.486710462999781,
+A,rot,on,store,row,1e-2,1,none,silent,8.524069761964732e-05,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-09,store,10.19897599000069,
+A,rot,on,store,row,1e-2,2,none,silent,3.254712567607583e-05,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-09,store,10.476733838000655,
+A,rot,on,validate,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,pair,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,pair,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,pair,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952957e-09,after_first_validation,21.57533855300062,
+A,rot,on,validate,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.171056910533757e-09,after_first_validation,21.980411870000353,
+A,rot,on,validate,rank1,1e-2,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.642066373030596e-09,after_first_validation,21.5636847830001,
+A,rot,on,validate,row,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,row,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,rot,on,validate,row,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,main,blockrow,entry,1e-2,0,none,silent,4.7792456827493025e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,blockrow,6.094185520000337,
+A,sc,main,blockrow,entry,1e-2,1,none,silent,1.8722863192399865e-07,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,blockrow,6.178711556000053,
+A,sc,main,blockrow,entry,1e-2,2,none,silent,2.0872016247927621e-07,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,blockrow,5.742775703000007,
+A,sc,main,blockrow,pair,1e-2,0,none,silent,3.1333488407397565e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,blockrow,6.095786166999915,
+A,sc,main,blockrow,pair,1e-2,1,none,silent,3.969570797594831e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,blockrow,6.240757402000327,
+A,sc,main,blockrow,pair,1e-2,2,none,silent,3.5534850993334915e-06,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,blockrow,6.070903671999986,
+A,sc,main,blockrow,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,190,382,21,2.528340798285056e-05,blockrow,8.765265789000296,
+A,sc,main,blockrow,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,8.224532659999568,
+A,sc,main,blockrow,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,blockrow,8.071632799999861,
+A,sc,main,blockrow,row,1e-2,0,none,silent,0.0009361622466723072,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,blockrow,5.601557084999513,
+A,sc,main,blockrow,row,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,8.614537290000044,
+A,sc,main,blockrow,row,1e-2,2,none,silent,2.1729131575303592e-05,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,blockrow,6.164384364999933,
+A,sc,main,index,entry,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.5195995284169186e-05,index,8.918386487000134,
+A,sc,main,index,entry,1e-2,1,none,silent,2.5700294327318356e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,index,6.233537179999985,
+A,sc,main,index,entry,1e-2,2,none,silent,1.0470036890690574e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,index,6.247959684999842,
+A,sc,main,index,pair,1e-2,0,none,silent,1.5014086553187972e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,index,5.885813265999786,
+A,sc,main,index,pair,1e-2,1,none,silent,4.568495269428352e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,index,6.3910885860000235,
+A,sc,main,index,pair,1e-2,2,none,silent,1.698917015021477e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,index,6.049525372999597,
+A,sc,main,index,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.5195995284169186e-05,index,8.56176197800005,
+A,sc,main,index,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,572,47,2.5882851228346813e-05,index,8.514605625000058,
+A,sc,main,index,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.945286942225145e-05,index,8.714666484999725,
+A,sc,main,index,row,1e-2,0,none,silent,0.00012760351576119683,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,index,6.1760203300000285,
+A,sc,main,index,row,1e-2,1,none,silent,0.00017134545647031415,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,index,6.227692881000621,
+A,sc,main,index,row,1e-2,2,none,silent,0.00018238946688642978,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,index,6.003378933000022,
+A,sc,main,postasm,entry,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,entry,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,entry,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,pair,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,pair,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,pair,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,rank1,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,rank1,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,rank1,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,row,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,row,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postasm,row,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+A,sc,main,postfactor,entry,1e-2,0,none,silent,1.544589420130419e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.251987825000015,
+A,sc,main,postfactor,entry,1e-2,1,none,silent,2.531881167867733e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.0570806620007716,
+A,sc,main,postfactor,entry,1e-2,2,none,silent,1.0042552430454717e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.169640092999998,
+A,sc,main,postfactor,pair,1e-2,0,none,silent,1.3788793313720785e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.276473034999981,
+A,sc,main,postfactor,pair,1e-2,1,none,silent,3.567658357776824e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.39796541800024,
+A,sc,main,postfactor,pair,1e-2,2,none,silent,2.108229298933946e-06,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.383523124000021,
+A,sc,main,postfactor,rank1,1e-2,0,checksum,ignored,0.0032665669768010353,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.080199830999845,
+A,sc,main,postfactor,rank1,1e-2,1,none,silent,0.002823029915151232,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.152902032000384,
+A,sc,main,postfactor,rank1,1e-2,2,checksum,ignored,0.0032170156764560576,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.503782403000514,
+A,sc,main,postfactor,row,1e-2,0,none,silent,7.482943809942329e-06,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.008953037000083,
+A,sc,main,postfactor,row,1e-2,1,none,silent,0.00011259570728464195,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,5.878240973000175,
+A,sc,main,postfactor,row,1e-2,2,none,silent,2.4629917886541823e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.301029608000135,
+A,sc,main,recompress,entry,1e-2,0,none,silent,4.7792456827493025e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,recompress,5.781819799999994,
+A,sc,main,recompress,entry,1e-2,1,none,silent,1.8722863192399865e-07,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,recompress,6.432165387000168,
+A,sc,main,recompress,entry,1e-2,2,none,silent,2.0872016247927621e-07,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,recompress,5.830004713000108,
+A,sc,main,recompress,pair,1e-2,0,none,silent,3.1333488407397565e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,recompress,6.050428303999979,
+A,sc,main,recompress,pair,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,8.637508601000263,
+A,sc,main,recompress,pair,1e-2,2,none,silent,3.5534850993334915e-06,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,recompress,6.204335934000028,
+A,sc,main,recompress,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,190,382,21,2.528340798285056e-05,recompress,8.402204567000354,
+A,sc,main,recompress,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,8.222221856000033,
+A,sc,main,recompress,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,recompress,8.715103956000348,
+A,sc,main,recompress,row,1e-2,0,none,silent,0.0009361622466723072,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,recompress,6.226187461000336,
+A,sc,main,recompress,row,1e-2,1,none,silent,2.029876878810822e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,recompress,6.002798967000217,
+A,sc,main,recompress,row,1e-2,2,none,silent,2.1729131575303592e-05,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,recompress,6.183777610999641,
+A,sc,main,store,entry,1e-2,0,none,silent,4.7792456827493025e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,5.9524847459997545,
+A,sc,main,store,entry,1e-2,1,none,silent,1.8722863192399865e-07,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,5.940960516999439,
+A,sc,main,store,entry,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,store,8.699535476000165,
+A,sc,main,store,pair,1e-2,0,none,silent,3.1333488407397565e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,5.671135984000102,
+A,sc,main,store,pair,1e-2,1,none,silent,3.969570797594831e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,6.360047686999678,
+A,sc,main,store,pair,1e-2,2,none,silent,3.5534850993334915e-06,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,store,6.072712557999694,
+A,sc,main,store,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,190,382,21,2.528340798285056e-05,store,7.626367028000004,
+A,sc,main,store,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,store,8.565770896000231,
+A,sc,main,store,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,store,8.376499001000411,
+A,sc,main,store,row,1e-2,0,none,silent,0.0009361622466723072,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,6.059678362999875,
+A,sc,main,store,row,1e-2,1,none,silent,2.029876878810822e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,6.125549150000097,
+A,sc,main,store,row,1e-2,2,none,silent,2.1729131575303592e-05,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,store,6.037722578999819,
+A,sc,main,validate,entry,1e-2,0,none,silent,1.450159575489882e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_first_validation,6.249185615999522,
+A,sc,main,validate,entry,1e-2,1,none,silent,2.5700294327318356e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_first_validation,6.455776937999872,
+A,sc,main,validate,entry,1e-2,2,none,silent,1.0470036890690574e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_first_validation,5.831982628999867,
+A,sc,main,validate,pair,1e-2,0,none,silent,1.5014086553187972e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_first_validation,5.546102587999485,
+A,sc,main,validate,pair,1e-2,1,none,silent,4.568495269428352e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_first_validation,6.0085065619996385,
+A,sc,main,validate,pair,1e-2,2,none,silent,1.698917015021477e-05,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_first_validation,6.135508321999623,
+A,sc,main,validate,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.5195995284169186e-05,after_first_validation,12.24474466699985,
+A,sc,main,validate,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,572,47,2.5882851228346813e-05,after_first_validation,8.928425884000262,
+A,sc,main,validate,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.945286942225145e-05,after_first_validation,8.782196397000007,
+A,sc,main,validate,row,1e-2,0,none,silent,0.00012760351576119683,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_first_validation,6.035807612000099,
+A,sc,main,validate,row,1e-2,1,none,silent,0.00017134545647031415,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_first_validation,6.37252745700016,
+A,sc,main,validate,row,1e-2,2,none,silent,0.00018238946688642978,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_first_validation,5.889025341999513,
+A,sc,on,blockrow,entry,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,blockrow,7.874666384000193,
+A,sc,on,blockrow,entry,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,7.321862261000206,
+A,sc,on,blockrow,entry,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,blockrow,8.380536129000575,
+A,sc,on,blockrow,pair,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,blockrow,7.514861504999317,
+A,sc,on,blockrow,pair,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,8.046398899999986,
+A,sc,on,blockrow,pair,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,blockrow,7.566366949999974,
+A,sc,on,blockrow,rank1,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,blockrow,8.008448818000033,
+A,sc,on,blockrow,rank1,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,7.647102525999799,
+A,sc,on,blockrow,rank1,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,blockrow,8.328163257000142,
+A,sc,on,blockrow,row,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,blockrow,8.14814570100043,
+A,sc,on,blockrow,row,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,blockrow,7.940472312000111,
+A,sc,on,blockrow,row,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,blockrow,8.013883763000194,
+A,sc,on,index,entry,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,entry,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,entry,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,pair,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,pair,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,572,47,2.5882851228346813e-05,index,8.756527919000291,
+A,sc,on,index,pair,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.5195995284169186e-05,index,9.001634471000216,
+A,sc,on,index,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,572,47,2.5882851228346813e-05,index,8.98906303700005,
+A,sc,on,index,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.945286942225145e-05,index,8.411036873999365,
+A,sc,on,index,row,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,row,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,index,row,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,entry,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,entry,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,entry,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,pair,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,pair,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,pair,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,rank1,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,rank1,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,rank1,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,row,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,row,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postasm,row,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,postfactor,entry,1e-2,0,none,silent,1.544589420130419e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,5.9683492639996985,
+A,sc,on,postfactor,entry,1e-2,1,none,silent,1.947076021196859e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.088946958000179,
+A,sc,on,postfactor,entry,1e-2,2,none,silent,9.631109712084352e-06,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.274430352999843,
+A,sc,on,postfactor,pair,1e-2,0,none,silent,1.4093899268738971e-05,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,5.8181724269998085,
+A,sc,on,postfactor,pair,1e-2,1,none,silent,2.3840665175159195e-06,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,5.931544686000052,
+A,sc,on,postfactor,pair,1e-2,2,none,silent,2.1264303266722957e-06,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.181829996000033,
+A,sc,on,postfactor,rank1,1e-2,0,checksum,ignored,0.0033783801984423327,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.431699159000345,
+A,sc,on,postfactor,rank1,1e-2,1,none,silent,0.0026213363703074337,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.497427325999979,
+A,sc,on,postfactor,rank1,1e-2,2,checksum,ignored,0.0029208090563940113,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.270974375000151,
+A,sc,on,postfactor,row,1e-2,0,none,silent,0.00017392681017073115,,hmatrix;hmatrix,382,382,14,3.5195995284169186e-05,after_factorization,6.392078839999613,
+A,sc,on,postfactor,row,1e-2,1,none,silent,0.0001764194205064975,,hmatrix;hmatrix,191,572,47,2.5882851228346813e-05,after_factorization,6.429080064999653,
+A,sc,on,postfactor,row,1e-2,2,none,silent,0.00018691755640285487,,hmatrix;hmatrix,382,382,14,3.945286942225145e-05,after_factorization,6.262860292000369,
+A,sc,on,recompress,entry,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,recompress,7.624877323999954,
+A,sc,on,recompress,entry,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,7.182128518999889,
+A,sc,on,recompress,entry,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,recompress,8.216119243999856,
+A,sc,on,recompress,pair,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,recompress,8.011532941999576,
+A,sc,on,recompress,pair,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,7.780654396000045,
+A,sc,on,recompress,pair,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,recompress,8.286722100000134,
+A,sc,on,recompress,rank1,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,recompress,8.17636196400008,
+A,sc,on,recompress,rank1,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,7.530350809999618,
+A,sc,on,recompress,rank1,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,recompress,7.939935473999867,
+A,sc,on,recompress,row,1e-2,0,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,190,382,21,2.528340798285056e-05,recompress,8.171634602000267,
+A,sc,on,recompress,row,1e-2,1,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,191,16,1.684772532593774e-05,recompress,7.51822148500014,
+A,sc,on,recompress,row,1e-2,2,projection,recovered,4.714701422189518e-12,HMatrixRejected: Far-list projection differs from the pre-compression fit.,None;hmatrix,191,382,22,3.161675495464613e-05,recompress,8.26306866699997,
+A,sc,on,store,entry,1e-2,0,none,silent,4.7792456827493025e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,5.839651193999998,
+A,sc,on,store,entry,1e-2,1,none,silent,1.8722863192399865e-07,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,6.214442219000375,
+A,sc,on,store,entry,1e-2,2,none,silent,2.0872016247927621e-07,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,store,6.000685813000018,
+A,sc,on,store,pair,1e-2,0,none,silent,3.1333488407397565e-06,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,5.53332317100012,
+A,sc,on,store,pair,1e-2,1,none,silent,3.969570797594831e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,6.404750622999927,
+A,sc,on,store,pair,1e-2,2,none,silent,3.5534850993334915e-06,,hmatrix;hmatrix,191,382,22,3.161675495464613e-05,store,6.340245652000249,
+A,sc,on,store,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,190,382,21,2.528340798285056e-05,store,8.121322690999477,
+A,sc,on,store,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,191,16,1.684772532593774e-05,store,8.41025799299996,
+A,sc,on,store,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,store,8.563473353999598,
+A,sc,on,store,row,1e-2,0,none,silent,0.0009361622466723072,,hmatrix;hmatrix,190,382,21,2.528340798285056e-05,store,6.082978868000282,
+A,sc,on,store,row,1e-2,1,none,silent,2.029876878810822e-06,,hmatrix;hmatrix,191,191,16,1.684772532593774e-05,store,5.821461914999418,
+A,sc,on,store,row,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,382,22,3.161675495464613e-05,store,8.70330235900019,
+A,sc,on,validate,entry,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,entry,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,entry,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,pair,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,pair,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,pair,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,rank1,1e-2,0,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.5195995284169186e-05,after_first_validation,9.144753262999984,
+A,sc,on,validate,rank1,1e-2,1,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,191,572,47,2.5882851228346813e-05,after_first_validation,8.557124707000185,
+A,sc,on,validate,rank1,1e-2,2,sampled_rows,recovered,4.714701422189518e-12,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;hmatrix,382,382,14,3.945286942225145e-05,after_first_validation,8.808709947999887,
+A,sc,on,validate,row,1e-2,0,checksum,aborted,,,,382,382,14,3.5195995284169186e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,row,1e-2,1,checksum,aborted,,,,191,572,47,2.5882851228346813e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+A,sc,on,validate,row,1e-2,2,checksum,aborted,,,,382,382,14,3.945286942225145e-05,after_first_validation,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+B,rot,off,blockrow,entry,1e-1,0,none,silent,9.244551995759445e-07,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-08,blockrow,10.519371964999664,
+B,rot,off,blockrow,entry,1e-1,1,none,silent,4.458856082811388e-06,,hmatrix;hmatrix,181,543,23,3.9425303985998646e-08,blockrow,10.083075178999934,
+B,rot,off,blockrow,entry,1e-1,2,none,silent,1.6381462705789358e-06,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-08,blockrow,10.199968071000512,
+B,rot,off,blockrow,entry,1e-1,3,none,silent,3.807614923862869e-06,,hmatrix;hmatrix,181,1448,24,3.9354305474096025e-08,blockrow,10.045586955999624,
+B,rot,off,blockrow,entry,1e-3,0,none,silent,9.254671305134764e-09,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-10,blockrow,9.506630869999753,
+B,rot,off,blockrow,entry,1e-3,1,none,silent,4.4593250512490854e-08,,hmatrix;hmatrix,181,543,23,3.9425303985998645e-10,blockrow,10.126800128000014,
+B,rot,off,blockrow,entry,1e-3,2,none,silent,1.6409281933075955e-08,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-10,blockrow,10.421273431999907,
+B,rot,off,blockrow,entry,1e-3,3,none,silent,3.807015448143222e-08,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-10,blockrow,10.746779931999754,
+B,rot,off,blockrow,entry,1e-4,0,none,harmless,9.353531470500422e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957276e-11,blockrow,10.235831644999962,
+B,rot,off,blockrow,entry,1e-4,1,none,silent,4.463555716033889e-09,,hmatrix;hmatrix,181,543,23,3.9425303985998647e-11,blockrow,10.02556130200037,
+B,rot,off,blockrow,entry,1e-4,2,none,silent,1.6664192721493903e-09,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-11,blockrow,9.785734996999963,
+B,rot,off,blockrow,entry,1e-4,3,none,silent,3.8015705701777355e-09,,hmatrix;hmatrix,181,1448,24,3.9354305474096024e-11,blockrow,9.62936963500033,
+B,rot,off,blockrow,entry,1e-5,0,none,harmless,1.1879467754758704e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-12,blockrow,10.132858319999741,
+B,rot,off,blockrow,entry,1e-5,1,none,harmless,4.505958354586645e-10,,hmatrix;hmatrix,181,543,23,3.942530398599865e-12,blockrow,10.478390277000472,
+B,rot,off,blockrow,entry,1e-5,2,none,harmless,1.980118355448554e-10,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-12,blockrow,10.283834196000043,
+B,rot,off,blockrow,entry,1e-5,3,none,harmless,3.747108854415721e-10,,hmatrix;hmatrix,181,1448,24,3.9354305474096026e-12,blockrow,9.732414447000338,
+B,rot,off,blockrow,entry,1e-6,0,none,harmless,4.974365692423558e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-13,blockrow,10.069414429000062,
+B,rot,off,blockrow,entry,1e-6,1,none,harmless,4.965287631130607e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-13,blockrow,10.280998422000266,
+B,rot,off,blockrow,entry,1e-6,2,none,harmless,5.869027703891675e-11,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-13,blockrow,10.001638394999645,
+B,rot,off,blockrow,entry,1e-6,3,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-13,blockrow,10.911152357999981,
+B,rot,off,blockrow,entry,1e-7,0,none,harmless,4.4782211583066853e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,blockrow,10.507951235999826,
+B,rot,off,blockrow,entry,1e-7,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-14,blockrow,9.576427025000157,
+B,rot,off,blockrow,entry,1e-7,2,none,harmless,4.6483681062755294e-11,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-14,blockrow,10.47298963000003,
+B,rot,off,blockrow,entry,1e-7,3,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-14,blockrow,10.503638772000158,
+B,rot,off,blockrow,entry,1e-9,0,none,harmless,4.517991496405561e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-16,blockrow,31.600908094999795,
+B,rot,off,blockrow,entry,1e-9,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.9425303985998645e-16,blockrow,17.32913868999958,
+B,rot,off,blockrow,entry,1e-9,2,none,harmless,4.519416433312465e-11,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-16,blockrow,10.394223924000016,
+B,rot,off,blockrow,pair,1e-1,0,none,silent,1.8110402555193095e-07,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-08,blockrow,10.642772574000446,
+B,rot,off,blockrow,pair,1e-1,1,none,silent,1.181236436372421e-06,,hmatrix;hmatrix,181,543,23,3.9425303985998646e-08,blockrow,9.57894296700033,
+B,rot,off,blockrow,pair,1e-1,2,none,silent,3.7638209963333064e-05,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-08,blockrow,10.424938829999519,
+B,rot,off,blockrow,pair,1e-1,3,none,silent,7.321377856610172e-05,,hmatrix;hmatrix,181,1448,24,3.9354305474096025e-08,blockrow,9.814985965999767,
+B,rot,off,blockrow,pair,1e-3,0,none,silent,1.846558036904169e-09,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-10,blockrow,9.946102744999735,
+B,rot,off,blockrow,pair,1e-3,1,none,silent,1.1806616467310219e-08,,hmatrix;hmatrix,181,543,23,3.9425303985998645e-10,blockrow,10.062715322000258,
+B,rot,off,blockrow,pair,1e-3,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-10,blockrow,19.981208029999834,
+B,rot,off,blockrow,pair,1e-3,3,none,silent,7.321475134544357e-07,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-10,blockrow,10.349587005999638,
+B,rot,off,blockrow,pair,1e-4,0,none,harmless,2.1920511500826027e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957276e-11,blockrow,9.9093064650001,
+B,rot,off,blockrow,pair,1e-4,1,none,silent,1.1754353845740819e-09,,hmatrix;hmatrix,181,543,23,3.9425303985998647e-11,blockrow,10.232367186999909,
+B,rot,off,blockrow,pair,1e-4,2,none,silent,3.768137639418598e-08,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-11,blockrow,9.83927680800025,
+B,rot,off,blockrow,pair,1e-4,3,none,silent,7.32147802574247e-08,,hmatrix;hmatrix,181,1448,24,3.9354305474096024e-11,blockrow,10.369794502999866,
+B,rot,off,blockrow,pair,1e-5,0,none,harmless,5.96628011847297e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-12,blockrow,9.581623917999423,
+B,rot,off,blockrow,pair,1e-5,1,none,harmless,1.129379617686e-10,,hmatrix;hmatrix,181,543,23,3.942530398599865e-12,blockrow,10.488176824999755,
+B,rot,off,blockrow,pair,1e-5,2,none,silent,3.807107617604073e-09,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-12,blockrow,9.998846702000264,
+B,rot,off,blockrow,pair,1e-5,3,none,silent,7.3215011139266965e-09,,hmatrix;hmatrix,181,1448,24,3.9354305474096026e-12,blockrow,10.451103598999907,
+B,rot,off,blockrow,pair,1e-6,0,none,harmless,4.634641349556987e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-13,blockrow,10.271971444999963,
+B,rot,off,blockrow,pair,1e-6,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-13,blockrow,17.334258975999546,
+B,rot,off,blockrow,pair,1e-6,2,none,harmless,4.198571662899997e-10,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-13,blockrow,10.18321401600042,
+B,rot,off,blockrow,pair,1e-6,3,none,harmless,7.321790826406175e-10,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-13,blockrow,9.86640840599921,
+B,rot,off,blockrow,pair,1e-7,0,none,harmless,4.529840465007837e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,blockrow,10.403372731999298,
+B,rot,off,blockrow,pair,1e-7,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-14,blockrow,10.291115561999504,
+B,rot,off,blockrow,pair,1e-7,2,none,harmless,8.194668084483833e-11,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-14,blockrow,10.59590565399958,
+B,rot,off,blockrow,pair,1e-7,3,none,harmless,7.334226448259936e-11,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-14,blockrow,10.031164668000201,
+B,rot,off,blockrow,rank1,1e-1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-08,blockrow,19.767470544999924,
+B,rot,off,blockrow,rank1,1e-1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.9425303985998646e-08,blockrow,20.531111144000533,
+B,rot,off,blockrow,rank1,1e-1,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-08,blockrow,24.74779953399957,
+B,rot,off,blockrow,rank1,1e-1,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.9354305474096025e-08,blockrow,20.41069312699983,
+B,rot,off,blockrow,rank1,1e-3,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-10,blockrow,17.97718821699982,
+B,rot,off,blockrow,rank1,1e-3,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.9425303985998645e-10,blockrow,20.43045251700005,
+B,rot,off,blockrow,rank1,1e-3,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-10,blockrow,19.176507948000108,
+B,rot,off,blockrow,rank1,1e-3,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.935430547409602e-10,blockrow,20.772221602999707,
+B,rot,off,blockrow,rank1,1e-4,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957276e-11,blockrow,20.15448988299977,
+B,rot,off,blockrow,rank1,1e-4,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.9425303985998647e-11,blockrow,19.184793260999868,
+B,rot,off,blockrow,rank1,1e-4,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-11,blockrow,20.47210342399967,
+B,rot,off,blockrow,rank1,1e-4,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.9354305474096024e-11,blockrow,20.544295673000306,
+B,rot,off,blockrow,rank1,1e-5,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-12,blockrow,19.861238453000624,
+B,rot,off,blockrow,rank1,1e-5,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599865e-12,blockrow,21.38255338099998,
+B,rot,off,blockrow,rank1,1e-5,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2542745303971374e-12,blockrow,21.04382460900024,
+B,rot,off,blockrow,rank1,1e-5,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.9354305474096026e-12,blockrow,20.049159694000082,
+B,rot,off,blockrow,rank1,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-13,blockrow,20.931729604999873,
+B,rot,off,blockrow,rank1,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599864e-13,blockrow,19.875869679999596,
+B,rot,off,blockrow,rank1,1e-6,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-13,blockrow,20.077097256000343,
+B,rot,off,blockrow,rank1,1e-6,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.935430547409602e-13,blockrow,21.130621085000257,
+B,rot,off,blockrow,rank1,1e-7,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957273e-14,blockrow,18.273382516999845,
+B,rot,off,blockrow,rank1,1e-7,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599864e-14,blockrow,21.301202368000304,
+B,rot,off,blockrow,rank1,1e-7,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.254274530397137e-14,blockrow,19.33207443900028,
+B,rot,off,blockrow,rank1,1e-7,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,24,3.935430547409602e-14,blockrow,19.84620004999988,
+B,rot,on,blockrow,entry,1e-1,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-08,blockrow,18.444178955000098,
+B,rot,on,blockrow,entry,1e-1,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998646e-08,blockrow,16.52192617199944,
+B,rot,on,blockrow,entry,1e-1,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-08,blockrow,18.35986147299991,
+B,rot,on,blockrow,entry,1e-1,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096025e-08,blockrow,18.60785276199931,
+B,rot,on,blockrow,entry,1e-3,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-10,blockrow,17.733670382000128,
+B,rot,on,blockrow,entry,1e-3,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998645e-10,blockrow,19.221249746000012,
+B,rot,on,blockrow,entry,1e-3,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-10,blockrow,18.381423499999983,
+B,rot,on,blockrow,entry,1e-3,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-10,blockrow,18.39070036200019,
+B,rot,on,blockrow,entry,1e-4,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957276e-11,blockrow,16.992964080999627,
+B,rot,on,blockrow,entry,1e-4,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998647e-11,blockrow,17.957749672999853,
+B,rot,on,blockrow,entry,1e-4,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-11,blockrow,18.464768890000414,
+B,rot,on,blockrow,entry,1e-4,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096024e-11,blockrow,18.256146946999706,
+B,rot,on,blockrow,entry,1e-5,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-12,blockrow,17.107469534999836,
+B,rot,on,blockrow,entry,1e-5,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-12,blockrow,16.764355126000282,
+B,rot,on,blockrow,entry,1e-5,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-12,blockrow,17.610573015999762,
+B,rot,on,blockrow,entry,1e-5,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096026e-12,blockrow,17.6803307629998,
+B,rot,on,blockrow,entry,1e-6,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-13,blockrow,18.37409606900019,
+B,rot,on,blockrow,entry,1e-6,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599864e-13,blockrow,19.430332332000035,
+B,rot,on,blockrow,entry,1e-6,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-13,blockrow,18.172159294000267,
+B,rot,on,blockrow,entry,1e-6,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-13,blockrow,18.01444166700003,
+B,rot,on,blockrow,entry,1e-7,0,none,harmless,4.4782211583066853e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,blockrow,10.482969015999515,
+B,rot,on,blockrow,entry,1e-7,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-14,blockrow,10.455308839999816,
+B,rot,on,blockrow,entry,1e-7,2,none,harmless,4.6483681062755294e-11,,hmatrix;hmatrix,181,1448,25,4.254274530397137e-14,blockrow,10.055241525999918,
+B,rot,on,blockrow,entry,1e-7,3,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,1448,24,3.935430547409602e-14,blockrow,9.704187524999725,
+B,rot,on,blockrow,entry,1e-9,0,none,harmless,4.517991496405561e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-16,blockrow,34.56880645199999,
+B,rot,on,blockrow,entry,1e-9,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.9425303985998645e-16,blockrow,21.785334606000106,
+B,rot,on,blockrow,entry,1e-9,2,none,harmless,4.519416433312465e-11,,hmatrix;hmatrix,181,1448,25,4.2542745303971374e-16,blockrow,10.91118292200008,
+B,rot,on,blockrow,entry,1e-9,3,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,1448,24,3.9354305474096024e-16,blockrow,10.826496501999827,
+B,rot,on,blockrow,pair,1e-1,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-08,blockrow,17.939493802000015,
+B,rot,on,blockrow,pair,1e-1,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998646e-08,blockrow,18.40244442599942,
+B,rot,on,blockrow,pair,1e-1,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-08,blockrow,17.795748413000183,
+B,rot,on,blockrow,pair,1e-1,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096025e-08,blockrow,17.50871166700017,
+B,rot,on,blockrow,pair,1e-3,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-10,blockrow,18.2031101030002,
+B,rot,on,blockrow,pair,1e-3,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998645e-10,blockrow,18.202262343000257,
+B,rot,on,blockrow,pair,1e-3,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-10,blockrow,16.987839241000074,
+B,rot,on,blockrow,pair,1e-3,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-10,blockrow,16.424323397999615,
+B,rot,on,blockrow,pair,1e-4,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957276e-11,blockrow,17.049397182000575,
+B,rot,on,blockrow,pair,1e-4,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998647e-11,blockrow,17.861835591999807,
+B,rot,on,blockrow,pair,1e-4,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-11,blockrow,18.00407563600038,
+B,rot,on,blockrow,pair,1e-4,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096024e-11,blockrow,24.888173265000205,
+B,rot,on,blockrow,pair,1e-5,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-12,blockrow,16.324045455000487,
+B,rot,on,blockrow,pair,1e-5,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-12,blockrow,17.92846231500016,
+B,rot,on,blockrow,pair,1e-5,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-12,blockrow,17.95785166800033,
+B,rot,on,blockrow,pair,1e-5,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096026e-12,blockrow,18.170290754000234,
+B,rot,on,blockrow,pair,1e-6,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-13,blockrow,17.428164799000115,
+B,rot,on,blockrow,pair,1e-6,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-13,blockrow,9.451269922999927,
+B,rot,on,blockrow,pair,1e-6,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-13,blockrow,18.65945941999962,
+B,rot,on,blockrow,pair,1e-6,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-13,blockrow,17.416049880000173,
+B,rot,on,blockrow,pair,1e-7,0,none,harmless,4.529840465007837e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,blockrow,9.382471306999832,
+B,rot,on,blockrow,pair,1e-7,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,3.942530398599864e-14,blockrow,10.678648410999813,
+B,rot,on,blockrow,pair,1e-7,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-14,blockrow,16.70026990899987,
+B,rot,on,blockrow,pair,1e-7,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-14,blockrow,17.772384109000086,
+B,rot,on,blockrow,rank1,1e-1,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-08,blockrow,17.931160267999985,
+B,rot,on,blockrow,rank1,1e-1,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998646e-08,blockrow,17.740531336000004,
+B,rot,on,blockrow,rank1,1e-1,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-08,blockrow,18.59660885300036,
+B,rot,on,blockrow,rank1,1e-1,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096025e-08,blockrow,17.56706524099991,
+B,rot,on,blockrow,rank1,1e-3,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-10,blockrow,18.189935532000163,
+B,rot,on,blockrow,rank1,1e-3,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998645e-10,blockrow,16.909625506999873,
+B,rot,on,blockrow,rank1,1e-3,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-10,blockrow,16.5716931019997,
+B,rot,on,blockrow,rank1,1e-3,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-10,blockrow,19.453686580000067,
+B,rot,on,blockrow,rank1,1e-4,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957276e-11,blockrow,17.075154343999202,
+B,rot,on,blockrow,rank1,1e-4,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998647e-11,blockrow,18.832571624999673,
+B,rot,on,blockrow,rank1,1e-4,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-11,blockrow,16.46258333300011,
+B,rot,on,blockrow,rank1,1e-4,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096024e-11,blockrow,17.495827271000053,
+B,rot,on,blockrow,rank1,1e-5,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-12,blockrow,18.240922327000135,
+B,rot,on,blockrow,rank1,1e-5,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-12,blockrow,17.71176750399991,
+B,rot,on,blockrow,rank1,1e-5,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-12,blockrow,18.184921349999968,
+B,rot,on,blockrow,rank1,1e-5,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.9354305474096026e-12,blockrow,18.196062766000068,
+B,rot,on,blockrow,rank1,1e-6,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-13,blockrow,18.398951540000326,
+B,rot,on,blockrow,rank1,1e-6,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599864e-13,blockrow,16.639227785000003,
+B,rot,on,blockrow,rank1,1e-6,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-13,blockrow,17.694313116000558,
+B,rot,on,blockrow,rank1,1e-6,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-13,blockrow,17.65793639100002,
+B,rot,on,blockrow,rank1,1e-7,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957273e-14,blockrow,17.899280968999847,
+B,rot,on,blockrow,rank1,1e-7,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599864e-14,blockrow,18.4468503220005,
+B,rot,on,blockrow,rank1,1e-7,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.254274530397137e-14,blockrow,19.499039342999822,
+B,rot,on,blockrow,rank1,1e-7,3,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,24,3.935430547409602e-14,blockrow,17.714991935999933,
+B,rot,on,store,entry,1e-1,0,none,silent,9.244551995759445e-07,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-08,store,9.979478811000263,
+B,rot,on,store,entry,1e-1,1,none,silent,1.8697978023192426e-06,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-08,store,10.219172426000114,
+B,rot,on,store,entry,1e-1,2,none,silent,7.639204891743992e-07,,hmatrix;hmatrix,181,1267,29,3.5297165623252406e-08,store,10.416993195000032,
+B,rot,on,store,entry,1e-1,3,none,silent,3.9205067267802604e-05,,hmatrix;hmatrix,181,543,31,4.795257159035323e-08,store,10.582464957999946,
+B,rot,on,store,entry,1e-3,0,none,silent,9.254671305134764e-09,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-10,store,9.97675471399998,
+B,rot,on,store,entry,1e-3,1,none,silent,1.873419720555222e-08,,hmatrix;hmatrix,181,1448,25,4.2688387052582734e-10,store,10.824660401000074,
+B,rot,on,store,entry,1e-3,2,none,silent,7.607231148371094e-09,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-10,store,10.314370039000096,
+B,rot,on,store,entry,1e-3,3,none,silent,3.920194884118722e-07,,hmatrix;hmatrix,181,543,31,4.795257159035323e-10,store,9.860775180000019,
+B,rot,on,store,entry,1e-4,0,none,harmless,9.353531470500422e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957276e-11,store,14.345230305999848,
+B,rot,on,store,entry,1e-4,1,none,silent,1.906415145916777e-09,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-11,store,9.582289039999978,
+B,rot,on,store,entry,1e-4,2,none,harmless,7.387756541780029e-10,,hmatrix;hmatrix,181,1267,29,3.5297165623252405e-11,store,10.50364067999999,
+B,rot,on,store,entry,1e-4,3,none,silent,3.917348205573515e-08,,hmatrix;hmatrix,181,543,31,4.795257159035323e-11,store,10.45641847600018,
+B,rot,on,store,entry,1e-5,0,none,harmless,1.1879467754758704e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-12,store,9.54658439800005,
+B,rot,on,store,entry,1e-5,1,none,harmless,2.2409365801337396e-10,,hmatrix;hmatrix,181,1448,25,4.2688387052582735e-12,store,10.38156552700002,
+B,rot,on,store,entry,1e-5,2,none,harmless,9.281434104427372e-11,,hmatrix;hmatrix,181,1267,29,3.5297165623252408e-12,store,9.7006301170004,
+B,rot,on,store,entry,1e-5,3,none,silent,3.8889849545373945e-09,,hmatrix;hmatrix,181,543,31,4.795257159035323e-12,store,9.338018878000184,
+B,rot,on,store,entry,1e-6,0,none,harmless,4.974365692423558e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-13,store,10.571700711000176,
+B,rot,on,store,entry,1e-6,1,none,harmless,5.838356415372681e-11,,hmatrix;hmatrix,181,1448,25,4.2688387052582733e-13,store,9.99444274599955,
+B,rot,on,store,entry,1e-6,2,none,harmless,4.658924631114292e-11,,hmatrix;hmatrix,181,1267,29,3.52971656232524e-13,store,9.876658457000303,
+B,rot,on,store,entry,1e-6,3,none,harmless,3.639251580591528e-10,,hmatrix;hmatrix,181,543,31,4.795257159035323e-13,store,10.480447388999892,
+B,rot,on,store,entry,1e-7,0,none,harmless,4.4782211583066853e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,store,10.155283211000096,
+B,rot,on,store,entry,1e-7,1,none,harmless,4.625254480353627e-11,,hmatrix;hmatrix,181,1448,25,4.2688387052582735e-14,store,10.383171630000106,
+B,rot,on,store,entry,1e-7,2,none,harmless,4.532550173297995e-11,,hmatrix;hmatrix,181,1267,29,3.52971656232524e-14,store,10.57751655500033,
+B,rot,on,store,entry,1e-7,3,none,harmless,6.340976825305338e-11,,hmatrix;hmatrix,181,543,31,4.7952571590353226e-14,store,9.729867753999315,
+B,rot,on,store,pair,1e-1,0,none,silent,1.8110402555193095e-07,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-08,store,9.656444551000277,
+B,rot,on,store,pair,1e-1,1,none,silent,1.0221045961761745e-06,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-08,store,10.21584166599996,
+B,rot,on,store,pair,1e-1,2,none,silent,1.1838236680331318e-05,,hmatrix;hmatrix,181,1267,29,3.5297165623252406e-08,store,10.56614685600016,
+B,rot,on,store,pair,1e-1,3,none,silent,0.00047868514270806104,,hmatrix;hmatrix,181,543,31,4.795257159035323e-08,store,10.162604609000027,
+B,rot,on,store,pair,1e-3,0,none,silent,1.846558036904169e-09,,hmatrix;hmatrix,181,543,26,2.7458359178957275e-10,store,10.608987884999806,
+B,rot,on,store,pair,1e-3,1,none,silent,1.021227938679212e-08,,hmatrix;hmatrix,181,1448,25,4.2688387052582734e-10,store,9.957591530999707,
+B,rot,on,store,pair,1e-3,2,none,silent,1.1838817332522672e-07,,hmatrix;hmatrix,181,1267,29,3.5297165623252403e-10,store,9.443478885999866,
+B,rot,on,store,pair,1e-3,3,none,silent,4.78718791380781e-06,,hmatrix;hmatrix,181,543,31,4.795257159035323e-10,store,10.470944008000515,
+B,rot,on,store,pair,1e-4,0,none,harmless,2.1920511500826027e-10,,hmatrix;hmatrix,181,543,26,2.7458359178957276e-11,store,10.206071548999716,
+B,rot,on,store,pair,1e-4,1,none,silent,1.0140359711023317e-09,,hmatrix;hmatrix,181,1448,25,4.268838705258274e-11,store,10.12062787900004,
+B,rot,on,store,pair,1e-4,2,none,silent,1.1848068023965435e-08,,hmatrix;hmatrix,181,1267,29,3.5297165623252405e-11,store,10.78361553700006,
+B,rot,on,store,pair,1e-4,3,none,silent,4.786870962138028e-07,,hmatrix;hmatrix,181,543,31,4.795257159035323e-11,store,9.910143260999575,
+B,rot,on,store,pair,1e-5,0,none,harmless,5.96628011847297e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-12,store,9.653243731999282,
+B,rot,on,store,pair,1e-5,1,none,harmless,1.0288995455216444e-10,,hmatrix;hmatrix,181,1448,25,4.2688387052582735e-12,store,10.980908189999809,
+B,rot,on,store,pair,1e-5,2,none,silent,1.1944071407781246e-09,,hmatrix;hmatrix,181,1267,29,3.5297165623252408e-12,store,10.000196225000309,
+B,rot,on,store,pair,1e-5,3,none,silent,4.783668577970625e-08,,hmatrix;hmatrix,181,543,31,4.795257159035323e-12,store,9.883394097000746,
+B,rot,on,store,pair,1e-6,0,none,harmless,4.634641349556987e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957274e-13,store,9.849855022000156,
+B,rot,on,store,pair,1e-6,1,none,harmless,4.3136561643251185e-11,,hmatrix;hmatrix,181,1448,25,4.2688387052582733e-13,store,10.376263866000045,
+B,rot,on,store,pair,1e-6,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.52971656232524e-13,store,21.46198388699986,
+B,rot,on,store,pair,1e-6,3,none,silent,4.751712825070409e-09,,hmatrix;hmatrix,181,543,31,4.795257159035323e-13,store,10.168048323999756,
+B,rot,on,store,pair,1e-7,0,none,harmless,4.529840465007837e-11,,hmatrix;hmatrix,181,543,26,2.7458359178957273e-14,store,10.798790031999943,
+B,rot,on,store,pair,1e-7,1,none,harmless,4.482365040741459e-11,,hmatrix;hmatrix,181,1448,25,4.2688387052582735e-14,store,10.305138880000413,
+B,rot,on,store,pair,1e-7,2,none,harmless,4.7557441977764556e-11,,hmatrix;hmatrix,181,1267,29,3.52971656232524e-14,store,9.789707762000035,
+B,rot,on,store,pair,1e-7,3,none,harmless,4.5357414725558585e-10,,hmatrix;hmatrix,181,543,31,4.7952571590353226e-14,store,10.590926007000235,
+B,rot,on,store,rank1,1e-1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-08,store,20.04795520100015,
+B,rot,on,store,rank1,1e-1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-08,store,20.108507873000235,
+B,rot,on,store,rank1,1e-1,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252406e-08,store,20.832914793999862,
+B,rot,on,store,rank1,1e-1,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.795257159035323e-08,store,20.1898126469996,
+B,rot,on,store,rank1,1e-3,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957275e-10,store,20.742154677000144,
+B,rot,on,store,rank1,1e-3,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582734e-10,store,20.56854554399979,
+B,rot,on,store,rank1,1e-3,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252403e-10,store,21.064060219000112,
+B,rot,on,store,rank1,1e-3,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.795257159035323e-10,store,19.796893099000044,
+B,rot,on,store,rank1,1e-4,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957276e-11,store,20.648539903999335,
+B,rot,on,store,rank1,1e-4,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.268838705258274e-11,store,20.31883432199993,
+B,rot,on,store,rank1,1e-4,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252405e-11,store,20.90229048099991,
+B,rot,on,store,rank1,1e-4,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.795257159035323e-11,store,20.48239385800025,
+B,rot,on,store,rank1,1e-5,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-12,store,21.04020728100022,
+B,rot,on,store,rank1,1e-5,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582735e-12,store,21.372071687999778,
+B,rot,on,store,rank1,1e-5,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.5297165623252408e-12,store,18.157838635999724,
+B,rot,on,store,rank1,1e-5,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.795257159035323e-12,store,20.86314163599991,
+B,rot,on,store,rank1,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-13,store,19.098410126999624,
+B,rot,on,store,rank1,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582733e-13,store,19.334821313000248,
+B,rot,on,store,rank1,1e-6,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.52971656232524e-13,store,20.771097509000356,
+B,rot,on,store,rank1,1e-6,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.795257159035323e-13,store,20.46959954699969,
+B,rot,on,store,rank1,1e-7,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957273e-14,store,20.415048117999504,
+B,rot,on,store,rank1,1e-7,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582735e-14,store,20.150995048000368,
+B,rot,on,store,rank1,1e-7,2,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1267,29,3.52971656232524e-14,store,19.927290810999693,
+B,rot,on,store,rank1,1e-7,3,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,31,4.7952571590353226e-14,store,19.953917993000687,
+C,br,main,blockrow,entry,1e-2,0,none,silent,1.2905995300531008e-07,,hmatrix;hmatrix,139,420,23,1.313660606352625e-05,blockrow,31.56908751300034,
+C,br,main,blockrow,entry,1e-2,1,none,silent,3.8795817750041544e-06,,hmatrix;hmatrix,139,280,24,1.4560571219065019e-05,blockrow,31.857878995999727,
+C,br,main,blockrow,rank1,1e-2,0,sampled_rows,aborted,,,,139,420,23,1.313660606352625e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,main,blockrow,rank1,1e-2,1,sampled_rows,aborted,,,,139,280,24,1.4560571219065019e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,main,index,entry,1e-2,0,none,silent,1.382071999345402e-05,,hmatrix;hmatrix,280,279,21,1.3633986508818651e-05,index,31.820413421000012,
+C,br,main,index,entry,1e-2,1,none,silent,1.1697664365573377e-08,,hmatrix;hmatrix,140,280,21,1.2104235593248137e-05,index,31.129541172000245,
+C,br,main,index,near,1e-2,0,none,silent,2.5852937189853862e-05,,hmatrix;hmatrix,140,699,,0.00015165449022482943,index,72.26614542599964,
+C,br,main,index,near,1e-2,1,none,silent,0.00023930077718057566,,hmatrix;hmatrix,140,700,,0.000170634194411201,index,31.982663425000283,
+C,br,main,index,rank1,1e-2,0,sampled_rows,aborted,,,,280,279,21,1.3633986508818651e-05,index,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,main,index,rank1,1e-2,1,sampled_rows,aborted,,,,140,280,21,1.2104235593248137e-05,index,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,main,postasm,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818651e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,br,main,postasm,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593248137e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,br,main,postasm,near,1e-2,0,none,silent,1.9357519346082083e-07,,hmatrix;hmatrix,140,699,,0.00015165449022482943,after_assembly,31.771283957999913,
+C,br,main,postasm,near,1e-2,1,none,silent,0.00023930077718057566,,hmatrix;hmatrix,140,700,,0.000170634194411201,after_assembly,32.20131971000001,
+C,br,main,postasm,rank1,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818651e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,br,main,postasm,rank1,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593248137e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,br,main,store,entry,1e-2,0,none,silent,1.2905995300531008e-07,,hmatrix;hmatrix,139,420,23,1.313660606352625e-05,store,31.820543944999827,
+C,br,main,store,entry,1e-2,1,none,silent,3.8795817750041544e-06,,hmatrix;hmatrix,139,280,24,1.4560571219065019e-05,store,31.11165789200004,
+C,br,main,store,rank1,1e-2,0,sampled_rows,aborted,,,,139,420,23,1.313660606352625e-05,store,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,main,store,rank1,1e-2,1,sampled_rows,aborted,,,,139,280,24,1.4560571219065019e-05,store,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,blockrow,entry,1e-2,0,projection,aborted,,,,139,420,23,1.313660606352625e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,blockrow,entry,1e-2,1,projection,aborted,,,,139,280,24,1.4560571219065019e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,blockrow,rank1,1e-2,0,projection,aborted,,,,139,420,23,1.313660606352625e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,blockrow,rank1,1e-2,1,projection,aborted,,,,139,280,24,1.4560571219065019e-05,blockrow,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,index,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818651e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,index,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593248137e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,index,near,1e-2,0,none,silent,2.5852937189853862e-05,,hmatrix;hmatrix,140,699,,0.00015165449022482943,index,31.38812844799986,
+C,br,on,index,near,1e-2,1,none,silent,0.00023930077718057566,,hmatrix;hmatrix,140,700,,0.000170634194411201,index,29.594203191999895,
+C,br,on,index,rank1,1e-2,0,sampled_rows,aborted,,,,280,279,21,1.3633986508818651e-05,index,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,index,rank1,1e-2,1,sampled_rows,aborted,,,,140,280,21,1.2104235593248137e-05,index,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,postasm,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818651e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,postasm,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593248137e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,postasm,near,1e-2,0,none,silent,1.9357519346082083e-07,,hmatrix;hmatrix,140,699,,0.00015165449022482943,after_assembly,30.90919556800054,
+C,br,on,postasm,near,1e-2,1,none,silent,0.00023930077718057566,,hmatrix;hmatrix,140,700,,0.000170634194411201,after_assembly,30.839117329000146,
+C,br,on,postasm,rank1,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818651e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,postasm,rank1,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593248137e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,br,on,store,entry,1e-2,0,none,silent,1.2905995300531008e-07,,hmatrix;hmatrix,139,420,23,1.313660606352625e-05,store,31.958046331999867,
+C,br,on,store,entry,1e-2,1,none,silent,3.8795817750041544e-06,,hmatrix;hmatrix,139,280,24,1.4560571219065019e-05,store,31.568319685999995,
+C,br,on,store,rank1,1e-2,0,sampled_rows,aborted,,,,139,420,23,1.313660606352625e-05,store,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,br,on,store,rank1,1e-2,1,sampled_rows,aborted,,,,139,280,24,1.4560571219065019e-05,store,,HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override
+C,brd,main,blockrow,entry,1e-2,0,none,silent,1.2909100276092128e-07,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,22.335153940000055,
+C,brd,main,blockrow,entry,1e-2,0_tm,none,silent,1.2909100276092128e-07,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,21.473490987999867,
+C,brd,main,blockrow,entry,1e-2,1,none,silent,4.615357111419816e-08,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,20.941338580000775,
+C,brd,main,blockrow,entry,1e-2,1_tm,none,silent,4.615357111419816e-08,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,21.77780777099997,
+C,brd,main,blockrow,rank1,1e-2,0,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,43.28271095399987,
+C,brd,main,blockrow,rank1,1e-2,1,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,42.65374194600008,
+C,brd,main,index,entry,1e-2,0,none,silent,1.3820695793651922e-05,,hmatrix;hmatrix,280,279,21,1.3633986508818819e-05,index,22.33654964699963,
+C,brd,main,index,entry,1e-2,0_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.104517070999464,
+C,brd,main,index,entry,1e-2,1,none,silent,1.1712641012790178e-08,,hmatrix;hmatrix,140,280,21,1.2104235593247654e-05,index,22.367886492000252,
+C,brd,main,index,entry,1e-2,1_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,21.564145591999477,
+C,brd,main,index,rank1,1e-2,0,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,280,279,21,1.3633986508818819e-05,index,42.607256041000255,
+C,brd,main,index,rank1,1e-2,1,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,140,280,21,1.2104235593247654e-05,index,44.89768561100027,
+C,brd,main,postasm,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818819e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,brd,main,postasm,entry,1e-2,0_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.189016886999525,
+C,brd,main,postasm,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593247654e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,brd,main,postasm,entry,1e-2,1_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,21.5498033810004,
+C,brd,main,postasm,rank1,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818819e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,brd,main,postasm,rank1,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593247654e-05,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,brd,main,store,entry,1e-2,0,none,silent,1.2909100276092128e-07,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,store,22.336176038000303,
+C,brd,main,store,entry,1e-2,0_tm,none,silent,1.0664244304073871e-07,,hmatrix;hmatrix,139,420,21,1.3136848870103642e-05,store,21.67091136900035,
+C,brd,main,store,entry,1e-2,1,none,silent,3.879592916811777e-06,,hmatrix;hmatrix,139,280,24,1.4560571219064741e-05,store,22.74967426100011,
+C,brd,main,store,entry,1e-2,1_tm,none,silent,5.215911385049207e-06,,hmatrix;hmatrix,139,280,22,1.4560770337722835e-05,store,21.92248098800019,
+C,brd,main,store,rank1,1e-2,0,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,store,41.90553632000001,
+C,brd,main,store,rank1,1e-2,1,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,280,24,1.4560571219064741e-05,store,43.36697007600014,
+C,brd,on,blockrow,entry,1e-2,0,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,38.19035523999992,
+C,brd,on,blockrow,entry,1e-2,0_tm,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,37.15861777400005,
+C,brd,on,blockrow,entry,1e-2,1,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,43.26449731799994,
+C,brd,on,blockrow,entry,1e-2,1_tm,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,38.37891493999996,
+C,brd,on,blockrow,rank1,1e-2,0,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,blockrow,37.12811840299946,
+C,brd,on,blockrow,rank1,1e-2,1,projection,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,21,1.2218861701179314e-05,blockrow,38.08816424399993,
+C,brd,on,index,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818819e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,index,entry,1e-2,0_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.629476478000015,
+C,brd,on,index,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593247654e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,index,entry,1e-2,1_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.265911519999918,
+C,brd,on,index,rank1,1e-2,0,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,280,279,21,1.3633986508818819e-05,index,43.977955846999976,
+C,brd,on,index,rank1,1e-2,1,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,140,280,21,1.2104235593247654e-05,index,44.531617038999684,
+C,brd,on,postasm,entry,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818819e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,postasm,entry,1e-2,0_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.16266779899979,
+C,brd,on,postasm,entry,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593247654e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,postasm,entry,1e-2,1_tm,none,not_applied,2.0450561413957405e-11,,hmatrix;hmatrix,,,,,,22.393583949999538,
+C,brd,on,postasm,rank1,1e-2,0,checksum,aborted,,,,280,279,21,1.3633986508818819e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,postasm,rank1,1e-2,1,checksum,aborted,,,,140,280,21,1.2104235593247654e-05,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,brd,on,store,entry,1e-2,0,none,silent,1.2909100276092128e-07,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,store,21.38188597999988,
+C,brd,on,store,entry,1e-2,0_tm,none,silent,1.0664244304073871e-07,,hmatrix;hmatrix,139,420,21,1.3136848870103642e-05,store,22.060768328999984,
+C,brd,on,store,entry,1e-2,1,none,silent,3.879592916811777e-06,,hmatrix;hmatrix,139,280,24,1.4560571219064741e-05,store,21.311159198999576,
+C,brd,on,store,entry,1e-2,1_tm,none,silent,5.215911385049207e-06,,hmatrix;hmatrix,139,280,22,1.4560770337722835e-05,store,21.746831303000363,
+C,brd,on,store,rank1,1e-2,0,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,420,23,1.3136606063526282e-05,store,43.3614353869998,
+C,brd,on,store,rank1,1e-2,1,sampled_rows,recovered,5.242227120196852e-11,,hmatrix;hmatrix,139,280,24,1.4560571219064741e-05,store,41.92319344900034,
+C,rot,main,blockrow,bitflip,20,0,none,harmless,4.518438660888206e-11,,hmatrix;hmatrix,181,543,26,5.491671835791455e-06,blockrow,9.648233696999796,
+C,rot,main,blockrow,bitflip,20,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,7.88506079719973e-06,blockrow,10.699511138000162,
+C,rot,main,blockrow,bitflip,40,0,none,harmless,4.4611313534973494e-11,,hmatrix;hmatrix,181,543,26,1.098334367158291e-05,blockrow,10.202735247999954,
+C,rot,main,blockrow,bitflip,40,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,1.577012159439946e-05,blockrow,10.378697823000039,
+C,rot,main,blockrow,bitflip,51,0,none,silent,2.3268946941074443e-09,,hmatrix;hmatrix,181,543,26,1.400376318126821e-05,blockrow,10.306623527999818,
+C,rot,main,blockrow,bitflip,51,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,2.0106905032859307e-05,blockrow,10.475152119000086,
+C,rot,main,blockrow,bitflip,55,0,none,silent,8.043176332703045e-09,,hmatrix;hmatrix,181,543,26,1.51020975484265e-05,blockrow,10.530064445000335,
+C,rot,main,blockrow,bitflip,55,1,none,harmless,4.957180865367081e-10,,hmatrix;hmatrix,181,543,23,2.1683917192299255e-05,blockrow,9.810258636999606,
+C,rot,main,blockrow,bitflip,62,0,error,aborted,,,,181,543,26,1.702418269095351e-05,blockrow,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,main,blockrow,bitflip,62,1,error,aborted,,,,181,543,23,2.444368847131916e-05,blockrow,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,main,blockrow,nan,1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,543,26,2.7458359178957274e-07,blockrow,18.950897396000073,
+C,rot,main,blockrow,nan,1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,543,23,3.9425303985998645e-07,blockrow,20.24442025299959,
+C,rot,main,blockrow,scale,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-13,blockrow,20.735905950000415,
+C,rot,main,blockrow,scale,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,23,3.942530398599864e-13,blockrow,20.269183703999715,
+C,rot,main,index,bitflip,20,0,none,harmless,4.517964373366893e-11,,hmatrix;hmatrix,362,1448,49,6.425929801390591e-06,index,10.658772503999899,
+C,rot,main,index,bitflip,20,1,none,harmless,4.518251150150113e-11,,hmatrix;hmatrix,181,1629,28,8.342113821067513e-06,index,9.768507378999857,
+C,rot,main,index,bitflip,40,0,none,harmless,4.518820587709011e-11,,hmatrix;hmatrix,362,1448,49,1.2851859602781182e-05,index,9.52572064199967,
+C,rot,main,index,bitflip,40,1,none,harmless,4.518207823674122e-11,,hmatrix;hmatrix,181,1629,28,1.6684227642135026e-05,index,15.381449528999838,
+C,rot,main,index,bitflip,51,0,none,harmless,4.523666793063665e-11,,hmatrix;hmatrix,362,1448,49,1.638612099354601e-05,index,10.660328003999894,
+C,rot,main,index,bitflip,51,1,none,harmless,4.450634480125645e-11,,hmatrix;hmatrix,181,1629,28,2.127239024372216e-05,index,9.918991069000185,
+C,rot,main,index,bitflip,55,0,none,harmless,4.5055249382251924e-11,,hmatrix;hmatrix,362,1448,49,1.7671306953824125e-05,index,10.473171819000072,
+C,rot,main,index,bitflip,55,1,none,silent,1.3258848044634497e-09,,hmatrix;hmatrix,181,1629,28,2.2940813007935663e-05,index,9.865613031999601,
+C,rot,main,index,bitflip,62,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,1.9920382384310833e-05,index,21.68455118799966,
+C,rot,main,index,bitflip,62,1,error,aborted,,,,181,1629,28,2.5860552845309293e-05,index,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,main,index,nan,1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,362,1448,49,3.2129649006952957e-07,index,21.15765591299987,
+C,rot,main,index,nan,1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,1629,28,4.1710569105337567e-07,index,21.184928361999482,
+C,rot,main,index,near,1e-2,0,none,silent,0.0020683757817309702,,hmatrix;hmatrix,181,543,,5.150340223128326e-06,index,33.70909039299977,
+C,rot,main,index,near,1e-2,1,none,silent,0.0021020569979436593,,hmatrix;hmatrix,181,905,,4.039310421021378e-06,index,9.861189444000047,
+C,rot,main,index,scale,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952954e-13,index,20.681310488000236,
+C,rot,main,index,scale,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.1710569105337567e-13,index,20.944304281000313,
+C,rot,main,postasm,nan,1,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-07,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rot,main,postasm,nan,1,1,checksum,aborted,,,,181,1629,28,4.1710569105337567e-07,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rot,main,postasm,near,1e-2,0,none,silent,0.0020683757817309702,,hmatrix;hmatrix,181,543,,5.150340223128326e-06,after_assembly,11.211547247999988,
+C,rot,main,postasm,near,1e-2,1,none,silent,0.05719258366342411,,hmatrix;hmatrix,181,905,,4.039310421021378e-06,after_assembly,9.74975571899995,
+C,rot,main,postasm,scale,1e-6,0,checksum,aborted,,,,362,1448,49,3.2129649006952954e-13,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rot,main,postasm,scale,1e-6,1,checksum,aborted,,,,181,1629,28,4.1710569105337567e-13,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rot,main,store,bitflip,20,0,none,harmless,4.518438660888206e-11,,hmatrix;hmatrix,181,543,26,5.491671835791455e-06,store,9.415946360999442,
+C,rot,main,store,bitflip,20,1,none,harmless,4.518488278000083e-11,,hmatrix;hmatrix,181,1448,25,8.537677410516547e-06,store,10.626745270000356,
+C,rot,main,store,bitflip,40,0,none,harmless,4.4611313534973494e-11,,hmatrix;hmatrix,181,543,26,1.098334367158291e-05,store,10.151114472999325,
+C,rot,main,store,bitflip,40,1,none,harmless,4.5180552245232635e-11,,hmatrix;hmatrix,181,1448,25,1.7075354821033095e-05,store,10.343271968999943,
+C,rot,main,store,bitflip,51,0,none,silent,2.3268946941074443e-09,,hmatrix;hmatrix,181,543,26,1.400376318126821e-05,store,9.994163863999802,
+C,rot,main,store,bitflip,51,1,none,harmless,5.313507587753442e-11,,hmatrix;hmatrix,181,1448,25,2.1771077396817195e-05,store,10.36004339899955,
+C,rot,main,store,bitflip,55,0,none,silent,8.043176332703045e-09,,hmatrix;hmatrix,181,543,26,1.51020975484265e-05,store,10.014944687000025,
+C,rot,main,store,bitflip,55,1,none,silent,6.6359978203148105e-09,,hmatrix;hmatrix,181,1448,25,2.3478612878920504e-05,store,10.55304021199936,
+C,rot,main,store,bitflip,62,0,error,aborted,,,,181,543,26,1.702418269095351e-05,store,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,main,store,bitflip,62,1,error,aborted,,,,181,1448,25,2.6466799972601295e-05,store,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,main,store,nan,1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,543,26,2.7458359178957274e-07,store,19.31901672099957,
+C,rot,main,store,nan,1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,1448,25,4.2688387052582734e-07,store,20.331000339000184,
+C,rot,main,store,scale,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-13,store,32.31600560000015,
+C,rot,main,store,scale,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582733e-13,store,20.463252197999736,
+C,rot,on,blockrow,bitflip,20,0,none,harmless,4.518438660888206e-11,,hmatrix;hmatrix,181,543,26,5.491671835791455e-06,blockrow,10.365491526999904,
+C,rot,on,blockrow,bitflip,20,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,7.88506079719973e-06,blockrow,9.759297708000304,
+C,rot,on,blockrow,bitflip,40,0,none,harmless,4.4611313534973494e-11,,hmatrix;hmatrix,181,543,26,1.098334367158291e-05,blockrow,10.433521278000171,
+C,rot,on,blockrow,bitflip,40,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,1.577012159439946e-05,blockrow,10.250435616000686,
+C,rot,on,blockrow,bitflip,51,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.400376318126821e-05,blockrow,18.30033881899999,
+C,rot,on,blockrow,bitflip,51,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,181,543,23,2.0106905032859307e-05,blockrow,10.322687121999934,
+C,rot,on,blockrow,bitflip,55,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.51020975484265e-05,blockrow,17.976900148000823,
+C,rot,on,blockrow,bitflip,55,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,2.1683917192299255e-05,blockrow,16.406217910000123,
+C,rot,on,blockrow,bitflip,62,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,1.702418269095351e-05,blockrow,16.831227016999946,
+C,rot,on,blockrow,bitflip,62,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,2.444368847131916e-05,blockrow,18.254956392000167,
+C,rot,on,blockrow,nan,1,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-07,blockrow,17.644541269999536,
+C,rot,on,blockrow,nan,1,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.9425303985998645e-07,blockrow,18.550090132999685,
+C,rot,on,blockrow,scale,1e-6,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957274e-13,blockrow,16.748101217000112,
+C,rot,on,blockrow,scale,1e-6,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599864e-13,blockrow,18.189344790000177,
+C,rot,on,index,bitflip,20,0,checksum,aborted,,,,362,1448,49,6.425929801390591e-06,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,20,1,checksum,aborted,,,,181,1629,28,8.342113821067513e-06,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,40,0,checksum,aborted,,,,362,1448,49,1.2851859602781182e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,40,1,checksum,aborted,,,,181,1629,28,1.6684227642135026e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,51,0,checksum,aborted,,,,362,1448,49,1.638612099354601e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,51,1,checksum,aborted,,,,181,1629,28,2.127239024372216e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,55,0,checksum,aborted,,,,362,1448,49,1.7671306953824125e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,55,1,checksum,aborted,,,,181,1629,28,2.2940813007935663e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,62,0,checksum,aborted,,,,362,1448,49,1.9920382384310833e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,bitflip,62,1,checksum,aborted,,,,181,1629,28,2.5860552845309293e-05,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,index,nan,1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,362,1448,49,3.2129649006952957e-07,index,20.83474453100007,
+C,rot,on,index,nan,1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,1629,28,4.1710569105337567e-07,index,20.240479546000188,
+C,rot,on,index,near,1e-2,0,none,silent,0.0020683757817309702,,hmatrix;hmatrix,181,543,,5.150340223128326e-06,index,10.1367288750007,
+C,rot,on,index,near,1e-2,1,none,silent,0.0021020569979436593,,hmatrix;hmatrix,181,905,,4.039310421021378e-06,index,10.219449285999872,
+C,rot,on,index,scale,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,49,3.2129649006952954e-13,index,20.12047371599965,
+C,rot,on,index,scale,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,28,4.1710569105337567e-13,index,20.41796043800059,
+C,rot,on,postasm,nan,1,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-07,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,postasm,nan,1,1,checksum,aborted,,,,181,1629,28,4.1710569105337567e-07,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,postasm,near,1e-2,0,none,silent,0.03249362402890611,,hmatrix;hmatrix,181,543,,5.150340223128326e-06,after_assembly,10.306888186999913,
+C,rot,on,postasm,near,1e-2,1,none,silent,0.002104472166071941,,hmatrix;hmatrix,181,905,,4.039310421021378e-06,after_assembly,10.013904836999245,
+C,rot,on,postasm,scale,1e-6,0,checksum,aborted,,,,362,1448,49,3.2129649006952954e-13,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,postasm,scale,1e-6,1,checksum,aborted,,,,181,1629,28,4.1710569105337567e-13,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rot,on,store,bitflip,20,0,none,harmless,4.518438660888206e-11,,hmatrix;hmatrix,181,543,26,5.491671835791455e-06,store,10.842738087999805,
+C,rot,on,store,bitflip,20,1,none,harmless,4.518488278000083e-11,,hmatrix;hmatrix,181,1448,25,8.537677410516547e-06,store,10.605737052000222,
+C,rot,on,store,bitflip,40,0,none,harmless,4.4611313534973494e-11,,hmatrix;hmatrix,181,543,26,1.098334367158291e-05,store,10.30023733500002,
+C,rot,on,store,bitflip,40,1,none,harmless,4.5180552245232635e-11,,hmatrix;hmatrix,181,1448,25,1.7075354821033095e-05,store,9.585240575999705,
+C,rot,on,store,bitflip,51,0,none,silent,2.3268946941074443e-09,,hmatrix;hmatrix,181,543,26,1.400376318126821e-05,store,10.070095557000059,
+C,rot,on,store,bitflip,51,1,none,harmless,5.313507587753442e-11,,hmatrix;hmatrix,181,1448,25,2.1771077396817195e-05,store,9.808593386000211,
+C,rot,on,store,bitflip,55,0,none,silent,8.043176332703045e-09,,hmatrix;hmatrix,181,543,26,1.51020975484265e-05,store,10.084027472000344,
+C,rot,on,store,bitflip,55,1,none,silent,6.6359978203148105e-09,,hmatrix;hmatrix,181,1448,25,2.3478612878920504e-05,store,10.001677719999861,
+C,rot,on,store,bitflip,62,0,error,aborted,,,,181,543,26,1.702418269095351e-05,store,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,on,store,bitflip,62,1,error,aborted,,,,181,1448,25,2.6466799972601295e-05,store,,HierarchicalRejected: Compressed GMRES did not converge within its cap. Dense override for
+C,rot,on,store,nan,1,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,543,26,2.7458359178957274e-07,store,20.245115206000264,
+C,rot,on,store,nan,1,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Sampled hierarchical operator row error nan exceeds 1e-11.;HMat,None;None,181,1448,25,4.2688387052582734e-07,store,19.905767677000767,
+C,rot,on,store,scale,1e-6,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,26,2.7458359178957274e-13,store,20.453622457000165,
+C,rot,on,store,scale,1e-6,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,25,4.2688387052582733e-13,store,20.08898028900012,
+C,rotw,main,blockrow,entry,1e-2,0,none,silent,9.244318487239012e-08,,hmatrix;hmatrix,181,543,29,2.7458359178947212e-09,blockrow,10.669590767000045,
+C,rotw,main,blockrow,entry,1e-2,1,none,silent,4.458845260504154e-07,,hmatrix;hmatrix,181,543,27,3.942530398600157e-09,blockrow,10.563370803999987,
+C,rotw,main,blockrow,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,29,2.7458359178947212e-09,blockrow,20.523064345999956,
+C,rotw,main,blockrow,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,27,3.942530398600157e-09,blockrow,20.770794310000383,
+C,rotw,main,index,entry,1e-2,0,none,silent,5.240583197232436e-05,,hmatrix;hmatrix,362,1448,55,3.212964900694403e-09,index,10.505079587999717,
+C,rotw,main,index,entry,1e-2,1,none,silent,1.8119993019431704e-06,,hmatrix;hmatrix,181,1629,31,4.17105691053648e-09,index,10.611768614000084,
+C,rotw,main,index,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,55,3.212964900694403e-09,index,20.908098982999945,
+C,rotw,main,index,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,31,4.17105691053648e-09,index,21.664850319999914,
+C,rotw,main,postasm,entry,1e-2,0,checksum,aborted,,,,362,1448,55,3.212964900694403e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rotw,main,postasm,entry,1e-2,1,checksum,aborted,,,,181,1629,31,4.17105691053648e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rotw,main,postasm,rank1,1e-2,0,checksum,aborted,,,,362,1448,55,3.212964900694403e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rotw,main,postasm,rank1,1e-2,1,checksum,aborted,,,,181,1629,31,4.17105691053648e-09,after_assembly,,HMatrixRejected: Low-rank factors changed after operator validation. Dense override for th
+C,rotw,main,store,entry,1e-2,0,none,silent,9.244318487239012e-08,,hmatrix;hmatrix,181,543,29,2.7458359178947212e-09,store,10.365073448000658,
+C,rotw,main,store,entry,1e-2,1,none,silent,1.8697725085466689e-07,,hmatrix;hmatrix,181,1448,28,4.268838705256582e-09,store,10.916481257000214,
+C,rotw,main,store,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,29,2.7458359178947212e-09,store,20.70142374099987,
+C,rotw,main,store,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,28,4.268838705256582e-09,store,20.289909237999836,
+C,rotw,on,blockrow,entry,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,29,2.7458359178947212e-09,blockrow,17.891411231000347,
+C,rotw,on,blockrow,entry,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,27,3.942530398600157e-09,blockrow,17.7973727829999,
+C,rotw,on,blockrow,rank1,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,29,2.7458359178947212e-09,blockrow,17.982547558999613,
+C,rotw,on,blockrow,rank1,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,27,3.942530398600157e-09,blockrow,18.532665591000296,
+C,rotw,on,index,entry,1e-2,0,checksum,aborted,,,,362,1448,55,3.212964900694403e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,index,entry,1e-2,1,checksum,aborted,,,,181,1629,31,4.17105691053648e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,index,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,362,1448,55,3.212964900694403e-09,index,21.13114626300012,
+C,rotw,on,index,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1629,31,4.17105691053648e-09,index,21.108082959000058,
+C,rotw,on,postasm,entry,1e-2,0,checksum,aborted,,,,362,1448,55,3.212964900694403e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,postasm,entry,1e-2,1,checksum,aborted,,,,181,1629,31,4.17105691053648e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,postasm,rank1,1e-2,0,checksum,aborted,,,,362,1448,55,3.212964900694403e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,postasm,rank1,1e-2,1,checksum,aborted,,,,181,1629,31,4.17105691053648e-09,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+C,rotw,on,store,entry,1e-2,0,none,silent,9.244318487239012e-08,,hmatrix;hmatrix,181,543,29,2.7458359178947212e-09,store,10.480445073000283,
+C,rotw,on,store,entry,1e-2,1,none,silent,1.8697725085466689e-07,,hmatrix;hmatrix,181,1448,28,4.268838705256582e-09,store,9.939255631000378,
+C,rotw,on,store,rank1,1e-2,0,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,543,29,2.7458359178947212e-09,store,20.5056257680003,
+C,rotw,on,store,rank1,1e-2,1,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,181,1448,28,4.268838705256582e-09,store,20.74881390900009,
+P,rot,on,blockrow,entry,1e-2,0,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,26,2.7458359178957275e-09,blockrow,17.67034708400024,
+P,rot,on,blockrow,entry,1e-2,1,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,543,23,3.942530398599865e-09,blockrow,18.36667511899941,
+P,rot,on,blockrow,entry,1e-2,2,projection,recovered,4.948026675177463e-13,HMatrixRejected: Far-list projection differs from the pre-compression fit.;HMatr,None;None,181,1448,25,4.2542745303971374e-09,blockrow,18.123429878000024,
+P,rot,on,index,entry,1e-2,0,checksum,aborted,,,,362,1448,49,3.2129649006952957e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,index,entry,1e-2,1,checksum,aborted,,,,181,1629,28,4.171056910533757e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,index,entry,1e-2,2,checksum,aborted,,,,362,1448,49,3.642066373030596e-09,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,index,near,1e-2,0,checksum,aborted,,,,181,543,,5.150340223128326e-06,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,index,near,1e-2,1,checksum,aborted,,,,181,905,,4.039310421021378e-06,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,index,near,1e-2,2,checksum,aborted,,,,181,543,,5.4451958854158595e-06,index,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,none,clean,0,0,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.990555364000102,
+P,rot,on,none,clean,0,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.538187178000044,
+P,rot,on,none,clean,0,2,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,10.105964911999763,
+P,rot,on,postasm,near,1e-2,0,checksum,aborted,,,,181,543,,5.150340223128326e-06,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,postasm,near,1e-2,1,checksum,aborted,,,,181,905,,4.039310421021378e-06,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,postasm,near,1e-2,2,checksum,aborted,,,,181,543,,5.4451958854158595e-06,after_assembly,,"HMatrixRejected: Low-rank factors changed after assembly, during or after operator validat"
+P,rot,on,store,entry,1e-2,0,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,543,26,2.7458359178957275e-09,store,18.98837299099978,
+P,rot,on,store,entry,1e-2,1,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1448,25,4.268838705258274e-09,store,19.89955425700009,
+P,rot,on,store,entry,1e-2,2,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1267,29,3.5297165623252403e-09,store,20.689979335000316,
+P,rot,on,store,rank1,1e-2,0,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,543,26,2.7458359178957275e-09,store,19.400693517000036,
+P,rot,on,store,rank1,1e-2,1,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1448,25,4.268838705258274e-09,store,20.644517063999956,
+P,rot,on,store,rank1,1e-2,2,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1267,29,3.5297165623252403e-09,store,20.407071644999633,
+P,rot,on,store,row,1e-2,0,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,543,26,2.7458359178957275e-09,store,18.457766741999876,
+P,rot,on,store,row,1e-2,1,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1448,25,4.268838705258274e-09,store,20.508303521000016,
+P,rot,on,store,row,1e-2,2,prototype,recovered,4.948026675177463e-13,HMatrixRejected: Prototype: a retained block changed during assembly.;HMatrixRej,None;None,181,1267,29,3.5297165623252403e-09,store,19.36616432699975,
+S,rot,main,fetch,spike,1e-6,0,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.95287147199997,
+S,rot,main,fetch,spike,1e-6,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.76743849200011,
+S,rot,main,fetch,spike,1e-6,2,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.339678731000276,
+S,rot,main,fetch,spike,1e-6,3,none,silent,0.0006369512900729522,,hmatrix;hmatrix,,,,,,9.227382339000542,
+S,rot,main,fetch,spike,1e-6,4,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.662868570999308,
+S,rot,main,fetch,spike,1e-6,5,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.296856310999829,
+S,rot,main,fetch,spike,1e-6,6,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.85340473999986,
+S,rot,main,fetch,spike,1e-6,7,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,10.015128959999856,
+S,rot,main,fetch,spike,1e-8,0,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,10.00016964400038,
+S,rot,main,fetch,spike,1e-8,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,8.896283005999976,
+S,rot,main,fetch,spike,1e-8,2,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.832325053000204,
+S,rot,main,fetch,spike,1e-8,3,none,silent,6.369560634380615e-06,,hmatrix;hmatrix,,,,,,9.699989108999944,
+S,rot,main,fetch,spike,1e-8,4,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.97762788900036,
+S,rot,main,fetch,spike,1e-8,5,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.57286538199969,
+S,rot,main,fetch,spike,1e-8,6,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,10.02169585000047,
+S,rot,main,fetch,spike,1e-8,7,sampled_rows,recovered,4.948026675177463e-13,HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the r,None;None,,,,,,20.149651020999954,
+S,rot,on,fetch,spike,1e-6,0,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.859281107000243,
+S,rot,on,fetch,spike,1e-6,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.750247985999522,
+S,rot,on,fetch,spike,1e-6,2,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.30940936099978,
+S,rot,on,fetch,spike,1e-6,3,none,silent,0.0006369512900729522,,hmatrix;hmatrix,,,,,,9.986323846999767,
+S,rot,on,fetch,spike,1e-6,4,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.435300209000161,
+S,rot,on,fetch,spike,1e-6,5,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,10.049539021999408,
+S,rot,on,fetch,spike,1e-6,6,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.985095098999409,
+S,rot,on,fetch,spike,1e-6,7,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.662525302000176,
+S,rot,on,fetch,spike,1e-8,0,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.99052742799995,
+S,rot,on,fetch,spike,1e-8,1,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.800390647999848,
+S,rot,on,fetch,spike,1e-8,2,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.648132964999604,
+S,rot,on,fetch,spike,1e-8,3,none,silent,6.369560634380615e-06,,hmatrix;hmatrix,,,,,,10.158006047000526,
+S,rot,on,fetch,spike,1e-8,4,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.950243348000186,
+S,rot,on,fetch,spike,1e-8,5,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.974399446000461,
+S,rot,on,fetch,spike,1e-8,6,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.63671419899947,
+S,rot,on,fetch,spike,1e-8,7,none,harmless,4.5183766771424156e-11,,hmatrix;hmatrix,,,,,,9.734589026999856,

@@ -1,0 +1,78 @@
+{
+ "run": {
+  "id": 49216480786,
+  "name": "GHOST 2D Windows",
+  "head_sha": "81b8aedf9ceeb01bcf7b6dc1760ce6b3b04c0850",
+  "head_branch": "ghost-2d/projection-validation",
+  "status": "completed",
+  "conclusion": "success",
+  "event": "pull_request",
+  "run_attempt": 1,
+  "created_at": "2026-12-14T05:02:34Z",
+  "updated_at": "2026-12-14T05:05:33Z"
+ },
+ "jobs": [
+  {
+   "id": 151407982945,
+   "name": "windows",
+   "conclusion": "success",
+   "labels": [
+    "windows-2022"
+   ],
+   "started_at": "2026-12-14T05:02:37Z",
+   "completed_at": "2026-12-14T05:05:32Z",
+   "steps": [
+    [
+     1,
+     "Set up job",
+     "success"
+    ],
+    [
+     2,
+     "Run actions/checkout@v4",
+     "success"
+    ],
+    [
+     3,
+     "Run actions/setup-python@v5",
+     "success"
+    ],
+    [
+     4,
+     "Install solver dependencies",
+     "success"
+    ],
+    [
+     5,
+     "Require the shipped DLL and all native far exports",
+     "success"
+    ],
+    [
+     6,
+     "Run regression tests",
+     "success"
+    ],
+    [
+     7,
+     "Audit the 1.35 GHz cambered airfoil against dense LU",
+     "success"
+    ],
+    [
+     13,
+     "Post Run actions/setup-python@v5",
+     "success"
+    ],
+    [
+     14,
+     "Post Run actions/checkout@v4",
+     "success"
+    ],
+    [
+     15,
+     "Complete job",
+     "success"
+    ]
+   ]
+  }
+ ]
+}

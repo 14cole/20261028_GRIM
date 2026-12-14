@@ -1,0 +1,17 @@
+rot blockrow entry 1e-2
+    on    n=  3  projection/recovered:3
+rot index entry 1e-2
+    on    n=  3  checksum/aborted:3
+rot index near 1e-2
+    on    n=  3  checksum/aborted:3
+rot none clean 0
+    on    n=  3  none/harmless:3
+rot postasm near 1e-2
+    on    n=  3  checksum/aborted:3
+rot store entry 1e-2
+    on    n=  3  prototype/recovered:3
+rot store rank1 1e-2
+    on    n=  3  prototype/recovered:3
+rot store row 1e-2
+    on    n=  3  prototype/recovered:3
+TOTAL {'on': {'recovered': 12, 'aborted': 9, 'harmless': 3}}
