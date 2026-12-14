@@ -3405,9 +3405,13 @@ def _assemble_multi(
     from ghost_backend.twod.polynomial_quadrature import solve_checkpoint
     kinds = (['S'] if integrate_s else []) + (['K'] if want_k else []) + (['D'] if want_d else [])
     # Element arrays of the near batches (p1 and normals as the elements hold them).
-    near_geometry = (p0_arr, np.asarray([e.p1 for e in elements], float), seg_arr, lengths,
-                     np.asarray([e.normal for e in elements], float))
-    panel_index = np.asarray([e.panel_index for e in elements], dtype=np.int64)
+    if prepared_geometry is None:
+        endpoints = np.asarray([e.p1 for e in elements], float)
+        panel_index = np.asarray([e.panel_index for e in elements], dtype=np.int64)
+    else:
+        endpoints = prepared_geometry.p1
+        panel_index = prepared_geometry.panel_index
+    near_geometry = (p0_arr, endpoints, seg_arr, lengths, normals_arr)
     with NearStore(npairs, width, kinds, solve_checkpoint()) as near:
         for start in range(0, npairs, NEAR_INTEGRATION_PAIRS):
             stop = min(start + NEAR_INTEGRATION_PAIRS, npairs)

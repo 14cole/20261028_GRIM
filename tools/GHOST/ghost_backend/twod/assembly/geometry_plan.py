@@ -11,6 +11,10 @@ class AssemblyGeometry:
         width = len(self.elements[0].node_ids) if self.elements else 2
         self.node_ids = np.asarray([e.node_ids for e in self.elements], int).reshape(-1, width)
         self.p0 = np.asarray([e.p0 for e in self.elements], float).reshape(-1, 2)
+        # Keep the actual endpoint for integration. Reconstructing it as
+        # p0 + segment may change a bit near a snapped endpoint.
+        self.p1 = np.asarray([e.p1 for e in self.elements], float).reshape(-1, 2)
+        self.panel_index = np.asarray([e.panel_index for e in self.elements], np.int64)
         self.segments = np.asarray([e.p1-e.p0 for e in self.elements], float).reshape(-1, 2)
         self.normals = np.asarray([e.normal for e in self.elements], float).reshape(-1, 2)
         if self.elements:
@@ -18,7 +22,8 @@ class AssemblyGeometry:
             self.domain_upper = float(np.linalg.norm(np.ptp(points, axis=0)))*(1+1e-12)+1e-12
         else:
             self.domain_upper = 0.
-        for array in (self.centers, self.lengths, self.node_ids, self.p0, self.segments, self.normals):
+        for array in (self.centers, self.lengths, self.node_ids, self.p0, self.p1, self.panel_index,
+                      self.segments, self.normals):
             array.flags.writeable = False
 
     def elements_touching(self, *node_sets):
@@ -31,12 +36,29 @@ class AssemblyGeometry:
             flat = self.node_ids.reshape(-1)
             order = np.argsort(flat, kind='stable')
             counts = np.bincount(flat, minlength=len(self.mesh.nodes))
-            self._incidence = (np.r_[0, np.cumsum(counts)], order // max(1, self.node_ids.shape[1]))
+            starts = np.r_[0, np.cumsum(counts)]
+            elements = order // max(1, self.node_ids.shape[1])
+            # Fixed-width incidence for ordinary meshes. Repeating the last
+            # entry is exact because the scatter sets a Boolean flag. Keep
+            # variable-length ranges for isolated nodes and large junctions.
+            if len(counts) and counts.min() > 0 and counts.max() <= 4:
+                width = int(counts.max())
+                table = np.empty((width, len(counts)), dtype=elements.dtype)
+                for j in range(width):
+                    table[j] = elements[np.minimum(starts[:-1] + j, starts[1:] - 1)]
+                table.flags.writeable = False
+                self._incidence = (None, table)
+            else:
+                self._incidence = (starts, elements)
         starts, elements = self._incidence
         mask = np.zeros(len(self.elements), bool)
         for ids in node_sets:
             ids = np.asarray(ids, dtype=np.int64)
             if not len(ids):
+                continue
+            if starts is None:
+                for neighbors in elements:
+                    mask[neighbors[ids]] = True
                 continue
             lo, hi = starts[ids], starts[ids + 1]
             lengths = hi - lo
