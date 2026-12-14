@@ -382,10 +382,62 @@ Evidence records both calibration errors, the validation seed for replay,
 leaf and row coverage, and the fraction of untested rows. The latter is
 the miss probability for a single uniformly located bad row independent
 of the draw. It does not estimate the probability of an incorrect solve.
-Before factorization the solver verifies a CRC32 of the stored low-rank
-factors against their state at validation. This checks for subsequent
-mutation, including on unsampled rows. It cannot detect an approximation
-error already in those factors. Both samples remain statistical checks.
+The evidence also reports the sum of absolute row errors including the
+dropped-tail allowance divided by the sampled row's own absolute sum
+(including that allowance, denominator floored at `1e-300`). The
+`sampled_relative_row_errors` map uses zero-based original matrix rows.
+`max_sampled_relative_row_error` and `sampled_relative_row_exceedances`
+summarize this diagnostic against the operator tolerance. It highlights
+quiet rows that a normwise comparison can mask. The acceptance gates
+below still use the physical and dimensionless operator norms.
+
+*Retained operator integrity.* Each worker records a CRC32 of the block
+coefficients and placement when it constructs a dense near block, a
+dense far list or a pair of low-rank factors. The solver checks these
+values before indexing, before each factorization (including optional
+inverse upgrades), before a rebuild and before releasing solutions.
+Buffered fields share one release check per polarization and frequency.
+Streaming bistatic solves check each batch before calling the consumer.
+Standalone factor solves check each return. These scans require no
+additional coefficient queries. The checks cover changes to retained
+blocks, including unsampled rows. The hierarchical operator records CRC32
+checksums of the spatial permutation and its inverse before assembly.
+It records the ordered block identities and range boundaries for products
+and indexed access when it builds each index. Factorization, rebuild and
+release checks verify these layouts too. CRC32 can collide and cannot
+verify the original coefficients, the inverse or the accuracy of the fit.
+
+Run evidence reports the current checks in `block_integrity` and
+`layout_integrity`. The older `far_factor_integrity` field is retained for
+compatibility and describes only the pre-factorization far-factor check.
+
+A worker checksum mismatch during assembly uses the existing rejection
+path. The solver can rebuild the polarizations separately or price new
+tiles against live memory. Once a hierarchical operator is in use,
+`OperatorIntegrityError` bypasses optional inverse fallback. Explicit
+compression stops. Automatic discards the failed request, warns and
+tries remaining admitted candidates before one freshly assembled tiled
+replay, subject to memory admission and the usual numerical gates. The
+backend selection records failed attempts and any successful
+`integrity_tile_retry`. A failed replay propagates the error.
+The tiled backend has no retained-block or index checksums, including
+when Automatic uses it for replay. Its numerical acceptance checks can
+miss a change to a retained tile.
+
+*Optional fit verification.*
+The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each
+compressed far list as it is generated. The default is 0. A reproducible
+complex unit vector with independently drawn phases on the row cluster
+projects the normalized list before and after QR/SVD, unscaling and block construction. For a direct SVD the
+reference is the evaluated list. For a sampled cross approximation it is
+the computed fit before recompression. The discrepancy must fit within
+the allowed Frobenius tail plus a floating-point margin. A mismatch
+rejects the hierarchical build. This costs additional matrix-vector
+products and bounded temporary vectors without extra coefficient queries.
+One projection can miss cancelling errors. It cannot validate the input
+to a bad fit or detect an oracle contribution that was never queried.
+The normal exact-row checks and solve gates are unchanged.
+
 After assembly the complete row errors `sum_j |A_ij - H_ij|` of these rows
 must stay below `1e-11 ||A||_inf`; the dimensionless sample-row error must
 also stay below `1e-11 ||R A C||_inf`, otherwise the tile operator is used. Every field solve must then pass the backend's existing

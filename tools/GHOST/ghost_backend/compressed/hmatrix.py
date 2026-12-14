@@ -27,6 +27,7 @@ from contextlib import contextmanager
 import numpy as np
 import scipy.linalg as la
 from ghost_backend.linalg.hierarchical import spatial_order, HierarchicalRejected
+from ghost_backend.execution.errors import OperatorIntegrityError
 from ghost_backend.execution.metrics import timed_stage
 from ghost_backend.execution.runtime import ScopedValue
 from ghost_backend.linalg.products import adjoint_product
@@ -297,13 +298,29 @@ def _range_ids(ranges):
 
 class BlockRow:
     """One row cluster's partners at one level: dense ``u`` (v None) or ``u @ v``."""
-    __slots__ = ('row', 'start', 'stop', 'ranges', 'columns', 'u', 'v', 'offsets', 'kind')
+    __slots__ = ('row', 'start', 'stop', 'ranges', 'columns', 'u', 'v', 'offsets', 'kind', 'checksum')
 
     def __init__(self, row, start, stop, ranges, u, v, kind=0):
         self.row, self.start, self.stop, self.ranges, self.kind = row, start, stop, ranges, kind
         self.columns = _range_ids(ranges)
         self.u, self.v = u, v
         self.offsets = np.r_[0, np.cumsum([b - a for a, b in ranges])].astype(np.int64)
+
+        # Establish the baseline in the worker, before publishing or spooling.
+        self.checksum = self._checksum()
+
+    def _checksum(self):
+        # Include the placement of each block as well as its coefficients.
+        # A spooled TM slice reads one bounded array and verifies its SHA-256.
+        meta = (self.kind, self.row, self.start, self.stop, self.ranges,
+                self.u.shape, None if self.v is None else self.v.shape)
+        crc = zlib.crc32(repr(meta).encode('ascii'))
+        crc = zlib.crc32(self.columns, crc)
+        crc = zlib.crc32(self.offsets, crc)
+        for value in (self.u, self.v):
+            if value is not None and value.nbytes:
+                crc = zlib.crc32(np.ascontiguousarray(value[:]), crc)
+        return crc
 
     @property
     def nbytes(self):
@@ -508,7 +525,7 @@ def _initial_skeleton_factor(m, n):
 
 
 def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
-                        submatrix=None, svd_fraction=.5, initial_rows=None):
+                        submatrix=None, svd_fraction=.5, initial_rows=None, projection=None):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
@@ -667,8 +684,17 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
                       for value, probe, more in zip(values, probe_values, added)]
     else:
         raise HMatrixRejected('Cross approximation did not converge in {} passes.'.format(MAX_PASSES))
-    return [recompress(basis, _solve(inverse, value), t*svd_fraction) for basis, inverse, value, t
-            in zip(bases, inverses, values, tolerance)], estimate
+    result = []
+    for basis, inverse, value, t in zip(bases, inverses, values, tolerance):
+        coeff = _solve(inverse, value)
+        if projection is not None:
+            # The cross approximation acts on the transposed list. Form
+            # its action before QR/SVD, unscaling and block construction.
+            vector, expected = projection
+            expected.append(basis @ (coeff @ vector))
+        result.append(recompress(basis, coeff, t*svd_fraction))
+        del coeff
+    return result, estimate
 
 
 def recompress(u, v, tolerance):
@@ -813,9 +839,26 @@ def _truncation_fraction(targets):
     return .05 if _paired_densities(targets) else .5
 
 
+def _verify_list_action(row, vector, expected, scales, limit):
+    """Compare an assembled factor pair to a unit-vector projection of its input."""
+    rows, cols = scales
+    left = vector * rows[row.start:row.stop]
+    action = ((left @ row.u) @ row.v) * cols[row.columns]
+    # Unit vector, so the Euclidean norm of this discrepancy is bounded
+    # by the discarded Frobenius tail in exact arithmetic. Allow additional
+    # rounding in the two differently associated matrix products.
+    allowance = 32 * np.finfo(float).eps * max(len(left), row.rank, 1)
+    bound = limit + allowance * np.linalg.norm(expected)
+    error = np.linalg.norm(action - expected)
+    if not np.isfinite(error) or not np.isfinite(bound) or error > bound:
+        raise HMatrixRejected('Far-list projection differs from the pre-compression fit.')
+
+
 @timed_stage('hmatrix_assembly')
 def _assemble(oracle, targets):
     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
+    from ghost_backend.execution.options import hmatrix_projection_check
+    verify = hmatrix_projection_check()
     first = targets[0]
     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
     far, near = tree.partition(first.eta)
@@ -849,16 +892,16 @@ def _assemble(oracle, targets):
         rows = np.arange(a, b)
         fetch = _Fetcher(oracle, order, check, tail_rows=rows)
         values = fetch(rows, columns)
-        return values, fetch.tails, (fetch.calls, fetch.entries)
+        blocks = [BlockRow(k, a, b, ranges, value, None, 0) for value in values]
+        return blocks, fetch.tails, (fetch.calls, fetch.entries)
     for target in targets:
         target.near_tail = np.zeros(n)
     partner_spool = getattr(oracle, 'partner_spool', None)
     def store_near(index, result):
-        k, a, b, ranges, _ = plans[index]
-        values, tails, queries = result
-        for target, value, tail in zip(targets, values, tails):
-            target.near.append(BlockRow(k, a, b, ranges, value, None, 0))
-            target.near_tail[a:b] += tail
+        blocks, tails, queries = result
+        for target, block, tail in zip(targets, blocks, tails):
+            target.near.append(block)
+            target.near_tail[block.start:block.stop] += tail
         if partner_spool is not None:
             partner_spool.store_near(targets[1].near[-1])
         count(queries)
@@ -886,6 +929,20 @@ def _assemble(oracle, targets):
         checkpoint()
         lists = sorted((k for k in far if tree.level[k] == level), key=lambda c: tree.start[c])
         def compress(k, check, guess=previous):
+            if not verify:
+                return fit(k, check, guess)
+            m = int(tree.stop[k] - tree.start[k])
+            w = sum(tree.size(j) for j in far[k])
+            # One expected action per target, two products and residual
+            # buffers per worker. No matrix or oracle query is added.
+            with _cross_allocation(16 * (8 + len(targets)) * (m + w)):
+                draw = np.random.default_rng((first.seed, int(k), 78237))
+                # Independent phases avoid the frequent exact cancellations
+                # of a short, discrete phase alphabet.
+                vector = np.exp(2j * np.pi * draw.random(m)) / math.sqrt(m)
+                return fit(k, check, guess, (vector, []))
+
+        def fit(k, check, guess, projection=None):
             a, b = int(tree.start[k]), int(tree.stop[k])
             ranges = _ranges(tree, far[k])
             columns = _range_ids(ranges)
@@ -903,9 +960,16 @@ def _assemble(oracle, targets):
                 dense = fetch(np.arange(a, b), columns)
                 result = []
                 for (row_scale, col_scale), value, tol in zip(fit_scales, dense, targets_tolerance):
+                    if projection is not None:
+                        vector, expected = projection
+                        expected.append(((vector * row_scale[a:b]) @ value) * col_scale[columns])
                     u, v = _compress_exact_list(value, row_scale[a:b],
                                                 col_scale[columns], svd_fraction*tol)
                     result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
+                if projection is not None:
+                    for row, ref, scales0, tol in zip(result, expected, fit_scales, targets_tolerance):
+                        if row.v is not None:
+                            _verify_list_action(row, vector, ref, scales0, svd_fraction*tol)
                 return result, None, (fetch.calls, fetch.entries)
             rng = np.random.default_rng((first.seed, int(k)))
             # Partner lists are wider than their rows: sample (cheap) columns
@@ -930,7 +994,7 @@ def _assemble(oracle, targets):
                                              None, (w, m), fit_tolerances, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
                                              svd_fraction=svd_fraction/fit_fraction,
-                                             initial_rows=initial)
+                                             initial_rows=initial, projection=projection)
             result, ranks, dense = [], [], None
             for (row_scale, col_scale), (vt, ut) in zip(fit_scales, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
@@ -943,6 +1007,11 @@ def _assemble(oracle, targets):
                         dense = fetch(np.arange(a, b), columns)
                     u, v = dense[len(result)], None
                 result.append(BlockRow(k, a, b, ranges, u, v, 1 if v is not None else 2))
+            if projection is not None:
+                vector, expected = projection
+                for row, ref, scales0, tol in zip(result, expected, fit_scales, targets_tolerance):
+                    if row.v is not None:
+                        _verify_list_action(row, vector, ref, scales0, svd_fraction*tol)
             return result, max(ranks), (fetch.calls, fetch.entries)
         # A spread pilot wave calibrates the guess for the rest of the level.
         pilot = sorted(set(lists[::max(1, len(lists)//PILOT_LISTS)][:PILOT_LISTS]))
@@ -980,6 +1049,10 @@ def _assemble(oracle, targets):
             growth = max(1., min(3., rank_max/finer)) if finer else 1.5
             previous, finer = int(growth*rank_max) + 8, max(rank_max, 1)
     for target in targets:
+        # Check worker results before building indexes or accepting samples.
+        target._block_layout = target._layout()
+        target._verify_blocks('during assembly')
+        target.projection_check = verify
         target._index()
         target._norms()
         target._validate()
@@ -994,7 +1067,6 @@ def _assemble(oracle, targets):
     for target in targets:
         target.fetch_calls, target.fetch_entries = statistics['queries'], statistics['coefficients']
         target.shared_query_targets = len(targets)
-        target.far_checksum = target._far_checksum()
         target._evidence(near_entries)
 
 
@@ -1044,7 +1116,7 @@ def _sample(oracle, targets, count, *, validation=False):
     for target in targets:
         if not validation:
             # Row ids, exact coefficients, tails, norms and measured row errors.
-            target._reserve(16*len(rows)*n + 32*len(rows))
+            target._reserve(16*len(rows)*n + 40*len(rows))
             target.sample_values = np.empty((len(rows), n), complex)
             target.sample_tail = np.zeros(len(rows))
         target.sample_rows = rows
@@ -1206,6 +1278,11 @@ def fit_tolerance(oracle):
     return TOLERANCE
 
 
+def _index_signature(values):
+    """Fingerprint an integer index without retaining a copy of its contents."""
+    return values.shape, values.dtype.str, zlib.crc32(np.ascontiguousarray(values))
+
+
 class HMatrixOperator:
     """Hierarchical operator with the compressed backend's operator interface."""
     compressed_operator = True
@@ -1230,6 +1307,9 @@ class HMatrixOperator:
         self.radius = np.zeros(self.n) if radius is None else np.array(radius, float, copy=True)
         self.tree = ClusterTree(self.coordinates, self.radius, self.leaf)
         self.order, self.position = self.tree.order, self.tree.position
+        # These maps drive coefficient queries as well as products. Record
+        # them before assembly and keep this baseline across rebuilds.
+        self._permutation = self._permutation_signature()
         self.seed = int(seed)
         self.rng = np.random.default_rng(seed)
         self.reserved_partner_bytes = 0
@@ -1250,21 +1330,48 @@ class HMatrixOperator:
         self.ledger.reserve(count)
         self.bytes += int(count)
 
-    def _far_checksum(self):
-        """Detect unintended changes to either low-rank factor after validation."""
-        checksum = 0
-        for row in self.far:
-            self.checkpoint()
-            # Both factors are C contiguous. Feed buffers directly, without
-            # duplicating the compressed operator or revisiting geometry.
-            checksum = zlib.crc32(row.u[:], checksum)
-            checksum = zlib.crc32(row.v[:], checksum)
-        return checksum
+    def _permutation_signature(self):
+        return _index_signature(self.order), _index_signature(self.position)
+
+    def _layout(self):
+        # A product must reference the same objects whose payloads we check.
+        # Store ids rather than holding old blocks alive through a rebuild.
+        return tuple(tuple((id(row), row.checksum) for row in group)
+                     for group in (self.near, self.dense_far, self.far))
+
+    def _product_signature(self):
+        # _passes, _within and _get_positions have distinct access paths.
+        # Membership is ordered, including the boundaries between clusters.
+        groups = tuple((key, tuple(map(id, rows))) for key, rows in self.groups.items())
+        ranges = tuple((key, _index_signature(starts), _index_signature(stops), tuple(map(id, rows)))
+                       for key, (starts, stops, rows) in self.group_index.items())
+        levels = tuple((_index_signature(starts), _index_signature(stops),
+                        tuple(tuple(map(id, rows)) for rows in members))
+                       for starts, stops, members in self.levels)
+        return groups, ranges, levels
+
+    def verify_integrity(self, stage):
+        if self._product_signature() != self._product_layout:
+            raise OperatorIntegrityError(f'Hierarchical product layout changed {stage}.')
+        self._verify_blocks(stage)
+
+    def _verify_blocks(self, stage):
+        if self._permutation_signature() != self._permutation:
+            raise OperatorIntegrityError(f'Hierarchical permutation layout changed {stage}.')
+        if self._layout() != self._block_layout:
+            raise OperatorIntegrityError(f'Hierarchical block layout changed {stage}.')
+        for kind, group in (('near', self.near), ('dense far', self.dense_far),
+                            ('low-rank', self.far)):
+            for row in group:
+                self.checkpoint()
+                if row._checksum() != row.checksum:
+                    raise OperatorIntegrityError(
+                        f'Hierarchical {kind} block {row.row} changed {stage}.')
 
     def _evidence(self, near_entries):
         far_bytes = sum(row.nbytes for row in self.far); near_bytes = sum(row.nbytes for row in self.near + self.dense_far)
         far_ranks = [row.rank for row in self.far]
-        self.evidence = dict(operator='hmatrix', unknowns=self.n, leaf=self.leaf, eta=self.eta,
+        self.evidence = dict(operator='hmatrix', projection_check=self.projection_check, unknowns=self.n, leaf=self.leaf, eta=self.eta,
             experiment=self.tree.experiment, paired_density_sampling=self.paired_density_sampling,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
@@ -1281,7 +1388,14 @@ class HMatrixOperator:
             validation_sampling='all' if self.validation_seed is None else 'stratified_random',
             validation_seed=self.validation_seed, sampled_row_fraction=len(self.sample_rows)/self.n,
             uniform_single_row_miss_probability=1.-len(self.sample_rows)/self.n,
+            # Compatibility field for readers of older run reports.
             far_factor_integrity='crc32_before_factorization',
+            block_integrity='crc32_worker_assembly_factorization_release',
+            layout_integrity='crc32_indices_ordered_block_identity',
+            max_sampled_relative_row_error=float(self.relative_row_errors.max()),
+            sampled_relative_row_exceedances=int(np.count_nonzero(self.relative_row_errors > OPERATOR_ERROR_LIMIT)),
+            sampled_relative_row_errors={int(i): float(e) for i, e in
+                                         zip(self.order[self.sample_rows], self.relative_row_errors)},
             sample_leaf_count=self.sample_leaf_count, sampled_leaf_count=self.sampled_leaf_count,
             sampled_leaf_fraction=self.sampled_leaf_count/float(self.sample_leaf_count),
             sample_coverage_limited=self.sampled_leaf_count < self.sample_leaf_count,
@@ -1311,6 +1425,8 @@ class HMatrixOperator:
             members = [sorted(clusters[level][a], key=lambda r: r.kind) for a in starts]
             stops = np.asarray([rows[0].stop for rows in members])
             self.levels.append((starts, stops, members))
+        # Establish this inside _index, before any product uses the indexes.
+        self._product_layout = self._product_signature()
 
     def _passes(self, function):
         """``function(row)`` for every block row: groups in a fixed order, rows of one group on threads."""
@@ -1415,6 +1531,9 @@ class HMatrixOperator:
         norm = max(float(self.row_norm.max()), float(self.sample_norm.max()))
         self.operator_norm = norm
         self.sampled_row_errors = (difference + self.sample_tail)/norm
+        # Diagnostic only. Quiet rows can be inaccurate relative to their own
+        # scale while the physical and dimensionless normwise gates both pass.
+        self.relative_row_errors = (difference + self.sample_tail)/np.maximum(self.sample_norm, 1e-300)
         self.sampled_row_error = float(self.sampled_row_errors.max())
         self.scaled_sampled_row_error = float(scaled_difference.max()/self.compression_norm)
         if not np.isfinite(self.scaled_sampled_row_error) or self.scaled_sampled_row_error > OPERATOR_ERROR_LIMIT:
@@ -1688,6 +1807,7 @@ class HMatrixOperator:
 
     def rebuild(self, tolerance):
         """Assemble again at another tolerance, in place (factors keep this object)."""
+        self.verify_integrity('after assembly, before rebuild')
         self.tolerance = float(tolerance)
         self.ledger.bytes -= self.bytes
         self.bytes = 0

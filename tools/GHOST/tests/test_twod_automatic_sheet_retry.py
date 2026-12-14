@@ -7,6 +7,8 @@ from ghost_backend.compressed import runtime
 from ghost_backend.compressed.hmatrix import HMatrixRejected, SheetCorrectionRejected
 from ghost_backend.compressed.hmatrix_factor import HMatrixFactor
 from ghost_backend.execution.options import automatic_options, execution_scope, sheet_tile_retry
+from ghost_backend.execution.errors import OperatorIntegrityError
+from ghost_backend.execution.options import integrity_tile_retry
 from ghost_backend.execution.selection import batch_selection_scope
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 from scripts.benchmark_twod_asymmetric import geometry
@@ -31,6 +33,49 @@ class SheetRetry(unittest.TestCase):
                          GHOST_HMATRIX_SHEET_PAIR='separate')
         env.start()
         self.addCleanup(env.stop)
+
+    def test_damaged_operator_discards_buffered_angles_and_replays_once(self):
+        with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='0'):
+            reference = solve('compressed')
+        original = HMatrixFactor.verify_release
+        calls = []
+
+        def damage_second(factor):
+            calls.append(factor.event['rhs_batches'])
+            if len(calls) == 2:
+                factor.a.near[0].u[0, 0] += .001
+            original(factor)
+
+        for pairing in ('separate', 'disk'):
+            calls.clear()
+            with self.subTest(pairing=pairing), patch.dict(os.environ, GHOST_HMATRIX_SHEET_PAIR=pairing), \
+                    patch.object(HMatrixFactor, 'verify_release', damage_second), \
+                    patch.object(runtime, 'admit_tile_fallback', wraps=runtime.admit_tile_fallback) as admit, \
+                    self.assertWarnsRegex(RuntimeWarning, 'damaged operator'):
+                result = solve(threads='auto')
+            self.assertEqual(calls, [2, 2])
+            self.assertEqual(admit.call_count, 2)
+            self.assertEqual(result['samples'], reference['samples'])
+            selection = result['metadata']['backend_selection']
+            self.assertEqual([v['error'] for v in selection['failed_attempts']], ['OperatorIntegrityError'])
+            self.assertEqual(selection['integrity_tile_retry']['assembly_threads'], 1)
+            self.assertIsNone(integrity_tile_retry.get())
+
+    def test_integrity_failure_prefers_admitted_dense_or_stops(self):
+        with patch.object(HMatrixFactor, 'verify_release', side_effect=OperatorIntegrityError('damage')), \
+                patch.object(runtime, 'admit_tile_fallback') as admit:
+            with self.assertRaises(OperatorIntegrityError):
+                solve('compressed')
+            with self.assertWarnsRegex(RuntimeWarning, 'damaged operator'):
+                result = solve(retry_order=('dense',))
+            self.assertEqual(result['metadata']['backend_selection']['selected'], 'dense')
+            admit.assert_not_called()
+            with self.assertWarnsRegex(RuntimeWarning, 'damaged operator'), \
+                    self.assertRaisesRegex(MemoryError, 'denied'):
+                admit.side_effect = MemoryError('denied')
+                solve()
+            self.assertEqual(admit.call_count, 1)
+            self.assertIsNone(integrity_tile_retry.get())
 
     def test_replay_after_accepted_angles(self):
         with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='0'):

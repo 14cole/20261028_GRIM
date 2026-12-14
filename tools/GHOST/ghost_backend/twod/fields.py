@@ -60,6 +60,9 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
         if retained:
             session.pending = None
         raise
+    verify_release = getattr(factor, 'verify_release', None)
+    if verify_release is not None:
+        factor.buffered_fields = True
     completed = False
     # Monostatic batches observe along their incidence directions: the RHS keeps
     # its polynomial plane-wave loads for the far-field projection of the batch.
@@ -102,6 +105,10 @@ def _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label,
                 solution = solve_sweep(factor, rhs, sweep_basis,
                     hint=session.compression_hint if session is not None else None)
                 relative = factor.relative_residual
+            # Even a sweep reconstructed entirely from a cached basis must
+            # pass this check. A streaming consumer can see each batch.
+            if verify_release is not None and (receive_cut is not None or stop == len(angles)):
+                verify_release()
             residuals[start:stop] = relative
             density = solution[:len(mesh.nodes)] if density_builder is None else density_builder(solution)
             from ghost_backend.twod.adaptivity import observe

@@ -213,6 +213,14 @@ def hierarchical(oracle,xy):
     """
     from ghost_backend.compressed import hmatrix
     if not hierarchical_selected(oracle.n):return None,None
+    from ghost_backend.execution.options import integrity_tile_retry
+    reason = integrity_tile_retry.get()
+    if reason:
+        # A fresh Automatic request. Route paired and single assemblies
+        # through their usual per-source tile admission and reporting.
+        for source in getattr(oracle, 'oracles', None) or [oracle]:
+            source.hmatrix_rejected = reason
+        return None, reason
     reason=hmatrix.unsupported(oracle)
     if reason is not None:return None,reason
     sources=getattr(oracle,'oracles',None)
@@ -234,7 +242,7 @@ def hierarchical(oracle,xy):
                 budget=hmatrix_storage_budget(),checkpoint=checkpoint),None
         return hmatrix.HMatrixOperator(oracle,xy,hmatrix.support_radius(mesh,xy),
             budget=hmatrix_storage_budget(),checkpoint=checkpoint),None
-    except (hmatrix.HMatrixRejected,MemoryError) as exc:
+    except (hmatrix.HMatrixRejected, hmatrix.OperatorIntegrityError, MemoryError) as exc:
         reason='{}: {}'.format(type(exc).__name__,exc)
         # Retry over-budget pairs independently. Mixed sheets also retry
         # a joint fit rejection since the other polarization may still
@@ -321,7 +329,7 @@ def admit_tile_fallback(oracle, xy, reason):
         envelope['peak_bytes'] = max(p['peak_bytes'] for p in plans)
         envelope['process_geometry_bytes'] = max(p['process_geometry_bytes'] for p in plans)
         record_plan(envelope)
-    if reason.startswith(('HMatrixRejected:', 'MemoryError:')):
+    if reason.startswith(('HMatrixRejected:', 'OperatorIntegrityError:', 'MemoryError:')):
         # A performance warning must not count against the physics quality gate.
         # Emit only after tile admission. A paired storage retry may instead
         # succeed with separate hierarchical operators.

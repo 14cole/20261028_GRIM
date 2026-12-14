@@ -233,8 +233,7 @@ class HMatrixFactor(CompressedFactor):
     def _build(self, tolerance):
         self.factor = None
         self.checkpoint()
-        if self.a._far_checksum() != self.a.far_checksum:
-            raise HMatrixRejected('Low-rank factors changed after operator validation.')
+        self.a.verify_integrity('after assembly, before factorization')
         self.factor = timed_stage('factorization')(HMatrixSystem)(self.a, self.a.coordinates, tolerance,
                                                                   self.budget, self.checkpoint)
         self.tolerance = tolerance; self.event['factorizations'] += 1
@@ -379,4 +378,13 @@ class HMatrixFactor(CompressedFactor):
             factorizations=self.event['factorizations']-self.reported, rhs_columns=b.shape[1], compressed=self.event,
             sweep_compression=self.event.get('sweep_compression'), condition_method=(self.diagnostics or {}).get('condition_method'))
         self.reported = self.event['factorizations']
+        if not self.buffered_fields:
+            self.verify_release()
         return x[:, 0] if vector else x
+
+    # Standalone solves release immediately. The field driver owns its local
+    # factor and can check once for all the columns it returns together.
+    buffered_fields = False
+
+    def verify_release(self):
+        self.a.verify_integrity('after assembly, before solution release')

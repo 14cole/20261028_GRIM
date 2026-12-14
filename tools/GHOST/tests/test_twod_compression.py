@@ -293,6 +293,218 @@ class OperatorChecks(unittest.TestCase):
         cls.operator = hm.HMatrixOperator(cls.source, xy, leaf=64)
         cls.b = random_matrix(rng, n, 3)
 
+    def test_projection_checks_both_transforms_without_extra_queries(self):
+        # Force both direct SVD and the sampled QR/SVD route regardless
+        # of the current pilot threshold. No change to the seed streams.
+        import os
+        from ghost_backend.execution.options import validate_options
+        with patch.dict(os.environ, GHOST_HMATRIX_PROJECTION_CHECK='x'):
+            with self.assertRaisesRegex(ValueError, 'PROJECTION_CHECK'):
+                validate_options({})
+        for fraction in (0., 100.):
+            with self.subTest(fraction=fraction), patch.object(hm, 'DENSE_LIST_FRACTION', fraction), \
+                 patch.object(hm.secrets, 'randbits', return_value=411):
+                def build(enabled):
+                    with patch.dict(os.environ, GHOST_HMATRIX_PROJECTION_CHECK=enabled):
+                        return hm.HMatrixOperator(self.source, self.xy, leaf=64)
+                off, on = build('0'), build('1')
+                self.assertTrue(on.far)
+                self.assertEqual(off.fetch_entries, on.fetch_entries)
+                self.assertEqual(off.fetch_calls, on.fetch_calls)
+                self.assertTrue(on.evidence['projection_check'])
+                self.assertFalse(off.evidence['projection_check'])
+                np.testing.assert_array_equal(off.matmul(self.b), on.matmul(self.b))
+                original = hm.BlockRow.__init__
+                def corrupt(block, *args, **kwargs):
+                    original(block, *args, **kwargs)
+                    if block.v is not None:
+                        # Sparse rank-one change in a single matrix entry.
+                        block.u = np.column_stack((block.u, np.zeros(len(block.u))))
+                        block.v = np.vstack((block.v, np.zeros(block.v.shape[1])))
+                        block.u[0, -1] = 1.e-4
+                        block.v[-1, -1] = 1j
+                with patch.object(hm.BlockRow, '__init__', corrupt):
+                    with self.assertRaisesRegex(hm.HMatrixRejected, 'Far-list projection'):
+                        build('1')
+
+    def test_projection_distinguishes_opposite_row_errors(self):
+        import os
+        verify = hm._verify_list_action
+        checked = []
+
+        def check(row, vector, expected, scales, limit):
+            verify(row, vector, expected, scales, limit)
+            if len(vector) > 4 and not checked:
+                # Select the closest phases. With four phase choices this
+                # pair would always cancel an equal and opposite error.
+                ids = np.argsort(np.angle(vector))
+                k = np.argmin(np.abs(np.diff(vector[ids])))
+                i, j = ids[k:k+2]
+                u = np.zeros((len(vector), 1), complex)
+                u[i], u[j] = 1.e-4, -1.e-4
+                bad = hm.BlockRow(0, 0, len(vector), [(0, 1)], u, np.ones((1, 1)), 1)
+                ones = np.ones(len(vector)), np.ones(1)
+                with self.assertRaisesRegex(hm.HMatrixRejected, 'Far-list projection'):
+                    verify(bad, vector, np.zeros(1), ones, 1.e-12)
+                checked.append(True)
+
+        with patch.dict(os.environ, GHOST_HMATRIX_PROJECTION_CHECK='1'), \
+             patch.object(hm, '_verify_list_action', check):
+            hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        self.assertTrue(checked)
+
+    def test_projection_zero_rank_and_nonfinite_values(self):
+        row = hm.BlockRow(1, 0, 3, [(3, 7)], np.zeros((3, 0), complex),
+                          np.zeros((0, 4), complex), 1)
+        phase = np.ones(3) / np.sqrt(3.)
+        scales = np.ones(7), np.ones(7)
+        hm._verify_list_action(row, phase, np.zeros(4), scales, 0.)
+        with self.assertRaisesRegex(hm.HMatrixRejected, 'Far-list projection'):
+            hm._verify_list_action(row, phase, np.full(4, np.nan), scales, 1.e-8)
+
+    def test_worker_checksum_precedes_storage_for_all_block_types(self):
+        run = hm._run
+        compress = hm._compress_exact_list
+        for kind in (0, 1, 2):
+            injected = []
+
+            def intercept(tasks, consume, checkpoint):
+                def damage(index, result):
+                    for block in result[0]:
+                        if not injected and isinstance(block, hm.BlockRow) and block.kind == kind:
+                            block.u[0, 0] += .01
+                            injected.append(kind)
+                    consume(index, result)
+                run(tasks, damage, checkpoint)
+
+            exact = (lambda value, *args: (value, None)) if kind == 2 else compress
+            with self.subTest(kind=kind), patch.object(hm, '_run', intercept), \
+                 patch.object(hm, 'DENSE_LIST_FRACTION', 0.), \
+                 patch.object(hm, '_compress_exact_list', exact):
+                with self.assertRaisesRegex(hm.OperatorIntegrityError, 'during assembly'):
+                    hm.HMatrixOperator(self.source, self.xy, leaf=64)
+                self.assertEqual(injected, [kind])
+
+    def test_optional_upgrade_cannot_hide_integrity_failure(self):
+        from ghost_backend.twod import solver
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        factor = hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+        h.far[0].v[0, 0] += .01
+        with patch.object(solver, '_solve_memory_limit_gb', return_value=1e6):
+            with self.assertRaisesRegex(hm.OperatorIntegrityError, 'before factorization'):
+                factor._upgrade_preconditioner()
+        self.assertIn('preconditioner_upgrade', factor.event)
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'before rebuild'):
+            h.rebuild(h.tolerance/10)
+
+    def test_release_detects_damage_after_last_residual(self):
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        factor = hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+        original = factor.relative_errors
+
+        def alter(*args):
+            result = original(*args)
+            h.near[0].u[0, 0] += .01
+            return result
+
+        with patch.object(factor, 'relative_errors', alter):
+            with self.assertRaisesRegex(hm.OperatorIntegrityError, 'near .*before solution release'):
+                factor.solve(self.b)
+
+    def test_streamed_cut_checks_each_batch_including_reconstructed_angles(self):
+        from ghost_backend.twod import fields, solver
+        from ghost_backend.linalg import sweep
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        mesh = SimpleNamespace(nodes=list(range(h.n)))
+        cuts = []
+
+        def reconstructed(factor, rhs, *args, **kwargs):
+            # No direct factor.solve call. The driver must still check the
+            # operator before delivering a cut from a reconstructed batch.
+            if cuts:
+                factor.a.near[0].u[0, 0] += .01
+            factor.relative_residual = np.zeros(rhs.shape[1])
+            return rhs
+
+        with patch.object(fields, 'configured_batch_size', return_value=1), \
+             patch('ghost_backend.twod.assembly.kernels.GridProjection'), \
+             patch.object(solver, '_farfield_linear_density_many', return_value=np.ones((1, 2))), \
+             patch.object(sweep, 'solve', reconstructed), \
+             self.assertRaisesRegex(hm.OperatorIntegrityError, 'before solution release'):
+            fields.solve_fields(mesh, h, 1., [0., 1.], lambda a: self.b[:, :1], None, 'test',
+                                observation_angles=[0., 1.], receive_cut=lambda i, *args: cuts.append(i))
+        self.assertEqual(cuts, [0])
+
+    def test_release_covers_block_order_and_column_indices(self):
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        h.near.reverse()
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'layout'):
+            h.verify_integrity('after assembly')
+        h.near.reverse()
+        h.far[0].columns[0] += 1
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'low-rank'):
+            h.verify_integrity('after assembly')
+
+    def test_release_detects_postfactor_permutation_swap(self):
+        for name in ('order', 'position'):
+            with self.subTest(name=name):
+                h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+                factor = hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+                original = factor.relative_errors
+
+                def swap(*args):
+                    errors = original(*args)
+                    mapping = getattr(h, name)
+                    mapping[[1, 4]] = mapping[[4, 1]]
+                    return errors
+
+                with patch.object(factor, 'relative_errors', swap):
+                    with self.assertRaisesRegex(hm.OperatorIntegrityError,
+                                                'permutation layout .*before solution release'):
+                        factor.solve(self.b)
+
+    def test_product_indexes_reference_checked_blocks(self):
+        from copy import copy
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        key = max(h.groups, key=lambda k: len(h.groups[k]))
+        rows = h.groups[key]
+        starts, stops, _ = h.group_index[key]
+        # A clone inherits the stored checksum but is outside the payload scan.
+        clone = copy(rows[0])
+        clone.u = clone.u.copy()
+        clone.u[0, 0] += .01
+        for field, replacement in (
+                ('groups', {**h.groups, key: rows[1:]}),
+                ('groups', {**h.groups, key: [clone] + rows[1:]}),
+                ('groups', {**h.groups, key: rows[::-1]}),
+                ('group_index', {**h.group_index, key: (starts, stops + 1, rows)}),
+                ('group_index', {**h.group_index, key: (starts, stops, rows + rows[:1])}),
+                ('levels', h.levels[1:])):
+            with self.subTest(field=field), patch.object(h, field, replacement):
+                with self.assertRaisesRegex(hm.OperatorIntegrityError, 'product layout'):
+                    h.verify_integrity('after factorization')
+        h.verify_integrity('after restoring the indexes')
+
+    def test_index_baseline_is_renewed_on_rebuild(self):
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        h.rebuild(h.tolerance / 2)
+        h.verify_integrity('after rebuild')
+        self.assertIn('layout_integrity', h.evidence)
+        h.levels[0][0][0] += 1
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'product layout .*before rebuild'):
+            h.rebuild(h.tolerance / 2)
+
+    def test_sampled_row_evidence_uses_individual_norms_and_original_indices(self):
+        h = self.operator
+        errors = h.evidence['sampled_relative_row_errors']
+        self.assertEqual(set(errors), set(h.order[h.sample_rows]))
+        expected = h.sampled_row_errors*h.operator_norm/h.sample_norm
+        np.testing.assert_allclose([errors[i] for i in h.order[h.sample_rows]], expected,
+                                   rtol=1.e-14, atol=0.)
+        self.assertEqual(max(errors.values()), h.evidence['max_sampled_relative_row_error'])
+        self.assertEqual(sum(e > hm.OPERATOR_ERROR_LIMIT for e in errors.values()),
+                         h.evidence['sampled_relative_row_exceedances'])
+
     def test_random_validation_is_stratified_replayable_and_renewed(self):
         with patch.object(hm.secrets, 'randbits', side_effect=[101, 102]):
             h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
@@ -321,7 +533,7 @@ class OperatorChecks(unittest.TestCase):
         self.assertTrue(np.all((edges[:-1] <= locations) & (locations < edges[1:])))
 
     def test_construction_fault_outside_calibration_rows(self):
-        # Corrupt a completed fit before either gate or the integrity baseline.
+        # Corrupt a completed fit before either sample gate.
         # All calibration rows must still pass. Only the fresh draw can see it.
         original = hm.HMatrixOperator._index
         injected = []
@@ -346,6 +558,31 @@ class OperatorChecks(unittest.TestCase):
         self.assertTrue(np.isin(h.sample_rows, damaged).any())
         self.assertGreater(h.scaled_sampled_row_error, hm.OPERATOR_ERROR_LIMIT)
 
+    def test_isolated_change_before_validation_is_rejected_at_factorization(self):
+        original = hm.HMatrixOperator._index
+        damaged = []
+
+        def corrupt(h):
+            # Identify a row outside both draws, then change just one entry
+            # by adding a sparse rank-one term to an assembled list.
+            draw = hm._validation_rows(h.tree, len(h.sample_rows), np.random.default_rng(101))
+            block = max(h.far, key=lambda row: (row.stop-row.start)*row.rank)
+            positions = np.arange(block.start, block.stop)
+            i = np.flatnonzero(~np.isin(positions, np.r_[h.sample_rows, draw]))[0]
+            block.u = np.column_stack((block.u, np.zeros(len(positions))))
+            block.v = np.vstack((block.v, np.zeros(block.v.shape[1])))
+            block.u[i, -1], block.v[-1, 0] = .01, 1.
+            damaged.append((h.order[positions[i]], h.order[block.columns[0]]))
+            original(h)
+
+        with patch.object(hm.HMatrixOperator, '_index', corrupt), \
+             patch.object(hm.secrets, 'randbits', return_value=101):
+            h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        (r, c), = damaged
+        self.assertAlmostEqual(abs(h.get(np.array([r]), np.array([c]))[0, 0] - self.matrix[r, c]), .01)
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'changed after assembly'):
+            hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+
     def test_post_validation_fault_outside_every_checked_row(self):
         # An exact-row check alone is blind to this fault. Altering one
         # non-sampled row must also invalidate the factorization.
@@ -356,7 +593,7 @@ class OperatorChecks(unittest.TestCase):
             self.assertTrue(len(other))
             block.u[other[:1] if single else other] *= 1.1
             h._validate()  # Control: sampled rows still pass.
-            with self.assertRaisesRegex(hm.HMatrixRejected, 'changed after operator validation'):
+            with self.assertRaisesRegex(hm.OperatorIntegrityError, 'changed after assembly'):
                 hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
 
     def test_complete_validation_needs_no_second_query(self):
