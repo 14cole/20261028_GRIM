@@ -508,6 +508,42 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
+### Experimental joint sheet and dielectric assembly
+
+`GHOST_HMATRIX_SHEET_PAIR` controls sharing for adjacent monostatic TE
+and TM solves on the same mixed sheet and dielectric mesh. The default
+`separate` builds each operator independently. For admitted H-matrix
+pairs, `memory` shares the layer queries and retains the TM operator in
+RAM during TE. Each polarization still applies its own tests, material
+ratios, pins and error gates. Shared sampling can change rounding and
+the low-rank fit. Compare against dense LU on a representative mesh.
+
+`disk` uses the configured temporary directory. The solver streams TM
+near and far block rows up to 16 MiB during assembly. That bound covers
+both factors of a low-rank row together. Larger rows stay resident until
+validation finishes. The forecast includes scratch for one operator and
+an extra read buffer per worker. Peak RAM can exceed separate assembly
+because the joint build retains two sets of workspaces and some TM data.
+The operating system may also cache the temporary file.
+
+A rejected joint fit retries each polarization independently before
+using tiled compression for any individual rejection. Insufficient RAM
+for pairing or unavailable local scratch selects separate assembly.
+Reload checks the live memory budget and verifies blocks with SHA-256.
+Scratch errors and refused reloads discard the affected data, warn and
+retry separate assembly subject to fresh memory admission. A failed
+retry propagates. Cancellation still stops the solve. The private file
+closes on reload or when the session discards its partner.
+
+Run `python scripts/benchmark_twod_asymmetric.py sheet40 audit --degree 3 --sheet-pair disk`
+to test independent fallback. The regression requires hierarchical TE
+and checks both polarizations against full dense matrices.
+
+From tools/GHOST, run `python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk`.
+Use `sheet384 compressed` for the larger timing case. The report identifies
+the actual mode and temporary file size. Use fresh processes to compare
+peak memory. An audit holds extra dense data and is unsuitable for timing.
+
 ### Experimental near-contact ordering and weighted approximation
 
 The 2D CPU H-matrix path reads `GHOST_HMATRIX_EXPERIMENT` at launch.

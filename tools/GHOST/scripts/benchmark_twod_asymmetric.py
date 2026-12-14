@@ -5,6 +5,8 @@ From tools/GHOST, run each timing in a fresh process, for example
   python scripts/benchmark_twod_asymmetric.py foil2 compressed --reference dense.npz
   python scripts/benchmark_twod_asymmetric.py foil2 audit
   python scripts/benchmark_twod_asymmetric.py sheet40 audit
+  python scripts/benchmark_twod_asymmetric.py sheet40 audit --degree 3 --sheet-pair disk
+  python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk
   python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
   python scripts/benchmark_twod_asymmetric.py bodies600 compressed --experiment weighted
   python scripts/benchmark_twod_asymmetric.py kite34 compressed --save kite34.npz
@@ -35,7 +37,10 @@ from ghost_backend.runs.inputs import load_geometry_snapshot
 from ghost_backend.twod.samples import compact_samples
 from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 
+BRIDGE = 'ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo'
 CASES = {
+    'sheet192': (BRIDGE, 1., 'meters'),
+    'sheet384': (BRIDGE, 1., 'meters'),
     'slabs4': (None, 1., 'meters'),
     'sheet40': ('scripts/benchmark_geometries/sheet40.geo', 1., 'meters'),
     'bridge60': ('scripts/benchmark_geometries/bridge60.geo', 1., 'meters'),
@@ -115,6 +120,9 @@ def geometry(case):
     # Apply the same map to every occurrence of each endpoint, including
     # material junctions. Leave the original geometry files untouched.
     for segment in snapshot['segments']:
+        if case in ('sheet192', 'sheet384'):
+            count = 192 if case == 'sheet192' else 384
+            segment['properties'][1] = str(count * (2 if segment['seg_type'] == '1' else 1))
         for pair in segment['point_pairs']:
             for index in ('1', '2'):
                 x, y = pair['x'+index], pair['y'+index]
@@ -139,6 +147,15 @@ def run(case, method, threads=1, degree=1):
         elapsed = time.perf_counter() - start
     meta = result['metadata']
     expected = 'cpu_hmatrix' if method == 'compressed' else 'cpu'
+    # At P3 on sheet40 the TM fit can fail validation. TE must still use
+    # its own hierarchical solve. Both polarizations must pass the audit.
+    if (case == 'sheet40' and degree == 3 and method == 'compressed'
+            and meta['linear_backend'] == 'mixed'):
+        te, tm = meta['compressed_factors']
+        if (te['compressed'].get('operator') == 'hmatrix'
+                and tm['compressed'].get('hmatrix_fallback')
+                and 'sheet_checked_error' in tm):
+            expected = 'mixed'
     if meta['linear_backend'] != expected or not meta['quality_gate']['passed']:
         raise RuntimeError('Unexpected backend or failed quality gate on ' + case)
     samples = result['samples']
@@ -161,19 +178,25 @@ def run(case, method, threads=1, degree=1):
         # A joint TE/TM query is counted by both operators. Report each
         # operator separately so these counts are never double-counted.
         report['experiment'] = factors[0]['compressed']['experiment']
+        if case in ('sheet40', 'sheet192', 'sheet384'):
+            report['sheet_pair'] = factors[0]['compressed'].get('sheet_partner_storage', 'separate')
+            report['sheet_scratch_bytes'] = sum(f['compressed'].get('spooled_bytes', 0) for f in factors)
         report['inverse_max_rank'] = max(p['max_rank'] for f in factors for p in f['preconditioners'])
+        hierarchical = factors[:1] if expected == 'mixed' else factors
+        if expected == 'mixed':
+            report['tm_fallback'] = tm['compressed']['hmatrix_fallback']
         report['sampling'] = [
             {key: f['compressed'][key] for key in
              ('eta', 'extended_cluster_limit', 'max_rank',
               'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
               'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
-            for f in factors]
+            for f in hierarchical]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
         report['inverse_bytes_sum'] = sum(f['preconditioners'][-1]['bytes'] for f in factors)
         report['direct_svd_lists'] = sum(f['compressed'].get('direct_svd_lists', 0) for f in factors)
         report['direct_qr_blocks'] = sum(p.get('direct_qr_blocks', 0)
                                          for f in factors for p in f['preconditioners'])
-        report['sampled_backward_error'] = max(f['max_sampled_backward_error'] for f in factors)
+        report['sampled_backward_error'] = max(f['max_sampled_backward_error'] for f in hierarchical)
     return report, fields
 
 
@@ -214,7 +237,8 @@ def audit(case, threads=1, degree=1):
         raise RuntimeError('Incomplete all-row audit.')
     return dict(case=case, threads=threads, degree=degree, dofs=report['dofs'], checks=checks,
                 experiment=report['experiment'], inverse_max_rank=report['inverse_max_rank'],
-                relative_peak_error=compare(fields, reference))
+                relative_peak_error=compare(fields, reference),
+                **{k: report[k] for k in ('sheet_pair', 'sheet_scratch_bytes', 'tm_fallback') if k in report})
 
 
 def main():
@@ -229,7 +253,13 @@ def main():
                         help='override GHOST_HMATRIX_EXPERIMENT for this process')
     parser.add_argument('--check-contact-rank', action='store_true',
                         help='run standard and contact on slabs4 and fail on any inverse rank increase')
+    parser.add_argument('--sheet-pair', choices=('separate', 'memory', 'disk'),
+                        help='opt in to paired compressed assembly for a mixed sheet bridge')
     args = parser.parse_args()
+    if args.sheet_pair:
+        if args.case not in ('sheet40', 'sheet192', 'sheet384') or args.method == 'dense':
+            parser.error('--sheet-pair requires a compressed or audit mixed sheet bridge case')
+        os.environ['GHOST_HMATRIX_SHEET_PAIR'] = args.sheet_pair
     if args.check_contact_rank:
         if (args.case != 'slabs4' or args.method != 'compressed' or args.degree != 1
                 or args.experiment or args.save or args.reference):

@@ -346,7 +346,17 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
     # use. Unqualified/submission callers keep the old paired reserve so a
     # later change of payload cap cannot silently invalidate their forecast.
     assembly_copies = (2 if paired else 1) if pairing is not None else 2
-    nonstorage = dict(assembly=assembly_copies*model['assembly_workspace_bytes']+overhead,
+    # Preserve the paired RAM reservation even when the TM payload goes
+    # to scratch. Include at most one temporary block-row read per worker.
+    scratch = read_work = 0
+    if paired and resources.get('formulation') == 'sheet_dielectric':
+        from ghost_backend.execution.options import sheet_pairing
+        if sheet_pairing() == 'disk':
+            from ghost_backend.compressed.sheet_spool import BLOCK_READ_LIMIT
+            scratch = int(operator)
+            read_work = max(1, int(threads))*BLOCK_READ_LIMIT
+            phases['assembly'] += read_work
+    nonstorage = dict(assembly=assembly_copies*model['assembly_workspace_bytes']+read_work+overhead,
         factorization=max(0, construction-inverse)+overhead,
         solve=solve_work+correction_work+PROJECTION_CACHE_BYTES+overhead)
     peak = max(float(floor_gb)*GIB, max(phases.values()))
@@ -370,6 +380,6 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
         adaptive_sample_growth_admitted=bool(model.get('adaptive_sample_growth_admitted', False)),
         storage_limit_bytes=int(limit), storage_fits=bool(resident + inverse <= limit),
         pairing_fixed=pairing is not None,
-        temporary_disk_bytes=0, storage_method=model['method'], sampled=False, samples=0,
+        temporary_disk_bytes=scratch, storage_method=model['method'], sampled=False, samples=0,
         coefficients=int(model['coefficients']), inverse_rank=int(model['inverse_rank']),
         safety=1., floor_gb=float(floor_gb), forecast_is_hard_limit=False)
