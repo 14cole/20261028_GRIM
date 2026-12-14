@@ -1,0 +1,21 @@
+Hosted Windows CI evidence for the updated PRs -- INSPECTED, NOT EXECUTED by this review.
+Source: GitHub REST API (run metadata) and downloaded job logs, read as untrusted text.
+
+run 49168979633  PR #54 head 4c9048cc  "GHOST 2D Windows"                     job windows            success  "Ran 100 tests"
+run 49168979634  PR #54 head 4c9048cc  "GHOST 2D Windows compression audits"  jobs audit (weighted), audit (contact), audit (both)  success
+                                       (contact job log read: "Ran 100 tests"; the other two audit job logs were not downloaded)
+run 49169034501  PR #55 head 5b0ced4b  "GHOST 2D Windows"                     job windows            success  "Ran 110 tests"
+run 49169034554  PR #55 head 5b0ced4b  "GHOST 2D Windows sheet assembly"      jobs audit (memory), audit (disk)  success
+Runner image: windows-2022.
+
+Figures read from the two sheet-assembly job logs (all rows against dense LU inside the job, 144 columns):
+  job     case        degree  unknowns  reported pairing  scratch bytes  worst equilibrated  worst physical  field VV / HH
+  memory  sheet192    1       4375      memory            0              1.36e-14            2.35e-14        5.7e-12 / 3.7e-12
+  memory  sheet40     3       4711      separate (TM fell back)  0       2.85e-14            3.86e-13        5.3e-11 / 1.4e-13
+  disk    sheet192    1       4375      disk              72386960       1.35e-14            2.35e-14        5.7e-12 / 3.7e-12
+  disk    sheet40     3       4711      separate (TM fell back)  0       2.64e-14            3.86e-13        4.9e-11 / 1.1e-13
+The P3 lines show the TE polarization staying on the hierarchical path after the joint build is rejected,
+which is the H1 correction, now exercised on Windows.
+
+Not covered by hosted runs: paired assembly above 4,711 unknowns, timing, scratch faults on NTFS.
+This review had no Windows or macOS machine.
