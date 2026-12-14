@@ -25,6 +25,23 @@ def _parse_mesh_n_token(token: 'Any') -> 'int':
 
 
 
+_TYPE3_AIR = "TYPE 3 uses air on the NEG_MAT side."
+
+
+def type3_air_warning(assignments):
+    """Keep split contours to one solver warning while identifying the affected rows."""
+    examples = ", ".join(f"'{name}' (NEG_MAT={flag})" for name, flag in assignments[:4])
+    if len(assignments) > 4:
+        examples += f" and {len(assignments)-4} more segments"
+    return (f"{_TYPE3_AIR} The solver ignores the second material on {examples}. "
+            "Set NEG_MAT to 0 for air or use TYPE 5 between two dielectrics.")
+
+
+def type3_air_warnings(metadata):
+    """Find preflight notices after polarization and frequency summaries are combined."""
+    return [s for s in metadata.get("warnings", []) if str(s).startswith(_TYPE3_AIR)]
+
+
 class GeometryAudit:
     def __init__(self, segments, ibcs, dielectrics, material_dir, checkpoint=None, mode="2d",
                  meters_scale=1.0):
@@ -537,7 +554,10 @@ class GeometryAudit:
                     ("ERROR", row, f"{label}: dielectric flag neg_mat={neg_mat} is referenced but not defined.")
                 )
                 issue_rows.add(row)
-            if seg_type in {1, 2, 3, 4} and neg_mat != 0:
+            if self.mode == "2d" and seg_type == 3 and neg_mat > 0:
+                findings.append(("WARN", row, type3_air_warning([(seg.name, neg_mat)])))
+                issue_rows.add(row)
+            elif seg_type in {1, 2, 3, 4} and neg_mat != 0:
                 findings.append(("WARN", row, f"{label}: TYPE {seg_type} typically uses neg_mat=0."))
                 issue_rows.add(row)
 

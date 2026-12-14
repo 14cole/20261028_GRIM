@@ -121,6 +121,12 @@ properties: TYPE N IBC_FLAG POS_MAT NEG_MAT
 | 4 | Dielectric-to-conductor boundary | 0 = PEC; positive = IBC flag | Dielectric flag | 0 |
 | 5 | Dielectric-to-dielectric interface | Must be 0 | Dielectric on normal side | Dielectric opposite normal |
 
+In 2D, TYPE 3 always assigns air to the NEG_MAT side. A positive NEG_MAT
+produces a warning and has no effect on that side. Use `3 0 0 1 0` for
+material 1 against air. For a clockwise core of material 2 inside material 1,
+use `5 0 0 1 2` on the inner boundary. Check the contour direction when
+changing types. A counterclockwise TYPE 3 inner boundary describes an air void.
+
 `N` controls discretization of every coordinate primitive in that segment:
 
 - `N = 0`: automatic mesh, nominally 20 panels per shortest applicable
