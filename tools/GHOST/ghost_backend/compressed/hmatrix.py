@@ -1051,7 +1051,7 @@ def _assemble(oracle, targets):
     for target in targets:
         # Check worker results before building indexes or accepting samples.
         target._block_layout = target._layout()
-        target.verify_integrity('during assembly')
+        target._verify_blocks('during assembly')
         target.projection_check = verify
         target._index()
         target._norms()
@@ -1278,6 +1278,11 @@ def fit_tolerance(oracle):
     return TOLERANCE
 
 
+def _index_signature(values):
+    """Fingerprint an integer index without retaining a copy of its contents."""
+    return values.shape, values.dtype.str, zlib.crc32(np.ascontiguousarray(values))
+
+
 class HMatrixOperator:
     """Hierarchical operator with the compressed backend's operator interface."""
     compressed_operator = True
@@ -1302,6 +1307,9 @@ class HMatrixOperator:
         self.radius = np.zeros(self.n) if radius is None else np.array(radius, float, copy=True)
         self.tree = ClusterTree(self.coordinates, self.radius, self.leaf)
         self.order, self.position = self.tree.order, self.tree.position
+        # These maps drive coefficient queries as well as products. Record
+        # them before assembly and keep this baseline across rebuilds.
+        self._permutation = self._permutation_signature()
         self.seed = int(seed)
         self.rng = np.random.default_rng(seed)
         self.reserved_partner_bytes = 0
@@ -1322,12 +1330,34 @@ class HMatrixOperator:
         self.ledger.reserve(count)
         self.bytes += int(count)
 
+    def _permutation_signature(self):
+        return _index_signature(self.order), _index_signature(self.position)
+
     def _layout(self):
-        # Preserve membership and order without pinning any arrays on rebuild.
-        return tuple(tuple(row.checksum for row in group)
+        # A product must reference the same objects whose payloads we check.
+        # Store ids rather than holding old blocks alive through a rebuild.
+        return tuple(tuple((id(row), row.checksum) for row in group)
                      for group in (self.near, self.dense_far, self.far))
 
+    def _product_signature(self):
+        # _passes, _within and _get_positions have distinct access paths.
+        # Membership is ordered, including the boundaries between clusters.
+        groups = tuple((key, tuple(map(id, rows))) for key, rows in self.groups.items())
+        ranges = tuple((key, _index_signature(starts), _index_signature(stops), tuple(map(id, rows)))
+                       for key, (starts, stops, rows) in self.group_index.items())
+        levels = tuple((_index_signature(starts), _index_signature(stops),
+                        tuple(tuple(map(id, rows)) for rows in members))
+                       for starts, stops, members in self.levels)
+        return groups, ranges, levels
+
     def verify_integrity(self, stage):
+        if self._product_signature() != self._product_layout:
+            raise OperatorIntegrityError(f'Hierarchical product layout changed {stage}.')
+        self._verify_blocks(stage)
+
+    def _verify_blocks(self, stage):
+        if self._permutation_signature() != self._permutation:
+            raise OperatorIntegrityError(f'Hierarchical permutation layout changed {stage}.')
         if self._layout() != self._block_layout:
             raise OperatorIntegrityError(f'Hierarchical block layout changed {stage}.')
         for kind, group in (('near', self.near), ('dense far', self.dense_far),
@@ -1358,8 +1388,10 @@ class HMatrixOperator:
             validation_sampling='all' if self.validation_seed is None else 'stratified_random',
             validation_seed=self.validation_seed, sampled_row_fraction=len(self.sample_rows)/self.n,
             uniform_single_row_miss_probability=1.-len(self.sample_rows)/self.n,
+            # Compatibility field for readers of older run reports.
             far_factor_integrity='crc32_before_factorization',
             block_integrity='crc32_worker_assembly_factorization_release',
+            layout_integrity='crc32_indices_ordered_block_identity',
             max_sampled_relative_row_error=float(self.relative_row_errors.max()),
             sampled_relative_row_exceedances=int(np.count_nonzero(self.relative_row_errors > OPERATOR_ERROR_LIMIT)),
             sampled_relative_row_errors={int(i): float(e) for i, e in
@@ -1393,6 +1425,8 @@ class HMatrixOperator:
             members = [sorted(clusters[level][a], key=lambda r: r.kind) for a in starts]
             stops = np.asarray([rows[0].stop for rows in members])
             self.levels.append((starts, stops, members))
+        # Establish this inside _index, before any product uses the indexes.
+        self._product_layout = self._product_signature()
 
     def _passes(self, function):
         """``function(row)`` for every block row: groups in a fixed order, rows of one group on threads."""

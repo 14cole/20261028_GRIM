@@ -445,6 +445,55 @@ class OperatorChecks(unittest.TestCase):
         with self.assertRaisesRegex(hm.OperatorIntegrityError, 'low-rank'):
             h.verify_integrity('after assembly')
 
+    def test_release_detects_postfactor_permutation_swap(self):
+        for name in ('order', 'position'):
+            with self.subTest(name=name):
+                h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+                factor = hf.HMatrixFactor(h, storage_budget_bytes=128*1024**2)
+                original = factor.relative_errors
+
+                def swap(*args):
+                    errors = original(*args)
+                    mapping = getattr(h, name)
+                    mapping[[1, 4]] = mapping[[4, 1]]
+                    return errors
+
+                with patch.object(factor, 'relative_errors', swap):
+                    with self.assertRaisesRegex(hm.OperatorIntegrityError,
+                                                'permutation layout .*before solution release'):
+                        factor.solve(self.b)
+
+    def test_product_indexes_reference_checked_blocks(self):
+        from copy import copy
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        key = max(h.groups, key=lambda k: len(h.groups[k]))
+        rows = h.groups[key]
+        starts, stops, _ = h.group_index[key]
+        # A clone inherits the stored checksum but is outside the payload scan.
+        clone = copy(rows[0])
+        clone.u = clone.u.copy()
+        clone.u[0, 0] += .01
+        for field, replacement in (
+                ('groups', {**h.groups, key: rows[1:]}),
+                ('groups', {**h.groups, key: [clone] + rows[1:]}),
+                ('groups', {**h.groups, key: rows[::-1]}),
+                ('group_index', {**h.group_index, key: (starts, stops + 1, rows)}),
+                ('group_index', {**h.group_index, key: (starts, stops, rows + rows[:1])}),
+                ('levels', h.levels[1:])):
+            with self.subTest(field=field), patch.object(h, field, replacement):
+                with self.assertRaisesRegex(hm.OperatorIntegrityError, 'product layout'):
+                    h.verify_integrity('after factorization')
+        h.verify_integrity('after restoring the indexes')
+
+    def test_index_baseline_is_renewed_on_rebuild(self):
+        h = hm.HMatrixOperator(self.source, self.xy, leaf=64)
+        h.rebuild(h.tolerance / 2)
+        h.verify_integrity('after rebuild')
+        self.assertIn('layout_integrity', h.evidence)
+        h.levels[0][0][0] += 1
+        with self.assertRaisesRegex(hm.OperatorIntegrityError, 'product layout .*before rebuild'):
+            h.rebuild(h.tolerance / 2)
+
     def test_sampled_row_evidence_uses_individual_norms_and_original_indices(self):
         h = self.operator
         errors = h.evidence['sampled_relative_row_errors']

@@ -400,8 +400,16 @@ Buffered fields share one release check per polarization and frequency.
 Streaming bistatic solves check each batch before calling the consumer.
 Standalone factor solves check each return. These scans require no
 additional coefficient queries. The checks cover changes to retained
-blocks, including unsampled rows. CRC32 can collide and cannot verify
-the original coefficients, the inverse or the accuracy of the fit.
+blocks, including unsampled rows. The hierarchical operator records CRC32
+checksums of the spatial permutation and its inverse before assembly.
+It records the ordered block identities and range boundaries for products
+and indexed access when it builds each index. Factorization, rebuild and
+release checks verify these layouts too. CRC32 can collide and cannot
+verify the original coefficients, the inverse or the accuracy of the fit.
+
+Run evidence reports the current checks in `block_integrity` and
+`layout_integrity`. The older `far_factor_integrity` field is retained for
+compatibility and describes only the pre-factorization far-factor check.
 
 A worker checksum mismatch during assembly uses the existing rejection
 path. The solver can rebuild the polarizations separately or price new
@@ -412,6 +420,9 @@ tries remaining admitted candidates before one freshly assembled tiled
 replay, subject to memory admission and the usual numerical gates. The
 backend selection records failed attempts and any successful
 `integrity_tile_retry`. A failed replay propagates the error.
+The tiled backend has no retained-block or index checksums, including
+when Automatic uses it for replay. Its numerical acceptance checks can
+miss a change to a retained tile.
 
 *Optional fit verification.*
 The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each
