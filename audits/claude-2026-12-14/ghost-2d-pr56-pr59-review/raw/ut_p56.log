@@ -1,0 +1,9 @@
+.............................../usr/local/lib/python3.13/site-packages/mpmath/rational.py:4: DeprecationWarning: the rational private module is deprecated
+  warnings.warn("the rational private module is deprecated",
+/usr/local/lib/python3.13/site-packages/mpmath/math2.py:4: DeprecationWarning: the math2 module is deprecated, use libfp instead
+  warnings.warn("the math2 module is deprecated, use libfp instead",
+......................................................................................
+----------------------------------------------------------------------
+Ran 117 tests in 128.211s
+
+OK

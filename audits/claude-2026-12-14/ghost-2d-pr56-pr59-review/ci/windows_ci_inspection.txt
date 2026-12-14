@@ -1,0 +1,26 @@
+Windows CI, inspected through the GitHub API and job logs on 2026-12-14. Nothing here was executed by the reviewer.
+
+Check runs (all completed / success, windows-2022):
+  main 1905b22e   windows (run 49187265448)                      Ran 110 tests
+  #56  7cce5879   windows (49187457188)                          Ran 117 tests
+                  audit contact / weighted / both (49187457213)  8 cases each, all relative peak errors <= 7.4e-11
+  #57  21f55461   windows (49187535763)                          Ran 110 tests
+                  measure (separate disk), measure (full corrupt), compare (49187535778)
+  #58  692c881c   windows (49187943365)                          Ran 114 tests
+  #59  a91645fb   windows (49188827770)                          Ran 114 tests
+                  audit memory / disk (49188827848)
+
+Run 49187535778, records printed in the job logs (30,212 unknowns, 88 GHz, 4 threads, P1):
+  separate  323.264 s  peak 2392.1 MiB  targets [1,1]  scratch 0              sampled backward error 3.2e-13
+  disk      257.317 s  peak 2896.4 MiB  targets [2,2]  scratch 1,305,249,776  sampled backward error 8.6e-14
+  full      315.003 s  peak 2395.8 MiB  targets [1,1]  written 10,693,632     warning "Rebuilding TE separately after TM scratch failure ([Errno 28] Injected scratch write failure)."
+  corrupt   384.809 s  peak 2925.8 MiB  targets [2,1]  scratch 1,305,249,776  warning "Rebuilding TM separately after TM scratch failure (TM block checksum mismatch.)."
+  compare:  disk VV 2.268e-11 HH 1.299e-11; full VV 5.3e-14 HH 5.4e-15; corrupt VV 2.268e-11 HH 5.4e-15
+  job 1 (separate + disk) 00:49:46 -> 00:59:28; job 2 (full + corrupt) on a different runner.
+
+Audit (weighted) job of #56, relative peak errors VV / HH:
+  bridge60 1.10e-11 / 2.81e-11   bodies600 2.82e-12 / 1.20e-12   foil2 2.56e-13 / 2.78e-14   tilted60 5.58e-12 / 2.74e-11
+  bodies100mm 1.59e-12 / 9.34e-13   bridge600 6.53e-12 / 8.69e-12   slabs4 7.41e-11 / 6.17e-12   sheet40 3.98e-12 / 6.29e-12
+  rotated80 is not in this job; it is audited inside tests/test_twod_compression_experiments.py.
+
+Not available: the two artifacts results-0 and results-1 of run 49187535778 (artifact storage host is not reachable from the review session).

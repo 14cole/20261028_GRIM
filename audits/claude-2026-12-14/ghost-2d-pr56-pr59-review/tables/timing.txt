@@ -1,0 +1,26 @@
+t56_rt_big_main_r0 dofs 14448 threads 1 sec 100.2 net 93.7 peak_mib 1119 max_rank 55 coefficients 7.417e+07 operator_mib 691 inverse_mib 371 row_error 3.1867835987940127e-13 trace_peak None
+t56_rt_big_main_r1 dofs 14448 threads 1 sec 105.2 net 98.4 peak_mib 1118 max_rank 55 coefficients 7.417e+07 operator_mib 691 inverse_mib 371 row_error 3.1867835987940127e-13 trace_peak None
+t56_rt_big_p56_r0 dofs 14448 threads 1 sec 105.0 net 98.6 peak_mib 1194 max_rank 90 coefficients 7.817e+07 operator_mib 767 inverse_mib 371 row_error 1.6917309319489635e-13 trace_peak None
+t56_rt_big_p56_r1 dofs 14448 threads 1 sec 113.4 net 106.4 peak_mib 1194 max_rank 90 coefficients 7.817e+07 operator_mib 767 inverse_mib 371 row_error 1.6917309319489635e-13 trace_peak None
+t56_rt_big_p56_standard dofs 14448 threads 1 sec 97.8 net 91.3 peak_mib 1109 max_rank 53 coefficients 7.162e+07 operator_mib 682 inverse_mib 371 row_error 8.70590983129148e-13 trace_peak None
+t56_rt_three_big_main_r0 dofs 14462 threads 1 sec 118.6 net 112.3 peak_mib 1396 max_rank 73 coefficients 9.845e+07 operator_mib 921 inverse_mib 434 row_error 2.2622714504300497e-13 trace_peak None
+t56_rt_three_big_main_r1 dofs 14462 threads 1 sec 117.4 net 111.5 peak_mib 1399 max_rank 73 coefficients 9.845e+07 operator_mib 921 inverse_mib 434 row_error 2.2622714504300497e-13 trace_peak None
+t56_rt_three_big_p56_r0 dofs 14462 threads 1 sec 145.1 net 138.7 peak_mib 1593 max_rank 222 coefficients 1.197e+08 operator_mib 1112 inverse_mib 434 row_error 4.1891396773485836e-14 trace_peak None
+t56_rt_three_big_p56_r1 dofs 14462 threads 1 sec 146.1 net 139.6 peak_mib 1594 max_rank 222 coefficients 1.197e+08 operator_mib 1112 inverse_mib 434 row_error 4.1891396773485836e-14 trace_peak None
+tr57_disk dofs 30212 threads 4 sec 229.0 net 229.0 peak_mib 3460 max_rank 147 coefficients 3.228e+08 operator_mib 2508 inverse_mib 1457 row_error None trace_peak [126.56, 3446.6]
+tr57_disk_t1 dofs 30212 threads 1 sec 382.1 net 382.1 peak_mib 2964 max_rank 147 coefficients 3.228e+08 operator_mib 2508 inverse_mib 1457 row_error None trace_peak [235.14, 2964.2]
+tr57_disk_x dofs 30212 threads 4 sec 218.8 net 218.8 peak_mib 3180 max_rank 147 coefficients 3.228e+08 operator_mib 2508 inverse_mib 1457 row_error None trace_peak [120.58, 3144.9]
+tr57_memory dofs 30212 threads 4 sec 216.3 net 216.3 peak_mib 4182 max_rank 147 coefficients 3.228e+08 operator_mib 2508 inverse_mib 1457 row_error None trace_peak [124.51, 4140.8]
+tr57_separate dofs 30212 threads 4 sec 277.1 net 277.1 peak_mib 2827 max_rank 147 coefficients 3.092e+08 operator_mib 2507 inverse_mib 1457 row_error None trace_peak [228.51, 2768.1]
+b57_corrupt_t4_r0 dofs 30212 threads 4 sec 321.7 peak_mib 3194 scratch_mib 1245 targets [2, 1] sampled 2.8e-13 ['Rebuilding TM separately after TM scratch failure (TM block checksum mismatch.).'] ['checksum']
+b57_disk_t4_r0 dofs 30212 threads 4 sec 227.1 peak_mib 3524 scratch_mib 1245 targets [2, 2] sampled 1.0e-13 [] []
+b57_disk_t4_r1 dofs 30212 threads 4 sec 226.3 peak_mib 3275 scratch_mib 1245 targets [2, 2] sampled 2.4e-13 [] []
+b57_full_t4_r0 dofs 30212 threads 4 sec 280.4 peak_mib 2895 scratch_mib 0 targets [1, 1] sampled 3.6e-13 ['Rebuilding TE separately after TM scratch failure ([Errno 28] Injected scratch write failure).'] ['ENOSPC']
+b57_separate_t4_r0 dofs 30212 threads 4 sec 279.0 peak_mib 2932 scratch_mib 0 targets [1, 1] sampled 1.9e-13 [] []
+b57_separate_t4_r1 dofs 30212 threads 4 sec 265.8 peak_mib 2820 scratch_mib 0 targets [1, 1] sampled 1.8e-13 [] []
+all_small_corrupt dofs 3041 threads 4 sec 13.7 peak_mib 325 scratch_mib 62 targets [2, 1] sampled 4.7e-14 ['Rebuilding TM separately after TM scratch failure (TM block checksum mismatch.).'] ['checksum']
+all_small_disk dofs 3041 threads 4 sec 9.6 peak_mib 322 scratch_mib 62 targets [2, 2] sampled 1.4e-13 [] []
+all_small_full dofs 3041 threads 4 sec 13.1 peak_mib 298 scratch_mib 0 targets [1, 1] sampled 1.4e-13 ['Rebuilding TE separately after TM scratch failure ([Errno 28] Injected scratch write failure).'] ['ENOSPC']
+all_small_separate dofs 3041 threads 4 sec 13.3 peak_mib 307 scratch_mib 0 targets [1, 1] sampled 5.6e-14 [] []
+p57_small_disk dofs 3041 threads 4 sec 9.7 peak_mib 318 scratch_mib 62 targets [2, 2] sampled 5.3e-14 [] []
+p57_small_separate dofs 3041 threads 4 sec 12.8 peak_mib 285 scratch_mib 0 targets [1, 1] sampled 8.8e-14 [] []

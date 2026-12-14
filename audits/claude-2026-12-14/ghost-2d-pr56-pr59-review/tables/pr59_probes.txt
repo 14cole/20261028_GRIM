@@ -1,0 +1,165 @@
+adapt_p59        ok | dofs 4190 cpu_compressed [None, None] | 105.7s 400 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 15.4)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+adaptok_p59      ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 32.7s 290 MiB
+     vs dense {'VV': '1.83e-10', 'HH': '1.81e-11'} | sheet_before [5.419405689482703e-12, 6.189951001368966e-17] checked [5.1163880585394166e-14, 6.189951001368966e-17] corrected [12, 0] max_be [5.1163880585394166e-14, 1.1652804067908351e-15]
+adapttiled_p59   ok | dofs 4190 cpu_compressed [None, None] | 62.4s 399 MiB
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.319485104075464e-15, 1.29507858799042e-16] checked [1.319485104075464e-15, 1.29507858799042e-16] corrected [0, 0] max_be [5.295170707731627e-15, 9.785879130508606e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+b4c2_p59         ok | dofs 4190 cpu_compressed [None, None] | 99.1s 397 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 15.2)] retry threads 1 | retry_order []
+     fault calls 2 fired 1 [['hmatrix', 'TE', 4, False], ['hmatrix', 'TE', 4, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.95e-13'} | sheet_before [1.319966209854087e-15, 1.3000723126586426e-16] checked [1.319966209854087e-15, 1.3000723126586426e-16] corrected [0, 0] max_be [5.295179944735869e-15, 9.784745445990966e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+b4c5_p59         ok | dofs 4190 cpu_compressed [None, None] | 251.8s 407 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 36.2)] retry threads 1 | retry_order []
+     fault calls 5 fired 1 [['hmatrix', 'TE', 4, False], ['hmatrix', 'TE', 4, False], ['hmatrix', 'TE', 4, False], ['hmatrix', 'TM', 4, False], ['hmatrix', 'TM', 4, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.95e-13'} | sheet_before [1.319966209854087e-15, 1.3000723126586426e-16] checked [1.319966209854087e-15, 1.3000723126586426e-16] corrected [0, 0] max_be [5.295179944735869e-15, 9.784745445990966e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+b4ok_p59         ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 38.7s 286 MiB
+     vs dense {'VV': '1.83e-10', 'HH': '1.81e-11'} | sheet_before [5.419405689482703e-12, 6.189951001368966e-17] checked [5.1163880585394166e-14, 6.189951001368966e-17] corrected [12, 0] max_be [5.1163880585394166e-14, 1.1652804067908351e-15]
+big_ok_p59       ok | dofs 10923 cpu_hmatrix ['hmatrix', 'hmatrix'] | 67.0s 843 MiB
+     vs dense {'VV': '5.43e+00', 'HH': '4.26e+00'} | sheet_before [2.4925496621577984e-17, 1.9150514274625656e-17] checked [2.4925496621577984e-17, 1.9150514274625656e-17] corrected [0, 0] max_be [2.4925496621577984e-17, 4.246756523784904e-17]
+big_reject_main  ok | dofs 10923 cpu None | 170.0s 4294 MiB
+     failed: [('compressed', 'HMatrixRejected', 47.7)] retry threads None | retry_order ['dense']
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '5.43e+00', 'HH': '4.26e+00'} | sheet_before None checked None corrected None max_be None
+big_reject_p59   ok | dofs 10923 cpu_compressed [None, None] | 331.2s 1665 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 45.7)] retry threads 1 | retry_order ['dense']
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '5.43e+00', 'HH': '4.26e+00'} | sheet_before [5.053404695282632e-17, 3.927621522903586e-17] checked [5.053404695282632e-17, 3.927621522903586e-17] corrected [0, 0] max_be [6.894336562493702e-15, 7.88987092824799e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+dense            ok | dofs 4190 cpu None | 22.7s 692 MiB
+     vs dense {'VV': '0.00e+00', 'HH': '0.00e+00'} | sheet_before None checked None corrected None max_be None
+forced_p59       ERR SheetCorrectionRejected: Sheet correction failed its backward error checks. (injected) Dense override for this mesh at angle batch size 48 is estimate | dofs None None None | 0.0s 237 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+interrupt_p59    ERR KeyboardInterrupt: injected cancel | dofs None None None | 0.0s 284 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+memerr_p59       ERR MemoryError: injected allocation failure | dofs None None None | 0.0s 283 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+mf_p59           ok | dofs 4190 cpu_compressed [None, None, None, None] | 152.8s 403 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 41.2)] retry threads 1 | retry_order []
+     fault calls 3 fired 1 [['hmatrix', 'TE', 12, False], ['hmatrix', 'TM', 12, False], ['hmatrix', 'TE', 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+mfok_p59         ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix', 'hmatrix', 'hmatrix'] | 81.1s 291 MiB
+mftiled_p59      ok | dofs 4190 cpu_compressed [None, None, None, None] | 109.8s 429 MiB
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+nan_main         ERR HMatrixRejected: Nonfinite equilibrated sheet solve residual. Dense override for this mesh at angle batch size 256 is estimated at 1.06 GiB; does not  | dofs None None None | 0.0s 286 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+nan_p59          ERR HMatrixRejected: Nonfinite equilibrated sheet solve residual. Dense override for this mesh at angle batch size 256 is estimated at 1.06 GiB; does not  | dofs None None None | 0.0s 287 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+nocorr_main      ERR HMatrixRejected: Sheet correction failed its backward error checks. Dense override for this mesh at angle batch size 256 is estimated at 1.06 GiB; doe | dofs None None None | 0.0s 286 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+nocorr_p59       ok | dofs 4190 cpu_compressed [None, None] | 192.6s 402 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 15.4)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. Dense ove
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. Dense ove
+ok_main          ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 25.0s 285 MiB
+     vs dense {'VV': '1.83e-10', 'HH': '1.81e-11'} | sheet_before [5.419405689482703e-12, 6.189951001368966e-17] checked [5.1163880585394166e-14, 6.189951001368966e-17] corrected [12, 0] max_be [5.1163880585394166e-14, 1.1652804067908351e-15]
+ok_p59           ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 24.6s 286 MiB
+     vs dense {'VV': '1.83e-10', 'HH': '1.81e-11'} | sheet_before [5.419405689482703e-12, 6.189951001368966e-17] checked [5.1163880585394166e-14, 6.189951001368966e-17] corrected [12, 0] max_be [5.1163880585394166e-14, 1.1652804067908351e-15]
+pair_disk_p59    ok | dofs 4190 cpu_compressed [None, None] | 199.1s 393 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 21.2)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     tmpdir: []
+pair_memory_p59  ok | dofs 4190 cpu_compressed [None, None] | 211.6s 403 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 21.6)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     tmpdir: []
+pairok_disk_p59  ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 17.3s 300 MiB
+     vs dense {'VV': '6.47e-11', 'HH': '6.85e-12'} | sheet_before [5.419664772003293e-12, 6.191092387790451e-17] checked [5.1167397502756e-14, 6.191092387790451e-17] corrected [12, 0] max_be [5.1167397502756e-14, 1.1649483993990762e-15]
+pairok_memory_p59 ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 24.7s 360 MiB
+     vs dense {'VV': '6.47e-11', 'HH': '6.85e-12'} | sheet_before [5.419664772003293e-12, 6.191092387790451e-17] checked [5.1167397502756e-14, 6.191092387790451e-17] corrected [12, 0] max_be [5.1167397502756e-14, 1.1649483993990762e-15]
+ram0.35_p59      ERR MemoryError: Compressed operator exceeded its retained-storage cap: 33678528 bytes required, 33101414 bytes allowed (4190 unknowns, tile 9, 2). | dofs None None None | 0.0s 280 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+ram0.45_p59      ERR MemoryError: Compressed operator exceeded its retained-storage cap: 140738640 bytes required, 140475596 bytes allowed (4190 unknowns, tile 2, 10). | dofs None None None | 0.0s 296 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+ram0.4_p59       ERR MemoryError: Compressed operator exceeded its retained-storage cap: 86833760 bytes required, 86788505 bytes allowed (4190 unknowns, tile 8, 6). | dofs None None None | 0.0s 279 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+ram0.5_p59       ERR MemoryError: Compressed operator exceeded its retained-storage cap: 194306992 bytes required, 194162688 bytes allowed (4190 unknowns, tile 13, 13). | dofs None None None | 0.0s 359 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+ramnone_p59      ok | dofs 4190 cpu None | 14.1s 719 MiB
+     fault calls 0 fired 0 []
+     vs dense {'VV': '5.78e-15', 'HH': '2.68e-15'} | sheet_before None checked None corrected None max_be None
+rejTE_p59        ok | dofs 4190 cpu_compressed [None, None] | 140.4s 392 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 14.7)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+rejTM_p59        ok | dofs 4190 cpu_compressed [None, None] | 141.9s 396 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 27.7)] retry threads 1 | retry_order []
+     fault calls 2 fired 1 [['hmatrix', 'TE', 12, False], ['hmatrix', 'TM', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+reject_main      ERR HMatrixRejected: Sheet correction failed its backward error checks. (injected) Dense override for this mesh at angle batch size 256 is estimated at 1. | dofs None None None | 0.0s 278 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+reject_p59       ok | dofs 4190 cpu_compressed [None, None] | 150.8s 395 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 12.3)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+second_p59       ERR HierarchicalRejected: Sheet correction failed its backward error checks. (injected) Dense override for this mesh at angle batch size 256 is estimated  | dofs None None None | 0.0s 399 MiB
+     fault calls 2 fired 2 [['hmatrix', 'TE', 12, True], ['tiled', None, 12, True]]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+thr2_p59         ok | dofs 4190 cpu_compressed [None, None] | 50.6s 401 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 11.6)] retry threads 2 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.319485104075464e-15, 1.29507858799042e-16] checked [1.319485104075464e-15, 1.29507858799042e-16] corrected [0, 0] max_be [5.295170707731627e-15, 9.785879130508606e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. (injected
+thr2ok_p59       ok | dofs 4190 cpu_hmatrix ['hmatrix', 'hmatrix'] | 22.8s 262 MiB
+     vs dense {'VV': '1.83e-10', 'HH': '1.81e-11'} | sheet_before [5.419405689482703e-12, 6.189951001368966e-17] checked [5.1163880585394166e-14, 6.189951001368966e-17] corrected [12, 0] max_be [5.1163880585394166e-14, 1.1652804067908351e-15]
+tiledref_p59     ok | dofs 4190 cpu_compressed [None, None] | 64.4s 398 MiB
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.319485104075464e-15, 1.29507858799042e-16] checked [1.319485104075464e-15, 1.29507858799042e-16] corrected [0, 0] max_be [5.295170707731627e-15, 9.785879130508606e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: forced by audit harness
+tiledtrace_p59   ok | dofs 4190 cpu_compressed [None, None] | 38.4s 398 MiB
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.319485104075464e-15, 1.29507858799042e-16] checked [1.319485104075464e-15, 1.29507858799042e-16] corrected [0, 0] max_be [5.295170707731627e-15, 9.785879130508606e-15]
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+trace_p59        ok | dofs 4190 cpu_compressed [None, None] | 54.5s 400 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 11.9)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+     W: unclosed file <_io.TextIOWrapper name='/proc/self/statm' mode='r' encoding='utf-8'>
+wrongsign_main   ERR HMatrixRejected: Sheet correction failed its backward error checks. Dense override for this mesh at angle batch size 256 is estimated at 1.06 GiB; doe | dofs None None None | 0.0s 285 MiB
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+wrongsign_p59    ok | dofs 4190 cpu_compressed [None, None] | 174.1s 395 MiB
+     failed: [('compressed', 'SheetCorrectionRejected', 16.2)] retry threads 1 | retry_order []
+     fault calls 1 fired 1 [['hmatrix', 'TE', 12, True]]
+     vs dense {'VV': '1.77e-12', 'HH': '5.94e-13'} | sheet_before [1.3201882735617823e-15, 1.29525950581292e-16] checked [1.3201882735617823e-15, 1.29525950581292e-16] corrected [0, 0] max_be [5.295179931573987e-15, 9.78474982969892e-15]
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. Dense ove
+     W: GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: Sheet correction failed its backward error checks. Dense ove

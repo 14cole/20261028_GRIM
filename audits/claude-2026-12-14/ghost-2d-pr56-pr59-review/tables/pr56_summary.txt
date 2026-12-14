@@ -1,0 +1,15 @@
+geometries 59 paired 52 not paired 7 columns audited 8496
+not paired, identical audit figures: True ['bridge600', 'bridge60', 'c_base', 'c_two', 'sc380', 'sheet40', 'tilted60']
+field        main: worst 1.16e-09 median 3.21e-11 | p56: worst 1.31e-10 median 1.03e-11 | improved 46 worse 6 | worst main case n5_m60, worst p56 case n5_m25_f1.7
+equilibrated main: worst 2.60e-12 median 1.29e-13 | p56: worst 2.04e-12 median 2.77e-14 | improved 52 worse 0 | worst main case n5_m100, worst p56 case n5_m100
+physical     main: worst 1.36e-12 median 1.38e-13 | p56: worst 9.38e-13 median 5.38e-14 | improved 44 worse 8 | worst main case t0.12, worst p56 case t0.1
+field > 1e-10 | main: [('100', '2.5e-10'), ('n5_m100', '1.4e-10'), ('n5_m40', '7.0e-10'), ('n5_m60', '1.2e-09'), ('p3', '1.2e-10'), ('t0.12', '2.5e-10')] | p56: [('n5_m25_f1.7', '1.3e-10')]
+physical > 1e-12 | main: [('t0.12', '1.4e-12')] | p56: []
+equilibrated > 1e-12 | main: [('n5_m100', '2.6e-12')] | p56: [('n5_m100', '2.0e-12')]
+field worse on p56 by >1.5x: [('n5_cw_m25', '2.1e-11 -> 9.4e-11'), ('n5_m25_f1.7', '1.6e-11 -> 1.3e-10'), ('n5_m25_s1', '2.1e-11 -> 9.4e-11')]
+coefficients_total p56/main: median 1.025 min 0.969 max 1.219 (n5_m100)
+operator_bytes     p56/main: median 1.029 min 1.017 max 1.261 (n5_m100)
+far_max_rank       p56/main: median 1.095 min 1.057 max 1.577 (n5_m100)
+inverse_bytes      p56/main: median 1.000 min 1.000 max 1.000 (100)
+seconds            p56/main: median 1.012 min 0.934 max 1.140 (n5_m40)
+peak_mib           p56/main: median 1.008 min 0.998 max 1.043 (n5_m100)
