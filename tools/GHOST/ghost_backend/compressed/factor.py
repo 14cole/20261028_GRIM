@@ -31,6 +31,7 @@ UPGRADED_PRECONDITIONER_TOLERANCE=1e-10
 class CompressedFactor:
     _condition_stall_error = HierarchicalRejected
     _sheet_rejection = HierarchicalRejected
+    _sheet_correction_rejection = HierarchicalRejected
 
     def __init__(self,operator,diagnostics=None,label='compressed system',evidence=None,checkpoint=None,
                  storage_budget_bytes=None, check_precision=True):
@@ -395,8 +396,10 @@ class CompressedFactor:
             np.subtract(self.a.matmul(x), b, out=residual)
             checked, sampled = self.reconstruction_errors(x, b, residual)
             after = float(np.max(checked))
-            if not np.isfinite(after) or after > SOLVE_BACKWARD_ERROR_LIMIT:
-                raise self._sheet_rejection('Sheet correction failed its backward error checks.')
+            if not np.isfinite(after):
+                raise self._sheet_rejection('Nonfinite corrected sheet residual.')
+            if after > SOLVE_BACKWARD_ERROR_LIMIT:
+                raise self._sheet_correction_rejection('Sheet correction failed its backward error checks.')
             if sampled is not None:
                 self.event['max_sampled_backward_error'] = max(
                     self.event['max_sampled_backward_error'], float(np.max(sampled)))

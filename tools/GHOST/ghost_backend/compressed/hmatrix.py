@@ -128,6 +128,10 @@ class HMatrixRejected(HierarchicalRejected):
     pass
 
 
+class SheetCorrectionRejected(HMatrixRejected):
+    """A finite hierarchical sheet solution still missed the bound after correction."""
+
+
 def minimum_unknowns():
     from ghost_backend.execution.options import environment_value
     raw = environment_value('GHOST_HMATRIX_MIN_UNKNOWNS', '').strip()

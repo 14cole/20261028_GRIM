@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock
 import numpy as np
 
-from ghost_backend.compressed.hmatrix import HMatrixOperator, HMatrixRejected
+from ghost_backend.compressed.hmatrix import HMatrixOperator, HMatrixRejected, SheetCorrectionRejected
 from ghost_backend.compressed.hmatrix_factor import HMatrixFactor
 
 
@@ -64,10 +64,11 @@ class CorrectionChecks(unittest.TestCase):
     def test_fail_closed(self):
         r = self.a.matmul(self.x) - self.b
         self.f.factor.apply.side_effect = lambda r, **kw: np.zeros_like(r)
-        with self.assertRaises(HMatrixRejected):
+        with self.assertRaises(SheetCorrectionRejected):
             self.f._sheet_refine(self.x, self.b, r)
-        with self.assertRaises(HMatrixRejected):
+        with self.assertRaises(HMatrixRejected) as invalid:
             self.f._sheet_refine(self.x, self.b, r*np.nan)
+        self.assertNotIsInstance(invalid.exception, SheetCorrectionRejected)
 
     def test_bad_sample_on_corrected_solution(self):
         r = self.a.matmul(self.x) - self.b

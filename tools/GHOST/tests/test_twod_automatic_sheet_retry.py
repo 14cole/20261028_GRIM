@@ -1,0 +1,93 @@
+"""Automatic retries one rejected hierarchical correction under fresh tile admission."""
+import os
+import unittest
+from unittest.mock import patch
+
+from ghost_backend.compressed import runtime
+from ghost_backend.compressed.hmatrix import HMatrixRejected, SheetCorrectionRejected
+from ghost_backend.compressed.hmatrix_factor import HMatrixFactor
+from ghost_backend.execution.options import automatic_options, execution_scope, sheet_tile_retry
+from ghost_backend.execution.selection import batch_selection_scope
+from ghost_backend.twod.solver import solve_monostatic_rcs_2d
+from scripts.benchmark_twod_asymmetric import geometry
+
+
+def solve(mode='automatic', threads=1):
+    snapshot, directory, frequency, units = geometry('sheet40')
+    for segment in snapshot['segments']:
+        segment['properties'][1] = '24' if segment['seg_type'] == '1' else '12'
+    settings = dict(automatic_options(), mesh_strategy='global', factorization=mode,
+                    assembly_threads=threads, blas_threads=1, angle_batch_size=2, rhs_compression='off')
+    # Simulate a scheduled compressed-only reservation without depending on host RAM.
+    plan = dict(requested='adaptive', selected='compressed', retry_order=[])
+    with execution_scope(settings, limit_blas=True), batch_selection_scope(plan):
+        return solve_monostatic_rcs_2d(snapshot, [frequency], [10., 40., 70., 100.],
+                                        geometry_units=units, material_base_dir=directory)
+
+
+class SheetRetry(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='1',
+                         GHOST_HMATRIX_SHEET_PAIR='separate')
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_replay_after_accepted_angles(self):
+        with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='0'):
+            reference = solve('compressed')
+        failure = SheetCorrectionRejected('injected correction rejection')
+        original = HMatrixFactor._sheet_refine
+        calls = []
+
+        def reject_second(factor, x, b, residual):
+            calls.append(len(b))
+            if len(calls) == 2:
+                raise failure
+            return original(factor, x, b, residual)
+
+        with patch.object(HMatrixFactor, '_sheet_refine', reject_second), \
+                patch.object(runtime, 'admit_tile_fallback', wraps=runtime.admit_tile_fallback) as admit, \
+                self.assertWarnsRegex(RuntimeWarning, 'tiled compression'):
+            result = solve(threads='auto')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(admit.call_count, 2)
+        self.assertEqual(result['samples'], reference['samples'])
+        metadata = result['metadata']
+        self.assertTrue(metadata['quality_gate']['passed'])
+        self.assertEqual(metadata['linear_backend'], 'cpu_compressed')
+        failures = metadata['backend_selection']['failed_attempts']
+        self.assertEqual([v['error'] for v in failures], ['SheetCorrectionRejected'])
+        self.assertEqual(metadata['backend_selection']['sheet_tile_retry']['assembly_threads'], 1)
+        self.assertIsNone(sheet_tile_retry.get())
+
+    def test_no_replay_for_other_errors_or_explicit_compression(self):
+        for mode, error in [('compressed', SheetCorrectionRejected), ('automatic', HMatrixRejected),
+                            ('automatic', InterruptedError)]:
+            with self.subTest(mode=mode, error=error), \
+                    patch.object(HMatrixFactor, '_sheet_refine', side_effect=error('injected')), \
+                    patch.object(runtime, 'admit_tile_fallback') as admit:
+                with self.assertRaises(error):
+                    solve(mode)
+                admit.assert_not_called()
+                self.assertIsNone(sheet_tile_retry.get())
+
+    def test_tiled_rejection_cannot_loop(self):
+        from ghost_backend.compressed.factor import CompressedFactor
+        from ghost_backend.linalg.hierarchical import HierarchicalRejected
+        with patch.object(HMatrixFactor, '_sheet_refine', side_effect=SheetCorrectionRejected('bad fit')), \
+                patch.object(CompressedFactor, '_sheet_refine', side_effect=HierarchicalRejected('tiles rejected')) as tiled, \
+                self.assertWarnsRegex(RuntimeWarning, 'tiled compression'):
+            with self.assertRaisesRegex(HierarchicalRejected, 'tiles rejected'):
+                solve()
+        tiled.assert_called_once()
+        self.assertIsNone(sheet_tile_retry.get())
+
+    def test_refused_admission_never_allocates_tiles(self):
+        with patch.object(HMatrixFactor, '_sheet_refine', side_effect=SheetCorrectionRejected('injected')), \
+                patch.object(runtime, 'admit_tile_fallback', side_effect=MemoryError('denied')) as admit, \
+                patch('ghost_backend.compressed.operator.StreamedOperator.__init__') as allocate:
+            with self.assertRaisesRegex(MemoryError, 'denied'):
+                solve()
+        admit.assert_called_once()
+        allocate.assert_not_called()
+        self.assertIsNone(sheet_tile_retry.get())
