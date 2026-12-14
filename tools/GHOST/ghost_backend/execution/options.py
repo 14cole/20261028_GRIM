@@ -809,7 +809,10 @@ def configured_execution(function):
                         from ghost_backend.compressed.hmatrix import SheetCorrectionRejected
                         if isinstance(exc, SheetCorrectionRejected):
                             reason = 'HMatrixRejected: ' + str(exc)
-                            attempts.insert(index+1, ('compressed', reason))
+                            # Keep all remaining admitted candidates (including
+                            # dense LU) ahead of the more expensive tile replay.
+                            # Never add an unpriced dense attempt or repeat it.
+                            attempts.append(('compressed', reason))
                     if index == len(attempts)-1:
                         raise
                     failures.append(dict(backend=mode,error=type(exc).__name__,message=str(exc),

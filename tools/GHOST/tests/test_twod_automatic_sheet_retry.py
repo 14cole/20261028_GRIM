@@ -12,14 +12,14 @@ from ghost_backend.twod.solver import solve_monostatic_rcs_2d
 from scripts.benchmark_twod_asymmetric import geometry
 
 
-def solve(mode='automatic', threads=1):
+def solve(mode='automatic', threads=1, *, selected='compressed', retry_order=()):
     snapshot, directory, frequency, units = geometry('sheet40')
     for segment in snapshot['segments']:
         segment['properties'][1] = '24' if segment['seg_type'] == '1' else '12'
     settings = dict(automatic_options(), mesh_strategy='global', factorization=mode,
                     assembly_threads=threads, blas_threads=1, angle_batch_size=2, rhs_compression='off')
-    # Simulate a scheduled compressed-only reservation without depending on host RAM.
-    plan = dict(requested='adaptive', selected='compressed', retry_order=[])
+    # Use the scheduled order independently of host RAM.
+    plan = dict(requested='adaptive', selected=selected, retry_order=list(retry_order))
     with execution_scope(settings, limit_blas=True), batch_selection_scope(plan):
         return solve_monostatic_rcs_2d(snapshot, [frequency], [10., 40., 70., 100.],
                                         geometry_units=units, material_base_dir=directory)
@@ -59,6 +59,54 @@ class SheetRetry(unittest.TestCase):
         self.assertEqual([v['error'] for v in failures], ['SheetCorrectionRejected'])
         self.assertEqual(metadata['backend_selection']['sheet_tile_retry']['assembly_threads'], 1)
         self.assertIsNone(sheet_tile_retry.get())
+
+    def test_admitted_dense_precedes_tile_replay(self):
+        reference = solve('dense')
+        with patch.object(HMatrixFactor, '_sheet_refine', side_effect=SheetCorrectionRejected('bad fit')), \
+                patch.object(runtime, 'admit_tile_fallback') as admit:
+            result = solve(threads='auto', retry_order=('dense',))
+        admit.assert_not_called()
+        actual = result['samples']
+        expected = reference['samples']
+        self.assertEqual(len(actual), len(expected))
+        for a, b in zip(actual, expected):
+            self.assertEqual(a['polarization'], b['polarization'])
+            self.assertEqual(a['theta_inc_deg'], b['theta_inc_deg'])
+            for component in ('rcs_amp_real', 'rcs_amp_imag'):
+                self.assertAlmostEqual(a[component], b[component], delta=1e-12 * max(1., abs(b[component])))
+        self.assertTrue(result['metadata']['quality_gate']['passed'])
+        selection = result['metadata']['backend_selection']
+        self.assertEqual(selection['selected'], 'dense')
+        self.assertEqual([v['error'] for v in selection['failed_attempts']], ['SheetCorrectionRejected'])
+        self.assertNotIn('sheet_tile_retry', selection)
+        self.assertIsNone(sheet_tile_retry.get())
+
+    def test_denied_dense_allows_one_tile_replay_in_either_order(self):
+        from contextlib import contextmanager
+        from ghost_backend.execution import policy
+        original = policy.layer_lu_attempt
+        dense_attempts = []
+
+        @contextmanager
+        def deny_dense(selection, mode):
+            if mode == 'dense':
+                dense_attempts.append(mode)
+                raise MemoryError('dense no longer fits')
+            with original(selection, mode):
+                yield
+
+        for first, second in [('compressed', 'dense'), ('dense', 'compressed')]:
+            dense_attempts.clear()
+            with self.subTest(first=first), patch.object(policy, 'layer_lu_attempt', deny_dense), \
+                    patch.object(HMatrixFactor, '_sheet_refine', side_effect=SheetCorrectionRejected('bad fit')), \
+                    self.assertWarnsRegex(RuntimeWarning, 'tiled compression'):
+                result = solve(selected=first, retry_order=(second,))
+            self.assertEqual(dense_attempts, ['dense'])
+            selection = result['metadata']['backend_selection']
+            self.assertEqual([v['backend'] for v in selection['failed_attempts']], [first, second])
+            self.assertEqual(selection['sheet_tile_retry']['assembly_threads'], 1)
+            self.assertTrue(result['metadata']['quality_gate']['passed'])
+            self.assertIsNone(sheet_tile_retry.get())
 
     def test_no_replay_for_other_errors_or_explicit_compression(self):
         for mode, error in [('compressed', SheetCorrectionRejected), ('automatic', HMatrixRejected),

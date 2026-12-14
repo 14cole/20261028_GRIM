@@ -485,8 +485,12 @@ also receive the equilibrated check. Failed reconstructions use the
 existing direct retry. Condition probes keep their existing rules.
 
 When a finite hierarchical sheet correction still exceeds the backward-error
-limit, Automatic can restart the request once. It assembles each sheet
-polarization independently with tiles, checks live memory before allocating
+limit, Automatic keeps the planner's admitted retry order. If dense LU is
+admitted and untried, it runs first. When dense LU is unavailable or fails
+with a retryable error, Automatic can replay the entire request once with
+checked tiles, including frequencies and angles already computed. Dense LU
+is never added outside the planner's reservation or retried twice. The tile
+path assembles each sheet polarization independently, checks live memory before allocating
 tile workers, and applies the same correction and acceptance tests. Automatic
 worker sizing uses one assembly worker on this retry to reserve storage for the
 inverse. Explicit worker counts remain in force. The retry can cost more time
