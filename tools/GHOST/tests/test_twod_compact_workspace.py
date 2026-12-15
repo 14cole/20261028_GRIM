@@ -33,6 +33,16 @@ class GeometryWorkspace(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.validate(mesh_of([(1, 0), (2, 1), (3, 2)], 4))
 
+    def test_node_ids_cannot_wrap_in_either_incidence_layout(self):
+        edges = [(0, 1), (1, 2)]
+        # The isolated fourth node selects the variable-width lookup.
+        for count in (3, 4):
+            plan = AssemblyGeometry(mesh_of(edges, count))
+            for bad in ([-1], [1, -count], np.array([0, -1, 2])[::-1], [count]):
+                with self.subTest(count=count, ids=bad), self.assertRaises(IndexError):
+                    plan.elements_touching([], [0], bad)
+            np.testing.assert_array_equal(plan.elements_touching([2]), [False, True])
+
     def test_query_covers_isolated_nodes_branches_and_higher_order(self):
         for edges,n in [([], 0), ([], 2), ([(0, 1), (1, 2), (2, 0)], 4),
                         ([(0, 1, 3), (1, 2, 4), (2, 0, 5)], 6),

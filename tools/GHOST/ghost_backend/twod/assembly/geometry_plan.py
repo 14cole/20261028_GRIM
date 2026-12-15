@@ -56,6 +56,9 @@ class AssemblyGeometry:
             ids = np.asarray(ids, dtype=np.int64)
             if not len(ids):
                 continue
+            # Negative IDs would wrap to a different node when indexing the table.
+            if ids.min() < 0:
+                raise IndexError('Node IDs must be nonnegative.')
             if starts is None:
                 for neighbors in elements:
                     mask[neighbors[ids]] = True
