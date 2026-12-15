@@ -1,0 +1,477 @@
+base_lossless4_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f0.3_n256__standard.npz step=90 mat=4,0,1,0 f=0.3 n=256
+base_lossless4_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f0.3_n256__absorbing.npz step=90 mat=4,0,1,0 f=0.3 n=256
+base_lossless4_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless4_f0.3_n256__flip_both.npz step=90 mat=4,0,1,0 f=0.3 n=256
+base_lossless4_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f0.3_n256__flip_core.npz step=90 mat=4,0,1,0 f=0.3 n=256
+base_lossless4_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f0.3_n256__flip_outer.npz step=90 mat=4,0,1,0 f=0.3 n=256
+base_lossless4_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f0.3_n1024__standard.npz step=90 mat=4,0,1,0 f=0.3 n=1024
+base_lossless4_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f0.3_n1024__absorbing.npz step=90 mat=4,0,1,0 f=0.3 n=1024
+base_lossless4_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f0.3_n1024__flip_core.npz step=90 mat=4,0,1,0 f=0.3 n=1024
+base_lossless4_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f0.3_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=0.3 n=1024
+base_lossless4_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f1_n256__standard.npz step=90 mat=4,0,1,0 f=1 n=256
+base_lossless4_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f1_n256__absorbing.npz step=90 mat=4,0,1,0 f=1 n=256
+base_lossless4_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless4_f1_n256__flip_both.npz step=90 mat=4,0,1,0 f=1 n=256
+base_lossless4_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f1_n256__flip_core.npz step=90 mat=4,0,1,0 f=1 n=256
+base_lossless4_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f1_n256__flip_outer.npz step=90 mat=4,0,1,0 f=1 n=256
+base_lossless4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f1_n1024__standard.npz step=90 mat=4,0,1,0 f=1 n=1024
+base_lossless4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f1_n1024__absorbing.npz step=90 mat=4,0,1,0 f=1 n=1024
+base_lossless4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f1_n1024__flip_core.npz step=90 mat=4,0,1,0 f=1 n=1024
+base_lossless4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f1_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=1 n=1024
+base_lossless4_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f3_n256__standard.npz step=90 mat=4,0,1,0 f=3 n=256
+base_lossless4_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f3_n256__absorbing.npz step=90 mat=4,0,1,0 f=3 n=256
+base_lossless4_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless4_f3_n256__flip_both.npz step=90 mat=4,0,1,0 f=3 n=256
+base_lossless4_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f3_n256__flip_core.npz step=90 mat=4,0,1,0 f=3 n=256
+base_lossless4_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f3_n256__flip_outer.npz step=90 mat=4,0,1,0 f=3 n=256
+base_lossless4_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless4_f3_n1024__standard.npz step=90 mat=4,0,1,0 f=3 n=1024
+base_lossless4_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless4_f3_n1024__absorbing.npz step=90 mat=4,0,1,0 f=3 n=1024
+base_lossless4_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless4_f3_n1024__flip_core.npz step=90 mat=4,0,1,0 f=3 n=1024
+base_lossless4_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless4_f3_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=3 n=1024
+base_lossless9m_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f0.3_n256__standard.npz step=90 mat=9,0,2.5,0 f=0.3 n=256
+base_lossless9m_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f0.3_n256__absorbing.npz step=90 mat=9,0,2.5,0 f=0.3 n=256
+base_lossless9m_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless9m_f0.3_n256__flip_both.npz step=90 mat=9,0,2.5,0 f=0.3 n=256
+base_lossless9m_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f0.3_n256__flip_core.npz step=90 mat=9,0,2.5,0 f=0.3 n=256
+base_lossless9m_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f0.3_n256__flip_outer.npz step=90 mat=9,0,2.5,0 f=0.3 n=256
+base_lossless9m_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f0.3_n1024__standard.npz step=90 mat=9,0,2.5,0 f=0.3 n=1024
+base_lossless9m_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f0.3_n1024__absorbing.npz step=90 mat=9,0,2.5,0 f=0.3 n=1024
+base_lossless9m_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f0.3_n1024__flip_core.npz step=90 mat=9,0,2.5,0 f=0.3 n=1024
+base_lossless9m_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f0.3_n1024__flip_outer.npz step=90 mat=9,0,2.5,0 f=0.3 n=1024
+base_lossless9m_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f1_n256__standard.npz step=90 mat=9,0,2.5,0 f=1 n=256
+base_lossless9m_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f1_n256__absorbing.npz step=90 mat=9,0,2.5,0 f=1 n=256
+base_lossless9m_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless9m_f1_n256__flip_both.npz step=90 mat=9,0,2.5,0 f=1 n=256
+base_lossless9m_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f1_n256__flip_core.npz step=90 mat=9,0,2.5,0 f=1 n=256
+base_lossless9m_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f1_n256__flip_outer.npz step=90 mat=9,0,2.5,0 f=1 n=256
+base_lossless9m_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f1_n1024__standard.npz step=90 mat=9,0,2.5,0 f=1 n=1024
+base_lossless9m_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f1_n1024__absorbing.npz step=90 mat=9,0,2.5,0 f=1 n=1024
+base_lossless9m_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f1_n1024__flip_core.npz step=90 mat=9,0,2.5,0 f=1 n=1024
+base_lossless9m_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f1_n1024__flip_outer.npz step=90 mat=9,0,2.5,0 f=1 n=1024
+base_lossless9m_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f3_n256__standard.npz step=90 mat=9,0,2.5,0 f=3 n=256
+base_lossless9m_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f3_n256__absorbing.npz step=90 mat=9,0,2.5,0 f=3 n=256
+base_lossless9m_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_lossless9m_f3_n256__flip_both.npz step=90 mat=9,0,2.5,0 f=3 n=256
+base_lossless9m_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f3_n256__flip_core.npz step=90 mat=9,0,2.5,0 f=3 n=256
+base_lossless9m_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f3_n256__flip_outer.npz step=90 mat=9,0,2.5,0 f=3 n=256
+base_lossless9m_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_lossless9m_f3_n1024__standard.npz step=90 mat=9,0,2.5,0 f=3 n=1024
+base_lossless9m_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_lossless9m_f3_n1024__absorbing.npz step=90 mat=9,0,2.5,0 f=3 n=1024
+base_lossless9m_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_lossless9m_f3_n1024__flip_core.npz step=90 mat=9,0,2.5,0 f=3 n=1024
+base_lossless9m_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_lossless9m_f3_n1024__flip_outer.npz step=90 mat=9,0,2.5,0 f=3 n=1024
+base_weak1e-4_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f0.3_n256__standard.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=256
+base_weak1e-4_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f0.3_n256__absorbing.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=256
+base_weak1e-4_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak1e-4_f0.3_n256__flip_both.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=256
+base_weak1e-4_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f0.3_n256__flip_core.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=256
+base_weak1e-4_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f0.3_n256__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=256
+base_weak1e-4_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f0.3_n1024__standard.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=1024
+base_weak1e-4_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f0.3_n1024__absorbing.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=1024
+base_weak1e-4_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f0.3_n1024__flip_core.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=1024
+base_weak1e-4_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f0.3_n1024__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=0.3 n=1024
+base_weak1e-4_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f1_n256__standard.npz step=90 mat=4,-0.0001,1,0 f=1 n=256
+base_weak1e-4_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f1_n256__absorbing.npz step=90 mat=4,-0.0001,1,0 f=1 n=256
+base_weak1e-4_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak1e-4_f1_n256__flip_both.npz step=90 mat=4,-0.0001,1,0 f=1 n=256
+base_weak1e-4_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f1_n256__flip_core.npz step=90 mat=4,-0.0001,1,0 f=1 n=256
+base_weak1e-4_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f1_n256__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=1 n=256
+base_weak1e-4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f1_n1024__standard.npz step=90 mat=4,-0.0001,1,0 f=1 n=1024
+base_weak1e-4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f1_n1024__absorbing.npz step=90 mat=4,-0.0001,1,0 f=1 n=1024
+base_weak1e-4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f1_n1024__flip_core.npz step=90 mat=4,-0.0001,1,0 f=1 n=1024
+base_weak1e-4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f1_n1024__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=1 n=1024
+base_weak1e-4_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f3_n256__standard.npz step=90 mat=4,-0.0001,1,0 f=3 n=256
+base_weak1e-4_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f3_n256__absorbing.npz step=90 mat=4,-0.0001,1,0 f=3 n=256
+base_weak1e-4_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak1e-4_f3_n256__flip_both.npz step=90 mat=4,-0.0001,1,0 f=3 n=256
+base_weak1e-4_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f3_n256__flip_core.npz step=90 mat=4,-0.0001,1,0 f=3 n=256
+base_weak1e-4_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f3_n256__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=3 n=256
+base_weak1e-4_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak1e-4_f3_n1024__standard.npz step=90 mat=4,-0.0001,1,0 f=3 n=1024
+base_weak1e-4_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak1e-4_f3_n1024__absorbing.npz step=90 mat=4,-0.0001,1,0 f=3 n=1024
+base_weak1e-4_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak1e-4_f3_n1024__flip_core.npz step=90 mat=4,-0.0001,1,0 f=3 n=1024
+base_weak1e-4_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak1e-4_f3_n1024__flip_outer.npz step=90 mat=4,-0.0001,1,0 f=3 n=1024
+base_weak0.1_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f0.3_n256__standard.npz step=90 mat=4,-0.1,1,0 f=0.3 n=256
+base_weak0.1_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f0.3_n256__absorbing.npz step=90 mat=4,-0.1,1,0 f=0.3 n=256
+base_weak0.1_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.1_f0.3_n256__flip_both.npz step=90 mat=4,-0.1,1,0 f=0.3 n=256
+base_weak0.1_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f0.3_n256__flip_core.npz step=90 mat=4,-0.1,1,0 f=0.3 n=256
+base_weak0.1_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f0.3_n256__flip_outer.npz step=90 mat=4,-0.1,1,0 f=0.3 n=256
+base_weak0.1_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f0.3_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=0.3 n=1024
+base_weak0.1_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f0.3_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=0.3 n=1024
+base_weak0.1_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f0.3_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=0.3 n=1024
+base_weak0.1_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f0.3_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=0.3 n=1024
+base_weak0.1_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f1_n256__standard.npz step=90 mat=4,-0.1,1,0 f=1 n=256
+base_weak0.1_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f1_n256__absorbing.npz step=90 mat=4,-0.1,1,0 f=1 n=256
+base_weak0.1_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.1_f1_n256__flip_both.npz step=90 mat=4,-0.1,1,0 f=1 n=256
+base_weak0.1_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f1_n256__flip_core.npz step=90 mat=4,-0.1,1,0 f=1 n=256
+base_weak0.1_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f1_n256__flip_outer.npz step=90 mat=4,-0.1,1,0 f=1 n=256
+base_weak0.1_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f1_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=1 n=1024
+base_weak0.1_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f1_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=1 n=1024
+base_weak0.1_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f1_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=1 n=1024
+base_weak0.1_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f1_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=1 n=1024
+base_weak0.1_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f3_n256__standard.npz step=90 mat=4,-0.1,1,0 f=3 n=256
+base_weak0.1_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f3_n256__absorbing.npz step=90 mat=4,-0.1,1,0 f=3 n=256
+base_weak0.1_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.1_f3_n256__flip_both.npz step=90 mat=4,-0.1,1,0 f=3 n=256
+base_weak0.1_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f3_n256__flip_core.npz step=90 mat=4,-0.1,1,0 f=3 n=256
+base_weak0.1_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f3_n256__flip_outer.npz step=90 mat=4,-0.1,1,0 f=3 n=256
+base_weak0.1_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.1_f3_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=3 n=1024
+base_weak0.1_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.1_f3_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=3 n=1024
+base_weak0.1_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.1_f3_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=3 n=1024
+base_weak0.1_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.1_f3_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=3 n=1024
+base_weak0.5_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f0.3_n256__standard.npz step=90 mat=4,-0.5,1,0 f=0.3 n=256
+base_weak0.5_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f0.3_n256__absorbing.npz step=90 mat=4,-0.5,1,0 f=0.3 n=256
+base_weak0.5_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.5_f0.3_n256__flip_both.npz step=90 mat=4,-0.5,1,0 f=0.3 n=256
+base_weak0.5_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f0.3_n256__flip_core.npz step=90 mat=4,-0.5,1,0 f=0.3 n=256
+base_weak0.5_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f0.3_n256__flip_outer.npz step=90 mat=4,-0.5,1,0 f=0.3 n=256
+base_weak0.5_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f0.3_n1024__standard.npz step=90 mat=4,-0.5,1,0 f=0.3 n=1024
+base_weak0.5_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f0.3_n1024__absorbing.npz step=90 mat=4,-0.5,1,0 f=0.3 n=1024
+base_weak0.5_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f0.3_n1024__flip_core.npz step=90 mat=4,-0.5,1,0 f=0.3 n=1024
+base_weak0.5_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f0.3_n1024__flip_outer.npz step=90 mat=4,-0.5,1,0 f=0.3 n=1024
+base_weak0.5_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f1_n256__standard.npz step=90 mat=4,-0.5,1,0 f=1 n=256
+base_weak0.5_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f1_n256__absorbing.npz step=90 mat=4,-0.5,1,0 f=1 n=256
+base_weak0.5_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.5_f1_n256__flip_both.npz step=90 mat=4,-0.5,1,0 f=1 n=256
+base_weak0.5_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f1_n256__flip_core.npz step=90 mat=4,-0.5,1,0 f=1 n=256
+base_weak0.5_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f1_n256__flip_outer.npz step=90 mat=4,-0.5,1,0 f=1 n=256
+base_weak0.5_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f1_n1024__standard.npz step=90 mat=4,-0.5,1,0 f=1 n=1024
+base_weak0.5_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f1_n1024__absorbing.npz step=90 mat=4,-0.5,1,0 f=1 n=1024
+base_weak0.5_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f1_n1024__flip_core.npz step=90 mat=4,-0.5,1,0 f=1 n=1024
+base_weak0.5_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f1_n1024__flip_outer.npz step=90 mat=4,-0.5,1,0 f=1 n=1024
+base_weak0.5_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f3_n256__standard.npz step=90 mat=4,-0.5,1,0 f=3 n=256
+base_weak0.5_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f3_n256__absorbing.npz step=90 mat=4,-0.5,1,0 f=3 n=256
+base_weak0.5_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_weak0.5_f3_n256__flip_both.npz step=90 mat=4,-0.5,1,0 f=3 n=256
+base_weak0.5_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f3_n256__flip_core.npz step=90 mat=4,-0.5,1,0 f=3 n=256
+base_weak0.5_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f3_n256__flip_outer.npz step=90 mat=4,-0.5,1,0 f=3 n=256
+base_weak0.5_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_weak0.5_f3_n1024__standard.npz step=90 mat=4,-0.5,1,0 f=3 n=1024
+base_weak0.5_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_weak0.5_f3_n1024__absorbing.npz step=90 mat=4,-0.5,1,0 f=3 n=1024
+base_weak0.5_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_weak0.5_f3_n1024__flip_core.npz step=90 mat=4,-0.5,1,0 f=3 n=1024
+base_weak0.5_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_weak0.5_f3_n1024__flip_outer.npz step=90 mat=4,-0.5,1,0 f=3 n=1024
+base_below1.2_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f0.3_n256__standard.npz step=90 mat=4,-1.2,1,0 f=0.3 n=256
+base_below1.2_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f0.3_n256__absorbing.npz step=90 mat=4,-1.2,1,0 f=0.3 n=256
+base_below1.2_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_below1.2_f0.3_n256__flip_both.npz step=90 mat=4,-1.2,1,0 f=0.3 n=256
+base_below1.2_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f0.3_n256__flip_core.npz step=90 mat=4,-1.2,1,0 f=0.3 n=256
+base_below1.2_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f0.3_n256__flip_outer.npz step=90 mat=4,-1.2,1,0 f=0.3 n=256
+base_below1.2_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f0.3_n1024__standard.npz step=90 mat=4,-1.2,1,0 f=0.3 n=1024
+base_below1.2_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f0.3_n1024__absorbing.npz step=90 mat=4,-1.2,1,0 f=0.3 n=1024
+base_below1.2_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f0.3_n1024__flip_core.npz step=90 mat=4,-1.2,1,0 f=0.3 n=1024
+base_below1.2_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f0.3_n1024__flip_outer.npz step=90 mat=4,-1.2,1,0 f=0.3 n=1024
+base_below1.2_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f1_n256__standard.npz step=90 mat=4,-1.2,1,0 f=1 n=256
+base_below1.2_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f1_n256__absorbing.npz step=90 mat=4,-1.2,1,0 f=1 n=256
+base_below1.2_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_below1.2_f1_n256__flip_both.npz step=90 mat=4,-1.2,1,0 f=1 n=256
+base_below1.2_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f1_n256__flip_core.npz step=90 mat=4,-1.2,1,0 f=1 n=256
+base_below1.2_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f1_n256__flip_outer.npz step=90 mat=4,-1.2,1,0 f=1 n=256
+base_below1.2_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f1_n1024__standard.npz step=90 mat=4,-1.2,1,0 f=1 n=1024
+base_below1.2_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f1_n1024__absorbing.npz step=90 mat=4,-1.2,1,0 f=1 n=1024
+base_below1.2_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f1_n1024__flip_core.npz step=90 mat=4,-1.2,1,0 f=1 n=1024
+base_below1.2_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f1_n1024__flip_outer.npz step=90 mat=4,-1.2,1,0 f=1 n=1024
+base_below1.2_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f3_n256__standard.npz step=90 mat=4,-1.2,1,0 f=3 n=256
+base_below1.2_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f3_n256__absorbing.npz step=90 mat=4,-1.2,1,0 f=3 n=256
+base_below1.2_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_below1.2_f3_n256__flip_both.npz step=90 mat=4,-1.2,1,0 f=3 n=256
+base_below1.2_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f3_n256__flip_core.npz step=90 mat=4,-1.2,1,0 f=3 n=256
+base_below1.2_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f3_n256__flip_outer.npz step=90 mat=4,-1.2,1,0 f=3 n=256
+base_below1.2_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_below1.2_f3_n1024__standard.npz step=90 mat=4,-1.2,1,0 f=3 n=1024
+base_below1.2_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_below1.2_f3_n1024__absorbing.npz step=90 mat=4,-1.2,1,0 f=3 n=1024
+base_below1.2_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_below1.2_f3_n1024__flip_core.npz step=90 mat=4,-1.2,1,0 f=3 n=1024
+base_below1.2_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_below1.2_f3_n1024__flip_outer.npz step=90 mat=4,-1.2,1,0 f=3 n=1024
+base_above1.31_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f0.3_n256__standard.npz step=90 mat=4,-1.31,1,0 f=0.3 n=256
+base_above1.31_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f0.3_n256__absorbing.npz step=90 mat=4,-1.31,1,0 f=0.3 n=256
+base_above1.31_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.31_f0.3_n256__flip_both.npz step=90 mat=4,-1.31,1,0 f=0.3 n=256
+base_above1.31_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f0.3_n256__flip_core.npz step=90 mat=4,-1.31,1,0 f=0.3 n=256
+base_above1.31_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f0.3_n256__flip_outer.npz step=90 mat=4,-1.31,1,0 f=0.3 n=256
+base_above1.31_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f0.3_n1024__standard.npz step=90 mat=4,-1.31,1,0 f=0.3 n=1024
+base_above1.31_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f0.3_n1024__absorbing.npz step=90 mat=4,-1.31,1,0 f=0.3 n=1024
+base_above1.31_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f0.3_n1024__flip_core.npz step=90 mat=4,-1.31,1,0 f=0.3 n=1024
+base_above1.31_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f0.3_n1024__flip_outer.npz step=90 mat=4,-1.31,1,0 f=0.3 n=1024
+base_above1.31_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f1_n256__standard.npz step=90 mat=4,-1.31,1,0 f=1 n=256
+base_above1.31_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f1_n256__absorbing.npz step=90 mat=4,-1.31,1,0 f=1 n=256
+base_above1.31_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.31_f1_n256__flip_both.npz step=90 mat=4,-1.31,1,0 f=1 n=256
+base_above1.31_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f1_n256__flip_core.npz step=90 mat=4,-1.31,1,0 f=1 n=256
+base_above1.31_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f1_n256__flip_outer.npz step=90 mat=4,-1.31,1,0 f=1 n=256
+base_above1.31_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f1_n1024__standard.npz step=90 mat=4,-1.31,1,0 f=1 n=1024
+base_above1.31_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f1_n1024__absorbing.npz step=90 mat=4,-1.31,1,0 f=1 n=1024
+base_above1.31_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f1_n1024__flip_core.npz step=90 mat=4,-1.31,1,0 f=1 n=1024
+base_above1.31_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f1_n1024__flip_outer.npz step=90 mat=4,-1.31,1,0 f=1 n=1024
+base_above1.31_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f3_n256__standard.npz step=90 mat=4,-1.31,1,0 f=3 n=256
+base_above1.31_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f3_n256__absorbing.npz step=90 mat=4,-1.31,1,0 f=3 n=256
+base_above1.31_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.31_f3_n256__flip_both.npz step=90 mat=4,-1.31,1,0 f=3 n=256
+base_above1.31_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f3_n256__flip_core.npz step=90 mat=4,-1.31,1,0 f=3 n=256
+base_above1.31_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f3_n256__flip_outer.npz step=90 mat=4,-1.31,1,0 f=3 n=256
+base_above1.31_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.31_f3_n1024__standard.npz step=90 mat=4,-1.31,1,0 f=3 n=1024
+base_above1.31_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.31_f3_n1024__absorbing.npz step=90 mat=4,-1.31,1,0 f=3 n=1024
+base_above1.31_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.31_f3_n1024__flip_core.npz step=90 mat=4,-1.31,1,0 f=3 n=1024
+base_above1.31_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.31_f3_n1024__flip_outer.npz step=90 mat=4,-1.31,1,0 f=3 n=1024
+base_above1.4_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f0.3_n256__standard.npz step=90 mat=4,-1.4,1,0 f=0.3 n=256
+base_above1.4_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f0.3_n256__absorbing.npz step=90 mat=4,-1.4,1,0 f=0.3 n=256
+base_above1.4_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.4_f0.3_n256__flip_both.npz step=90 mat=4,-1.4,1,0 f=0.3 n=256
+base_above1.4_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f0.3_n256__flip_core.npz step=90 mat=4,-1.4,1,0 f=0.3 n=256
+base_above1.4_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f0.3_n256__flip_outer.npz step=90 mat=4,-1.4,1,0 f=0.3 n=256
+base_above1.4_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f0.3_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=0.3 n=1024
+base_above1.4_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f0.3_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=0.3 n=1024
+base_above1.4_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f0.3_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=0.3 n=1024
+base_above1.4_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f0.3_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=0.3 n=1024
+base_above1.4_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f1_n256__standard.npz step=90 mat=4,-1.4,1,0 f=1 n=256
+base_above1.4_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f1_n256__absorbing.npz step=90 mat=4,-1.4,1,0 f=1 n=256
+base_above1.4_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.4_f1_n256__flip_both.npz step=90 mat=4,-1.4,1,0 f=1 n=256
+base_above1.4_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f1_n256__flip_core.npz step=90 mat=4,-1.4,1,0 f=1 n=256
+base_above1.4_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f1_n256__flip_outer.npz step=90 mat=4,-1.4,1,0 f=1 n=256
+base_above1.4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f1_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=1 n=1024
+base_above1.4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f1_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=1 n=1024
+base_above1.4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f1_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=1 n=1024
+base_above1.4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f1_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=1 n=1024
+base_above1.4_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f3_n256__standard.npz step=90 mat=4,-1.4,1,0 f=3 n=256
+base_above1.4_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f3_n256__absorbing.npz step=90 mat=4,-1.4,1,0 f=3 n=256
+base_above1.4_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_above1.4_f3_n256__flip_both.npz step=90 mat=4,-1.4,1,0 f=3 n=256
+base_above1.4_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f3_n256__flip_core.npz step=90 mat=4,-1.4,1,0 f=3 n=256
+base_above1.4_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f3_n256__flip_outer.npz step=90 mat=4,-1.4,1,0 f=3 n=256
+base_above1.4_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_above1.4_f3_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=3 n=1024
+base_above1.4_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_above1.4_f3_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=3 n=1024
+base_above1.4_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_above1.4_f3_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=3 n=1024
+base_above1.4_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_above1.4_f3_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=3 n=1024
+base_egg_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f0.3_n256__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=256
+base_egg_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f0.3_n256__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=256
+base_egg_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_egg_f0.3_n256__flip_both.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=256
+base_egg_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f0.3_n256__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=256
+base_egg_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f0.3_n256__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=256
+base_egg_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f0.3_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=1024
+base_egg_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f0.3_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=1024
+base_egg_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f0.3_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=1024
+base_egg_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f0.3_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=0.3 n=1024
+base_egg_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f1_n256__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=256
+base_egg_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f1_n256__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=256
+base_egg_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_egg_f1_n256__flip_both.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=256
+base_egg_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f1_n256__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=256
+base_egg_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f1_n256__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=256
+base_egg_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f1_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024
+base_egg_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f1_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024
+base_egg_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f1_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024
+base_egg_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f1_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024
+base_egg_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f3_n256__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=256
+base_egg_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f3_n256__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=256
+base_egg_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_egg_f3_n256__flip_both.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=256
+base_egg_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f3_n256__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=256
+base_egg_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f3_n256__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=256
+base_egg_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_egg_f3_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=1024
+base_egg_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_egg_f3_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=1024
+base_egg_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_egg_f3_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=1024
+base_egg_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_egg_f3_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=3 n=1024
+base_strong4_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f0.3_n256__standard.npz step=90 mat=4,-4,1,0 f=0.3 n=256
+base_strong4_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f0.3_n256__absorbing.npz step=90 mat=4,-4,1,0 f=0.3 n=256
+base_strong4_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong4_f0.3_n256__flip_both.npz step=90 mat=4,-4,1,0 f=0.3 n=256
+base_strong4_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f0.3_n256__flip_core.npz step=90 mat=4,-4,1,0 f=0.3 n=256
+base_strong4_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f0.3_n256__flip_outer.npz step=90 mat=4,-4,1,0 f=0.3 n=256
+base_strong4_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f0.3_n1024__standard.npz step=90 mat=4,-4,1,0 f=0.3 n=1024
+base_strong4_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f0.3_n1024__absorbing.npz step=90 mat=4,-4,1,0 f=0.3 n=1024
+base_strong4_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f0.3_n1024__flip_core.npz step=90 mat=4,-4,1,0 f=0.3 n=1024
+base_strong4_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f0.3_n1024__flip_outer.npz step=90 mat=4,-4,1,0 f=0.3 n=1024
+base_strong4_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f1_n256__standard.npz step=90 mat=4,-4,1,0 f=1 n=256
+base_strong4_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f1_n256__absorbing.npz step=90 mat=4,-4,1,0 f=1 n=256
+base_strong4_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong4_f1_n256__flip_both.npz step=90 mat=4,-4,1,0 f=1 n=256
+base_strong4_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f1_n256__flip_core.npz step=90 mat=4,-4,1,0 f=1 n=256
+base_strong4_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f1_n256__flip_outer.npz step=90 mat=4,-4,1,0 f=1 n=256
+base_strong4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f1_n1024__standard.npz step=90 mat=4,-4,1,0 f=1 n=1024
+base_strong4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f1_n1024__absorbing.npz step=90 mat=4,-4,1,0 f=1 n=1024
+base_strong4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f1_n1024__flip_core.npz step=90 mat=4,-4,1,0 f=1 n=1024
+base_strong4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f1_n1024__flip_outer.npz step=90 mat=4,-4,1,0 f=1 n=1024
+base_strong4_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f3_n256__standard.npz step=90 mat=4,-4,1,0 f=3 n=256
+base_strong4_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f3_n256__absorbing.npz step=90 mat=4,-4,1,0 f=3 n=256
+base_strong4_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong4_f3_n256__flip_both.npz step=90 mat=4,-4,1,0 f=3 n=256
+base_strong4_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f3_n256__flip_core.npz step=90 mat=4,-4,1,0 f=3 n=256
+base_strong4_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f3_n256__flip_outer.npz step=90 mat=4,-4,1,0 f=3 n=256
+base_strong4_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong4_f3_n1024__standard.npz step=90 mat=4,-4,1,0 f=3 n=1024
+base_strong4_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong4_f3_n1024__absorbing.npz step=90 mat=4,-4,1,0 f=3 n=1024
+base_strong4_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong4_f3_n1024__flip_core.npz step=90 mat=4,-4,1,0 f=3 n=1024
+base_strong4_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong4_f3_n1024__flip_outer.npz step=90 mat=4,-4,1,0 f=3 n=1024
+base_strong20_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f0.3_n256__standard.npz step=90 mat=20,-20,1,0 f=0.3 n=256
+base_strong20_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f0.3_n256__absorbing.npz step=90 mat=20,-20,1,0 f=0.3 n=256
+base_strong20_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong20_f0.3_n256__flip_both.npz step=90 mat=20,-20,1,0 f=0.3 n=256
+base_strong20_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f0.3_n256__flip_core.npz step=90 mat=20,-20,1,0 f=0.3 n=256
+base_strong20_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f0.3_n256__flip_outer.npz step=90 mat=20,-20,1,0 f=0.3 n=256
+base_strong20_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f0.3_n1024__standard.npz step=90 mat=20,-20,1,0 f=0.3 n=1024
+base_strong20_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f0.3_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=0.3 n=1024
+base_strong20_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f0.3_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=0.3 n=1024
+base_strong20_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f0.3_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=0.3 n=1024
+base_strong20_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f1_n256__standard.npz step=90 mat=20,-20,1,0 f=1 n=256
+base_strong20_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f1_n256__absorbing.npz step=90 mat=20,-20,1,0 f=1 n=256
+base_strong20_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong20_f1_n256__flip_both.npz step=90 mat=20,-20,1,0 f=1 n=256
+base_strong20_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f1_n256__flip_core.npz step=90 mat=20,-20,1,0 f=1 n=256
+base_strong20_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f1_n256__flip_outer.npz step=90 mat=20,-20,1,0 f=1 n=256
+base_strong20_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f1_n1024__standard.npz step=90 mat=20,-20,1,0 f=1 n=1024
+base_strong20_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f1_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=1 n=1024
+base_strong20_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f1_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=1 n=1024
+base_strong20_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f1_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=1 n=1024
+base_strong20_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f3_n256__standard.npz step=90 mat=20,-20,1,0 f=3 n=256
+base_strong20_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f3_n256__absorbing.npz step=90 mat=20,-20,1,0 f=3 n=256
+base_strong20_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_strong20_f3_n256__flip_both.npz step=90 mat=20,-20,1,0 f=3 n=256
+base_strong20_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f3_n256__flip_core.npz step=90 mat=20,-20,1,0 f=3 n=256
+base_strong20_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f3_n256__flip_outer.npz step=90 mat=20,-20,1,0 f=3 n=256
+base_strong20_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_strong20_f3_n1024__standard.npz step=90 mat=20,-20,1,0 f=3 n=1024
+base_strong20_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_strong20_f3_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=3 n=1024
+base_strong20_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_strong20_f3_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=3 n=1024
+base_strong20_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_strong20_f3_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=3 n=1024
+base_mag_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f0.3_n256__standard.npz step=90 mat=1,0,5,-5 f=0.3 n=256
+base_mag_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f0.3_n256__absorbing.npz step=90 mat=1,0,5,-5 f=0.3 n=256
+base_mag_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_mag_f0.3_n256__flip_both.npz step=90 mat=1,0,5,-5 f=0.3 n=256
+base_mag_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f0.3_n256__flip_core.npz step=90 mat=1,0,5,-5 f=0.3 n=256
+base_mag_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f0.3_n256__flip_outer.npz step=90 mat=1,0,5,-5 f=0.3 n=256
+base_mag_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f0.3_n1024__standard.npz step=90 mat=1,0,5,-5 f=0.3 n=1024
+base_mag_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f0.3_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=0.3 n=1024
+base_mag_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f0.3_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=0.3 n=1024
+base_mag_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f0.3_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=0.3 n=1024
+base_mag_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f1_n256__standard.npz step=90 mat=1,0,5,-5 f=1 n=256
+base_mag_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f1_n256__absorbing.npz step=90 mat=1,0,5,-5 f=1 n=256
+base_mag_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_mag_f1_n256__flip_both.npz step=90 mat=1,0,5,-5 f=1 n=256
+base_mag_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f1_n256__flip_core.npz step=90 mat=1,0,5,-5 f=1 n=256
+base_mag_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f1_n256__flip_outer.npz step=90 mat=1,0,5,-5 f=1 n=256
+base_mag_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f1_n1024__standard.npz step=90 mat=1,0,5,-5 f=1 n=1024
+base_mag_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f1_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=1 n=1024
+base_mag_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f1_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=1 n=1024
+base_mag_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f1_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=1 n=1024
+base_mag_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f3_n256__standard.npz step=90 mat=1,0,5,-5 f=3 n=256
+base_mag_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f3_n256__absorbing.npz step=90 mat=1,0,5,-5 f=3 n=256
+base_mag_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_mag_f3_n256__flip_both.npz step=90 mat=1,0,5,-5 f=3 n=256
+base_mag_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f3_n256__flip_core.npz step=90 mat=1,0,5,-5 f=3 n=256
+base_mag_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f3_n256__flip_outer.npz step=90 mat=1,0,5,-5 f=3 n=256
+base_mag_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_mag_f3_n1024__standard.npz step=90 mat=1,0,5,-5 f=3 n=1024
+base_mag_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_mag_f3_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=3 n=1024
+base_mag_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_mag_f3_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=3 n=1024
+base_mag_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_mag_f3_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=3 n=1024
+base_magweak_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f0.3_n256__standard.npz step=90 mat=2,0,3,-0.3 f=0.3 n=256
+base_magweak_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f0.3_n256__absorbing.npz step=90 mat=2,0,3,-0.3 f=0.3 n=256
+base_magweak_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_magweak_f0.3_n256__flip_both.npz step=90 mat=2,0,3,-0.3 f=0.3 n=256
+base_magweak_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f0.3_n256__flip_core.npz step=90 mat=2,0,3,-0.3 f=0.3 n=256
+base_magweak_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f0.3_n256__flip_outer.npz step=90 mat=2,0,3,-0.3 f=0.3 n=256
+base_magweak_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f0.3_n1024__standard.npz step=90 mat=2,0,3,-0.3 f=0.3 n=1024
+base_magweak_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f0.3_n1024__absorbing.npz step=90 mat=2,0,3,-0.3 f=0.3 n=1024
+base_magweak_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f0.3_n1024__flip_core.npz step=90 mat=2,0,3,-0.3 f=0.3 n=1024
+base_magweak_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f0.3_n1024__flip_outer.npz step=90 mat=2,0,3,-0.3 f=0.3 n=1024
+base_magweak_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f1_n256__standard.npz step=90 mat=2,0,3,-0.3 f=1 n=256
+base_magweak_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f1_n256__absorbing.npz step=90 mat=2,0,3,-0.3 f=1 n=256
+base_magweak_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_magweak_f1_n256__flip_both.npz step=90 mat=2,0,3,-0.3 f=1 n=256
+base_magweak_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f1_n256__flip_core.npz step=90 mat=2,0,3,-0.3 f=1 n=256
+base_magweak_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f1_n256__flip_outer.npz step=90 mat=2,0,3,-0.3 f=1 n=256
+base_magweak_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f1_n1024__standard.npz step=90 mat=2,0,3,-0.3 f=1 n=1024
+base_magweak_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f1_n1024__absorbing.npz step=90 mat=2,0,3,-0.3 f=1 n=1024
+base_magweak_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f1_n1024__flip_core.npz step=90 mat=2,0,3,-0.3 f=1 n=1024
+base_magweak_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f1_n1024__flip_outer.npz step=90 mat=2,0,3,-0.3 f=1 n=1024
+base_magweak_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f3_n256__standard.npz step=90 mat=2,0,3,-0.3 f=3 n=256
+base_magweak_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f3_n256__absorbing.npz step=90 mat=2,0,3,-0.3 f=3 n=256
+base_magweak_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_magweak_f3_n256__flip_both.npz step=90 mat=2,0,3,-0.3 f=3 n=256
+base_magweak_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f3_n256__flip_core.npz step=90 mat=2,0,3,-0.3 f=3 n=256
+base_magweak_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f3_n256__flip_outer.npz step=90 mat=2,0,3,-0.3 f=3 n=256
+base_magweak_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_magweak_f3_n1024__standard.npz step=90 mat=2,0,3,-0.3 f=3 n=1024
+base_magweak_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_magweak_f3_n1024__absorbing.npz step=90 mat=2,0,3,-0.3 f=3 n=1024
+base_magweak_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_magweak_f3_n1024__flip_core.npz step=90 mat=2,0,3,-0.3 f=3 n=1024
+base_magweak_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_magweak_f3_n1024__flip_outer.npz step=90 mat=2,0,3,-0.3 f=3 n=1024
+base_hi50_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f0.3_n256__standard.npz step=90 mat=50,-5,1,0 f=0.3 n=256
+base_hi50_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f0.3_n256__absorbing.npz step=90 mat=50,-5,1,0 f=0.3 n=256
+base_hi50_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_hi50_f0.3_n256__flip_both.npz step=90 mat=50,-5,1,0 f=0.3 n=256
+base_hi50_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f0.3_n256__flip_core.npz step=90 mat=50,-5,1,0 f=0.3 n=256
+base_hi50_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f0.3_n256__flip_outer.npz step=90 mat=50,-5,1,0 f=0.3 n=256
+base_hi50_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f0.3_n1024__standard.npz step=90 mat=50,-5,1,0 f=0.3 n=1024
+base_hi50_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f0.3_n1024__absorbing.npz step=90 mat=50,-5,1,0 f=0.3 n=1024
+base_hi50_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f0.3_n1024__flip_core.npz step=90 mat=50,-5,1,0 f=0.3 n=1024
+base_hi50_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f0.3_n1024__flip_outer.npz step=90 mat=50,-5,1,0 f=0.3 n=1024
+base_hi50_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f1_n256__standard.npz step=90 mat=50,-5,1,0 f=1 n=256
+base_hi50_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f1_n256__absorbing.npz step=90 mat=50,-5,1,0 f=1 n=256
+base_hi50_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_hi50_f1_n256__flip_both.npz step=90 mat=50,-5,1,0 f=1 n=256
+base_hi50_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f1_n256__flip_core.npz step=90 mat=50,-5,1,0 f=1 n=256
+base_hi50_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f1_n256__flip_outer.npz step=90 mat=50,-5,1,0 f=1 n=256
+base_hi50_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f1_n1024__standard.npz step=90 mat=50,-5,1,0 f=1 n=1024
+base_hi50_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f1_n1024__absorbing.npz step=90 mat=50,-5,1,0 f=1 n=1024
+base_hi50_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f1_n1024__flip_core.npz step=90 mat=50,-5,1,0 f=1 n=1024
+base_hi50_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f1_n1024__flip_outer.npz step=90 mat=50,-5,1,0 f=1 n=1024
+base_hi50_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f3_n256__standard.npz step=90 mat=50,-5,1,0 f=3 n=256
+base_hi50_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f3_n256__absorbing.npz step=90 mat=50,-5,1,0 f=3 n=256
+base_hi50_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_hi50_f3_n256__flip_both.npz step=90 mat=50,-5,1,0 f=3 n=256
+base_hi50_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f3_n256__flip_core.npz step=90 mat=50,-5,1,0 f=3 n=256
+base_hi50_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f3_n256__flip_outer.npz step=90 mat=50,-5,1,0 f=3 n=256
+base_hi50_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_hi50_f3_n1024__standard.npz step=90 mat=50,-5,1,0 f=3 n=1024
+base_hi50_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_hi50_f3_n1024__absorbing.npz step=90 mat=50,-5,1,0 f=3 n=1024
+base_hi50_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_hi50_f3_n1024__flip_core.npz step=90 mat=50,-5,1,0 f=3 n=1024
+base_hi50_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_hi50_f3_n1024__flip_outer.npz step=90 mat=50,-5,1,0 f=3 n=1024
+base_himu_f0.3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f0.3_n256__standard.npz step=90 mat=2,-1,30,-20 f=0.3 n=256
+base_himu_f0.3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f0.3_n256__absorbing.npz step=90 mat=2,-1,30,-20 f=0.3 n=256
+base_himu_f0.3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_himu_f0.3_n256__flip_both.npz step=90 mat=2,-1,30,-20 f=0.3 n=256
+base_himu_f0.3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f0.3_n256__flip_core.npz step=90 mat=2,-1,30,-20 f=0.3 n=256
+base_himu_f0.3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f0.3_n256__flip_outer.npz step=90 mat=2,-1,30,-20 f=0.3 n=256
+base_himu_f0.3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f0.3_n1024__standard.npz step=90 mat=2,-1,30,-20 f=0.3 n=1024
+base_himu_f0.3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f0.3_n1024__absorbing.npz step=90 mat=2,-1,30,-20 f=0.3 n=1024
+base_himu_f0.3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f0.3_n1024__flip_core.npz step=90 mat=2,-1,30,-20 f=0.3 n=1024
+base_himu_f0.3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f0.3_n1024__flip_outer.npz step=90 mat=2,-1,30,-20 f=0.3 n=1024
+base_himu_f1_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f1_n256__standard.npz step=90 mat=2,-1,30,-20 f=1 n=256
+base_himu_f1_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f1_n256__absorbing.npz step=90 mat=2,-1,30,-20 f=1 n=256
+base_himu_f1_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_himu_f1_n256__flip_both.npz step=90 mat=2,-1,30,-20 f=1 n=256
+base_himu_f1_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f1_n256__flip_core.npz step=90 mat=2,-1,30,-20 f=1 n=256
+base_himu_f1_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f1_n256__flip_outer.npz step=90 mat=2,-1,30,-20 f=1 n=256
+base_himu_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f1_n1024__standard.npz step=90 mat=2,-1,30,-20 f=1 n=1024
+base_himu_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f1_n1024__absorbing.npz step=90 mat=2,-1,30,-20 f=1 n=1024
+base_himu_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f1_n1024__flip_core.npz step=90 mat=2,-1,30,-20 f=1 n=1024
+base_himu_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f1_n1024__flip_outer.npz step=90 mat=2,-1,30,-20 f=1 n=1024
+base_himu_f3_n256__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f3_n256__standard.npz step=90 mat=2,-1,30,-20 f=3 n=256
+base_himu_f3_n256__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f3_n256__absorbing.npz step=90 mat=2,-1,30,-20 f=3 n=256
+base_himu_f3_n256__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both save=SCRATCH/out/a/base_himu_f3_n256__flip_both.npz step=90 mat=2,-1,30,-20 f=3 n=256
+base_himu_f3_n256__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f3_n256__flip_core.npz step=90 mat=2,-1,30,-20 f=3 n=256
+base_himu_f3_n256__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f3_n256__flip_outer.npz step=90 mat=2,-1,30,-20 f=3 n=256
+base_himu_f3_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/base_himu_f3_n1024__standard.npz step=90 mat=2,-1,30,-20 f=3 n=1024
+base_himu_f3_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/base_himu_f3_n1024__absorbing.npz step=90 mat=2,-1,30,-20 f=3 n=1024
+base_himu_f3_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/base_himu_f3_n1024__flip_core.npz step=90 mat=2,-1,30,-20 f=3 n=1024
+base_himu_f3_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/base_himu_f3_n1024__flip_outer.npz step=90 mat=2,-1,30,-20 f=3 n=1024
+thin_lossless4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_lossless4_f1_n1024__standard.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.135
+thin_lossless4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_lossless4_f1_n1024__absorbing.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.135
+thin_lossless4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_lossless4_f1_n1024__flip_core.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.135
+thin_lossless4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_lossless4_f1_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.135
+thick_lossless4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_lossless4_f1_n1024__standard.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.03
+thick_lossless4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_lossless4_f1_n1024__absorbing.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.03
+thick_lossless4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_lossless4_f1_n1024__flip_core.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.03
+thick_lossless4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_lossless4_f1_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.03
+vthin_lossless4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_lossless4_f1_n1024__standard.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.139
+vthin_lossless4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_lossless4_f1_n1024__absorbing.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.139
+vthin_lossless4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_lossless4_f1_n1024__flip_core.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.139
+vthin_lossless4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_lossless4_f1_n1024__flip_outer.npz step=90 mat=4,0,1,0 f=1 n=1024 a=0.139
+thin_weak0.1_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_weak0.1_f1_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.135
+thin_weak0.1_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_weak0.1_f1_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.135
+thin_weak0.1_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_weak0.1_f1_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.135
+thin_weak0.1_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_weak0.1_f1_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.135
+thick_weak0.1_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_weak0.1_f1_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.03
+thick_weak0.1_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_weak0.1_f1_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.03
+thick_weak0.1_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_weak0.1_f1_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.03
+thick_weak0.1_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_weak0.1_f1_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.03
+vthin_weak0.1_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_weak0.1_f1_n1024__standard.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.139
+vthin_weak0.1_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_weak0.1_f1_n1024__absorbing.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.139
+vthin_weak0.1_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_weak0.1_f1_n1024__flip_core.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.139
+vthin_weak0.1_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_weak0.1_f1_n1024__flip_outer.npz step=90 mat=4,-0.1,1,0 f=1 n=1024 a=0.139
+thin_above1.4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_above1.4_f1_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.135
+thin_above1.4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_above1.4_f1_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.135
+thin_above1.4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_above1.4_f1_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.135
+thin_above1.4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_above1.4_f1_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.135
+thick_above1.4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_above1.4_f1_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.03
+thick_above1.4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_above1.4_f1_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.03
+thick_above1.4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_above1.4_f1_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.03
+thick_above1.4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_above1.4_f1_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.03
+vthin_above1.4_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_above1.4_f1_n1024__standard.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.139
+vthin_above1.4_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_above1.4_f1_n1024__absorbing.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.139
+vthin_above1.4_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_above1.4_f1_n1024__flip_core.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.139
+vthin_above1.4_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_above1.4_f1_n1024__flip_outer.npz step=90 mat=4,-1.4,1,0 f=1 n=1024 a=0.139
+thin_egg_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_egg_f1_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.135
+thin_egg_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_egg_f1_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.135
+thin_egg_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_egg_f1_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.135
+thin_egg_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_egg_f1_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.135
+thick_egg_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_egg_f1_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.03
+thick_egg_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_egg_f1_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.03
+thick_egg_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_egg_f1_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.03
+thick_egg_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_egg_f1_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.03
+vthin_egg_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_egg_f1_n1024__standard.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.139
+vthin_egg_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_egg_f1_n1024__absorbing.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.139
+vthin_egg_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_egg_f1_n1024__flip_core.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.139
+vthin_egg_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_egg_f1_n1024__flip_outer.npz step=90 mat=9,-1.5,2.5,-1.2 f=1 n=1024 a=0.139
+thin_strong20_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_strong20_f1_n1024__standard.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.135
+thin_strong20_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_strong20_f1_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.135
+thin_strong20_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_strong20_f1_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.135
+thin_strong20_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_strong20_f1_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.135
+thick_strong20_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_strong20_f1_n1024__standard.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.03
+thick_strong20_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_strong20_f1_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.03
+thick_strong20_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_strong20_f1_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.03
+thick_strong20_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_strong20_f1_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.03
+vthin_strong20_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_strong20_f1_n1024__standard.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.139
+vthin_strong20_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_strong20_f1_n1024__absorbing.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.139
+vthin_strong20_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_strong20_f1_n1024__flip_core.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.139
+vthin_strong20_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_strong20_f1_n1024__flip_outer.npz step=90 mat=20,-20,1,0 f=1 n=1024 a=0.139
+thin_mag_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thin_mag_f1_n1024__standard.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.135
+thin_mag_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thin_mag_f1_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.135
+thin_mag_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thin_mag_f1_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.135
+thin_mag_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thin_mag_f1_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.135
+thick_mag_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/thick_mag_f1_n1024__standard.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.03
+thick_mag_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/thick_mag_f1_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.03
+thick_mag_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/thick_mag_f1_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.03
+thick_mag_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/thick_mag_f1_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.03
+vthin_mag_f1_n1024__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard save=SCRATCH/out/a/vthin_mag_f1_n1024__standard.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.139
+vthin_mag_f1_n1024__absorbing SCRATCH/t/p67/tools/GHOST OUT variant=absorbing save=SCRATCH/out/a/vthin_mag_f1_n1024__absorbing.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.139
+vthin_mag_f1_n1024__flip_core SCRATCH/t/p67/tools/GHOST OUT variant=flip_core save=SCRATCH/out/a/vthin_mag_f1_n1024__flip_core.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.139
+vthin_mag_f1_n1024__flip_outer SCRATCH/t/p67/tools/GHOST OUT variant=flip_outer save=SCRATCH/out/a/vthin_mag_f1_n1024__flip_outer.npz step=90 mat=1,0,5,-5 f=1 n=1024 a=0.139

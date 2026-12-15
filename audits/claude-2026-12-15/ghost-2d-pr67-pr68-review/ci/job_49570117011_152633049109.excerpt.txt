@@ -1,0 +1,79 @@
+Version: 20261207.648
+Microsoft Windows Server 2022
+Image: windows-2022
+Version: 20261207.389.1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+HEAD is now at c64f72d Merge 721a7b1c00a7c297febef69b23e26cccf76bb960 into 68bc5833e5429c53d90d07a29dedf04edb6857b5
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+test_narrow_ids_widen_before_variable_width_lookup (test_twod_compact_workspace.GeometryWorkspace.test_narrow_ids_widen_before_variable_width_lookup) ... ok
+test_noninteger_node_ids_cannot_be_coerced (test_twod_compact_workspace.GeometryWorkspace.test_noninteger_node_ids_cannot_be_coerced) ... ok
+Ran 171 tests in 139.759s
+OK
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+{
+  "case": "foil2",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 4162,
+  "checks": [
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.2791602518904779e-14,
+      "equilibrated": 1.502316090765371e-13,
+      "relative_solution_l2": 2.5723457598417466e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 8.022294872657635e-15,
+      "equilibrated": 1.2618173962563346e-13,
+      "relative_solution_l2": 2.592762289571798e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.1656360600179994e-14,
+      "equilibrated": 4.3384903818101765e-14,
+      "relative_solution_l2": 4.696400715779405e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 1.306986135159203e-14,
+      "equilibrated": 4.4681253718212214e-14,
+      "relative_solution_l2": 5.7009769183738684e-11
+    }
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": false,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu",
+  "seconds": 5.5619404999999915,
+  "peak_mib": 646.83203125
+}
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": true,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu_hmatrix",
+  "seconds": 8.605757299999937,
+  "peak_mib": 266.01171875,
+  "max_rank": 33,
+  "inverse_rank": 51,
+  "coefficients": 4682732,
+  "sampled_backward_error": 8.923892787236454e-14,
+  "relative_peak_error": {
+    "VV": 6.387085282938289e-12,
+    "HH": 4.660063877538969e-12
+  },
+  "native_flux_used": true
+}

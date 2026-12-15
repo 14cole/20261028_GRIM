@@ -1,0 +1,16 @@
+diel_lossless4_f1__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=4,0,1,0 f=1 step=90 save=SCRATCH/out/d/diel_lossless4_f1__standard.npz
+diel_lossless4_f1__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=4,0,1,0 f=1 step=90 save=SCRATCH/out/d/diel_lossless4_f1__flip_both.npz
+diel_lossless4_f3__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=4,0,1,0 f=3 step=90 save=SCRATCH/out/d/diel_lossless4_f3__standard.npz
+diel_lossless4_f3__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=4,0,1,0 f=3 step=90 save=SCRATCH/out/d/diel_lossless4_f3__flip_both.npz
+diel_weak0.5_f1__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=4,-0.5,1,0 f=1 step=90 save=SCRATCH/out/d/diel_weak0.5_f1__standard.npz
+diel_weak0.5_f1__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=4,-0.5,1,0 f=1 step=90 save=SCRATCH/out/d/diel_weak0.5_f1__flip_both.npz
+diel_weak0.5_f3__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=4,-0.5,1,0 f=3 step=90 save=SCRATCH/out/d/diel_weak0.5_f3__standard.npz
+diel_weak0.5_f3__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=4,-0.5,1,0 f=3 step=90 save=SCRATCH/out/d/diel_weak0.5_f3__flip_both.npz
+diel_egg_f1__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=9,-1.5,2.5,-1.2 f=1 step=90 save=SCRATCH/out/d/diel_egg_f1__standard.npz
+diel_egg_f1__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=9,-1.5,2.5,-1.2 f=1 step=90 save=SCRATCH/out/d/diel_egg_f1__flip_both.npz
+diel_egg_f3__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=9,-1.5,2.5,-1.2 f=3 step=90 save=SCRATCH/out/d/diel_egg_f3__standard.npz
+diel_egg_f3__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=9,-1.5,2.5,-1.2 f=3 step=90 save=SCRATCH/out/d/diel_egg_f3__flip_both.npz
+diel_strong20_f1__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=20,-20,1,0 f=1 step=90 save=SCRATCH/out/d/diel_strong20_f1__standard.npz
+diel_strong20_f1__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=20,-20,1,0 f=1 step=90 save=SCRATCH/out/d/diel_strong20_f1__flip_both.npz
+diel_strong20_f3__standard SCRATCH/t/p67/tools/GHOST OUT variant=standard core=0 n=512 mat=20,-20,1,0 f=3 step=90 save=SCRATCH/out/d/diel_strong20_f3__standard.npz
+diel_strong20_f3__flip_both SCRATCH/t/p67/tools/GHOST OUT variant=flip_both core=0 n=512 mat=20,-20,1,0 f=3 step=90 save=SCRATCH/out/d/diel_strong20_f3__flip_both.npz

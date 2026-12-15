@@ -1,0 +1,19 @@
+{
+ "kw": {
+  "variant": "standard",
+  "shape": "cyl",
+  "orient": "ccw",
+  "n": "256",
+  "mat": "4,-0.3,1,0",
+  "f": "1",
+  "degree": "3",
+  "step": "15",
+  "save": "SCRATCH/out/c/ccw_weak_p3__standard.npz"
+ },
+ "variant": "standard",
+ "tree": "p67",
+ "error": "ValueError: Geometry orientation check failed:\n  - Segment 'outer' (TYPE 3) is a closed contour drawn CCW, but the air side is the unbounded exterior, so the drawing convention (normal into air) requires CW winding. Reverse the segment's endpoint order. The region check agrees: the region next to (0.139979, 0.00171789) is declared as air by 'outer'; conductor by 'core'.\n  - Segment 'core' (TYPE 4) is a closed",
+ "seconds": 0.10102601800008415,
+ "cpu_seconds": 0.382957,
+ "peak_mib": 71.78515625
+}

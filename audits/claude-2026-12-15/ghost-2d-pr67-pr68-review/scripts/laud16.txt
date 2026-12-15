@@ -1,0 +1,9 @@
+egg__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg__p67 SCRATCH/t/p67/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg__p67_abs SCRATCH/t/p67/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+egg__comb_abs SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+egg__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_DIRECT_FLUX:1
+type4__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+type4__p67 SCRATCH/t/p67/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+type4__p67_abs SCRATCH/t/p67/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60 env=GHOST_2D_COATING_POTENTIAL:absorbing

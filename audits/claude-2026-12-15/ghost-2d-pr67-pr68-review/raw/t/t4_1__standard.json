@@ -1,0 +1,162 @@
+{
+ "kw": {
+  "shape": "egg",
+  "file": "REPO/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/geometries/egg_coat.geo",
+  "f": "1",
+  "variant": "standard",
+  "method": "compressed",
+  "threads": "4"
+ },
+ "variant": "standard",
+ "tree": "p67",
+ "error": null,
+ "dofs": 5801,
+ "backend": "cpu_hmatrix",
+ "gate": {
+  "VV": {
+   "passed": false,
+   "condition": 2474851.770279237,
+   "residual": 1.9060134663875294e-12,
+   "violations": [
+    "condition_est_max=2.47485e+06 exceeds limit 1e+06"
+   ]
+  },
+  "HH": {
+   "passed": false,
+   "condition": 1356992.2693237702,
+   "residual": 4.859394779042046e-13,
+   "violations": [
+    "condition_est_max=1.35699e+06 exceeds limit 1e+06"
+   ]
+  }
+ },
+ "gate_passed": false,
+ "condition_max": 2474851.770279237,
+ "conditions": [],
+ "used": null,
+ "used_per_frequency": [],
+ "stages": {
+  "operators": 38.119954127008896,
+  "hmatrix_norms": 0.29507690199989156,
+  "hmatrix_validation": 0.11782945599952654,
+  "hmatrix_assembly": 21.721567473000505,
+  "compressed_assembly": 21.93877301199973,
+  "factorization": 2.633509598001183,
+  "condition_estimation": 1.7755149409995283,
+  "excitation": 0.05423850100032723,
+  "linear_solve": 1.0125635649992546,
+  "rhs_compression": 1.0556522489996496,
+  "far_field": 0.011056718998588622
+ },
+ "finite": true,
+ "pols": [
+  "HH",
+  "VV"
+ ],
+ "samples": 144,
+ "sample_keys": [
+  "frequency_ghz",
+  "linear_residual",
+  "polarization",
+  "polarization_internal",
+  "rcs_amp_imag",
+  "rcs_amp_phase_deg",
+  "rcs_amp_real",
+  "rcs_db",
+  "rcs_linear",
+  "theta_inc_deg",
+  "theta_scat_deg"
+ ],
+ "sha": "8d1073af1e455959ce59c99149e39c4243e56c95368ebec296a68e231c428f82",
+ "warnings": [],
+ "meta_keys": [
+  "amplitude_version",
+  "assembled_system_reuses",
+  "assembly_components",
+  "certified_entry_point",
+  "channel_metadata",
+  "co_solve_shared_discretization",
+  "compressed_factors",
+  "condition_est_computed",
+  "condition_est_max",
+  "constraint_residual_norm_max",
+  "cpu_factorization_requested",
+  "cpu_rhs_compression_requested",
+  "dense_cpu_solve_count",
+  "dense_factorization_count",
+  "dense_gpu_devices",
+  "dense_gpu_fallback_reasons",
+  "dense_gpu_solve_count",
+  "dense_largest_system",
+  "dense_max_rhs_columns",
+  "dense_rhs_batch_count",
+  "dense_rhs_column_count",
+  "execution_options",
+  "execution_threads",
+  "execution_wall_seconds",
+  "experimental_cpu",
+  "formulation",
+  "formulations",
+  "hierarchical_factors",
+  "information",
+  "junction_limited",
+  "linear_algebra_execution",
+  "linear_backend",
+  "linear_node_count",
+  "memory_accounting",
+  "mesh_convergence_certified",
+  "mesh_strategy_used",
+  "mirror_factors",
+  "panel_count",
+  "panel_count_max",
+  "panel_count_min",
+  "polarization_internal",
+  "polarization_mapping",
+  "polarizations",
+  "polynomial_degree",
+  "preflight",
+  "published_mesh",
+  "quadrature_qualification",
+  "quality_gate",
+  "residual_norm_max",
+  "runtime_profile",
+  "segment_count",
+  "shared_operator_cache_enabled",
+  "shared_operator_cache_hits",
+  "shared_operator_cache_stores",
+  "sheet_dielectric_junctions",
+  "solver_method",
+  "solver_method_requested",
+  "source_path",
+  "surface_wave_sampling",
+  "survey_mode",
+  "sweep_compression",
+  "thin_layer",
+  "warning_count",
+  "warnings"
+ ],
+ "residual": [
+  1.6373460913627667e-16,
+  2.851635253096609e-17,
+  1.6373460913627667e-16,
+  2.851635253096609e-17
+ ],
+ "max_rank": 42,
+ "inverse_rank": 72,
+ "retained": [
+  104811376,
+  102902880
+ ],
+ "coefficients": [
+  11440765,
+  11440765
+ ],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "patched": [],
+ "seconds": 28.351420312999835,
+ "cpu_seconds": 51.470875,
+ "peak_mib": 550.6640625
+}

@@ -1,0 +1,4093 @@
+{
+ "valid": {
+  "meshes": 1500,
+  "queries": 36000,
+  "wrong": 0,
+  "fixed": 820,
+  "variable": 680,
+  "forms": {
+   "int64": {
+    "ok": 1500
+   },
+   "int32": {
+    "ok": 1500
+   },
+   "int16": {
+    "ok": 1500
+   },
+   "uint16": {
+    "ok": 1500
+   },
+   "uint32": {
+    "ok": 1500
+   },
+   "uint64": {
+    "ok": 1500
+   },
+   "list": {
+    "ok": 1500
+   },
+   "tuple": {
+    "ok": 1500
+   },
+   "range": {
+    "ok": 1500
+   },
+   "object_array": {
+    "ok": 1500
+   },
+   "numpy_scalar_list": {
+    "ok": 1500
+   },
+   "index_objects": {
+    "ok": 1500
+   },
+   "noncontiguous": {
+    "ok": 1500
+   },
+   "reversed": {
+    "ok": 1500
+   },
+   "fortran_slice": {
+    "ok": 1500
+   },
+   "readonly": {
+    "ok": 1500
+   },
+   "big_endian": {
+    "ok": 1500
+   },
+   "top_node": {
+    "ok": 1500
+   },
+   "int8_if_small": {
+    "ok": 1500
+   },
+   "uint8_wide": {
+    "ok": 1500
+   },
+   "empty_list": {
+    "ok": 1500
+   },
+   "empty_float_array": {
+    "ok": 1500
+   },
+   "python_big_int_in_range": {
+    "ok": 1500
+   },
+   "memoryview_free_list_of_np_int64": {
+    "ok": 1500
+   }
+  }
+ },
+ "invalid": {
+  "minus_half": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "half": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "one_point_nine": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "float_integral_list": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "float_integral_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "float32_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "mixed_int_float": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "bool_list": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "bool_false": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "mixed_int_bool": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "numpy_bool": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "bool_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "object_bool": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "object_float": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "string": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "bytes": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "string_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "complex": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "complex_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "none": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "nan": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "inf": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "nan_list": {
+   "fixed": {
+    "ValueError": 820
+   },
+   "variable": {
+    "ValueError": 680
+   }
+  },
+  "two_pow_63": {
+   "fixed": {
+    "OverflowError": 820
+   },
+   "variable": {
+    "OverflowError": 680
+   }
+  },
+  "two_pow_64": {
+   "fixed": {
+    "OverflowError": 820
+   },
+   "variable": {
+    "OverflowError": 680
+   }
+  },
+  "two_pow_72": {
+   "fixed": {
+    "OverflowError": 820
+   },
+   "variable": {
+    "OverflowError": 680
+   }
+  },
+  "uint64_max": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "uint64_2p63": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "int64_min": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "negative": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "negative_int8": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "equal_n": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "above_n": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "uint8_wrap_candidate": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_dim": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "ValueError": 680
+   }
+  },
+  "two_dim_list": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "ValueError": 680
+   }
+  },
+  "ragged": {
+   "fixed": {
+    "ValueError": 820
+   },
+   "variable": {
+    "ValueError": 680
+   }
+  },
+  "zero_dim": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "python_int_scalar": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "dict": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "set": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "generator": {
+   "fixed": {
+    "TypeError": 820
+   },
+   "variable": {
+    "TypeError": 680
+   }
+  },
+  "fraction": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "fraction_integral": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "float_like_object": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "index_raises": {
+   "fixed": {
+    "RuntimeError": 820
+   },
+   "variable": {
+    "RuntimeError": 680
+   }
+  },
+  "index_negative": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "index_too_large": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "datetime": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "timedelta": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "structured": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "valid_then_fraction": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_then_bool": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "masked": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_2d": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  }
+ },
+ "silent": [
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 107,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 107,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 107,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 57,
+   "selected": 6
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 57,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 57,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 3
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 2
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 2
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 1
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 21,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 21,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 21,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 16,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 16,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 16,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 4
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 70,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 70,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 70,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 6
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 2
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 2
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 11,
+   "selected": 1
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 11,
+   "selected": 5
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 29,
+   "selected": 6
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 29,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 29,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "variable",
+   "n": 157,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "variable",
+   "n": 157,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "variable",
+   "n": 157,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 1
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 1
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 1
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 1
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 2
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 5
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 2
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "minus_half",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "half",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "one_point_nine",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_list",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "float_integral_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 2
+  },
+  {
+   "query": "float32_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "mixed_int_float",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "bool_list",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "bool_false",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "mixed_int_bool",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "numpy_bool",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "bool_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "object_bool",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "object_float",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "string",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "bytes",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "string_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 2
+  },
+  {
+   "query": "complex_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "two_dim",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "two_dim_list",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "fraction",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "fraction_integral",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "float_like_object",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "timedelta",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "structured",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "valid_then_fraction",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "empty_then_bool",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 1
+  },
+  {
+   "query": "masked",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 3
+  },
+  {
+   "query": "empty_2d",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  }
+ ],
+ "failures": [],
+ "valid_digest": "d8d11f9d0fb9797e8db5224a87f46bac415e65e6b0f8136b46558b42a6947a06",
+ "timing_microseconds": {
+  "int64_40": 3.9448229999834443,
+  "int64_20000": 98.30409999835865,
+  "int32_40": 4.004644000019653,
+  "python_list_40": 4.751364000185276
+ }
+}

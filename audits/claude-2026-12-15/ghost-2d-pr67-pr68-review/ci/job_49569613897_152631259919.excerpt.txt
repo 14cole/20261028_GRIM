@@ -1,0 +1,82 @@
+Version: 20261207.648
+Microsoft Windows Server 2022
+Image: windows-2022
+Version: 20261207.389.1
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+HEAD is now at 1c29232 Merge 7216648c3c1c0d9c05f2e9f7204178e31134010a into 68bc5833e5429c53d90d07a29dedf04edb6857b5
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+test_cylinder_convergence_and_condition (test_twod_coating_potential.CoatingPotentialTests.test_cylinder_convergence_and_condition) ... ok
+test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies (test_twod_coating_potential.CoatingPotentialTests.test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies) ... ok
+test_eligibility (test_twod_coating_potential.CoatingPotentialTests.test_eligibility) ... ok
+test_only_coating_sources_change (test_twod_coating_potential.CoatingPotentialTests.test_only_coating_sources_change) ... ok
+test_option_scope_and_checkpoints (test_twod_coating_potential.CoatingPotentialTests.test_option_scope_and_checkpoints) ... ok
+Ran 174 tests in 239.770s
+OK
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+{
+  "case": "foil2",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 4162,
+  "checks": [
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.2791602518904779e-14,
+      "equilibrated": 1.502316090765371e-13,
+      "relative_solution_l2": 2.5723457598417466e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 8.022294872657635e-15,
+      "equilibrated": 1.2618173962563346e-13,
+      "relative_solution_l2": 2.592762289571798e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.1656360600179994e-14,
+      "equilibrated": 4.3384903818101765e-14,
+      "relative_solution_l2": 4.696400715779405e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 1.306986135159203e-14,
+      "equilibrated": 4.4681253718212214e-14,
+      "relative_solution_l2": 5.7009769183738684e-11
+    }
+  GHOST_HMATRIX_PROJECTION_CHECK: 0
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": false,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu",
+  "seconds": 9.023249099999987,
+  "peak_mib": 647.07421875
+}
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": true,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu_hmatrix",
+  "seconds": 14.542869499999995,
+  "peak_mib": 273.890625,
+  "max_rank": 33,
+  "inverse_rank": 51,
+  "coefficients": 4682732,
+  "sampled_backward_error": 8.923892787236454e-14,
+  "relative_peak_error": {
+    "VV": 6.387085282938289e-12,
+    "HH": 4.660063877538969e-12
+  },
+  "native_flux_used": true
+}

@@ -1,0 +1,16 @@
+{
+ "kw": {
+  "variant": "flip_both",
+  "save": "SCRATCH/out/a/base_himu_f3_n256__flip_both.npz",
+  "step": "90",
+  "mat": "2,-1,30,-20",
+  "f": "3",
+  "n": "256"
+ },
+ "variant": "flip_both",
+ "tree": "p67",
+ "error": "ValueError: Segment 'outer' explicit N=1 under-resolves a 0.00343603 m primitive at the segment's material wavelength 0.0111294 m: at least N=2 is required for the gross 4-panels-per-wavelength safety floor. Increase N or use N=0 for automatic material-wavelength meshing. Production results still require base/fine mesh convergence.",
+ "seconds": 0.06030320699994718,
+ "cpu_seconds": 0.36584099999999997,
+ "peak_mib": 72.06640625
+}

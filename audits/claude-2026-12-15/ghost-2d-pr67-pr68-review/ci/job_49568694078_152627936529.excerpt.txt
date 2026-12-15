@@ -1,0 +1,76 @@
+Version: 20261207.648
+Microsoft Windows Server 2022
+Image: windows-2022
+Version: 20261207.389.1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+Ran 169 tests in 169.756s
+OK
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+{
+  "case": "foil2",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 4162,
+  "checks": [
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.2791602518904779e-14,
+      "equilibrated": 1.502316090765371e-13,
+      "relative_solution_l2": 2.5723457598417466e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 8.022294872657635e-15,
+      "equilibrated": 1.2618173962563346e-13,
+      "relative_solution_l2": 2.592762289571798e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 48,
+      "physical": 1.1656360600179994e-14,
+      "equilibrated": 4.3384903818101765e-14,
+      "relative_solution_l2": 4.696400715779405e-11
+    },
+    {
+      "rows": 4162,
+      "columns": 24,
+      "physical": 1.306986135159203e-14,
+      "equilibrated": 4.4681253718212214e-14,
+      "relative_solution_l2": 5.7009769183738684e-11
+    }
+  GHOST_HMATRIX_PROJECTION_CHECK: 1
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": false,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu",
+  "seconds": 7.702307200000007,
+  "peak_mib": 646.96875
+}
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": true,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu_hmatrix",
+  "seconds": 10.442475200000047,
+  "peak_mib": 268.26171875,
+  "max_rank": 33,
+  "inverse_rank": 51,
+  "coefficients": 4682732,
+  "sampled_backward_error": 8.923892787236454e-14,
+  "relative_peak_error": {
+    "VV": 6.387085282938289e-12,
+    "HH": 4.660063877538969e-12
+  },
+  "native_flux_used": true
+}

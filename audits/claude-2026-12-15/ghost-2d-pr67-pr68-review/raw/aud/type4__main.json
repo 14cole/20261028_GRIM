@@ -1,0 +1,95 @@
+{
+ "geo": "w_type4_pec_backed_coating.geo",
+ "freq": "10",
+ "kw": {
+  "ppw": "60"
+ },
+ "dofs": 3803,
+ "backend": "cpu_hmatrix",
+ "gate": true,
+ "condition": 84392.14397866582,
+ "warnings": [],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sheet_pair": [
+  null,
+  null
+ ],
+ "spooled_bytes": [
+  null,
+  null
+ ],
+ "projection": [
+  false,
+  false
+ ],
+ "max_rank": [
+  47,
+  46
+ ],
+ "sampled_backward_error": [
+  7.937421462480624e-14,
+  7.736876727262689e-14
+ ],
+ "field_sha": "08ce81f5758acf71ac58dbf1b0972e238eadc9c168591a3f39c9a991e52155d6",
+ "stages": {
+  "operators": 10.060449298005551,
+  "hmatrix_norms": 0.2767945300001884,
+  "hmatrix_validation": 0.06367506300011883,
+  "hmatrix_assembly": 13.575335683999583,
+  "compressed_assembly": 13.709631517999696,
+  "factorization": 1.509645160999753,
+  "condition_estimation": 1.3192133089996787,
+  "excitation": 0.02995667999948637,
+  "linear_solve": 0.8810693179993905,
+  "rhs_compression": 0.8966193129990643,
+  "far_field": 0.00691230699976586
+ },
+ "dense_backend": "cpu",
+ "dense_sha": "8b5951103b48bea698add3fc3bcb0f74133ddbb2e2729ba9ab581c68d8cb1527",
+ "checks": [
+  {
+   "rows": 3803,
+   "columns": 48,
+   "physical": 1.685986754570928e-13,
+   "equilibrated": 1.5801838213369356e-13,
+   "relative_solution_l2": 3.6478452508950244e-11
+  },
+  {
+   "rows": 3803,
+   "columns": 24,
+   "physical": 1.1791731513334031e-13,
+   "equilibrated": 1.1623517498001865e-13,
+   "relative_solution_l2": 2.4127906886808665e-11
+  },
+  {
+   "rows": 3803,
+   "columns": 48,
+   "physical": 1.7920396157213857e-13,
+   "equilibrated": 3.5683383132260337e-13,
+   "relative_solution_l2": 2.8534260855676763e-11
+  },
+  {
+   "rows": 3803,
+   "columns": 24,
+   "physical": 2.16106726412356e-13,
+   "equilibrated": 3.488461654633648e-13,
+   "relative_solution_l2": 3.156057385294012e-11
+  }
+ ],
+ "physical": 2.16106726412356e-13,
+ "equilibrated": 3.5683383132260337e-13,
+ "solution_l2": 3.6478452508950244e-11,
+ "field_error": {
+  "VV": 5.8125318511612174e-11,
+  "HH": 5.2517528579234185e-11
+ },
+ "error": null,
+ "peak_mib": 991.37109375
+}

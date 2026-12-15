@@ -1,0 +1,19 @@
+{
+ "kw": {
+  "variant": "standard",
+  "shape": "cyl",
+  "orient": "mixed",
+  "n": "256",
+  "mat": "4,-0.3,1,0",
+  "f": "1",
+  "degree": "3",
+  "step": "15",
+  "save": "SCRATCH/out/c/mixed_weak_p3__standard.npz"
+ },
+ "variant": "standard",
+ "tree": "p67",
+ "error": "ValueError: Geometry orientation check failed:\n  - Segment 'core' (TYPE 4) is a closed contour drawn CCW, but the pos_mat=1 coating lies outside it, so the drawing convention (normal into the dielectric) requires CW winding. Reverse the segment's endpoint order. The region check agrees: the region next to (0.0979852, 0.00120252) is declared as dielectric 1 by 'outer'; conductor by 'core'.",
+ "seconds": 0.09692174299993894,
+ "cpu_seconds": 0.353255,
+ "peak_mib": 72.03125
+}

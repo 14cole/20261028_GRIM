@@ -1,0 +1,3 @@
+test_noninteger_node_ids_cannot_be_coerced (test_twod_compact_workspace.GeometryWorkspace.test_noninteger_node_ids_cannot_be_coerced) ... ok
+Ran 171 tests in 175.172s
+OK

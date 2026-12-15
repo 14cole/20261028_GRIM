@@ -1,0 +1,17 @@
+{
+ "kw": {
+  "shape": "egg",
+  "file": "REPO/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/geometries/egg_coat.geo",
+  "f": "1",
+  "save": "SCRATCH/out/i/c_std_strict.npz",
+  "variant": "standard",
+  "method": "compressed",
+  "strict": "1"
+ },
+ "variant": "standard",
+ "tree": "p67",
+ "error": "ValueError: Quality gate failed: condition_est_max=2.47485e+06 exceeds limit 1e+06",
+ "seconds": 27.36809373699998,
+ "cpu_seconds": 27.56125,
+ "peak_mib": 447.50390625
+}

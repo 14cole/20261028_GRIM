@@ -1,0 +1,108 @@
+{
+ "identity": {
+  "None": "9ee46d6bb28ac0b7341322d24d786dab2a55e151e49367e29d9ad796620ba531",
+  "": "9ee46d6bb28ac0b7341322d24d786dab2a55e151e49367e29d9ad796620ba531",
+  "standard": "9ee46d6bb28ac0b7341322d24d786dab2a55e151e49367e29d9ad796620ba531",
+  "STANDARD ": "9ee46d6bb28ac0b7341322d24d786dab2a55e151e49367e29d9ad796620ba531",
+  "absorbing": "d1c26bcc117a3abbb6a9c1bcf41f342697bbf09f953913e742d6f146ff80f73a",
+  "Absorbing": "d1c26bcc117a3abbb6a9c1bcf41f342697bbf09f953913e742d6f146ff80f73a"
+ },
+ "identity_3d_kind": {
+  "standard": "426df24d53fef3b9cd1e5752f623f5c829891d1052064648ab5c68440ec674a9",
+  "absorbing": "426df24d53fef3b9cd1e5752f623f5c829891d1052064648ab5c68440ec674a9"
+ },
+ "standard": {
+  "used": "absent",
+  "f": [
+   [
+    -1.4287882404881587,
+    -1.0464403317380613
+   ],
+   [
+    1.3956657358868299,
+    0.5379731848548153
+   ],
+   [
+    -1.428788240488251,
+    -1.0464403317381263
+   ],
+   [
+    1.3956657358869196,
+    0.5379731848548548
+   ]
+  ]
+ },
+ "absorbing": {
+  "used": true,
+  "f": [
+   [
+    -1.4300170481194745,
+    -1.0462673571227568
+   ],
+   [
+    1.3945370292875607,
+    0.5385952739608697
+   ],
+   [
+    -1.4300170481194763,
+    -1.0462673571228014
+   ],
+   [
+    1.394537029287605,
+    0.5385952739608895
+   ]
+  ]
+ },
+ "invalid_value": {
+  "error": "ValueError: GHOST_2D_COATING_POTENTIAL must be standard or absorbing."
+ },
+ "changed_inside_scope_to_standard": {
+  "used": true,
+  "f": [
+   [
+    -1.4300170481194745,
+    -1.0462673571227568
+   ],
+   [
+    1.3945370292875607,
+    0.5385952739608697
+   ],
+   [
+    -1.4300170481194763,
+    -1.0462673571228014
+   ],
+   [
+    1.394537029287605,
+    0.5385952739608895
+   ]
+  ]
+ },
+ "changed_inside_scope_to_invalid": {
+  "used": true,
+  "f": [
+   [
+    -1.4300170481194745,
+    -1.0462673571227568
+   ],
+   [
+    1.3945370292875607,
+    0.5385952739608697
+   ],
+   [
+    -1.4300170481194763,
+    -1.0462673571228014
+   ],
+   [
+    1.394537029287605,
+    0.5385952739608895
+   ]
+  ]
+ },
+ "abort_preset_standard": {
+  "error": "InterruptedError: Solve canceled by user."
+ },
+ "abort_preset_absorbing": {
+  "error": "InterruptedError: Solve canceled by user."
+ },
+ "frozen_inside_scope": true
+}
