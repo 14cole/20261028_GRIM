@@ -43,6 +43,25 @@ class GeometryWorkspace(unittest.TestCase):
                     plan.elements_touching([], [0], bad)
             np.testing.assert_array_equal(plan.elements_touching([2]), [False, True])
 
+    def test_noninteger_node_ids_cannot_be_coerced(self):
+        for count in (3, 4):
+            plan = AssemblyGeometry(mesh_of([(0, 1), (1, 2)], count))
+            for bad in ([-.5], [0, 1.25], [1.], [1, True], [np.bool_(False)],
+                        ['1'], [1+0j], [None], [2**72], np.array([2**64-1], np.uint64),
+                        np.array([np.nan]), np.array([np.inf]), np.array([True]),
+                        np.array([1, .5], object), np.array([1.]), np.array([[1]])):
+                with self.subTest(count=count, ids=bad), self.assertRaises(IndexError):
+                    plan.elements_touching([], [2], bad)
+            for good in ([np.int32(0), np.uint64(2)], np.array([2, 0], object),
+                         np.arange(3, dtype=np.uint8)[::-2], range(0, 3, 2)):
+                np.testing.assert_array_equal(plan.elements_touching(good), [True, True])
+            np.testing.assert_array_equal(plan.elements_touching([], np.empty(0)), [False, False])
+
+    def test_narrow_ids_widen_before_variable_width_lookup(self):
+        plan = AssemblyGeometry(mesh_of([(0, 1), (1, 255)], 256))
+        np.testing.assert_array_equal(plan.elements_touching(np.array([255], np.uint8)),
+                                      [False, True])
+
     def test_query_covers_isolated_nodes_branches_and_higher_order(self):
         for edges,n in [([], 0), ([], 2), ([(0, 1), (1, 2), (2, 0)], 4),
                         ([(0, 1, 3), (1, 2, 4), (2, 0, 5)], 6),
