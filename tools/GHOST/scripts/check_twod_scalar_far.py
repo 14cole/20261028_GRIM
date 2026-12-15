@@ -27,18 +27,20 @@ def main():
                         '-DGHOST_NO_AVX', '-shared', str(native / 'far.c'),
                         '-o', str(library), '-lm'], check=True, cwd=stage)
         # Start fresh so a previously loaded DLL cannot mask the staged kernel.
-        subprocess.run([sys.executable, '-c', VERIFY], cwd=stage, check=True)
+        subprocess.run([sys.executable, '-c', VERIFY, str(library)], cwd=stage, check=True)
 
 
 VERIFY = """
-import pathlib
+import sys
 import unittest
 from ghost_backend.twod.assembly.native import far, library_path
 from ghost_backend.twod.assembly.native.build import validate_library, REQUIRED_SYMBOLS
 
 path = library_path('far').resolve()
-if pathlib.Path.cwd() not in path.parents:
-    raise RuntimeError('Expected a staged native library.')
+# Windows can spell the temporary directory with a short name. Check the
+# actual file against the compiler output even if the path spellings differ.
+if not path.samefile(sys.argv[1]):
+    raise RuntimeError(f'Expected the staged native library, got {path}.')
 validate_library(path, REQUIRED_SYMBOLS['far'])
 if far.library() is None or far.flux_library() is None:
     raise RuntimeError('Scalar far or direct flux entry point unavailable.')
