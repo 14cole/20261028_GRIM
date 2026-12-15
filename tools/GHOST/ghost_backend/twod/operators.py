@@ -3191,8 +3191,9 @@ def _assemble_multi(
     n_acc += width * (int(want_s) + (2 if want_k else 0))
     if want_w:
         n_acc += 2 * width**2
-    if flux_plan is not None:
-        n_acc += 6  # smooth W and per-hat selection work
+    # This cache heuristic also sets the domains of the graded quadrature
+    # rules. Keep the weak partition even when a tile uses direct W.
+    # Mixed P1 tiles can additionally hold four complex moments and a mask.
     n_kernel = int(want_s) + (2 if want_k else 0)
     tile = _assembly_tile_size(nelems, 16 * (n_acc + n_kernel + 1) + 8 * 7)
 

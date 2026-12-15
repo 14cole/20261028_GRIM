@@ -72,10 +72,14 @@ matrix queries. The original weak treatment handles other pairs,
 including singular pairs. The same switch applies to dense and compressed
 assembly. It changes no compression tolerance or validation threshold.
 
-These are conservative experimental limits. Lower cancellation error
-can reduce the rank of separated lists. It does not guarantee lower
-far-field error on every geometry. Compare against both a same-mesh
-dense solve and the default method before using the option on a new
+The assembly tile boundaries and graded quadrature rules are independent
+of the switch. Mixed tiles may use extra workspace for four complex
+moments and a selection mask. The electrical panel limit corresponds to
+about 126 panels per wavelength for a uniform mesh and real wavenumber.
+The main observed benefit is removing roundoff that inflates the rank of
+well-separated lists on exceptionally fine meshes. Many eligible meshes
+show little speed change. Field discrepancies can increase or decrease.
+Compare against same-mesh dense LU and the default method on a new
 geometry. A sampled backward error leaves untested rows.
 
 ### Mixed sheet and PEC systems

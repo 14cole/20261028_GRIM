@@ -6,9 +6,10 @@ from unittest.mock import patch
 import numpy as np
 from scipy.special import hankel2
 
+from ghost_backend.execution import cpu
 from ghost_backend.execution.options import direct_flux_enabled, execution_scope
 from ghost_backend.twod import operators
-from ghost_backend.twod.assembly import direct_flux as flux
+from ghost_backend.twod.assembly import direct_flux as flux, kernels
 from ghost_backend.twod.assembly.geometry_plan import AssemblyGeometry
 from ghost_backend.twod.assembly.kernels import KernelTable
 from ghost_backend.twod.assembly.native import far
@@ -145,7 +146,7 @@ class DirectFlux(unittest.TestCase):
                 expected = flux.smooth_numpy(*args)
                 np.testing.assert_array_equal(expected[:, 0, 1], 0.)
                 if not table.native_checked or far.flux_library() is None:
-                    continue
+                    self.skipTest(f"Native flux kernel or validated native table unavailable for k={k}")
                 for combined in (True, False):
                     flags = (True, True, combined, combined)
                     result = far.far_block(table, *args, *flags, direct_flux=True)
@@ -154,6 +155,41 @@ class DirectFlux(unittest.TestCase):
                     for u, v in zip(result[:3], before):
                         np.testing.assert_array_equal(u, v)
                     np.testing.assert_allclose(result[-1], expected, rtol=3.e-13, atol=3.e-15)
+
+    def test_flag_preserves_weak_tiles_and_quadrature(self):
+        # A single small tile hides changes in the cache-based tile size.
+        mesh = loops(170)
+        assemble = operators._assemble_linear_hypersingular_matrix
+
+        def weak(enabled):
+            with patch.dict(os.environ, GHOST_2D_DIRECT_FLUX=enabled), \
+                 patch.object(flux, 'selection', return_value=False) as select, \
+                 patch.object(operators, '_graded_w_far_order',
+                              wraps=operators._graded_w_far_order) as orders:
+                result = assemble(mesh, 2.)
+            return result, orders.call_args_list, select.call_count
+
+        with execution_scope(dict(assembly_threads=1, blas_threads=1, assembly_tile=0)):
+            baseline, orders, skipped = weak('0')
+            trial, actual, selected = weak('1')
+        self.assertEqual(skipped, 0)
+        self.assertGreater(selected, 1)
+        self.assertEqual(actual, orders)
+        np.testing.assert_array_equal(trial, baseline)
+
+    def test_attenuating_rejected_table_uses_scipy(self):
+        # Rejection of both polynomial degrees can vary with the platform.
+        # Exercise that path deterministically on a lossy, separated pair.
+        mesh, k = loops(gap=3.), 1.3-.9j
+        state = cpu.CPUState(kernel_only=True)
+        with cpu._STATE.override(state), \
+             patch.object(kernels, 'KernelTable', side_effect=kernels.Rejected('test fit')), \
+             patch.object(flux, 'smooth_numpy', wraps=flux.smooth_numpy) as fallback:
+            w = operators._assemble_linear_hypersingular_matrix(mesh, k)
+        self.assertTrue(fallback.called)
+        self.assertFalse(state.table_events[-1]['used'])
+        for i, j in ((0, 40), (8, 51), (20, 60)):
+            np.testing.assert_allclose(w[i, j], reference(mesh, i, j, k), rtol=2.e-12, atol=1.e-22)
 
     def test_legacy_library_fallback(self):
         m = loops()

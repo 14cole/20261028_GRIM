@@ -10,6 +10,7 @@ The finest mesh, apart1040, needs over 4 GiB per dense complex matrix.
 The original compressed assembly can also exceed memory limits on that mesh.
 """
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -68,10 +69,27 @@ def run(args):
     def draw(bits):
         return int(rng.integers(2**bits, dtype=np.uint64))
 
+    # In the Windows check, require a successful native Hessian evaluation.
+    # Avoid recording calls with a Mock, which would retain the tile arrays.
+    native_used = False
+    trace = nullcontext()
+    if args.check_native:
+        from ghost_backend.twod.assembly.native import far
+        original = far.far_block
+
+        def checked_block(*values, **options):
+            nonlocal native_used
+            result = original(*values, **options)
+            if options.get('direct_flux') and result is not None and len(result) == 4:
+                native_used = True
+            return result
+
+        trace = patch.object(far, 'far_block', checked_block)
+
     # Fix validation draws only within this benchmark.
     with patch.dict(os.environ, GHOST_2D_MIRROR_LU='0', GHOST_HMATRIX_PROJECTION_CHECK='1',
                     GHOST_HMATRIX_EXPERIMENT='standard', GHOST_2D_DIRECT_FLUX=str(int(args.direct))), \
-         patch.object(hmatrix.secrets, 'randbits', draw), \
+         patch.object(hmatrix.secrets, 'randbits', draw), trace, \
          execution_scope(opts, limit_blas=True), compact_samples():
         start = time.perf_counter()
         result = solve_monostatic_rcs_2d(snapshot, [4.], angles, geometry_units=units,
@@ -100,6 +118,12 @@ def run(args):
             if str(ref['case']) != args.case:
                 raise ValueError('The reference must use the same geometry and mesh')
             report['relative_peak_error'] = benchmark.compare(fields, ref['fields'])
+    if args.check_native:
+        if not native_used:
+            raise RuntimeError('No eligible native direct-flux evaluation')
+        report['native_flux_used'] = True
+        if not all(error <= 1.e-10 for error in report['relative_peak_error'].values()):
+            raise RuntimeError(f"Direct flux failed dense comparison: {report}")
     if args.save:
         np.savez(args.save, case=args.case, fields=fields)
     return report
@@ -114,4 +138,9 @@ if __name__ == '__main__':
     parser.add_argument('--seed', type=int, default=501782)
     parser.add_argument('--save', type=Path)
     parser.add_argument('--reference', type=Path)
-    print(json.dumps(run(parser.parse_args()), indent=2, allow_nan=False))
+    parser.add_argument('--check-native', action='store_true',
+                        help='require native direct flux and dense agreement within 1e-10 per channel')
+    args = parser.parse_args()
+    if args.check_native and not (args.direct and args.reference):
+        parser.error('--check-native requires --direct and --reference')
+    print(json.dumps(run(args), indent=2, allow_nan=False))
