@@ -65,3 +65,9 @@ jobs:
           python scripts/benchmark_twod_direct_flux.py apart260 dense --save flux-lu.npz
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/benchmark_twod_direct_flux.py apart260 compressed --direct --reference flux-lu.npz --check-native
+      - name: Test scalar far integration without the AVX panel kernel
+        if: matrix.projection == '0'
+        run: |
+          python -m pip install ziglang==0.13.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_twod_scalar_far.py
