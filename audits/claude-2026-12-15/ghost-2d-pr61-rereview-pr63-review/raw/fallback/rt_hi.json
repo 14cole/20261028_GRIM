@@ -1,0 +1,42 @@
+{
+ "geo": "rt_hi.geo",
+ "freq": "1.46",
+ "method": "dense",
+ "off": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2932
+ },
+ "on": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2932
+ },
+ "on_tables_rejected": {
+  "fallback_calls": 38,
+  "fallback_wavenumbers": [
+   [
+    30.599337,
+    0.0
+   ],
+   [
+    105.999214,
+    0.0
+   ]
+  ],
+  "backend": "cpu",
+  "dofs": 2932
+ },
+ "off_tables_rejected": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2932
+ },
+ "on_vs_off": 1.6863971535919173e-13,
+ "rejected_vs_on": 2.997649165868666e-13,
+ "rejected_vs_off": 3.6086326081099913e-13,
+ "off_rejected_vs_off": 3.725282464739164e-13
+}

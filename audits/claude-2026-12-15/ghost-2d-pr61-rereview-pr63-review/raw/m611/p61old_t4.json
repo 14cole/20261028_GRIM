@@ -1,0 +1,134 @@
+{
+ "assembly_traced_extra_mib": {
+  "off": null,
+  "empty": null,
+  "on": null
+ },
+ "traced_peak_mib": {
+  "off": null,
+  "empty": null,
+  "on": null
+ },
+ "geo": "rotated80.geo",
+ "freq": "1.46",
+ "kw": {
+  "threads": "4"
+ },
+ "dofs": 2896,
+ "matrix_dtype": "complex128",
+ "state_off": {
+  "plans": 3,
+  "eligible": 0,
+  "sel": 0
+ },
+ "state_empty": {
+  "plans": 3,
+  "eligible": 3,
+  "sel": 208
+ },
+ "state_on": {
+  "plans": 3,
+  "eligible": 3,
+  "sel": 208
+ },
+ "enabled_with_empty_selection_vs_disabled": {
+  "matrices": 2,
+  "matrices_equal": true,
+  "entries_different": 0,
+  "max_relative_entry_difference": 0.0,
+  "tile_calls": 5,
+  "tiles_equal": false,
+  "distinct_tiles": [
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ],
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      632
+     ],
+     91
+    ]
+   ]
+  ],
+  "order_calls": [
+   208,
+   208
+  ],
+  "orders_equal": false,
+  "orders_equal_as_multiset": true,
+  "fields_bitwise_equal": true,
+  "max_relative_field_difference": 0.0
+ },
+ "enabled_vs_disabled": {
+  "matrices": 2,
+  "matrices_equal": false,
+  "entries_different": 5881124,
+  "max_relative_entry_difference": 4.012601273296558e-09,
+  "tile_calls": 5,
+  "tiles_equal": false,
+  "distinct_tiles": [
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ],
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      632
+     ],
+     91
+    ]
+   ]
+  ],
+  "order_calls": [
+   208,
+   208
+  ],
+  "orders_equal": false,
+  "orders_equal_as_multiset": true,
+  "fields_bitwise_equal": false,
+  "max_relative_field_difference": 2.1775730335613663e-13
+ }
+}

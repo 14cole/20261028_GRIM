@@ -1,0 +1,38 @@
+{
+ "geo": "rt_lossy.geo",
+ "freq": "1.46",
+ "method": "dense",
+ "off": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2926
+ },
+ "on": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2926
+ },
+ "on_tables_rejected": {
+  "fallback_calls": 28,
+  "fallback_wavenumbers": [
+   [
+    30.599337,
+    0.0
+   ]
+  ],
+  "backend": "cpu",
+  "dofs": 2926
+ },
+ "off_tables_rejected": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2926
+ },
+ "on_vs_off": 9.666163925733937e-14,
+ "rejected_vs_on": 8.00865321650152e-14,
+ "rejected_vs_off": 7.187065410833173e-14,
+ "off_rejected_vs_off": 7.875007786283966e-14
+}

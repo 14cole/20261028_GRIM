@@ -1,0 +1,72 @@
+{
+ "case": "probe17",
+ "dofs": 8704,
+ "direct": true,
+ "threads": 4,
+ "seed": 990017,
+ "backend": "cpu_hmatrix",
+ "seconds": 36.15529378100109,
+ "peak_mib": 601.44921875,
+ "max_rank": 36,
+ "inverse_rank": 61,
+ "coefficients": 13916399,
+ "sampled_backward_error": 1.0879735875629738e-13,
+ "relative_peak_error": {
+  "VV": 3.314691131314734e-11,
+  "HH": 6.981128950026468e-12
+ },
+ "native_flux_used": true,
+ "method": "compressed",
+ "stages": {
+  "operators": 45.38310398901922,
+  "hmatrix_norms": 0.8452439659995434,
+  "hmatrix_validation": 0.12934059699909994,
+  "hmatrix_assembly": 26.674373637000826,
+  "compressed_assembly": 26.955620997998267,
+  "factorization": 3.5978930340006627,
+  "condition_estimation": 4.165663510999366,
+  "excitation": 0.025268350000260398,
+  "linear_solve": 0.5394261489982455,
+  "rhs_compression": 0.5421133200015902,
+  "far_field": 0.0034580149986140896
+ },
+ "retained_bytes": [
+  132795144,
+  126519560
+ ],
+ "operator": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "operator_max_rank": [
+  36,
+  34
+ ],
+ "inverse_ranks": [
+  [
+   61
+  ],
+  [
+   58
+  ]
+ ],
+ "factor_bytes": [
+  [
+   73198208
+  ],
+  [
+   70762704
+  ]
+ ],
+ "coefficients_each": [
+  13916399,
+  13916399
+ ],
+ "projection_check": [
+  true,
+  true
+ ],
+ "condition": 57837.717140430126,
+ "children_peak_mib": 69.890625,
+ "cpu_seconds": 62.509240999999996
+}

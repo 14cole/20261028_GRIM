@@ -1,0 +1,10 @@
+test_attenuating_rejected_table_uses_scipy (test_twod_direct_flux.DirectFlux.test_attenuating_rejected_table_uses_scipy) ... ok
+test_boundary_requires_complete_hats (test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats) ... ok
+test_default_and_invalid_settings (test_twod_direct_flux.DirectFlux.test_default_and_invalid_settings) ... ok
+test_flag_preserves_weak_tiles_and_quadrature (test_twod_direct_flux.DirectFlux.test_flag_preserves_weak_tiles_and_quadrature) ... ok
+test_legacy_library_fallback (test_twod_direct_flux.DirectFlux.test_legacy_library_fallback) ... ok
+test_native_and_numpy_mixed_normal_contractions (test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions) ... ok
+test_reciprocity_compact_near_and_separated (test_twod_direct_flux.DirectFlux.test_reciprocity_compact_near_and_separated) ... ok
+test_unsupported_topologies_and_frequency (test_twod_direct_flux.DirectFlux.test_unsupported_topologies_and_frequency) ... ok
+Ran 150 tests in 165.186s
+OK

@@ -1,0 +1,104 @@
+rotated80__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT
+rotated80__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT
+rotated80__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT
+rotated80__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_hi__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters OUT
+rt_hi__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters OUT
+rt_hi__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters OUT
+rt_hi__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_lossy__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters OUT
+rt_lossy__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters OUT
+rt_lossy__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters OUT
+rt_lossy__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_mag__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters OUT
+rt_mag__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters OUT
+rt_mag__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters OUT
+rt_mag__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_g5e-6__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters OUT
+rt_g5e-6__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters OUT
+rt_g5e-6__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters OUT
+rt_g5e-6__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bodies100mm__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT
+bodies100mm__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT
+bodies100mm__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT
+bodies100mm__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+d_unequal__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT
+d_unequal__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT
+d_unequal__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT
+d_unequal__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+n5_cw_m25l__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT
+n5_cw_m25l__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT
+n5_cw_m25l__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT
+n5_cw_m25l__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+circ_mag__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT
+circ_mag__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT
+circ_mag__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT
+circ_mag__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type3_magnetic_dielectric_ppw60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters OUT ppw=60
+w_type3_magnetic_dielectric_ppw60__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters OUT ppw=60
+w_type3_magnetic_dielectric_ppw60__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters OUT ppw=60
+w_type3_magnetic_dielectric_ppw60__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters OUT ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_two__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT
+c_two__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT
+c_two__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT
+c_two__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_base__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT
+c_base__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT
+c_base__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT
+c_base__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg_coat__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg_coat__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg_coat__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT
+bridge60__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT
+bridge60__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT
+bridge60__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type4_pec_backed_coating__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+w_type4_pec_backed_coating__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+w_type4_pec_backed_coating__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+w_type4_pec_backed_coating__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type1_impedance_sheet__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60
+w_type1_impedance_sheet__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60
+w_type1_impedance_sheet__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60
+w_type1_impedance_sheet__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type1_dielectric_bridge__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters OUT ppw=60
+w_type1_dielectric_bridge__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters OUT ppw=60
+w_type1_dielectric_bridge__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters OUT ppw=60
+w_type1_dielectric_bridge__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters OUT ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_lossy__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT
+c_lossy__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT
+c_lossy__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT
+c_lossy__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_mag__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT
+c_mag__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT
+c_mag__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT
+c_mag__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_hi__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters OUT
+c_hi__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters OUT
+c_hi__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters OUT
+c_hi__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_gap__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_gap.geo 1 meters OUT
+c_gap__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_gap.geo 1 meters OUT
+c_gap__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_gap.geo 1 meters OUT
+c_gap__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_gap.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_rot__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT
+c_rot__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT
+c_rot__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT
+c_rot__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type4_ibc_backed_coating__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_ibc_backed_coating.geo 10 meters OUT
+w_type4_ibc_backed_coating__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type4_ibc_backed_coating.geo 10 meters OUT
+w_type4_ibc_backed_coating__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_ibc_backed_coating.geo 10 meters OUT
+w_type4_ibc_backed_coating__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_ibc_backed_coating.geo 10 meters OUT  env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat_ppw40__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT ppw=40
+egg_coat_ppw40__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT ppw=40
+egg_coat_ppw40__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT ppw=40
+egg_coat_ppw40__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT ppw=40 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat_2ghz__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 2 meters OUT
+egg_coat_2ghz__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/egg_coat.geo 2 meters OUT
+egg_coat_2ghz__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 2 meters OUT
+egg_coat_2ghz__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 2 meters OUT  env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type4_pec_p2__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT degree=2
+w_type4_pec_p2__p63 SCRATCH/t/p63/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT degree=2
+w_type4_pec_p2__comb_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT degree=2
+w_type4_pec_p2__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1

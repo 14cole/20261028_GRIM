@@ -1,0 +1,93 @@
+{
+ "geo": "bridge60.geo",
+ "freq": "1",
+ "kw": {},
+ "dofs": 4473,
+ "backend": "cpu_hmatrix",
+ "gate": true,
+ "condition": 82628.45836281375,
+ "warnings": [],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sheet_pair": [
+  null,
+  null
+ ],
+ "spooled_bytes": [
+  null,
+  null
+ ],
+ "projection": [
+  false,
+  false
+ ],
+ "max_rank": [
+  42,
+  41
+ ],
+ "sampled_backward_error": [
+  1.6355520943844254e-13,
+  1.587032844513108e-14
+ ],
+ "field_sha": "887795f6f7bb5dbe424181a516857ed6ba622957f729a2d940d97a801fef2bb5",
+ "stages": {
+  "operators": 24.1241362190558,
+  "hmatrix_norms": 0.3621305870001379,
+  "hmatrix_validation": 0.076505396000357,
+  "hmatrix_assembly": 28.98509272800038,
+  "compressed_assembly": 29.01109312599874,
+  "factorization": 7.543237539999609,
+  "condition_estimation": 1.1602810129988939,
+  "excitation": 0.054498958998010494,
+  "linear_solve": 1.19135671299955,
+  "rhs_compression": 1.2089363070026593,
+  "far_field": 0.008800571997198858
+ },
+ "dense_backend": "cpu",
+ "dense_sha": "231a95a76437202c82888a2e7018317f75bbea3665d0db925e2ac3291db31be4",
+ "checks": [
+  {
+   "rows": 4473,
+   "columns": 48,
+   "physical": 1.9450479945909209e-13,
+   "equilibrated": 2.958089565430828e-14,
+   "relative_solution_l2": 4.969843741473287e-09
+  },
+  {
+   "rows": 4473,
+   "columns": 24,
+   "physical": 5.716955067267106e-14,
+   "equilibrated": 2.7933122293738732e-14,
+   "relative_solution_l2": 5.137535182141129e-09
+  },
+  {
+   "rows": 4473,
+   "columns": 48,
+   "physical": 1.186881413946917e-13,
+   "equilibrated": 1.4090206141742987e-14,
+   "relative_solution_l2": 3.3415985205394237e-09
+  },
+  {
+   "rows": 4473,
+   "columns": 24,
+   "physical": 9.860731720290005e-14,
+   "equilibrated": 1.3625987622650449e-14,
+   "relative_solution_l2": 3.1741389513323283e-09
+  }
+ ],
+ "physical": 1.9450479945909209e-13,
+ "equilibrated": 2.958089565430828e-14,
+ "solution_l2": 5.137535182141129e-09,
+ "field_error": {
+  "VV": 5.242227120196852e-11,
+  "HH": 2.0387545653979052e-11
+ },
+ "error": null,
+ "peak_mib": 941.55859375
+}

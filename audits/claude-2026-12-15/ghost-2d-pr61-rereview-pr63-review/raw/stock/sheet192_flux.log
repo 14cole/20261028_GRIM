@@ -1,0 +1,45 @@
+{
+  "case": "sheet192",
+  "threads": 1,
+  "degree": 1,
+  "dofs": 4375,
+  "checks": [
+    {
+      "rows": 4375,
+      "columns": 48,
+      "physical": 1.3525819489562284e-15,
+      "equilibrated": 1.3077220755972393e-14,
+      "relative_solution_l2": 1.3500189377741406e-11
+    },
+    {
+      "rows": 4375,
+      "columns": 24,
+      "physical": 5.337372953215513e-16,
+      "equilibrated": 1.3528899077451177e-14,
+      "relative_solution_l2": 2.2239276735767792e-11
+    },
+    {
+      "rows": 4375,
+      "columns": 48,
+      "physical": 2.348663765764094e-14,
+      "equilibrated": 5.987711721248739e-15,
+      "relative_solution_l2": 3.880118854624478e-10
+    },
+    {
+      "rows": 4375,
+      "columns": 24,
+      "physical": 1.551862702770103e-14,
+      "equilibrated": 6.425003620671656e-15,
+      "relative_solution_l2": 1.0379039350363918e-09
+    }
+  ],
+  "experiment": "standard",
+  "inverse_max_rank": 76,
+  "relative_peak_error": {
+    "VV": 7.788654276176843e-12,
+    "HH": 3.701135866628088e-12
+  },
+  "sheet_pair": "disk",
+  "sheet_scratch_bytes": 72386960
+}
+exit 0

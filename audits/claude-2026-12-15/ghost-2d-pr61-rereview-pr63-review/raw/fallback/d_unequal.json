@@ -1,0 +1,46 @@
+{
+ "geo": "d_unequal.geo",
+ "freq": "1",
+ "method": "dense",
+ "off": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2488
+ },
+ "on": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2488
+ },
+ "on_tables_rejected": {
+  "fallback_calls": 38,
+  "fallback_wavenumbers": [
+   [
+    20.95845,
+    0.0
+   ],
+   [
+    38.648147,
+    -0.454621
+   ],
+   [
+    83.833801,
+    0.0
+   ]
+  ],
+  "backend": "cpu",
+  "dofs": 2488
+ },
+ "off_tables_rejected": {
+  "fallback_calls": 0,
+  "fallback_wavenumbers": [],
+  "backend": "cpu",
+  "dofs": 2488
+ },
+ "on_vs_off": 2.0421830729665312e-13,
+ "rejected_vs_on": 2.7299902673963296e-13,
+ "rejected_vs_off": 3.710906934647141e-13,
+ "off_rejected_vs_off": 2.1326182976757805e-13
+}

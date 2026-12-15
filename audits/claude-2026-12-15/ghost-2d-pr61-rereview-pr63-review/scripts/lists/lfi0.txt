@@ -1,0 +1,2 @@
+clean_off SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT ref=PREVIOUS_SCRATCH/out/t/ref_rot.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0 tmpdir=SCRATCH/out/fi/tmp_clean_off save=SCRATCH/out/fi/clean_off.npz
+clean_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT ref=PREVIOUS_SCRATCH/out/t/ref_rot.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1 tmpdir=SCRATCH/out/fi/tmp_clean_both save=SCRATCH/out/fi/clean_both.npz

@@ -1,0 +1,354 @@
+{
+ "sum_of_frequency_seconds": {
+  "A1": 414.9603533000002,
+  "B1": 394.7523148,
+  "B2": 406.57957160000024,
+  "A2": 411.73216450000064
+ },
+ "assembly_seconds": {
+  "A1": 286.0674469999992,
+  "B1": 267.58482689999937,
+  "B2": 279.43050340000036,
+  "A2": 284.95958219999875
+ },
+ "peak_mib": {
+  "A1": 2880.01171875,
+  "B1": 2885.01953125,
+  "B2": 2883.265625,
+  "A2": 2883.7890625
+ },
+ "mean_change_pct": {
+  "seconds": -3.0677223821367616,
+  "assembly": -4.205002157890558,
+  "peak": 0.07780239411792067
+ },
+ "A_spread_pct": 0.7809889966321261,
+ "B_spread_pct": 2.951899706159056,
+ "per_frequency_seconds": {
+  "1": {
+   "A1": 5.31,
+   "B1": 4.77,
+   "B2": 4.76,
+   "A2": 5.16
+  },
+  "2": {
+   "A1": 9.81,
+   "B1": 8.85,
+   "B2": 9.34,
+   "A2": 9.39
+  },
+  "3": {
+   "A1": 16.2,
+   "B1": 15.35,
+   "B2": 15.53,
+   "A2": 15.72
+  },
+  "4": {
+   "A1": 21.85,
+   "B1": 21.75,
+   "B2": 21.08,
+   "A2": 21.68
+  },
+  "5": {
+   "A1": 32.61,
+   "B1": 31.37,
+   "B2": 31.02,
+   "A2": 32.34
+  },
+  "6": {
+   "A1": 42.21,
+   "B1": 40.92,
+   "B2": 40.65,
+   "A2": 42.31
+  },
+  "7": {
+   "A1": 49.34,
+   "B1": 47.35,
+   "B2": 47.06,
+   "A2": 48.82
+  },
+  "8": {
+   "A1": 61.3,
+   "B1": 58.99,
+   "B2": 70.08,
+   "A2": 61.08
+  },
+  "9": {
+   "A1": 83.52,
+   "B1": 78.48,
+   "B2": 78.22,
+   "A2": 82.27
+  },
+  "10": {
+   "A1": 92.82,
+   "B1": 86.92,
+   "B2": 88.84,
+   "A2": 92.96
+  }
+ },
+ "B_faster_at_frequencies": 9,
+ "mean_change_pct_without_8GHz": -4.55085113861381,
+ "no_cpu_intervals": [
+  {
+   "run": "B2",
+   "GHz": "8",
+   "no_cpu_s": 9.854937099999916,
+   "offset_s": 30.33728229999997,
+   "unchanged_samples": "92",
+   "system_busy_s_during": "6.703125",
+   "wall": 70.08005329999969,
+   "cpu": 103.15625
+  }
+ ],
+ "cpu_seconds_8GHz": {
+  "A1": 106.375,
+  "B1": 103.1875,
+  "B2": 103.15625,
+  "A2": 105.34375
+ },
+ "stage_8GHz": {
+  "A1": {
+   "seconds": 61.3,
+   "assembly_s": 39.17,
+   "factorization_s": 5.7,
+   "linear_solve_s": 10.59,
+   "rhs_compression_s": 14.27,
+   "hmatrix_assembly_s": 38.68
+  },
+  "B1": {
+   "seconds": 58.99,
+   "assembly_s": 37.38,
+   "factorization_s": 5.64,
+   "linear_solve_s": 10.38,
+   "rhs_compression_s": 13.87,
+   "hmatrix_assembly_s": 36.88
+  },
+  "B2": {
+   "seconds": 70.08,
+   "assembly_s": 48.3,
+   "factorization_s": 5.62,
+   "linear_solve_s": 10.4,
+   "rhs_compression_s": 14.04,
+   "hmatrix_assembly_s": 47.81
+  },
+  "A2": {
+   "seconds": 61.08,
+   "assembly_s": 39.49,
+   "factorization_s": 5.64,
+   "linear_solve_s": 10.34,
+   "rhs_compression_s": 13.86,
+   "hmatrix_assembly_s": 39.01
+  }
+ },
+ "retries": {
+  "8 GHz HH": {
+   "A1": "1.192344515587093e-12",
+   "B1": "1.192344515587093e-12",
+   "B2": "1.192344515587093e-12",
+   "A2": "1.192344515587093e-12"
+  },
+  "9 GHz HH": {
+   "A1": "1.8727292754363327e-12",
+   "B1": "1.8727292754363327e-12",
+   "B2": "1.8727292754363327e-12",
+   "A2": "1.8727292754363327e-12"
+  },
+  "10 GHz HH": {
+   "A1": "1.912504129639147e-12",
+   "B1": "1.912504129639147e-12",
+   "B2": "1.912504129639147e-12",
+   "A2": "1.912504129639147e-12"
+  }
+ },
+ "retries_identical_across_runs": true,
+ "field_checks": {
+  "rows": 120,
+  "columns": [
+   "reference",
+   "other",
+   "GHz",
+   "channel",
+   "values",
+   "exact",
+   "bitwise",
+   "different",
+   "absolute",
+   "reference_peak",
+   "relative",
+   "angle_deg"
+  ]
+ },
+ "audit": [
+  {
+   "rev": "A",
+   "proj": "0",
+   "case": "foil2",
+   "degree": "1",
+   "dofs": "4162",
+   "equilibrated": 1.502316090765371e-13,
+   "physical": 1.306986135159203e-14,
+   "VV": 8.611652544332226e-13,
+   "HH": 5.534225372898479e-13,
+   "fallback": "",
+   "raw_hash": "7a1968cdb871"
+  },
+  {
+   "rev": "A",
+   "proj": "0",
+   "case": "bridge60",
+   "degree": "1",
+   "dofs": "4473",
+   "equilibrated": 2.959394283458693e-14,
+   "physical": 1.9450082964038347e-13,
+   "VV": 5.095405944333874e-11,
+   "HH": 2.0386017192300117e-11,
+   "fallback": "",
+   "raw_hash": "21281b30bfd5"
+  },
+  {
+   "rev": "A",
+   "proj": "0",
+   "case": "sheet40",
+   "degree": "3",
+   "dofs": "4711",
+   "equilibrated": 2.848907281770504e-14,
+   "physical": 3.8576674331794184e-13,
+   "VV": 5.2756170078027365e-11,
+   "HH": 1.395213369063108e-13,
+   "fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+   "raw_hash": "65fc60de136f"
+  },
+  {
+   "rev": "A",
+   "proj": "1",
+   "case": "foil2",
+   "degree": "1",
+   "dofs": "4162",
+   "equilibrated": 1.502316090765371e-13,
+   "physical": 1.306986135159203e-14,
+   "VV": 8.611652544332226e-13,
+   "HH": 5.534225372898479e-13,
+   "fallback": "",
+   "raw_hash": "7a1968cdb871"
+  },
+  {
+   "rev": "A",
+   "proj": "1",
+   "case": "bridge60",
+   "degree": "1",
+   "dofs": "4473",
+   "equilibrated": 2.959394283458693e-14,
+   "physical": 1.9450082964038347e-13,
+   "VV": 5.095405944333874e-11,
+   "HH": 2.0386017192300117e-11,
+   "fallback": "",
+   "raw_hash": "21281b30bfd5"
+  },
+  {
+   "rev": "A",
+   "proj": "1",
+   "case": "sheet40",
+   "degree": "3",
+   "dofs": "4711",
+   "equilibrated": 2.848907281770504e-14,
+   "physical": 3.8576674331794184e-13,
+   "VV": 5.2756170078027365e-11,
+   "HH": 1.395213369063108e-13,
+   "fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+   "raw_hash": "65fc60de136f"
+  },
+  {
+   "rev": "B",
+   "proj": "0",
+   "case": "foil2",
+   "degree": "1",
+   "dofs": "4162",
+   "equilibrated": 1.502316090765371e-13,
+   "physical": 1.306986135159203e-14,
+   "VV": 8.611652544332226e-13,
+   "HH": 5.534225372898479e-13,
+   "fallback": "",
+   "raw_hash": "7a1968cdb871"
+  },
+  {
+   "rev": "B",
+   "proj": "0",
+   "case": "bridge60",
+   "degree": "1",
+   "dofs": "4473",
+   "equilibrated": 2.959394283458693e-14,
+   "physical": 1.9450082964038347e-13,
+   "VV": 5.095405944333874e-11,
+   "HH": 2.0386017192300117e-11,
+   "fallback": "",
+   "raw_hash": "21281b30bfd5"
+  },
+  {
+   "rev": "B",
+   "proj": "0",
+   "case": "sheet40",
+   "degree": "3",
+   "dofs": "4711",
+   "equilibrated": 2.848907281770504e-14,
+   "physical": 3.8576674331794184e-13,
+   "VV": 5.2756170078027365e-11,
+   "HH": 1.395213369063108e-13,
+   "fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+   "raw_hash": "65fc60de136f"
+  },
+  {
+   "rev": "B",
+   "proj": "1",
+   "case": "foil2",
+   "degree": "1",
+   "dofs": "4162",
+   "equilibrated": 1.502316090765371e-13,
+   "physical": 1.306986135159203e-14,
+   "VV": 8.611652544332226e-13,
+   "HH": 5.534225372898479e-13,
+   "fallback": "",
+   "raw_hash": "7a1968cdb871"
+  },
+  {
+   "rev": "B",
+   "proj": "1",
+   "case": "bridge60",
+   "degree": "1",
+   "dofs": "4473",
+   "equilibrated": 2.959394283458693e-14,
+   "physical": 1.9450082964038347e-13,
+   "VV": 5.095405944333874e-11,
+   "HH": 2.0386017192300117e-11,
+   "fallback": "",
+   "raw_hash": "21281b30bfd5"
+  },
+  {
+   "rev": "B",
+   "proj": "1",
+   "case": "sheet40",
+   "degree": "3",
+   "dofs": "4711",
+   "equilibrated": 2.848907281770504e-14,
+   "physical": 3.8576674331794184e-13,
+   "VV": 5.2756170078027365e-11,
+   "HH": 1.395213369063108e-13,
+   "fallback": "HMatrixRejected: Dimensionless sampled hierarchical operator error exceeds the release limit.",
+   "raw_hash": "65fc60de136f"
+  }
+ ],
+ "audit_hash_equal_A_B": true,
+ "all_rows_max_equilibrated": {
+  "A foil2 proj0 P1": 1.502316090765371e-13,
+  "A bridge60 proj0 P1": 2.959394283458693e-14,
+  "A sheet40 proj0 P3": 2.848907281770504e-14,
+  "A foil2 proj1 P1": 1.502316090765371e-13,
+  "A bridge60 proj1 P1": 2.959394283458693e-14,
+  "A sheet40 proj1 P3": 2.848907281770504e-14,
+  "B foil2 proj0 P1": 1.502316090765371e-13,
+  "B bridge60 proj0 P1": 2.959394283458693e-14,
+  "B sheet40 proj0 P3": 2.848907281770504e-14,
+  "B foil2 proj1 P1": 1.502316090765371e-13,
+  "B bridge60 proj1 P1": 2.959394283458693e-14,
+  "B sheet40 proj1 P3": 2.848907281770504e-14
+ }
+}

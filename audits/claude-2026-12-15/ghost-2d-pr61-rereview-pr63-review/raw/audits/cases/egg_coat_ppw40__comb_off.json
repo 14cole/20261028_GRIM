@@ -1,0 +1,56 @@
+{
+ "geo": "egg_coat.geo",
+ "freq": "1",
+ "kw": {
+  "ppw": "40"
+ },
+ "dofs": 10454,
+ "backend": "cpu_hmatrix",
+ "gate": false,
+ "condition": 3996180.030179261,
+ "warnings": [],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sheet_pair": [
+  null,
+  null
+ ],
+ "spooled_bytes": [
+  null,
+  null
+ ],
+ "projection": [
+  false,
+  false
+ ],
+ "max_rank": [
+  43,
+  42
+ ],
+ "sampled_backward_error": [
+  1.2423409769409933e-13,
+  6.570764094749647e-14
+ ],
+ "field_sha": "6b204b39b97f23cdeec137cd3eaa02eecbc417830a9cc73b77af1bccf9fe4592",
+ "stages": {
+  "operators": 47.513629344959554,
+  "hmatrix_norms": 4.207226693000848,
+  "hmatrix_validation": 0.3803686850005761,
+  "hmatrix_assembly": 76.75056524200045,
+  "compressed_assembly": 77.14135681000153,
+  "factorization": 8.380182523998883,
+  "condition_estimation": 5.351617622001868,
+  "excitation": 0.13486351999745239,
+  "linear_solve": 4.7879152440000325,
+  "rhs_compression": 4.853938283999014,
+  "far_field": 0.0367108129994449
+ },
+ "error": "MemoryError: Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation.",
+ "peak_mib": 4053.18359375
+}

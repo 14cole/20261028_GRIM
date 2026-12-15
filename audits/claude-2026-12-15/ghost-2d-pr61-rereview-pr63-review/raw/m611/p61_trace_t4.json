@@ -1,0 +1,147 @@
+{
+ "assembly_traced_extra_mib": {
+  "off": [
+   83.54927444458008,
+   78.69169616699219,
+   76.36007785797119
+  ],
+  "empty": [
+   83.44185543060303,
+   80.35006046295166,
+   80.31106567382812
+  ],
+  "on": [
+   83.4414701461792,
+   77.22584915161133,
+   74.97792434692383
+  ]
+ },
+ "traced_peak_mib": {
+  "off": 286.94005966186523,
+  "empty": 273.84062671661377,
+  "on": 273.81454277038574
+ },
+ "geo": "rotated80.geo",
+ "freq": "1.46",
+ "kw": {
+  "trace": "1",
+  "threads": "4"
+ },
+ "dofs": 2896,
+ "matrix_dtype": null,
+ "state_off": {
+  "plans": 3,
+  "eligible": 0,
+  "sel": 0
+ },
+ "state_empty": {
+  "plans": 3,
+  "eligible": 3,
+  "sel": 208
+ },
+ "state_on": {
+  "plans": 3,
+  "eligible": 3,
+  "sel": 208
+ },
+ "enabled_with_empty_selection_vs_disabled": {
+  "matrices": 0,
+  "matrices_equal": true,
+  "entries_different": 0,
+  "max_relative_entry_difference": 0.0,
+  "tile_calls": 5,
+  "tiles_equal": true,
+  "distinct_tiles": [
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ],
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ]
+  ],
+  "order_calls": [
+   208,
+   208
+  ],
+  "orders_equal": false,
+  "orders_equal_as_multiset": true,
+  "fields_bitwise_equal": true,
+  "max_relative_field_difference": 0.0
+ },
+ "enabled_vs_disabled": {
+  "matrices": 0,
+  "matrices_equal": true,
+  "entries_different": 0,
+  "max_relative_entry_difference": 0.0,
+  "tile_calls": 5,
+  "tiles_equal": true,
+  "distinct_tiles": [
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ],
+   [
+    [
+     [
+      1448,
+      312
+     ],
+     91
+    ],
+    [
+     [
+      1448,
+      536
+     ],
+     91
+    ]
+   ]
+  ],
+  "order_calls": [
+   208,
+   208
+  ],
+  "orders_equal": false,
+  "orders_equal_as_multiset": true,
+  "fields_bitwise_equal": false,
+  "max_relative_field_difference": 2.1775730335613663e-13
+ }
+}

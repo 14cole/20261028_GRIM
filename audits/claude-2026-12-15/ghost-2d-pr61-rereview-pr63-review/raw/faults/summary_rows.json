@@ -1,0 +1,2318 @@
+[
+{
+"tag": "clean_off",
+"rev": "comb",
+"method": "compressed",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.948026675177463e-13,
+"same": null,
+"seconds": 15.230359989000135,
+"peak": 282.3828125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "clean_both",
+"rev": "comb",
+"method": "compressed",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 6.688584854988952e-13,
+"same": null,
+"seconds": 13.812312351999935,
+"peak": 214.23046875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comboff_rot_worker_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 2) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.957873454999572,
+"peak": 270.3125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 2) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_worker_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.884582245000274,
+"peak": 270.9609375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_worker_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.871878392001236,
+"peak": 270.234375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_worker_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.888789777000056,
+"peak": 270.8359375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_store_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 2) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.772855466000692,
+"peak": 270.4375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 2) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_store_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.69340978100081,
+"peak": 269.86328125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_store_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.70108193499982,
+"peak": 272.0078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_store_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.640346140000474,
+"peak": 270.15234375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_prefinal_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.807988668999315,
+"peak": 270.7421875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_prefinal_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 4) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.630951462000667,
+"peak": 270.015625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 4) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_prefinal_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 4) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.793551240001761,
+"peak": 270.17578125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 4) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_prefinal_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 10.102625686000465,
+"peak": 271.97265625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postasm_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 9.967023597000662,
+"peak": 269.78515625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postasm_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 9.967718771000364,
+"peak": 272.0078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postasm_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.122568008000599,
+"peak": 270.11328125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postasm_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 9.81785082299939,
+"peak": 270.1640625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_infactor_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 12.339514254999813,
+"peak": 282.7734375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_infactor_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.918667784000718,
+"peak": 281.0390625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_infactor_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 12.045145586998842,
+"peak": 282.63671875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_infactor_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 12.145348419999209,
+"peak": 282.6953125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postfactor_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.99472857100045,
+"peak": 282.765625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postfactor_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.862864111999443,
+"peak": 281.18359375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postfactor_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.923805677999553,
+"peak": 281.0078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_postfactor_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.10980956899948,
+"peak": 270.08984375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_solvecall0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.744455392999953,
+"peak": 282.6171875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_solvecall0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.734088401999543,
+"peak": 280.96484375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_solvecall0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.89941824699963,
+"peak": 282.6328125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_solvecall0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.812685492999663,
+"peak": 280.44140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_matmul0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.735743086999719,
+"peak": 282.6875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_matmul0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.815864899999724,
+"peak": 280.1640625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_matmul0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.979918173999977,
+"peak": 282.765625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_matmul0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.45398003399896,
+"peak": 283.1953125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_aftersolve0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.718677044000287,
+"peak": 281.09375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_aftersolve0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.783150126000692,
+"peak": 282.703125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_aftersolve0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.641294244000164,
+"peak": 281.15625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_aftersolve0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.611979302999316,
+"peak": 280.59765625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comboff_rot_release_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.948026675177463e-13,
+"same": true,
+"seconds": 14.258702195000296,
+"peak": 282.640625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_comboff_rot_release_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.948026675177463e-13,
+"same": true,
+"seconds": 14.915242892999231,
+"peak": 281.32421875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_comboff_rot_release_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.948026675177463e-13,
+"same": true,
+"seconds": 14.631244166001125,
+"peak": 281.390625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_comboff_rot_release_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.948026675177463e-13,
+"same": true,
+"seconds": 14.761890002000655,
+"peak": 282.74609375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_combboth_rot_worker_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.866185908998887,
+"peak": 210.3125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_worker_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.670355431000644,
+"peak": 211.0390625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_worker_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.885373640998296,
+"peak": 210.7578125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_worker_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "worker",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 10.251627321000342,
+"peak": 208.3203125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_store_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.05312492200028,
+"peak": 209.69140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_store_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 10.15946395500032,
+"peak": 210.48046875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_store_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 10.23267056199984,
+"peak": 210.57421875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_store_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.840180840999892,
+"peak": 209.81640625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_prefinal_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (3, 6) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 8.747633355998914,
+"peak": 209.0078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 6) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_prefinal_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 4) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.570765119000498,
+"peak": 210.53125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 4) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_prefinal_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 4) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.731862918999468,
+"peak": 209.12109375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 4) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_prefinal_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "prefinal",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 10.08810769900083,
+"peak": 209.95703125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postasm_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.133740920000491,
+"peak": 209.8046875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postasm_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.024750520000453,
+"peak": 210.5859375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postasm_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 9.928756545999931,
+"peak": 209.83984375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postasm_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 9.60606071499933,
+"peak": 210.05078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_infactor_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.71040516100038,
+"peak": 214.75390625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_infactor_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.686695111000517,
+"peak": 215.23828125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_infactor_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.774132491000273,
+"peak": 215.44921875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_infactor_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "infactor",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.46763584800101,
+"peak": 215.625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postfactor_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.454944778000936,
+"peak": 214.82421875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postfactor_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.005266325000775,
+"peak": 214.94140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postfactor_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.393508359000407,
+"peak": 215.1171875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_postfactor_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.755591797000307,
+"peak": 210.796875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_solvecall0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.098540853001396,
+"peak": 214.6171875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_solvecall0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.62406381800065,
+"peak": 214.74609375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_solvecall0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.675775149000401,
+"peak": 214.5625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_solvecall0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.915371909999521,
+"peak": 215.19140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_matmul0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.4185714310006,
+"peak": 214.96484375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_matmul0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.0360603299996,
+"peak": 212.8671875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_matmul0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.330947593000019,
+"peak": 214.9609375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_matmul0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "matmul",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.63277694000135,
+"peak": 214.9921875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_aftersolve0_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (2, 7) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.196257554998738,
+"peak": 212.60546875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (2, 7) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_aftersolve0_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.712344038000083,
+"peak": 213.91796875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_aftersolve0_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (4, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 11.412001143000452,
+"peak": 214.6953125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_aftersolve0_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (6, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 11.362743280000359,
+"peak": 214.94921875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (6, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_combboth_rot_release_dense_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 6.688584854988952e-13,
+"same": true,
+"seconds": 12.967240672998742,
+"peak": 214.6875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_combboth_rot_release_left_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 6.688584854988952e-13,
+"same": true,
+"seconds": 13.837749324999095,
+"peak": 214.73046875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_combboth_rot_release_right_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 6.688584854988952e-13,
+"same": true,
+"seconds": 13.308653742000388,
+"peak": 214.9765625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+},
+{
+"tag": "F_combboth_rot_release_diag_i0",
+"rev": "comb",
+"method": "compressed",
+"stage": "release",
+"target": "diag",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 6.688584854988952e-13,
+"same": true,
+"seconds": 13.327361493000353,
+"peak": 214.53515625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "clean_bitwise"
+}
+]

@@ -1,0 +1,6 @@
+test_geometry_preserves_stored_endpoint_and_panel_ids (test_twod_compact_workspace.GeometryWorkspace.test_geometry_preserves_stored_endpoint_and_panel_ids) ... ok
+test_query_covers_isolated_nodes_branches_and_higher_order (test_twod_compact_workspace.GeometryWorkspace.test_query_covers_isolated_nodes_branches_and_higher_order) ... ok
+test_unpermuted_rhs_matches_position_products (test_twod_compact_workspace.Products.test_unpermuted_rhs_matches_position_products) ... ok
+test_wide_vector_and_invalid_products (test_twod_compact_workspace.Products.test_wide_vector_and_invalid_products) ... ok
+Ran 146 tests in 159.752s
+OK
