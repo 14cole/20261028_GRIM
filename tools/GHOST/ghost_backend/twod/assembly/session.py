@@ -89,6 +89,13 @@ def reusable_dense_bytes(mesh, infos, polarization, formulation, dofs):
     return matrix.nbytes
 
 
+def _record_coating(result, used):
+    from ghost_backend.execution.options import coating_potential
+    mode = coating_potential()
+    if mode != 'standard':
+        result['metadata'][mode + '_coating_used'] = used
+
+
 def shared_assembly(function):
     signature = inspect.signature(function)
     @wraps(function)
@@ -99,9 +106,7 @@ def shared_assembly(function):
             # frequency even if a dispersive material switches regimes.
             before = parent.absorbing_coating_uses
             result = function(*args, **kwargs)
-            from ghost_backend.execution.options import coating_potential
-            if coating_potential() == 'absorbing':
-                result['metadata']['absorbing_coating_used'] = parent.absorbing_coating_uses > before
+            _record_coating(result, parent.absorbing_coating_uses > before)
             return result
         session = AssemblySession()
         arguments = signature.bind(*args, **kwargs).arguments
@@ -116,9 +121,7 @@ def shared_assembly(function):
                 result = function(*args, **kwargs)
                 result.setdefault('metadata', {})['assembled_system_reuses'] = session.reuses
                 result['metadata']['assembly_components'] = profile.evidence()
-                from ghost_backend.execution.options import coating_potential
-                if coating_potential() == 'absorbing':
-                    result['metadata']['absorbing_coating_used'] = session.absorbing_coating_uses > 0
+                _record_coating(result, session.absorbing_coating_uses > 0)
                 return result
             finally:
                 session.pending = None

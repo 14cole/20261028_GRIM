@@ -91,7 +91,8 @@ def _absorbing_coating(layout, closed):
     if len(closed) != 2 or not all(closed):
         return None
     from ghost_backend.execution.options import coating_potential
-    if coating_potential() != 'absorbing':
+    mode = coating_potential()
+    if mode == 'standard':
         return None
     interfaces = layout['ifaces']
     conductors = [i for i in interfaces if min(i['r_m'], i['r_p']) < 0]
@@ -109,13 +110,14 @@ def _absorbing_coating(layout, closed):
     coat = props[rid]
     if coat['has_incident'] or not props[exterior]['has_incident']:
         return None
-    # Require at least one e-fold of attenuation per material wavelength.
-    # This experimental screen avoids weak loss, where conditioning alone
-    # was a poor predictor of field accuracy on a fixed polygon.
     k = coat['k']
-    if not (np.isfinite(k) and k.real > 0 and -k.imag >= k.real / (2*np.pi)):
+    if not (np.isfinite(k) and k.real > 0 and k.imag < 0):
         return None
-    if any(v.real <= 0 or v.imag > 0 for v in (coat['eps'], coat['mu'])):
+    # Preserve the stronger screen for changing both faces. A lossy core's
+    # complementary Robin problem can resonate below that threshold.
+    if mode == 'absorbing' and -k.imag < k.real / (2*np.pi):
+        return None
+    if any(not np.isfinite(v) or v.real <= 0 or v.imag > 0 for v in (coat['eps'], coat['mu'])):
         return None
     return rid
 
@@ -132,6 +134,9 @@ def couplings(mesh, layout):
                 counts[node] = counts.get(node, 0) + 1
         closed.append(bool(counts) and all(count == 2 for count in counts.values()))
     absorbing = _absorbing_coating(layout, closed)
+    if absorbing is not None:
+        from ghost_backend.execution.options import coating_potential
+        core_only = coating_potential() == 'core'
     result = {}
     for rid, indices in layout['region_ifaces'].items():
         if not all(closed[mi] for mi in indices):
@@ -153,10 +158,11 @@ def couplings(mesh, layout):
         for mi in indices:
             sign = 1 if interfaces[mi]['r_m'] == rid else -1
             if rid == absorbing:
-                # G = i H0^(2) / 4. At normal incidence S contributes i/(2k)
-                # and the D jump contributes sign*gamma/2. Make them add on
-                # both coating faces, leaving the incident region unchanged.
-                sign = -sign
+                # Reverse the auxiliary Robin sign inside the excluded core.
+                # Only the two-face experiment also changes the outer trace.
+                face = interfaces[mi]
+                if not core_only or min(face['r_m'], face['r_p']) < 0:
+                    sign = -sign
             result[mi, rid] = sign/(1j*k)
     if absorbing is not None:
         layout['absorbing_coating'] = absorbing

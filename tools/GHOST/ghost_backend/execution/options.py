@@ -104,8 +104,8 @@ def coating_potential():
     mode = _COATING_POTENTIAL.get()
     if mode is None:
         mode = os.environ.get('GHOST_2D_COATING_POTENTIAL', '').strip().lower() or 'standard'
-        if mode not in ('standard', 'absorbing'):
-            raise ValueError('GHOST_2D_COATING_POTENTIAL must be standard or absorbing.')
+        if mode not in ('standard', 'absorbing', 'core'):
+            raise ValueError('GHOST_2D_COATING_POTENTIAL must be standard, absorbing or core.')
     return mode
 
 
