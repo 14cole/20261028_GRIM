@@ -364,8 +364,11 @@ def _box_monomial_moments(obs_elems, src_elems, k0, obs_normal_deriv, order, wan
     monomials = np.vander(q, _MOMENT_DEGREE + 1, increasing=True)
     obs_pts = obs_p0[:, None, :] + q[None, :, None] * obs_seg[:, None, :]
     src_pts = src_p0[:, None, :] + q[None, :, None] * src_seg[:, None, :]
-    diff = obs_pts[:, :, None, :] - src_pts[:, None, :, :]
-    dist = np.sqrt(np.sum(diff * diff, axis=3))
+    # Evaluate the two coordinates separately, retaining the original
+    # translated-point subtraction and two-term summation order.
+    dx = obs_pts[:, :, None, 0] - src_pts[:, None, :, 0]
+    dy = obs_pts[:, :, None, 1] - src_pts[:, None, :, 1]
+    dist = np.sqrt(dx*dx + dy*dy)
     dist_safe = np.maximum(dist, EPS)
     kr = np.asarray(complex(k0) * dist_safe, dtype=np.complex128)
     tiny = np.abs(kr) <= 1e-12
@@ -383,7 +386,7 @@ def _box_monomial_moments(obs_elems, src_elems, k0, obs_normal_deriv, order, wan
     if want_k:
         if derivative is None:
             derivative = (0.25j * complex(k0)) * _hankel2_1_array(kr.reshape(-1)).reshape(dist.shape)
-        proj = np.sum(diff * normals[:, None, None, :], axis=3) / dist_safe
+        proj = (dx * normals[:, None, None, 0] + dy * normals[:, None, None, 1]) / dist_safe
         dk_vals = (-derivative if obs_normal_deriv else derivative) * proj
         dk_vals[dist <= EPS] = 0.0
         moments[:, 1] = monomials.T @ (w_outer[None, :, :] * dk_vals) @ monomials
