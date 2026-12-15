@@ -69,12 +69,15 @@ class AssemblyGeometry:
         starts, elements = self._incidence
         mask = np.zeros(len(self.elements), bool)
         for ids in node_sets:
+            # np.asarray drops the mask and would expose hidden node IDs.
+            if isinstance(ids, np.ma.MaskedArray):
+                raise IndexError('Masked arrays cannot specify node IDs.')
             if not isinstance(ids, np.ndarray) or ids.dtype.kind == 'O':
                 ids = _integer_ids(ids)
+            if ids.ndim != 1 or (ids.size and ids.dtype.kind not in 'iu'):
+                raise IndexError('Expected a one-dimensional array of integer node IDs.')
             if not ids.size:
                 continue
-            if ids.ndim != 1 or ids.dtype.kind not in 'iu':
-                raise IndexError('Expected a one-dimensional array of integer node IDs.')
             if ids.dtype != np.int64:
                 # Widen narrow integers before computing ids + 1 below.
                 ids = np.asarray(ids, dtype=np.int64)

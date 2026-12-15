@@ -57,6 +57,18 @@ class GeometryWorkspace(unittest.TestCase):
                 np.testing.assert_array_equal(plan.elements_touching(good), [True, True])
             np.testing.assert_array_equal(plan.elements_touching([], np.empty(0)), [False, False])
 
+    def test_masked_and_empty_multidimensional_ids_are_rejected(self):
+        for count in (3, 4):
+            plan = AssemblyGeometry(mesh_of([(0, 1), (1, 2)], count))
+            for bad in (np.ma.array([0, 2], mask=[False, True]),
+                        np.ma.array([0, 2], dtype=object, mask=[False, True]),
+                        np.ma.array([1], mask=False), np.ma.masked,
+                        np.empty((0, 2), int), np.empty((1, 0))):
+                with self.subTest(count=count, ids=bad), self.assertRaises(IndexError):
+                    plan.elements_touching([0], bad)
+            np.testing.assert_array_equal(plan.elements_touching(np.empty(0)), [False, False])
+            np.testing.assert_array_equal(plan.elements_touching([0]), [True, False])
+
     def test_narrow_ids_widen_before_variable_width_lookup(self):
         plan = AssemblyGeometry(mesh_of([(0, 1), (1, 255)], 256))
         np.testing.assert_array_equal(plan.elements_touching(np.array([255], np.uint8)),
