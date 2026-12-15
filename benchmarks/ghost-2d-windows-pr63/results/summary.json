@@ -1,0 +1,194 @@
+{
+  "commits": {
+    "A": "1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5",
+    "B": "cbc136f06309194a1c2d9ae699460232b82f7b63"
+  },
+  "order": [
+    "A1",
+    "B1",
+    "B2",
+    "A2"
+  ],
+  "host": {
+    "CPU": {
+      "Name": "AMD Ryzen 7 9800X3D 8-Core Processor           ",
+      "NumberOfCores": 8,
+      "NumberOfLogicalProcessors": 16
+    },
+    "OS": {
+      "Caption": "Microsoft Windows 11 Home",
+      "Version": "10.0.26300",
+      "TotalVisibleMemorySize": 32613812,
+      "FreePhysicalMemory": 18548280
+    },
+    "InstalledBytes": 34359738368.0,
+    "Build": {
+      "DisplayVersion": "26H2",
+      "CurrentBuild": "26300",
+      "UBR": 10251
+    },
+    "Scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+  },
+  "runtime": {
+    "python": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "psutil": "7.2.2",
+    "runner_sha256": "e07ea5241490de848eb9c6e0d69d4a40084b8c58b6ce1215d8ef5930176d4685",
+    "geometry_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "extended_cluster_limit": 1024,
+    "projection": false,
+    "sheet_pairing": "separate",
+    "experiment": "standard"
+  },
+  "dll": {
+    "name": "ghost_far.dll",
+    "sha256": "dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241",
+    "exports": [
+      "ghost_far_block",
+      "ghost_scatter_columns",
+      "ghost_scatter_tile",
+      "ghost_scatter_has_fused"
+    ]
+  },
+  "blas": [
+    {
+      "internal_api": "openblas",
+      "version": "0.3.31.188.0",
+      "architecture": "SkylakeX",
+      "threading_layer": "pthreads",
+      "num_threads": 4
+    },
+    {
+      "internal_api": "openblas",
+      "version": "0.3.30",
+      "architecture": "SkylakeX",
+      "threading_layer": "pthreads",
+      "num_threads": 4
+    }
+  ],
+  "timing_environment": {
+    "GHOST_2D_MIRROR_LU": "0",
+    "GHOST_HMATRIX_EXPERIMENT": "standard",
+    "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+    "GHOST_HMATRIX_SHEET_PAIR": "separate",
+    "GHOST_POLYNOMIAL_PAIR": "off",
+    "MKL_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHONUTF8": "1"
+  },
+  "tests": {
+    "counts": {
+      "A-tests0": 142,
+      "A-tests1": 142,
+      "B-tests0": 146,
+      "B-tests1": 146
+    },
+    "extra_tests": [
+      "test_geometry_preserves_stored_endpoint_and_panel_ids (test_twod_compact_workspace.GeometryWorkspace.test_geometry_preserves_stored_endpoint_and_panel_ids)",
+      "test_query_covers_isolated_nodes_branches_and_higher_order (test_twod_compact_workspace.GeometryWorkspace.test_query_covers_isolated_nodes_branches_and_higher_order)",
+      "test_unpermuted_rhs_matches_position_products (test_twod_compact_workspace.Products.test_unpermuted_rhs_matches_position_products)",
+      "test_wide_vector_and_invalid_products (test_twod_compact_workspace.Products.test_wide_vector_and_invalid_products)"
+    ],
+    "identical_audit_json": {
+      "foil2": true,
+      "bridge60": true,
+      "sheet40": true
+    }
+  },
+  "diagnostics": {
+    "max_absolute": 0.0,
+    "max_normalized": 0.0,
+    "bitwise": true,
+    "exact": true,
+    "min_reference_peak": 10.92883032344056,
+    "max_residual": 1.2892234151824874e-11,
+    "max_sampled_row": 1.6910333225158755e-12,
+    "max_sampled_backward": 2.4916777400233144e-13,
+    "warnings": [
+      "Geometry contains 4 high-degree node(s) (>2 connected primitives)."
+    ],
+    "alerts": [
+      [
+        "A1",
+        8
+      ],
+      [
+        "A1",
+        9
+      ],
+      [
+        "A1",
+        10
+      ],
+      [
+        "B1",
+        8
+      ],
+      [
+        "B1",
+        9
+      ],
+      [
+        "B1",
+        10
+      ],
+      [
+        "B2",
+        8
+      ],
+      [
+        "B2",
+        9
+      ],
+      [
+        "B2",
+        10
+      ],
+      [
+        "A2",
+        8
+      ],
+      [
+        "A2",
+        9
+      ],
+      [
+        "A2",
+        10
+      ]
+    ],
+    "shared_targets": [
+      2
+    ],
+    "factorizations": [
+      1
+    ],
+    "gmres_columns": 0,
+    "rhs_batches": [
+      2,
+      3
+    ]
+  },
+  "smoke": {
+    "A-smoke": {
+      "seconds": 6.485088199999836,
+      "peak_MiB": 322.1875,
+      "assembly_s": 3.4798565999999482,
+      "factorization_s": 0.41474520000019766,
+      "fields": 722,
+      "field_sha256": "68fd7e8c3563e716e1f1c47b4901ff9016dded7d8bbe1b02cb2a0752d2e1c574"
+    },
+    "B-smoke": {
+      "seconds": 6.366437099999985,
+      "peak_MiB": 321.8828125,
+      "assembly_s": 3.372255100000075,
+      "factorization_s": 0.41996470000003683,
+      "fields": 722,
+      "field_sha256": "68fd7e8c3563e716e1f1c47b4901ff9016dded7d8bbe1b02cb2a0752d2e1c574"
+    }
+  }
+}

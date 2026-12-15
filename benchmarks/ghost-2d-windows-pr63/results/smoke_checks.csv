@@ -1,0 +1,3 @@
+reference,other,GHz,channel,values,exact,bitwise,different,absolute,reference_peak,relative,angle_deg
+A-smoke,B-smoke,1,VV,361,True,True,0,0.0,11.085722192617638,0.0,
+A-smoke,B-smoke,1,HH,361,True,True,0,0.0,10.92883032344056,0.0,

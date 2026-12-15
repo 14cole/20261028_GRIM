@@ -1,0 +1,6 @@
+case,dofs,complex_fields,backend,quality_passed,byte_identical,field_sha256
+bi,2896,5760,cpu_hmatrix,True,True,d5cfa086d4cff1fd6a35c0b4b7c9a432a074697fa08e2b95ee379a9722065842
+par,972,76,cpu_compressed,True,True,d7db7422360cfcfa9811edd5bbaae87dd129f25210acdf40ddd0efa5f766c231
+exp,1571,48,cpu_hmatrix,True,True,c13d59722e9f46991ebd4c8c34b47eb2cc69b11485103ae43cf85615a3625899
+p3,1450,96,cpu_hmatrix,True,True,c329ac2a0f1ae3ab1a22cac773283802866e8f3d879c7420a518f41de6fd806f
+dense,1012,72,cpu,True,True,37181e2c97fe694d244e7dc597658cdd3c2678beebc94aa1fa067abb5f2aa132

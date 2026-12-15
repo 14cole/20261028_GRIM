@@ -1,0 +1,11 @@
+run,stage,peak_live_MiB,biggest_step_increase_MiB
+review-fulltrace,factorization,441.53189277648926,441.53184700012207
+review-fulltrace,QR of batch,1065.367805480957,222.08305072784424
+review-fulltrace,wide matrix product,1109.4084205627441,306.0669708251953
+review-fulltrace,relative error,1152.2439994812012,166.451678276062
+review-fulltrace,overall,1152.2439994812012,441.53184700012207
+slim-fulltrace,factorization,441.5437364578247,441.5436906814575
+slim-fulltrace,QR of batch,954.4358568191528,222.0908498764038
+slim-fulltrace,wide matrix product,1025.6903800964355,221.9273509979248
+slim-fulltrace,relative error,997.6380052566528,11.863670349121094
+slim-fulltrace,overall,1025.6903800964355,441.5436906814575

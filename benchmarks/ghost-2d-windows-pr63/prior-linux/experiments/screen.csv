@@ -1,0 +1,9 @@
+case,n,columns,backend,gate,identical,vv,hh
+bi,2896,5760,cpu_hmatrix,True,True,0.0,0.0
+cards,972,76,cpu_compressed,True,True,0.0,0.0
+both,1571,210,cpu_hmatrix,True,True,0.0,0.0
+p3,1450,96,cpu_hmatrix,True,True,0.0,0.0
+dense,1012,72,cpu,True,True,0.0,0.0
+wide,2359,722,cpu_hmatrix,True,True,0.0,0.0
+direct,2166,216,cpu_hmatrix,True,True,0.0,0.0
+tilt,4473,206,cpu_hmatrix,True,True,0.0,0.0
