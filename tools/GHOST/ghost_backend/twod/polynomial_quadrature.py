@@ -578,9 +578,16 @@ def _evaluate_chunk(tasks, pairs, k, obs_derivative, order, kind, shared, table=
                         pair_ids[members], iv[members], nodes=rule)
             return moments
     x0, y0, weight = _nodes(order, kind != 'regular') if nodes is None else nodes
+    mirror = kind == 'same' and nodes is None
     if kind == 'same':
-        diff = ((ob - oa) * (x0 - y0)[None, :])[:, :, None] * seg_o[:, None, :]
-        x, y = x0, y0
+        # The default Duffy halves swap x and y. Their separations
+        # have opposite signs and exactly the same absolute value.
+        first = slice(0, len(x0)//2) if mirror else slice(None)
+        delta = (ob - oa) * (x0[first] - y0[first])
+        dx = delta * seg_o[:, 0:1]
+        dy = delta * seg_o[:, 1:2]
+        del delta
+        base_x, base_y = x0, y0
     elif kind == 'shared':
         eo = p0o + (oa if shared[0] else ob) * seg_o
         es = p0s + (sa if shared[1] else sb) * seg_s
@@ -590,34 +597,49 @@ def _evaluate_chunk(tasks, pairs, k, obs_derivative, order, kind, shared, table=
         origin[np.linalg.norm(origin, axis=1) <= roundoff] = 0.
         do = (ob - oa) * seg_o * (1 if shared[0] else -1)
         ds = (sb - sa) * seg_s * (1 if shared[1] else -1)
-        diff = origin[:, None, :] + x0[None, :, None] * do[:, None, :] - y0[None, :, None] * ds[:, None, :]
-        x = x0 if shared[0] else 1 - x0
-        y = y0 if shared[1] else 1 - y0
+        # Keep components contiguous. Interleaved (task, sample, 2)
+        # intermediates cost a full broadcast and reduction at every node.
+        dx = origin[:, 0:1] + x0 * do[:, 0:1] - y0 * ds[:, 0:1]
+        dy = origin[:, 1:2] + x0 * do[:, 1:2] - y0 * ds[:, 1:2]
+        base_x = x0 if shared[0] else 1 - x0
+        base_y = y0 if shared[1] else 1 - y0
     else:
-        x, y = x0, y0
-    base_x, base_y = x, y
-    x = oa + (ob - oa) * x[None, :]
-    y = sa + (sb - sa) * y[None, :]
-    if kind == 'regular':
-        diff = ((p0o - p0s)[:, None, :] + x[:, :, None] * seg_o[:, None, :]
-                - y[:, :, None] * seg_s[:, None, :])
-    distance = np.linalg.norm(diff, axis=2)
+        base_x, base_y = x0, y0
+        x = oa + (ob - oa) * x0
+        y = sa + (sb - sa) * y0
+        origin = p0o - p0s
+        dx = origin[:, 0:1] + x * seg_o[:, 0:1] - y * seg_s[:, 0:1]
+        dy = origin[:, 1:2] + x * seg_o[:, 1:2] - y * seg_s[:, 1:2]
+        del x, y
+    distance = np.sqrt(dx*dx + dy*dy)
     if np.any(distance <= 0):
         raise ValueError('Polynomial quadrature encountered intersecting integration points.')
     with_derivative = kind != 'same'
     green, derivative = _kernels(k, distance, with_derivative, table)
+    if mirror:
+        green = np.concatenate((green, green), axis=1)
     exact = np.all(iv == (0., 1., 0., 1.), axis=1) if kind == 'same' else np.zeros(count, bool)
     if np.any(exact):
-        green[exact] -= np.log(abs(x0 - y0))[None, :] / (2 * np.pi)
-    kernels = [weight[None, :] * green]
+        log_term = np.log(abs(x0 - y0))[None, :] / (2 * np.pi)
+        if np.all(exact):
+            green -= log_term
+        else:
+            green[exact] -= log_term
+    # _kernels returns private writable arrays. Keep the operation order
+    # while using the samples themselves for the weighted values.
+    np.multiply(weight, green, out=green)
+    kernels = [green]
     if with_derivative:
         normal = (geometry.obs_normal if obs_derivative else geometry.src_normal)[pair_ids]
-        projection = diff[:, :, 0] * normal[:, None, 0] + diff[:, :, 1] * normal[:, None, 1]
+        projection = dx * normal[:, 0:1] + dy * normal[:, 1:2]
         if obs_derivative:
             np.negative(derivative, out=derivative)
-        kernels.append(weight[None, :] * (derivative * projection / distance))
+        derivative *= projection
+        derivative /= distance
+        np.multiply(weight, derivative, out=derivative)
+        kernels.append(derivative)
     moments = np.zeros((count, 2, _MOMENT_DEGREE + 1, _MOMENT_DEGREE + 1), complex)
-    x = y = None
+    del dx, dy
     # Every task of a chunk shares its quadrature nodes up to the affine maps
     # x = oa + (ob - oa) base_x and y = sa + (sb - sa) base_y, so the moments
     # are one matrix product against the base-node monomials followed by a
@@ -670,20 +692,22 @@ def _monomial_moments(kernels, base_x, base_y, x_offset, x_scale, y_offset, y_sc
     monomials_x = np.vander(np.asarray(base_x, float), degree + 1, increasing=True)
     monomials_y = np.vander(np.asarray(base_y, float), degree + 1, increasing=True)
     monomials = (monomials_x[:, :, None] * monomials_y[:, None, :]).reshape(len(monomials_x), -1).astype(complex)
-    stacked = np.stack(kernels)                                   # (C, T, q)
-    channels, count, samples = stacked.shape
-    # Every product has the same shape (_MOMENT_GEMM_ROWS x q by q x 16; the
-    # last block zero-padded), so the BLAS kernel and its summation order are
-    # the same for every task whatever the chunk holds: a moment depends on
-    # its task alone, as the former row-wise reductions did.
+    channels = len(kernels)
+    count, samples = kernels[0].shape
+    # Preserve the fixed GEMM shape, including the final partial group.
+    # Read complete groups directly and pad only the tail. A full stack
+    # and a second copy of both channels would double input traffic.
     base = np.empty((channels, count, monomials.shape[1]), dtype=np.complex128)
-    block = np.zeros((channels, _MOMENT_GEMM_ROWS, samples), dtype=np.complex128)
-    for start in range(0, count, _MOMENT_GEMM_ROWS):
-        rows = min(_MOMENT_GEMM_ROWS, count - start)
-        block[:, :rows] = stacked[:, start:start + rows]
-        if rows < _MOMENT_GEMM_ROWS:
-            block[:, rows:] = 0.0
-        base[:, start:start + rows] = (block @ monomials)[:, :rows]
+    tail = count % _MOMENT_GEMM_ROWS
+    if tail:
+        padded = np.zeros((_MOMENT_GEMM_ROWS, samples), dtype=np.complex128)
+    for channel, kernel in enumerate(kernels):
+        for start in range(0, count - tail, _MOMENT_GEMM_ROWS):
+            group = slice(start, start + _MOMENT_GEMM_ROWS)
+            base[channel, group] = kernel[group] @ monomials
+        if tail:
+            padded[:tail] = kernel[-tail:]
+            base[channel, -tail:] = (padded @ monomials)[:tail]
     base = np.ascontiguousarray(base.reshape(channels, count, degree + 1, degree + 1).transpose(1, 0, 2, 3))
     unit = (x_offset == 0.) & (x_scale == 1.) & (y_offset == 0.) & (y_scale == 1.)
     if np.all(unit):
