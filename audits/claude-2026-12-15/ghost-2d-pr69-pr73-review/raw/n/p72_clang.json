@@ -1,0 +1,18 @@
+{
+ "lib": "far_p72_clang.so",
+ "stats": {
+  "cases": 33000,
+  "none": 0,
+  "masked_nonzero": 0
+ },
+ "timing": {
+  "p1_q5_ns_per_pair": 934.4715234371747,
+  "p1_q7_ns_per_pair": 1854.9455859395714,
+  "p2_q7_ns_per_pair": 2474.6202343739474,
+  "p3_q8_ns_per_pair": 2983.569648438156,
+  "p2_q9_ns_per_pair": 3193.8955078136823,
+  "p3_q16_ns_per_pair": 9663.337500001035
+ },
+ "digest_of_digests": "38355b56ae64a54cb20aceac4d1067399051bfa167f1921bbc7dcfd358a9c7a2",
+ "calls": 33000
+}

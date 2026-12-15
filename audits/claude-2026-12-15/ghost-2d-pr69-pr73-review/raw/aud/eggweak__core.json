@@ -1,0 +1,95 @@
+{
+ "geo": "egg_weak.geo",
+ "freq": "1",
+ "kw": {
+  "env": "GHOST_2D_COATING_POTENTIAL:core"
+ },
+ "dofs": 5611,
+ "backend": "cpu_hmatrix",
+ "gate": false,
+ "condition": 1202814.602057024,
+ "warnings": [],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sheet_pair": [
+  null,
+  null
+ ],
+ "spooled_bytes": [
+  null,
+  null
+ ],
+ "projection": [
+  false,
+  false
+ ],
+ "max_rank": [
+  69,
+  68
+ ],
+ "sampled_backward_error": [
+  9.050405202066228e-14,
+  1.0474747109110001e-13
+ ],
+ "field_sha": "b096b9e19416debe8a6fbf7ec5974725d00b37c95f150e4806a7487509bbf66e",
+ "stages": {
+  "operators": 18.698585446994002,
+  "hmatrix_norms": 0.7257969270003741,
+  "hmatrix_validation": 0.11212643600038064,
+  "hmatrix_assembly": 26.96220750199973,
+  "compressed_assembly": 27.17136194800014,
+  "factorization": 2.8524534509997466,
+  "condition_estimation": 2.0325200850002147,
+  "excitation": 0.04532069300012154,
+  "linear_solve": 1.4132155819997934,
+  "rhs_compression": 1.43411331399966,
+  "far_field": 0.010368384000685182
+ },
+ "dense_backend": "cpu",
+ "dense_sha": "a42470922ee7f28b35f42ff67fdf58df5185e158f2f8ed3ac5f215bb216440d9",
+ "checks": [
+  {
+   "rows": 5611,
+   "columns": 48,
+   "physical": 1.6736012192809837e-13,
+   "equilibrated": 3.092135630501997e-13,
+   "relative_solution_l2": 2.481037142663018e-10
+  },
+  {
+   "rows": 5611,
+   "columns": 24,
+   "physical": 1.825676232994541e-13,
+   "equilibrated": 2.9261530149044535e-13,
+   "relative_solution_l2": 3.1255226521948e-10
+  },
+  {
+   "rows": 5611,
+   "columns": 48,
+   "physical": 1.5348798642397819e-13,
+   "equilibrated": 8.970681947192871e-13,
+   "relative_solution_l2": 1.38352449892358e-10
+  },
+  {
+   "rows": 5611,
+   "columns": 24,
+   "physical": 1.561314720506733e-13,
+   "equilibrated": 8.972115777568941e-13,
+   "relative_solution_l2": 1.7964455984587434e-10
+  }
+ ],
+ "physical": 1.825676232994541e-13,
+ "equilibrated": 8.972115777568941e-13,
+ "solution_l2": 3.1255226521948e-10,
+ "field_error": {
+  "VV": 5.51108800613809e-10,
+  "HH": 5.615140652653133e-10
+ },
+ "error": null,
+ "peak_mib": 1920.07421875
+}

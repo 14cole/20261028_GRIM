@@ -1,0 +1,24 @@
+##[group]Runner Image Provisioner
+##[group]Runner Image
+Image: windows-2022
+HEAD is now at d94741d Merge 69aade1f8e4f0cbeee749f3d389f54d9d8a9b9df into 1d5501c38f8ac1cfdad332112dba51587b389874
+##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll 1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba
+##[group]Run python -m unittest discover -s tests -v
+test_cylinder_convergence_and_condition (test_twod_coating_potential.CoatingPotentialTests.test_cylinder_convergence_and_condition) ... ok
+test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies (test_twod_coating_potential.CoatingPotentialTests.test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies) ... ok
+test_eligibility (test_twod_coating_potential.CoatingPotentialTests.test_eligibility) ... ok
+test_only_coating_sources_change (test_twod_coating_potential.CoatingPotentialTests.test_only_coating_sources_change) ... ok
+test_option_scope_and_checkpoints (test_twod_coating_potential.CoatingPotentialTests.test_option_scope_and_checkpoints) ... ok
+test_separate_layers_and_direct_flux (test_twod_far_accumulation.FarAccumulation.test_separate_layers_and_direct_flux) ... ok
+Ran 177 tests in 124.720s
+OK
+##[group]Run python scripts/benchmark_twod_asymmetric.py foil2 audit
+  "relative_peak_error": {
+    "VV": 8.611652544332226e-13,
+    "HH": 5.534225372898479e-13
+##[group]Run python scripts/benchmark_twod_direct_flux.py apart260 dense --save flux-lu.npz
+  "relative_peak_error": {
+    "VV": 6.387085282938289e-12,
+    "HH": 4.660063877538969e-12
+  "native_flux_used": true

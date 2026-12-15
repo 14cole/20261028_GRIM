@@ -1,0 +1,1341 @@
+{
+ "valid": {
+  "meshes": 1500,
+  "queries": 36000,
+  "wrong": 0,
+  "fixed": 820,
+  "variable": 680,
+  "forms": {
+   "int64": {
+    "ok": 1500
+   },
+   "int32": {
+    "ok": 1500
+   },
+   "int16": {
+    "ok": 1500
+   },
+   "uint16": {
+    "ok": 1500
+   },
+   "uint32": {
+    "ok": 1500
+   },
+   "uint64": {
+    "ok": 1500
+   },
+   "list": {
+    "ok": 1500
+   },
+   "tuple": {
+    "ok": 1500
+   },
+   "range": {
+    "ok": 1500
+   },
+   "object_array": {
+    "ok": 1500
+   },
+   "numpy_scalar_list": {
+    "ok": 1500
+   },
+   "index_objects": {
+    "ok": 1500
+   },
+   "noncontiguous": {
+    "ok": 1500
+   },
+   "reversed": {
+    "ok": 1500
+   },
+   "fortran_slice": {
+    "ok": 1500
+   },
+   "readonly": {
+    "ok": 1500
+   },
+   "big_endian": {
+    "ok": 1500
+   },
+   "top_node": {
+    "ok": 1500
+   },
+   "int8_if_small": {
+    "ok": 1500
+   },
+   "uint8_wide": {
+    "ok": 1500
+   },
+   "empty_list": {
+    "ok": 1500
+   },
+   "empty_float_array": {
+    "ok": 1500
+   },
+   "python_big_int_in_range": {
+    "ok": 1500
+   },
+   "memoryview_free_list_of_np_int64": {
+    "ok": 1500
+   }
+  }
+ },
+ "invalid": {
+  "minus_half": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "half": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "one_point_nine": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "float_integral_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "float_integral_array": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "float32_array": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "mixed_int_float": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "bool_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "bool_false": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "mixed_int_bool": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "numpy_bool": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "bool_array": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "object_bool": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "object_float": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "string": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "bytes": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "string_array": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "complex": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "complex_array": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "none": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "nan": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "inf": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "nan_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_pow_63": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_pow_64": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_pow_72": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "uint64_max": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "uint64_2p63": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "int64_min": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "negative": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "negative_int8": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "equal_n": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "above_n": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "uint8_wrap_candidate": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_dim": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "two_dim_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "ragged": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "zero_dim": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "python_int_scalar": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "dict": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "set": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "generator": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "fraction": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "fraction_integral": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "float_like_object": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "index_raises": {
+   "fixed": {
+    "RuntimeError": 820
+   },
+   "variable": {
+    "RuntimeError": 680
+   }
+  },
+  "index_negative": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "index_too_large": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "datetime": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "timedelta": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "structured": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "valid_then_fraction": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_then_bool": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_2d": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_none_hidden": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_object": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_constant": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_all": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_float": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_in_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_scalar_in_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_empty": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "masked_subclass_view": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_1x0": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_0x0_int": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_3d": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_nested_list": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "empty_bool_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_string_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_object_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_complex_array": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "empty_tuple": {
+   "fixed": {
+    "mask": 820
+   },
+   "variable": {
+    "mask": 680
+   }
+  },
+  "matrix_row": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "valid_then_masked": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "valid_then_empty_2d": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  },
+  "recarray": {
+   "fixed": {
+    "IndexError": 820
+   },
+   "variable": {
+    "IndexError": 680
+   }
+  }
+ },
+ "silent": [
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 31,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 107,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 34,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 57,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 49,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 900,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 4,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 21,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 136,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 16,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 95,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 70,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 300,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 11,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 133,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 29,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 65,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "variable",
+   "n": 157,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 42,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 600,
+   "selected": 0
+  },
+  {
+   "query": "empty_bool_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  },
+  {
+   "query": "empty_string_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  },
+  {
+   "query": "empty_object_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  },
+  {
+   "query": "empty_complex_array",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  },
+  {
+   "query": "empty_tuple",
+   "layout": "fixed",
+   "n": 10,
+   "selected": 0
+  }
+ ],
+ "failures": [],
+ "valid_digest": "d8d11f9d0fb9797e8db5224a87f46bac415e65e6b0f8136b46558b42a6947a06",
+ "timing_microseconds": {
+  "int64_40": 4.061920500134875,
+  "int64_20000": 100.70574999190285,
+  "int32_40": 4.576708000058716,
+  "python_list_40": 11.86335799866356
+ }
+}

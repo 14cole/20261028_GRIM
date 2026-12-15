@@ -1,0 +1,18 @@
+{
+ "lib": "far_main_shipped.so",
+ "stats": {
+  "cases": 33000,
+  "none": 0,
+  "masked_nonzero": 0
+ },
+ "timing": {
+  "p1_q5_ns_per_pair": 1219.0449609383868,
+  "p1_q7_ns_per_pair": 2177.988476563808,
+  "p2_q7_ns_per_pair": 2537.8526953123705,
+  "p3_q8_ns_per_pair": 3337.2998046887756,
+  "p2_q9_ns_per_pair": 4615.402968748405,
+  "p3_q16_ns_per_pair": 14818.168007812994
+ },
+ "digest_of_digests": "38355b56ae64a54cb20aceac4d1067399051bfa167f1921bbc7dcfd358a9c7a2",
+ "calls": 33000
+}

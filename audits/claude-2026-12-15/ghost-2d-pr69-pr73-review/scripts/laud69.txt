@@ -1,0 +1,16 @@
+eggmid__standard SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT
+eggmid__core SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core
+eggmid__absorbing SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+eggweak__standard SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT
+eggweak__core SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core
+eggweak__absorbing SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+egglossless__standard SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT
+egglossless__core SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core
+egglossless__absorbing SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+egg__standard SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+egg__core SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core
+egg__absorbing SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:absorbing
+eggmid_p2__core SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT degree=2 env=GHOST_2D_COATING_POTENTIAL:core
+eggmid__core_weighted SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_EXPERIMENT:weighted
+eggmid__core_both SCRATCH/t/p69/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_EXPERIMENT:both
+eggmid__main_standard SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT

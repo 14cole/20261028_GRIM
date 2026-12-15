@@ -1,0 +1,25 @@
+##[group]Runner Image Provisioner
+##[group]Runner Image
+Image: windows-2022
+HEAD is now at 0d5c12d Merge ab28e1d8a19ea386ffb36256cca0a03b9e557ac6 into 1d5501c38f8ac1cfdad332112dba51587b389874
+##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll 7ed3b90e782e728984acf33a37ae2e5338391f1f13fc0aa6c6c413113f307369
+##[group]Run python -m unittest discover -s tests -v
+test_cylinder_convergence_and_condition (test_twod_coating_potential.CoatingPotentialTests.test_cylinder_convergence_and_condition) ... ok
+test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies (test_twod_coating_potential.CoatingPotentialTests.test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies) ... ok
+test_eligibility (test_twod_coating_potential.CoatingPotentialTests.test_eligibility) ... ok
+test_only_coating_sources_change (test_twod_coating_potential.CoatingPotentialTests.test_only_coating_sources_change) ... ok
+test_option_scope_and_checkpoints (test_twod_coating_potential.CoatingPotentialTests.test_option_scope_and_checkpoints) ... ok
+test_paired_samples (test_twod_compact_sampling.CompactSampling.test_paired_samples) ... ok
+test_selection (test_twod_compact_sampling.CompactSampling.test_selection) ... ok
+Ran 178 tests in 214.183s
+OK
+##[group]Run python scripts/benchmark_twod_asymmetric.py foil2 audit
+  "relative_peak_error": {
+    "VV": 8.601457432978162e-13,
+    "HH": 5.530691632102088e-13
+##[group]Run python scripts/benchmark_twod_direct_flux.py apart260 dense --save flux-lu.npz
+  "relative_peak_error": {
+    "VV": 6.387971446456936e-12,
+    "HH": 4.706112738584259e-12
+  "native_flux_used": true

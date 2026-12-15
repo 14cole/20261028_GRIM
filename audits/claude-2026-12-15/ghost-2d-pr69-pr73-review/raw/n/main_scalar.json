@@ -1,0 +1,18 @@
+{
+ "lib": "far_main_scalar.so",
+ "stats": {
+  "cases": 33000,
+  "none": 0,
+  "masked_nonzero": 0
+ },
+ "timing": {
+  "p1_q5_ns_per_pair": 1751.3116015610562,
+  "p1_q7_ns_per_pair": 2566.496679687891,
+  "p2_q7_ns_per_pair": 2959.498437498098,
+  "p3_q8_ns_per_pair": 4211.613476563514,
+  "p2_q9_ns_per_pair": 4300.353007811175,
+  "p3_q16_ns_per_pair": 14244.234492186702
+ },
+ "digest_of_digests": "38355b56ae64a54cb20aceac4d1067399051bfa167f1921bbc7dcfd358a9c7a2",
+ "calls": 33000
+}

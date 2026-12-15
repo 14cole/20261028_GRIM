@@ -1,0 +1,5 @@
+egg_egg_p2__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=egg file=SCRATCH/geo/egg_coat.geo mat=9,-1.5,2.5,-1.2 f=1 degree=2 threads=2 save=SCRATCH/out/e/egg_egg_p2__core.npz
+egg_mid_p2__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=egg file=SCRATCH/geo/egg_coat.geo mat=9,-1.5,2.5,0 f=1 degree=2 threads=2 save=SCRATCH/out/e/egg_mid_p2__core.npz
+egg_weak_p2__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=egg file=SCRATCH/geo/egg_coat.geo mat=9,-0.3,2.5,0 f=1 degree=2 threads=2 save=SCRATCH/out/e/egg_weak_p2__core.npz
+egg_lossless_p2__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=egg file=SCRATCH/geo/egg_coat.geo mat=9,0,2.5,0 f=1 degree=2 threads=2 save=SCRATCH/out/e/egg_lossless_p2__core.npz
+egg_strong_p2__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=egg file=SCRATCH/geo/egg_coat.geo mat=9,-6,2.5,-2 f=1 degree=2 threads=2 save=SCRATCH/out/e/egg_strong_p2__core.npz

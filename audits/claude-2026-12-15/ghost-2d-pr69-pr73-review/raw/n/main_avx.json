@@ -1,0 +1,18 @@
+{
+ "lib": "far_main_avx.so",
+ "stats": {
+  "cases": 33000,
+  "none": 0,
+  "masked_nonzero": 0
+ },
+ "timing": {
+  "p1_q5_ns_per_pair": 1179.5451562490732,
+  "p1_q7_ns_per_pair": 2176.8368750008094,
+  "p2_q7_ns_per_pair": 2643.546210938652,
+  "p3_q8_ns_per_pair": 3492.643632811987,
+  "p2_q9_ns_per_pair": 4700.5264843758,
+  "p3_q16_ns_per_pair": 14903.51691406211
+ },
+ "digest_of_digests": "38355b56ae64a54cb20aceac4d1067399051bfa167f1921bbc7dcfd358a9c7a2",
+ "calls": 33000
+}

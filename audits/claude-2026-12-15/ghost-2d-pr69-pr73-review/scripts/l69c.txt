@@ -1,0 +1,238 @@
+cw_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_lossless_p1__standard.npz
+cw_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_lossless_p1__core.npz
+cw_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_lossless_p1__flip_core.npz
+cw_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_lossless_p1__flip_both.npz
+cw_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_lossless_p3__standard.npz
+cw_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_lossless_p3__flip_both.npz
+cw_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_lossless_p3__core.npz
+cw_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_vweak_p1__standard.npz
+cw_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_vweak_p1__core.npz
+cw_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_vweak_p1__flip_core.npz
+cw_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_vweak_p1__flip_both.npz
+cw_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_vweak_p3__standard.npz
+cw_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_vweak_p3__flip_both.npz
+cw_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_vweak_p3__core.npz
+cw_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_weak_p1__standard.npz
+cw_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_weak_p1__core.npz
+cw_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_weak_p1__flip_core.npz
+cw_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_weak_p1__flip_both.npz
+cw_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_weak_p3__standard.npz
+cw_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_weak_p3__flip_both.npz
+cw_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_weak_p3__core.npz
+cw_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_mid_p1__standard.npz
+cw_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_mid_p1__core.npz
+cw_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_mid_p1__flip_core.npz
+cw_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_mid_p1__flip_both.npz
+cw_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_mid_p3__standard.npz
+cw_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_mid_p3__flip_both.npz
+cw_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/cw_mid_p3__core.npz
+cw_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/cw_strong_p1__standard.npz
+cw_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/cw_strong_p1__core.npz
+cw_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/cw_strong_p1__flip_core.npz
+cw_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/cw_strong_p1__flip_both.npz
+cw_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/cw_strong_p3__standard.npz
+cw_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/cw_strong_p3__flip_both.npz
+cw_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/cw_strong_p3__core.npz
+ecc_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_lossless_p1__standard.npz
+ecc_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_lossless_p1__core.npz
+ecc_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_lossless_p1__flip_core.npz
+ecc_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_lossless_p1__flip_both.npz
+ecc_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_lossless_p3__standard.npz
+ecc_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_lossless_p3__flip_both.npz
+ecc_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_lossless_p3__core.npz
+ecc_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_vweak_p1__standard.npz
+ecc_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_vweak_p1__core.npz
+ecc_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_vweak_p1__flip_core.npz
+ecc_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_vweak_p1__flip_both.npz
+ecc_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_vweak_p3__standard.npz
+ecc_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_vweak_p3__flip_both.npz
+ecc_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_vweak_p3__core.npz
+ecc_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_weak_p1__standard.npz
+ecc_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_weak_p1__core.npz
+ecc_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_weak_p1__flip_core.npz
+ecc_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_weak_p1__flip_both.npz
+ecc_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_weak_p3__standard.npz
+ecc_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_weak_p3__flip_both.npz
+ecc_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_weak_p3__core.npz
+ecc_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_mid_p1__standard.npz
+ecc_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_mid_p1__core.npz
+ecc_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_mid_p1__flip_core.npz
+ecc_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_mid_p1__flip_both.npz
+ecc_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_mid_p3__standard.npz
+ecc_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_mid_p3__flip_both.npz
+ecc_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc_mid_p3__core.npz
+ecc_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc_strong_p1__standard.npz
+ecc_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc_strong_p1__core.npz
+ecc_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc_strong_p1__flip_core.npz
+ecc_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc_strong_p1__flip_both.npz
+ecc_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc_strong_p3__standard.npz
+ecc_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc_strong_p3__flip_both.npz
+ecc_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc_strong_p3__core.npz
+close_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/close_lossless_p1__standard.npz
+close_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/close_lossless_p1__core.npz
+close_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/close_lossless_p1__flip_core.npz
+close_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/close_lossless_p1__flip_both.npz
+close_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/close_lossless_p3__standard.npz
+close_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/close_lossless_p3__flip_both.npz
+close_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/close_lossless_p3__core.npz
+close_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/close_vweak_p1__standard.npz
+close_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/close_vweak_p1__core.npz
+close_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/close_vweak_p1__flip_core.npz
+close_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/close_vweak_p1__flip_both.npz
+close_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/close_vweak_p3__standard.npz
+close_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/close_vweak_p3__flip_both.npz
+close_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/close_vweak_p3__core.npz
+close_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/close_weak_p1__standard.npz
+close_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/close_weak_p1__core.npz
+close_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/close_weak_p1__flip_core.npz
+close_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/close_weak_p1__flip_both.npz
+close_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/close_weak_p3__standard.npz
+close_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/close_weak_p3__flip_both.npz
+close_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/close_weak_p3__core.npz
+close_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/close_mid_p1__standard.npz
+close_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/close_mid_p1__core.npz
+close_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/close_mid_p1__flip_core.npz
+close_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/close_mid_p1__flip_both.npz
+close_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/close_mid_p3__standard.npz
+close_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/close_mid_p3__flip_both.npz
+close_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/close_mid_p3__core.npz
+close_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/close_strong_p1__standard.npz
+close_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/close_strong_p1__core.npz
+close_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/close_strong_p1__flip_core.npz
+close_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/close_strong_p1__flip_both.npz
+close_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/close_strong_p3__standard.npz
+close_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/close_strong_p3__flip_both.npz
+close_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/close_strong_p3__core.npz
+star_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/star_lossless_p1__standard.npz
+star_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/star_lossless_p1__core.npz
+star_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/star_lossless_p1__flip_core.npz
+star_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/star_lossless_p1__flip_both.npz
+star_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/star_lossless_p3__standard.npz
+star_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/star_lossless_p3__flip_both.npz
+star_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/star_lossless_p3__core.npz
+star_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/star_vweak_p1__standard.npz
+star_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/star_vweak_p1__core.npz
+star_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/star_vweak_p1__flip_core.npz
+star_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/star_vweak_p1__flip_both.npz
+star_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/star_vweak_p3__standard.npz
+star_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/star_vweak_p3__flip_both.npz
+star_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/star_vweak_p3__core.npz
+star_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star_weak_p1__standard.npz
+star_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star_weak_p1__core.npz
+star_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star_weak_p1__flip_core.npz
+star_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star_weak_p1__flip_both.npz
+star_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star_weak_p3__standard.npz
+star_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star_weak_p3__flip_both.npz
+star_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star_weak_p3__core.npz
+star_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/star_mid_p1__standard.npz
+star_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/star_mid_p1__core.npz
+star_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/star_mid_p1__flip_core.npz
+star_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/star_mid_p1__flip_both.npz
+star_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/star_mid_p3__standard.npz
+star_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/star_mid_p3__flip_both.npz
+star_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/star_mid_p3__core.npz
+star_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star_strong_p1__standard.npz
+star_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star_strong_p1__core.npz
+star_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star_strong_p1__flip_core.npz
+star_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star_strong_p1__flip_both.npz
+star_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star_strong_p3__standard.npz
+star_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star_strong_p3__flip_both.npz
+star_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star_strong_p3__core.npz
+square_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/square_lossless_p1__standard.npz
+square_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/square_lossless_p1__core.npz
+square_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/square_lossless_p1__flip_core.npz
+square_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/square_lossless_p1__flip_both.npz
+square_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/square_lossless_p3__standard.npz
+square_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/square_lossless_p3__flip_both.npz
+square_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/square_lossless_p3__core.npz
+square_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/square_vweak_p1__standard.npz
+square_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/square_vweak_p1__core.npz
+square_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/square_vweak_p1__flip_core.npz
+square_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/square_vweak_p1__flip_both.npz
+square_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/square_vweak_p3__standard.npz
+square_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/square_vweak_p3__flip_both.npz
+square_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/square_vweak_p3__core.npz
+square_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/square_weak_p1__standard.npz
+square_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/square_weak_p1__core.npz
+square_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/square_weak_p1__flip_core.npz
+square_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/square_weak_p1__flip_both.npz
+square_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/square_weak_p3__standard.npz
+square_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/square_weak_p3__flip_both.npz
+square_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/square_weak_p3__core.npz
+square_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/square_mid_p1__standard.npz
+square_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/square_mid_p1__core.npz
+square_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/square_mid_p1__flip_core.npz
+square_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/square_mid_p1__flip_both.npz
+square_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/square_mid_p3__standard.npz
+square_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/square_mid_p3__flip_both.npz
+square_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/square_mid_p3__core.npz
+square_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/square_strong_p1__standard.npz
+square_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/square_strong_p1__core.npz
+square_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/square_strong_p1__flip_core.npz
+square_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/square_strong_p1__flip_both.npz
+square_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/square_strong_p3__standard.npz
+square_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/square_strong_p3__flip_both.npz
+square_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/square_strong_p3__core.npz
+thinsq_lossless_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_lossless_p1__standard.npz
+thinsq_lossless_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_lossless_p1__core.npz
+thinsq_lossless_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_lossless_p1__flip_core.npz
+thinsq_lossless_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_lossless_p1__flip_both.npz
+thinsq_lossless_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_lossless_p3__standard.npz
+thinsq_lossless_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_lossless_p3__flip_both.npz
+thinsq_lossless_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_lossless_p3__core.npz
+thinsq_vweak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_vweak_p1__standard.npz
+thinsq_vweak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_vweak_p1__core.npz
+thinsq_vweak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_vweak_p1__flip_core.npz
+thinsq_vweak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_vweak_p1__flip_both.npz
+thinsq_vweak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_vweak_p3__standard.npz
+thinsq_vweak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_vweak_p3__flip_both.npz
+thinsq_vweak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_vweak_p3__core.npz
+thinsq_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_weak_p1__standard.npz
+thinsq_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_weak_p1__core.npz
+thinsq_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_weak_p1__flip_core.npz
+thinsq_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_weak_p1__flip_both.npz
+thinsq_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_weak_p3__standard.npz
+thinsq_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_weak_p3__flip_both.npz
+thinsq_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_weak_p3__core.npz
+thinsq_mid_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_mid_p1__standard.npz
+thinsq_mid_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_mid_p1__core.npz
+thinsq_mid_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_mid_p1__flip_core.npz
+thinsq_mid_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_mid_p1__flip_both.npz
+thinsq_mid_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_mid_p3__standard.npz
+thinsq_mid_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_mid_p3__flip_both.npz
+thinsq_mid_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=3 step=15 save=SCRATCH/out/c/thinsq_mid_p3__core.npz
+thinsq_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/thinsq_strong_p1__standard.npz
+thinsq_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/thinsq_strong_p1__core.npz
+thinsq_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/thinsq_strong_p1__flip_core.npz
+thinsq_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/thinsq_strong_p1__flip_both.npz
+thinsq_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/thinsq_strong_p3__standard.npz
+thinsq_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/thinsq_strong_p3__flip_both.npz
+thinsq_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/thinsq_strong_p3__core.npz
+ecc3_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc3_weak_p1__standard.npz
+ecc3_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc3_weak_p1__core.npz
+ecc3_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc3_weak_p1__flip_core.npz
+ecc3_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc3_weak_p1__flip_both.npz
+ecc3_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc3_weak_p3__standard.npz
+ecc3_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc3_weak_p3__flip_both.npz
+ecc3_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/ecc3_weak_p3__core.npz
+ecc3_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc3_strong_p1__standard.npz
+ecc3_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc3_strong_p1__core.npz
+ecc3_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc3_strong_p1__flip_core.npz
+ecc3_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc3_strong_p1__flip_both.npz
+ecc3_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc3_strong_p3__standard.npz
+ecc3_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc3_strong_p3__flip_both.npz
+ecc3_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/ecc3_strong_p3__core.npz
+star3_weak_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star3_weak_p1__standard.npz
+star3_weak_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star3_weak_p1__core.npz
+star3_weak_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star3_weak_p1__flip_core.npz
+star3_weak_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star3_weak_p1__flip_both.npz
+star3_weak_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star3_weak_p3__standard.npz
+star3_weak_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star3_weak_p3__flip_both.npz
+star3_weak_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=3 step=15 save=SCRATCH/out/c/star3_weak_p3__core.npz
+star3_strong_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star3_strong_p1__standard.npz
+star3_strong_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star3_strong_p1__core.npz
+star3_strong_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star3_strong_p1__flip_core.npz
+star3_strong_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star3_strong_p1__flip_both.npz
+star3_strong_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star3_strong_p3__standard.npz
+star3_strong_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star3_strong_p3__flip_both.npz
+star3_strong_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=3 step=15 save=SCRATCH/out/c/star3_strong_p3__core.npz

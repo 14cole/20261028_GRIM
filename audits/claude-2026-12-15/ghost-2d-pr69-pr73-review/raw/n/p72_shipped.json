@@ -1,0 +1,18 @@
+{
+ "lib": "far_p72_shipped.so",
+ "stats": {
+  "cases": 33000,
+  "none": 0,
+  "masked_nonzero": 0
+ },
+ "timing": {
+  "p1_q5_ns_per_pair": 981.3367578126454,
+  "p1_q7_ns_per_pair": 1955.8762109384008,
+  "p2_q7_ns_per_pair": 2185.8836718746666,
+  "p3_q8_ns_per_pair": 3002.075781249891,
+  "p2_q9_ns_per_pair": 3156.2782421878933,
+  "p3_q16_ns_per_pair": 9749.329101562676
+ },
+ "digest_of_digests": "38355b56ae64a54cb20aceac4d1067399051bfa167f1921bbc7dcfd358a9c7a2",
+ "calls": 33000
+}

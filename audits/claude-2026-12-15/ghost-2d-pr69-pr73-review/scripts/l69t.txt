@@ -1,0 +1,7 @@
+type4_p1__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=1 step=15 save=SCRATCH/out/t4/type4_p1__standard.npz
+type4_p1__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=1 step=15 save=SCRATCH/out/t4/type4_p1__core.npz
+type4_p1__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=1 step=15 save=SCRATCH/out/t4/type4_p1__flip_both.npz
+type4_p3__standard SCRATCH/t/p69/tools/GHOST OUT variant=standard shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=3 step=15 save=SCRATCH/out/t4/type4_p3__standard.npz
+type4_p3__core SCRATCH/t/p69/tools/GHOST OUT variant=core shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=3 step=15 save=SCRATCH/out/t4/type4_p3__core.npz
+type4_p3__flip_both SCRATCH/t/p69/tools/GHOST OUT variant=flip_both shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=3 step=15 save=SCRATCH/out/t4/type4_p3__flip_both.npz
+type4_p1__flip_core SCRATCH/t/p69/tools/GHOST OUT variant=flip_core shape=file file=SCRATCH/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=1 step=15 save=SCRATCH/out/t4/type4_p1__flip_core.npz

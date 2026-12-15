@@ -1,0 +1,2290 @@
+{
+ "cases": [
+  {
+   "name": "lowrank_0",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_0",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_0",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_0",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_0",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_0",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_0",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    286,
+    286
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_1",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_1",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    62,
+    62
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_2",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_2",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    281,
+    281
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_3",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_3",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    449,
+    449
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_4",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_4",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    494,
+    494
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_5",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "lowrank_tol_5",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 12,
+   "ranks": [
+    403,
+    403
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "single_block",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    300
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "three_blocks",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    200,
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "decaying",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    400,
+    400
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "wide_sketch",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "tall_many_passes",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 9,
+   "ranks": [
+    900,
+    900
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "zero",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    80,
+    80
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "rank_one",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    90,
+    90
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "columns_callback",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "no_projection",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 6,
+   "ranks": [
+    250,
+    250
+   ],
+   "message": null
+  },
+  {
+   "name": "refused_rank",
+   "order": "C",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "refused_rank",
+   "order": "F",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "refused_rank",
+   "order": "mixed",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "refused_rank",
+   "order": "view",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "refused_rank",
+   "order": "T",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "refused_rank",
+   "order": "writable",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 20."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "C",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "F",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "mixed",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "view",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "T",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "full_rank_refused",
+   "order": "writable",
+   "outcome": "HMatrixRejected",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "Interaction list rank exceeds 30."
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "C",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "F",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "mixed",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "view",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "T",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "complex64_inputs",
+   "order": "writable",
+   "outcome": "ok",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 3,
+   "ranks": [
+    200,
+    200
+   ],
+   "message": null
+  },
+  {
+   "name": "cancel_at_call_1",
+   "order": "C",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 0,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_1",
+   "order": "F",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 0,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_2",
+   "order": "C",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_2",
+   "order": "F",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 1,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_3",
+   "order": "C",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 2,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_3",
+   "order": "F",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 2,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_5",
+   "order": "C",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 4,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_5",
+   "order": "F",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 4,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_8",
+   "order": "C",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 7,
+   "ranks": null,
+   "message": "stop"
+  },
+  {
+   "name": "cancel_at_call_8",
+   "order": "F",
+   "outcome": "Cancel",
+   "same_queries": true,
+   "same_result": true,
+   "untouched": true,
+   "aliases_input": false,
+   "queries": 7,
+   "ranks": null,
+   "message": "stop"
+  }
+ ],
+ "summary": {
+  "cases": 154,
+  "same_queries": 154,
+  "same_result": 154,
+  "untouched": 154,
+  "aliases_input": 0,
+  "outcomes": {
+   "Cancel": 10,
+   "HMatrixRejected": 12,
+   "ok": 132
+  }
+ },
+ "leading_columns": [
+  {
+   "order": "C",
+   "keep": false,
+   "same_skeleton": true,
+   "plain_input_untouched": true,
+   "consumed_input_changed": false
+  },
+  {
+   "order": "C",
+   "keep": true,
+   "same_skeleton": true,
+   "plain_input_untouched": true,
+   "consumed_input_changed": false
+  },
+  {
+   "order": "F",
+   "keep": false,
+   "same_skeleton": true,
+   "plain_input_untouched": true,
+   "consumed_input_changed": true
+  },
+  {
+   "order": "F",
+   "keep": true,
+   "same_skeleton": true,
+   "plain_input_untouched": true,
+   "consumed_input_changed": false
+  }
+ ]
+}

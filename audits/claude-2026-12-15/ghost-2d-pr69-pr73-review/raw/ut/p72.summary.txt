@@ -1,0 +1,8 @@
+test_cylinder_convergence_and_condition (test_twod_coating_potential.CoatingPotentialTests.test_cylinder_convergence_and_condition) ... ok
+test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies (test_twod_coating_potential.CoatingPotentialTests.test_dispersive_sweep_does_not_reuse_a_sign_across_frequencies) ... ok
+test_eligibility (test_twod_coating_potential.CoatingPotentialTests.test_eligibility) ... ok
+test_only_coating_sources_change (test_twod_coating_potential.CoatingPotentialTests.test_only_coating_sources_change) ... ok
+test_option_scope_and_checkpoints (test_twod_coating_potential.CoatingPotentialTests.test_option_scope_and_checkpoints) ... ok
+test_separate_layers_and_direct_flux (test_twod_far_accumulation.FarAccumulation.test_separate_layers_and_direct_flux) ... ok
+Ran 177 tests in 178.586s
+OK
