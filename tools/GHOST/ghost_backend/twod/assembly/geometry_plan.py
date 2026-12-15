@@ -1,5 +1,21 @@
 """Explicit geometry preparation for repeated queries on an immutable mesh."""
+import operator
+
 import numpy as np
+
+
+def _integer_ids(values):
+    # Keep mixed Python sequences intact until each item has been checked.
+    # NumPy otherwise promotes [1, True] to integers and [1, .5] to floats.
+    try:
+        items = np.asarray(values, dtype=object)
+        if items.ndim != 1:
+            raise IndexError('Expected a one-dimensional sequence of node IDs.')
+        if any(isinstance(i, (bool, np.bool_)) for i in items):
+            raise IndexError('Boolean values are not node IDs.')
+        return np.fromiter(map(operator.index, items), np.int64, count=len(items))
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise IndexError('Node IDs must be integers in range.') from exc
 
 
 class AssemblyGeometry:
@@ -53,9 +69,15 @@ class AssemblyGeometry:
         starts, elements = self._incidence
         mask = np.zeros(len(self.elements), bool)
         for ids in node_sets:
-            ids = np.asarray(ids, dtype=np.int64)
-            if not len(ids):
+            if not isinstance(ids, np.ndarray) or ids.dtype.kind == 'O':
+                ids = _integer_ids(ids)
+            if not ids.size:
                 continue
+            if ids.ndim != 1 or ids.dtype.kind not in 'iu':
+                raise IndexError('Expected a one-dimensional array of integer node IDs.')
+            if ids.dtype != np.int64:
+                # Widen narrow integers before computing ids + 1 below.
+                ids = np.asarray(ids, dtype=np.int64)
             # Negative IDs would wrap to a different node when indexing the table.
             if ids.min() < 0:
                 raise IndexError('Node IDs must be nonnegative.')
