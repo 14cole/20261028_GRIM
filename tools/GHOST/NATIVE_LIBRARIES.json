@@ -15,13 +15,14 @@
     },
     {
       "path": "ghost_backend/twod/assembly/native/ghost_far.dll",
-      "bytes": 45056,
-      "coff_timestamp": 1797049343,
-      "sha256": "dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241",
+      "bytes": 49152,
+      "coff_timestamp": 0,
+      "sha256": "7ed3b90e782e728984acf33a37ae2e5338391f1f13fc0aa6c6c413113f307369",
       "source": "ghost_backend/twod/assembly/native/far.c",
-      "source_sha256": "99e4b9c78e8340687eeb6becbfd70536c968b3cfe701c3e4c43242156c27fdc1",
+      "source_sha256": "d94dd7bc5770af4f58744bfa272433ed649f6727e221a6f7be5b3e5b523021c2",
       "required_exports": [
         "ghost_far_block",
+        "ghost_far_flux_p1",
         "ghost_scatter_columns",
         "ghost_scatter_tile",
         "ghost_scatter_has_fused"

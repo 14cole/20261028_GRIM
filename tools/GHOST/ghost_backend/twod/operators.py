@@ -3096,6 +3096,12 @@ def _assemble_multi(
         node_ids = np.asarray([e.node_ids for e in elements], dtype=int)
     else:
         centers, lengths, node_ids = prepared_geometry.centers, prepared_geometry.lengths, prepared_geometry.node_ids
+    flux_plan = None
+    if want_w and width == 2:
+        from ghost_backend.twod.assembly import direct_flux
+        flux_plan = direct_flux.plan(elements, node_ids, lengths, nnodes, src_masks,
+                                     want_w_masks, k0, far_ratio, FAR_ATTENUATION_CUT,
+                                     prepared_geometry)
     obs_masks = [np.ones(nelems, dtype=bool) for _ in range(n_masks)]
     if output_node_ids_many is not None:
         for mi in range(n_masks):
@@ -3185,6 +3191,9 @@ def _assemble_multi(
     n_acc += width * (int(want_s) + (2 if want_k else 0))
     if want_w:
         n_acc += 2 * width**2
+    # This cache heuristic also sets the domains of the graded quadrature
+    # rules. Keep the weak partition even when a tile uses direct W.
+    # Mixed P1 tiles can additionally hold four complex moments and a mask.
     n_kernel = int(want_s) + (2 if want_k else 0)
     tile = _assembly_tile_size(nelems, 16 * (n_acc + n_kernel + 1) + 8 * 7)
 
@@ -3318,6 +3327,9 @@ def _assemble_multi(
         src_p0 = p0_arr[src_global]
         src_seg = seg_arr[src_global]
         src_pts = src_p0[:, None, :] + t_src_f[None, :, None] * src_seg[:, None, :]
+        smooth = None
+        select = False if flux_plan is None else direct_flux.selection(
+            flux_plan, obs_nid, src_nid, centre_dist)
         native = None
         # The native ABI currently takes one quadrature rule for both axes.
         # Unequal rules use the exact same kernels in the two-rule NumPy path.
@@ -3325,9 +3337,12 @@ def _assemble_multi(
             from ghost_backend.twod.assembly.native.far import far_block
             native = far_block(far_table, k0, obs_pts, src_pts, qw_obs, phi_obs_arr,
                                obs_norm, src_norm, any_far, obs_normal_deriv,
-                               want_s, want_k, mirrored or want_d)
+                               want_s, want_k, mirrored or want_d,
+                               **({'direct_flux': True} if select is not False else {}))
         if native is not None:
-            acc_s, acc_k, acc_kt = native
+            acc_s, acc_k, acc_kt = native[:3]
+            if len(native) == 4:
+                smooth = native[3]
         else:
             acc_s, acc_k, acc_kt = _far_tile_numpy(
                 far_green, far_hankel, k0, real_k, obs_pts, src_pts, qw_obs, qw_src,
@@ -3336,11 +3351,20 @@ def _assemble_multi(
 
         len_prod = obs_len[:, None] * src_len[None, :]
         acc_w = None
-        if want_w:
+        if select is not False:
+            if smooth is None:
+                smooth = direct_flux.smooth_numpy(k0, obs_pts, src_pts, qw_obs,
+                    phi_obs_arr, obs_norm, src_norm, any_far)
+            smooth *= len_prod
+        if select is True:
+            acc_w = smooth
+        elif want_w:
             blocks = acc_s.reshape(width, width, mb, nb)
             normal_dot = obs_norm[:, 0, None]*src_norm[None, :, 0] + obs_norm[:, 1, None]*src_norm[None, :, 1]
             acc_w = (np.einsum('ia,ijmn,jb->abmn', derivative, blocks, derivative)
                      - complex(k0)**2 * normal_dot * len_prod * blocks).reshape(width**2, mb, nb)
+            if select is not False:
+                np.copyto(acc_w, smooth, where=select)
         # Per-mask scale factors are formed here, on the worker; the ordered
         # commit only multiplies them into the scatter entry by entry.
         scatters = []

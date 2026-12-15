@@ -186,13 +186,14 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
     int obs_normal_deriv, int want_s, int want_k, int mirrored,
     double k_re, double k_im,
     int intervals, const double *bounds, int degree, const double *coeff,
-    double *acc_s, double *acc_k, double *acc_kt) {
+    double *acc_s, double *acc_k, double *acc_kt, double *acc_w) {
     if (mb < 0 || nb < 0 || q < 1 || width < 1 || width > MAX_WIDTH || intervals < 1 ||
         degree < 0 || degree > 32 || (!want_s && !want_k) ||
         (want_s && !acc_s) || (want_k && !acc_k) || (want_k && mirrored && !acc_kt))
         return 3;
     table_t table = {intervals, degree, bounds, coeff, k_re, k_im};
     int with_kt = want_k && mirrored;
+    const double k2_re = k_re*k_re - k_im*k_im, k2_im = 2*k_re*k_im;
 #ifdef GHOST_AVX_STRIP
     int vector = degree == 12 && q >= 5 && q <= STRIP_LIMIT && GHOST_HAS_AVX();
 #endif
@@ -208,6 +209,7 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
             const double *n_ji = obs_normal_deriv ? sn : on;
             for (int qi = 0; qi < q; ++qi) {
                 double part_s[2 * MAX_WIDTH], part_k[2 * MAX_WIDTH], part_kt[2 * MAX_WIDTH];
+                double part_w[2 * MAX_WIDTH];
                 double ox = obs_pts[(i * q + qi) * 2], oy = obs_pts[(i * q + qi) * 2 + 1];
                 sample_t points[STRIP_LIMIT];
                 int ready = 0;
@@ -233,6 +235,18 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
                     double w = qw[qj];
                     const double *phi_s = phi + qj * width;
                     int first = qj == 0;
+                    /* On disjoint hats W = n_x^T Hess(G) n_y. The table stores
+                       G and -G'. Form the smooth contraction before integration. */
+                    if (acc_w) {
+                        double a = (dx*on[0] + dy*on[1])/dist;
+                        double b = (dx*sn[0] + dy*sn[1])/dist;
+                        double ab = a*b;
+                        double f = (2*ab - (on[0]*sn[0] + on[1]*sn[1]))/dist;
+                        double wr = f*value[2] - ab*(k2_re*value[0] - k2_im*value[1]);
+                        double wi = f*value[3] - ab*(k2_im*value[0] + k2_re*value[1]);
+                        for (int t = 0; t < width; ++t)
+                            first_or_add(part_w + 2*t, first, wr, wi, w * phi_s[t]);
+                    }
                     double dk_re = 0., dk_im = 0.;
                     if (want_k) {
                         double proj = dx * n_ij[0] + dy * n_ij[1];
@@ -261,6 +275,10 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
                     double c = wo * phi_o[a];
                     for (int b = 0; b < width; ++b) {
                         int64_t at = ((int64_t)(width * a + b) * plane + pair) * 2;
+                        if (acc_w) {
+                            acc_w[at] += part_w[2*b] * c;
+                            acc_w[at + 1] += part_w[2*b + 1] * c;
+                        }
                         if (want_s) {
                             acc_s[at] = acc_s[at] + part_s[2 * b] * c;
                             acc_s[at + 1] = acc_s[at + 1] + part_s[2 * b + 1] * c;
@@ -297,10 +315,27 @@ EXPORT int ghost_far_block(
     double k_re, double k_im,
     int intervals, const double *bounds, int degree, const double *coeff,
     double *acc_s, double *acc_k, double *acc_kt) {
-    if (width == 2) return ghost_far_block_impl(mb, nb, q, 2, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt);
-    if (width == 3) return ghost_far_block_impl(mb, nb, q, 3, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt);
-    if (width == 4) return ghost_far_block_impl(mb, nb, q, 4, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt);
-    return ghost_far_block_impl(mb, nb, q, width, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt);
+    if (width == 2) return ghost_far_block_impl(mb, nb, q, 2, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt, NULL);
+    if (width == 3) return ghost_far_block_impl(mb, nb, q, 3, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt, NULL);
+    if (width == 4) return ghost_far_block_impl(mb, nb, q, 4, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt, NULL);
+    return ghost_far_block_impl(mb, nb, q, width, obs_pts, src_pts, qw, phi, obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored, k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt, NULL);
+}
+
+/* Separate entry point keeps ghost_far_block and older libraries compatible. */
+EXPORT int ghost_far_flux_p1(
+    int64_t mb, int64_t nb, int q, int width,
+    const double *obs_pts, const double *src_pts,
+    const double *qw, const double *phi,
+    const double *obs_norm, const double *src_norm,
+    const uint8_t *far,
+    int obs_normal_deriv, int want_s, int want_k, int mirrored,
+    double k_re, double k_im,
+    int intervals, const double *bounds, int degree, const double *coeff,
+    double *acc_s, double *acc_k, double *acc_kt, double *acc_w) {
+    if (width != 2 || !acc_w) return 3;
+    return ghost_far_block_impl(mb, nb, q, 2, obs_pts, src_pts, qw, phi,
+        obs_norm, src_norm, far, obs_normal_deriv, want_s, want_k, mirrored,
+        k_re, k_im, intervals, bounds, degree, coeff, acc_s, acc_k, acc_kt, acc_w);
 }
 
 /* Tile scatter with the weighting fused in: SystemScatter's

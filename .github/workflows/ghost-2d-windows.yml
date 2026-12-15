@@ -60,3 +60,9 @@ jobs:
       - name: Audit the 1.35 GHz cambered airfoil against dense LU
         if: success() || failure()
         run: python scripts/benchmark_twod_asymmetric.py foil2 audit
+      - name: Compare native direct flux with flag-off dense LU on fine dielectric meshes
+        if: matrix.projection == '1'
+        run: |
+          python scripts/benchmark_twod_direct_flux.py apart260 dense --save flux-lu.npz
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/benchmark_twod_direct_flux.py apart260 compressed --direct --reference flux-lu.npz --check-native
