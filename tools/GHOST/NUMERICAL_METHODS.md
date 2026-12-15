@@ -626,33 +626,50 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
-### Experimental potential for a closed, strongly attenuating PEC coating
+### Experimental potentials for a closed PEC coating
 
-Set `GHOST_2D_COATING_POTENTIAL=absorbing` before launch to try a different
-indirect representation in the bounded coating. The default is `standard`.
-Eligible layouts have exactly two closed interface groups, one PEC with
-zero Robin coefficient and one transmitting to the incident region. The
-non-incident material must have positive real and nonpositive imaginary
-permittivity and permeability, with Re(k) > 0 and
-`-2π Im(k) / Re(k) >= 1`. This heuristic requires at least one e-fold of
-attenuation per material wavelength. Weakly lossy cases showed that a
-smaller condition estimate alone can accompany a larger field error.
+`GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
+change the indirect representation inside a lossy coating. Both require
+exactly two closed interface groups, one PEC with zero Robin coefficient
+and one transmitting to the incident region. The coating must have
+finite, positive-real permittivity and permeability with nonpositive
+imaginary parts, Re(k) > 0 and Im(k) < 0.
 
-With G = i H0^(2)(kr)/4 and s = +1 on the minus side or -1 on the plus
-side, the usual coupling in S + γD is γ = s/(ik). In the local planar
-model at normal incidence, the single-layer trace i/(2k) cancels the
-double-layer jump sγ/2. The experiment uses γ = -s/(ik) on both faces
-of the coating so those terms add. The exterior potential, boundary laws,
-quadrature, compression settings and acceptance gates stay the same.
-The auxiliary densities change. Compare complex fields at identical angles.
+- `core` changes only the coating source face at the PEC. This includes
+  weak loss. It is intended to test the complementary resonances below.
+- `absorbing` changes both coating faces when `-2π Im(k) / Re(k) >= 1`.
+  This is a heuristic for strong attenuation per wavelength. It can miss
+  a core resonance. In a local planar model at normal incidence,
+  reversing the sign makes the single-layer trace and double-layer
+  jump add, which can improve conditioning over a wider frequency range.
 
-When requested, `absorbing_coating_used` records actual use in co-polarized
-solve metadata. A sweep reports any use and the individual frequency
-decisions. A dispersive table can cross the cutoff. Check complex fields
-on either side of the switch before interpreting spectral differences.
-Checkpoint identity includes the requested mode. Check the same polygon
-at higher order and refine curved outlines independently. Shape error
-can dominate the field error even when the condition gate passes.
+With G = i H0^(2)(kr)/4, the usual potential is S + γD with γ = s/(ik)
+and s = +1 on the minus side or -1 on the plus side. Each selected
+source uses -γ. The physical boundary laws and the exterior potential
+are unchanged. The densities can differ, so compare the complex fields.
+
+A spurious mode can arise in the auxiliary problem inside the excluded
+core filled with coating material. With outward core normal and Robin
+condition ∂u/∂n = λu, Green's identity gives
+`-Im(k²) ∫core |u|² = Im(λ) ∫boundary |u|²`. For the standard core trace
+λ = ik, both sides can be positive. For the reversed trace λ = -ik,
+the signs force the lossy auxiliary solution to vanish. This argument
+concerns the excluded core. It does not establish conditioning of the
+outer face or accuracy on any particular mesh.
+
+For a circular core of radius a the standard modal factor is
+`J_n(ka) + i J_n'(ka)`. At n = 0 it has a zero near
+`ka = 18.79891168 - 2.16301098i` with attenuation ratio 0.723.
+The reversed factor is `J_n(ka) - i J_n'(ka)`. Smaller condition
+estimates alone do not ensure smaller field errors. Check the same
+polygon at higher order and refine the outline independently.
+
+When requested, `core_coating_used` or `absorbing_coating_used` records
+actual use per frequency and any use over a sweep. Check both sides of
+a dispersive switch. Checkpoint identity includes the requested mode.
+Open interfaces, impedance backings and nested dielectric shells retain
+their existing representation. The same meshing, compression and
+acceptance criteria apply in all modes.
 
 ### Experimental joint sheet and dielectric assembly
 

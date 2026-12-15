@@ -1,4 +1,4 @@
-"""Opt-in regional coupling for strongly attenuating PEC coatings."""
+"""Opt-in regional coupling for lossy PEC coatings."""
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -129,3 +129,67 @@ class CoatingPotentialTests(unittest.TestCase):
                           for r in meta['frequency_metadata']], [True, False])
         weak, _ = solve(cylinder(64, '4 -0.0001 1 0'), 'standard')
         np.testing.assert_array_equal(weak, fields[3:])
+
+    def test_core_only_at_complementary_resonances(self):
+        # 55-digit concentric-cylinder expansion through |n| = 23. Impose
+        # zero TE slope or TM trace at a=.098 m, then match the field and
+        # its permittivity/permeability-scaled radial derivative at b=.14 m.
+        # At 1 GHz the first two coatings pass the two-face attenuation
+        # screen, the last one lies below it. Use the same 192-gon for both.
+        for material, vv, hh in (
+                ('19.90317267 -8.055637001 1 0',
+                 -4.0195233623070665-1.779008845186964j, 4.1269855929612795+0.1711817070535178j),
+                ('26.94255526 -9.758631043 1 0',
+                 -3.3832242673565758-1.8038218642563597j, 3.4777956493455493+0.6645053085018539j),
+                ('82.66219848 -19.27751038 1 0',
+                 -3.7139683016458975-2.754674459651623j, 4.420384970455169+1.3860034737571993j)):
+            with self.subTest(material=material):
+                values, info = solve(cylinder(192, material), 'core')
+                self.assertTrue(info['core_coating_used'])
+                self.assertTrue(info['quality_gate']['passed'])
+                self.assertLess(info['condition_est_max'], 1e5)
+                self.assertLess(np.max(abs(values/[vv, hh]-1)), .001)
+
+    def test_core_changes_only_the_coating_source_on_the_pec(self):
+        mesh = SimpleNamespace(elements=[
+            SimpleNamespace(node_ids=(i, (i+1) % 3)) for i in range(3)] * 2)
+        for mode in ('standard', 'absorbing', 'core'):
+            data = layout()
+            data['region_props'][1]['k'] = 4-.01j
+            with patch.dict(os.environ, {FLAG: mode}):
+                values = couplings(mesh, data)
+            g = 1/(1j*(4-.01j))
+            self.assertEqual(values, {(0, 1): g if mode == 'core' else -g,
+                                      (1, 1): g, (1, 0): -1/1j})
+        with patch.dict(os.environ, {FLAG: 'core'}):
+            data = layout()
+            data['ifaces'][0]['robin_alpha_elements'][2] = 1
+            self.assertIsNone(_absorbing_coating(data, [True, True]))
+            data = layout()
+            data['ifaces'][0]['r_m'] = 2
+            self.assertIsNone(_absorbing_coating(data, [True, True]))
+            for key, value in [('k', 1.), ('k', 1+.001j), ('k', complex(np.nan, -1)),
+                               ('eps', 1+.1j), ('mu', -1.), ('has_incident', True)]:
+                data = layout()
+                data['region_props'][1][key] = value
+                self.assertIsNone(_absorbing_coating(data, [True, True]))
+
+    def test_core_dispersive_sweep_and_checkpoint_identity(self):
+        inputs = dict(geometry_snapshot=cylinder(32))
+        identities = []
+        for mode in ('standard', 'absorbing', 'core'):
+            with patch.dict(os.environ, {FLAG: mode}):
+                identities.append(input_identity(inputs, {}, 'double', False))
+        self.assertNotEqual(identities[0], identities[2])
+        self.assertNotEqual(identities[1], identities[2])
+        with TemporaryDirectory() as directory:
+            Path(directory, 'coat.csv').write_text(
+                'frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n'
+                '900000000,4,0,1,0\n1000000000,4,-.001,1,0\n')
+            fields, meta = solve(cylinder(64, 'coat.csv'), 'core',
+                                 frequencies=(.9, 1.), directory=directory)
+        self.assertTrue(meta['core_coating_used'])
+        self.assertEqual([r['metadata']['core_coating_used']
+                          for r in meta['frequency_metadata']], [False, True])
+        lossless, _ = solve(cylinder(64, '4 0 1 0'), 'standard', frequencies=(.9,))
+        np.testing.assert_array_equal(fields[:3], lossless)
