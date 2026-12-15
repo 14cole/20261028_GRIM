@@ -49,4 +49,5 @@ package source.
 - [GRIM plotting and data analysis](GRIM_Backend/docs/README.md)
 - [Assembly workflow](GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md)
 - [GHOST solver](tools/GHOST/README.md)
+- [GHOST 2D engineering knowledge base](docs/ghost-2d/README.md)
 - [FREDDY materials](tools/FREDDY/README.md)
