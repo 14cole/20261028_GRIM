@@ -24,6 +24,7 @@ keeps no endpoint terms; alpha only weights S and the D trace. Uniqueness of
 does not involve alpha. Rows are therefore routed per node exactly as the base
 S/K' assembly routes them.
 """
+import math
 import numpy as np
 from ghost_backend.twod.constants import EPS
 
@@ -86,7 +87,36 @@ def _node_dof(layout, mi, rid, node):
     return offset + int(np.searchsorted(interface['nodes'], node))
 
 
-def _absorbing_coating(layout, closed):
+def _core_attenuated(mesh, eids, k):
+    """Require one e-fold over each PEC loop's perimeter-equivalent radius.
+
+    Closed loops sharing a region pair have one sign. Adding their lengths
+    would incorrectly activate several individually weak cores.
+    """
+    adjacent = {}
+    for ei in eids:
+        a, b = mesh.elements[ei].node_ids[:2]
+        adjacent.setdefault(a, []).append(ei)
+        adjacent.setdefault(b, []).append(ei)
+    if not adjacent:
+        return False
+    while adjacent:
+        pending = [next(iter(adjacent))]
+        edges = set()
+        while pending:
+            for ei in adjacent.pop(pending.pop(), ()):
+                if ei not in edges:
+                    edges.add(ei)
+                    pending.extend(mesh.elements[ei].node_ids[:2])
+        lengths = [mesh.elements[ei].length for ei in edges]
+        if not all(math.isfinite(length) and length > 0 for length in lengths):
+            return False
+        if -k.imag * math.fsum(lengths) < math.tau:
+            return False
+    return True
+
+
+def _absorbing_coating(layout, closed, mesh=None):
     """Return the bounded lossy PEC coating region, or None for other layouts."""
     if len(closed) != 2 or not all(closed):
         return None
@@ -113,11 +143,13 @@ def _absorbing_coating(layout, closed):
     k = coat['k']
     if not (np.isfinite(k) and k.real > 0 and k.imag < 0):
         return None
-    # Preserve the stronger screen for changing both faces. A lossy core's
+    # Preserve the wavelength screen for changing both faces. A lossy core's
     # complementary Robin problem can resonate below that threshold.
     if mode == 'absorbing' and -k.imag < k.real / (2*np.pi):
         return None
     if any(not np.isfinite(v) or v.real <= 0 or v.imag > 0 for v in (coat['eps'], coat['mu'])):
+        return None
+    if mode == 'core' and (mesh is None or not _core_attenuated(mesh, core['eids'], k)):
         return None
     return rid
 
@@ -133,7 +165,7 @@ def couplings(mesh, layout):
             for node in mesh.elements[ei].node_ids[:2]:
                 counts[node] = counts.get(node, 0) + 1
         closed.append(bool(counts) and all(count == 2 for count in counts.values()))
-    absorbing = _absorbing_coating(layout, closed)
+    absorbing = _absorbing_coating(layout, closed, mesh)
     if absorbing is not None:
         from ghost_backend.execution.options import coating_potential
         core_only = coating_potential() == 'core'

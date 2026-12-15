@@ -644,8 +644,16 @@ and one transmitting to the incident region. The coating must have
 finite, positive-real permittivity and permeability with nonpositive
 imaginary parts, Re(k) > 0 and Im(k) < 0.
 
-- `core` changes only the coating source face at the PEC. This includes
-  weak loss. It is intended to test the complementary resonances below.
+- `core` changes only the coating source face at the PEC. It requires
+  `-Im(k) L / (2π) >= 1` for each closed PEC loop, with perimeter L
+  measured in metres on the mesh. The wavenumber is evaluated at the
+  current frequency. Loops on a shared interface have one sign, so the
+  standard sign remains if any loop falls below the threshold.
+  For a circle this length scale approaches its radius. This experimental
+  screen avoids weak-loss cases where switching increased the fixed-mesh
+  error. It cannot predict all resonances of arbitrary shapes. For thin
+  asymmetric coatings the outer face can still limit conditioning.
+  Check the field under mesh refinement and inspect the condition estimate.
 - `absorbing` changes both coating faces when `-2π Im(k) / Re(k) >= 1`.
   This is a heuristic for strong attenuation per wavelength. It can miss
   a core resonance. In a local planar model at normal incidence,
