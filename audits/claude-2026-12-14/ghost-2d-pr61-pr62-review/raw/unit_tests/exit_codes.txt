@@ -1,0 +1,7 @@
+main exit 0
+p61 exit 0
+p61_direct exit 0
+p62 exit 0
+p62_proj exit 0
+comb_both exit 0
+comb_plain exit 0

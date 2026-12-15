@@ -1,0 +1,56 @@
+{
+ "geo": "rotated80.geo",
+ "freq": "1.46",
+ "kw": {},
+ "scans": [
+  {
+   "n": 2896,
+   "tiles": 64,
+   "arrays": 79,
+   "mib": 125.8736572265625,
+   "contiguous": 15,
+   "product_scan_s": 0.049247681999986526,
+   "threads1_s": 0.05523962400002347,
+   "threads2_s": 0.028899778000777587,
+   "threads4_s": 0.018571134000012535,
+   "rss_growth_kib_during_scans": 0,
+   "sha256_s": 0.11579942100070184,
+   "sha256_tobytes_s": 0.11538025000118068,
+   "crc32_raw_s": 0.04941345899896987,
+   "matvec_s": 0.011557431000255747
+  },
+  {
+   "n": 2896,
+   "tiles": 64,
+   "arrays": 75,
+   "mib": 126.61383056640625,
+   "contiguous": 75,
+   "product_scan_s": 0.04074955400028557,
+   "threads1_s": 0.04400136199910776,
+   "threads2_s": 0.022239973999603535,
+   "threads4_s": 0.01207516600152303,
+   "rss_growth_kib_during_scans": 0,
+   "sha256_s": 0.10148709999884886,
+   "sha256_tobytes_s": 0.11149416400076007,
+   "crc32_raw_s": 0.03974893099984911,
+   "matvec_s": 0.01268465099929017
+  }
+ ],
+ "seconds_including_benchmarks": 18.38550956600011,
+ "dofs": 2896,
+ "stages": {
+  "compressed_memory_sampling": 0.0037929059981252067,
+  "operators": 5.86353300799783,
+  "compressed_coefficients": 6.267696634002277,
+  "compressed_tile_compression": 2.634670728990386,
+  "compressed_spool_write": 0.1510871049868001,
+  "compressed_assembly": 9.478560843001105,
+  "factorization": 1.6381829710007878,
+  "condition_estimation": 1.570279888001096,
+  "excitation": 0.03317688800234464,
+  "linear_solve": 0.9891243600013695,
+  "rhs_compression": 0.9994249739993393,
+  "far_field": 0.004525355001533171,
+  "compressed_spool_read": 0.2748170419999951
+ }
+}

@@ -1,0 +1,376 @@
+== job_151995205114.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+   ran | Ran 142 tests in 212.268s
+   ran | OK
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {
+== job_151995205689.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+   ran | Ran 142 tests in 127.529s
+   ran | OK
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {
+== job_151997226689.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 194179f Merge 5c1a5f087637451924dfcda4d5a389487ee26cc1 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll 7ed3b90e782e728984acf33a37ae2e5338391f1f13fc0aa6c6c413113f307369
+   ran | Ran 148 tests in 164.018s
+   ran | OK
+   direct | test_boundary_requires_complete_hats (test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats) ... ok
+   direct | test_default_and_invalid_settings (test_twod_direct_flux.DirectFlux.test_default_and_invalid_settings) ... ok
+   direct | test_legacy_library_fallback (test_twod_direct_flux.DirectFlux.test_legacy_library_fallback) ... ok
+   direct | test_native_and_numpy_mixed_normal_contractions (test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions) ... ok
+   direct | test_reciprocity_compact_near_and_separated (test_twod_direct_flux.DirectFlux.test_reciprocity_compact_near_and_separated) ... ok
+   direct | test_unsupported_topologies_and_frequency (test_twod_direct_flux.DirectFlux.test_unsupported_topologies_and_frequency) ... ok
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {
+== job_151997227816.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 194179f Merge 5c1a5f087637451924dfcda4d5a389487ee26cc1 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll 7ed3b90e782e728984acf33a37ae2e5338391f1f13fc0aa6c6c413113f307369
+   ran | Ran 148 tests in 126.522s
+   ran | OK
+   direct | test_boundary_requires_complete_hats (test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats) ... ok
+   direct | test_default_and_invalid_settings (test_twod_direct_flux.DirectFlux.test_default_and_invalid_settings) ... ok
+   direct | test_legacy_library_fallback (test_twod_direct_flux.DirectFlux.test_legacy_library_fallback) ... ok
+   direct | test_native_and_numpy_mixed_normal_contractions (test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions) ... ok
+   direct | test_reciprocity_compact_near_and_separated (test_twod_direct_flux.DirectFlux.test_reciprocity_compact_near_and_separated) ... ok
+   direct | test_unsupported_topologies_and_frequency (test_twod_direct_flux.DirectFlux.test_unsupported_topologies_and_frequency) ... ok
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {
+== job_151999580085.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_SHEET_PAIR: disk
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_SHEET_PAIR: disk
+   audit |     assert report['dofs'] == expected
+   audit |     assert all(e <= 1e-10 for e in report['relative_peak_error'].values())
+   audit |         assert report['sheet_pair'] == mode
+   audit |         assert (report['sheet_scratch_bytes'] > 0) == (mode == 'disk')
+   audit |     elif report['sheet_pair'] != mode:
+   audit |         assert report['sheet_pair'] == 'separate' and report['tm_fallback']
+   audit |   "case": "sheet192",
+   audit |   "dofs": 4375,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "disk",
+   audit |   "sheet_scratch_bytes": 72386960
+   audit |   "case": "sheet40",
+   audit |   "dofs": 4711,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "separate",
+   audit |   "sheet_scratch_bytes": 0,
+== job_151999580532.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+   ran | Ran 152 tests in 212.315s
+   ran | OK
+   tile | test_canonical_bytes_for_strided_and_empty_factors (test_twod_tile_integrity.Tiles.test_canonical_bytes_for_strided_and_empty_factors) ... ok
+   tile | test_changed_indices_or_tile_placement (test_twod_tile_integrity.Tiles.test_changed_indices_or_tile_placement) ... ok
+   tile | test_dense_and_both_factors_before_factorization (test_twod_tile_integrity.Tiles.test_dense_and_both_factors_before_factorization) ... ok
+   tile | test_late_damage_after_last_residual (test_twod_tile_integrity.Tiles.test_late_damage_after_last_residual) ... ok
+   tile | test_partner_and_polynomial_spools_do_not_reset_worker_baseline (test_twod_tile_integrity.Tiles.test_partner_and_polynomial_spools_do_not_reset_worker_baseline) ... ok
+   tile | test_prepared_worker_and_reused_pilot_preserve_the_checksum (test_twod_tile_integrity.Tiles.test_prepared_worker_and_reused_pilot_preserve_the_checksum) ... ok
+   tile | test_projection_does_not_certify_damaged_source (test_twod_tile_integrity.Tiles.test_projection_does_not_certify_damaged_source) ... ok
+   tile | test_streamed_reconstruction_checks_each_cut (test_twod_tile_integrity.Tiles.test_streamed_reconstruction_checks_each_cut) ... ok
+   tile | test_unchanged_operator_and_storage_accounting (test_twod_tile_integrity.Tiles.test_unchanged_operator_and_storage_accounting) ... ok
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit | test_canonical_bytes_for_strided_and_empty_factors (test_twod_tile_integrity.Tiles.test_canonical_bytes_for_strided_and_empty_factors) ... ok
+   audit | test_changed_indices_or_tile_placement (test_twod_tile_integrity.Tiles.test_changed_indices_or_tile_placement) ... ok
+   audit | test_dense_and_both_factors_before_factorization (test_twod_tile_integrity.Tiles.test_dense_and_both_factors_before_factorization) ... ok
+   audit | test_late_damage_after_last_residual (test_twod_tile_integrity.Tiles.test_late_damage_after_last_residual) ... ok
+   audit | test_partner_and_polynomial_spools_do_not_reset_worker_baseline (test_twod_tile_integrity.Tiles.test_partner_and_polynomial_spools_do_not_reset_worker_baseline) ... ok
+   audit | test_prepared_worker_and_reused_pilot_preserve_the_checksum (test_twod_tile_integrity.Tiles.test_prepared_worker_and_reused_pilot_preserve_the_checksum) ... ok
+   audit | test_projection_does_not_certify_damaged_source (test_twod_tile_integrity.Tiles.test_projection_does_not_certify_damaged_source) ... ok
+   audit | test_streamed_reconstruction_checks_each_cut (test_twod_tile_integrity.Tiles.test_streamed_reconstruction_checks_each_cut) ... ok
+   audit | test_unchanged_operator_and_storage_accounting (test_twod_tile_integrity.Tiles.test_unchanged_operator_and_storage_accounting) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {
+== job_151999580548.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_SHEET_PAIR: disk
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_SHEET_PAIR: disk
+   audit |     assert report['dofs'] == expected
+   audit |     assert all(e <= 1e-10 for e in report['relative_peak_error'].values())
+   audit |         assert report['sheet_pair'] == mode
+   audit |         assert (report['sheet_scratch_bytes'] > 0) == (mode == 'disk')
+   audit |     elif report['sheet_pair'] != mode:
+   audit |         assert report['sheet_pair'] == 'separate' and report['tm_fallback']
+   audit |   "case": "sheet192",
+   audit |   "dofs": 4375,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "disk",
+   audit |   "sheet_scratch_bytes": 72386960
+   audit |   "case": "sheet40",
+   audit |   "dofs": 4711,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "separate",
+   audit |   "sheet_scratch_bytes": 0,
+== job_151999580565.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_SHEET_PAIR: memory
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 1
+   env |   GHOST_HMATRIX_SHEET_PAIR: memory
+   audit |     assert report['dofs'] == expected
+   audit |     assert all(e <= 1e-10 for e in report['relative_peak_error'].values())
+   audit |         assert report['sheet_pair'] == mode
+   audit |         assert (report['sheet_scratch_bytes'] > 0) == (mode == 'disk')
+   audit |     elif report['sheet_pair'] != mode:
+   audit |         assert report['sheet_pair'] == 'separate' and report['tm_fallback']
+   audit |   "case": "sheet192",
+   audit |   "dofs": 4375,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "memory",
+   audit |   "sheet_scratch_bytes": 0
+   audit |   "case": "sheet40",
+   audit |   "dofs": 4711,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "separate",
+   audit |   "sheet_scratch_bytes": 0,
+== job_151999580750.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_SHEET_PAIR: memory
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_SHEET_PAIR: memory
+   audit |     assert report['dofs'] == expected
+   audit |     assert all(e <= 1e-10 for e in report['relative_peak_error'].values())
+   audit |         assert report['sheet_pair'] == mode
+   audit |         assert (report['sheet_scratch_bytes'] > 0) == (mode == 'disk')
+   audit |     elif report['sheet_pair'] != mode:
+   audit |         assert report['sheet_pair'] == 'separate' and report['tm_fallback']
+   audit |   "case": "sheet192",
+   audit |   "dofs": 4375,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "memory",
+   audit |   "sheet_scratch_bytes": 0
+   audit |   "case": "sheet40",
+   audit |   "dofs": 4711,
+   audit |   "relative_peak_error": {
+   audit |   "sheet_pair": "separate",
+   audit |   "sheet_scratch_bytes": 0,
+== job_151999581189.log
+   image | ##[group]Runner Image Provisioner
+   image | Version: 20261207.648
+   image | ##[group]Runner Image
+   merge | HEAD is now at 5d27763 Merge b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7 into 1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5
+   python | Successfully set up CPython (3.13.17)
+   pkgs | ##[group]Run python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+   pkgs | Collecting numpy==2.4.6
+   pkgs | Collecting scipy==1.17.1
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   env |   GHOST_HMATRIX_PROJECTION_CHECK: 0
+   dll | entry = next(x for x in manifest['libraries'] if x['path'].endswith('/ghost_far.dll'))
+   dll | assert dll.name == 'ghost_far.dll'
+   dll | assert hashlib.sha256(dll.read_bytes()).hexdigest() == entry['sha256']
+   dll | print('Loaded', dll, entry['sha256'])
+   dll | Loaded D:\a\20261028_GRIM\20261028_GRIM\tools\GHOST\ghost_backend\twod\assembly\native\ghost_far.dll dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241
+   ran | Ran 152 tests in 169.542s
+   ran | OK
+   tile | test_canonical_bytes_for_strided_and_empty_factors (test_twod_tile_integrity.Tiles.test_canonical_bytes_for_strided_and_empty_factors) ... ok
+   tile | test_changed_indices_or_tile_placement (test_twod_tile_integrity.Tiles.test_changed_indices_or_tile_placement) ... ok
+   tile | test_dense_and_both_factors_before_factorization (test_twod_tile_integrity.Tiles.test_dense_and_both_factors_before_factorization) ... ok
+   tile | test_late_damage_after_last_residual (test_twod_tile_integrity.Tiles.test_late_damage_after_last_residual) ... ok
+   tile | test_partner_and_polynomial_spools_do_not_reset_worker_baseline (test_twod_tile_integrity.Tiles.test_partner_and_polynomial_spools_do_not_reset_worker_baseline) ... ok
+   tile | test_prepared_worker_and_reused_pilot_preserve_the_checksum (test_twod_tile_integrity.Tiles.test_prepared_worker_and_reused_pilot_preserve_the_checksum) ... ok
+   tile | test_projection_does_not_certify_damaged_source (test_twod_tile_integrity.Tiles.test_projection_does_not_certify_damaged_source) ... ok
+   tile | test_streamed_reconstruction_checks_each_cut (test_twod_tile_integrity.Tiles.test_streamed_reconstruction_checks_each_cut) ... ok
+   tile | test_unchanged_operator_and_storage_accounting (test_twod_tile_integrity.Tiles.test_unchanged_operator_and_storage_accounting) ... ok
+   audit | test_disk_pair_budget_release_and_failed_scratch (test_twod_efficiency.MemoryPlan.test_disk_pair_budget_release_and_failed_scratch) ... ok
+   audit | test_forecast_charges_scratch_and_temporary_reads (test_twod_sheet_pair.PairedAssemblyChecks.test_forecast_charges_scratch_and_temporary_reads) ... ok
+   audit | test_paired_disk_and_memory_and_unavailable_scratch (test_twod_sheet_pair.PairedAssemblyChecks.test_paired_disk_and_memory_and_unavailable_scratch) ... ok
+   audit | test_scratch_failure_retries_and_cancellation_propagates (test_twod_sheet_pair.PairedAssemblyChecks.test_scratch_failure_retries_and_cancellation_propagates) ... ok
+   audit | test_separate_admission_avoids_file_creation (test_twod_sheet_pair.PairedAssemblyChecks.test_separate_admission_avoids_file_creation) ... ok
+   audit | test_bad_payload_is_rejected (test_twod_sheet_pair.SheetSpoolChecks.test_bad_payload_is_rejected) ... ok
+   audit | test_canceled_load_and_discarded_session_close_scratch (test_twod_sheet_pair.SheetSpoolChecks.test_canceled_load_and_discarded_session_close_scratch) ... ok
+   audit | test_large_near_blocks_defer_storage (test_twod_sheet_pair.SheetSpoolChecks.test_large_near_blocks_defer_storage) ... ok
+   audit | test_reload_needs_fresh_admission (test_twod_sheet_pair.SheetSpoolChecks.test_reload_needs_fresh_admission) ... ok
+   audit | test_restore_reuses_rows_and_preserves_every_byte (test_twod_sheet_pair.SheetSpoolChecks.test_restore_reuses_rows_and_preserves_every_byte) ... ok
+   audit | test_truncated_data_rejected_during_validation (test_twod_sheet_pair.SheetSpoolChecks.test_truncated_data_rejected_during_validation) ... ok
+   audit | test_canonical_bytes_for_strided_and_empty_factors (test_twod_tile_integrity.Tiles.test_canonical_bytes_for_strided_and_empty_factors) ... ok
+   audit | test_changed_indices_or_tile_placement (test_twod_tile_integrity.Tiles.test_changed_indices_or_tile_placement) ... ok
+   audit | test_dense_and_both_factors_before_factorization (test_twod_tile_integrity.Tiles.test_dense_and_both_factors_before_factorization) ... ok
+   audit | test_late_damage_after_last_residual (test_twod_tile_integrity.Tiles.test_late_damage_after_last_residual) ... ok
+   audit | test_partner_and_polynomial_spools_do_not_reset_worker_baseline (test_twod_tile_integrity.Tiles.test_partner_and_polynomial_spools_do_not_reset_worker_baseline) ... ok
+   audit | test_prepared_worker_and_reused_pilot_preserve_the_checksum (test_twod_tile_integrity.Tiles.test_prepared_worker_and_reused_pilot_preserve_the_checksum) ... ok
+   audit | test_projection_does_not_certify_damaged_source (test_twod_tile_integrity.Tiles.test_projection_does_not_certify_damaged_source) ... ok
+   audit | test_streamed_reconstruction_checks_each_cut (test_twod_tile_integrity.Tiles.test_streamed_reconstruction_checks_each_cut) ... ok
+   audit | test_unchanged_operator_and_storage_accounting (test_twod_tile_integrity.Tiles.test_unchanged_operator_and_storage_accounting) ... ok
+   audit |   "case": "foil2",
+   audit |   "dofs": 4162,
+   audit |   "relative_peak_error": {

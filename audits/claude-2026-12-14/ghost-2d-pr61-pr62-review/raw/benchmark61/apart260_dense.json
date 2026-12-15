@@ -1,0 +1,32 @@
+{
+ "case": "apart260",
+ "dofs": 4160,
+ "direct": false,
+ "threads": 4,
+ "seed": 501782,
+ "backend": "cpu",
+ "seconds": 4.882500706000428,
+ "peak_mib": 672.46875,
+ "method": "dense",
+ "stages": {
+  "operators": 1.8014401310010726,
+  "condition_scaling": 0.04882699900008447,
+  "factorization": 1.316259696999623,
+  "condition_estimation": 0.5882333059998928,
+  "excitation": 0.013040718999036471,
+  "rhs_solve": 0.07288752699969336,
+  "linear_solve": 0.16035837000163156,
+  "rhs_compression": 0.1606630279984529,
+  "far_field": 0.0012807259990950115
+ },
+ "retained_bytes": [],
+ "operator": [],
+ "operator_max_rank": [],
+ "inverse_ranks": [],
+ "factor_bytes": [],
+ "coefficients_each": [],
+ "projection_check": [],
+ "condition": 40645.82450276771,
+ "children_peak_mib": 70.2109375,
+ "cpu_seconds": 15.886811999999999
+}

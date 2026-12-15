@@ -1,0 +1,4603 @@
+[
+{
+"tag": "F_p62_auto_horder_cleanreplay",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 278.21489691399984,
+"peak": 283.59765625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 37.45003857200027
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_horder_worker_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "worker",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 275.20428419300015,
+"peak": 284.0078125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 41.24904379000009
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_horder_worker_left",
+"rev": "p62",
+"method": "auto",
+"stage": "worker",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 279.826532389,
+"peak": 284.90625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 36.52270542399992
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_horder_worker_right",
+"rev": "p62",
+"method": "auto",
+"stage": "worker",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 123.80412224499969,
+"peak": 283.17578125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 19.94076925599984
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_horder_store_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed after partner reload.",
+"err": null,
+"same": null,
+"seconds": 88.4309830129996,
+"peak": 285.015625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed after partner reload.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_store_left",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 48.63451956800009,
+"peak": 283.6953125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_store_right",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 81.49257684700024,
+"peak": 281.46484375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postasm_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "postasm",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 69.02150260500002,
+"peak": 284.84765625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before factorization.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postasm_left",
+"rev": "p62",
+"method": "auto",
+"stage": "postasm",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 45.60208077900006,
+"peak": 284.8671875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before factorization.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postasm_right",
+"rev": "p62",
+"method": "auto",
+"stage": "postasm",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 43.967534348999834,
+"peak": 284.85546875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before factorization.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_infactor_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "infactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 79.30150232899996,
+"peak": 284.01953125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_infactor_left",
+"rev": "p62",
+"method": "auto",
+"stage": "infactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 84.52623438799992,
+"peak": 284.046875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_infactor_right",
+"rev": "p62",
+"method": "auto",
+"stage": "infactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 94.29060438099987,
+"peak": 285.99609375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postfactor_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 96.71262645299976,
+"peak": 285.00390625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postfactor_left",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 100.50446491599996,
+"peak": 284.9921875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_postfactor_right",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 103.07907812099984,
+"peak": 283.06640625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_solvecall1_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 97.25121798599957,
+"peak": 282.93359375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_solvecall1_left",
+"rev": "p62",
+"method": "auto",
+"stage": "solvecall",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 89.79593100700004,
+"peak": 284.19921875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_solvecall1_right",
+"rev": "p62",
+"method": "auto",
+"stage": "solvecall",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 97.02957373000027,
+"peak": 283.77734375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_matmul2_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "matmul",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 111.83089093699982,
+"peak": 288.20703125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_matmul2_left",
+"rev": "p62",
+"method": "auto",
+"stage": "matmul",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 102.24925702000019,
+"peak": 281.1171875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_matmul2_right",
+"rev": "p62",
+"method": "auto",
+"stage": "matmul",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 114.72908238499986,
+"peak": 288.6484375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve0_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 142.75613731300018,
+"peak": 286.984375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve0_left",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 145.00841391099948,
+"peak": 281.55859375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve0_right",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 147.32221486400067,
+"peak": 284.09375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve2_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 156.61750478400063,
+"peak": 282.64453125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve2_left",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 147.5100320069996,
+"peak": 282.95703125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_aftersolve2_right",
+"rev": "p62",
+"method": "auto",
+"stage": "aftersolve",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 152.14495184999942,
+"peak": 284.0859375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_cleanreplay",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 219.94144492400028,
+"peak": 288.64453125,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"wall_seconds": 48.086709144999986
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_hblock_store_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed after partner reload.",
+"err": null,
+"same": null,
+"seconds": 157.66693665499952,
+"peak": 285.234375,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed after partner reload.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_store_left",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 107.2634988789996,
+"peak": 284.00390625,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_store_right",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 98.84389341600036,
+"peak": 284.33203125,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_postfactor_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 140.63318088300002,
+"peak": 283.84765625,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_postfactor_left",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 135.32137836399943,
+"peak": 286.2265625,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_hblock_postfactor_right",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "right",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 158.65524349499992,
+"peak": 284.90625,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_horder_replaymemerr",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: injected in tiled replay",
+"err": null,
+"same": null,
+"seconds": 102.36736930499956,
+"peak": 283.94921875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "injected in tiled replay",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_p62_auto_horder_replayinterrupt",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "KeyboardInterrupt: injected cancel in tiled replay",
+"err": null,
+"same": null,
+"seconds": 140.2509927580004,
+"peak": 281.75,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "KeyboardInterrupt",
+"message": "injected cancel in tiled replay",
+"has_traceback": true
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_p62_auto_horder_replayreject",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "HMatrixRejected: injected in tiled replay Dense override for this mesh at angle batch size 24 is estimated at 0.59 GiB; fits the currently estimated 0.62 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+"err": null,
+"same": null,
+"seconds": 179.4845875710007,
+"peak": 284.140625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "HMatrixRejected",
+"message": "injected in tiled replay Dense override for this mesh at angle batch size 24 is estimated at 0.59 GiB; fits the currently estimated 0.62 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergenc",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_p62_auto_horder_ram0.30",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: Hierarchical-to-tile fallback needs 0.313 GiB; 0.300 GiB allowed. Fallback workers and workspaces were not started.",
+"err": null,
+"same": null,
+"seconds": 67.25219829399975,
+"peak": 204.6953125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "Hierarchical-to-tile fallback needs 0.313 GiB; 0.300 GiB allowed. Fallback workers and workspaces were not started.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_other"
+},
+{
+"tag": "F_p62_auto_horder_ram0.40",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: Compressed operator exceeded its retained-storage cap: 91560448 bytes required, 91097881 bytes allowed (2896 unknowns, tile 3, 5).",
+"err": null,
+"same": null,
+"seconds": 228.63972566399934,
+"peak": 256.67578125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "Compressed operator exceeded its retained-storage cap: 91560448 bytes required, 91097881 bytes allowed (2896 unknowns, tile 3, 5).",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_other"
+},
+{
+"tag": "F_p62_auto_tilesfirst_postfactor_once",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 564.5560165450006,
+"peak": 278.9765625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"wall_seconds": 193.6068470780001
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_tilesfirst_postfactor_every",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 2,
+"error": "OperatorIntegrityError: Compressed tile (4, 2) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 501.96207563999997,
+"peak": 278.09375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 2) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_tilesfirst_solvecall_once",
+"rev": "p62",
+"method": "auto",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 474.7158848609997,
+"peak": 278.78515625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"wall_seconds": 264.30688823000037
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_tilesfirst_solvecall_every",
+"rev": "p62",
+"method": "auto",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 6,
+"error": "OperatorIntegrityError: Compressed tile (3, 0) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 186.49866404899967,
+"peak": 278.2578125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 2) changed before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (4, 2) changed before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_tilesfirst_store_once",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 183.3001674999996,
+"peak": 278.328125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (0, 2) changed during assembly.",
+"wall_seconds": 64.86462949500037
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (0, 2) changed during assembly.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (0, 2) changed during assembly."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_tilesfirst_store_every",
+"rev": "p62",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 174,
+"error": "OperatorIntegrityError: Compressed tile (3, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 82.73577962299987,
+"peak": 274.05078125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed during assembly.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (3, 0) changed during assembly."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_p62_auto_tilesfirst_postfactor_ram8",
+"rev": "p62",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 3.1634578723068665e-14,
+"same": false,
+"seconds": 15.386299419000352,
+"peak": 405.234375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "dense",
+"initial_selection": null,
+"retry_order": [
+"compressed"
+],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_p62_auto_pilot_dense",
+"rev": "p62",
+"method": "auto",
+"stage": "pilot",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 140.53550021799947,
+"peak": 278.296875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_p62_auto_pilot_left",
+"rev": "p62",
+"method": "auto",
+"stage": "pilot",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 144.52196019199982,
+"peak": 277.875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_p62_auto_clean_tilesfirst",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 141.52967692699985,
+"peak": 276.671875,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_p62_auto_clean",
+"rev": "p62",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.518926092818091e-11,
+"same": false,
+"seconds": 27.359788978000324,
+"peak": 256.58203125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_cleanreplay",
+"rev": "main",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 138.47667883199938,
+"peak": 286.953125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 19.34329214399986
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_worker_dense",
+"rev": "main",
+"method": "auto",
+"stage": "worker",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 152.42832005499986,
+"peak": 286.9765625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 19.965814463999777
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_worker_left",
+"rev": "main",
+"method": "auto",
+"stage": "worker",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 164.56953220200012,
+"peak": 286.58203125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 20.830285840000215
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_postfactor_dense",
+"rev": "main",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 3.924969974125243e-05,
+"same": false,
+"seconds": 155.89638367399948,
+"peak": 284.359375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 35.27288119700006
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "SILENT"
+},
+{
+"tag": "F_main_auto_horder_postfactor_left",
+"rev": "main",
+"method": "auto",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 163.57145312299963,
+"peak": 284.1171875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 30.623318230999757
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_aftersolve0_dense",
+"rev": "main",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 3.924969974125243e-05,
+"same": false,
+"seconds": 163.65313611500005,
+"peak": 284.03515625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 19.38847038499989
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "SILENT"
+},
+{
+"tag": "F_main_auto_horder_aftersolve0_left",
+"rev": "main",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 162.50031449000016,
+"peak": 284.8046875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 39.52264139699946
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_aftersolve2_dense",
+"rev": "main",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 170.09529864399974,
+"peak": 285.16015625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 31.129281962000277
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_horder_aftersolve2_left",
+"rev": "main",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 166.287893748,
+"peak": 283.34375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 19.712745021000046
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_main_auto_hblock_cleanreplay",
+"rev": "main",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 163.0354658490005,
+"peak": 289.99609375,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"wall_seconds": 38.68553433700072
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_horder_cleanreplay",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 159.34710773299958,
+"peak": 285.4140625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 27.884960434000277
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_horder_worker_dense",
+"rev": "comb",
+"method": "auto",
+"stage": "worker",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 171.64795950799999,
+"peak": 285.72265625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 21.73424100000011
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_horder_worker_left",
+"rev": "comb",
+"method": "auto",
+"stage": "worker",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 171.07412778199978,
+"peak": 287.140625,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"wall_seconds": 43.03620178299934
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_horder_postfactor_dense",
+"rev": "comb",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 98.64898208999966,
+"peak": 283.90234375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_horder_postfactor_left",
+"rev": "comb",
+"method": "auto",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 112.18900956300058,
+"peak": 287.49609375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_horder_aftersolve0_dense",
+"rev": "comb",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 98.69103407500006,
+"peak": 284.98046875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_horder_aftersolve0_left",
+"rev": "comb",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 96.46881786400081,
+"peak": 284.73046875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_horder_aftersolve2_dense",
+"rev": "comb",
+"method": "auto",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 95.57424773899947,
+"peak": 286.1171875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_horder_aftersolve2_left",
+"rev": "comb",
+"method": "auto",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 95.34832726700006,
+"peak": 282.29296875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_hblock_cleanreplay",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 129.2766765060005,
+"peak": 283.78515625,
+"left": [],
+"hinj": {
+"applied": "block"
+},
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"wall_seconds": 20.502389618999587
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical low-rank block 26 changed after assembly, before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_horder_replaymemerr",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: injected in tiled replay",
+"err": null,
+"same": null,
+"seconds": 59.62977682200017,
+"peak": 285.04296875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "injected in tiled replay",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_comb_auto_horder_replayinterrupt",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "KeyboardInterrupt: injected cancel in tiled replay",
+"err": null,
+"same": null,
+"seconds": 70.08639488999961,
+"peak": 286.0234375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "KeyboardInterrupt",
+"message": "injected cancel in tiled replay",
+"has_traceback": true
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_comb_auto_horder_replayreject",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "HMatrixRejected: injected in tiled replay Dense override for this mesh at angle batch size 24 is estimated at 0.59 GiB; fits the currently estimated 0.62 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+"err": null,
+"same": null,
+"seconds": 73.30105589499999,
+"peak": 284.609375,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "HMatrixRejected",
+"message": "injected in tiled replay Dense override for this mesh at angle batch size 24 is estimated at 0.59 GiB; fits the currently estimated 0.62 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergenc",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": {
+"fired": 1
+},
+"cls": "stopped_other"
+},
+{
+"tag": "F_comb_auto_horder_ram0.30",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: Hierarchical-to-tile fallback needs 0.313 GiB; 0.300 GiB allowed. Fallback workers and workspaces were not started.",
+"err": null,
+"same": null,
+"seconds": 20.8402296080003,
+"peak": 204.55078125,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "Hierarchical-to-tile fallback needs 0.313 GiB; 0.300 GiB allowed. Fallback workers and workspaces were not started.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_other"
+},
+{
+"tag": "F_comb_auto_horder_ram0.40",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": "MemoryError: Compressed operator exceeded its retained-storage cap: 91560448 bytes required, 91097881 bytes allowed (2896 unknowns, tile 3, 5).",
+"err": null,
+"same": null,
+"seconds": 43.23472077400038,
+"peak": 256.38671875,
+"left": [],
+"hinj": {
+"applied": "order"
+},
+"sel": {},
+"chain": [
+{
+"type": "MemoryError",
+"message": "Compressed operator exceeded its retained-storage cap: 91560448 bytes required, 91097881 bytes allowed (2896 unknowns, tile 3, 5).",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Hierarchical permutation layout changed after assembly, before factorization.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization.",
+"GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. OperatorIntegrityError: Hierarchical permutation layout changed after assembly, before factorization."
+],
+"replay": null,
+"cls": "stopped_other"
+},
+{
+"tag": "F_comb_auto_tilesfirst_postfactor_once",
+"rev": "comb",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 182.7035071649998,
+"peak": 279.30859375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"wall_seconds": 59.897591291000026
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_tilesfirst_postfactor_every",
+"rev": "comb",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 2,
+"error": "OperatorIntegrityError: Compressed tile (4, 2) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 134.18589574199996,
+"peak": 281.25390625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 2) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_tilesfirst_solvecall_once",
+"rev": "comb",
+"method": "auto",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 207.28545051499987,
+"peak": 278.37109375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"wall_seconds": 75.25232680699992
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (7, 6) changed before solution release."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_tilesfirst_solvecall_every",
+"rev": "comb",
+"method": "auto",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 6,
+"error": "OperatorIntegrityError: Compressed tile (3, 0) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 141.63154364399998,
+"peak": 278.28125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed before solution release.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (4, 2) changed before solution release.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (4, 2) changed before solution release."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_tilesfirst_store_once",
+"rev": "comb",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 156.19952334199934,
+"peak": 277.09765625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": "compressed",
+"retry_order": [],
+"failed_attempts": [
+{
+"backend": "compressed",
+"error": "OperatorIntegrityError",
+"message": "Compressed tile (0, 2) changed during assembly.",
+"wall_seconds": 49.83671652300018
+}
+],
+"integrity_tile_retry": {
+"reason": "OperatorIntegrityError: Compressed tile (0, 2) changed during assembly.",
+"assembly_threads": 1
+},
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (0, 2) changed during assembly."
+],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_tilesfirst_store_every",
+"rev": "comb",
+"method": "auto",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 174,
+"error": "OperatorIntegrityError: Compressed tile (3, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 77.6135686409998,
+"peak": 272.7890625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed during assembly.",
+"has_traceback": true
+},
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed during assembly.",
+"has_traceback": false
+}
+],
+"warnings": [
+"Discarding the damaged operator and replaying the request. OperatorIntegrityError: Compressed tile (3, 0) changed during assembly."
+],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "F_comb_auto_tilesfirst_postfactor_ram8",
+"rev": "comb",
+"method": "auto",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 3.1634578723068665e-14,
+"same": false,
+"seconds": 18.094197615000667,
+"peak": 389.94140625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "dense",
+"initial_selection": null,
+"retry_order": [
+"compressed"
+],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_comb_auto_pilot_dense",
+"rev": "comb",
+"method": "auto",
+"stage": "pilot",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 131.983536146,
+"peak": 278.55859375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_comb_auto_pilot_left",
+"rev": "comb",
+"method": "auto",
+"stage": "pilot",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 140.45649433800008,
+"peak": 276.6484375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "F_comb_auto_clean_tilesfirst",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.968329586775868e-13,
+"same": false,
+"seconds": 138.47062602000005,
+"peak": 278.23828125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "F_comb_auto_clean",
+"rev": "comb",
+"method": "auto",
+"stage": null,
+"target": null,
+"kind": null,
+"mag": null,
+"applied": null,
+"error": null,
+"err": 4.518926092818091e-11,
+"same": false,
+"seconds": 42.60298262800006,
+"peak": 256.67578125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": "adaptive",
+"selected": "compressed",
+"initial_selection": null,
+"retry_order": [],
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "G_p62_rot_t4_store_dense",
+"rev": "p62",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (3, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 14.27242485899933,
+"peak": 315.77734375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (3, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_store_dense",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (0, 2) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.977193460000308,
+"peak": 271.60546875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (0, 2) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_store_left",
+"rev": "p62",
+"method": "compressed",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 7.190192383999602,
+"peak": 319.12109375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_store_left",
+"rev": "comb",
+"method": "compressed",
+"stage": "store",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed during assembly.",
+"err": null,
+"same": null,
+"seconds": 9.727647050000087,
+"peak": 270.9921875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed during assembly.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_postasm_dense",
+"rev": "p62",
+"method": "compressed",
+"stage": "postasm",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (5, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 7.701754264999181,
+"peak": 320.9453125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (5, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_postasm_dense",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.530156666000039,
+"peak": 271.53125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_postasm_left",
+"rev": "p62",
+"method": "compressed",
+"stage": "postasm",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 8.067829564999556,
+"peak": 316.0,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_postasm_left",
+"rev": "comb",
+"method": "compressed",
+"stage": "postasm",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before factorization.",
+"err": null,
+"same": null,
+"seconds": 10.154653190999852,
+"peak": 271.1796875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before factorization.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_postfactor_dense",
+"rev": "p62",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (5, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 21.140550529000393,
+"peak": 318.22265625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (5, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_postfactor_dense",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 18.766563755999414,
+"peak": 283.35546875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_postfactor_left",
+"rev": "p62",
+"method": "compressed",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 30.94600808799987,
+"peak": 328.10546875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_postfactor_left",
+"rev": "comb",
+"method": "compressed",
+"stage": "postfactor",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 21.491929630999948,
+"peak": 281.828125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_solvecall_dense",
+"rev": "p62",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (5, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 36.2692208189992,
+"peak": 324.21875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (5, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_solvecall_dense",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 21.655517889999828,
+"peak": 281.359375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_solvecall_left",
+"rev": "p62",
+"method": "compressed",
+"stage": "solvecall",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 33.15729375000046,
+"peak": 316.140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_solvecall_left",
+"rev": "comb",
+"method": "compressed",
+"stage": "solvecall",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 21.287482767000256,
+"peak": 281.44140625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_aftersolve_dense",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (5, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 31.161961635000807,
+"peak": 316.98046875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (5, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_aftersolve_dense",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 20.894788224999502,
+"peak": 281.40625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_aftersolve_left",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 30.58739766799954,
+"peak": 328.08984375,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_comb_rot_aftersolve_left",
+"rev": "comb",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "left",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 5) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 19.66103478900004,
+"peak": 281.36328125,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 5) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_t4_clean",
+"rev": "p62",
+"method": "compressed",
+"stage": "release",
+"target": "dense",
+"kind": "entry",
+"mag": 0.0,
+"applied": 1,
+"error": null,
+"err": 4.82525458143221e-13,
+"same": false,
+"seconds": 53.758152055999744,
+"peak": 320.0859375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "accepted_ok"
+},
+{
+"tag": "G_p62_rot_bi_solvecall0",
+"rev": "p62",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 16.412121661999663,
+"peak": 265.63671875,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_solvecall2",
+"rev": "p62",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 16.451130204000037,
+"peak": 265.90234375,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_aftersolve0",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 13.603212238000197,
+"peak": 265.7109375,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_aftersolve1",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 14.63438177199987,
+"peak": 265.8515625,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_aftersolve3",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 14.809158537999792,
+"peak": 266.1796875,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_matmul5",
+"rev": "p62",
+"method": "compressed",
+"stage": "matmul",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 13.588709661999928,
+"peak": 267.46875,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_bi_release1",
+"rev": "p62",
+"method": "compressed",
+"stage": "release",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (7, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 9.607088687000214,
+"peak": 265.9140625,
+"left": null,
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (7, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_2f_solvecall4",
+"rev": "p62",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": null,
+"same": true,
+"seconds": 28.287503586999264,
+"peak": 285.76953125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "G_p62_rot_2f_aftersolve5",
+"rev": "p62",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": null,
+"same": true,
+"seconds": 28.352082531000633,
+"peak": 285.3984375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "G_p62_rot_2f_postfactori2",
+"rev": "p62",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (5, 6) changed before solution release.",
+"err": null,
+"same": null,
+"seconds": 25.75980840000011,
+"peak": 283.66015625,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (5, 6) changed before solution release.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_p62_rot_2f_storei3",
+"rev": "p62",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": "OperatorIntegrityError: Compressed tile (1, 0) changed after partner reload.",
+"err": null,
+"same": null,
+"seconds": 27.712884931999724,
+"peak": 283.51171875,
+"left": [],
+"hinj": null,
+"sel": {},
+"chain": [
+{
+"type": "OperatorIntegrityError",
+"message": "Compressed tile (1, 0) changed after partner reload.",
+"has_traceback": true
+}
+],
+"warnings": [],
+"replay": null,
+"cls": "stopped_integrity"
+},
+{
+"tag": "G_main_rot_bi_solvecall0",
+"rev": "main",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 18.646126800000275,
+"peak": 267.88671875,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_solvecall2",
+"rev": "main",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 18.4455967039994,
+"peak": 267.796875,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_aftersolve0",
+"rev": "main",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 18.18813540100018,
+"peak": 267.6875,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_aftersolve1",
+"rev": "main",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 17.592539436999687,
+"peak": 267.5859375,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_aftersolve3",
+"rev": "main",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": true,
+"seconds": 17.904822692999915,
+"peak": 267.453125,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_matmul5",
+"rev": "main",
+"method": "compressed",
+"stage": "matmul",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 17.39954082800068,
+"peak": 267.734375,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_bi_release1",
+"rev": "main",
+"method": "compressed",
+"stage": "release",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 17.433296754000366,
+"peak": 267.70703125,
+"left": null,
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_2f_solvecall4",
+"rev": "main",
+"method": "compressed",
+"stage": "solvecall",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": null,
+"same": true,
+"seconds": 27.05590308599949,
+"peak": 285.5390625,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "G_main_rot_2f_aftersolve5",
+"rev": "main",
+"method": "compressed",
+"stage": "aftersolve",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 0,
+"error": null,
+"err": null,
+"same": true,
+"seconds": 27.224261321000085,
+"peak": 285.42578125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "not_applied"
+},
+{
+"tag": "G_main_rot_2f_postfactori2",
+"rev": "main",
+"method": "compressed",
+"stage": "postfactor",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 26.97608873199988,
+"peak": 283.734375,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+},
+{
+"tag": "G_main_rot_2f_storei3",
+"rev": "main",
+"method": "compressed",
+"stage": "store",
+"target": "dense",
+"kind": "entry",
+"mag": 0.01,
+"applied": 1,
+"error": null,
+"err": null,
+"same": false,
+"seconds": 27.056959067999742,
+"peak": 285.11328125,
+"left": [],
+"hinj": null,
+"sel": {
+"requested": null,
+"selected": null,
+"initial_selection": null,
+"retry_order": null,
+"failed_attempts": null,
+"integrity_tile_retry": null,
+"sheet_tile_retry": null
+},
+"chain": null,
+"warnings": [],
+"replay": null,
+"cls": "no_reference"
+}
+]

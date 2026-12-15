@@ -1,0 +1,32 @@
+{
+ "case": "probe17",
+ "dofs": 8704,
+ "direct": false,
+ "threads": 4,
+ "seed": 501782,
+ "backend": "cpu",
+ "seconds": 23.90021005500057,
+ "peak_mib": 2486.12890625,
+ "method": "dense",
+ "stages": {
+  "operators": 5.41115140599868,
+  "condition_scaling": 0.2111855690000084,
+  "factorization": 11.541184928999428,
+  "condition_estimation": 3.071923385001355,
+  "excitation": 0.03461144600078114,
+  "rhs_solve": 0.3391518170010386,
+  "linear_solve": 0.6496729970003798,
+  "rhs_compression": 0.6502970410001581,
+  "far_field": 0.002320142999451491
+ },
+ "retained_bytes": [],
+ "operator": [],
+ "operator_max_rank": [],
+ "inverse_ranks": [],
+ "factor_bytes": [],
+ "coefficients_each": [],
+ "projection_check": [],
+ "condition": 57837.71714021134,
+ "children_peak_mib": 70.2734375,
+ "cpu_seconds": 80.068689
+}
