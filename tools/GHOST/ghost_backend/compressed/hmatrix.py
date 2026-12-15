@@ -1567,21 +1567,32 @@ class HMatrixOperator:
             b = b[:, None]
         if b.ndim != 2 or b.shape[0] != self.n or not b.shape[1] or not np.all(np.isfinite(b)):
             raise ValueError('Invalid operator RHS.')
-        x = np.ascontiguousarray(b[self.order], dtype=complex)
-        out = self.matmul_positions(x, trans)
+        if trans == 0 and b.dtype == np.complex128 and b.flags.c_contiguous:
+            # Each worker already gathers columns. Compose the two index
+            # arrays instead of materializing a full permuted input batch.
+            out = self._forward(b, self.order)
+        else:
+            x = np.ascontiguousarray(b[self.order], dtype=complex)
+            out = self.matmul_positions(x, trans)
+            del x
         result = np.empty_like(out); result[self.order] = out
         return result[:, 0] if vector else result
 
+    def _forward(self, x, order):
+        out = np.zeros((self.n, x.shape[1]), complex)
+        def visit(row):
+            columns = row.columns if order is None else order[row.columns]
+            gathered = x[columns]
+            value = row.u @ gathered if row.v is None else row.u @ (row.v @ gathered)
+            out[row.start:row.stop] += value
+        self._passes(visit)
+        return out
+
     def matmul_positions(self, x, trans=0):
         """Product in the permuted numbering; deterministic for any thread count."""
-        out = np.zeros((self.n, x.shape[1]), complex)
         if trans == 0:
-            def visit(row):
-                gathered = x[row.columns]
-                value = row.u @ gathered if row.v is None else row.u @ (row.v @ gathered)
-                out[row.start:row.stop] += value
-            self._passes(visit)
-            return out
+            return self._forward(x, None)
+        out = np.zeros((self.n, x.shape[1]), complex)
         def product(a, rhs):
             return a.T @ rhs if trans == 1 else adjoint_product(a, rhs)
         from ghost_backend.compressed.operator import _thread_budget
