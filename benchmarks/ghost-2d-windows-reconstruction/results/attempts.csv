@@ -1,0 +1,14 @@
+run,start,mode,case,profile,seconds,exit,os_peak_MiB,min_free_MiB,max_private_MiB,samples,reason
+wait-test,2026-12-14T19:09:24.608-07:00,stock,pause-test,monitor,,,,,,0,Driver setup stopped on a missing import
+diag-stock,2026-12-14T19:10:53.796-07:00,stock,"8,9,10,7",diagnose,47.0104321,1,2278.54296875,16023.3125,2647.02734375,432,Diagnostic observer expected a missing oracle attribute
+diag-base,2026-12-14T19:11:53.714-07:00,stock,"8,9,10,7",diagnose,163.6418372,3221225477,2639.21875,15593.7617188,3032.3359375,1506,Windows access violation during the discarded asynchronous traceback trial
+audit-air6,2026-12-14T23:52:55.511-07:00,stock,geometry-air6,"audit-stock,refine,compact,balance",12.2457582,1,6926.72265625,11726.8984375,9492.890625,111,Dense disk residual workspace refused by native live memory gate
+audit-disk-air6,2026-12-15T00:02:26.691-07:00,stock,geometry-air6,"audit-disk-stock,refine,compact,balance",12.7268312,1,6923.56640625,11689.6367188,9494.96484375,116,Dense disk residual workspace refused by native live memory gate
+audit-air8,2026-12-15T00:16:01.450-07:00,stock,geometry-air8,"audit-stock,refine,compact,balance",14.5846749,1,8045.4375,10922.3984375,8444.69140625,133,Dense disk residual workspace refused by native live memory gate
+audit-split-air8,2026-12-15T00:17:12.769-07:00,stock,geometry-air8,"audit-split-stock,refine,compact,balance",15.2741117,1,8042.03125,10886.6835938,8432.640625,139,Dense disk residual workspace refused by native live memory gate
+audit-calibration-air1,2026-12-15T00:17:36.270-07:00,stock,geometry-air1,audit-calibration-stock,3.2915124,1,317.53515625,18597.3867188,466.21484375,29,Disk plan rejected a borrowed mmap view at the ownership check
+audit-air9,2026-12-15T00:34:51.667-07:00,stock,geometry-air9,"audit-stock,refine,compact,balance",16.3566266,1,10181.375,9032.32421875,10584.0039062,149,Dense disk residual workspace refused by native live memory gate
+audit-air10,2026-12-15T00:48:09.987-07:00,stock,geometry-air10,"audit-stock,refine,compact,balance",18.8757754,1,12487.9414062,6747.76953125,12898.703125,172,Dense disk residual workspace refused by native live memory gate
+stress-air9w128-compact-1-A,2026-12-15T02:16:10.652-07:00,stock,geometry-air9w128,timing,94.4203135,0,2271.52734375,17631.296875,2597.2578125,868,Completed control with an interrupted partner. Preserved separately and both jobs repeated.
+stress-air9w128-compact-1-B,2026-12-15T02:17:45.306-07:00,compact,geometry-air9w128,timing,,,,19157.8984375,1294.4921875,150,Benchmark session stopped during assembly. No exit record or completed fields.
+stopped-sheet40-recorder,2026-12-15T10:46:00.463-07:00,twice-refine,geometry-sheet40,capture,6.5976712,1,368.546875,20467.8671875,658.49609375,59,Untimed capture-sheet40-twice-refine stopped at a diagnostic assertion when recording the internal sheet solve check as an angular trial. Kept the independent sheet check and repeated the entire capture.

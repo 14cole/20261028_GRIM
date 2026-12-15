@@ -1,0 +1,9 @@
+reference,case,mode,pol,n,start,columns,physical,equilibrated,worst_physical,worst_equilibrated,failed,failed_angles,physical_failures,equilibrated_failures,relative_l2,rhs_max_abs,storage
+audit-calibration-owned-air1,air1,stock,VV,2940,0,256,2.26295401913e-14,1.21435615013e-14,136,133,0,[],0,0,5.55615137594e-11,0,disk
+audit-calibration-owned-air1,air1,stock,VV,2940,256,105,1.28105356672e-14,1.05801721618e-14,286,286,0,[],0,0,4.90806891248e-11,0,disk
+audit-calibration-owned-air1,air1,stock,HH,2940,0,256,8.84131422819e-15,1.75940778925e-13,42,253,0,[],0,0,2.0103085888e-10,0,disk
+audit-calibration-owned-air1,air1,stock,HH,2940,256,105,1.07521824267e-14,1.32050209827e-13,318,315,0,[],0,0,9.64413500251e-11,0,disk
+audit-calibration-owned-air6,air6,stock,VV,17060,0,256,8.12575086867e-14,1.17258653876e-14,35,0,0,[],0,0,4.66269228786e-11,0,disk
+audit-calibration-owned-air6,air6,stock,VV,17060,256,105,5.39226004871e-14,1.17283846594e-14,260,359,0,[],0,0,6.04199500234e-11,0,disk
+audit-calibration-owned-air6,air6,stock,HH,17060,0,256,8.25072622964e-14,1.96875353039e-13,41,2,0,[],0,0,6.90618513528e-10,0,disk
+audit-calibration-owned-air6,air6,stock,HH,17060,256,105,5.84191674382e-14,1.42533566225e-13,360,356,0,[],0,0,1.9952318727e-10,0,disk

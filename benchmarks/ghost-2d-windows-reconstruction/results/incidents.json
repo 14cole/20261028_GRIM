@@ -1,0 +1,2060 @@
+[
+  {
+    "run": "wait-monitor",
+    "request_s": 1.7267746999996234,
+    "sampled_s": 1.9790320000001884,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": -0.09010760000001028,
+    "span": 1.1957899000008183,
+    "cpu_s": 0.078125,
+    "host_s": 2.09375,
+    "rss_delta": 2064384.0,
+    "private_delta": 1675264.0,
+    "faults": 1811.0,
+    "read_bytes": 592318.0,
+    "write_bytes": 4868.0,
+    "switches": 28.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:46",
+          "worker.py:<module>:84"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "wait-monitor",
+    "request_s": 3.344517800000176,
+    "sampled_s": 3.5884274000000005,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": -0.12409180000031483,
+    "span": 1.1962704999996276,
+    "cpu_s": 0.0,
+    "host_s": 1.75,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 635.0,
+    "read_bytes": 0.0,
+    "write_bytes": 7088.0,
+    "switches": 6.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:46",
+          "worker.py:<module>:84"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "wait-monitor",
+    "request_s": 4.96930760000032,
+    "sampled_s": 5.212268799999947,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": 0.0951574000000619,
+    "span": 1.1931929999991553,
+    "cpu_s": 0.015625,
+    "host_s": 1.609375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 620.0,
+    "read_bytes": 0.0,
+    "write_bytes": 7100.0,
+    "switches": 5.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:46",
+          "worker.py:<module>:84"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-air8",
+    "request_s": 143.18629019999935,
+    "sampled_s": 144.74114850000115,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.028954999997949926,
+    "span": 2.510983000000124,
+    "cpu_s": 0.265625,
+    "host_s": 2.96875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 300.0,
+    "read_bytes": 0.0,
+    "write_bytes": 296615496.0,
+    "switches": 122.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:58",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9",
+    "request_s": 32.05689840000014,
+    "sampled_s": 32.88001179999992,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.01971640000010666,
+    "span": 1.7733812000005855,
+    "cpu_s": 0.40625,
+    "host_s": 2.03125,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 173719.0,
+    "read_bytes": 0.0,
+    "write_bytes": 708127136.0,
+    "switches": 1039.0,
+    "states": {
+      "Running/": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "residual_spool.py:__init__:59",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9",
+    "request_s": 34.99140550000084,
+    "sampled_s": 35.23620300000039,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.01614239999980782,
+    "span": 1.1969887000013841,
+    "cpu_s": 0.09375,
+    "host_s": 1.171875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 32342.0,
+    "read_bytes": 0.0,
+    "write_bytes": 131139894.0,
+    "switches": 245.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 303.7122023000011,
+    "sampled_s": 304.7422131000003,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": -0.016060899999502,
+    "span": 1.9142240000001038,
+    "cpu_s": 0.453125,
+    "host_s": 1.921875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 278.0,
+    "read_bytes": 0.0,
+    "write_bytes": 543021447.0,
+    "switches": 151.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 306.87489670000105,
+    "sampled_s": 307.17812589999994,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": -0.012919299999339273,
+    "span": 1.3070320000006177,
+    "cpu_s": 0.53125,
+    "host_s": 1.140625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 249.0,
+    "read_bytes": 0.0,
+    "write_bytes": 554236296.0,
+    "switches": 173.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 308.50132400000075,
+    "sampled_s": 309.16100670000014,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": 0.05037780000020575,
+    "span": 1.6267172999996546,
+    "cpu_s": 0.4375,
+    "host_s": 1.25,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 359.0,
+    "read_bytes": 0.0,
+    "write_bytes": 552717165.0,
+    "switches": 200.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 310.2448107,
+    "sampled_s": 310.4840161000011,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": -0.058784700000614976,
+    "span": 1.1978884000000107,
+    "cpu_s": 0.5,
+    "host_s": 1.109375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 244.0,
+    "read_bytes": 0.0,
+    "write_bytes": 616450439.0,
+    "switches": 161.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 314.27756190000036,
+    "sampled_s": 315.0467602000008,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": 0.049058299999160226,
+    "span": 1.7358148999992409,
+    "cpu_s": 0.25,
+    "host_s": 1.15625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 355.0,
+    "read_bytes": 0.0,
+    "write_bytes": 242264959.0,
+    "switches": 94.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 316.7717115000014,
+    "sampled_s": 319.0163131999998,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": 0.06092940000053204,
+    "span": 3.255811900000481,
+    "cpu_s": 0.390625,
+    "host_s": 1.90625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 389.0,
+    "read_bytes": 0.0,
+    "write_bytes": 385585790.0,
+    "switches": 150.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "request_s": 318.4030109000014,
+    "sampled_s": 319.01621440000054,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": 0.06102819999978237,
+    "span": 1.6290002000005188,
+    "cpu_s": 0.390625,
+    "host_s": 1.40625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 125.0,
+    "read_bytes": 0.0,
+    "write_bytes": 383794618.0,
+    "switches": 111.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-curved9",
+    "request_s": 186.58702119999907,
+    "sampled_s": 187.73106859999825,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.10392919999867445,
+    "span": 2.1011046999992686,
+    "cpu_s": 0.578125,
+    "host_s": 2.53125,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 368.0,
+    "read_bytes": 0.0,
+    "write_bytes": 618095134.0,
+    "switches": 245.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9w128",
+    "request_s": 8.611944200001744,
+    "sampled_s": 9.820967200001178,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": 0.001688500000454951,
+    "span": 2.202486599999247,
+    "cpu_s": 0.5,
+    "host_s": 1.59375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 499.0,
+    "read_bytes": 0.0,
+    "write_bytes": 580663120.0,
+    "switches": 186.0,
+    "states": {
+      "Running/": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "wait-ready",
+    "request_s": 1.7384692000014184,
+    "sampled_s": 1.9730214000010164,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": -0.11858050000228104,
+    "span": 1.1963880999974208,
+    "cpu_s": 0.046875,
+    "host_s": 2.5625,
+    "rss_delta": -385024.0,
+    "private_delta": 331776.0,
+    "faults": 2209.0,
+    "read_bytes": 333940.0,
+    "write_bytes": 6329.0,
+    "switches": 22.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:85",
+          "worker.py:<module>:156"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "wait-ready",
+    "request_s": 3.364134399998875,
+    "sampled_s": 3.6195651999987604,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": 0.07893890000195825,
+    "span": 1.1961264000019582,
+    "cpu_s": 0.0,
+    "host_s": 0.890625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 1504.0,
+    "read_bytes": 0.0,
+    "write_bytes": 7165.0,
+    "switches": 6.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:85",
+          "worker.py:<module>:156"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "wait-ready",
+    "request_s": 4.998198400000547,
+    "sampled_s": 5.243001999999251,
+    "returncode": 0,
+    "position": "intentional wait",
+    "stages": [],
+    "nearest_stack_delta_s": 0.03103700000065146,
+    "span": 1.2009156000021903,
+    "cpu_s": 0.0,
+    "host_s": 0.859375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 1544.0,
+    "read_bytes": 0.0,
+    "write_bytes": 7173.0,
+    "switches": 6.0,
+    "states": {
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 5
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "worker.py:main:85",
+          "worker.py:<module>:156"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 140.88720730000205,
+    "sampled_s": 146.70876770000177,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.1258135999996739,
+    "span": 6.762686299996858,
+    "cpu_s": 0.15625,
+    "host_s": 3.046875,
+    "rss_delta": 0.0,
+    "private_delta": -4096.0,
+    "faults": 46741.0,
+    "read_bytes": 0.0,
+    "write_bytes": 186218743.0,
+    "switches": 353.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 143.74156660000153,
+    "sampled_s": 146.70877210000253,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.12580919999891194,
+    "span": 3.1442409999981464,
+    "cpu_s": 0.078125,
+    "host_s": 1.875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 23530.0,
+    "read_bytes": 0.0,
+    "write_bytes": 93109371.0,
+    "switches": 193.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 145.37344479999956,
+    "sampled_s": 146.70914900000207,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.12543229999937466,
+    "span": 2.2742655999973067,
+    "cpu_s": 0.078125,
+    "host_s": 1.484375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 23352.0,
+    "read_bytes": 0.0,
+    "write_bytes": 93109371.0,
+    "switches": 173.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 147.6473156000029,
+    "sampled_s": 147.79862480000156,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.07579769999938435,
+    "span": 1.0870380000014848,
+    "cpu_s": 0.09375,
+    "host_s": 0.6875,
+    "rss_delta": 0.0,
+    "private_delta": 4096.0,
+    "faults": 40447.0,
+    "read_bytes": 0.0,
+    "write_bytes": 162933982.0,
+    "switches": 215.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 154.17682090000017,
+    "sampled_s": 154.33507830000235,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.055823799997597234,
+    "span": 1.088996099999349,
+    "cpu_s": 0.09375,
+    "host_s": 0.828125,
+    "rss_delta": -22290432.0,
+    "private_delta": -23318528.0,
+    "faults": 34639.0,
+    "read_bytes": 0.0,
+    "write_bytes": 139658457.0,
+    "switches": 208.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 157.66451810000217,
+    "sampled_s": 157.81706510000004,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": -0.030704199998581316,
+    "span": 1.0911344999985886,
+    "cpu_s": 0.078125,
+    "host_s": 0.75,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 34434.0,
+    "read_bytes": 0.0,
+    "write_bytes": 139658457.0,
+    "switches": 196.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 161.043139100002,
+    "sampled_s": 161.19561280000198,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": -0.0015519000007770956,
+    "span": 1.0886575000004086,
+    "cpu_s": 0.09375,
+    "host_s": 0.75,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 34435.0,
+    "read_bytes": 0.0,
+    "write_bytes": 139658460.0,
+    "switches": 187.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 162.88904150000235,
+    "sampled_s": 163.04010010000275,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": -0.015156299999944167,
+    "span": 1.0890351999987615,
+    "cpu_s": 0.09375,
+    "host_s": 0.8125,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 45688.0,
+    "read_bytes": 0.0,
+    "write_bytes": 186209515.0,
+    "switches": 223.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 165.4978613000021,
+    "sampled_s": 165.64992429999984,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": -0.014805099999648519,
+    "span": 1.0917781999996805,
+    "cpu_s": 0.09375,
+    "host_s": 0.75,
+    "rss_delta": 0.0,
+    "private_delta": -4096.0,
+    "faults": 40137.0,
+    "read_bytes": 0.0,
+    "write_bytes": 162933901.0,
+    "switches": 204.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "residual_spool.py:__init__:59",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "request_s": 172.68207450000045,
+    "sampled_s": 172.8558273000017,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.1632497999999032,
+    "span": 1.0884519999999611,
+    "cpu_s": 0.03125,
+    "host_s": 0.71875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 11522.0,
+    "read_bytes": 0.0,
+    "write_bytes": 46553711.0,
+    "switches": 76.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "capture-air9-twice-refine",
+    "request_s": 72.8057845000003,
+    "sampled_s": 72.97500909999872,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.037258999996993225,
+    "span": 1.0957683000015095,
+    "cpu_s": 0.265625,
+    "host_s": 1.0,
+    "rss_delta": 19640320.0,
+    "private_delta": -321343488.0,
+    "faults": 185484.0,
+    "read_bytes": 1585536.0,
+    "write_bytes": 6175.0,
+    "switches": 6326.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 9,
+      "Wait/EventPairLow": 2
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "hmatrix_factor.py:sampled_errors:264",
+          "hh_metric.py:capture:58",
+          "geometry.py:capture:316",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224",
+          "metrics.py:measured:241",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "capture-air10-twice-refine",
+    "request_s": 79.66228950000004,
+    "sampled_s": 79.96602320000238,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": -0.021129700002347818,
+    "span": 1.3222246000004816,
+    "cpu_s": 0.125,
+    "host_s": 1.46875,
+    "rss_delta": -103473152.0,
+    "private_delta": -308080640.0,
+    "faults": 53986.0,
+    "read_bytes": 1586132.0,
+    "write_bytes": 8759.0,
+    "switches": 3605.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8,
+      "Wait/EventPairLow": 2,
+      "Running/": 1
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "hh_metric.py:capture:53",
+          "geometry.py:capture:316",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224",
+          "metrics.py:measured:241",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:918"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "request_s": 10.645806900000025,
+    "sampled_s": 11.593604000001505,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": 0.14599759999691742,
+    "span": 1.9272691999976814,
+    "cpu_s": 0.34375,
+    "host_s": 2.265625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 325.0,
+    "read_bytes": 0.0,
+    "write_bytes": 393472382.0,
+    "switches": 200.0,
+    "states": {
+      "Running/": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865",
+          "options.py:call:930",
+          "preparation.py:call:115"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "request_s": 187.37444099999993,
+    "sampled_s": 189.25518069999816,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.05075760000181617,
+    "span": 2.834117200000037,
+    "cpu_s": 0.25,
+    "host_s": 1.578125,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 103556.0,
+    "read_bytes": 0.0,
+    "write_bytes": 419643678.0,
+    "switches": 675.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-rows-slabs4",
+    "request_s": 5.88645710000128,
+    "sampled_s": 7.001575599999342,
+    "returncode": 0,
+    "position": 1.0,
+    "stages": [],
+    "nearest_stack_delta_s": 0.10727619999670424,
+    "span": 2.070884400003706,
+    "cpu_s": 1.234375,
+    "host_s": 3.859375,
+    "rss_delta": -65650688.0,
+    "private_delta": -64913408.0,
+    "faults": 177554.0,
+    "read_bytes": 95525.0,
+    "write_bytes": 168669.0,
+    "switches": 345.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "row_profile.py:concentration:43",
+          "row_profile.py:record:45",
+          "geometry.py:__call__:185",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224",
+          "metrics.py:measured:241",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "request_s": 171.43409039999824,
+    "sampled_s": 171.7192830999993,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.09259400000155438,
+    "span": 1.2691730000005919,
+    "cpu_s": 0.0625,
+    "host_s": 0.84375,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 28747.0,
+    "read_bytes": 0.0,
+    "write_bytes": 116384281.0,
+    "switches": 169.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "request_s": 176.00615560000006,
+    "sampled_s": 176.16720179999538,
+    "returncode": 0,
+    "position": 8,
+    "stages": [],
+    "nearest_stack_delta_s": 0.09955900000204565,
+    "span": 1.0912832000030903,
+    "cpu_s": 0.03125,
+    "host_s": 0.71875,
+    "rss_delta": 22016000.0,
+    "private_delta": 23322624.0,
+    "faults": 22814.0,
+    "read_bytes": 0.0,
+    "write_bytes": 93109419.0,
+    "switches": 104.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air9",
+    "request_s": 33.417400599995744,
+    "sampled_s": 33.6121817999956,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.11169919999520062,
+    "span": 1.2021955000018352,
+    "cpu_s": 0.109375,
+    "host_s": 2.828125,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 45170.0,
+    "read_bytes": 0.0,
+    "write_bytes": 183593487.0,
+    "switches": 313.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air9",
+    "request_s": 37.95899400000053,
+    "sampled_s": 38.140719099996204,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.09363119999761693,
+    "span": 1.1892048999943654,
+    "cpu_s": 0.0625,
+    "host_s": 3.140625,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 19442.0,
+    "read_bytes": 0.0,
+    "write_bytes": 78685322.0,
+    "switches": 212.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air9",
+    "request_s": 43.6920553999953,
+    "sampled_s": 43.865721999995,
+    "returncode": 0,
+    "position": 9,
+    "stages": [],
+    "nearest_stack_delta_s": -0.05591509999794653,
+    "span": 1.0817640000022948,
+    "cpu_s": 0.0625,
+    "host_s": 1.671875,
+    "rss_delta": 0.0,
+    "private_delta": 0.0,
+    "faults": 19534.0,
+    "read_bytes": 0.0,
+    "write_bytes": 78685402.0,
+    "switches": 149.0,
+    "states": {
+      "Wait/Executive": 1,
+      "Wait/EventPairLow": 5,
+      "Wait/UserRequest": 9
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Wait",
+        "wait": "Executive",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813"
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air10",
+    "request_s": 279.5024138000008,
+    "sampled_s": 279.96033870000247,
+    "returncode": 0,
+    "position": 10,
+    "stages": [],
+    "nearest_stack_delta_s": -0.07113070000195876,
+    "span": 1.424568199996429,
+    "cpu_s": 0.5,
+    "host_s": 1.8125,
+    "rss_delta": 8781824.0,
+    "private_delta": 0.0,
+    "faults": 2509.0,
+    "read_bytes": 2384859136.0,
+    "write_bytes": 6362.0,
+    "switches": 1402.0,
+    "states": {
+      "Running/": 1,
+      "Wait/UserRequest": 8
+    },
+    "stacks": [
+      {
+        "state": "Wait",
+        "wait": "UserRequest",
+        "frames": [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ]
+      },
+      {
+        "state": "Running",
+        "wait": "",
+        "frames": [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:__matmul__:108",
+          "geometry.py:__call__:141",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246",
+          "options.py:invoke:813",
+          "options.py:invoke_configured:865"
+        ]
+      }
+    ]
+  }
+]

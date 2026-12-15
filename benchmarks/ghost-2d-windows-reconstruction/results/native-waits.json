@@ -1,0 +1,4674 @@
+[
+  {
+    "run": "wait-ready",
+    "kind": "flat",
+    "offset_s": 1.0749380000015663,
+    "duration_s": 4.462833099998534,
+    "records": [
+      {
+        "begin_s": 0.00019579999934649095,
+        "end_s": 0.0005079000002297107,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.2521776499961561,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.15749309999955585,
+        "end_s": 0.15771719999975176,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.0949243499962904,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.3145186999972793,
+        "end_s": 0.31479509999917354,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.06212740000046324,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.46805379999932484,
+        "end_s": 0.46841479999784497,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.047287500001402805,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.6242569999994885,
+        "end_s": 0.6246680000003835,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.10894069999994827,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7796594999999797,
+        "end_s": 0.7799563999979,
+        "states": {
+          "Wait/UserRequest": 8,
+          "Wait/EventPairLow": 5,
+          "Running": 1
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.0003050500017707236,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.9346487000002526,
+        "end_s": 0.9349400999999489,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.10766999999759719,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.0890008999995189,
+        "end_s": 1.0892891999974381,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.04668065000078059,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.2453310999990208,
+        "end_s": 1.2458480999994208,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.06043879999924684,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.399423700000625,
+        "end_s": 1.3996420000003127,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.09350445000382024,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.5530532999982825,
+        "end_s": 1.5533589000006032,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.015602400002535433,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.7079259999991336,
+        "end_s": 1.708166299998993,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.12486694999824977,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.8643845999977202,
+        "end_s": 1.86478519999946,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.03167179999945802,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.0337335000003804,
+        "end_s": 2.0341841999979806,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.06360584999856655,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.1919057999984943,
+        "end_s": 2.192132899999706,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.09445464999953401,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.36273479999727,
+        "end_s": 2.3629774000000907,
+        "states": {
+          "Wait/UserRequest": 8,
+          "Wait/EventPairLow": 5,
+          "Running": 1
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.00018280000222148374,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.5140934999981255,
+        "end_s": 2.5143363999995927,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.10935115000029327,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.671341499997652,
+        "end_s": 2.671573299998272,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.04789130000062869,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.826849699999002,
+        "end_s": 2.8270886999998766,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.06126819999917643,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.9811391000002914,
+        "end_s": 2.9817373999976553,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.09320084999853862,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.1372969999974885,
+        "end_s": 3.1375186999975995,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.015320550002797972,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.293221799998719,
+        "end_s": 3.293619399999443,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.12484820000099717,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.4498205999989295,
+        "end_s": 3.4501248999986274,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.0317039500005194,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.6050599999980477,
+        "end_s": 3.605276899997989,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.07703625000067404,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.761057100000471,
+        "end_s": 3.7614742999976443,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.07906100000036531,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.919577799999388,
+        "end_s": 3.920028000000457,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.015694699999585282,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 4.076322099997924,
+        "end_s": 4.07677799999874,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.12255095000000438,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 4.230711099997279,
+        "end_s": 4.231008599999768,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": -0.03175885000018752,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 4.383733099999517,
+        "end_s": 4.384127999997872,
+        "states": {
+          "Wait/UserRequest": 9,
+          "Wait/EventPairLow": 5
+        },
+        "main_state": "Wait/UserRequest",
+        "nearest_frame_s": 0.07886594999945373,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": true,
+            "frames": [
+              "worker.py:main:85",
+              "worker.py:<module>:156"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "offset_s": 140.33402539999952,
+    "duration_s": 1.1034298000013223,
+    "records": [
+      {
+        "begin_s": 0.1388399000024947,
+        "end_s": 0.13919150000219815,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.10790450000058627,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.294074700002966,
+        "end_s": 0.2944431000032637,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.047338699998363154,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.44981190000180504,
+        "end_s": 0.4501705000002403,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.20213809999768273,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.6069582000018272,
+        "end_s": 0.6071630000005825,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.045068700001138495,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.761497600000439,
+        "end_s": 0.7617717000030098,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.109505349999381,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.9182632000010926,
+        "end_s": 0.9186208000028273,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.2323361999988265,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.0734089000034146,
+        "end_s": 1.0736025000005611,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.0772724999987986,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "offset_s": 141.54564350000146,
+    "duration_s": 4.687799799998174,
+    "records": [
+      {
+        "begin_s": 0.015972099998180056,
+        "end_s": 0.016204499999730615,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.07692820000011125,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.1707964000015636,
+        "end_s": 0.17103700000006938,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.2317566000019724,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.3240853999996034,
+        "end_s": 0.3244435999986308,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.385104400000273,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.47861030000058236,
+        "end_s": 0.4788187999984075,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.5395544500024698,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.6364861000001838,
+        "end_s": 0.6368473000002268,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.6975066000013612,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.7918864999992365,
+        "end_s": 0.7921260000002803,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.8528461499990954,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.9476351999983308,
+        "end_s": 0.9478257000009762,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.0085703500008094,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.1027697999998054,
+        "end_s": 1.1031330000005255,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.1637913000013214,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.2574181999989378,
+        "end_s": 1.2576091999981145,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 1.0911707000013848,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.4146475000015926,
+        "end_s": 1.4150072000011278,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.9338570499967318,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.5704780999985815,
+        "end_s": 1.5707077000006393,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.7780915000003006,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.7399269999987155,
+        "end_s": 1.7401796999984072,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.6086310500031686,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.8977713999993284,
+        "end_s": 1.8979699000010442,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.45081375000154367,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.066757399999915,
+        "end_s": 2.066947799998161,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.28183179999905406,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.2232351999991806,
+        "end_s": 2.223459199998615,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.12533719999919413,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.3796169999986887,
+        "end_s": 2.3800072999983968,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.03112775000045076,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.53306209999937,
+        "end_s": 2.5332702999985486,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.18448179999904823,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.688347100000101,
+        "end_s": 2.6885498000010557,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.33976405000066734,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 2.8441044999999576,
+        "end_s": 2.8444253000016033,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 6,
+          "Running": 1
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.4955804999990505,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.9993632000005164,
+        "end_s": 2.999735099998361,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.6508647500013467,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.153852299998107,
+        "end_s": 3.154066499999317,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.8052749999988009,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.308211499999743,
+        "end_s": 3.3085829000010563,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.9597128000023076,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.4624691999997594,
+        "end_s": 3.462731299998268,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.1139158500009216,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.618226800001139,
+        "end_s": 3.6186018000007607,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 1.145023000000947,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.776784099998622,
+        "end_s": 3.776987500001269,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.9865515000019514,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.930731000000378,
+        "end_s": 3.9311701000005996,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.8324867500014079,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.086210400000709,
+        "end_s": 4.086592399999063,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.6770359000001918,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.254811300001165,
+        "end_s": 4.25521210000079,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.5084256000009191,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.409973300000274,
+        "end_s": 4.410509099998308,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.35319610000078683,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.564462300000741,
+        "end_s": 4.564673900000344,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.19886919999771635,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "offset_s": 172.1317952999998,
+    "duration_s": 0.8712828000025183,
+    "records": [
+      {
+        "begin_s": 0.10903270000198972,
+        "end_s": 0.10931410000193864,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.0313990000031481,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.2641228000029514,
+        "end_s": 0.2644997000024887,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.18653685000390396,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.42052740000144695,
+        "end_s": 0.42090140000073006,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.34293999999863445,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5768883000018832,
+        "end_s": 0.5771077000026708,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.3102838000013435,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7329009000022779,
+        "end_s": 0.733127900002728,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.15426739999747952,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "low",
+    "offset_s": 140.22621830000207,
+    "duration_s": 6.007224999997561,
+    "records": [
+      {
+        "begin_s": 0.07764379999935045,
+        "end_s": 0.07794160000048578,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.015242400000715861,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.246646999999939,
+        "end_s": 0.24699859999964247,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.10790450000058627,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.4018818000004103,
+        "end_s": 0.402250200000708,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.047338699998363154,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5576189999992494,
+        "end_s": 0.5579775999976846,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.20213809999768273,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7147652999992715,
+        "end_s": 0.7149700999980269,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.045068700001138495,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.8693046999978833,
+        "end_s": 0.8695788000004541,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.109505349999381,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.026070299998537,
+        "end_s": 1.0264279000002716,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.2323361999988265,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.181216000000859,
+        "end_s": 1.1814095999980054,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.0772724999987986,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.3353972999975667,
+        "end_s": 1.3356296999991173,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.07692820000011125,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.4902216000009503,
+        "end_s": 1.490462199999456,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.2317566000019724,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.64351059999899,
+        "end_s": 1.6438687999980175,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.385104400000273,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.798035499999969,
+        "end_s": 1.7982439999977942,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.5395544500024698,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 1.9559112999995705,
+        "end_s": 1.9562724999996135,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.6975066000013612,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.1113116999986232,
+        "end_s": 2.111551199999667,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.8528461499990954,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.2670603999977175,
+        "end_s": 2.267250900000363,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.0085703500008094,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.422194999999192,
+        "end_s": 2.422558199999912,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.1637913000013214,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.5768433999983245,
+        "end_s": 2.577034399997501,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 1.0911707000013848,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.7340727000009792,
+        "end_s": 2.7344324000005145,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.9338570499967318,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 2.889903299997968,
+        "end_s": 2.890132900000026,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.7780915000003006,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.059352199998102,
+        "end_s": 3.059604899997794,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.6086310500031686,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.217196599998715,
+        "end_s": 3.217395100000431,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.45081375000154367,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 3.3861825999993016,
+        "end_s": 3.3863729999975476,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.28183179999905406,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.5426603999985673,
+        "end_s": 3.5428843999980018,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.12533719999919413,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.6990421999980754,
+        "end_s": 3.6994324999977835,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.03112775000045076,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 3.8524872999987565,
+        "end_s": 3.8526954999979353,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.18448179999904823,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 4.007772299999488,
+        "end_s": 4.007975000000442,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.33976405000066734,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 4.163529699999344,
+        "end_s": 4.16385050000099,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 6,
+          "Running": 1
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.4955804999990505,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.318788399999903,
+        "end_s": 4.319160299997748,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.6508647500013467,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.473277499997494,
+        "end_s": 4.4734916999987036,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.8052749999988009,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.62763669999913,
+        "end_s": 4.628008100000443,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.9597128000023076,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.781894399999146,
+        "end_s": 4.7821564999976545,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -1.1139158500009216,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 4.937652000000526,
+        "end_s": 4.938027000000147,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 1.145023000000947,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.096209299998009,
+        "end_s": 5.096412700000656,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.9865515000019514,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.250156199999765,
+        "end_s": 5.250595299999986,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.8324867500014079,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.405635600000096,
+        "end_s": 5.406017599998449,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.6770359000001918,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.574236500000552,
+        "end_s": 5.574637300000177,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.5084256000009191,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.729398499999661,
+        "end_s": 5.729934299997694,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.35319610000078683,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 5.883887500000128,
+        "end_s": 5.88409909999973,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.19886919999771635,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air10",
+    "kind": "short",
+    "offset_s": 220.54268410000077,
+    "duration_s": 0.5417027000003145,
+    "records": [
+      {
+        "begin_s": 8.999999408842996e-06,
+        "end_s": 0.00018899999849963933,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.04729059999954188,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.1567654999998922,
+        "end_s": 0.15707889999976032,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.2041138000022329,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.32463780000034603,
+        "end_s": 0.324829299999692,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/UserRequest": 7
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.3402735500021663,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.4800748999987263,
+        "end_s": 0.48042789999817614,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.1847557000037341,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "flat",
+    "offset_s": 9.983959400000458,
+    "duration_s": 0.9787356999986514,
+    "records": [
+      {
+        "begin_s": 0.07783369999742717,
+        "end_s": 0.07821400000102585,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.031020749996969244,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.23333669999919948,
+        "end_s": 0.23358259999804432,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.12441505000242614,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.39008470000044326,
+        "end_s": 0.39033930000005057,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.2811674000004132,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "mapped.py:zeros:59",
+              "scatter.py:_prepare_system:315",
+              "scatter.py:assemble_multi:283",
+              "regions.py:assemble_system:470"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5590037000001757,
+        "end_s": 0.559235599997919,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.45007505000103265,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.7158430999988923,
+        "end_s": 0.7161792999977479,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.6069666000003053,
+        "stages": null,
+        "python": []
+      },
+      {
+        "begin_s": 0.8714322999985598,
+        "end_s": 0.8716979999990144,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.7625205500007723,
+        "stages": null,
+        "python": []
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "flat",
+    "offset_s": 187.47955999999976,
+    "duration_s": 0.7609865999984322,
+    "records": [
+      {
+        "begin_s": 0.047238999999535736,
+        "end_s": 0.04760540000279434,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.11083260000305017,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.20398669999849517,
+        "end_s": 0.2042407999979332,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.045858949997636955,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.35834150000300724,
+        "end_s": 0.35870599999907427,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.06019384999672184,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5119699999995646,
+        "end_s": 0.512160699996457,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.0933477500002482,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.6687583000020823,
+        "end_s": 0.6689637000017683,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.014852199994493276,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "low",
+    "offset_s": 186.93297639999946,
+    "duration_s": 1.307570199998736,
+    "records": [
+      {
+        "begin_s": 0.12475770000310149,
+        "end_s": 0.12501740000152495,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.062453949998598546,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.2796643000037875,
+        "end_s": 0.27987800000119023,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.0924296500015771,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.4368525000027148,
+        "end_s": 0.43723380000301404,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.015479250003409106,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5938225999998394,
+        "end_s": 0.594189000003098,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.11083260000305017,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7505702999987989,
+        "end_s": 0.7508243999982369,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.045858949997636955,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.904925100003311,
+        "end_s": 0.905289599999378,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.06019384999672184,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.0585535999998683,
+        "end_s": 1.0587442999967607,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.0933477500002482,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.215341900002386,
+        "end_s": 1.215547300002072,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.014852199994493276,
+        "stages": [],
+        "python": [
+          {
+            "thread": 3,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w192",
+    "kind": "short",
+    "offset_s": 33.08629099999962,
+    "duration_s": 0.32629150000138907,
+    "records": [
+      {
+        "begin_s": 0.015280700004950631,
+        "end_s": 0.015599100006511435,
+        "states": {
+          "Running": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Running",
+        "nearest_frame_s": 0.06289120000292314,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.17130610000458546,
+        "end_s": 0.17162630000530044,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.09313509999628877,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "flat",
+    "offset_s": 175.3472735999967,
+    "duration_s": 0.7619724000032875,
+    "records": [
+      {
+        "begin_s": 0.06232960000488674,
+        "end_s": 0.06276420000358485,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.06115130000398494,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.21715550000226358,
+        "end_s": 0.21747899999900255,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.09361904999241233,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.3732964000009815,
+        "end_s": 0.3735013000041363,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.015877649995672982,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5290156999981264,
+        "end_s": 0.5293753000005381,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.12467409999953816,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.6854616999989958,
+        "end_s": 0.6857224999985192,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 7,
+          "Running": 1
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.031722500003525056,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Running",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "flat",
+    "offset_s": 176.2187358999945,
+    "duration_s": 0.8693556000071112,
+    "records": [
+      {
+        "begin_s": 0.12640960000135237,
+        "end_s": 0.12676050000300165,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.07856014999561012,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.28177860000141663,
+        "end_s": 0.28217790000053355,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.029986950001330115,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.4357432000033441,
+        "end_s": 0.43596460000117077,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.12388869999995222,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5901174000027822,
+        "end_s": 0.5903308000051766,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.01556380000693025,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7601861000002827,
+        "end_s": 0.7604040000005625,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.07901554999989457,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "low",
+    "offset_s": 175.1296269000013,
+    "duration_s": 1.9584646000002977,
+    "records": [
+      {
+        "begin_s": 0.12434719999873778,
+        "end_s": 0.12463889999344246,
+        "states": {
+          "Running": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Running",
+        "nearest_frame_s": -0.04660064999916358,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.2799763000002713,
+        "end_s": 0.2804108999989694,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.06115130000398494,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.43480219999764813,
+        "end_s": 0.4351256999943871,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.09361904999241233,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5909430999963661,
+        "end_s": 0.5911479999995208,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.015877649995672982,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.7466623999935109,
+        "end_s": 0.7470219999959227,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.12467409999953816,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.9031083999943803,
+        "end_s": 0.9033691999939037,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 7,
+          "Running": 1
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.031722500003525056,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Running",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.0576297999941744,
+        "end_s": 1.0579221999942092,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.07935790000192355,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.2155185999945388,
+        "end_s": 1.215869499996188,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.07856014999561012,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.370887599994603,
+        "end_s": 1.37128689999372,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.029986950001330115,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.5248521999965305,
+        "end_s": 1.5250735999943572,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.12388869999995222,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.6792263999959687,
+        "end_s": 1.679439799998363,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.01556380000693025,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 1.8492950999934692,
+        "end_s": 1.849512999993749,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.07901554999989457,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air9",
+    "kind": "low",
+    "offset_s": 37.304673799997545,
+    "duration_s": 0.9728255000009085,
+    "records": [
+      {
+        "begin_s": 0.07843590000265976,
+        "end_s": 0.07902360000298359,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.19949535000341712,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.23134250000293832,
+        "end_s": 0.23157799999898998,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.04676484999799868,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.38659719999850495,
+        "end_s": 0.3869641999990563,
+        "states": {
+          "Wait/Executive": 2,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 8
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": -0.10855559999617981,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5421564999996917,
+        "end_s": 0.5426163000011002,
+        "states": {
+          "Wait/Executive": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Wait/Executive",
+        "nearest_frame_s": 0.20002770000428427,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Wait/Executive",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.6965526999993017,
+        "end_s": 0.6970511000035913,
+        "states": {
+          "Running": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Running",
+        "nearest_frame_s": 0.04561220000323374,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.8489075999968918,
+        "end_s": 0.8494434000022011,
+        "states": {
+          "Running": 1,
+          "Wait/EventPairLow": 5,
+          "Wait/UserRequest": 9
+        },
+        "main_state": "Running",
+        "nearest_frame_s": -0.1067613999985042,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "tempfile.py:func_wrapper:554",
+              "residual_spool.py:_spool_io:33",
+              "residual_spool.py:__init__:61",
+              "dense.py:_factor_double:223",
+              "dense.py:__init__:130"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air10",
+    "kind": "low",
+    "offset_s": 278.8383699000042,
+    "duration_s": 0.6503688999946462,
+    "records": [
+      {
+        "begin_s": 0.09281589999591233,
+        "end_s": 0.09319649999815738,
+        "states": {
+          "Running": 4,
+          "Wait/UserRequest": 5
+        },
+        "main_state": "Running",
+        "nearest_frame_s": -0.09305339999991702,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "residual_spool.py:__matmul__:112",
+              "geometry.py:__call__:141",
+              "experiment.py:call:93",
+              "fields.py:_solve_fields:105",
+              "fields.py:solve_fields:10"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.24616609999793582,
+        "end_s": 0.24646109999594046,
+        "states": {
+          "Running": 4,
+          "Wait/UserRequest": 5
+        },
+        "main_state": "Running",
+        "nearest_frame_s": 0.015776500003994443,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "residual_spool.py:__matmul__:112",
+              "geometry.py:__call__:141",
+              "experiment.py:call:93",
+              "fields.py:_solve_fields:105",
+              "fields.py:solve_fields:10"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.4023102999999537,
+        "end_s": 0.4026213999968604,
+        "states": {
+          "Running": 4,
+          "Wait/UserRequest": 5
+        },
+        "main_state": "Running",
+        "nearest_frame_s": 0.12403864999942016,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "residual_spool.py:__matmul__:112",
+              "geometry.py:__call__:141",
+              "experiment.py:call:93",
+              "fields.py:_solve_fields:105",
+              "fields.py:solve_fields:10"
+            ]
+          }
+        ]
+      },
+      {
+        "begin_s": 0.5571677999978419,
+        "end_s": 0.5574654999945778,
+        "states": {
+          "Running": 4,
+          "Wait/UserRequest": 5
+        },
+        "main_state": "Running",
+        "nearest_frame_s": -0.030812149998382665,
+        "stages": [],
+        "python": [
+          {
+            "thread": 1,
+            "state": "Wait/UserRequest",
+            "main": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 2,
+            "state": "Running",
+            "main": true,
+            "frames": [
+              "residual_spool.py:__matmul__:112",
+              "geometry.py:__call__:141",
+              "experiment.py:call:93",
+              "fields.py:_solve_fields:105",
+              "fields.py:solve_fields:10"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

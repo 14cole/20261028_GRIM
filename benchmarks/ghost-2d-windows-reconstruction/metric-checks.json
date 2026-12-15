@@ -1,0 +1,9 @@
+[
+  ["metric-coat","direct","geometry-coat","metric"],
+  ["metric-bridge60","direct","geometry-bridge60","metric"],
+  ["metric-tilted60","direct","geometry-tilted60","metric"],
+  ["metric-slabs4","direct","geometry-slabs4","metric"],
+  ["metric-bodies600","direct","geometry-bodies600","metric"],
+  ["metric-bridge600","direct","geometry-bridge600","metric"],
+  ["metric-bodies100mm","direct","geometry-bodies100mm","metric"]
+]

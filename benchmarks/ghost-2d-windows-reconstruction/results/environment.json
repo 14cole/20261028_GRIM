@@ -1,0 +1,70 @@
+{
+  "main": "1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5",
+  "candidate": "cbc136f06309194a1c2d9ae699460232b82f7b63",
+  "previous_evidence": "914625972ced7084a6b8a8b25bb34a8780bdacf0",
+  "airfoil_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+  "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "cores": 8,
+  "logical": 16,
+  "os": "Microsoft Windows 11 Home",
+  "version": "10.0.26300",
+  "build": {
+    "DisplayVersion": "26H2",
+    "CurrentBuild": "26300",
+    "UBR": 10251
+  },
+  "installed_bytes": 34359738368.0,
+  "visible_KiB": 32613812,
+  "scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "observed": "2026-12-14T19:28:39.7863008-07:00",
+  "overlay": "00000000-0000-0000-0000-000000000000",
+  "ghost_far_sha256": "dff10d91843515c931428fb31a358cadf1d99eea41210cb98fde0b29e2f8a241",
+  "symbols": [
+    "ghost_far_block",
+    "ghost_scatter_columns",
+    "ghost_scatter_tile",
+    "ghost_scatter_has_fused"
+  ],
+  "python": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "psutil": "7.2.2",
+  "runner_sha256": "e07ea5241490de848eb9c6e0d69d4a40084b8c58b6ce1215d8ef5930176d4685",
+  "extended_cluster_limit": 1024,
+  "projection": false,
+  "sheet_pairing": "separate",
+  "experiment": "standard",
+  "env": {
+    "GHOST_2D_MIRROR_LU": "0",
+    "GHOST_HMATRIX_EXPERIMENT": "standard",
+    "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+    "GHOST_HMATRIX_SHEET_PAIR": "separate",
+    "GHOST_POLYNOMIAL_PAIR": "off",
+    "MKL_NUM_THREADS": "4",
+    "OMP_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHONUTF8": "1"
+  },
+  "pools": [
+    {
+      "prefix": "libscipy_openblas",
+      "num_threads": 4,
+      "internal_api": "openblas",
+      "version": "0.3.31.188.0",
+      "user_api": "blas",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "prefix": "libscipy_openblas",
+      "num_threads": 4,
+      "internal_api": "openblas",
+      "version": "0.3.30",
+      "user_api": "blas",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ]
+}

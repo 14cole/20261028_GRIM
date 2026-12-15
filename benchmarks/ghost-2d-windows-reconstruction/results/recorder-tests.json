@@ -1,0 +1,15 @@
+{
+  "success": [
+    "test_trials.TrialTest.test_full_retry_discards_passing_columns",
+    "test_trials.TrialTest.test_generation_change",
+    "test_trials.TrialTest.test_rhs_identification",
+    "test_trials.TrialTest.test_sheet_recheck_is_separate_from_angular_columns",
+    "test_trials.TrialTest.test_split_dense_chunks",
+    "test_metrics.MetricTest.test_different_vector",
+    "test_metrics.MetricTest.test_draws_in_physical_order",
+    "test_metrics.MetricTest.test_high_band_dispositions_across_dense_partitions",
+    "test_metrics.MetricTest.test_mismatched_live_rows",
+    "test_metrics.MetricTest.test_operator_change"
+  ],
+  "executions": 10
+}

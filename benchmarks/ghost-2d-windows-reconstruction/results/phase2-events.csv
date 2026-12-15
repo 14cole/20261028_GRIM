@@ -1,0 +1,7 @@
+"time","provider","event","category"
+"2026-12-15T09:18:14.5274211Z","VSS","8231","snapshot_start"
+"2026-12-15T09:18:17.9191116Z","Microsoft-Windows-Ntfs","300","shadow_dismount_start"
+"2026-12-15T09:18:17.9231122Z","Microsoft-Windows-Ntfs","303","shadow_dismount_finish"
+"2026-12-15T09:18:18.7509190Z","Microsoft-Windows-Ntfs","300","shadow_dismount_start"
+"2026-12-15T09:18:18.8029837Z","Microsoft-Windows-Ntfs","303","shadow_dismount_finish"
+"2026-12-15T10:00:05.7139570Z","VSS","8231","snapshot_start"

@@ -1,0 +1,7 @@
+"time","provider","event","category"
+"2026-12-15T01:01:06.8968143Z","VSS","8231","snapshot_start"
+"2026-12-15T01:01:15.0302722Z","Volsnap","25","shadow_storage_timeout"
+"2026-12-15T01:01:18.2120065Z","Microsoft-Windows-Ntfs","300","shadow_dismount_start"
+"2026-12-15T01:01:18.2427905Z","Microsoft-Windows-Ntfs","303","shadow_dismount_finish"
+"2026-12-15T01:01:18.2432469Z","Microsoft-Windows-Ntfs","300","shadow_dismount_start"
+"2026-12-15T01:01:18.2762859Z","Microsoft-Windows-Ntfs","303","shadow_dismount_finish"

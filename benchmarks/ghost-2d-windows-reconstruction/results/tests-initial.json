@@ -1,0 +1,174 @@
+[
+  {
+    "mode": "injection",
+    "projection": 0,
+    "count": 28,
+    "seconds": 2.435333100002026,
+    "exit": 0,
+    "status": "OK",
+    "tests": [
+      "test_all_mode_source_anchors",
+      "test_auto_still_suspends_after_failed_correction",
+      "test_cancellation_during_correction",
+      "test_compact_new_support_on_later_batch",
+      "test_corrupt_retained_blocks_stop_release",
+      "test_failed_repair_checkpoint_before_mutation",
+      "test_integrity_exception_propagates",
+      "test_invalid_input_still_rejected",
+      "test_inverse_replaced",
+      "test_no_error_no_correction",
+      "test_nonfinite_correction",
+      "test_nonfinite_initial_errors",
+      "test_numerical_failure_in_inverse",
+      "test_operator_replaced_same_tolerance",
+      "test_probe_does_not_bypass_original_check",
+      "test_probe_integrity_and_cancellation_propagate",
+      "test_probe_stale_generation_is_refused",
+      "test_probe_zero_work_and_one_column_refusal",
+      "test_real_sheet_equilibrated_check_and_selective_chunks",
+      "test_rebuild_in_correction_same_tolerance",
+      "test_reorthogonalized_combined_span",
+      "test_same_tolerance_rebuild_between_batches",
+      "test_sample_failure_after_apparent_repair",
+      "test_second_chunk_failure_discards_all",
+      "test_stale_before_new_basis_product",
+      "test_strict_threshold_next_float",
+      "test_version_changed_after_last_recheck",
+      "test_zero_rhs_columns_all"
+    ]
+  },
+  {
+    "mode": "injection",
+    "projection": 1,
+    "count": 28,
+    "seconds": 2.4009073999986867,
+    "exit": 0,
+    "status": "OK",
+    "tests": [
+      "test_all_mode_source_anchors",
+      "test_auto_still_suspends_after_failed_correction",
+      "test_cancellation_during_correction",
+      "test_compact_new_support_on_later_batch",
+      "test_corrupt_retained_blocks_stop_release",
+      "test_failed_repair_checkpoint_before_mutation",
+      "test_integrity_exception_propagates",
+      "test_invalid_input_still_rejected",
+      "test_inverse_replaced",
+      "test_no_error_no_correction",
+      "test_nonfinite_correction",
+      "test_nonfinite_initial_errors",
+      "test_numerical_failure_in_inverse",
+      "test_operator_replaced_same_tolerance",
+      "test_probe_does_not_bypass_original_check",
+      "test_probe_integrity_and_cancellation_propagate",
+      "test_probe_stale_generation_is_refused",
+      "test_probe_zero_work_and_one_column_refusal",
+      "test_real_sheet_equilibrated_check_and_selective_chunks",
+      "test_rebuild_in_correction_same_tolerance",
+      "test_reorthogonalized_combined_span",
+      "test_same_tolerance_rebuild_between_batches",
+      "test_sample_failure_after_apparent_repair",
+      "test_second_chunk_failure_discards_all",
+      "test_stale_before_new_basis_product",
+      "test_strict_threshold_next_float",
+      "test_version_changed_after_last_recheck",
+      "test_zero_rhs_columns_all"
+    ]
+  },
+  {
+    "mode": "stock",
+    "projection": 0,
+    "count": 146,
+    "seconds": 95.85898050000105,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "stock",
+    "projection": 1,
+    "count": 146,
+    "seconds": 95.64092810000147,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "refine",
+    "projection": 0,
+    "count": 146,
+    "seconds": 95.3354134000001,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "refine",
+    "projection": 1,
+    "count": 146,
+    "seconds": 95.20504829999845,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "compact",
+    "projection": 0,
+    "count": 146,
+    "seconds": 93.7348837999998,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "compact",
+    "projection": 1,
+    "count": 146,
+    "seconds": 93.39416230000279,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "balance",
+    "projection": 0,
+    "count": 146,
+    "seconds": 93.28363289999834,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "balance",
+    "projection": 1,
+    "count": 146,
+    "seconds": 93.69433980000031,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "orthogonal",
+    "projection": 0,
+    "count": 146,
+    "seconds": 93.32765749999817,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "orthogonal",
+    "projection": 1,
+    "count": 146,
+    "seconds": 94.23568039999736,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "probe",
+    "projection": 0,
+    "count": 146,
+    "seconds": 93.46692949999851,
+    "exit": 0,
+    "status": "OK"
+  },
+  {
+    "mode": "probe",
+    "projection": 1,
+    "count": 146,
+    "seconds": 94.04539500000101,
+    "exit": 0,
+    "status": "OK"
+  }
+]

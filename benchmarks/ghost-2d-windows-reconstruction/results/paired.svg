@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="966" viewBox="0 0 1190 966" role="img" aria-labelledby="title description">
+<title id="title">Change in wall time and angular work versus PR 63</title>
+<desc id="description">Fresh pairs are shown separately. Values below zero indicate a faster method. Later pairs are shown separately from primary and sensitivity measurements.</desc>
+<rect width="1190" height="966" fill="#fff"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="22" y="37" fill="#102d43" font-size="26" font-weight="650" text-anchor="start">Airfoil timing changes relative to unchanged PR #63</text>
+<text x="22" y="65" fill="#445f73" font-size="16" font-weight="400" text-anchor="start">Seconds per fresh process. Negative values are faster.</text>
+<circle cx="735.00" cy="32" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<text x="751" y="38" fill="#135aa0" font-size="16" font-weight="600" text-anchor="start">Wall time per pair</text>
+<path d="M938.00,26l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="954" y="38" fill="#00796c" font-size="16" font-weight="600" text-anchor="start">Mean angular time</text>
+<text x="1164" y="65" fill="#445f73" font-size="15" font-weight="400" text-anchor="end">Numbers at right are mean changes.</text>
+<rect x="12" y="88" width="1166" height="34" rx="4" fill="#eaf1f6"/>
+<text x="22" y="111" fill="#102d43" font-size="17" font-weight="650" text-anchor="start">1–10 GHz</text>
+<text x="294" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">Pairs</text>
+<text x="1034" y="111" fill="#135aa0" font-size="15" font-weight="600" text-anchor="end">Wall (s)</text>
+<text x="1162" y="111" fill="#00796c" font-size="15" font-weight="600" text-anchor="end">Angular (s)</text>
+<text x="352" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-30</text>
+<line x1="352.00" y1="122" x2="352.00" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="446.333" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-20</text>
+<line x1="446.33" y1="122" x2="446.33" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="540.667" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-10</text>
+<line x1="540.67" y1="122" x2="540.67" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="635" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">0</text>
+<line x1="635.00" y1="122" x2="635.00" y2="402" stroke="#445f73" stroke-width="1.7"/>
+<text x="729.333" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+10</text>
+<line x1="729.33" y1="122" x2="729.33" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="823.667" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+20</text>
+<line x1="823.67" y1="122" x2="823.67" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="918" y="111" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+30</text>
+<line x1="918.00" y1="122" x2="918.00" y2="402" stroke="#d5e1e8" stroke-width="1"/>
+<text x="22" y="144" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Exact-support QR</text>
+<text x="294" y="144" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">4</text>
+<line x1="379.62" y1="135" x2="465.79" y2="135" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="379.62" cy="135" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="400.68" cy="135" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="465.79" cy="135" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="422.71" cy="135" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M420.55,140l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="144" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−23.09</text>
+<text x="1162" y="144" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−22.73</text>
+<line x1="20.00" y1="157" x2="1170.00" y2="157" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="179" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Exact-support QR · later</text>
+<text x="294" y="179" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="389.65" y1="170" x2="419.87" y2="170" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="389.65" cy="170" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="419.87" cy="170" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M414.84,175l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="179" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−24.41</text>
+<text x="1162" y="179" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−23.34</text>
+<line x1="20.00" y1="192" x2="1170.00" y2="192" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="214" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">QR + reorthogonalization</text>
+<text x="294" y="214" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="423.81" y1="205" x2="424.35" y2="205" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="424.35" cy="205" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="423.81" cy="205" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M421.46,210l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="214" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−22.36</text>
+<text x="1162" y="214" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−22.64</text>
+<line x1="20.00" y1="227" x2="1170.00" y2="227" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="249" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One correction</text>
+<text x="294" y="249" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="418.10" y1="240" x2="456.76" y2="240" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="418.10" cy="240" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="456.76" cy="240" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M450.08,245l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="249" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−20.94</text>
+<text x="1162" y="249" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−19.60</text>
+<line x1="20.00" y1="262" x2="1170.00" y2="262" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="284" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One correction · later</text>
+<text x="294" y="284" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="441.81" y1="275" x2="450.77" y2="275" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="450.77" cy="275" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="441.81" cy="275" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M441.32,280l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="284" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−20.00</text>
+<text x="1162" y="284" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−20.53</text>
+<line x1="20.00" y1="297" x2="1170.00" y2="297" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="319" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Up to two corrections</text>
+<text x="294" y="319" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="436.60" y1="310" x2="443.56" y2="310" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="443.56" cy="310" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="436.60" cy="310" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M446.64,315l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="319" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−20.66</text>
+<text x="1162" y="319" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−19.97</text>
+<line x1="20.00" y1="332" x2="1170.00" y2="332" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="354" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Operator row weights</text>
+<text x="294" y="354" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="450.48" y1="345" x2="480.35" y2="345" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="450.48" cy="345" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="480.35" cy="345" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M449.74,350l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="354" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−17.98</text>
+<text x="1162" y="354" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−19.64</text>
+<line x1="20.00" y1="367" x2="1170.00" y2="367" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="389" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One-column probe</text>
+<text x="294" y="389" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="531.15" y1="380" x2="571.15" y2="380" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="531.15" cy="380" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="571.15" cy="380" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M553.73,385l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="389" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−8.89</text>
+<text x="1162" y="389" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−8.61</text>
+<line x1="20.00" y1="402" x2="1170.00" y2="402" stroke="#e5edf2" stroke-width="1"/>
+<rect x="12" y="414" width="1166" height="34" rx="4" fill="#eaf1f6"/>
+<text x="22" y="437" fill="#102d43" font-size="17" font-weight="650" text-anchor="start">8–10 GHz</text>
+<text x="294" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">Pairs</text>
+<text x="1034" y="437" fill="#135aa0" font-size="15" font-weight="600" text-anchor="end">Wall (s)</text>
+<text x="1162" y="437" fill="#00796c" font-size="15" font-weight="600" text-anchor="end">Angular (s)</text>
+<text x="352" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-30</text>
+<line x1="352.00" y1="448" x2="352.00" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="446.333" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-20</text>
+<line x1="446.33" y1="448" x2="446.33" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="540.667" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">-10</text>
+<line x1="540.67" y1="448" x2="540.67" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="635" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">0</text>
+<line x1="635.00" y1="448" x2="635.00" y2="938" stroke="#445f73" stroke-width="1.7"/>
+<text x="729.333" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+10</text>
+<line x1="729.33" y1="448" x2="729.33" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="823.667" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+20</text>
+<line x1="823.67" y1="448" x2="823.67" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="918" y="437" fill="#445f73" font-size="14" font-weight="600" text-anchor="middle">+30</text>
+<line x1="918.00" y1="448" x2="918.00" y2="938" stroke="#d5e1e8" stroke-width="1"/>
+<text x="22" y="470" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Exact-support QR</text>
+<text x="294" y="470" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">4</text>
+<line x1="419.41" y1="461" x2="428.53" y2="461" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="419.41" cy="461" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="422.83" cy="461" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="428.53" cy="461" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="426.19" cy="461" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M431.98,466l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="470" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−22.34</text>
+<text x="1162" y="470" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−21.52</text>
+<line x1="20.00" y1="483" x2="1170.00" y2="483" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="505" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">QR + reorthogonalization</text>
+<text x="294" y="505" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="429.15" y1="496" x2="434.53" y2="496" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="434.53" cy="496" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="429.15" cy="496" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M431.52,501l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="505" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−21.54</text>
+<text x="1162" y="505" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−21.57</text>
+<line x1="20.00" y1="518" x2="1170.00" y2="518" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="540" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One correction</text>
+<text x="294" y="540" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="451.92" y1="531" x2="462.59" y2="531" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="462.59" cy="531" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="451.92" cy="531" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M451.30,536l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="540" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−18.84</text>
+<text x="1162" y="540" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−19.47</text>
+<line x1="20.00" y1="553" x2="1170.00" y2="553" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="575" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Up to two corrections</text>
+<text x="294" y="575" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="439.60" y1="566" x2="444.66" y2="566" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="439.60" cy="566" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="444.66" cy="566" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M443.78,571l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="575" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−20.45</text>
+<text x="1162" y="575" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−20.27</text>
+<line x1="20.00" y1="588" x2="1170.00" y2="588" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="610" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Correct, then clear basis</text>
+<text x="294" y="610" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="453.73" y1="601" x2="457.90" y2="601" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="457.90" cy="601" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="453.73" cy="601" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M456.94,606l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="610" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−18.99</text>
+<text x="1162" y="610" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−18.88</text>
+<line x1="20.00" y1="623" x2="1170.00" y2="623" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="645" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Operator row weights</text>
+<text x="294" y="645" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="427.15" y1="636" x2="446.27" y2="636" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="427.15" cy="636" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="446.27" cy="636" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M445.70,641l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="645" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−21.02</text>
+<text x="1162" y="645" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−20.07</text>
+<line x1="20.00" y1="658" x2="1170.00" y2="658" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="680" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Unit row weights</text>
+<text x="294" y="680" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="438.59" y1="671" x2="461.58" y2="671" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="461.58" cy="671" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="438.59" cy="671" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M455.64,676l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="680" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−19.60</text>
+<text x="1162" y="680" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−19.01</text>
+<line x1="20.00" y1="693" x2="1170.00" y2="693" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="715" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Compression off</text>
+<text x="294" y="715" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="622.09" y1="706" x2="628.00" y2="706" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="628.00" cy="706" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="622.09" cy="706" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M620.24,711l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="715" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−1.06</text>
+<text x="1162" y="715" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−1.56</text>
+<line x1="20.00" y1="728" x2="1170.00" y2="728" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="750" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">RHS-only screen</text>
+<text x="294" y="750" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="622.95" y1="741" x2="637.16" y2="741" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="637.16" cy="741" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="622.95" cy="741" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M635.23,746l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="750" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−0.52</text>
+<text x="1162" y="750" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">+0.02</text>
+<line x1="20.00" y1="763" x2="1170.00" y2="763" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="785" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">RHS-only screen · later</text>
+<text x="294" y="785" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="646.15" y1="776" x2="647.01" y2="776" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="646.15" cy="776" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="647.01" cy="776" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M636.90,781l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="785" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">+1.23</text>
+<text x="1162" y="785" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">+0.20</text>
+<line x1="20.00" y1="798" x2="1170.00" y2="798" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="820" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Late screen</text>
+<text x="294" y="820" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="614.23" y1="811" x2="814.50" y2="811" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="614.23" cy="811" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="814.50" cy="811" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M624.22,816l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="820" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">+8.41</text>
+<text x="1162" y="820" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−1.14</text>
+<line x1="20.00" y1="833" x2="1170.00" y2="833" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="855" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">Late screen · later</text>
+<text x="294" y="855" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="605.92" y1="846" x2="627.69" y2="846" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="627.69" cy="846" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="605.92" cy="846" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M606.38,851l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="855" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−1.93</text>
+<text x="1162" y="855" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−3.03</text>
+<line x1="20.00" y1="868" x2="1170.00" y2="868" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="890" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One-column probe</text>
+<text x="294" y="890" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="537.81" y1="881" x2="559.64" y2="881" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="559.64" cy="881" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="537.81" cy="881" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M551.02,886l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="890" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−9.15</text>
+<text x="1162" y="890" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−8.90</text>
+<line x1="20.00" y1="903" x2="1170.00" y2="903" stroke="#e5edf2" stroke-width="1"/>
+<text x="22" y="925" fill="#102d43" font-size="16" font-weight="400" text-anchor="start">One-column probe · later</text>
+<text x="294" y="925" fill="#445f73" font-size="15" font-weight="400" text-anchor="middle">2</text>
+<line x1="558.79" y1="916" x2="562.69" y2="916" stroke="#83a9c8" stroke-width="2"/>
+<circle cx="562.69" cy="916" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<circle cx="558.79" cy="916" r="4.2" stroke="#135aa0" stroke-width="2.1" fill="white"/>
+<path d="M551.68,921l6,6 -6,6 -6,-6 Z" fill="#00796c" stroke="white" stroke-width="0.8"/>
+<text x="1034" y="925" fill="#135aa0" font-size="16" font-weight="600" text-anchor="end">−7.87</text>
+<text x="1162" y="925" fill="#00796c" font-size="16" font-weight="600" text-anchor="end">−8.83</text>
+<line x1="20.00" y1="938" x2="1170.00" y2="938" stroke="#e5edf2" stroke-width="1"/>
+</g>
+</svg>

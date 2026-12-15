@@ -1,0 +1,1232 @@
+[
+  {
+    "time": "2026-12-15T09:18:14.5274211Z",
+    "provider": "VSS",
+    "event": "8231",
+    "category": "snapshot_start",
+    "run": null
+  },
+  {
+    "time": "2026-12-15T09:18:17.9191116Z",
+    "provider": "Microsoft-Windows-Ntfs",
+    "event": "300",
+    "category": "shadow_dismount_start",
+    "run": null
+  },
+  {
+    "time": "2026-12-15T09:18:17.9231122Z",
+    "provider": "Microsoft-Windows-Ntfs",
+    "event": "303",
+    "category": "shadow_dismount_finish",
+    "run": null
+  },
+  {
+    "time": "2026-12-15T09:18:18.7509190Z",
+    "provider": "Microsoft-Windows-Ntfs",
+    "event": "300",
+    "category": "shadow_dismount_start",
+    "run": null
+  },
+  {
+    "time": "2026-12-15T09:18:18.8029837Z",
+    "provider": "Microsoft-Windows-Ntfs",
+    "event": "303",
+    "category": "shadow_dismount_finish",
+    "run": null
+  },
+  {
+    "time": "2026-12-15T10:00:05.7139570Z",
+    "provider": "VSS",
+    "event": "8231",
+    "category": "snapshot_start",
+    "run": "stress-air9w192-compact-2-A",
+    "offset_s": 23.22218100000009,
+    "bracket_s": 0.01755199999993806,
+    "sample_count": 128,
+    "from_s": -1.9024307000004228,
+    "to_s": 11.935074900000018,
+    "delta": {
+      "cpu_seconds": 23.015625,
+      "host_busy_seconds": 32.984375,
+      "wset_bytes": 275206144.0,
+      "private_bytes": 273571840.0,
+      "faults": 1014240.0,
+      "read_bytes": 0.0,
+      "write_bytes": 233422.0,
+      "ctx_switches": 140652.0
+    },
+    "flat_s": 0.43381959999987885,
+    "low_from_s": 0.7109553000000233,
+    "low_to_s": 1.360942399999658,
+    "low_s": 0.6499870999996347,
+    "low_stacks": [
+      {
+        "at_s": 0.49158489999990707,
+        "cpu_s": 41.625,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly",
+          "operators",
+          "operators"
+        ],
+        "position": 9,
+        "threads": [
+          {
+            "thread": 1,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "far.py:<genexpr>:222",
+              "far.py:far_block:222",
+              "operators.py:_far_tile:3326",
+              "profiling.py:measured:56",
+              "operators.py:run:2406",
+              "operators.py:_run_ordered_tiles:2414",
+              "operators.py:_assemble_multi:3395",
+              "operators.py:_assemble_linear_operator_matrices_multi:2699",
+              "cpu.py:call:296",
+              "metrics.py:measured:231",
+              "regional_coefficients.py:assemble_groups:242",
+              "regional_coefficients.py:get_with_error:322",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979"
+            ]
+          },
+          {
+            "thread": 2,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "numeric.py:full:386",
+              "regional_coefficients.py:select:73",
+              "regional_coefficients.py:_selected_route:81",
+              "regional_coefficients.py:get_with_error:204",
+              "regional_coefficients.py:get_with_error:315",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:993",
+              "hmatrix.py:cross_approximation:557",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59"
+            ]
+          },
+          {
+            "thread": 3,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "regional_coefficients.py:get_with_error:209",
+              "regional_coefficients.py:get_with_error:315",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:993",
+              "hmatrix.py:cross_approximation:557",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 4,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "far.py:far_block:223",
+              "operators.py:_far_tile:3326",
+              "profiling.py:measured:56",
+              "operators.py:run:2406",
+              "operators.py:_run_ordered_tiles:2414",
+              "operators.py:_assemble_multi:3395",
+              "operators.py:_assemble_linear_operator_matrices_multi:2699",
+              "cpu.py:call:296",
+              "metrics.py:measured:231",
+              "regional_coefficients.py:assemble_groups:242",
+              "regional_coefficients.py:get_with_error:322",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:995"
+            ]
+          },
+          {
+            "thread": 5,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 6,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "_base.py:wait:306",
+              "hmatrix.py:_run:766",
+              "hmatrix.py:_assemble:1036",
+              "metrics.py:measured:231",
+              "hmatrix.py:build_pair:1256",
+              "runtime.py:hierarchical:241",
+              "runtime.py:_regional:564",
+              "runtime.py:regional:414",
+              "metrics.py:measured:231",
+              "regions.py:assemble_system:419",
+              "solver.py:_solve_multi_region_indirect:2213",
+              "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+            ]
+          }
+        ]
+      },
+      {
+        "at_s": 0.7568981999997959,
+        "cpu_s": 41.828125,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "position": 9,
+        "threads": [
+          {
+            "thread": 1,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:507",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:556",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 2,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:507",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 3,
+            "open_under_lock": true,
+            "lock_site": false,
+            "frames": [
+              "solver.py:_read_cgroup_int:1487",
+              "solver.py:_cgroup_available_bytes:1516",
+              "solver.py:_detect_available_gb:1548",
+              "memory_budget.py:limit:236",
+              "memory_budget.py:require_additional:300",
+              "memory_budget.py:require_reload:296",
+              "memory_budget.py:require_construction:398",
+              "memory_budget.py:construction_allocation:508",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742"
+            ]
+          },
+          {
+            "thread": 4,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:514",
+              "contextlib.py:__exit__:148",
+              "hmatrix.py:fetch_columns:567",
+              "hmatrix.py:cross_approximation:615",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 5,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 6,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "_base.py:wait:306",
+              "hmatrix.py:_run:766",
+              "hmatrix.py:_assemble:1036",
+              "metrics.py:measured:231",
+              "hmatrix.py:build_pair:1256",
+              "runtime.py:hierarchical:241",
+              "runtime.py:_regional:564",
+              "runtime.py:regional:414",
+              "metrics.py:measured:231",
+              "regions.py:assemble_system:419",
+              "solver.py:_solve_multi_region_indirect:2213",
+              "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+            ]
+          }
+        ]
+      },
+      {
+        "at_s": 1.0200942999999825,
+        "cpu_s": 41.828125,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "position": 9,
+        "threads": [
+          {
+            "thread": 1,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:507",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:556",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 2,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:507",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 3,
+            "open_under_lock": true,
+            "lock_site": false,
+            "frames": [
+              "solver.py:_read_cgroup_int:1487",
+              "solver.py:_cgroup_available_bytes:1516",
+              "solver.py:_detect_available_gb:1548",
+              "memory_budget.py:limit:236",
+              "memory_budget.py:require_additional:300",
+              "memory_budget.py:require_reload:296",
+              "memory_budget.py:require_construction:398",
+              "memory_budget.py:construction_allocation:508",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742"
+            ]
+          },
+          {
+            "thread": 4,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:514",
+              "contextlib.py:__exit__:148",
+              "hmatrix.py:fetch_columns:567",
+              "hmatrix.py:cross_approximation:615",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 5,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 6,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "_base.py:wait:306",
+              "hmatrix.py:_run:766",
+              "hmatrix.py:_assemble:1036",
+              "metrics.py:measured:231",
+              "hmatrix.py:build_pair:1256",
+              "runtime.py:hierarchical:241",
+              "runtime.py:_regional:564",
+              "runtime.py:regional:414",
+              "metrics.py:measured:231",
+              "regions.py:assemble_system:419",
+              "solver.py:_solve_multi_region_indirect:2213",
+              "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+            ]
+          }
+        ]
+      },
+      {
+        "at_s": 1.2828639999997904,
+        "cpu_s": 41.84375,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "position": 9,
+        "threads": [
+          {
+            "thread": 1,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:507",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:556",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 2,
+            "open_under_lock": true,
+            "lock_site": false,
+            "frames": [
+              "solver.py:_read_cgroup_int:1487",
+              "solver.py:_cgroup_available_bytes:1516",
+              "solver.py:_detect_available_gb:1548",
+              "memory_budget.py:limit:236",
+              "memory_budget.py:require_additional:300",
+              "memory_budget.py:require_reload:296",
+              "memory_budget.py:require_construction:398",
+              "memory_budget.py:construction_allocation:508",
+              "contextlib.py:__enter__:141",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742"
+            ]
+          },
+          {
+            "thread": 3,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:514",
+              "contextlib.py:__exit__:148",
+              "hmatrix.py:cross_approximation:680",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 4,
+            "open_under_lock": false,
+            "lock_site": true,
+            "frames": [
+              "memory_budget.py:construction_allocation:514",
+              "contextlib.py:__exit__:148",
+              "hmatrix.py:fetch_columns:567",
+              "hmatrix.py:cross_approximation:615",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 5,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 6,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "_base.py:wait:306",
+              "hmatrix.py:_run:766",
+              "hmatrix.py:_assemble:1036",
+              "metrics.py:measured:231",
+              "hmatrix.py:build_pair:1256",
+              "runtime.py:hierarchical:241",
+              "runtime.py:_regional:564",
+              "runtime.py:regional:414",
+              "metrics.py:measured:231",
+              "regions.py:assemble_system:419",
+              "solver.py:_solve_multi_region_indirect:2213",
+              "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+            ]
+          }
+        ]
+      },
+      {
+        "at_s": 1.5329683999998451,
+        "cpu_s": 42.0,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly",
+          "operators"
+        ],
+        "position": 9,
+        "threads": [
+          {
+            "thread": 1,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "regional_coefficients.py:select:70",
+              "regional_coefficients.py:_selected_route:81",
+              "regional_coefficients.py:get_with_error:204",
+              "regional_coefficients.py:get_with_error:315",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:993",
+              "hmatrix.py:cross_approximation:681",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93"
+            ]
+          },
+          {
+            "thread": 2,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "geometry_plan.py:elements_touching:54",
+              "operators.py:_assemble_multi:3106",
+              "operators.py:_assemble_linear_operator_matrices_multi:2699",
+              "cpu.py:call:296",
+              "metrics.py:measured:231",
+              "regional_coefficients.py:assemble_groups:242",
+              "regional_coefficients.py:get_with_error:322",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:993",
+              "hmatrix.py:cross_approximation:633",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036"
+            ]
+          },
+          {
+            "thread": 3,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "regional_coefficients.py:get_with_error:184",
+              "regional_coefficients.py:get_with_error:315",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:993",
+              "hmatrix.py:cross_approximation:681",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742",
+              "thread.py:run:59",
+              "thread.py:_worker:93",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044"
+            ]
+          },
+          {
+            "thread": 4,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "_arraysetops_impl.py:_unique1d:376",
+              "_arraysetops_impl.py:unique:296",
+              "compact.py:_ids:27",
+              "regional_coefficients.py:get_with_error:181",
+              "regional_coefficients.py:get_with_error:315",
+              "hmatrix.py:__call__:393",
+              "hmatrix.py:normalized:979",
+              "hmatrix.py:<lambda>:995",
+              "hmatrix.py:fetch_columns:573",
+              "hmatrix.py:cross_approximation:615",
+              "hmatrix.py:fit:993",
+              "hmatrix.py:compress:933",
+              "hmatrix.py:<lambda>:1036",
+              "hmatrix.py:run:742"
+            ]
+          },
+          {
+            "thread": 5,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "metrics.py:poll:118",
+              "threading.py:run:995",
+              "threading.py:_bootstrap_inner:1044",
+              "threading.py:_bootstrap:1015"
+            ]
+          },
+          {
+            "thread": 6,
+            "open_under_lock": false,
+            "lock_site": false,
+            "frames": [
+              "threading.py:wait:363",
+              "threading.py:wait:660",
+              "_base.py:wait:306",
+              "hmatrix.py:_run:766",
+              "hmatrix.py:_assemble:1036",
+              "metrics.py:measured:231",
+              "hmatrix.py:build_pair:1256",
+              "runtime.py:hierarchical:241",
+              "runtime.py:_regional:564",
+              "runtime.py:regional:414",
+              "metrics.py:measured:231",
+              "regions.py:assemble_system:419",
+              "solver.py:_solve_multi_region_indirect:2213",
+              "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+            ]
+          }
+        ]
+      }
+    ],
+    "low_counters": [
+      {
+        "at_s": 0.491501199999675,
+        "cpu_seconds": 41.625,
+        "host_busy_seconds": 4956.375,
+        "private_bytes": 1384673280.0,
+        "wset_bytes": 1006592000.0,
+        "faults": 5637216.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 352697.0,
+        "ctx_switches": 252835.0
+      },
+      {
+        "at_s": 0.6010257999996611,
+        "cpu_seconds": 41.765625,
+        "host_busy_seconds": 4956.75,
+        "private_bytes": 1388896256.0,
+        "wset_bytes": 1010749440.0,
+        "faults": 5638940.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 357664.0,
+        "ctx_switches": 259430.0
+      },
+      {
+        "at_s": 0.7109553000000233,
+        "cpu_seconds": 41.828125,
+        "host_busy_seconds": 4957.09375,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5638950.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 357664.0,
+        "ctx_switches": 262481.0
+      },
+      {
+        "at_s": 0.8184602999999697,
+        "cpu_seconds": 41.828125,
+        "host_busy_seconds": 4957.6875,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639054.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 361568.0,
+        "ctx_switches": 262486.0
+      },
+      {
+        "at_s": 0.9268130999998903,
+        "cpu_seconds": 41.828125,
+        "host_busy_seconds": 4957.84375,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639054.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 361568.0,
+        "ctx_switches": 262490.0
+      },
+      {
+        "at_s": 1.0361204999999245,
+        "cpu_seconds": 41.828125,
+        "host_busy_seconds": 4957.90625,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639054.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 365488.0,
+        "ctx_switches": 262495.0
+      },
+      {
+        "at_s": 1.1447748999999021,
+        "cpu_seconds": 41.828125,
+        "host_busy_seconds": 4958.046875,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639054.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 365488.0,
+        "ctx_switches": 262503.0
+      },
+      {
+        "at_s": 1.2529021999998804,
+        "cpu_seconds": 41.84375,
+        "host_busy_seconds": 4958.8125,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639079.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 365488.0,
+        "ctx_switches": 262517.0
+      },
+      {
+        "at_s": 1.360942399999658,
+        "cpu_seconds": 41.84375,
+        "host_busy_seconds": 4959.328125,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639079.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 369405.0,
+        "ctx_switches": 262523.0
+      },
+      {
+        "at_s": 1.4709141999996973,
+        "cpu_seconds": 41.9375,
+        "host_busy_seconds": 4959.546875,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001472000.0,
+        "faults": 5639688.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 369405.0,
+        "ctx_switches": 265251.0
+      },
+      {
+        "at_s": 1.5809495999997125,
+        "cpu_seconds": 42.109375,
+        "host_busy_seconds": 4959.953125,
+        "private_bytes": 1379569664.0,
+        "wset_bytes": 1001512960.0,
+        "faults": 5640104.0,
+        "read_bytes": 17038855.0,
+        "write_bytes": 373894.0,
+        "ctx_switches": 272719.0
+      }
+    ],
+    "low_progress_s": 0.015625,
+    "max_gap_s": 0.11151080000036018,
+    "moments": [
+      {
+        "at_s": -0.02358700000013414,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly",
+          "operators"
+        ],
+        "stacks": [
+          [
+            "fromnumeric.py:_wrapfunc:54",
+            "fromnumeric.py:nonzero:2077",
+            "numeric.py:flatnonzero:718",
+            "combined_regions.py:fused_outputs:395",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979"
+          ],
+          [
+            "operators.py:_far_tile:3293",
+            "profiling.py:measured:56",
+            "operators.py:run:2406",
+            "operators.py:_run_ordered_tiles:2414",
+            "operators.py:_assemble_multi:3395",
+            "operators.py:_assemble_linear_operator_matrices_multi:2699",
+            "cpu.py:call:296",
+            "metrics.py:measured:231"
+          ],
+          [
+            "combined_regions.py:_source_columns:134",
+            "combined_regions.py:fused_outputs:360",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:995",
+            "hmatrix.py:fetch_columns:573"
+          ],
+          [
+            "regional_coefficients.py:select:69",
+            "regional_coefficients.py:_selected_route:78",
+            "regional_coefficients.py:get_with_error:204",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:557"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      },
+      {
+        "at_s": 1.0200942999999825,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "stacks": [
+          [
+            "memory_budget.py:construction_allocation:507",
+            "contextlib.py:__enter__:141",
+            "hmatrix.py:cross_approximation:556",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933",
+            "hmatrix.py:<lambda>:1036",
+            "hmatrix.py:run:742",
+            "thread.py:run:59"
+          ],
+          [
+            "memory_budget.py:construction_allocation:507",
+            "contextlib.py:__enter__:141",
+            "hmatrix.py:cross_approximation:680",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933",
+            "hmatrix.py:<lambda>:1036",
+            "hmatrix.py:run:742",
+            "thread.py:run:59"
+          ],
+          [
+            "solver.py:_read_cgroup_int:1487",
+            "solver.py:_cgroup_available_bytes:1516",
+            "solver.py:_detect_available_gb:1548",
+            "memory_budget.py:limit:236",
+            "memory_budget.py:require_additional:300",
+            "memory_budget.py:require_reload:296",
+            "memory_budget.py:require_construction:398",
+            "memory_budget.py:construction_allocation:508"
+          ],
+          [
+            "memory_budget.py:construction_allocation:514",
+            "contextlib.py:__exit__:148",
+            "hmatrix.py:fetch_columns:567",
+            "hmatrix.py:cross_approximation:615",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933",
+            "hmatrix.py:<lambda>:1036",
+            "hmatrix.py:run:742"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      },
+      {
+        "at_s": 3.125358399999641,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "stacks": [
+          [
+            "_linalg.py:norm:2804",
+            "hmatrix.py:cross_approximation:638",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933",
+            "hmatrix.py:<lambda>:1036",
+            "hmatrix.py:run:742",
+            "thread.py:run:59",
+            "thread.py:_worker:93"
+          ],
+          [
+            "_arraysetops_impl.py:_unique1d:373",
+            "_arraysetops_impl.py:unique:296",
+            "regional_coefficients.py:get_with_error:226",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:681"
+          ],
+          [
+            "combined_regions.py:fused_outputs:388",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:633",
+            "hmatrix.py:fit:993"
+          ],
+          [
+            "regional_coefficients.py:select:70",
+            "regional_coefficients.py:_selected_route:78",
+            "regional_coefficients.py:get_with_error:204",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:633"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      },
+      {
+        "at_s": 6.083933499999603,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly"
+        ],
+        "stacks": [
+          [
+            "hmatrix.py:cross_approximation:601",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933",
+            "hmatrix.py:<lambda>:1036",
+            "hmatrix.py:run:742",
+            "thread.py:run:59",
+            "thread.py:_worker:93",
+            "threading.py:run:995"
+          ],
+          [
+            "thread.py:_worker:90",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:full:386",
+            "regional_coefficients.py:get_with_error:188",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:995",
+            "hmatrix.py:fetch_columns:573",
+            "hmatrix.py:cross_approximation:615"
+          ],
+          [
+            "fromnumeric.py:_wrapfunc:54",
+            "fromnumeric.py:nonzero:2077",
+            "numeric.py:flatnonzero:718",
+            "combined_regions.py:fused_outputs:361",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      },
+      {
+        "at_s": 8.993569599999773,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly",
+          "operators"
+        ],
+        "stacks": [
+          [
+            "combined_regions.py:fused_outputs:390",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:995",
+            "hmatrix.py:fetch_columns:573",
+            "hmatrix.py:cross_approximation:615"
+          ],
+          [
+            "_arraysetops_impl.py:_unique1d:373",
+            "_arraysetops_impl.py:unique:296",
+            "regional_coefficients.py:get_with_error:227",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:995",
+            "hmatrix.py:fetch_columns:573"
+          ],
+          [
+            "_twodim_base_impl.py:tri:439",
+            "_twodim_base_impl.py:triu:550",
+            "_decomp_qr.py:qr:187",
+            "_util.py:wrapper:1181",
+            "hmatrix.py:_leading_columns:473",
+            "hmatrix.py:cross_approximation:602",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933"
+          ],
+          [
+            "far.py:scatter_tile:133",
+            "scatter.py:scatter_tile:84",
+            "operators.py:_commit_far:3205",
+            "profiling.py:measured:56",
+            "operators.py:<lambda>:3388",
+            "operators.py:_run_ordered_tiles:2416",
+            "operators.py:_assemble_multi:3395",
+            "operators.py:_assemble_linear_operator_matrices_multi:2699"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      },
+      {
+        "at_s": 11.903833500000019,
+        "position": 9,
+        "stages": [
+          "compressed_assembly",
+          "hmatrix_assembly",
+          "operators"
+        ],
+        "stacks": [
+          [
+            "combined_regions.py:_junction_flux_entries:226",
+            "combined_regions.py:fused_outputs:383",
+            "regional_coefficients.py:get_with_error:195",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:633"
+          ],
+          [
+            "_arraysetops_impl.py:_unique1d:373",
+            "_arraysetops_impl.py:unique:296",
+            "compact.py:_ids:27",
+            "regional_coefficients.py:get_with_error:181",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:995"
+          ],
+          [
+            "regional_coefficients.py:get_with_error:186",
+            "regional_coefficients.py:get_with_error:315",
+            "hmatrix.py:__call__:393",
+            "hmatrix.py:normalized:979",
+            "hmatrix.py:<lambda>:993",
+            "hmatrix.py:cross_approximation:633",
+            "hmatrix.py:fit:993",
+            "hmatrix.py:compress:933"
+          ],
+          [
+            "far.py:far_block:223",
+            "operators.py:_far_tile:3326",
+            "profiling.py:measured:56",
+            "operators.py:run:2406",
+            "operators.py:_run_ordered_tiles:2414",
+            "operators.py:_assemble_multi:3395",
+            "operators.py:_assemble_linear_operator_matrices_multi:2699",
+            "cpu.py:call:296"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "_base.py:wait:306",
+            "hmatrix.py:_run:766",
+            "hmatrix.py:_assemble:1036",
+            "metrics.py:measured:231",
+            "hmatrix.py:build_pair:1256",
+            "runtime.py:hierarchical:241"
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,5247 @@
+[
+  {
+    "run": "wait-monitor",
+    "kind": "flat",
+    "profile": "monitor",
+    "process_offset_s": 1.1731207000002541,
+    "elapsed_s": 3.791728299999704,
+    "samples": 36,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 5.171875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 17848.0,
+      "faults": 1507.0,
+      "ctx_switches": 16.0
+    },
+    "rss_bytes": 57757696.0,
+    "private_bytes": 241811456.0,
+    "max_gap_s": 0.1101448999997956,
+    "before": null,
+    "after": {
+      "relative_s": 3.8702431000001525,
+      "stage": [],
+      "position": "intentional wait",
+      "stacks": [
+        [
+          "worker.py:main:46",
+          "worker.py:<module>:84"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.1877900999998019,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.4502833999995346,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.715803699999924,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.977580300000227,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.2363704999997935,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.5000544999993508,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.7648560999996334,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.0260871999998926,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.2912148999994315,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.5564174000001003,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.819078399999853,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.0835895999998684,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.344586700000036,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.6069962000001397,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.5536539999993693,
+        "record_s": 0.8059112999999343,
+        "captured_inside": true
+      },
+      {
+        "request_s": 2.171397099999922,
+        "record_s": 2.4153066999997463,
+        "captured_inside": true
+      },
+      {
+        "request_s": 3.796186900000066,
+        "record_s": 4.039148099999693,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "wait-monitor",
+    "kind": "low",
+    "profile": "monitor",
+    "process_offset_s": 1.0645259000002625,
+    "elapsed_s": 4.446627299999818,
+    "samples": 42,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 6.375,
+      "private_bytes": -28672.0,
+      "wset_bytes": 135168.0,
+      "read_bytes": 67599.0,
+      "write_bytes": 23308.0,
+      "faults": 1933.0,
+      "ctx_switches": 24.0
+    },
+    "rss_bytes": 57622528.0,
+    "private_bytes": 241840128.0,
+    "max_gap_s": 0.11057290000007924,
+    "before": null,
+    "after": {
+      "relative_s": 4.494167799999559,
+      "stage": [],
+      "position": "intentional wait",
+      "stacks": [
+        [
+          "worker.py:main:46",
+          "worker.py:<module>:84"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.29638489999979356,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5588781999995263,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.8243984999999157,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.0861751000002187,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.3449652999997852,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.6086492999993425,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.873450899999625,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.1346819999998843,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.399809699999423,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.665012200000092,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.9276731999998447,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.19218439999986,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.453181500000028,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.7155910000001313,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.978837900000144,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      },
+      {
+        "relative_s": 4.2429002999997465,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:46",
+            "worker.py:<module>:84"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6622487999993609,
+        "record_s": 0.9145060999999259,
+        "captured_inside": true
+      },
+      {
+        "request_s": 2.2799918999999136,
+        "record_s": 2.523901499999738,
+        "captured_inside": true
+      },
+      {
+        "request_s": 3.9047817000000578,
+        "record_s": 4.147742899999685,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-stock,refine,compact,balance",
+    "process_offset_s": 142.5231453999986,
+    "elapsed_s": 2.0773679000012635,
+    "samples": 20,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 2.109375,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 3488137.0,
+      "faults": 152.0,
+      "ctx_switches": 56.0
+    },
+    "rss_bytes": 200142848.0,
+    "private_bytes": 494997504.0,
+    "max_gap_s": 0.12332450000030803,
+    "before": {
+      "relative_s": -0.2023836999978812,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:58",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 2.2469581000004837,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:58",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.06298420000166516,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:58",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.4824560000015481,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:58",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6631448000007367,
+        "record_s": 2.2180031000025338,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 31.367503999999826,
+    "elapsed_s": 0.6520839999993768,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.25,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 1326.0,
+      "faults": 98.0,
+      "ctx_switches": 15.0
+    },
+    "rss_bytes": 10682888192.0,
+    "private_bytes": 519929856.0,
+    "max_gap_s": 0.11019799999849056,
+    "before": {
+      "relative_s": -0.10905359999924258,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.2426875000001019,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.15518499999961932,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.4352660999993532,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6893944000003103,
+        "record_s": 1.512507800000094,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9",
+    "kind": "low",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 31.367503999999826,
+    "elapsed_s": 1.1158391999997548,
+    "samples": 11,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 1.03125,
+      "private_bytes": 26275840.0,
+      "wset_bytes": 5464064.0,
+      "read_bytes": 0.0,
+      "write_bytes": 78682732.0,
+      "faults": 14297.0,
+      "ctx_switches": 142.0
+    },
+    "rss_bytes": 10682888192.0,
+    "private_bytes": 519929856.0,
+    "max_gap_s": 0.14085160000104224,
+    "before": {
+      "relative_s": -0.10905359999924258,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.2426875000001019,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.15518499999961932,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.4352660999993532,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6893944000003103,
+        "record_s": 1.512507800000094,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 303.1073926000008,
+    "elapsed_s": 1.2627006999991863,
+    "samples": 12,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.765625,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "faults": 120.0,
+      "ctx_switches": 27.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.17135249999955704,
+    "before": {
+      "relative_s": -0.24998360000063258,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.6187595999999758,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.015308500000173808,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6048097000002599,
+        "record_s": 1.6348204999994778,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 306.216845500001,
+    "elapsed_s": 0.6538667999993777,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 4173824.0,
+      "faults": 120.0,
+      "ctx_switches": 15.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.11026379999930214,
+    "before": {
+      "relative_s": -0.17152080000050773,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.9483610999996017,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.09213920000001963,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6580512000000454,
+        "record_s": 0.961280399998941,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 307.7401879000008,
+    "elapsed_s": 0.756919100000232,
+    "samples": 8,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.296875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 27635124.0,
+      "faults": 120.0,
+      "ctx_switches": 37.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.10909750000064378,
+    "before": {
+      "relative_s": -0.04524459999993269,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.990993499999604,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.6322639999998501,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.7611360999999306,
+        "record_s": 1.4208187999993243,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 313.7304616000001,
+    "elapsed_s": 1.3022909999999683,
+    "samples": 13,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.75,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 2870728.0,
+      "faults": 139.0,
+      "ctx_switches": 35.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.10972679999940738,
+    "before": {
+      "relative_s": -0.06321749999915482,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.3653568999998242,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.20224360000065644,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.8366743000005954,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.5471003000002383,
+        "record_s": 1.316298600000664,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 316.008468,
+    "elapsed_s": 2.279758100001345,
+    "samples": 22,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.703125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 1791172.0,
+      "faults": 264.0,
+      "ctx_switches": 52.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.11095520000162651,
+    "before": {
+      "relative_s": -0.4024327999995876,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 3.0687746000003244,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.14029240000127174,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.9766033000014431,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.7632435000014084,
+        "record_s": 3.0078451999997924,
+        "captured_inside": false
+      },
+      {
+        "request_s": 2.3945429000013974,
+        "record_s": 3.007746400000542,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air10",
+    "kind": "low",
+    "profile": "audit-mapped-orthogonal,probe,+stock,+refine,+compact,+balance",
+    "process_offset_s": 315.46493740000005,
+    "elapsed_s": 3.2555136999999377,
+    "samples": 30,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 1.21875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 4950423.0,
+      "faults": 294.0,
+      "ctx_switches": 79.0
+    },
+    "rss_bytes": 225099776.0,
+    "private_bytes": 508669952.0,
+    "max_gap_s": 0.2174536000002263,
+    "before": {
+      "relative_s": -0.11135929999909422,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 3.6123052000002644,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.14109780000035244,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.6838230000012118,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.5201339000013832,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 1.3067741000013484,
+        "record_s": 3.5513757999997324,
+        "captured_inside": false
+      },
+      {
+        "request_s": 2.9380735000013374,
+        "record_s": 3.551277000000482,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-curved9",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe",
+    "process_offset_s": 185.9007718999983,
+    "elapsed_s": 0.6536281000007875,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.25,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "faults": 116.0,
+      "ctx_switches": 15.0
+    },
+    "rss_bytes": 214065152.0,
+    "private_bytes": 503287808.0,
+    "max_gap_s": 0.110244600000442,
+    "before": {
+      "relative_s": -0.27972309999859135,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.91882170000099,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.04631430000154069,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6862493000007817,
+        "record_s": 1.8302966999999626,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-curved9",
+    "kind": "flat",
+    "profile": "audit-mapped-orthogonal,probe",
+    "process_offset_s": 186.69410959999914,
+    "elapsed_s": 0.6512667000006331,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.84375,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "faults": 124.0,
+      "ctx_switches": 14.0
+    },
+    "rss_bytes": 214065152.0,
+    "private_bytes": 503287808.0,
+    "max_gap_s": 0.10948629999984405,
+    "before": {
+      "relative_s": -0.747023399999307,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.9330298000004404,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.12548400000014226,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": []
+  },
+  {
+    "run": "audit-mapped-extra-curved9",
+    "kind": "low",
+    "profile": "audit-mapped-orthogonal,probe",
+    "process_offset_s": 185.9007718999983,
+    "elapsed_s": 1.4446044000014808,
+    "samples": 14,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 1.3125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 33559746.0,
+      "faults": 240.0,
+      "ctx_switches": 74.0
+    },
+    "rss_bytes": 214065152.0,
+    "private_bytes": 503287808.0,
+    "max_gap_s": 0.13970960000006016,
+    "before": {
+      "relative_s": -0.27972309999859135,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.7263675000012881,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.04631430000154069,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.91882170000099,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6862493000007817,
+        "record_s": 1.8302966999999626,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9w128",
+    "kind": "flat",
+    "profile": "audit-mapped-stock,refine,compact,balance,orthogonal,probe",
+    "process_offset_s": 7.93374440000116,
+    "elapsed_s": 0.6563205999991624,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.140625,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 3575808.0,
+      "faults": 101.0,
+      "ctx_switches": 16.0
+    },
+    "rss_bytes": 148811776.0,
+    "private_bytes": 326987776.0,
+    "max_gap_s": 0.11066489999939222,
+    "before": {
+      "relative_s": -0.06257370000093943,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.9377439999989292,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.18747149999944668,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6781998000005842,
+        "record_s": 1.8872228000000177,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-extra-air9w128",
+    "kind": "flat",
+    "profile": "audit-mapped-stock,refine,compact,balance,orthogonal,probe",
+    "process_offset_s": 8.715675700001157,
+    "elapsed_s": 0.7631127000004199,
+    "samples": 8,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.53125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 4608000.0,
+      "faults": 131.0,
+      "ctx_switches": 27.0
+    },
+    "rss_bytes": 148811776.0,
+    "private_bytes": 326987776.0,
+    "max_gap_s": 0.1102061000001413,
+    "before": {
+      "relative_s": -0.5944598000005499,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.1069800000004761,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.15581269999893266,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": []
+  },
+  {
+    "run": "audit-mapped-extra-air9w128",
+    "kind": "low",
+    "profile": "audit-mapped-stock,refine,compact,balance,orthogonal,probe",
+    "process_offset_s": 7.93374440000116,
+    "elapsed_s": 1.6542372000003525,
+    "samples": 16,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 0.8125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 16043470.0,
+      "faults": 232.0,
+      "ctx_switches": 58.0
+    },
+    "rss_bytes": 148811776.0,
+    "private_bytes": 326987776.0,
+    "max_gap_s": 0.12561070000083419,
+    "before": {
+      "relative_s": -0.06257370000093943,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.8889113000004727,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.18747149999944668,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.9377439999989292,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6781998000005842,
+        "record_s": 1.8872228000000177,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "wait-ready",
+    "kind": "flat",
+    "profile": "monitor",
+    "process_offset_s": 1.0749380000015663,
+    "elapsed_s": 4.462833099998534,
+    "samples": 42,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 4.46875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 20920.0,
+      "faults": 4281.0,
+      "ctx_switches": 22.0
+    },
+    "rss_bytes": 57536512.0,
+    "private_bytes": 243019776.0,
+    "max_gap_s": 0.11093110000001616,
+    "before": null,
+    "after": null,
+    "within": [
+      {
+        "relative_s": 0.2525294999977632,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5155217999999877,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.7795028999971692,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.042464399997698,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.3060283999984676,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.5688085000001593,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.832913099999132,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.097564699997747,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.362673299998278,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.6235660999991524,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 2.8882373999986157,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.152728400000342,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.418268800000078,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.6822046999986924,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.9354975999995077,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 4.199100999998336,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      },
+      {
+        "relative_s": 4.462796499999968,
+        "stage": [],
+        "position": "intentional wait",
+        "stacks": [
+          [
+            "worker.py:main:85",
+            "worker.py:<module>:156"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6635311999998521,
+        "record_s": 0.8980833999994502,
+        "captured_inside": true
+      },
+      {
+        "request_s": 2.2891963999973086,
+        "record_s": 2.544627199997194,
+        "captured_inside": true
+      },
+      {
+        "request_s": 3.9232603999989806,
+        "record_s": 4.168063999997685,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 140.33402539999952,
+    "elapsed_s": 1.1034298000013223,
+    "samples": 11,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.25,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 3652.0,
+      "faults": 135.0,
+      "ctx_switches": 24.0
+    },
+    "rss_bytes": 8501932032.0,
+    "private_bytes": 546947072.0,
+    "max_gap_s": 0.1238937000016449,
+    "before": {
+      "relative_s": -0.014771999998629326,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.1507782000007865,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.2469202000029327,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.6521293000005244,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.553181900002528,
+        "record_s": 6.374742300002254,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 141.54564350000146,
+    "elapsed_s": 4.687799799998174,
+    "samples": 27,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 2.265625,
+      "private_bytes": 4096.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 23280143.0,
+      "faults": 5979.0,
+      "ctx_switches": 123.0
+    },
+    "rss_bytes": 8501932032.0,
+    "private_bytes": 546947072.0,
+    "max_gap_s": 1.9745121000014478,
+    "before": {
+      "relative_s": -0.06083990000115591,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 4.763437300000078,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 2.348684399999911,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 2.1959231000000727,
+        "record_s": 5.163128600001073,
+        "captured_inside": false
+      },
+      {
+        "request_s": 3.8278012999981,
+        "record_s": 5.1635055000006105,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 172.1317952999998,
+    "elapsed_s": 0.8712828000025183,
+    "samples": 9,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.609375,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 1343.0,
+      "faults": 30.0,
+      "ctx_switches": 44.0
+    },
+    "rss_bytes": 8501932032.0,
+    "private_bytes": 546951168.0,
+    "max_gap_s": 0.11001019999821438,
+    "before": {
+      "relative_s": -0.1858388999971794,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.8872818000018015,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.07777440000063507,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.5502792000006593,
+        "record_s": 0.7240320000018983,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air8",
+    "kind": "low",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 140.22621830000207,
+    "elapsed_s": 6.007224999997561,
+    "samples": 39,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 2.625,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 46560643.0,
+      "faults": 12014.0,
+      "ctx_switches": 165.0
+    },
+    "rss_bytes": 8501932032.0,
+    "private_bytes": 546951168.0,
+    "max_gap_s": 1.9745121000014478,
+    "before": {
+      "relative_s": -0.16881719999946654,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 6.0828624999994645,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.09303509999881499,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.354727300000377,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.7599363999979687,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.2585852999982308,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 3.6681095999992976,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6609889999999723,
+        "record_s": 6.482549399999698,
+        "captured_inside": false
+      },
+      {
+        "request_s": 3.5153482999994594,
+        "record_s": 6.48255380000046,
+        "captured_inside": false
+      },
+      {
+        "request_s": 5.147226499997487,
+        "record_s": 6.482930699999997,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "capture-air9-twice-refine",
+    "kind": "low",
+    "profile": "capture",
+    "process_offset_s": 72.13682659999904,
+    "elapsed_s": 0.6593375000011292,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.015625,
+      "host_busy_seconds": 0.1875,
+      "private_bytes": 4108288.0,
+      "wset_bytes": 205639680.0,
+      "read_bytes": 0.0,
+      "write_bytes": 4623.0,
+      "faults": 53437.0,
+      "ctx_switches": 4114.0
+    },
+    "rss_bytes": 1673236480.0,
+    "private_bytes": 2094133248.0,
+    "max_gap_s": 0.11095990000103484,
+    "before": {
+      "relative_s": -0.2190639000000374,
+      "stage": [
+        "rhs_compression"
+      ],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "hmatrix.py:sample_residual:1865",
+          "hmatrix_factor.py:sampled_errors:262",
+          "hmatrix_factor.py:reconstruction_errors:284",
+          "experiment.py:check:118",
+          "candidates.py:repair:58",
+          "<pinned GHOST sweep research>:solve:173",
+          "options.py:call:650",
+          "metrics.py:measured:231",
+          "candidates.py:dispatch:365",
+          "experiment.py:call:86"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.800923500002682,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "hmatrix_factor.py:sampled_errors:264",
+          "hh_metric.py:capture:58",
+          "geometry.py:capture:316",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.046864100000675535,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:array_equal:2601",
+            "hh_metric.py:capture:52",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.29728679999971064,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:array_equal:2601",
+            "hh_metric.py:capture:52",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5495571000028576,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "hh_metric.py:capture:53",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:224"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.66895790000126,
+        "record_s": 0.8381824999996752,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "capture-air10-twice-refine",
+    "kind": "low",
+    "profile": "capture",
+    "process_offset_s": 79.10531730000002,
+    "elapsed_s": 0.9946202000028279,
+    "samples": 10,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 1.09375,
+      "private_bytes": 0.0,
+      "wset_bytes": 134414336.0,
+      "read_bytes": 0.0,
+      "write_bytes": 7217.0,
+      "faults": 33148.0,
+      "ctx_switches": 2783.0
+    },
+    "rss_bytes": 1811124224.0,
+    "private_bytes": 2221891584.0,
+    "max_gap_s": 0.12466800000038347,
+    "before": {
+      "relative_s": -0.18837139999959618,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "_npyio_impl.py:load:461",
+          "hh_metric.py:capture:25",
+          "geometry.py:capture:316",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.101909600001818,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "hh_metric.py:capture:53",
+          "geometry.py:capture:316",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.0640017000005173,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:array_equal:2601",
+            "hh_metric.py:capture:52",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.3143524000006437,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:array_equal:2601",
+            "hh_metric.py:capture:52",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5770603000019037,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "numeric.py:array_equal:2601",
+            "hh_metric.py:capture:52",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.8395762000000104,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "hh_metric.py:capture:53",
+            "geometry.py:capture:316",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:224"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.5569722000000183,
+        "record_s": 0.8607059000023582,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "flat",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 9.983959400000458,
+    "elapsed_s": 0.9787356999986514,
+    "samples": 10,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.75,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "faults": 130.0,
+      "ctx_switches": 23.0
+    },
+    "rss_bytes": 149155840.0,
+    "private_bytes": 327450624.0,
+    "max_gap_s": 0.11029520000010962,
+    "before": {
+      "relative_s": -0.15430290000222158,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.7556421999979648,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "mapped.py:zeros:59",
+          "scatter.py:_prepare_system:315",
+          "scatter.py:assemble_multi:283",
+          "regions.py:assemble_system:470",
+          "solver.py:_solve_multi_region_indirect:2213",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231",
+          "metrics.py:measured:246"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.10904459999801475,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "mapped.py:zeros:59",
+            "scatter.py:_prepare_system:315",
+            "scatter.py:assemble_multi:283",
+            "regions.py:assemble_system:470",
+            "solver.py:_solve_multi_region_indirect:2213",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231",
+            "metrics.py:measured:246"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6618474999995669,
+        "record_s": 1.6096446000010474,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "flat",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 187.47955999999976,
+    "elapsed_s": 0.7609865999984322,
+    "samples": 8,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.46875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 26232714.0,
+      "faults": 6627.0,
+      "ctx_switches": 67.0
+    },
+    "rss_bytes": 10745188352.0,
+    "private_bytes": 559325184.0,
+    "max_gap_s": 0.11117920000106096,
+    "before": {
+      "relative_s": -0.09406119999766815,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.9454152999969665,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.15825480000057723,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.4187175999977626,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.6837132000000565,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": []
+  },
+  {
+    "run": "audit-mapped-repeat-air9w128",
+    "kind": "low",
+    "profile": "audit-mapped-twice-refine",
+    "process_offset_s": 186.93297639999946,
+    "elapsed_s": 1.307570199998736,
+    "samples": 13,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 0.671875,
+      "private_bytes": -26288128.0,
+      "wset_bytes": -25780224.0,
+      "read_bytes": 0.0,
+      "write_bytes": 52462067.0,
+      "faults": 13289.0,
+      "ctx_switches": 141.0
+    },
+    "rss_bytes": 10770968576.0,
+    "private_bytes": 585613312.0,
+    "max_gap_s": 0.11117920000106096,
+    "before": {
+      "relative_s": -0.06304549999913434,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.4919988999972702,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.18734150000091176,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.45252240000263555,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.7048384000008809,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.9653011999980663,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.2302968000003602,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.4414646000004723,
+        "record_s": 2.3222042999987025,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-rows-slabs4",
+    "kind": "flat",
+    "profile": "audit-+direct",
+    "process_offset_s": 5.333370299995295,
+    "elapsed_s": 0.6657619000034174,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.75,
+      "private_bytes": 1417216.0,
+      "wset_bytes": 30687232.0,
+      "read_bytes": 16384.0,
+      "write_bytes": 3234.0,
+      "faults": 7533.0,
+      "ctx_switches": 48.0
+    },
+    "rss_bytes": 1093439488.0,
+    "private_bytes": 1414029312.0,
+    "max_gap_s": 0.12339950000023236,
+    "before": {
+      "relative_s": -0.06285349999961909,
+      "stage": [],
+      "position": 1.0,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "_npyio_impl.py:load:454",
+          "geometry.py:read:84",
+          "geometry.py:__call__:134",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.7266468000016175,
+      "stage": [],
+      "position": 1.0,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "geometry.py:__call__:139",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224",
+          "metrics.py:measured:241"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.20372280000447063,
+        "stage": [],
+        "position": 1.0,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "utils.py:func_assert_same_pos:781",
+            "utils.py:assert_array_compare:847",
+            "utils.py:assert_allclose:1768",
+            "geometry.py:__call__:137",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.46419650000461843,
+        "stage": [],
+        "position": 1.0,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "utils.py:func_assert_same_pos:781",
+            "utils.py:assert_array_compare:847",
+            "utils.py:assert_allclose:1768",
+            "geometry.py:__call__:137",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.5530868000059854,
+        "record_s": 1.6682053000040469,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-rows-slabs4",
+    "kind": "low",
+    "profile": "audit-+direct",
+    "process_offset_s": 5.224947499998962,
+    "elapsed_s": 0.7741846999997506,
+    "samples": 8,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 0.8125,
+      "private_bytes": -15888384.0,
+      "wset_bytes": 12730368.0,
+      "read_bytes": 32768.0,
+      "write_bytes": 4773.0,
+      "faults": 35319.0,
+      "ctx_switches": 60.0
+    },
+    "rss_bytes": 1111396352.0,
+    "private_bytes": 1431334912.0,
+    "max_gap_s": 0.12339950000023236,
+    "before": {
+      "relative_s": -0.2201818000030471,
+      "stage": [
+        "rhs_compression",
+        "linear_solve",
+        "rhs_solve"
+      ],
+      "position": 1.0,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "_decomp_lu.py:_lu_solve:210",
+          "_util.py:wrapper:1181",
+          "_decomp_lu.py:lu_solve:188",
+          "dense.py:_solve_lu:175",
+          "metrics.py:measured:231",
+          "dense.py:_apply_inverse:361",
+          "dense.py:_solve_columns:411",
+          "dense.py:solve:407",
+          "metrics.py:measured:231",
+          "dense.py:call:38"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.8350695999979507,
+      "stage": [],
+      "position": 1.0,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "geometry.py:__call__:139",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:224",
+          "metrics.py:measured:241"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.04556929999671411,
+        "stage": [],
+        "position": 1.0,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "_npyio_impl.py:load:454",
+            "geometry.py:read:84",
+            "geometry.py:__call__:134",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.3121456000008038,
+        "stage": [],
+        "position": 1.0,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "utils.py:func_assert_same_pos:781",
+            "utils.py:assert_array_compare:847",
+            "utils.py:assert_allclose:1768",
+            "geometry.py:__call__:137",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5726193000009516,
+        "stage": [],
+        "position": 1.0,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "utils.py:func_assert_same_pos:781",
+            "utils.py:assert_array_compare:847",
+            "utils.py:assert_allclose:1768",
+            "geometry.py:__call__:137",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6615096000023186,
+        "record_s": 1.77662810000038,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-mask,unit,discard,screen,precheck,direct",
+    "process_offset_s": 175.3472735999967,
+    "elapsed_s": 0.7619724000032875,
+    "samples": 8,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.46875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 46557055.0,
+      "faults": 11630.0,
+      "ctx_switches": 70.0
+    },
+    "rss_bytes": 8501727232.0,
+    "private_bytes": 546979840.0,
+    "max_gap_s": 0.11002860000007786,
+    "before": {
+      "relative_s": -0.139754299998458,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.9194872000007308,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.12369820000458276,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.3892764999982319,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.6538695999988704,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6588820000033593,
+        "record_s": 0.8199281999986852,
+        "captured_inside": false
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "flat",
+    "profile": "audit-mapped-mask,unit,discard,screen,precheck,direct",
+    "process_offset_s": 176.2187358999945,
+    "elapsed_s": 0.8693556000071112,
+    "samples": 9,
+    "delta": {
+      "cpu_seconds": 0.0,
+      "host_busy_seconds": 0.125,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 46557375.0,
+      "faults": 11596.0,
+      "ctx_switches": 78.0
+    },
+    "rss_bytes": 8501727232.0,
+    "private_bytes": 546979840.0,
+    "max_gap_s": 0.11110350000672042,
+    "before": {
+      "relative_s": -0.2175926999989315,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.101819000003161,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.048024900002928916,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.3119652000023052,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5746603000006871,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.8393106000003172,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": []
+  },
+  {
+    "run": "audit-mapped-coverage-air8",
+    "kind": "low",
+    "profile": "audit-mapped-mask,unit,discard,screen,precheck,direct",
+    "process_offset_s": 175.1296269000013,
+    "elapsed_s": 1.9584646000002977,
+    "samples": 19,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 0.875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 116391293.0,
+      "faults": 28920.0,
+      "ctx_switches": 195.0
+    },
+    "rss_bytes": 8501727232.0,
+    "private_bytes": 546979840.0,
+    "max_gap_s": 0.11110350000672042,
+    "before": {
+      "relative_s": -0.17319880000286503,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 2.1909279999963474,
+      "stage": [],
+      "position": 8,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.07789239999692654,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.3413448999999673,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.6069231999936164,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.871516299994255,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.1371338999961154,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.4010741999954917,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.6637692999938736,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 1.9284195999935037,
+        "stage": [],
+        "position": 8,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.8765286999987438,
+        "record_s": 1.0375748999940697,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air9",
+    "kind": "low",
+    "profile": "audit-mapped-mask,unit,discard,screen,precheck,direct",
+    "process_offset_s": 37.304673799997545,
+    "elapsed_s": 0.9728255000009085,
+    "samples": 10,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 2.21875,
+      "private_bytes": 0.0,
+      "wset_bytes": 0.0,
+      "read_bytes": 0.0,
+      "write_bytes": 52457291.0,
+      "faults": 12966.0,
+      "ctx_switches": 160.0
+    },
+    "rss_bytes": 10684755968.0,
+    "private_bytes": 488353792.0,
+    "max_gap_s": 0.10972179999953369,
+    "before": {
+      "relative_s": -0.15422989999933634,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "residual_spool.py:__init__:59",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 1.003425499999139,
+      "stage": [],
+      "position": 9,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:_spool_io:33",
+          "residual_spool.py:__init__:61",
+          "dense.py:_factor_double:223",
+          "dense.py:__init__:130",
+          "fields.py:_solve_fields:57",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.2782251000026008,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.7424141000010422,
+        "stage": [],
+        "position": 9,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "tempfile.py:func_wrapper:554",
+            "residual_spool.py:_spool_io:33",
+            "residual_spool.py:__init__:61",
+            "dense.py:_factor_double:223",
+            "dense.py:__init__:130",
+            "fields.py:_solve_fields:57",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6543202000029851,
+        "record_s": 0.8360452999986592,
+        "captured_inside": true
+      }
+    ]
+  },
+  {
+    "run": "audit-mapped-coverage-air10",
+    "kind": "low",
+    "profile": "audit-mapped-mask,unit,discard,screen,precheck,direct",
+    "process_offset_s": 278.8383699000042,
+    "elapsed_s": 0.6503688999946462,
+    "samples": 7,
+    "delta": {
+      "cpu_seconds": 0.03125,
+      "host_busy_seconds": 0.375,
+      "private_bytes": 0.0,
+      "wset_bytes": 4521984.0,
+      "read_bytes": 1192429568.0,
+      "write_bytes": 3784.0,
+      "faults": 1237.0,
+      "ctx_switches": 709.0
+    },
+    "rss_bytes": 13595664384.0,
+    "private_bytes": 717680640.0,
+    "max_gap_s": 0.10923339999862947,
+    "before": {
+      "relative_s": -4.720000288216397e-05,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "residual_spool.py:__matmul__:112",
+          "geometry.py:__call__:141",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115",
+          "cpu.py:call:231"
+        ]
+      ]
+    },
+    "after": {
+      "relative_s": 0.7891231999965385,
+      "stage": [],
+      "position": 10,
+      "stacks": [
+        [
+          "threading.py:wait:363",
+          "threading.py:wait:660",
+          "metrics.py:poll:118",
+          "threading.py:run:995",
+          "threading.py:_bootstrap_inner:1044",
+          "threading.py:_bootstrap:1015"
+        ],
+        [
+          "tempfile.py:func_wrapper:554",
+          "residual_spool.py:__matmul__:108",
+          "geometry.py:__call__:141",
+          "experiment.py:call:93",
+          "fields.py:_solve_fields:105",
+          "fields.py:solve_fields:10",
+          "solver.py:_solve_fields:1871",
+          "solver.py:_solve_multi_region_indirect:2223",
+          "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+          "failure.py:invoke:115"
+        ]
+      ]
+    },
+    "within": [
+      {
+        "relative_s": 0.2620900999972946,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "residual_spool.py:__matmul__:112",
+            "geometry.py:__call__:141",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231"
+          ]
+        ]
+      },
+      {
+        "relative_s": 0.5265044999978272,
+        "stage": [],
+        "position": 10,
+        "stacks": [
+          [
+            "threading.py:wait:363",
+            "threading.py:wait:660",
+            "metrics.py:poll:118",
+            "threading.py:run:995",
+            "threading.py:_bootstrap_inner:1044",
+            "threading.py:_bootstrap:1015"
+          ],
+          [
+            "residual_spool.py:__matmul__:112",
+            "geometry.py:__call__:141",
+            "experiment.py:call:93",
+            "fields.py:_solve_fields:105",
+            "fields.py:solve_fields:10",
+            "solver.py:_solve_fields:1871",
+            "solver.py:_solve_multi_region_indirect:2223",
+            "solver.py:solve_monostatic_rcs_2d_single_polarization:2816",
+            "failure.py:invoke:115",
+            "cpu.py:call:231"
+          ]
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "request_s": 0.6640438999966136,
+        "record_s": 1.1219687999982852,
+        "captured_inside": false
+      }
+    ]
+  }
+]

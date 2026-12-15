@@ -1,0 +1,19 @@
+[
+  {
+    "utc": "2026-12-15T09:16:57.8342656+00:00",
+    "processor": {
+      "PercentofMaximumFrequency": 77,
+      "PercentProcessorPerformance": 99,
+      "PercentProcessorTime": 15,
+      "PercentPrivilegedTime": 4,
+      "ProcessorFrequency": 4700,
+      "PercentProcessorUtility": 17,
+      "PercentPerformanceLimit": 100,
+      "PerformanceLimitFlags": 0
+    },
+    "scheduler": {
+      "ProcessorQueueLength": 0,
+      "ContextSwitchesPersec": 33435
+    }
+  }
+]

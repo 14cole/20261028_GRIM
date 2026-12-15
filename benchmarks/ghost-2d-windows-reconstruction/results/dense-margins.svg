@@ -1,0 +1,269 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1010" viewBox="0 0 1120 1010" role="img" aria-labelledby="title desc">
+<title id="title">Independent same-mesh comparisons on Windows</title>
+<desc id="desc">Each row shows the larger residual and the larger field discrepancy as fractions of their respective limits. Values above one fail. See dense_summary.csv for all individual numbers.</desc>
+<rect width="100%" height="100%" fill="#fcfcfb"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="30.00" y="36.00" font-size="25" font-weight="700" fill="#10283a" text-anchor="start">Independent checks against dense LU</text>
+<text x="30.00" y="63.00" font-size="16" font-weight="400" fill="#536b7e" text-anchor="start">Worst discrepancy divided by its acceptance limit. A result above 1 fails that check.</text>
+<circle cx="38.00" cy="91.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<text x="53.00" y="96.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">PR #63</text>
+<circle cx="154.00" cy="91.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="169.00" y="96.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Exact-support QR</text>
+<text x="1055.00" y="96.00" font-size="14" font-weight="400" fill="#536b7e" text-anchor="end">Values at right follow the same order</text>
+<text x="211.00" y="129.00" font-size="17" font-weight="650" fill="#10283a" text-anchor="start">Physical or equilibrated residual</text>
+<rect x="429.25" y="166" width="72.75" height="781" fill="#fcece5"/>
+<text x="211.00" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.001</text>
+<path d="M211.00 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="283.75" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.01</text>
+<path d="M283.75 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="356.50" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.1</text>
+<path d="M356.50 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="429.25" y="154.00" font-size="13" font-weight="600" fill="#b33221" text-anchor="middle">1</text>
+<path d="M429.25 166V947" stroke="#b33221" stroke-width="1.5"/>
+<text x="502.00" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">10</text>
+<path d="M502.00 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="676.00" y="129.00" font-size="17" font-weight="650" fill="#10283a" text-anchor="start">VV or HH complex field</text>
+<rect x="894.25" y="166" width="72.75" height="781" fill="#fcece5"/>
+<text x="676.00" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.001</text>
+<path d="M676.00 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="748.75" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.01</text>
+<path d="M748.75 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="821.50" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">0.1</text>
+<path d="M821.50 166V947" stroke="#d0dce3" stroke-width="1"/>
+<text x="894.25" y="154.00" font-size="13" font-weight="600" fill="#b33221" text-anchor="middle">1</text>
+<path d="M894.25 166V947" stroke="#b33221" stroke-width="1.5"/>
+<text x="967.00" y="154.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="middle">10</text>
+<path d="M967.00 166V947" stroke="#d0dce3" stroke-width="1"/>
+<rect x="24" y="167" width="1072" height="24" fill="#e7eef2"/>
+<text x="34.00" y="184.00" font-size="15" font-weight="650" fill="#10283a" text-anchor="start">Stock airfoil</text>
+<text x="34.00" y="213.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">1 GHz</text>
+<path d="M374.4 208H358.7" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="374.35" cy="208.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="358.73" cy="208.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="213.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.176 / 0.107</text>
+<path d="M769.5 208H769.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="769.45" cy="208.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="769.44" cy="208.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="213.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0193 / 0.0193</text>
+<text x="34.00" y="240.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">2 GHz</text>
+<path d="M361.5 235H342.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="361.47" cy="235.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="341.99" cy="235.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="240.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.117 / 0.0632</text>
+<path d="M742.3 235H742.3" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="742.34" cy="235.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="742.34" cy="235.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="240.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.00816 / 0.00816</text>
+<text x="34.00" y="267.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">3 GHz</text>
+<path d="M367.5 262H367.5" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="367.52" cy="262.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="367.52" cy="262.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="267.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.142 / 0.142</text>
+<path d="M780.4 262H780.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="780.43" cy="262.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="780.44" cy="262.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="267.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0273 / 0.0273</text>
+<text x="34.00" y="294.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">4 GHz</text>
+<path d="M365.9 289H341.8" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="365.88" cy="289.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="341.76" cy="289.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="294.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.135 / 0.0627</text>
+<path d="M772.8 289H766.2" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="772.77" cy="289.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="766.19" cy="289.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="294.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0214 / 0.0174</text>
+<text x="34.00" y="321.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">5 GHz</text>
+<path d="M369.2 316H359.6" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="369.17" cy="316.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="359.63" cy="316.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="321.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.149 / 0.11</text>
+<path d="M791.2 316H789.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="791.23" cy="316.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="789.91" cy="316.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="321.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0384 / 0.0368</text>
+<text x="34.00" y="348.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">6 GHz</text>
+<path d="M377.9 343H355.3" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="377.90" cy="343.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="355.29" cy="343.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="348.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.197 / 0.0962</text>
+<path d="M794.9 343H788.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="794.88" cy="343.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="788.04" cy="343.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="348.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0431 / 0.0347</text>
+<text x="34.00" y="375.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">7 GHz</text>
+<path d="M377.8 370H366.6" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="377.83" cy="370.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="366.63" cy="370.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="375.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.196 / 0.138</text>
+<path d="M796.0 370H771.3" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="795.97" cy="370.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="771.27" cy="370.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="375.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0446 / 0.0204</text>
+<text x="34.00" y="402.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">8 GHz</text>
+<path d="M355.5 397H355.5" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="355.46" cy="397.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="355.46" cy="397.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="402.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0968 / 0.0968</text>
+<path d="M777.4 397H777.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="777.44" cy="397.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="777.44" cy="397.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="402.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0248 / 0.0248</text>
+<text x="34.00" y="429.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">9 GHz</text>
+<path d="M358.0 424H361.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="358.00" cy="424.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="360.96" cy="424.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="429.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.105 / 0.115</text>
+<path d="M777.1 424H777.1" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="777.07" cy="424.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="777.07" cy="424.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="429.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0245 / 0.0245</text>
+<text x="34.00" y="456.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">10 GHz</text>
+<path d="M385.0 451H385.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="385.02" cy="451.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="385.02" cy="451.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="456.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.247 / 0.247</text>
+<path d="M781.4 451H781.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="781.38" cy="451.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="781.38" cy="451.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="456.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0281 / 0.0281</text>
+<rect x="24" y="473" width="1072" height="24" fill="#e7eef2"/>
+<text x="34.00" y="490.00" font-size="15" font-weight="650" fill="#10283a" text-anchor="start">Other meshes and materials</text>
+<text x="34.00" y="519.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Cambered foil</text>
+<path d="M394.3 514H369.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="394.28" cy="514.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="369.36" cy="514.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="519.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.331 / 0.15</text>
+<path d="M781.4 514H744.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="781.44" cy="514.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="743.95" cy="514.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="519.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0281 / 0.00859</text>
+<text x="34.00" y="546.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Magnetic dielectric</text>
+<path d="M350.0 541H350.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="350.00" cy="541.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="350.00" cy="541.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="546.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0814 / 0.0814</text>
+<path d="M763.7 541H763.7" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="763.72" cy="541.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="763.72" cy="541.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="546.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0161 / 0.0161</text>
+<text x="34.00" y="573.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Coated PEC</text>
+<path d="M440.9 568H434.7" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="440.86" cy="568.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="434.71" cy="568.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="573.00" font-size="13" font-weight="650" fill="#b33221" text-anchor="start">1.44 / 1.19</text>
+<path d="M812.1 568H774.2" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="812.12" cy="568.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="774.21" cy="568.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="573.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0743 / 0.0224</text>
+<text x="34.00" y="600.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">60 µm bridge</text>
+<path d="M378.0 595H378.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="377.97" cy="595.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="377.97" cy="595.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="600.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.197 / 0.197</text>
+<path d="M872.9 595H872.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="872.85" cy="595.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="872.85" cy="595.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="600.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.508 / 0.508</text>
+<text x="34.00" y="627.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Rotated bridge</text>
+<path d="M408.2 622H408.2" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="408.24" cy="622.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="408.24" cy="622.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="627.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.514 / 0.514</text>
+<path d="M912.7 622H912.7" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="912.71" cy="622.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="912.71" cy="622.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="627.00" font-size="13" font-weight="650" fill="#b33221" text-anchor="start">1.79 / 1.79</text>
+<text x="34.00" y="654.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">P3 mixed sheet</text>
+<path d="M399.2 649H399.2" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="399.16" cy="649.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="399.16" cy="649.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="654.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.386 / 0.386</text>
+<path d="M874.0 649H874.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="874.05" cy="649.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="874.05" cy="649.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="654.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.528 / 0.528</text>
+<text x="34.00" y="681.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Four slabs</text>
+<path d="M369.6 676H369.6" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="369.59" cy="676.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="369.59" cy="676.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="681.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.151 / 0.151</text>
+<path d="M885.3 676H885.3" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="885.31" cy="676.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="885.31" cy="676.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="681.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.753 / 0.753</text>
+<text x="34.00" y="708.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">80 µm gap</text>
+<path d="M410.6 703H410.6" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="410.61" cy="703.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="410.61" cy="703.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="708.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.554 / 0.554</text>
+<path d="M871.1 703H871.1" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="871.13" cy="703.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="871.13" cy="703.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="708.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.481 / 0.481</text>
+<text x="34.00" y="735.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Asymmetric PEC</text>
+<path d="M385.4 730H385.4" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="385.44" cy="730.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="385.44" cy="730.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="735.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.25 / 0.25</text>
+<path d="M716.9 730H716.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="716.90" cy="730.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="716.90" cy="730.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="735.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.00365 / 0.00365</text>
+<text x="34.00" y="762.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">600 µm bodies</text>
+<path d="M442.9 757H442.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="442.85" cy="757.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="442.85" cy="757.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="762.00" font-size="13" font-weight="650" fill="#b33221" text-anchor="start">1.54 / 1.54</text>
+<path d="M833.8 757H833.8" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="833.84" cy="757.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="833.84" cy="757.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="762.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.148 / 0.148</text>
+<text x="34.00" y="789.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">100 mm bodies</text>
+<path d="M445.2 784H445.2" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="445.18" cy="784.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="445.18" cy="784.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="789.00" font-size="13" font-weight="650" fill="#b33221" text-anchor="start">1.66 / 1.66</text>
+<path d="M814.9 784H814.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="814.94" cy="784.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="814.94" cy="784.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="789.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0813 / 0.0813</text>
+<text x="34.00" y="816.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">600 µm bridge</text>
+<path d="M360.0 811H360.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="360.04" cy="811.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="360.04" cy="811.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="816.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.112 / 0.112</text>
+<path d="M861.9 811H861.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="861.88" cy="811.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="861.88" cy="811.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="816.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.359 / 0.359</text>
+<rect x="24" y="833" width="1072" height="24" fill="#e7eef2"/>
+<text x="34.00" y="850.00" font-size="15" font-weight="650" fill="#10283a" text-anchor="start">9 GHz stress cases</text>
+<text x="34.00" y="879.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">Cambered foil</text>
+<path d="M356.7 874H358.1" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="356.70" cy="874.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="358.06" cy="874.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="879.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.101 / 0.105</text>
+<path d="M773.5 874H773.5" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="773.54" cy="874.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="773.54" cy="874.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="879.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0219 / 0.0219</text>
+<text x="34.00" y="906.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">128-column cap</text>
+<path d="M358.0 901H364.0" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="358.00" cy="901.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="363.98" cy="901.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="906.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.105 / 0.127</text>
+<path d="M777.1 901H777.1" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="777.06" cy="901.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="777.07" cy="901.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="906.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0245 / 0.0245</text>
+<text x="34.00" y="933.00" font-size="15" font-weight="400" fill="#10283a" text-anchor="start">192-column cap</text>
+<path d="M358.0 928H361.9" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="358.00" cy="928.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="361.86" cy="928.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="523.00" y="933.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.105 / 0.118</text>
+<path d="M777.1 928H777.1" stroke="#8ca9b5" stroke-width="1.8"/>
+<circle cx="777.08" cy="928.00" r="5.5" fill="white" stroke="#10283a" stroke-width="1.7"/>
+<circle cx="777.08" cy="928.00" r="3.6" fill="#007c70" stroke="white" stroke-width=".5"/>
+<text x="988.00" y="933.00" font-size="13" font-weight="400" fill="#536b7e" text-anchor="start">0.0245 / 0.0245</text>
+<text x="30.00" y="988.00" font-size="14" font-weight="400" fill="#536b7e" text-anchor="start">Log scales. Limits are 1e−12 for both residuals and 1e−10 for each peak-normalized complex field. Values are rounded.</text>
+</g></svg>

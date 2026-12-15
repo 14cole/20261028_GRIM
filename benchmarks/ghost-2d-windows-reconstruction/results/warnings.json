@@ -1,0 +1,5 @@
+{
+  "Geometry contains 4 high-degree node(s) (>2 connected primitives).": 867,
+  "Geometry contains 2 high-degree node(s) (>2 connected primitives).": 159,
+  "TE/VV mesh certification is junction-limited at a sheet endpoint on a dielectric body. The local singularity can leave a large field error even when two meshes agree. Use a specified mesh and check contact refinement independently.": 41
+}

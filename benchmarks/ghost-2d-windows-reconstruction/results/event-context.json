@@ -1,0 +1,72 @@
+{
+  "begin_utc": "2026-12-15T01:00:35.0000000Z",
+  "end_utc": "2026-12-15T01:01:50.0000000Z",
+  "snapshot_initiated": true,
+  "storage_timeout": true,
+  "timeout_matches_trace_volume": true,
+  "channels": [
+    {
+      "channel": "System",
+      "status": "queried",
+      "event_ids": [
+        25
+      ]
+    },
+    {
+      "channel": "Microsoft-Windows-StorPort/Operational",
+      "status": "unavailable",
+      "event_ids": null
+    },
+    {
+      "channel": "Microsoft-Windows-Storage-ClassPnP/Operational",
+      "status": "queried",
+      "event_ids": []
+    },
+    {
+      "channel": "Microsoft-Windows-Kernel-Processor-Power/Diagnostic",
+      "status": "unavailable",
+      "event_ids": null
+    },
+    {
+      "channel": "Microsoft-Windows-Storage-Storport/Operational",
+      "status": "unavailable",
+      "event_ids": null
+    },
+    {
+      "channel": "Microsoft-Windows-Diagnostics-Performance/Operational",
+      "status": "unavailable",
+      "event_ids": null
+    },
+    {
+      "channel": "Microsoft-Windows-Ntfs/Operational",
+      "status": "queried",
+      "event_ids": [
+        303,
+        300,
+        303,
+        300
+      ]
+    },
+    {
+      "channel": "Microsoft-Windows-DiskDiagnostic/Operational",
+      "status": "queried",
+      "event_ids": []
+    }
+  ],
+  "seven_days_ending_phase1": {
+    "start_utc": "2026-12-08T01:11:29.0000000Z",
+    "end_utc": "2026-12-15T01:11:29.0000000Z",
+    "snapshot_starts": 12,
+    "volsnap_25": 3,
+    "storage_timeouts": 3,
+    "shadow_dismount_records": 38
+  },
+  "phase2": {
+    "start_utc": "2026-12-15T02:15:17.0000000Z",
+    "end_utc": "2026-12-15T19:45:36.5138664Z",
+    "snapshot_starts": 2,
+    "volsnap_25": 0,
+    "storage_timeouts": 0,
+    "shadow_dismount_records": 4
+  }
+}

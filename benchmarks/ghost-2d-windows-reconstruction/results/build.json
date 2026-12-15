@@ -1,0 +1,10 @@
+{
+  "numpy": "2.4.6",
+  "python": "3.13.18",
+  "msvc": "14.44.35207",
+  "source_lf_sha256": "01d7bf7c5eb3343e837342d7601e2d636871c0017aee3114e4a43d04d45d35d3",
+  "binary_sha256": "aaab828848924944f67901fc6191eb98b5e89696284b4b1f8af234ee260dec04",
+  "invalid_sizes_rejected": 5,
+  "owned_allocations_released": 3,
+  "restored_handler": true
+}

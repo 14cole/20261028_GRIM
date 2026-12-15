@@ -1,0 +1,6 @@
+[
+  ["delay-inside-1",  "stock", "8", "lock-inside"],
+  ["delay-outside-1", "stock", "8", "lock-outside"],
+  ["delay-outside-2", "stock", "8", "lock-outside"],
+  ["delay-inside-2",  "stock", "8", "lock-inside"]
+]

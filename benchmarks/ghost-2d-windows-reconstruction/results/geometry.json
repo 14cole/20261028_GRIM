@@ -1,0 +1,1357 @@
+{
+  "air1": {
+    "case": "air1",
+    "frequency": 1,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "bridge60": {
+    "case": "bridge60",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/bridge60.geo",
+    "source_sha256": "902ca60b54633ac599d79bb6a8afeafd60fe9f531435d543e7780da864d16edd",
+    "snapshot_sha256": "31a74378b8392a6abe9c35cf14f621ea693f3930a01f4cd03ff2b45d38c33128",
+    "segment_types": [
+      "3",
+      "3",
+      "1"
+    ],
+    "n_settings": [
+      "216",
+      "216",
+      "36"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": [
+      [
+        "10",
+        "constant",
+        "120",
+        "-35",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "sheet40": {
+    "case": "sheet40",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 3,
+    "source": "scripts/benchmark_geometries/sheet40.geo",
+    "source_sha256": "20ab3f1d2f0450dbd6850ecc6138e1f6e2cc7b44258fc8045b584b1f2d2c02cb",
+    "snapshot_sha256": "393534de7a29c13074993ae12345a4cf960fdff67d030cf0bed19480d2052ae4",
+    "segment_types": [
+      "3",
+      "3",
+      "1"
+    ],
+    "n_settings": [
+      "64",
+      "64",
+      "128"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "40",
+        "0",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": [
+      [
+        "10",
+        "constant",
+        "120",
+        "-35",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "coat": {
+    "case": "coat",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo",
+    "source_sha256": "d21d350f3af183377c5aac7a444cf41cd6d5320def3c52c422be3847541706b2",
+    "snapshot_sha256": "0151bb5aa02b7fdf02024079712a5437e1c70519cc31cf84208b2e6b707a9267",
+    "segment_types": [
+      "3",
+      "4"
+    ],
+    "n_settings": [
+      "120",
+      "120"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "2.8",
+        "-0.06",
+        "1.0",
+        "0.0"
+      ]
+    ],
+    "impedances": []
+  },
+  "foil2": {
+    "case": "foil2",
+    "frequency": 1.35,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "71df9ac81255adc747fb9f9536ee9472c1d505af364c0e089e0942860eea23b7",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "rotated80": {
+    "case": "rotated80",
+    "frequency": 1.46,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/rotated80.geo",
+    "source_sha256": "df7428b68bb96a1195c2f6c2cb0fb21e3d9913241920d74e8eac52b2d977a9c8",
+    "snapshot_sha256": "aa2390a0252ed1180bf21718f1407561df15cd35397ddb48999311f6c21ff0b6",
+    "segment_types": [
+      "3",
+      "3"
+    ],
+    "n_settings": [
+      "178",
+      "178"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": []
+  },
+  "trap2": {
+    "case": "trap2",
+    "frequency": 42.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "ghost_backend/geometry/geometries/material_examples/type3_magnetic_dielectric.geo",
+    "source_sha256": "4483713c8291eee4c87f77be387a4a0d3b739d4624fe2a21fd7df900880407b6",
+    "snapshot_sha256": "9be6fe8556302aaeaf8baab936ad77c0ba510bd6f2a2d561ffef6c28442944ae",
+    "segment_types": [
+      "3"
+    ],
+    "n_settings": [
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "2.5",
+        "-0.04",
+        "1.3",
+        "-0.02"
+      ]
+    ],
+    "impedances": []
+  },
+  "slabs4": {
+    "case": "slabs4",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": null,
+    "source_sha256": null,
+    "snapshot_sha256": "44e28086e4eef04ec3c835d0b36927b87b1a92dff5f61798d8205b40560d97f7",
+    "segment_types": [
+      "3",
+      "3",
+      "3",
+      "3"
+    ],
+    "n_settings": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ],
+      [
+        "3",
+        "6",
+        "-1",
+        "1.5",
+        "-0.2"
+      ],
+      [
+        "4",
+        "12",
+        "0",
+        "1",
+        "0"
+      ]
+    ],
+    "impedances": []
+  },
+  "blob3": {
+    "case": "blob3",
+    "frequency": 3.0,
+    "units": "meters",
+    "degree": 1,
+    "source": null,
+    "source_sha256": null,
+    "snapshot_sha256": "73f7e20879f73e168d721380ef132c31143c004116d1f27977a9f05f173615b5",
+    "segment_types": [
+      "2"
+    ],
+    "n_settings": [
+      "-20"
+    ],
+    "dielectrics": [],
+    "impedances": []
+  },
+  "tilted60": {
+    "case": "tilted60",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/tilted60.geo",
+    "source_sha256": "dd32100a4d10d75e258f887b7c8cf228ab1460a407dcc5b114109fe62a417fd3",
+    "snapshot_sha256": "4decc6078f6538096de8a8940a97c244b1a678cc053f8fbc5aba86f1fca9c25e",
+    "segment_types": [
+      "3",
+      "3",
+      "1"
+    ],
+    "n_settings": [
+      "216",
+      "216",
+      "36"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": [
+      [
+        "10",
+        "constant",
+        "120",
+        "-35",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "air2": {
+    "case": "air2",
+    "frequency": 2,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air3": {
+    "case": "air3",
+    "frequency": 3,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air4": {
+    "case": "air4",
+    "frequency": 4,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air5": {
+    "case": "air5",
+    "frequency": 5,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air6": {
+    "case": "air6",
+    "frequency": 6,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air7": {
+    "case": "air7",
+    "frequency": 7,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air8": {
+    "case": "air8",
+    "frequency": 8,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air9": {
+    "case": "air9",
+    "frequency": 9,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air10": {
+    "case": "air10",
+    "frequency": 10,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air9w128": {
+    "case": "air9w128",
+    "frequency": 9,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "air9w192": {
+    "case": "air9w192",
+    "frequency": 9,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "curved9": {
+    "case": "curved9",
+    "frequency": 9,
+    "units": "inches",
+    "degree": 1,
+    "source": "ghost_backend/airfoil.geo",
+    "source_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+    "snapshot_sha256": "8028b908c602c021b9f612f0544d52f698facab8a27503870dd5f90a97f0db9e",
+    "segment_types": [
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "5",
+      "5"
+    ],
+    "n_settings": [
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20",
+      "-20"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "101.19",
+        "-11.88",
+        "3.45",
+        "-3.47"
+      ],
+      [
+        "2",
+        "7.41",
+        "-0.40",
+        "2.02",
+        "-0.62"
+      ]
+    ],
+    "impedances": []
+  },
+  "bodies600": {
+    "case": "bodies600",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/bodies600.geo",
+    "source_sha256": "808b410958c463fc8cb1fbb76ccd9d855209fa625bfacf253e0aaf963bec7ff7",
+    "snapshot_sha256": "3e6b5266ba245a3693318da03a4bb7e89dae59b93125f3d27cb20f381a73496b",
+    "segment_types": [
+      "3",
+      "3"
+    ],
+    "n_settings": [
+      "268",
+      "268"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": []
+  },
+  "bridge600": {
+    "case": "bridge600",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/bridge600.geo",
+    "source_sha256": "b59649a883d3be36522b69d04b096fb4a45d71e1794e47e4472a30840f07de16",
+    "snapshot_sha256": "991f776ef77e138644ec9fb422e7040fdcd0ec097a69a12410918b3196e447f5",
+    "segment_types": [
+      "3",
+      "3",
+      "1"
+    ],
+    "n_settings": [
+      "216",
+      "216",
+      "36"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": [
+      [
+        "10",
+        "constant",
+        "120",
+        "-35",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "bodies100mm": {
+    "case": "bodies100mm",
+    "frequency": 1.0,
+    "units": "meters",
+    "degree": 1,
+    "source": "scripts/benchmark_geometries/bodies100mm.geo",
+    "source_sha256": "9201cdfdd0cc8d7ab7820ffd2783720d060418ae3e0344e26f83de00330543ed",
+    "snapshot_sha256": "62b75aeca816fc237943e886589238756aef77b6cced29537d093782c975a148",
+    "segment_types": [
+      "3",
+      "3"
+    ],
+    "n_settings": [
+      "268",
+      "268"
+    ],
+    "dielectrics": [
+      [
+        "1",
+        "3.4",
+        "-0.08",
+        "1",
+        "0"
+      ],
+      [
+        "2",
+        "2.2",
+        "-0.18",
+        "1.1",
+        "-0.015"
+      ]
+    ],
+    "impedances": []
+  }
+}
