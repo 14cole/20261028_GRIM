@@ -44,6 +44,10 @@ def input_identity(arguments, options, precision, certified, solver_kind='2d'):
             source.update(path.read_bytes())
     inputs = {key: value for key,value in arguments.items()
               if key not in ('progress_callback', 'abort_event', 'frequencies_ghz')}
+    # Both potentials obey the same boundary laws but differ on a finite mesh.
+    if solver_kind == '2d':
+        from ghost_backend.execution.options import coating_potential
+        inputs['coating_potential'] = coating_potential()
     # With a shared mesh reference, the sweep controls its conservative scale.
     if arguments.get('mesh_reference_ghz') is not None:
         inputs['mesh_frequencies_ghz'] = arguments['frequencies_ghz']

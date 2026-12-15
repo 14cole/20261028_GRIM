@@ -626,6 +626,34 @@ contains a conductor bounded by a non-incident material. The default is
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
 
+### Experimental potential for a closed, strongly attenuating PEC coating
+
+Set `GHOST_2D_COATING_POTENTIAL=absorbing` before launch to try a different
+indirect representation in the bounded coating. The default is `standard`.
+Eligible layouts have exactly two closed interface groups, one PEC with
+zero Robin coefficient and one transmitting to the incident region. The
+non-incident material must have positive real and nonpositive imaginary
+permittivity and permeability, with Re(k) > 0 and
+`-2π Im(k) / Re(k) >= 1`. This heuristic requires at least one e-fold of
+attenuation per material wavelength. Weakly lossy cases showed that a
+smaller condition estimate alone can accompany a larger field error.
+
+With G = i H0^(2)(kr)/4 and s = +1 on the minus side or -1 on the plus
+side, the usual coupling in S + γD is γ = s/(ik). In the local planar
+model at normal incidence, the single-layer trace i/(2k) cancels the
+double-layer jump sγ/2. The experiment uses γ = -s/(ik) on both faces
+of the coating so those terms add. The exterior potential, boundary laws,
+quadrature, compression settings and acceptance gates stay the same.
+The auxiliary densities change. Compare complex fields at identical angles.
+
+When requested, `absorbing_coating_used` records actual use in co-polarized
+solve metadata. A sweep reports any use and the individual frequency
+decisions. A dispersive table can cross the cutoff. Check complex fields
+on either side of the switch before interpreting spectral differences.
+Checkpoint identity includes the requested mode. Check the same polygon
+at higher order and refine curved outlines independently. Shape error
+can dominate the field error even when the condition gate passes.
+
 ### Experimental joint sheet and dielectric assembly
 
 `GHOST_HMATRIX_SHEET_PAIR` controls sharing for adjacent monostatic TE

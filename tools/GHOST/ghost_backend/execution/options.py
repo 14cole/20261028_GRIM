@@ -96,6 +96,19 @@ def hmatrix_experiment():
     return mode
 
 
+_COATING_POTENTIAL = ScopedValue('ghost_coating_potential', default=None)
+
+
+def coating_potential():
+    """Freeze the launch setting for an entire solve, including retries."""
+    mode = _COATING_POTENTIAL.get()
+    if mode is None:
+        mode = os.environ.get('GHOST_2D_COATING_POTENTIAL', '').strip().lower() or 'standard'
+        if mode not in ('standard', 'absorbing'):
+            raise ValueError('GHOST_2D_COATING_POTENTIAL must be standard or absorbing.')
+    return mode
+
+
 def direct_flux_enabled():
     """Opt-in smooth W integration for finely resolved closed dielectric meshes."""
     flag = os.environ.get('GHOST_2D_DIRECT_FLUX', '').strip() or '0'
@@ -117,6 +130,7 @@ def validate_options(value):
     hmatrix_experiment()
     hmatrix_projection_check()
     direct_flux_enabled()
+    coating_potential()
     sheet_pairing()
     # Older saved GUI profiles included this disabled experimental setting.
     # Normalize those profiles, but never silently accept a request to reuse.
@@ -607,7 +621,8 @@ def execution_scope(value, limit_blas=False, assembly_threads=None, memory_budge
     if inherited_memory is not None:
         memory=min(memory,inherited_memory)
     serial = _SERIAL_RESULT_ALLOWANCE.get() and memory_budget_gib is None
-    with _ACTIVE.override(checked), _ASSEMBLY_ALLOCATION.override(allocation), _MEMORY_ALLOCATION.override(memory), \
+    with _COATING_POTENTIAL.override(coating_potential()), \
+            _ACTIVE.override(checked), _ASSEMBLY_ALLOCATION.override(allocation), _MEMORY_ALLOCATION.override(memory), \
             _SERIAL_RESULT_ALLOWANCE.override(serial), _AUTOMATIC_POLICY.override(_AUTOMATIC_POLICY.get() or checked['factorization'] == 'automatic'):
         if not limit_blas:
             yield checked
