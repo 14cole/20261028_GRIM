@@ -1,0 +1,10 @@
+bridge60_ram0.35__main SCRATCH/t/main/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.35 save=SCRATCH/out/ram/bridge60_ram0.35__main.npz
+bridge60_ram0.35__p66 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.35 save=SCRATCH/out/ram/bridge60_ram0.35__p66.npz
+bridge60_ram0.5__main SCRATCH/t/main/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.5 save=SCRATCH/out/ram/bridge60_ram0.5__main.npz
+bridge60_ram0.5__p66 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.5 save=SCRATCH/out/ram/bridge60_ram0.5__p66.npz
+bridge60_ram0.7__main SCRATCH/t/main/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.7 save=SCRATCH/out/ram/bridge60_ram0.7__main.npz
+bridge60_ram0.7__p66 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=0.7 save=SCRATCH/out/ram/bridge60_ram0.7__p66.npz
+bridge60_ram1.0__main SCRATCH/t/main/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=1.0 save=SCRATCH/out/ram/bridge60_ram1.0__main.npz
+bridge60_ram1.0__p66 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=1.0 save=SCRATCH/out/ram/bridge60_ram1.0__p66.npz
+bridge60_ram2.0__main SCRATCH/t/main/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=2.0 save=SCRATCH/out/ram/bridge60_ram2.0__main.npz
+bridge60_ram2.0__p66 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/tools/GHOST/scripts/benchmark_geometries/bridge60.geo 1 meters compressed OUT ram=2.0 save=SCRATCH/out/ram/bridge60_ram2.0__p66.npz

@@ -1,0 +1,127 @@
+{
+ "case": "trap2",
+ "kw": {
+  "save": "SCRATCH/out/t2/trap2__p66_1.npz"
+ },
+ "error": null,
+ "wall": 23.833352600999206,
+ "seconds": 23.830917317000058,
+ "cpu_seconds": 24.221017,
+ "peak_mib": 397.51171875,
+ "dofs": 4026,
+ "backend": "cpu_hmatrix",
+ "stages": {
+  "operators": 12.016224860994953,
+  "hmatrix_norms": 0.5907800630002384,
+  "hmatrix_validation": 0.10403157000018837,
+  "hmatrix_assembly": 16.38043255299999,
+  "factorization": 3.590119369999229,
+  "condition_estimation": 2.779539174999627,
+  "excitation": 0.04683674699936091,
+  "linear_solve": 1.5637129710012232,
+  "rhs_compression": 1.5862579169997844,
+  "far_field": 0.0060286890002316795
+ },
+ "residual": 7.834222564702643e-16,
+ "condition": 1385.0174011371632,
+ "field_sha": "87cb568aa2dbb638fa4876192ef27be4c6ff2dd512730fe5ae52e826ba098829",
+ "operator_bytes": 193868784,
+ "inverse_bytes": [
+  42593848,
+  50665848,
+  50714168
+ ],
+ "inverse_rank": [
+  97,
+  128,
+  128
+ ],
+ "range_blocks": [
+  30,
+  30,
+  30
+ ],
+ "direct_qr_blocks": [
+  0,
+  0,
+  0
+ ],
+ "dense_fallbacks": [
+  0,
+  0,
+  0
+ ],
+ "construction": [
+  {
+   "checks": 473,
+   "live_checks": 25,
+   "reused_observations": 448,
+   "largest_increment_bytes": 40016896,
+   "peak_accounted_build_bytes": 79951904,
+   "sampled_process_growth_bytes": 28192768,
+   "process_samples_exclusive": true,
+   "forecast_discount_applied": false
+  },
+  {
+   "checks": 491,
+   "live_checks": 30,
+   "reused_observations": 461,
+   "largest_increment_bytes": 41047552,
+   "peak_accounted_build_bytes": 87643408,
+   "sampled_process_growth_bytes": 51441664,
+   "process_samples_exclusive": true,
+   "forecast_discount_applied": false
+  },
+  {
+   "checks": 494,
+   "live_checks": 29,
+   "reused_observations": 465,
+   "largest_increment_bytes": 41044480,
+   "peak_accounted_build_bytes": 87688656,
+   "sampled_process_growth_bytes": 0,
+   "process_samples_exclusive": true,
+   "forecast_discount_applied": false
+  }
+ ],
+ "factorizations": [
+  2,
+  1
+ ],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sampling": [
+  {
+   "eta": 2.25,
+   "extended_cluster_limit": 1024,
+   "max_rank": 75,
+   "geometry_queries": 174,
+   "geometry_coefficients": 8128668,
+   "coefficient_fraction": 0.5015010479572791,
+   "shared_query_targets": 2,
+   "interaction_lists": 24,
+   "dense_interaction_lists": 0
+  },
+  {
+   "eta": 2.25,
+   "extended_cluster_limit": 1024,
+   "max_rank": 76,
+   "geometry_queries": 174,
+   "geometry_coefficients": 8128668,
+   "coefficient_fraction": 0.5015010479572791,
+   "shared_query_targets": 2,
+   "interaction_lists": 24,
+   "dense_interaction_lists": 0
+  }
+ ],
+ "sampled_backward_error": 6.17628424204325e-14,
+ "tolerance": [
+  1e-08,
+  1e-08
+ ]
+}

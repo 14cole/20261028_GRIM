@@ -1,0 +1,19 @@
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": true,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu_hmatrix",
+  "seconds": 12.498776984999495,
+  "peak_mib": 320.10546875,
+  "max_rank": 33,
+  "inverse_rank": 51,
+  "coefficients": 4682732,
+  "sampled_backward_error": 8.923810366543607e-14,
+  "relative_peak_error": {
+    "VV": 6.317344078431107e-12,
+    "HH": 4.716620616570222e-12
+  },
+  "native_flux_used": true
+}

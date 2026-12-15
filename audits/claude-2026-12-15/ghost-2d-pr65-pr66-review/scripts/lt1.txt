@@ -1,0 +1,8 @@
+af3_main_1 SCRATCH/t/main/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_p66_1 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_p66_2 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_main_2 SCRATCH/t/main/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_main_3 SCRATCH/t/main/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_p66_3 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_p66_4 SCRATCH/t/p66/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4
+af3_main_4 SCRATCH/t/main/tools/GHOST SCRATCH/t/main/airfoil.geo 3 inches compressed OUT threads=4

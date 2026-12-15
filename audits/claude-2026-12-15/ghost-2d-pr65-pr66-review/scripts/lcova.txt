@@ -1,0 +1,63 @@
+rotated80__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80__dense.npz ref=SCRATCH/out/cov/rotated80__dense.npz
+rt_core__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_core.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_core__dense.npz ref=SCRATCH/out/cov/rt_core__dense.npz
+rt_hi__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_hi__dense.npz ref=SCRATCH/out/cov/rt_hi__dense.npz
+rt_lossy__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_lossy__dense.npz ref=SCRATCH/out/cov/rt_lossy__dense.npz
+rt_mag__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_mag__dense.npz ref=SCRATCH/out/cov/rt_mag__dense.npz
+rt_g5e-6__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_g5e-6__dense.npz ref=SCRATCH/out/cov/rt_g5e-6__dense.npz
+rt_g3e-4__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g3e-4.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_g3e-4__dense.npz ref=SCRATCH/out/cov/rt_g3e-4__dense.npz
+rt_g2e-5__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_g2e-5__dense.npz ref=SCRATCH/out/cov/rt_g2e-5__dense.npz
+rt_g2e-3__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-3.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_g2e-3__dense.npz ref=SCRATCH/out/cov/rt_g2e-3__dense.npz
+rt_g2e-2__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-2.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_g2e-2__dense.npz ref=SCRATCH/out/cov/rt_g2e-2__dense.npz
+rt_100__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_100__dense.npz ref=SCRATCH/out/cov/rt_100__dense.npz
+rt_lossless__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_lossless.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_lossless__dense.npz ref=SCRATCH/out/cov/rt_lossless__dense.npz
+rt_same__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_same.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_same__dense.npz ref=SCRATCH/out/cov/rt_same__dense.npz
+rt_t0.03__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_t0.03__dense.npz ref=SCRATCH/out/cov/rt_t0.03__dense.npz
+rt_t0.1__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_t0.1.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_t0.1__dense.npz ref=SCRATCH/out/cov/rt_t0.1__dense.npz
+bodies600__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters dense OUT save=SCRATCH/out/cov/bodies600__dense.npz ref=SCRATCH/out/cov/bodies600__dense.npz
+bodies100mm__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters dense OUT save=SCRATCH/out/cov/bodies100mm__dense.npz ref=SCRATCH/out/cov/bodies100mm__dense.npz
+d_three__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters dense OUT save=SCRATCH/out/cov/d_three__dense.npz ref=SCRATCH/out/cov/d_three__dense.npz
+d_unequal__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters dense OUT save=SCRATCH/out/cov/d_unequal__dense.npz ref=SCRATCH/out/cov/d_unequal__dense.npz
+d_nested__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters dense OUT save=SCRATCH/out/cov/d_nested__dense.npz ref=SCRATCH/out/cov/d_nested__dense.npz
+n5_cw_m9__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters dense OUT save=SCRATCH/out/cov/n5_cw_m9__dense.npz ref=SCRATCH/out/cov/n5_cw_m9__dense.npz
+n5_cw_m25__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters dense OUT save=SCRATCH/out/cov/n5_cw_m25__dense.npz ref=SCRATCH/out/cov/n5_cw_m25__dense.npz
+n5_cw_m25l__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters dense OUT save=SCRATCH/out/cov/n5_cw_m25l__dense.npz ref=SCRATCH/out/cov/n5_cw_m25l__dense.npz
+n5_cw_m100__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters dense OUT save=SCRATCH/out/cov/n5_cw_m100__dense.npz ref=SCRATCH/out/cov/n5_cw_m100__dense.npz
+n5_cw_air__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_air.geo 1 meters dense OUT save=SCRATCH/out/cov/n5_cw_air__dense.npz ref=SCRATCH/out/cov/n5_cw_air__dense.npz
+n3_ccw_m9__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n3_ccw_m9.geo 1 meters dense OUT save=SCRATCH/out/cov/n3_ccw_m9__dense.npz ref=SCRATCH/out/cov/n3_ccw_m9__dense.npz
+n3_ccw_void__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n3_ccw_void.geo 1 meters dense OUT save=SCRATCH/out/cov/n3_ccw_void__dense.npz ref=SCRATCH/out/cov/n3_ccw_void__dense.npz
+circ_mag__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters dense OUT save=SCRATCH/out/cov/circ_mag__dense.npz ref=SCRATCH/out/cov/circ_mag__dense.npz
+n_none__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/n_none.geo 1 meters dense OUT save=SCRATCH/out/cov/n_none__dense.npz ref=SCRATCH/out/cov/n_none__dense.npz
+w_type3_bulk_dielectric_ppw160__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw160__dense.npz ref=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw160__dense.npz ppw=160
+w_type3_bulk_dielectric_ppw60__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw60__dense.npz ref=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw60__dense.npz ppw=60
+w_type3_magnetic_dielectric_ppw160__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw160__dense.npz ref=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw160__dense.npz ppw=160
+w_type3_magnetic_dielectric_ppw60__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw60__dense.npz ref=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw60__dense.npz ppw=60
+w_type5_two_dielectrics_ppw160__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw160__dense.npz ref=SCRATCH/out/cov/w_type5_two_dielectrics_ppw160__dense.npz ppw=160
+w_type5_two_dielectrics_ppw60__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw60__dense.npz ref=SCRATCH/out/cov/w_type5_two_dielectrics_ppw60__dense.npz ppw=60
+w_d_nested_ppw160__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters dense OUT save=SCRATCH/out/cov/w_d_nested_ppw160__dense.npz ref=SCRATCH/out/cov/w_d_nested_ppw160__dense.npz ppw=160
+w_d_nested_ppw60__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters dense OUT save=SCRATCH/out/cov/w_d_nested_ppw60__dense.npz ref=SCRATCH/out/cov/w_d_nested_ppw60__dense.npz ppw=60
+c_two__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_two.geo 1 meters dense OUT save=SCRATCH/out/cov/c_two__dense.npz ref=SCRATCH/out/cov/c_two__dense.npz
+c_base__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_base.geo 1 meters dense OUT save=SCRATCH/out/cov/c_base__dense.npz ref=SCRATCH/out/cov/c_base__dense.npz
+egg_coat__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters dense OUT save=SCRATCH/out/cov/egg_coat__dense.npz ref=SCRATCH/out/cov/egg_coat__dense.npz
+bridge60__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters dense OUT save=SCRATCH/out/cov/bridge60__dense.npz ref=SCRATCH/out/cov/bridge60__dense.npz
+w_type2_pec__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type2_pec__dense.npz ref=SCRATCH/out/cov/w_type2_pec__dense.npz ppw=200
+w_type2_ibc__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type2_ibc__dense.npz ref=SCRATCH/out/cov/w_type2_ibc__dense.npz ppw=200
+w_type4_pec_backed_coating__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__dense.npz ref=SCRATCH/out/cov/w_type4_pec_backed_coating__dense.npz ppw=60
+w_type1_impedance_sheet__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__dense.npz ref=SCRATCH/out/cov/w_type1_impedance_sheet__dense.npz ppw=60
+w_type1_dielectric_bridge__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters dense OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__dense.npz ref=SCRATCH/out/cov/w_type1_dielectric_bridge__dense.npz ppw=60
+rt_n90_p2__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_n90_p2__dense.npz ref=SCRATCH/out/cov/rt_n90_p2__dense.npz degree=2
+rt_n90_p3__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_n90_p3__dense.npz ref=SCRATCH/out/cov/rt_n90_p3__dense.npz degree=3
+rt_n90_p1__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rt_n90_p1__dense.npz ref=SCRATCH/out/cov/rt_n90_p1__dense.npz
+bodies600_p2_2ghz__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters dense OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__dense.npz ref=SCRATCH/out/cov/bodies600_p2_2ghz__dense.npz degree=2
+rotated80_f0.3__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 0.3 meters dense OUT save=SCRATCH/out/cov/rotated80_f0.3__dense.npz ref=SCRATCH/out/cov/rotated80_f0.3__dense.npz
+rotated80_f0.73__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 0.73 meters dense OUT save=SCRATCH/out/cov/rotated80_f0.73__dense.npz ref=SCRATCH/out/cov/rotated80_f0.73__dense.npz
+rotated80_f2.9__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters dense OUT save=SCRATCH/out/cov/rotated80_f2.9__dense.npz ref=SCRATCH/out/cov/rotated80_f2.9__dense.npz
+rotated80_f5__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 5 meters dense OUT save=SCRATCH/out/cov/rotated80_f5__dense.npz ref=SCRATCH/out/cov/rotated80_f5__dense.npz
+rotated80_t4__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_t4__dense.npz ref=SCRATCH/out/cov/rotated80_t4__dense.npz threads=4
+d_three_t4__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters dense OUT save=SCRATCH/out/cov/d_three_t4__dense.npz ref=SCRATCH/out/cov/d_three_t4__dense.npz threads=4
+rotated80_bi__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_bi__dense.npz ref=SCRATCH/out/cov/rotated80_bi__dense.npz bistatic=10 step=30
+d_nested_bi__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters dense OUT save=SCRATCH/out/cov/d_nested_bi__dense.npz ref=SCRATCH/out/cov/d_nested_bi__dense.npz bistatic=10 step=30
+rotated80_2f__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.3,1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_2f__dense.npz ref=SCRATCH/out/cov/rotated80_2f__dense.npz
+rotated80_w__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_w__dense.npz ref=SCRATCH/out/cov/rotated80_w__dense.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+d_three_both__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters dense OUT save=SCRATCH/out/cov/d_three_both__dense.npz ref=SCRATCH/out/cov/d_three_both__dense.npz env=GHOST_HMATRIX_EXPERIMENT:both
+rotated80_proj__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_proj__dense.npz ref=SCRATCH/out/cov/rotated80_proj__dense.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_tiles__dense SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters dense OUT save=SCRATCH/out/cov/rotated80_tiles__dense.npz ref=SCRATCH/out/cov/rotated80_tiles__dense.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0

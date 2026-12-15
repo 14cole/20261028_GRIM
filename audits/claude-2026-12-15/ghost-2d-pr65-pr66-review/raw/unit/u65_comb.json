@@ -1,0 +1,280 @@
+{
+ "valid": {
+  "meshes": 2000,
+  "queries": 16000,
+  "wrong": 0,
+  "fixed": 779,
+  "variable": 1221
+ },
+ "invalid": {
+  "single_minus_one": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "minus_n": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "below_minus_n": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "mixed_valid_and_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "negative_first": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "reversed_view_with_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "repeated_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "int32_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "int8_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "int64_min": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "uint64_wraps_negative": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "nan_float": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "negative_float": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "equal_n": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "above_n": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "huge": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "mixed_valid_and_too_large": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "negative_in_second_group": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  },
+  "negative_after_empty_group": {
+   "fixed": {
+    "IndexError": 779
+   },
+   "variable": {
+    "IndexError": 1221
+   }
+  }
+ },
+ "dtype": {
+  "bool": {
+   "fixed": [
+    1,
+    1,
+    1
+   ],
+   "variable": [
+    1,
+    1,
+    1
+   ]
+  },
+  "float_integral": {
+   "fixed": [
+    0,
+    1,
+    1
+   ],
+   "variable": [
+    0,
+    1,
+    1
+   ]
+  },
+  "float_fraction_truncates": {
+   "fixed": [
+    1,
+    1,
+    0
+   ],
+   "variable": [
+    1,
+    1,
+    0
+   ]
+  },
+  "minus_half_truncates_to_zero": {
+   "fixed": [
+    1,
+    0,
+    1
+   ],
+   "variable": [
+    1,
+    0,
+    1
+   ]
+  },
+  "zero_dim": {
+   "fixed": "TypeError",
+   "variable": "TypeError"
+  },
+  "two_dim": {
+   "fixed": [
+    1,
+    1,
+    1
+   ],
+   "variable": "ValueError"
+  },
+  "uint8": {
+   "fixed": [
+    1,
+    1,
+    0
+   ],
+   "variable": [
+    1,
+    1,
+    0
+   ]
+  },
+  "empty_float": {
+   "fixed": [
+    0,
+    0,
+    0
+   ],
+   "variable": [
+    0,
+    0,
+    0
+   ]
+  },
+  "object_ints": {
+   "fixed": [
+    1,
+    1,
+    1
+   ],
+   "variable": [
+    1,
+    1,
+    1
+   ]
+  },
+  "string": {
+   "fixed": [
+    1,
+    1,
+    0
+   ],
+   "variable": [
+    1,
+    1,
+    0
+   ]
+  }
+ },
+ "failures": [],
+ "valid_digest": "6173dd1ea3bb6fa288fb3ec89db3be4f0487e0f29cac6220e7ba63b99e4e0610",
+ "timing": {
+  "small_query_microseconds": 3.3020579999174515,
+  "large_query_microseconds": 83.50825000889017,
+  "min_of_40_ids_microseconds": 0.8165925000866991
+ }
+}

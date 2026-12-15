@@ -1,0 +1,80 @@
+bridge60__main_1 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__main_1.npz
+bridge60__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__p66_1.npz
+bridge60__p66_2 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__p66_2.npz
+bridge60__main_2 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__main_2.npz
+bridge60__main_3 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__main_3.npz
+bridge60__p66_3 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__p66_3.npz
+bridge60__p66_4 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__p66_4.npz
+bridge60__main_4 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60__main_4.npz
+foil2__main_1 SCRATCH/t/main/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2__main_1.npz
+foil2__p66_1 SCRATCH/t/p66/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2__p66_1.npz
+foil2__p66_2 SCRATCH/t/p66/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2__p66_2.npz
+foil2__main_2 SCRATCH/t/main/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2__main_2.npz
+slabs4__main_1 SCRATCH/t/main/tools/GHOST OUT slabs4 save=SCRATCH/out/t2/slabs4__main_1.npz
+slabs4__p66_1 SCRATCH/t/p66/tools/GHOST OUT slabs4 save=SCRATCH/out/t2/slabs4__p66_1.npz
+slabs4__p66_2 SCRATCH/t/p66/tools/GHOST OUT slabs4 save=SCRATCH/out/t2/slabs4__p66_2.npz
+slabs4__main_2 SCRATCH/t/main/tools/GHOST OUT slabs4 save=SCRATCH/out/t2/slabs4__main_2.npz
+rotated80__main_1 SCRATCH/t/main/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80__main_1.npz
+rotated80__p66_1 SCRATCH/t/p66/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80__p66_1.npz
+rotated80__p66_2 SCRATCH/t/p66/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80__p66_2.npz
+rotated80__main_2 SCRATCH/t/main/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80__main_2.npz
+sheet192__main_1 SCRATCH/t/main/tools/GHOST OUT sheet192 save=SCRATCH/out/t2/sheet192__main_1.npz
+sheet192__p66_1 SCRATCH/t/p66/tools/GHOST OUT sheet192 save=SCRATCH/out/t2/sheet192__p66_1.npz
+sheet192__p66_2 SCRATCH/t/p66/tools/GHOST OUT sheet192 save=SCRATCH/out/t2/sheet192__p66_2.npz
+sheet192__main_2 SCRATCH/t/main/tools/GHOST OUT sheet192 save=SCRATCH/out/t2/sheet192__main_2.npz
+bodies100mm__main_1 SCRATCH/t/main/tools/GHOST OUT bodies100mm save=SCRATCH/out/t2/bodies100mm__main_1.npz
+bodies100mm__p66_1 SCRATCH/t/p66/tools/GHOST OUT bodies100mm save=SCRATCH/out/t2/bodies100mm__p66_1.npz
+bodies100mm__p66_2 SCRATCH/t/p66/tools/GHOST OUT bodies100mm save=SCRATCH/out/t2/bodies100mm__p66_2.npz
+bodies100mm__main_2 SCRATCH/t/main/tools/GHOST OUT bodies100mm save=SCRATCH/out/t2/bodies100mm__main_2.npz
+trap2__main_1 SCRATCH/t/main/tools/GHOST OUT trap2 save=SCRATCH/out/t2/trap2__main_1.npz
+trap2__p66_1 SCRATCH/t/p66/tools/GHOST OUT trap2 save=SCRATCH/out/t2/trap2__p66_1.npz
+trap2__p66_2 SCRATCH/t/p66/tools/GHOST OUT trap2 save=SCRATCH/out/t2/trap2__p66_2.npz
+trap2__main_2 SCRATCH/t/main/tools/GHOST OUT trap2 save=SCRATCH/out/t2/trap2__main_2.npz
+step__main_1 SCRATCH/t/main/tools/GHOST OUT step save=SCRATCH/out/t2/step__main_1.npz
+step__p66_1 SCRATCH/t/p66/tools/GHOST OUT step save=SCRATCH/out/t2/step__p66_1.npz
+step__p66_2 SCRATCH/t/p66/tools/GHOST OUT step save=SCRATCH/out/t2/step__p66_2.npz
+step__main_2 SCRATCH/t/main/tools/GHOST OUT step save=SCRATCH/out/t2/step__main_2.npz
+kite24__main_1 SCRATCH/t/main/tools/GHOST OUT kite24 save=SCRATCH/out/t2/kite24__main_1.npz
+kite24__p66_1 SCRATCH/t/p66/tools/GHOST OUT kite24 save=SCRATCH/out/t2/kite24__p66_1.npz
+kite24__p66_2 SCRATCH/t/p66/tools/GHOST OUT kite24 save=SCRATCH/out/t2/kite24__p66_2.npz
+kite24__main_2 SCRATCH/t/main/tools/GHOST OUT kite24 save=SCRATCH/out/t2/kite24__main_2.npz
+tilted60__main_1 SCRATCH/t/main/tools/GHOST OUT tilted60 save=SCRATCH/out/t2/tilted60__main_1.npz
+tilted60__p66_1 SCRATCH/t/p66/tools/GHOST OUT tilted60 save=SCRATCH/out/t2/tilted60__p66_1.npz
+tilted60__p66_2 SCRATCH/t/p66/tools/GHOST OUT tilted60 save=SCRATCH/out/t2/tilted60__p66_2.npz
+tilted60__main_2 SCRATCH/t/main/tools/GHOST OUT tilted60 save=SCRATCH/out/t2/tilted60__main_2.npz
+foil3__main_1 SCRATCH/t/main/tools/GHOST OUT foil3 save=SCRATCH/out/t2/foil3__main_1.npz
+foil3__p66_1 SCRATCH/t/p66/tools/GHOST OUT foil3 save=SCRATCH/out/t2/foil3__p66_1.npz
+foil3__p66_2 SCRATCH/t/p66/tools/GHOST OUT foil3 save=SCRATCH/out/t2/foil3__p66_2.npz
+foil3__main_2 SCRATCH/t/main/tools/GHOST OUT foil3 save=SCRATCH/out/t2/foil3__main_2.npz
+bridge60_t4__main_1 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_t4__main_1.npz threads=4
+bridge60_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_t4__p66_1.npz threads=4
+bridge60_t4__p66_2 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_t4__p66_2.npz threads=4
+bridge60_t4__main_2 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_t4__main_2.npz threads=4
+foil2_t4__main_1 SCRATCH/t/main/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_t4__main_1.npz threads=4
+foil2_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_t4__p66_1.npz threads=4
+foil2_t4__p66_2 SCRATCH/t/p66/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_t4__p66_2.npz threads=4
+foil2_t4__main_2 SCRATCH/t/main/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_t4__main_2.npz threads=4
+bridge60_p2__main_1 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_p2__main_1.npz degree=2
+bridge60_p2__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_p2__p66_1.npz degree=2
+bridge60_p2__p66_2 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_p2__p66_2.npz degree=2
+bridge60_p2__main_2 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_p2__main_2.npz degree=2
+foil2_p3__main_1 SCRATCH/t/main/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_p3__main_1.npz degree=3
+foil2_p3__p66_1 SCRATCH/t/p66/tools/GHOST OUT foil2 save=SCRATCH/out/t2/foil2_p3__p66_1.npz degree=3
+bridge60_xboth__main_1 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_xboth__main_1.npz env=GHOST_HMATRIX_EXPERIMENT:both
+bridge60_xboth__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_xboth__p66_1.npz env=GHOST_HMATRIX_EXPERIMENT:both
+bridge60_xboth__p66_2 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_xboth__p66_2.npz env=GHOST_HMATRIX_EXPERIMENT:both
+bridge60_xboth__main_2 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_xboth__main_2.npz env=GHOST_HMATRIX_EXPERIMENT:both
+rotated80_xw__main_1 SCRATCH/t/main/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80_xw__main_1.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+rotated80_xw__p66_1 SCRATCH/t/p66/tools/GHOST OUT rotated80 save=SCRATCH/out/t2/rotated80_xw__p66_1.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+bridge60_flags__main_1 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_flags__main_1.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60_flags__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_flags__p66_1.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60_flags__p66_2 SCRATCH/t/p66/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_flags__p66_2.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60_flags__main_2 SCRATCH/t/main/tools/GHOST OUT bridge60 save=SCRATCH/out/t2/bridge60_flags__main_2.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge600_t4__main_1 SCRATCH/t/main/tools/GHOST OUT bridge600 save=SCRATCH/out/t2/bridge600_t4__main_1.npz threads=4
+bridge600_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT bridge600 save=SCRATCH/out/t2/bridge600_t4__p66_1.npz threads=4
+kite34_t4__main_1 SCRATCH/t/main/tools/GHOST OUT kite34 save=SCRATCH/out/t2/kite34_t4__main_1.npz threads=4
+kite34_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT kite34 save=SCRATCH/out/t2/kite34_t4__p66_1.npz threads=4
+blob34_t4__main_1 SCRATCH/t/main/tools/GHOST OUT blob34 save=SCRATCH/out/t2/blob34_t4__main_1.npz threads=4
+blob34_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT blob34 save=SCRATCH/out/t2/blob34_t4__p66_1.npz threads=4
+step2_t4__main_1 SCRATCH/t/main/tools/GHOST OUT step2 save=SCRATCH/out/t2/step2_t4__main_1.npz threads=4
+step2_t4__p66_1 SCRATCH/t/p66/tools/GHOST OUT step2 save=SCRATCH/out/t2/step2_t4__p66_1.npz threads=4

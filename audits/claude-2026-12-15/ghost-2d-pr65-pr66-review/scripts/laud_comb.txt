@@ -1,0 +1,30 @@
+rotated80__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT
+rt_hi__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters OUT
+rt_lossy__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters OUT
+rt_mag__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters OUT
+rt_g5e-6__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters OUT
+bodies100mm__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT
+d_three__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT
+d_unequal__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT
+d_nested__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters OUT
+n5_cw_m25l__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT
+circ_mag__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT
+w_type3_magnetic_dielectric_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters OUT ppw=60
+w_type5_two_dielectrics_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters OUT ppw=60
+c_two__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT
+c_base__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT
+egg_coat__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT
+bridge60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT
+w_type2_pec__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters OUT ppw=200
+w_type2_ibc__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters OUT ppw=200
+w_type4_pec_backed_coating__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters OUT ppw=60
+w_type1_impedance_sheet__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60
+w_type1_dielectric_bridge__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters OUT ppw=60
+rt_n90_p2__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters OUT degree=2
+rt_n90_p3__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters OUT degree=3
+rotated80__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+d_three__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type1_impedance_sheet__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters OUT ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_n90_p2__comb_both SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters OUT degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1

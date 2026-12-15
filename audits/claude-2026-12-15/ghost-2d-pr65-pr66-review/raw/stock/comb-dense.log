@@ -1,0 +1,10 @@
+{
+  "case": "apart260",
+  "dofs": 4160,
+  "direct": false,
+  "threads": 4,
+  "seed": 501782,
+  "backend": "cpu",
+  "seconds": 6.055242821999855,
+  "peak_mib": 672.61328125
+}

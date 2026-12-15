@@ -1,0 +1,114 @@
+{
+ "case": "bridge60",
+ "kw": {
+  "save": "SCRATCH/out/t2/bridge60_xboth__main_2.npz",
+  "env": "GHOST_HMATRIX_EXPERIMENT:both"
+ },
+ "error": null,
+ "wall": 30.282482141999935,
+ "seconds": 30.28091393500017,
+ "cpu_seconds": 30.34301,
+ "peak_mib": 281.12109375,
+ "dofs": 4473,
+ "backend": "cpu_hmatrix",
+ "stages": {
+  "operators": 19.718708597029945,
+  "hmatrix_norms": 0.42683144400052697,
+  "hmatrix_validation": 0.09092578700074228,
+  "hmatrix_assembly": 24.995278667000093,
+  "compressed_assembly": 25.03007571099988,
+  "factorization": 2.556200641000032,
+  "condition_estimation": 0.9699052740006664,
+  "excitation": 0.04393893700034823,
+  "linear_solve": 1.0179324810014805,
+  "rhs_compression": 1.0376274479995118,
+  "far_field": 0.00796038899989071
+ },
+ "residual": 3.65140962209003e-14,
+ "condition": 82628.45835421931,
+ "field_sha": "f57732a368301dfd599b8410c790e167c263f66c78108442f69237209433c4a6",
+ "operator_bytes": 173036928,
+ "inverse_bytes": [
+  53405176,
+  52175592
+ ],
+ "inverse_rank": [
+  97,
+  90
+ ],
+ "range_blocks": [
+  30,
+  30
+ ],
+ "direct_qr_blocks": [
+  32,
+  32
+ ],
+ "dense_fallbacks": [
+  0,
+  0
+ ],
+ "construction": [
+  {
+   "checks": 662,
+   "live_checks": 32,
+   "reused_observations": 630,
+   "largest_increment_bytes": 41798656,
+   "peak_accounted_build_bytes": 92452536,
+   "sampled_process_growth_bytes": 72286208,
+   "process_samples_exclusive": true,
+   "forecast_discount_applied": false
+  },
+  {
+   "checks": 659,
+   "live_checks": 32,
+   "reused_observations": 627,
+   "largest_increment_bytes": 41792512,
+   "peak_accounted_build_bytes": 91433080,
+   "sampled_process_growth_bytes": 45555712,
+   "process_samples_exclusive": true,
+   "forecast_discount_applied": false
+  }
+ ],
+ "factorizations": [
+  1,
+  1
+ ],
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "fallback": [
+  null,
+  null
+ ],
+ "sampling": [
+  {
+   "eta": 2.25,
+   "extended_cluster_limit": 1024,
+   "max_rank": 49,
+   "geometry_queries": 364,
+   "geometry_coefficients": 8917152,
+   "coefficient_fraction": 0.44568536489073796,
+   "shared_query_targets": 1,
+   "interaction_lists": 56,
+   "dense_interaction_lists": 0
+  },
+  {
+   "eta": 2.25,
+   "extended_cluster_limit": 1024,
+   "max_rank": 49,
+   "geometry_queries": 323,
+   "geometry_coefficients": 8926606,
+   "coefficient_fraction": 0.4461578822863904,
+   "shared_query_targets": 1,
+   "interaction_lists": 56,
+   "dense_interaction_lists": 0
+  }
+ ],
+ "sampled_backward_error": 9.163978032444542e-15,
+ "tolerance": [
+  1e-08,
+  1e-08
+ ]
+}

@@ -1,0 +1,1181 @@
+{
+ "owned_path": true,
+ "compress": [
+  {
+   "shape": [
+    1500,
+    1400
+   ],
+   "rank": 384,
+   "found": 384,
+   "seconds": 1.1219569029999548,
+   "cpu": 0.968530458,
+   "retained_mib": 16.9921875,
+   "final_phase_peak_mib": 41.61479949951172,
+   "per_label_mib": {
+    "sample products": [
+     1.49359130859375,
+     2.05078125
+    ],
+    "sample projection": [
+     8.977256774902344,
+     10.62890625
+    ],
+    "range extension": [
+     9.521968841552734,
+     20.05859375
+    ],
+    "projected inverse block": [
+     41.614768981933594,
+     10.9375
+    ],
+    "projected QR": [
+     2.521718978881836,
+     38.3125
+    ],
+    "projected SVD": [
+     15.060750007629395,
+     37.0
+    ],
+    "inverse block output": [
+     8.789627075195312,
+     33.3984375
+    ],
+    "inverse right output": [
+     8.311111450195312,
+     24.609375
+    ]
+   },
+   "worst_ratio": 3.8047788783482144,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     11468800,
+     43636248
+    ]
+   ],
+   "max_excess_bytes": 32167448,
+   "relative_error": 7.459375645358843e-14
+  },
+  {
+   "shape": [
+    3000,
+    3000
+   ],
+   "rank": 384,
+   "found": 384,
+   "seconds": 3.8804502269995282,
+   "cpu": 2.9416623970000018,
+   "retained_mib": 35.15625,
+   "final_phase_peak_mib": 157.83794403076172,
+   "per_label_mib": {
+    "sample products": [
+     3.056060791015625,
+     4.39453125
+    ],
+    "sample projection": [
+     17.766319274902344,
+     20.8828125
+    ],
+    "range extension": [
+     19.043392181396484,
+     39.1015625
+    ],
+    "projected inverse block": [
+     157.8379135131836,
+     23.4375
+    ],
+    "projected QR": [
+     2.521718978881836,
+     75.8125
+    ],
+    "projected SVD": [
+     15.048234939575195,
+     37.0
+    ],
+    "inverse block output": [
+     17.578689575195312,
+     70.3125
+    ],
+    "inverse right output": [
+     17.670852661132812,
+     52.734375
+    ]
+   },
+   "worst_ratio": 6.7344176432291665,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     24576000,
+     165505048
+    ]
+   ],
+   "max_excess_bytes": 140929048,
+   "relative_error": 1.0163497250063822e-13
+  },
+  {
+   "shape": [
+    3000,
+    3000
+   ],
+   "rank": 800,
+   "found": 800,
+   "seconds": 10.226338219999889,
+   "cpu": 8.010910678000002,
+   "retained_mib": 73.2421875,
+   "final_phase_peak_mib": 176.88094329833984,
+   "per_label_mib": {
+    "sample products": [
+     3.056060791015625,
+     4.39453125
+    ],
+    "sample projection": [
+     37.01236915588379,
+     40.33203125
+    ],
+    "range extension": [
+     38.0863151550293,
+     77.1875
+    ],
+    "projected inverse block": [
+     176.88091278076172,
+     42.48046875
+    ],
+    "projected QR": [
+     10.512441635131836,
+     167.015625
+    ],
+    "projected SVD": [
+     64.3568286895752,
+     157.25
+    ],
+    "inverse block output": [
+     36.62165832519531,
+     146.484375
+    ],
+    "inverse right output": [
+     36.71382141113281,
+     109.86328125
+    ]
+   },
+   "worst_ratio": 4.163817349137931,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     44544000,
+     185473080
+    ]
+   ],
+   "max_excess_bytes": 140929080,
+   "relative_error": 1.6438355567405183e-13
+  },
+  {
+   "shape": [
+    2000,
+    6000
+   ],
+   "rank": 300,
+   "found": 300,
+   "seconds": 3.217047269001341,
+   "cpu": 2.7060537260000075,
+   "retained_mib": 36.62109375,
+   "final_phase_peak_mib": 218.2627182006836,
+   "per_label_mib": {
+    "sample products": [
+     5.985748291015625,
+     8.7890625
+    ],
+    "sample projection": [
+     9.922569274902344,
+     12.03125
+    ],
+    "range extension": [
+     10.742504119873047,
+     22.5
+    ],
+    "projected inverse block": [
+     218.26268768310547,
+     41.015625
+    ],
+    "projected QR": [
+     1.789297103881836,
+     121.3125
+    ],
+    "projected SVD": [
+     10.509172439575195,
+     26.0
+    ],
+    "inverse block output": [
+     9.155838012695312,
+     93.3837890625
+    ],
+    "inverse right output": [
+     27.558547973632812,
+     84.228515625
+    ]
+   },
+   "worst_ratio": 5.321452194940476,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     43008000,
+     228865016
+    ]
+   ],
+   "max_excess_bytes": 185857016,
+   "relative_error": 1.3873504203282115e-14
+  },
+  {
+   "shape": [
+    6000,
+    2000
+   ],
+   "rank": 300,
+   "found": 300,
+   "seconds": 3.934917201000644,
+   "cpu": 3.3182729529999904,
+   "retained_mib": 36.62109375,
+   "final_phase_peak_mib": 194.8252182006836,
+   "per_label_mib": {
+    "sample products": [
+     3.9068145751953125,
+     2.9296875
+    ],
+    "sample projection": [
+     29.453819274902344,
+     35.46875
+    ],
+    "range extension": [
+     32.22687911987305,
+     65.46875
+    ],
+    "projected inverse block": [
+     194.82518768310547,
+     13.671875
+    ],
+    "projected QR": [
+     1.789297103881836,
+     43.1875
+    ],
+    "projected SVD": [
+     10.509172439575195,
+     26.0
+    ],
+    "inverse block output": [
+     27.466384887695312,
+     55.5419921875
+    ],
+    "inverse right output": [
+     9.278518676757812,
+     28.076171875
+    ]
+   },
+   "worst_ratio": 14.250070870535714,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "sample products",
+     3072000,
+     4096592
+    ],
+    [
+     "projected inverse block",
+     14336000,
+     204289016
+    ]
+   ],
+   "max_excess_bytes": 189953016,
+   "relative_error": 1.0616214952812628e-14
+  },
+  {
+   "shape": [
+    4000,
+    4000
+   ],
+   "rank": 100,
+   "found": 100,
+   "seconds": 2.122538830999474,
+   "cpu": 1.4949409710000054,
+   "retained_mib": 12.20703125,
+   "final_phase_peak_mib": 255.86034393310547,
+   "per_label_mib": {
+    "sample products": [
+     4.032623291015625,
+     5.859375
+    ],
+    "sample projection": [
+     7.875694274902344,
+     11.84375
+    ],
+    "range extension": [
+     9.766048431396484,
+     20.546875
+    ],
+    "projected inverse block": [
+     255.86031341552734,
+     15.625
+    ],
+    "projected QR": [
+     0.39470481872558594,
+     32.75
+    ],
+    "projected SVD": [
+     1.7668628692626953,
+     5.0
+    ],
+    "inverse block output": [
+     6.1040802001953125,
+     26.123046875
+    ],
+    "inverse right output": [
+     6.2267608642578125,
+     20.01953125
+    ]
+   },
+   "worst_ratio": 16.37506005859375,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     16384000,
+     268288984
+    ]
+   ],
+   "max_excess_bytes": 251904984,
+   "relative_error": 6.574431857570822e-15
+  },
+  {
+   "shape": [
+    1200,
+    1200
+   ],
+   "rank": 600,
+   "found": 600,
+   "seconds": 1.7283168949998071,
+   "cpu": 1.40280102600002,
+   "retained_mib": 21.97265625,
+   "final_phase_peak_mib": 52.84605598449707,
+   "per_label_mib": {
+    "sample products": [
+     1.298248291015625,
+     1.7578125
+    ],
+    "sample projection": [
+     11.279947280883789,
+     12.744140625
+    ],
+    "range extension": [
+     11.426097869873047,
+     24.453125
+    ],
+    "projected inverse block": [
+     34.13188934326172,
+     13.330078125
+    ],
+    "projected QR": [
+     5.966848373413086,
+     55.931640625
+    ],
+    "projected SVD": [
+     36.366106033325195,
+     88.890625
+    ],
+    "inverse block output": [
+     10.986892700195312,
+     43.9453125
+    ],
+    "inverse right output": [
+     11.097366333007812,
+     32.958984375
+    ]
+   },
+   "worst_ratio": 2.560516826923077,
+   "worst_label": "projected inverse block",
+   "exceeded": [
+    [
+     "projected inverse block",
+     13977600,
+     35789880
+    ]
+   ],
+   "max_excess_bytes": 21812280,
+   "relative_error": 2.3995107286845595e-13
+  }
+ ],
+ "system": [
+  {
+   "n": 2400,
+   "leaf": 64,
+   "kwave": 7.0,
+   "error": null,
+   "seconds": 1.6763066290004645,
+   "cpu": 1.1781745290000458,
+   "steps": 652,
+   "traced_peak_above_start_mib": 15.671278953552246,
+   "labels": {
+    "norm probes": {
+     "count": 14,
+     "max_measured": 516464,
+     "max_declared": 1248768,
+     "worst_ratio": 0.5508177570093458,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample products": {
+     "count": 30,
+     "max_measured": 1864920,
+     "max_declared": 4995072,
+     "worst_ratio": 0.5236727673935618,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample projection": {
+     "count": 30,
+     "max_measured": 1262296,
+     "max_declared": 2523136,
+     "worst_ratio": 1.0004947916666667,
+     "exceeded": 8,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 152
+    },
+    "range extension": {
+     "count": 16,
+     "max_measured": 1862139,
+     "max_declared": 4751360,
+     "worst_ratio": 0.3919170511179957,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected inverse block": {
+     "count": 14,
+     "max_measured": 5861128,
+     "max_declared": 13676544,
+     "worst_ratio": 0.5251676655251142,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected QR": {
+     "count": 14,
+     "max_measured": 138496,
+     "max_declared": 6094848,
+     "worst_ratio": 0.02272345430107527,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected SVD": {
+     "count": 14,
+     "max_measured": 501052,
+     "max_declared": 2097152,
+     "worst_ratio": 0.2389202117919922,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse block output": {
+     "count": 14,
+     "max_measured": 595792,
+     "max_declared": 3014400,
+     "worst_ratio": 0.2313621794871795,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse right output": {
+     "count": 14,
+     "max_measured": 711632,
+     "max_declared": 2419200,
+     "worst_ratio": 0.5465238095238095,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "small inverse QR": {
+     "count": 112,
+     "max_measured": 1447229,
+     "max_declared": 4648576,
+     "worst_ratio": 0.31132738283723876,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf coefficients": {
+     "count": 64,
+     "max_measured": 102590,
+     "max_declared": 1140992,
+     "worst_ratio": 0.08991298799641013,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf or correction LU": {
+     "count": 127,
+     "max_measured": 23480,
+     "max_declared": 1172080,
+     "worst_ratio": 0.021441199246087984,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse child product (in place)": {
+     "count": 126,
+     "max_measured": 346554,
+     "max_declared": 5810176,
+     "worst_ratio": 0.059646041703383855,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "Woodbury correction": {
+     "count": 63,
+     "max_measured": 77536,
+     "max_declared": 92256,
+     "worst_ratio": 2.2777777777777777,
+     "exceeded": 57,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 4416
+    }
+   },
+   "bytes": 9398376,
+   "max_rank": 31,
+   "range_blocks": 14,
+   "direct_qr_blocks": 112,
+   "peak_accounted_mib": 20.84819793701172,
+   "residual": 1.6254801008707134e-11
+  },
+  {
+   "n": 2400,
+   "leaf": 64,
+   "kwave": 120.0,
+   "error": null,
+   "seconds": 1.7257473989993741,
+   "cpu": 1.2435933280000313,
+   "steps": 682,
+   "traced_peak_above_start_mib": 20.59667205810547,
+   "labels": {
+    "norm probes": {
+     "count": 14,
+     "max_measured": 516464,
+     "max_declared": 1271808,
+     "worst_ratio": 0.5410130061678734,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample products": {
+     "count": 40,
+     "max_measured": 1575272,
+     "max_declared": 5087232,
+     "worst_ratio": 0.5086201462430661,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample projection": {
+     "count": 40,
+     "max_measured": 1893080,
+     "max_declared": 3170304,
+     "worst_ratio": 1.0004947916666667,
+     "exceeded": 8,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 152
+    },
+    "range extension": {
+     "count": 26,
+     "max_measured": 2458216,
+     "max_declared": 5980160,
+     "worst_ratio": 0.4110619113869863,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected inverse block": {
+     "count": 14,
+     "max_measured": 6502120,
+     "max_declared": 14475264,
+     "worst_ratio": 0.5245958751393534,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected QR": {
+     "count": 14,
+     "max_measured": 291165,
+     "max_declared": 8716288,
+     "worst_ratio": 0.05754286577912415,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected SVD": {
+     "count": 14,
+     "max_measured": 1070396,
+     "max_declared": 3407872,
+     "worst_ratio": 0.31409513033353365,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse block output": {
+     "count": 14,
+     "max_measured": 1382992,
+     "max_declared": 5990400,
+     "worst_ratio": 0.24473389355742298,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse right output": {
+     "count": 14,
+     "max_measured": 1498832,
+     "max_declared": 4608000,
+     "worst_ratio": 0.6250740740740741,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "small inverse QR": {
+     "count": 112,
+     "max_measured": 1446269,
+     "max_declared": 4648576,
+     "worst_ratio": 0.31112086798193683,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf coefficients": {
+     "count": 64,
+     "max_measured": 102534,
+     "max_declared": 1140992,
+     "worst_ratio": 0.08986390789768903,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf or correction LU": {
+     "count": 127,
+     "max_measured": 23480,
+     "max_declared": 1713280,
+     "worst_ratio": 0.021441199246087984,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse child product (in place)": {
+     "count": 126,
+     "max_measured": 899988,
+     "max_declared": 12107776,
+     "worst_ratio": 0.07433140487567659,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "Woodbury correction": {
+     "count": 63,
+     "max_measured": 415376,
+     "max_declared": 497664,
+     "worst_ratio": 1.8503401360544218,
+     "exceeded": 51,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 4000
+    }
+   },
+   "bytes": 16167152,
+   "max_rank": 72,
+   "range_blocks": 14,
+   "direct_qr_blocks": 112,
+   "peak_accounted_mib": 26.647567749023438,
+   "residual": 2.356899296699019e-11
+  },
+  {
+   "n": 4000,
+   "leaf": 96,
+   "kwave": 60.0,
+   "error": null,
+   "seconds": 2.6515816470000573,
+   "cpu": 1.804185648999976,
+   "steps": 824,
+   "traced_peak_above_start_mib": 28.955486297607422,
+   "labels": {
+    "norm probes": {
+     "count": 30,
+     "max_measured": 781162,
+     "max_declared": 2065280,
+     "worst_ratio": 0.5574153213042102,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample products": {
+     "count": 66,
+     "max_measured": 2844568,
+     "max_declared": 8261120,
+     "worst_ratio": 0.47755421019309907,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample projection": {
+     "count": 66,
+     "max_measured": 2081496,
+     "max_declared": 4161536,
+     "worst_ratio": 1.00059375,
+     "exceeded": 24,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 152
+    },
+    "range extension": {
+     "count": 36,
+     "max_measured": 3091044,
+     "max_declared": 7208960,
+     "worst_ratio": 0.428778076171875,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected inverse block": {
+     "count": 30,
+     "max_measured": 9243208,
+     "max_declared": 19119104,
+     "worst_ratio": 0.5234008067088021,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected QR": {
+     "count": 30,
+     "max_measured": 138589,
+     "max_declared": 9371648,
+     "worst_ratio": 0.026269569160034936,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected SVD": {
+     "count": 30,
+     "max_measured": 501098,
+     "max_declared": 2097152,
+     "worst_ratio": 0.23894214630126953,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse block output": {
+     "count": 30,
+     "max_measured": 1568592,
+     "max_declared": 6752000,
+     "worst_ratio": 0.23703636363636363,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse right output": {
+     "count": 30,
+     "max_measured": 1697232,
+     "max_declared": 5184000,
+     "worst_ratio": 0.50240625,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "small inverse QR": {
+     "count": 96,
+     "max_measured": 1005569,
+     "max_declared": 3548576,
+     "worst_ratio": 0.28337254154906083,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf coefficients": {
+     "count": 64,
+     "max_measured": 266759,
+     "max_declared": 1302592,
+     "worst_ratio": 0.20479090920257456,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf or correction LU": {
+     "count": 127,
+     "max_measured": 63980,
+     "max_declared": 1356688,
+     "worst_ratio": 0.05440069110474726,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse child product (in place)": {
+     "count": 126,
+     "max_measured": 895098,
+     "max_declared": 13592576,
+     "worst_ratio": 0.06585197684383004,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "Woodbury correction": {
+     "count": 63,
+     "max_measured": 192736,
+     "max_declared": 230496,
+     "worst_ratio": 2.2777777777777777,
+     "exceeded": 54,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 4416
+    }
+   },
+   "bytes": 22167168,
+   "max_rank": 49,
+   "range_blocks": 30,
+   "direct_qr_blocks": 96,
+   "peak_accounted_mib": 36.79716491699219,
+   "residual": 2.0016897270090646e-11
+  },
+  {
+   "n": 4000,
+   "leaf": 96,
+   "kwave": 300.0,
+   "error": null,
+   "seconds": 3.2537672180005757,
+   "cpu": 2.4363192450000497,
+   "steps": 881,
+   "traced_peak_above_start_mib": 49.041812896728516,
+   "labels": {
+    "norm probes": {
+     "count": 30,
+     "max_measured": 772464,
+     "max_declared": 2086400,
+     "worst_ratio": 0.542977181621955,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample products": {
+     "count": 85,
+     "max_measured": 2618792,
+     "max_declared": 8345600,
+     "worst_ratio": 0.4651846284304656,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample projection": {
+     "count": 85,
+     "max_measured": 5202648,
+     "max_declared": 7331840,
+     "worst_ratio": 1.00059375,
+     "exceeded": 24,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 152
+    },
+    "range extension": {
+     "count": 55,
+     "max_measured": 6144722,
+     "max_declared": 13352960,
+     "worst_ratio": 0.46017676979486194,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected inverse block": {
+     "count": 30,
+     "max_measured": 12373992,
+     "max_declared": 22381568,
+     "worst_ratio": 0.5883143409201558,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected QR": {
+     "count": 30,
+     "max_measured": 570671,
+     "max_declared": 22347776,
+     "worst_ratio": 0.06592838662453618,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected SVD": {
+     "count": 30,
+     "max_measured": 2848106,
+     "max_declared": 7602176,
+     "worst_ratio": 0.3746435231175916,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse block output": {
+     "count": 30,
+     "max_measured": 4608592,
+     "max_declared": 18944000,
+     "worst_ratio": 0.248296,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse right output": {
+     "count": 30,
+     "max_measured": 4737232,
+     "max_declared": 14336000,
+     "worst_ratio": 0.5717297297297297,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "small inverse QR": {
+     "count": 96,
+     "max_measured": 1005523,
+     "max_declared": 3548576,
+     "worst_ratio": 0.2833595786027973,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf coefficients": {
+     "count": 64,
+     "max_measured": 266759,
+     "max_declared": 1302592,
+     "worst_ratio": 0.20479090920257456,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf or correction LU": {
+     "count": 127,
+     "max_measured": 83975,
+     "max_declared": 3705088,
+     "worst_ratio": 0.05440069110474726,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse child product (in place)": {
+     "count": 126,
+     "max_measured": 2978106,
+     "max_declared": 37912576,
+     "worst_ratio": 0.08288786837004158,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "Woodbury correction": {
+     "count": 63,
+     "max_measured": 1659536,
+     "max_declared": 1990656,
+     "worst_ratio": 1.8503401360544218,
+     "exceeded": 50,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 4000
+    }
+   },
+   "bytes": 44285560,
+   "max_rank": 144,
+   "range_blocks": 30,
+   "direct_qr_blocks": 96,
+   "peak_accounted_mib": 77.12242889404297,
+   "residual": 3.4412534696752515e-11
+  },
+  {
+   "n": 6000,
+   "leaf": 128,
+   "kwave": 300.0,
+   "error": null,
+   "seconds": 4.763901882000937,
+   "cpu": 3.552701662000004,
+   "steps": 884,
+   "traced_peak_above_start_mib": 78.67913627624512,
+   "labels": {
+    "norm probes": {
+     "count": 30,
+     "max_measured": 995874,
+     "max_declared": 3159168,
+     "worst_ratio": 0.5529421019509125,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample products": {
+     "count": 86,
+     "max_measured": 4315968,
+     "max_declared": 12636672,
+     "worst_ratio": 0.4083051447451227,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "sample projection": {
+     "count": 86,
+     "max_measured": 7762648,
+     "max_declared": 10915840,
+     "worst_ratio": 1.0003958333333334,
+     "exceeded": 16,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 152
+    },
+    "range extension": {
+     "count": 56,
+     "max_measured": 9216519,
+     "max_declared": 19496960,
+     "worst_ratio": 0.4727156951647847,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected inverse block": {
+     "count": 30,
+     "max_measured": 22464344,
+     "max_declared": 60601344,
+     "worst_ratio": 0.5177932947647952,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected QR": {
+     "count": 30,
+     "max_measured": 570671,
+     "max_declared": 32587776,
+     "worst_ratio": 0.04891533008215761,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "projected SVD": {
+     "count": 30,
+     "max_measured": 2848060,
+     "max_declared": 7602176,
+     "worst_ratio": 0.3746374722184806,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse block output": {
+     "count": 30,
+     "max_measured": 6912592,
+     "max_declared": 28416000,
+     "worst_ratio": 0.2432640765765766,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse right output": {
+     "count": 30,
+     "max_measured": 7009232,
+     "max_declared": 21504000,
+     "worst_ratio": 0.5684912280701755,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "small inverse QR": {
+     "count": 96,
+     "max_measured": 2257293,
+     "max_declared": 6673536,
+     "worst_ratio": 0.3382454219172565,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf coefficients": {
+     "count": 64,
+     "max_measured": 570974,
+     "max_declared": 1614080,
+     "worst_ratio": 0.353745787073751,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "leaf or correction LU": {
+     "count": 127,
+     "max_measured": 141976,
+     "max_declared": 3705088,
+     "worst_ratio": 0.10658218725602066,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "inverse child product (in place)": {
+     "count": 126,
+     "max_measured": 4111628,
+     "max_declared": 56344576,
+     "worst_ratio": 0.0770248675522113,
+     "exceeded": 0,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 0
+    },
+    "Woodbury correction": {
+     "count": 63,
+     "max_measured": 1659490,
+     "max_declared": 1990656,
+     "worst_ratio": 1.8503401360544218,
+     "exceeded": 49,
+     "exceeded_by_more_than_16k": 0,
+     "max_excess_bytes": 4000
+    }
+   },
+   "bytes": 68080128,
+   "max_rank": 144,
+   "range_blocks": 30,
+   "direct_qr_blocks": 96,
+   "peak_accounted_mib": 117.392822265625,
+   "residual": 2.1465850029997117e-11
+  }
+ ]
+}
