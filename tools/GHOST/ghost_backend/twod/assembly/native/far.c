@@ -86,7 +86,7 @@ static int kernel(const table_t *t, double r, int *hint, double *out) {
 /* Interleave the four real channels of G and its radial derivative.
    Each lane follows the scalar Horner order. Independent source points
    overlap the multiply/add chains without reducing across quadrature nodes. */
-#define STRIP_LIMIT 8
+#define STRIP_LIMIT 16
 typedef struct {
     double dx, dy, dist, value[4];
 } sample_t;
@@ -140,26 +140,193 @@ static int strip(const table_t *t, double ox, double oy, const double *src,
     *hint = lo;
     /* Most strips use five or seven points. Process all their independent
        recurrences together so the compiler can schedule around latency. */
-    #define EVAL(N) do { \
+    #define EVAL_AT(N,offset) do { \
         __m256d u[N], v[N]; \
         for (int j=0; j<(N); ++j) { \
-            u[j] = _mm256_set1_pd(x[j]); \
-            v[j] = _mm256_loadu_pd(base[j]+48); \
+            u[j] = _mm256_set1_pd(x[(offset)+j]); \
+            v[j] = _mm256_loadu_pd(base[(offset)+j]+48); \
         } \
         for (int d=11; d>=0; --d) \
             for (int j=0; j<(N); ++j) \
-                v[j] = _mm256_add_pd(_mm256_mul_pd(v[j], u[j]), _mm256_loadu_pd(base[j]+4*d)); \
-        for (int j=0; j<(N); ++j) _mm256_storeu_pd(points[j].value, v[j]); \
+                v[j] = _mm256_add_pd(_mm256_mul_pd(v[j], u[j]), _mm256_loadu_pd(base[(offset)+j]+4*d)); \
+        for (int j=0; j<(N); ++j) _mm256_storeu_pd(points[(offset)+j].value, v[j]); \
     } while (0)
     switch (q) {
-        case 5: EVAL(5); break;
-        case 6: EVAL(6); break;
-        case 7: EVAL(7); break;
-        case 8: EVAL(8); break;
+        case 5: EVAL_AT(5,0); break;
+        case 6: EVAL_AT(6,0); break;
+        case 7: EVAL_AT(7,0); break;
+        case 8: EVAL_AT(8,0); break;
+        case 9: EVAL_AT(9,0); break;
+        case 16: EVAL_AT(8,0); EVAL_AT(8,8); break;
         default: return 0;
     }
-    #undef EVAL
+    #undef EVAL_AT
     return 1;
+}
+/* P1 S/K hot path. Each vector holds the two complex shape functions.
+   Keep a complete panel pair local through the outer quadrature so a
+   failed table lookup can retry in the regular path without partial sums. */
+__attribute__((target("avx"), always_inline))
+static inline int pair_p1(const table_t *table, int q, const double *obs,
+    const double *src, const double *on, const double *sn, int normal, int kt,
+    const double *wp, int *hint, int64_t plane, double *s, double *k, double *t) {
+    const double *n = normal ? on : sn;
+    const double *m = normal ? sn : on;
+    #define PAIR_LOAD(a,b,c) _mm256_loadu2_m128d((a)+2*(c)*plane, (a)+2*(b)*plane)
+    __m256d s0 = PAIR_LOAD(s,0,1), s1 = PAIR_LOAD(s,2,3);
+    __m256d k0 = PAIR_LOAD(k,0,1), k1 = PAIR_LOAD(k,2,3);
+    __m256d t0 = _mm256_setzero_pd(), t1 = t0;
+    if (kt) { t0 = PAIR_LOAD(t,0,2); t1 = PAIR_LOAD(t,1,3); }
+    #undef PAIR_LOAD
+    const __m256d sign = _mm256_set1_pd(-0.);
+    for (int i = 0; i < q; ++i) {
+        sample_t points[STRIP_LIMIT];
+        if (!strip(table, obs[2*i], obs[2*i+1], src, q, hint, points)) return 0;
+        __m256d a = _mm256_setzero_pd(), b = a, e = a;
+        for (int j = 0; j < q; ++j) {
+            const sample_t *p = points+j;
+            __m256d basis = _mm256_set_pd(wp[2*j+1], wp[2*j+1], wp[2*j], wp[2*j]);
+            __m256d g = _mm256_broadcast_pd((const __m128d *)p->value);
+            __m256d d = _mm256_broadcast_pd((const __m128d *)(p->value+2));
+            double proj = (p->dx*n[0] + p->dy*n[1]) / p->dist;
+            __m256d v = _mm256_mul_pd(d,_mm256_set1_pd(proj));
+            if (normal) v = _mm256_xor_pd(v,sign);
+            g = _mm256_mul_pd(g,basis);
+            v = _mm256_mul_pd(v,basis);
+            a = j ? _mm256_add_pd(a,g) : g;
+            b = j ? _mm256_add_pd(b,v) : v;
+            if (kt) {
+                double proj_t = (p->dx*m[0] + p->dy*m[1]) / p->dist;
+                __m256d u = _mm256_mul_pd(d,_mm256_set1_pd(proj_t));
+                if (!normal) u = _mm256_xor_pd(u,sign);
+                u = _mm256_mul_pd(u,basis);
+                e = j ? _mm256_add_pd(e,u) : u;
+            }
+        }
+        __m256d l = _mm256_set1_pd(wp[2*i]), r = _mm256_set1_pd(wp[2*i+1]);
+        s0 = _mm256_add_pd(s0, _mm256_mul_pd(a,l));
+        s1 = _mm256_add_pd(s1, _mm256_mul_pd(a,r));
+        k0 = _mm256_add_pd(k0, _mm256_mul_pd(b,l));
+        k1 = _mm256_add_pd(k1, _mm256_mul_pd(b,r));
+        if (kt) {
+            t0 = _mm256_add_pd(t0, _mm256_mul_pd(e,l));
+            t1 = _mm256_add_pd(t1, _mm256_mul_pd(e,r));
+        }
+    }
+    /* Preserve the ABI's accumulation into existing caller buffers. */
+    #define PUT2(ptr, pos, v) do { \
+        double *dst = (ptr)+2*(pos)*plane; \
+        _mm_storeu_pd(dst, (v)); \
+    } while (0)
+    PUT2(s,0,_mm256_castpd256_pd128(s0)); PUT2(s,1,_mm256_extractf128_pd(s0,1));
+    PUT2(s,2,_mm256_castpd256_pd128(s1)); PUT2(s,3,_mm256_extractf128_pd(s1,1));
+    PUT2(k,0,_mm256_castpd256_pd128(k0)); PUT2(k,1,_mm256_extractf128_pd(k0,1));
+    PUT2(k,2,_mm256_castpd256_pd128(k1)); PUT2(k,3,_mm256_extractf128_pd(k1,1));
+    if (kt) {
+        PUT2(t,0,_mm256_castpd256_pd128(t0)); PUT2(t,2,_mm256_extractf128_pd(t0,1));
+        PUT2(t,1,_mm256_castpd256_pd128(t1)); PUT2(t,3,_mm256_extractf128_pd(t1,1));
+    }
+    #undef PUT2
+    return 1;
+}
+
+__attribute__((target("avx")))
+static int linear_pair(const table_t *table, int q, const double *obs, const double *src,
+    const double *on, const double *sn, int normal, int kt, const double *wp, int *hint,
+    int64_t plane, double *s, double *k, double *t) {
+    if (q==5) return pair_p1(table, 5, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
+    if (q==6) return pair_p1(table, 6, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
+    if (q==8) return pair_p1(table, 8, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
+    return pair_p1(table, 7, obs, src, on, sn, normal, kt, wp, hint, plane, s, k, t);
+}
+/* Accumulate both complex components of two basis functions per vector.
+   For width 3 the fourth basis weight is padding. Keep the summation
+   order of the scalar path and store only the active coefficients. */
+__attribute__((target("avx"), always_inline))
+static inline int tensor_pair(const table_t *table, int q, int width,
+    const double *obs, const double *src, const double *on, const double *sn,
+    int normal, int mirrored, const double *basis, int *hint, int64_t plane,
+    double *s, double *k, double *t) {
+    const double *n = normal ? on : sn;
+    const double *m = normal ? sn : on;
+    const __m256d sign = _mm256_set1_pd(-0.);
+    /* Keep the weighted sums local until every lookup has succeeded. */
+    __m256d S[4][2], K[4][2], T[4][2];
+    for (int col = 0; col < width; ++col) {
+        for (int r = 0; r < 2; ++r) {
+            int64_t p = 2*(width*col+2*r)*plane, j = 2*(2*width*r+col)*plane;
+            int two = 2*r+1 < width;
+            #define READ2(x,d) _mm256_set_m128d(two ? _mm_loadu_pd((x)+(d)) : _mm_setzero_pd(), _mm_loadu_pd(x))
+            S[col][r] = READ2(s+p, 2*plane);
+            K[col][r] = READ2(k+p, 2*plane);
+            T[col][r] = mirrored ? READ2(t+j, 2*width*plane) : _mm256_setzero_pd();
+            #undef READ2
+        }
+    }
+    for (int i = 0; i < q; ++i) {
+        sample_t points[STRIP_LIMIT];
+        if (!strip(table, obs[2*i], obs[2*i+1], src, q, hint, points)) return 0;
+        __m256d a[2], b[2], e[2];
+        for (int r = 0; r < 2; ++r)
+            a[r] = b[r] = e[r] = _mm256_setzero_pd();
+        for (int j = 0; j < q; ++j) {
+            const sample_t *p = points+j;
+            __m128d low = _mm_loadu_pd(p->value);
+            __m128d high = _mm_loadu_pd(p->value+2);
+            __m256d g = _mm256_set_m128d(low, low);
+            __m256d d = _mm256_set_m128d(high, high);
+            double proj = (p->dx*n[0] + p->dy*n[1]) / p->dist;
+            __m256d v = _mm256_mul_pd(d, _mm256_set1_pd(proj));
+            if (normal) v = _mm256_xor_pd(v, sign);
+            __m256d u = _mm256_setzero_pd();
+            if (mirrored) {
+                double other = (p->dx*m[0] + p->dy*m[1]) / p->dist;
+                u = _mm256_mul_pd(d, _mm256_set1_pd(other));
+                if (!normal) u = _mm256_xor_pd(u, sign);
+            }
+            for (int r = 0; r < 2; ++r) {
+                __m256d w = _mm256_loadu_pd(basis+8*j+4*r);
+                __m256d gs = _mm256_mul_pd(g, w);
+                __m256d vs = _mm256_mul_pd(v, w);
+                a[r] = j ? _mm256_add_pd(a[r], gs) : gs;
+                b[r] = j ? _mm256_add_pd(b[r], vs) : vs;
+                if (mirrored) {
+                    __m256d us = _mm256_mul_pd(u, w);
+                    e[r] = j ? _mm256_add_pd(e[r], us) : us;
+                }
+            }
+        }
+        for (int col = 0; col < width; ++col) {
+            __m256d w = _mm256_set1_pd(basis[8*i+2*col]);
+            for (int r = 0; r < 2; ++r) {
+                S[col][r] = _mm256_add_pd(S[col][r], _mm256_mul_pd(a[r], w));
+                K[col][r] = _mm256_add_pd(K[col][r], _mm256_mul_pd(b[r], w));
+                if (mirrored) T[col][r] = _mm256_add_pd(T[col][r], _mm256_mul_pd(e[r], w));
+            }
+        }
+    }
+    for (int col = 0; col < width; ++col) {
+        for (int row = 0; row < width; ++row) {
+            int64_t pos = 2*(width*col+row)*plane;
+            int64_t rev = 2*(width*row+col)*plane;
+            #define HALF(X) ((row & 1) ? _mm256_extractf128_pd(X[col][row/2],1) : _mm256_castpd256_pd128(X[col][row/2]))
+            _mm_storeu_pd(s+pos, HALF(S));
+            _mm_storeu_pd(k+pos, HALF(K));
+            if (mirrored) _mm_storeu_pd(t+rev, HALF(T));
+            #undef HALF
+        }
+    }
+    return 1;
+}
+
+__attribute__((target("avx")))
+static int higher_pair(const table_t *table, int q, int width,
+    const double *obs, const double *src, const double *on, const double *sn,
+    int normal, int mirrored, const double *basis, int *hint, int64_t plane,
+    double *s, double *k, double *t) {
+    if (width == 3)
+        return tensor_pair(table,q,3,obs,src,on,sn,normal,mirrored,basis,hint,plane,s,k,t);
+    return tensor_pair(table,q,4,obs,src,on,sn,normal,mirrored,basis,hint,plane,s,k,t);
 }
 #endif
 
@@ -195,7 +362,18 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
     int with_kt = want_k && mirrored;
     const double k2_re = k_re*k_re - k_im*k_im, k2_im = 2*k_re*k_im;
 #ifdef GHOST_AVX_STRIP
-    int vector = degree == 12 && q >= 5 && q <= STRIP_LIMIT && GHOST_HAS_AVX();
+    int vector = degree == 12 && q >= 5 && (q <= 8 || (!acc_w && (q == 9 || q == 16))) && GHOST_HAS_AVX();
+    /* Direct flux additionally accumulates W, which requires the general path. */
+    int fast = !acc_w && vector && width == 2 && want_s && want_k && q <= 8;
+    double wp[2*STRIP_LIMIT];
+    if (fast) for (int u = 0; u < 2*q; ++u) wp[u] = qw[u/2]*phi[u];
+    int higher = !acc_w && vector && (width == 3 || width == 4) && want_s && want_k;
+    double weights[8*STRIP_LIMIT];
+    if (higher) {
+        for (int a = 0; a < q; ++a)
+            for (int b = 0; b < 4; ++b)
+                weights[8*a+2*b] = weights[8*a+2*b+1] = b < width ? qw[a]*phi[width*a+b] : 0.;
+    }
 #endif
     int64_t plane = mb * nb;
     for (int64_t i = 0; i < mb; ++i) {
@@ -205,6 +383,16 @@ static inline __attribute__((always_inline)) int ghost_far_block_impl(
             int64_t pair = i * nb + j;
             if (!far[pair]) continue;
             const double *sn = src_norm + 2 * j;
+#ifdef GHOST_AVX_STRIP
+            if (fast && linear_pair(&table, q, obs_pts+2*i*q, src_pts+2*j*q, on, sn,
+                    obs_normal_deriv, with_kt, wp, &hint, plane, acc_s+2*pair,
+                    acc_k+2*pair, with_kt ? acc_kt+2*pair : NULL)) continue;
+            if (higher) {
+                if (higher_pair(&table, q, width, obs_pts+2*i*q, src_pts+2*j*q,
+                        on, sn, obs_normal_deriv, with_kt, weights, &hint, plane,
+                        acc_s+2*pair, acc_k+2*pair, with_kt ? acc_kt+2*pair : NULL)) continue;
+            }
+#endif
             const double *n_ij = obs_normal_deriv ? on : sn;
             const double *n_ji = obs_normal_deriv ? sn : on;
             for (int qi = 0; qi < q; ++qi) {
