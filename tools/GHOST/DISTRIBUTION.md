@@ -15,6 +15,11 @@ The native libraries preserve the existing double-precision arithmetic and
 use a portable x64 instruction baseline. Checksums and source identities are
 recorded in [NATIVE_LIBRARIES.json](NATIVE_LIBRARIES.json) for Windows and
 [NATIVE_LIBRARIES_LINUX.json](NATIVE_LIBRARIES_LINUX.json) for Linux.
+The Linux manifest's `source_commit` identifies a revision containing
+the listed sources. After a native rebuild, verify every source hash
+against the published revision and update the pointer if necessary.
+Each library's own source and binary hashes identify its exact inputs
+and output even when different libraries were rebuilt at different times.
 
 Run python scripts/check_speed_paths.py from this folder to report available
 native kernels and optimized BLAS. A missing or incompatible native library
