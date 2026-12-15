@@ -113,6 +113,8 @@ def project_operator(fine,prolongation,coordinates,budget,checkpoint=None,tile=5
                  checkpoint=checkpoint or fine.checkpoint,**extra)
     try:
         _assemble_projection(operator,oracle)
+        # A newly checksummed coarse operator must not hide a damaged input.
+        fine.verify_integrity('after polynomial projection')
     except BaseException:
         if hasattr(operator,'close'):operator.close()
         raise

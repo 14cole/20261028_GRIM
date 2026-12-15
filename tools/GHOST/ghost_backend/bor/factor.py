@@ -382,7 +382,7 @@ def compressed_factor(oracle, mode, monitor_cond, options, workers, checkpoint=N
     if coordinates is None:
         coordinates = np.arange(oracle.n, dtype=float)[:, None]
     operator = timed_stage('modal_compressed_assembly')(StreamedOperator)(oracle, coordinates,
-        tile=tile, budget=budget, checkpoint=checkpoint)
+        tile=tile, budget=budget, checkpoint=checkpoint, verify_tiles=False)
     factor = CompressedFactor(operator, label='BoR mode m={}'.format(mode), checkpoint=checkpoint,
                               storage_budget_bytes=budget, check_precision=False)
     factor.event['compression_tile_requested'] = options['compression_tile']

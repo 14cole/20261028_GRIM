@@ -63,6 +63,7 @@ class RetainedOperatorSpool:
                     payload.append(value.reshape(shape))
                 operator.tiles[key]=tuple(payload)
                 operator.spooled_payload_bytes-=sum(a.nbytes for a in payload if a is not None)
+            operator.verify_integrity('after polynomial reload')
         except BaseException:
             operator.tiles.clear();operator.spooled_payload_bytes=self.disk_bytes;self.close();raise
         self.operator=None;self.close()

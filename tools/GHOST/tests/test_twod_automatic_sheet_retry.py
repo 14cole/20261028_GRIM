@@ -77,6 +77,27 @@ class SheetRetry(unittest.TestCase):
             self.assertEqual(admit.call_count, 1)
             self.assertIsNone(integrity_tile_retry.get())
 
+    def test_tile_damage_during_replay_preserves_first_error_and_stops(self):
+        from ghost_backend.compressed.factor import CompressedFactor
+        original = CompressedFactor.verify_release
+        calls = []
+
+        def change_tile(factor):
+            calls.append(factor.a.n)
+            factor.a.tiles[0, 0][0][0, 0] += .01
+            original(factor)
+
+        with patch.object(HMatrixFactor, 'verify_release', side_effect=OperatorIntegrityError('first damage')), \
+             patch.object(CompressedFactor, 'verify_release', change_tile), \
+             self.assertWarnsRegex(RuntimeWarning, 'damaged operator'), \
+             self.assertRaisesRegex(OperatorIntegrityError, 'tile .*before solution release') as stopped:
+            solve()
+        self.assertEqual(len(calls), 1)
+        self.assertIsInstance(stopped.exception.__cause__, OperatorIntegrityError)
+        self.assertEqual(str(stopped.exception.__cause__), 'first damage')
+        self.assertIsNone(stopped.exception.__cause__.__traceback__)
+        self.assertIsNone(integrity_tile_retry.get())
+
     def test_replay_after_accepted_angles(self):
         with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='0'):
             reference = solve('compressed')

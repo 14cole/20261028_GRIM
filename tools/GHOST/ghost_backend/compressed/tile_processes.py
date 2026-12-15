@@ -91,7 +91,7 @@ def _compressor(operator):
     shell.__dict__.update(groups=operator.groups, group_bounds=operator.group_bounds,
                           tolerance=operator.tolerance, compression=operator.compression,
                           compression_rows=operator.compression_rows, compression_columns=operator.compression_columns,
-                          checkpoint=_ignore_checkpoint)
+                          checkpoint=_ignore_checkpoint, verify_tiles=operator.verify_tiles)
     return shell
 
 
