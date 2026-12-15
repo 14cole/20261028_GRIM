@@ -2,7 +2,7 @@
 
 [Knowledge base](README.md) · [Benchmark results](BENCHMARKS.md) · [Open questions](ROADMAP.md)
 
-The A1–A12 links open the original independent reports by Claude at pinned audit commits. Their directories contain the corresponding scripts, tables and raw evidence. Some scripts refer to temporary worktree paths. Recreate the named revisions and check those paths before reproducing a result.
+The A1–A13 links open the original independent reports by Claude at pinned audit commits. Their directories contain the corresponding scripts, tables and raw evidence. Some scripts refer to temporary worktree paths. Recreate the named revisions and check those paths before reproducing a result.
 
 The reviewers ran on Linux x86-64, generally with four cores and roughly 15 GiB of RAM. Windows evidence in these reports comes from hosted job status or logs. A green workflow covers its configured cases. It does not establish full desktop performance. Test counts and injection counts below apply to the indicated revisions.
 
@@ -53,6 +53,21 @@ A12 also compared 95 earlier configurations, 21 warped geometries and six large 
 
 After A12, the [#60](https://github.com/14cole/20261028_GRIM/pull/60) head `228f22ac` added order, inverse permutation and index checks. The PR reports 12 explicit fault cases stopped and 142 Linux tests in both projection settings. Those later results are author evidence. The tiled checks and error chaining belong to draft [#62](https://github.com/14cole/20261028_GRIM/pull/62) at the snapshot.
 
+## Direct flux and tile integrity
+
+[A13](https://github.com/14cole/20261028_GRIM/blob/9ae8c428d8ba89523ad51ec9b8cbf94c66b312b5/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/REVIEW.md) at `9ae8c42` examined draft [#61](https://github.com/14cole/20261028_GRIM/pull/61) at `5c1a5f08` and draft [#62](https://github.com/14cole/20261028_GRIM/pull/62) at `b7e6c473` against `1e208f41`. An isolated local combination passed 158 tests with both options on and again with both off. The reviewer inspected ten successful Windows jobs. No native Windows benchmark was run by the reviewer.
+
+| Proposal | Independent verdict | What the evidence covers |
+| --- | --- | --- |
+| #61 direct flux | Conditional approval as an experiment with the default off | Complete, consistently oriented P1 supports agreed with the weak form at high precision. Incomplete supports or flipped normals broke the identity. With the flag off, all 63 field comparisons matched main bit for bit. With it on, all 24 unsupported cases were unchanged. |
+| #62 retained tiles | Approved for merge | Forced tiles on `rotated80` accepted a damaged entry on main with a VV error of 3.925e-5. The draft stopped changes to dense tiles and either low-rank factor. Automatic replay recovered the clean result or stopped with both causes available. Cancellation propagated. |
+
+**Two #61 conditions remain on the reviewed head.** Enabling the flag changed tile boundaries and therefore graded quadrature, even when the test harness suppressed every direct evaluation. On `rotated80` that changed 9,068 matrix entries by up to 5.7e-10 relative, with a field effect around 5e-14. The other gap was Windows coverage. The job checked the DLL and symbols but did not compare an eligible enabled solve against dense LU. A native unit test could silently bypass the kernel. See the [verification plan](ROADMAP.md#direct-flux-on-separated-dielectric-supports).
+
+**#62 integrity starts at sealing.** The reviewer found no silently wrong result from retained tile payload or placement mutations after the worker checksum. Of 30 trials injecting raw damage before sealing, 21 produced accepted fields at least 1e-9 away from dense LU. The largest reached 7.6e-3. A transient change during a polynomial projection read can also escape if restored before the next scan. Those tests were component-level. The PR description already acknowledges the pre-seal limitation.
+
+See the [independent timings](BENCHMARKS.md#direct-flux-and-tile-checks) for the difference between a fine-mesh benefit and a general speedup.
+
 ## Merged revisions
 
 This table records the PR heads and merge commits through [`1e208f4`](https://github.com/14cole/20261028_GRIM/tree/1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5). A numbered report above can cover an earlier head or an isolated experiment. The PR links give the final scope and author verification. The table is ordered by PR number. To reconstruct the actual first-parent history from [`6a1e8a5`](https://github.com/14cole/20261028_GRIM/commit/6a1e8a5af4982c1942a7472cff0f82a1ed533bf7), follow 47 → 48 → 50 → 52 → 49 → 51 → 53 → 54 → 55 → 58 → 57 → 59 → 56 → 60.
@@ -74,4 +89,4 @@ This table records the PR heads and merge commits through [`1e208f4`](https://gi
 | [#59](https://github.com/14cole/20261028_GRIM/pull/59) | Automatic sheet recovery order | [`bf4b778b`](https://github.com/14cole/20261028_GRIM/commit/bf4b778bf242400916f43cd6a9e5b7895012202e) | [`44e92235`](https://github.com/14cole/20261028_GRIM/commit/44e922350f9ff34e452354ab6b06768043c1ca91) |
 | [#60](https://github.com/14cole/20261028_GRIM/pull/60) | Hierarchical integrity and optional projection | [`228f22ac`](https://github.com/14cole/20261028_GRIM/commit/228f22ace9980243298f9402a2456a956fd37941) | [`1e208f41`](https://github.com/14cole/20261028_GRIM/commit/1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5) |
 
-The [three open proposals](ROADMAP.md#independent-proposals) have a separate evidence record. This ledger makes no independent approval claim for those drafts.
+The [three draft proposals](ROADMAP.md#independent-proposals) are outside the merged history. A13 covers #61 and #62 only. Its compatibility result does not include #63.

@@ -57,10 +57,13 @@ python scripts/benchmark_twod_asymmetric.py trap2 audit
 python scripts/benchmark_twod_asymmetric.py bridge60 audit --experiment both
 python scripts/benchmark_twod_asymmetric.py rotated80 audit --experiment weighted
 python scripts/benchmark_twod_asymmetric.py sheet40 audit --degree 3 --sheet-pair disk
+python scripts/benchmark_twod_asymmetric.py sheet192 audit --sheet-pair disk
 python scripts/benchmark_twod_asymmetric.py slabs4 compressed --check-contact-rank
 ```
 
 The [asymmetric driver](../../tools/GHOST/scripts/benchmark_twod_asymmetric.py) uses 72 directions from 0° through 355° in 5° steps, two polarizations, angle batches of 48 and one thread by default. It disables mirror LU. `foil2` applies camber and runs at **1.35 GHz**. It is a quick regression case. `trap2` distorts a magnetic dielectric, `rotated80` exercises a rotated 80 µm gap, and `sheet40` at P3 can expose a TM fallback. The slabs command checks rank only. Use `slabs4 audit --experiment contact` separately for fields and residuals.
+
+**Check the actual partner storage.** In [A13](https://github.com/14cole/20261028_GRIM/blob/9ae8c428d8ba89523ad51ec9b8cbf94c66b312b5/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/REVIEW.md), `sheet40` P3 requested disk but reported `sheet_pair=separate`, zero scratch bytes and a tiled TM fallback on all three trees. Use it to check recovery. Confirm `sheet_pair=disk` and nonzero `sheet_scratch_bytes` on `sheet192` for evidence of successful disk pairing. The reviewed #62 Windows log recorded 72,386,960 scratch bytes on that case.
 
 **How to read an audit**
 
@@ -122,3 +125,16 @@ At 29,940 unknowns disk pairing saved about 27% of elapsed time with about 10% h
 | Distorted coating, P3 | Field error 9.46e-12 and physical backward error 1.15e-13 alongside equilibrated error 3.83e-12. See the review for the 1,866-unknown recipe. | [A12](https://github.com/14cole/20261028_GRIM/blob/85af0c372bd71eb4a08ba5d300eec7c8d8cdd88a/audits/claude-2026-12-14/ghost-2d-pr60-rereview/REVIEW.md) |
 
 These measurements belong to the cited revisions. Sensitivity to seed, conditioning and platform makes exact last-digit agreement an unsuitable success criterion.
+
+### Direct flux and tile checks
+
+Independent Linux results from [A13](https://github.com/14cole/20261028_GRIM/blob/9ae8c428d8ba89523ad51ec9b8cbf94c66b312b5/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/REVIEW.md) cover the two **draft** heads listed in the [review ledger](REVIEW_HISTORY.md#direct-flux-and-tile-integrity). Direct flux timings used four assembly workers and three validation seeds in alternating fresh processes. Peak memory is in MiB. The baseline for each arrow is the compressed solver with the flag off.
+
+| Case | Compressed seconds, off → on | Peak MiB, off → on | Max operator rank, off → on | Dense LU seconds / MiB |
+| --- | --- | --- | --- | --- |
+| `apart520`, 8,320 unknowns | 171.9–178.4 → 27.2–27.9 | 4,459–4,570 → 541–554 | 250 → 35 | 22.8 / 2,281 |
+| `probe17`, 8,704 unknowns | 29.7–30.4 → 30.1–31.2 | 585–615 → 555–616 | 36 → 36 | 23.9 / 2,486 |
+
+The `apart520` median dropped from 173.9 to 27.7 s. The maximum inverse rank stayed at 54. VV and HH differences from dense LU were 2.46e-12 and 3.14e-12 with the flag enabled. On `probe17`, VV improved from 8.19e-11 to 3.31e-11 without a timing gain. Dense was faster than either compressed run on those two sizes. The 16,640-unknown direct solve took about 67 s without a matched dense reference.
+
+For #62 the forced-tile, one-worker medians were 14.04 → 14.84 s on 2,896 unknowns and 89.51 → 92.22 s on 8,588. Peak RSS was essentially unchanged. The four-worker timing ranges overlapped. These costs apply to tile integrity, separate from the direct-flux comparison.

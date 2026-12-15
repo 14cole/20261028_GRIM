@@ -6,21 +6,26 @@ The questions below are proposals at [`1e208f4`](https://github.com/14cole/20261
 
 ## Independent proposals
 
-All three drafts were based on `1e208f4`. These observations come from the PR authors. Their benchmark cases and measurement boundaries differ.
+All three drafts were based on `1e208f4`. The [independent review](REVIEW_HISTORY.md#direct-flux-and-tile-integrity) covers #61 and #62. The #63 measurements come from the PR author. Their benchmark cases and measurement boundaries differ.
 
 ### Direct flux on separated dielectric supports
 
 [#61](https://github.com/14cole/20261028_GRIM/pull/61) at [`5c1a5f08`](https://github.com/14cole/20261028_GRIM/commit/5c1a5f087637451924dfcda4d5a389487ee26cc1) evaluates the radial Hessian on eligible complete P1 TYPE 3 supports. The default retains the weak Maue treatment. `GHOST_2D_DIRECT_FLUX=1` is specific to this draft.
 
-On the 8,320-unknown unequal quadrilaterals, an earlier four-worker Linux pair took 160.63 → 26.65 s and 4,494 → 578 MiB. On the 8,704-unknown curved pair it took 29.47 → 29.22 s and 619 → 582 MiB. Timing excluded an extra row audit while the peak included it. The single 16,640-unknown direct result has no matched control and only sampled verification. Three small gap cases showed slightly larger field differences.
+**Why it helped one case.** Direct evaluation avoids cancellation in weak-form differences over very small panels. Eligibility requires `abs(k) h <= 0.05`, roughly 126 panels per wavelength for real wavenumbers, along with the support and distance checks. In [A13](https://github.com/14cole/20261028_GRIM/blob/9ae8c428d8ba89523ad51ec9b8cbf94c66b312b5/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/REVIEW.md), one isolated far block dropped from numerical rank 389 to 11 at tolerance 1e-12. The [end-to-end benefit](BENCHMARKS.md#direct-flux-and-tile-checks) was large on an exceptionally fine mesh. Across the separate 39 eligible coverage cases, ranks stayed unchanged. Relative to dense LU, 26 were closer, 12 farther and one equal. The largest discrepancy with the flag on was 8.6e-10.
 
-**Decision test.** Reproduce both matched pairs and identify actual backend, retries and rank. Sweep distance across the selection boundary. Compare native and fallback results, orientation, loss, permutations, incomplete supports, P2/P3 exclusion and close-pair quadrature. Report both channels against original dense LU on feasible sizes. A benefit confined to one layout supports a narrower claim.
+**Before merging the experimental path**
+
+1. Preserve the original tile boundaries for both flag settings while budgeting extra workspace for active direct evaluation. Repeat the `rotated80` control with the flag enabled and selection forced empty. Compare tile sizes, quadrature orders and every unaffected entry against the disabled control. Then enable actual direct selection and repeat the field and timing comparisons.
+2. On native Windows compare an eligible enabled compressed solve with flag-off dense LU on the identical mesh. Verify that the native kernel ran. The draft driver sets the flag from `--direct` and reports reference errors. Add an explicit assertion on each channel. Fail or visibly skip the native test if the library or table cannot be used.
+
+Also exercise the SciPy fallback with an attenuating wavenumber such as `1.3 − 0.9j` where table validation failed in the study. Use a reference independent of the fallback. Keep direct flux off by default.
 
 ### Integrity of tiled operators
 
 [#62](https://github.com/14cole/20261028_GRIM/pull/62) at [`b7e6c473`](https://github.com/14cole/20261028_GRIM/commit/b7e6c473bc99ae7a37f44a7ace6cf7264e719cb7) covers worker transfers, stored dense tiles, low-rank factors, layout and release. It also preserves the original error if Automatic replay fails and expands Windows sheet checks. On the forced-tile rotated pair, a perturbed control tile escaped with a VV error of 3.92e-5. The draft stopped release in the reported mutation tests. Four alternating one-worker pairs gave median times of 11.82 → 12.39 s and peaks of 274.12 → 274.21 MiB. This is an integrity cost measured on one case.
 
-**Decision test.** Perturb dense and factored tiles before and after worker transfer, restoration, factorization and replay. Include permutations, low memory, cancellation and streamed output. Verify clean fields, explicit failure or accurate recovery, one replay at most, useful error causes and cleanup. Quantify larger-case overhead before considering scan optimizations.
+**Post-review priorities.** [A13](https://github.com/14cole/20261028_GRIM/blob/9ae8c428d8ba89523ad51ec9b8cbf94c66b312b5/audits/claude-2026-12-14/ghost-2d-pr61-pr62-review/REVIEW.md) supports merging the integrity change independently. Keep the before-sealing caveat explicit. If further protection is needed, measure the cost and sparse-error sensitivity of independent coefficient rechecks. Reproduce transient projection faults end to end. Measure the cost of spool buffer copies and adjacent scans separately. Any consolidation needs a comparison of protected data, collision properties, reload behavior and detection windows, followed by the full injection suite. The suggested savings from dropping a hash or scan remain unverified.
 
 ### Assembly and forward-product workspace
 
@@ -61,7 +66,9 @@ Only investigate a larger representation change such as nested bases or proxy su
 
 ### Revisit projection and scan cost
 
-Before promoting projection, test a roundoff allowance based on the norms of the factors actually multiplied. Include ill-conditioned skeletons, weak rows, tight fits and paired disk builds. Measure false rejections and deliberate damage separately. Any scan parallelism or reduced spool rereading needs the same protection at each data handoff and release. Use the [fault windows](REVIEW_HISTORY.md#operator-integrity) as regression cases.
+The [latest measurements](REVIEW_HISTORY.md#direct-flux-and-tile-integrity) support retaining the current roundoff allowance. In 386 comparisons across six solves, measured roundoff reached at most 2.4% of that allowance. If tighter fits expose false rejection later, test operand-based bounds against ill-conditioned skeletons before adjusting a constant. Preserve projection as an opt-in check.
+
+Parallel scanning improved isolated CRC throughput 2.9–3.6× at four threads. The estimated end-to-end saving was only about 1.5%. Give this lower priority than the correctness and coverage work. Any change needs deterministic failure reporting, bounded worker counts, cancellation and the same coverage through release.
 
 ## Closing an experiment
 

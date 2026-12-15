@@ -51,4 +51,4 @@ PRs [#47](https://github.com/14cole/20261028_GRIM/pull/47) through [#60](https:/
 | [#62](https://github.com/14cole/20261028_GRIM/pull/62) | `b7e6c473` | Integrity of retained tiles and reporting of replay failures |
 | [#63](https://github.com/14cole/20261028_GRIM/pull/63) | `cbc136f0` | Assembly geometry reuse and reduced forward-product copying |
 
-Check the linked PRs for later changes. The [airfoil comparison](BENCHMARKS.md#stock-airfoil-sweep) isolates #63. It gives no estimate of the cumulative gain since the beginning of the optimization work.
+The [independent review](REVIEW_HISTORY.md#direct-flux-and-tile-integrity) approved #62 and identified two conditions for #61. Check the linked PRs for later changes. The [airfoil comparison](BENCHMARKS.md#stock-airfoil-sweep) isolates #63. It gives no estimate of the cumulative gain since the beginning of the optimization work.
