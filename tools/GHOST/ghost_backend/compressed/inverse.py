@@ -164,7 +164,7 @@ class CompressedSystem:
     def check_storage(self,count):
         if self.bytes+count>self.budget:
             raise MemoryError('Compressed inverse exceeded its retained-storage cap.')
-    def factor(self,a,input_counted=False):
+    def factor(self,a,input_counted=False,*,consume=False):
         self.checkpoint()
         size=a.nbytes+8*len(a)
         self.check_storage(size)
@@ -173,7 +173,11 @@ class CompressedSystem:
             if not np.all(np.isfinite(a)):
                 raise ValueError('Nonfinite compressed factor.')
             from ghost_backend.linalg.workspace import strict_lu_factor
-            result=strict_lu_factor(np.array(a,order='F'))
+            # Only the private correction matrix opts into destructive LU.
+            if consume and a.flags.owndata and a.flags.writeable and a.flags.f_contiguous:
+                result=strict_lu_factor(a)
+            else:
+                result=strict_lu_factor(np.array(a,order='F'))
             self.reserve(size)
         return result
     def inspect_block(self,oracle,rows,cols,u,v):

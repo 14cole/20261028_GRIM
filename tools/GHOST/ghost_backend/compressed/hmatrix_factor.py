@@ -89,25 +89,30 @@ class _RangeBlock:
                                           selected=self.selected)
 
     def project(self, basis):
+        result = self.project_adjoint(basis)
+        np.conjugate(result, out=result)
+        return result.T
+
+    def project_adjoint(self, basis):
+        """Return a private Fortran-order A^H Q buffer consumable by QR."""
         basis = np.asarray(basis, complex)
         width = basis.shape[1]
         # The caller prices the full output separately. Only the operator's
         # adjoint product temporaries are bounded by this column block size.
-        result = np.empty((width, self.shape[1]), dtype=np.complex128)
+        result = np.empty((self.shape[1], width), dtype=np.complex128, order='F')
         for start in range(0, width, PROJECTION_COLUMNS):
             self.checkpoint()
             stop = min(width, start + PROJECTION_COLUMNS)
-            result[start:stop] = self.operator.range_matmul(
+            result[:, start:stop] = self.operator.range_matmul(
                 self.r0, self.r1, self.c0, self.c1, basis[:, start:stop], adjoint=True,
-                selected=self.selected).conj().T
+                selected=self.selected)
         return result
 
     def product_workspace(self, width, adjoint=False):
         active_width = min(width, PROJECTION_COLUMNS) if adjoint else width
         required = self.operator.range_workspace_bytes(
             self.r0, self.r1, self.c0, self.c1, active_width, adjoint, selected=self.selected)
-        # Conjugating the adjoint result briefly holds two block outputs after
-        # the range tasks finish, even for a structurally empty range.
+        # Retain the conservative workspace charge for existing plans.
         return max(required, 32*self.shape[1]*active_width) if adjoint else required
 
 

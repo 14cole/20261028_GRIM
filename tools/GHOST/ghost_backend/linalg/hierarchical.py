@@ -425,12 +425,16 @@ def compress_sampled(block, threshold, maximum_rank, rng, start=SAMPLE_COLUMNS):
         return q, np.empty((0, n), q.dtype), error
     del y
     with workspace(block, 'projected inverse block', product_bytes(block, q.shape[1], True)+16*n*q.shape[1], q):
-        projected = block.project(q)
+        owned_adjoint = getattr(block, 'project_adjoint', None)
+        projected = owned_adjoint(q) if owned_adjoint is not None else block.project(q)
     # The wide SVD through the QR of its tall adjoint (projected = r^H w^H):
     # LAPACK's wide path took 1.6 to 2 times as long on these shapes.
     k = q.shape[1]
     with workspace(block, 'projected QR', 4*projected.nbytes+32*k*k+MIB, q, projected):
-        w, r = la.qr(projected.conj().T, mode='economic', check_finite=False)
+        if owned_adjoint is not None:
+            w, r = la.qr(projected, mode='economic', overwrite_a=True, check_finite=False)
+        else:
+            w, r = la.qr(projected.conj().T, mode='economic', check_finite=False)
     projected = None
     with workspace(block, 'projected SVD', 16*16*k*k+MIB, q, w, r):
         try:
@@ -438,6 +442,17 @@ def compress_sampled(block, threshold, maximum_rank, rng, start=SAMPLE_COLUMNS):
         except np.linalg.LinAlgError:
             u, s, zh = la.svd(r.conj().T, full_matrices=False, check_finite=False, lapack_driver='gesvd')
     rank = int(np.count_nonzero(s > threshold))
+    if owned_adjoint is not None:
+        del r
+        with workspace(block, 'inverse block output', 16*(m*rank+2*n*rank+n*k), q, w, u, s, zh):
+            left = q @ u[:, :rank]
+        # Context managers retain their arguments until the scope ends.
+        del q, u
+        with workspace(block, 'inverse right output', 16*(2*n*rank+n*k), left, w, s, zh):
+            np.conjugate(w, out=w)
+            right = zh[:rank] @ w.T
+            right *= s[:rank, None]
+            return left, right, error
     with workspace(block, 'inverse block output', 16*(m*rank+2*n*rank+n*k), q, w, r, u, s, zh):
         return q @ u[:, :rank], s[:rank, None]*(zh[:rank] @ w.conj().T), error
 

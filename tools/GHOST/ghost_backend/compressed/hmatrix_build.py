@@ -77,13 +77,12 @@ def build(system, oracle, ids):
     r, s = node.e1.shape[1], node.u21.shape[1]
     system.ranks.extend((r, s))
     system.check_storage(16*(r+s)**2+8*(r+s))
-    with system.construction.step('Woodbury correction', 16*((r+s)**2+2*r*s)):
-        small = np.eye(r+s, dtype=complex)
-        small[r:, :r] = node.v21 @ node.e1
-    # The correction matrix remains live while the second child solve runs.
-    node.e2 = _solve_in_place(system, node.right, node.u21, small)
+    node.e2 = _solve_in_place(system, node.right, node.u21)
     del node.u21
-    with system.construction.step('Woodbury correction', 16*2*r*s, small):
+    # Both factors are independent. Delay the private allocation until both solves finish.
+    with system.construction.step('Woodbury correction', 16*((r+s)**2+2*r*s)):
+        small = np.eye(r+s, dtype=complex, order='F')
+        small[r:, :r] = node.v21 @ node.e1
         small[:r, r:] = node.v12 @ node.e2
-    node.lu = system.factor(small) if r+s else None
+    node.lu = system.factor(small, consume=True) if r+s else None
     return node
