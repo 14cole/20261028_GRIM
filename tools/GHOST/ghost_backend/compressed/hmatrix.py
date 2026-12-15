@@ -456,7 +456,7 @@ def _fresh(used, count, rng):
     return np.sort(rng.choice(free, min(count, len(free)), replace=False))
 
 
-def _leading_columns(rows, threshold, keep=None):
+def _leading_columns(rows, threshold, keep=None, *, consume=False):
     """Pivoted-QR column skeleton of evaluated rows: indices with |R_kk| > threshold.
 
     Columns in ``keep`` (an earlier skeleton) are retained; only the part of
@@ -470,9 +470,12 @@ def _leading_columns(rows, threshold, keep=None):
         residual[:, keep] = 0
     # Pivoting and the diagonal of R determine the skeleton. Do not
     # expand the Householder reflectors into an unused orthogonal basis.
-    _, r, permutation = la.qr(residual, mode='raw', pivoting=True, check_finite=False)
+    # Compute the input norm before allowing LAPACK to consume the stack.
+    norm = float(np.max(np.linalg.norm(rows, axis=0))) if rows.size else 0.
+    _, r, permutation = la.qr(residual, mode='raw', pivoting=True, check_finite=False,
+                              overwrite_a=consume)
     diagonal = abs(np.diag(r))
-    scale = max(float(diagonal[0]) if len(diagonal) else 0., float(np.max(np.linalg.norm(rows, axis=0))) if rows.size else 0.)
+    scale = max(float(diagonal[0]) if len(diagonal) else 0., norm)
     if not scale > 0:
         return keep
     rank = int(np.count_nonzero(diagonal > max(threshold, 1e-14*scale)))
@@ -525,7 +528,7 @@ def _initial_skeleton_factor(m, n):
 
 
 def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_rank=None, *,
-                        submatrix=None, svd_fraction=.5, initial_rows=None, projection=None):
+                        submatrix=None, svd_fraction=.5, initial_rows=None, projection=None, compact=False):
     """Sampled column skeleton of implicit blocks: ``rows(I)``/``columns(J)`` evaluate them.
 
     ``rows`` and ``columns`` return one array per target block (polarizations
@@ -558,6 +561,7 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
     count = len(values)
     have = np.zeros(n, bool)
     known = [dict() for _ in range(count)]
+    compact = compact and all(v.dtype == np.complex128 for v in values)
 
     def fetch_columns(ids):
         # Only evaluate entries outside the current sampled rows. Reuse
@@ -593,13 +597,25 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
         if sample_rows > 2*sketch:
             workspace += 64*sketch*sample_rows + 32*sketch*n
         with _cross_allocation(workspace):
-            stacked = np.vstack([value/t for value, t in zip(values, tolerance)])
+            if compact:
+                # The transposed query blocks are Fortran contiguous.
+                # Normalize into one disposable stack, preserving its order.
+                layout = 'F' if all(v.flags.f_contiguous for v in values) else 'C'
+                stacked = np.empty((sample_rows, n), dtype=values[0].dtype, order=layout)
+                for i, t in enumerate(tolerance):
+                    np.divide(values[i], t, out=stacked[i*len(index):(i+1)*len(index)])
+            else:
+                stacked = np.vstack([value/t for value, t in zip(values, tolerance)])
             if stacked.shape[0] > 2*sketch:
                 # Column selection needs the sampled rows' span, not every row.
                 omega = (rng.standard_normal((sketch, stacked.shape[0])) +
                          1j*rng.standard_normal((sketch, stacked.shape[0])))/math.sqrt(2*sketch)
                 stacked = omega @ stacked
-            skeleton = _leading_columns(stacked, factor*unit*math.sqrt(len(index)), skeleton)
+            threshold = factor*unit*math.sqrt(len(index))
+            if compact:
+                skeleton = _leading_columns(stacked, threshold, skeleton, consume=True)
+            else:
+                skeleton = _leading_columns(stacked, threshold, skeleton)
             stacked = omega = None
         if len(skeleton) > limit:
             raise HMatrixRejected('Interaction list rank exceeds {}.'.format(limit))
@@ -674,6 +690,12 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
             # skeleton columns rather than sample rows.
             factor = max(factor/2, 1/16)
         previous_skeleton = len(skeleton)
+        if compact:
+            # The column dictionary suffices for rebuilding the next basis.
+            # Loop variables would otherwise keep the current arrays alive.
+            bases = inverses = basis = inverse = value = None
+            checks = check = column = fetched = store = None
+            added = probe = residual = transfer = None
         sampled[probes] = True
         add = extra[~sampled[extra]]
         sampled[add] = True
@@ -684,6 +706,11 @@ def cross_approximation(rows, columns, shape, tolerance, start_rank, rng, max_ra
                       for value, probe, more in zip(values, probe_values, added)]
     else:
         raise HMatrixRejected('Cross approximation did not converge in {} passes.'.format(MAX_PASSES))
+    if compact:
+        # Keep only the least-squares inputs through projection and SVD.
+        known.clear()
+        checks = check = column = fetched = store = None
+        added = probe_values = probe = residual = transfer = None
     result = []
     for basis, inverse, value, t in zip(bases, inverses, values, tolerance):
         coeff = _solve(inverse, value)
@@ -857,8 +884,9 @@ def _verify_list_action(row, vector, expected, scales, limit):
 @timed_stage('hmatrix_assembly')
 def _assemble(oracle, targets):
     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
-    from ghost_backend.execution.options import hmatrix_projection_check
+    from ghost_backend.execution.options import hmatrix_compact_sampling, hmatrix_projection_check
     verify = hmatrix_projection_check()
+    compact_sampling = hmatrix_compact_sampling()
     first = targets[0]
     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
     far, near = tree.partition(first.eta)
@@ -994,7 +1022,8 @@ def _assemble(oracle, targets):
                                              None, (w, m), fit_tolerances, guess, rng,
                                              submatrix=lambda c, r: normalized(a + r, columns[c]),
                                              svd_fraction=svd_fraction/fit_fraction,
-                                             initial_rows=initial, projection=projection)
+                                             initial_rows=initial, projection=projection,
+                                             compact=compact_sampling)
             result, ranks, dense = [], [], None
             for (row_scale, col_scale), (vt, ut) in zip(fit_scales, factors):
                 u, v = np.ascontiguousarray(ut.T), np.ascontiguousarray(vt.T)
@@ -1053,6 +1082,7 @@ def _assemble(oracle, targets):
         target._block_layout = target._layout()
         target._verify_blocks('during assembly')
         target.projection_check = verify
+        target.compact_sampling = compact_sampling
         target._index()
         target._norms()
         target._validate()
@@ -1373,6 +1403,7 @@ class HMatrixOperator:
         far_ranks = [row.rank for row in self.far]
         self.evidence = dict(operator='hmatrix', projection_check=self.projection_check, unknowns=self.n, leaf=self.leaf, eta=self.eta,
             experiment=self.tree.experiment, paired_density_sampling=self.paired_density_sampling,
+            compact_sampling=self.compact_sampling,
             tolerance=self.tolerance, compression_scaling=self.compression_scaling,
             scaled_sampled_row_error=self.scaled_sampled_row_error, retained_bytes=self.bytes, storage_budget=self.budget,
             near_bytes=near_bytes, far_bytes=far_bytes, dense_equivalent_bytes=16*self.n**2,

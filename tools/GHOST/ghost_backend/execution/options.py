@@ -117,6 +117,14 @@ def direct_flux_enabled():
     return flag == '1'
 
 
+def hmatrix_compact_sampling():
+    """Opt in to reusing the disposable row stack for pivoted QR."""
+    mode = os.environ.get('GHOST_HMATRIX_COMPACT_SAMPLING', '').strip() or '0'
+    if mode not in ('0', '1'):
+        raise ValueError('GHOST_HMATRIX_COMPACT_SAMPLING must be 0 or 1.')
+    return mode == '1'
+
+
 def hmatrix_projection_check():
     """Optional independent check of the final far-list transformation."""
     mode = os.environ.get('GHOST_HMATRIX_PROJECTION_CHECK', '').strip() or '0'
@@ -129,6 +137,7 @@ def validate_options(value):
     """Return a complete independent JSON record; reject unsupported values."""
     hmatrix_experiment()
     hmatrix_projection_check()
+    hmatrix_compact_sampling()
     direct_flux_enabled()
     coating_potential()
     sheet_pairing()

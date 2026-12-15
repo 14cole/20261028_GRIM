@@ -475,6 +475,15 @@ result. These checks also apply to Automatic's tiled replay. The
 an incorrect coefficient already present when a worker computes its
 checksum. They do not replace numerical acceptance checks.
 
+*Experimental sample storage.*
+Set `GHOST_HMATRIX_COMPACT_SAMPLING=1` to normalize sampled complex rows
+into a private buffer and allow pivoted QR to overwrite it. The default is
+0. The operator records the setting as `compact_sampling`. The fit discards
+intermediate arrays before recompression. Rank limits, validation and
+memory admission remain unchanged. The main benefit observed was lower
+peak resident memory during a large paired sheet assembly. Small problems
+may see no benefit, and elapsed time can increase.
+
 *Optional fit verification.*
 The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each
 compressed far list as it is generated. The default is 0. A reproducible
