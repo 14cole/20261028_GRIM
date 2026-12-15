@@ -13,6 +13,7 @@ class AssemblySession:
         self.reuses = 0
         self.abort_event = None
         self.compressed_partner = None
+        self.absorbing_coating_uses = 0
         self.memory_storage = {}
         self.pilot_tiles = {}
         self.pilot_bytes = 0
@@ -92,8 +93,16 @@ def shared_assembly(function):
     signature = inspect.signature(function)
     @wraps(function)
     def call(*args, **kwargs):
-        if current_session() is not None:
-            return function(*args, **kwargs)
+        parent = current_session()
+        if parent is not None:
+            # A sweep shares this session. Record the choice for this
+            # frequency even if a dispersive material switches regimes.
+            before = parent.absorbing_coating_uses
+            result = function(*args, **kwargs)
+            from ghost_backend.execution.options import coating_potential
+            if coating_potential() == 'absorbing':
+                result['metadata']['absorbing_coating_used'] = parent.absorbing_coating_uses > before
+            return result
         session = AssemblySession()
         arguments = signature.bind(*args, **kwargs).arguments
         session.abort_event = arguments.get('abort_event')
@@ -107,6 +116,9 @@ def shared_assembly(function):
                 result = function(*args, **kwargs)
                 result.setdefault('metadata', {})['assembled_system_reuses'] = session.reuses
                 result['metadata']['assembly_components'] = profile.evidence()
+                from ghost_backend.execution.options import coating_potential
+                if coating_potential() == 'absorbing':
+                    result['metadata']['absorbing_coating_used'] = session.absorbing_coating_uses > 0
                 return result
             finally:
                 session.pending = None
