@@ -1,0 +1,7 @@
+res16_peak_base W/base/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto
+null1088_base W/base/tools/GHOST SCRATCH/geo/null_1088.geo 1.3941457689107009 meters OUT rhs=auto bistatic=null
+res16_peak_chk W/chk/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto
+null1088_chk W/chk/tools/GHOST SCRATCH/geo/null_1088.geo 1.3941457689107009 meters OUT rhs=auto bistatic=null
+res16_peak_chk_w W/chk/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+res16_off_chk W/chk/tools/GHOST SCRATCH/geo/res16_544.geo 1.1292980501452925 meters OUT rhs=auto
+null544_p2_chk W/chk/tools/GHOST SCRATCH/geo/null_544.geo 1.3941457689107009 meters OUT rhs=auto bistatic=null degree=2

@@ -1,0 +1,3 @@
+nest100_chk_w_failcorr W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto failcorr=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_chk_w_failcorr W/chk/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto failcorr=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_t_chk_failcorr W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto failcorr=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight

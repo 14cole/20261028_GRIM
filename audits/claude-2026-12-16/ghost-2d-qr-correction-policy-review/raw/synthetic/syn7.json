@@ -1,0 +1,344 @@
+{
+ "C1 support alternates between two disjoint halves, 6 batches": {
+  "off": {
+   "equil": 5.050998434096206e-16,
+   "phys": 9.089557685522257e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 71,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 5.145320176018355e-16,
+   "phys": 8.585081808333712e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 171,
+   "input_columns": 576,
+   "support_restarts": 5,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 5.148583998398295e-16,
+   "phys": 8.680906627163094e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 58,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 500,
+   "basis_restarts": 0
+  }
+ },
+ "C1w same, first half weak rows (1e-8)": {
+  "off": {
+   "equil": 5.076406701241627e-16,
+   "phys": 8.3754797598188525e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 3,
+   "solved_columns": 398,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.939514634081549e-16,
+   "phys": 8.894751322985349e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 171,
+   "input_columns": 576,
+   "support_restarts": 5,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.918101221800081e-16,
+   "phys": 9.022228908916425e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 58,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 500,
+   "basis_restarts": 0
+  }
+ },
+ "C2 support grows by 150 rows per batch": {
+  "off": {
+   "equil": 9.246535095186304e-13,
+   "phys": 9.77839289518982e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 6,
+   "solved_columns": 731,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.957668663099141e-16,
+   "phys": 8.500591367526548e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 168,
+   "input_columns": 576,
+   "support_restarts": 5,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.839143859517688e-16,
+   "phys": 8.400538084542663e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 107,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 750,
+   "basis_restarts": 0
+  }
+ },
+ "C3 support shrinks by 150 rows per batch": {
+  "off": {
+   "equil": 9.765992223917744e-13,
+   "phys": 9.46689978915953e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 6,
+   "solved_columns": 735,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 1.983254450811926e-15,
+   "phys": 2.5199261726209562e-15,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 161,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 1.983254450811926e-15,
+   "phys": 2.5199261726209562e-15,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 161,
+   "input_columns": 576,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  }
+ },
+ "B silent weak rows receive entries 0.001 in batch 2, batch 3 same support": {
+  "off": {
+   "equil": 7.22297769374323e-16,
+   "phys": 8.945379161609957e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 2,
+   "fallback_batches": 1,
+   "solved_columns": 199,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.986460410525751e-16,
+   "phys": 6.895606536315939e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 56,
+   "input_columns": 432,
+   "support_restarts": 1,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.986460410525751e-16,
+   "phys": 7.486165966172368e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 56,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 400,
+   "basis_restarts": 0
+  }
+ },
+ "B silent weak rows receive entries 1e-10 in batch 2, batch 3 same support": {
+  "off": {
+   "equil": 3.0643776957603065e-13,
+   "phys": 8.409518192452656e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 3,
+   "solved_columns": 513,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.986460410525751e-16,
+   "phys": 6.895606536315939e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 56,
+   "input_columns": 432,
+   "support_restarts": 1,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.998989852146119e-16,
+   "phys": 6.909716034019779e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 56,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 400,
+   "basis_restarts": 0
+  }
+ },
+ "B one entry 1e-30 appears in one silent row in batch 2": {
+  "off": {
+   "equil": 5.508725286522008e-16,
+   "phys": 9.317029596291683e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 3,
+   "solved_columns": 513,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 5.012325635097369e-16,
+   "phys": 7.726450736497834e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 57,
+   "input_columns": 432,
+   "support_restarts": 1,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.988667592588694e-16,
+   "phys": 6.905423106146433e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 29,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 1,
+   "basis_restarts": 0
+  }
+ },
+ "A stable support (control)": {
+  "off": {
+   "equil": 5.508725286522008e-16,
+   "phys": 9.317029596291683e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 3,
+   "solved_columns": 513,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.988667592588694e-16,
+   "phys": 6.905423106146433e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 28,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.988667592588694e-16,
+   "phys": 6.905423106146433e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 3,
+   "fallback_batches": 0,
+   "solved_columns": 28,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  }
+ },
+ "E capacity 40, 6 batches": {
+  "off": {
+   "equil": 9.375074532583158e-13,
+   "phys": 8.509972385115339e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 0,
+   "fallback_batches": 6,
+   "solved_columns": 580,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "patch01": {
+   "equil": 4.946556346499836e-16,
+   "phys": 7.274971298872884e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 26,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  },
+  "prototype": {
+   "equil": 4.946556346499836e-16,
+   "phys": 7.274971298872884e-16,
+   "zero_row_leak": 0.0,
+   "accepted_batches": 6,
+   "fallback_batches": 0,
+   "solved_columns": 26,
+   "input_columns": 432,
+   "support_restarts": 0,
+   "support_rescaled_rows": 0,
+   "basis_restarts": 0
+  }
+ }
+}

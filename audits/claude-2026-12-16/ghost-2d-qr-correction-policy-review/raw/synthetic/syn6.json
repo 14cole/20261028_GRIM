@@ -1,0 +1,632 @@
+{
+ "cases": {
+  "A1 stable support, 3 batches, zero-excitation rows weak (1e-8)": {
+   "off": {
+    "equil": 5.176784641869475e-16,
+    "phys": 9.229034306673042e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.859788912032006e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "A2 same, unit rows": {
+   "off": {
+    "equil": 4.772701047025072e-16,
+    "phys": 7.736246063916598e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   },
+   "on": {
+    "equil": 4.815404112232062e-16,
+    "phys": 7.572097454695111e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "B silent rows receive entries 0.001 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 7.7094326332055e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 1,
+    "fallback_columns": 143,
+    "solved_columns": 199,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 4.976125916081416e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 1,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "B silent rows receive entries 1e-06 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 2.4651359599999643e-13,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 1,
+    "fallback_columns": 143,
+    "solved_columns": 199,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 5.003391042778546e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 1,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "B silent rows receive entries 1e-10 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 3.047574549981453e-13,
+    "phys": 8.93975023405982e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 5.005860695576324e-16,
+    "phys": 8.638618814999114e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 1,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "B one entry 1e-30 appears in one silent row in batch 2": {
+   "off": {
+    "equil": 5.176784641869475e-16,
+    "phys": 9.229034306673042e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.859788912032006e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 57,
+    "input_columns": 432,
+    "support_qr_attempts": 2,
+    "support_restarts": 1,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "C1 support alternates between two disjoint halves, 6 batches": {
+   "off": {
+    "equil": 4.778582270216184e-16,
+    "phys": 7.432146072835597e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 71,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   },
+   "on": {
+    "equil": 5.179252176957538e-16,
+    "phys": 8.901449573575777e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 171,
+    "input_columns": 576,
+    "support_qr_attempts": 6,
+    "support_restarts": 5,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   }
+  },
+  "C2 support grows by 150 rows per batch, 6 batches (same angular content)": {
+   "off": {
+    "equil": 9.246535095186304e-13,
+    "phys": 9.77839289518982e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 563,
+    "solved_columns": 731,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.957668663099141e-16,
+    "phys": 8.500591367526548e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 168,
+    "input_columns": 576,
+    "support_qr_attempts": 6,
+    "support_restarts": 5,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   }
+  },
+  "C3 support shrinks by 150 rows per batch, 6 batches": {
+   "off": {
+    "equil": 9.765992223917744e-13,
+    "phys": 9.46689978915953e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 566,
+    "solved_columns": 735,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 1.983254450811926e-15,
+    "phys": 2.5199261726209562e-15,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 161,
+    "input_columns": 576,
+    "support_qr_attempts": 6,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "D 100 active rows, 144 columns": {
+   "off": {
+    "equil": 9.964611615522015e-13,
+    "phys": 8.32483905071191e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 284,
+    "solved_columns": 326,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.713177466342879e-16,
+    "phys": 8.671624930423257e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 21,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 100 active rows, 256 columns": {
+   "off": {
+    "equil": 9.931776936028187e-13,
+    "phys": 8.990312733948192e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 491,
+    "solved_columns": 535,
+    "input_columns": 512,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.812112236144815e-16,
+    "phys": 5.200000166083507e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 22,
+    "input_columns": 512,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 40 active rows, 144 columns": {
+   "off": {
+    "equil": 5.586237306836685e-13,
+    "phys": 7.629304374082173e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 284,
+    "solved_columns": 350,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 5.200982640834888e-16,
+    "phys": 6.720850038624958e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 33,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 3 active rows, 144 columns": {
+   "off": {
+    "equil": 9.96730669316048e-13,
+    "phys": 5.358510389564057e-16,
+    "accepted_batches": 1,
+    "fallback_batches": 1,
+    "fallback_columns": 118,
+    "solved_columns": 124,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.739770223744206e-16,
+    "phys": 2.784449321235869e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 3,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 1 active rows, 64 columns": {
+   "off": {
+    "equil": 4.668932975265726e-16,
+    "phys": 8.52250310753236e-18,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 1,
+    "input_columns": 128,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 4.668932975265726e-16,
+    "phys": 8.52250310753236e-18,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 1,
+    "input_columns": 128,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "E capacity 40, 6 batches, weak zero rows": {
+   "off": {
+    "equil": 8.831999764872892e-13,
+    "phys": 8.925427860349942e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 424,
+    "solved_columns": 580,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.690111492451078e-16,
+    "phys": 8.172792608501672e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 26,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "F denormal entries in otherwise-zero rows": {
+   "off": {
+    "equil": 5.176784641869474e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 0,
+    "solved_columns": 288,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 5.176784641869474e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 0,
+    "solved_columns": 288,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   }
+  }
+ },
+ "full_support_bit_identical": true,
+ "full_support_bit_identical_256": true,
+ "injection": [
+  {
+   "where": "first batch",
+   "injected": "MemoryError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "first batch",
+   "injected": "InterruptedError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "first batch",
+   "injected": "ValueError in _qr_basis",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.176784641869474e-16,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "first batch",
+   "injected": "ledger refusal 1 (active rows)",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ]
+   ]
+  },
+  {
+   "where": "first batch",
+   "injected": "ledger refusal 2 (basis expansion)",
+   "reached": 2,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ],
+    [
+     460000,
+     "Angular QR basis expansion"
+    ]
+   ]
+  },
+  {
+   "where": "later batch",
+   "injected": "MemoryError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "later batch",
+   "injected": "InterruptedError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "later batch",
+   "injected": "ValueError in _qr_basis",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.231407054054295e-16,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "where": "later batch",
+   "injected": "ledger refusal 1 (active rows)",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ]
+   ]
+  },
+  {
+   "where": "later batch",
+   "injected": "ledger refusal 2 (basis expansion)",
+   "reached": 2,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ],
+    [
+     300000,
+     "Angular QR basis expansion"
+    ]
+   ]
+  }
+ ],
+ "failed_first_then_other_support": {
+  "equilibrated": 4.906857338944575e-16,
+  "support_restarts": 1,
+  "fallback_columns": 0,
+  "solved": 28
+ },
+ "workspace_batch_units": {
+  "full support": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.48,
+    3.02
+   ]
+  },
+  "one zero row": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    4.13,
+    3.02
+   ]
+  },
+  "one third zero rows": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.48,
+    3.02
+   ]
+  },
+  "90% zero rows": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.46,
+    3.01
+   ]
+  }
+ }
+}

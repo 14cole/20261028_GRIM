@@ -1,0 +1,29 @@
+{
+ "geo": "res16_544.geo",
+ "freq": 1.1289366819966091,
+ "runs": [
+  {
+   "eta": 1e-12,
+   "realised_physical": 7.710486649116681e-15,
+   "realised_equilibrated": 3.693067087600499e-14,
+   "solution_relative_change": 3.2008793339416286e-11,
+   "peak_normalised_complex": 4.463398839711017e-12,
+   "deepest_null_db": -2.6711870823526466e-13,
+   "max_db_above_-40": 3.1028200563763147e-11,
+   "max_phase_deg_above_-40": 2.3086848634791836e-10,
+   "samples_above_-40": 722,
+   "max_db_above_-80": 3.1028200563763147e-11,
+   "max_phase_deg_above_-80": 2.3086848634791836e-10,
+   "samples_above_-80": 722,
+   "max_db_above_-120": 3.1028200563763147e-11,
+   "max_phase_deg_above_-120": 2.3086848634791836e-10,
+   "samples_above_-120": 722,
+   "samples_below_-80": 0,
+   "abs_error_below_-80_over_peak": null,
+   "pass_engineering": true,
+   "pass_field_1e-10": true
+  }
+ ],
+ "dofs": null,
+ "condition": 39412.19949357604
+}

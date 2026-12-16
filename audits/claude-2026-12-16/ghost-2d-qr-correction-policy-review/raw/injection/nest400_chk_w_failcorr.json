@@ -1,0 +1,17 @@
+{
+ "geo": "n5_cw_m400.geo",
+ "freq": "1",
+ "kw": {
+  "rhs": "auto",
+  "failcorr": "1",
+  "env": "GHOST_HMATRIX_EXPERIMENT:weighted"
+ },
+ "error": "HMatrixRejected: Retained correction failed its backward error checks. (injected) Dense override for this mesh at angle batch size 256 is estimated at 0.76 GiB; fits the currently estimated 13.28 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked a",
+ "trace": "imated at 0.76 GiB; fits the currently estimated 13.28 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 0.7631435394287109, \"available_limit_gib\": 13.281341284513474, \"fits\": true, \"system_dofs\": 3288, \"nodes\": 1644, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 0.76 GiB; fits the currently estimated 13.28 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "tile_row_scaling": null,
+ "failcorr": [
+  3.585761509182279e-11
+ ],
+ "eqall_history": [],
+ "cpu_seconds": {}
+}

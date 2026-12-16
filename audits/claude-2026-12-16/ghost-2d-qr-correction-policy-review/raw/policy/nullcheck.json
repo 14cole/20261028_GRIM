@@ -1,0 +1,120 @@
+{
+ "ka": 4.090678857505089,
+ "samples": 498,
+ "angles_match": true,
+ "my dense LU": {
+  "min_db": [
+   -84.96154436936433,
+   -36.75528407615368
+  ],
+  "below80": [
+   112,
+   0
+  ],
+  "below60": [
+   138,
+   0
+  ],
+  "angle_of_min": [
+   27.311216524377972,
+   66.0
+  ]
+ },
+ "my compressed": {
+  "min_db": [
+   -84.96154436710042,
+   -36.75528407616123
+  ],
+  "below80": [
+   112,
+   0
+  ],
+  "below60": [
+   138,
+   0
+  ],
+  "angle_of_min": [
+   332.6887834756221,
+   294.0
+  ]
+ },
+ "series": {
+  "channels_swapped": true,
+  "observation_shift_deg": 180.0,
+  "complex_scale": [
+   [
+    0.00039906428717281306,
+    -3.9989014690005673
+   ],
+   [
+    -8.802048589214712e-05,
+    -4.000104944527989
+   ]
+  ],
+  "peak_normalised_difference_from_dense": 0.0002733230970015227,
+  "min_db": [
+   -298.0734333013822,
+   -36.75276898813175
+  ],
+  "below80": [
+   114,
+   0
+  ],
+  "dense_minus_series_at_null": [
+   5.6632281145624206e-05,
+   2.4283037813409052e-05
+  ]
+ },
+ "compressed_vs_dense": {
+  "field": 6.560186474112334e-13,
+  "complex": 4.751597133550525e-09,
+  "limit": 1.745329251994321e-07,
+  "db_above": 3.3475011853068984e-08,
+  "phase_above": 1.4422302875921279e-07,
+  "db_all": 3.64283495920896e-08,
+  "phase_all": 4.818266062305548e-07,
+  "abs_below_over_peak": 4.751597133550525e-13,
+  "below": 112
+ },
+ "discretisation": {
+  "peak_normalised": 0.0002733230970015227,
+  "complex_criterion_value": 0.5663981004817923,
+  "relative_at_deepest": 45376517620.72194
+ },
+ "archive null.ref": {
+  "shape": [
+   498,
+   2
+  ],
+  "min_db": [
+   -84.96154436936433,
+   -36.75528407615368
+  ],
+  "below80": 112,
+  "max_abs_difference_from_my_dense_over_peak": 0.0
+ },
+ "archive null.b-s": {
+  "shape": [
+   498,
+   2
+  ],
+  "min_db": [
+   -84.96154436710042,
+   -36.75528407616123
+  ],
+  "below80": 112,
+  "max_abs_difference_from_my_dense_over_peak": 6.560186474112334e-13
+ },
+ "archive null.c-s": {
+  "shape": [
+   498,
+   2
+  ],
+  "min_db": [
+   -84.96154436710042,
+   -36.75528407616123
+  ],
+  "below80": 112,
+  "max_abs_difference_from_my_dense_over_peak": 6.560186474112334e-13
+ }
+}

@@ -1,0 +1,45 @@
+coatLarge_t.base.r4 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.qr.r4 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.chk.r4 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_w.base.r4 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.qr.r4 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.chk.r4 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.base.r4 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.qr.r4 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.chk.r4 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.base.r4 W/base/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.qr.r4 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.chk.r4 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_s.base.r4 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.qr.r4 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.chk.r4 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+coatLarge_t.chk.r5 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.qr.r5 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.base.r5 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_w.chk.r5 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.qr.r5 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.base.r5 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.chk.r5 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.qr.r5 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.base.r5 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.chk.r5 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.qr.r5 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.base.r5 W/base/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_s.chk.r5 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.qr.r5 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.base.r5 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+coatLarge_t.qr.r6 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.base.r6 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_t.chk.r6 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_w.qr.r6 W/qr/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.base.r6 W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_w.chk.r6 W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.qr.r6 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.base.r6 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_w.chk.r6 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.qr.r6 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.base.r6 W/base/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_w.chk.r6 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto dense=0 bench=1 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_s.qr.r6 W/qr/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.base.r6 W/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1
+nest100_s.chk.r6 W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto dense=0 bench=1

@@ -1,0 +1,6 @@
+n5_cw_m100_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m200_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+coatLarge_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+pec800_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_three_tile_share_rw W/chk/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto tileshare=1 tilerows=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
