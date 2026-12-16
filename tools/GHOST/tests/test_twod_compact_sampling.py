@@ -11,6 +11,10 @@ class CompactSampling(unittest.TestCase):
     def test_selection(self):
         from ghost_backend.execution.options import hmatrix_compact_sampling, validate_options
         with patch.dict(os.environ, GHOST_HMATRIX_COMPACT_SAMPLING=''):
+            self.assertTrue(hmatrix_compact_sampling())
+            del os.environ['GHOST_HMATRIX_COMPACT_SAMPLING']
+            self.assertTrue(hmatrix_compact_sampling())
+            os.environ['GHOST_HMATRIX_COMPACT_SAMPLING'] = '0'
             self.assertFalse(hmatrix_compact_sampling())
             os.environ['GHOST_HMATRIX_COMPACT_SAMPLING'] = '1'
             self.assertTrue(hmatrix_compact_sampling())

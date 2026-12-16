@@ -118,8 +118,8 @@ def direct_flux_enabled():
 
 
 def hmatrix_compact_sampling():
-    """Opt in to reusing the disposable row stack for pivoted QR."""
-    mode = os.environ.get('GHOST_HMATRIX_COMPACT_SAMPLING', '').strip() or '0'
+    """Reuse the disposable row stack for pivoted QR."""
+    mode = os.environ.get('GHOST_HMATRIX_COMPACT_SAMPLING', '').strip() or '1'
     if mode not in ('0', '1'):
         raise ValueError('GHOST_HMATRIX_COMPACT_SAMPLING must be 0 or 1.')
     return mode == '1'

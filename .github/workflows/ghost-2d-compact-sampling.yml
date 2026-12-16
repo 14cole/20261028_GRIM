@@ -1,0 +1,52 @@
+name: GHOST 2D Windows compact sampling
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ghost-2d-compact-sampling.yml'
+      - 'tools/GHOST/scripts/benchmark_twod_compact_sampling.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: disk
+            order: legacy-first
+          - mode: disk
+            order: compact-first
+          - mode: separate
+            order: legacy-first
+    defaults:
+      run:
+        working-directory: tools/GHOST
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - name: Compare 30k-unknown solves on the same host
+        run: |
+          $extra = @()
+          if ('${{ matrix.order }}' -eq 'compact-first') { $extra += '--reverse' }
+          python scripts/benchmark_twod_compact_sampling.py ${{ matrix.mode }} --out comparison.json @extra
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sampling-${{ matrix.mode }}-${{ matrix.order }}
+          path: tools/GHOST/comparison.json
+          if-no-files-found: error
+          retention-days: 14
