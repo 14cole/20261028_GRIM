@@ -1,0 +1,6 @@
+n5_cw_m200_tile_eq1_tol1e-15 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto supportall=1 eqall=1 tiletol=1e-15 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m200_tile_eq1_tol1e-16 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto supportall=1 eqall=1 tiletol=1e-16 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_eq1_tol1e-15 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto supportall=1 eqall=1 tiletol=1e-15 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_eq1_tol1e-16 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto supportall=1 eqall=1 tiletol=1e-16 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+coatLarge_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+egg_coat_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000

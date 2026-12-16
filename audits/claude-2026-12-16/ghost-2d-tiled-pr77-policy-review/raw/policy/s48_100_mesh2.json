@@ -1,0 +1,30 @@
+{
+ "geo": "s48_100.geo",
+ "freq": 1.0,
+ "runs": [],
+ "mesh": {
+  "ppw": [
+   20.0,
+   40.0
+  ],
+  "dofs": [
+   null,
+   null
+  ],
+  "peak_normalised_complex": 0.0003894386278451759,
+  "deepest_null_db": -30.94947346216386,
+  "max_db_above_-40": 0.054680295008907046,
+  "max_phase_deg_above_-40": 0.3600168598548814,
+  "samples_above_-40": 722,
+  "max_db_above_-80": 0.054680295008907046,
+  "max_phase_deg_above_-80": 0.3600168598548814,
+  "samples_above_-80": 722,
+  "max_db_above_-120": 0.054680295008907046,
+  "max_phase_deg_above_-120": 0.3600168598548814,
+  "samples_above_-120": 722,
+  "samples_below_-80": 0,
+  "abs_error_below_-80_over_peak": null,
+  "pass_engineering": false,
+  "pass_field_1e-10": false
+ }
+}

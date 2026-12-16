@@ -1,0 +1,112 @@
+[
+ {
+  "where": "first batch",
+  "injected": "MemoryError",
+  "into": "_sweep_qr",
+  "injection_reached": true,
+  "propagated_as": "MemoryError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.986460410525751e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "first batch",
+  "injected": "MemoryError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": "MemoryError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.986460410525751e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "first batch",
+  "injected": "InterruptedError",
+  "into": "_sweep_qr",
+  "injection_reached": true,
+  "propagated_as": "InterruptedError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.986460410525751e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "first batch",
+  "injected": "InterruptedError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": "InterruptedError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.986460410525751e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "first batch",
+  "injected": "ValueError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": null,
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": 5.081511420044472e-16,
+  "retry_equilibrated": 4.986460410525751e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "second batch (new content)",
+  "injected": "MemoryError",
+  "into": "_sweep_qr",
+  "injection_reached": true,
+  "propagated_as": "MemoryError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.999544430552533e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "second batch (new content)",
+  "injected": "MemoryError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": "MemoryError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.999544430552533e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "second batch (new content)",
+  "injected": "InterruptedError",
+  "into": "_sweep_qr",
+  "injection_reached": true,
+  "propagated_as": "InterruptedError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.999544430552533e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "second batch (new content)",
+  "injected": "InterruptedError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": "InterruptedError",
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": null,
+  "retry_equilibrated": 4.999544430552533e-16,
+  "scale_frozen_before_failure": true
+ },
+ {
+  "where": "second batch (new content)",
+  "injected": "ValueError",
+  "into": "_qr_basis",
+  "injection_reached": true,
+  "propagated_as": null,
+  "basis_unchanged": true,
+  "delivered_equilibrated_when_swallowed": 5.235014592759797e-16,
+  "retry_equilibrated": 4.999544430552533e-16,
+  "scale_frozen_before_failure": true
+ }
+]

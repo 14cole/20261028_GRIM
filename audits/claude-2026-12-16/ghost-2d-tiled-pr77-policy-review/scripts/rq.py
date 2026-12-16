@@ -1,0 +1,153 @@
+"""Angular-reconstruction audit: delivered solutions of a hierarchical (H-matrix) solve are checked on every row against the same-mesh dense operator.
+usage: rq.py GHOST_ROOT GEO FREQ UNITS OUT.json [rhs=off|auto|on qr=base|support batch=256 nang=361 degree=1 ppw=N env=NAME:VAL;... dense=1]
+qr=support replaces (in memory, in this process only) the QR helper by one that factors only the rows that are not exactly zero.
+For each batch: r_A = b - A x (dense), r_H = b - H x (compressed operator), so (H - A) x = r_A - r_H."""
+import json, os, sys, resource, time, warnings
+from unittest.mock import patch
+import numpy as np
+root, geo, freq, units, out = sys.argv[1:6]; kw = dict(a.split('=', 1) for a in sys.argv[6:])
+os.environ['GHOST_2D_MIRROR_LU'] = '0'
+for item in filter(None, kw.get('env', '').split(';')): os.environ[item.split(':', 1)[0]] = item.split(':', 1)[1]
+sys.path.insert(0, root)
+from ghost_backend.execution.options import execution_scope
+from ghost_backend.linalg import sweep
+from ghost_backend.runs.controls import specified_mesh_snapshot
+from ghost_backend.runs.inputs import load_geometry_snapshot
+from ghost_backend.twod.samples import compact_samples
+from ghost_backend.twod.solver import solve_monostatic_rcs_2d
+snapshot, directory = load_geometry_snapshot(geo, {})
+if 'ppw' in kw: snapshot = specified_mesh_snapshot(snapshot, dict(panels_per_wavelength=float(kw['ppw'])))
+nang = int(kw.get('nang', 361)); angles = np.linspace(0., 360., nang).tolist() if nang == 361 else np.arange(0., 360., 360./nang).tolist()
+batch = int(kw.get('batch', 256)); qrlog = []; caplog = []
+from ghost_backend.compressed import hmatrix as _hm
+_base_mult = _hm._fit_multiplier
+def _mult(peaks):
+    cap = float(kw.get('cap', 8)); peaks = np.asarray(peaks, float); largest = float(peaks.max()) if peaks.size else 0.
+    if largest == 0.: return np.ones_like(peaks)
+    floor = max(largest/(4*cap*cap), np.finfo(float).tiny); m = np.clip(.5*np.sqrt(largest/np.maximum(peaks, floor)), 1., cap)
+    caplog.append(dict(n=int(peaks.size), at_8_or_more=int((m >= 8).sum()), at_cap=int((m >= cap).sum()), above_1=int((m > 1).sum()), peak_ratio=float(largest/max(peaks.min(), 1e-300)))); return m
+_hm._fit_multiplier = _mult
+base_qr = sweep._qr_basis
+def support_qr(value, threshold, max_rank=None):
+    rows = np.any(value != 0, axis=1); qrlog.append((int(rows.sum()), len(rows), value.shape[1]))
+    if rows.all(): return base_qr(value, threshold, max_rank)
+    q, rec = base_qr(np.ascontiguousarray(value[rows]), threshold, max_rank)
+    if q is None: return None, None
+    full = np.zeros((len(value), q.shape[1]), complex); full[rows] = q; return full, rec
+def logged_qr(value, threshold, max_rank=None):
+    rows = np.any(value != 0, axis=1); qrlog.append((int(rows.sum()), len(rows), value.shape[1])); return base_qr(value, threshold, max_rank)
+sweep._qr_basis = support_qr if kw.get('qr', 'base') == 'support' else logged_qr
+if kw.get('supportall') == '1':
+    # in memory only: let every factor class take the support-aware QR path of the research patch (tree must contain the patch)
+    from ghost_backend.compressed.factor import CompressedFactor as _CF
+    from ghost_backend.linalg.dense import DenseFactor as _DF
+    _CF.support_qr = True; _DF.support_qr = True
+eqlog = []
+if 'eqall' in kw:
+    # Research prototype: the tiled factor applies its existing sheet-only equilibrated check and correction to every geometry,
+    # with up to eqall correction passes on the retained operator; nothing is raised, the history is recorded.
+    from ghost_backend.compressed.factor import CompressedFactor as _CF
+    _passes = int(kw['eqall']); _orig_solve = _CF.solve
+    def _rec(self, x, b, residual): return np.maximum(self.physical_errors(x, b, residual), self._sheet_errors(x, b, residual)), None
+    def _refine(self, x, b, residual):
+        hist = [float(np.max(self._sheet_errors(x, b, residual)))]
+        for _ in range(_passes):
+            if hist[-1] <= 1e-12: break
+            x -= self.factor.apply(residual, solve=True, trans=0); np.subtract(self.a.matmul(x), b, out=residual)
+            hist.append(float(np.max(self._sheet_errors(x, b, residual))))
+        eqlog.append(hist)
+    def _solve(self, rhs):
+        self.a.sheet_dielectric = True; return _orig_solve(self, rhs)
+    _CF.reconstruction_errors = _rec; _CF._sheet_refine = _refine; _CF.solve = _solve
+if 'tiletol' in kw:
+    # Research prototype: the tiled operator is fitted to a different relative tolerance (product default 1e-14).
+    from ghost_backend.compressed.operator import StreamedOperator as _CO
+    _co_init = _CO.__init__
+    def _init(self, *a, **k):
+        if len(a) < 4: k['tolerance'] = float(kw['tiletol'])
+        return _co_init(self, *a, **k)
+    _CO.__init__ = _init
+if kw.get('reject') == 'assembly':
+    # in memory only: the hierarchical assembly rejects its first interaction list, so Automatic recovers with tiles
+    def _rejecting(*a, **k): raise _hm.HMatrixRejected('forced rejection for the fallback study')
+    _hm.cross_approximation = _rejecting
+warned = []
+def run(method, rhs):
+    options = dict(basis_order=int(kw.get('degree', 1)), mesh_strategy='global', factorization=method, assembly_threads=1, blas_threads=1,
+                   angle_batch_size=batch, rhs_compression=rhs, dense_residual_storage='memory')
+    t0 = time.perf_counter()
+    with warnings.catch_warnings(record=True) as _w:
+        warnings.simplefilter('always')
+        with execution_scope(options, limit_blas=True), compact_samples():
+            r = solve_monostatic_rcs_2d(snapshot, [float(freq)], angles, material_base_dir=directory, geometry_units=units, compute_condition_number=True, strict_quality_gate=False)
+    warned.extend(sorted({str(x.message)[:160] for x in _w}))
+    f = np.array([complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in r['samples']])
+    return r['metadata'], f, time.perf_counter()-t0
+original = sweep.solve; batches, checks = [], []
+def capture(factor, rhs, *a, **k):
+    x = original(factor, rhs, *a, **k); hx = factor.a @ x; native = {}
+    try:
+        e, s = factor.reconstruction_errors(x, rhs, hx - rhs); native = dict(native=float(np.max(e)), sampled=float(np.max(s)) if s is not None else None,
+            native_physical=float(np.max(factor.physical_errors(x, rhs, hx - rhs))))
+    except Exception as exc: native = dict(native_error=str(exc)[:80])
+    try:
+        from ghost_backend.linalg.workspace import equilibrated_backward_errors as _eqr
+        native['retained_equilibrated_by_operator_scaling'] = float(np.max(_eqr(x, rhs, hx - rhs, factor.a.equilibrate())))
+    except Exception as exc: native['retained_eq_error'] = str(exc)[:80]
+    try:
+        rs, sden = factor._dimensionless_denominator(x, rhs); native['_scale'] = (np.array(rs), np.array(sden), np.array(factor.a.order[factor.a.sample_rows]))
+    except Exception as exc: native['scale_error'] = str(exc)[:80]
+    batches.append((rhs.copy(), x.copy(), hx, native)); return x
+def oettli(A_abs, x, b, r, rows):
+    d = A_abs[rows] @ abs(x) + abs(b[rows]); return float(np.max(abs(r[rows]) / np.maximum(d, 1e-300))) if rows.any() else 0.
+absA = {}
+def verify(factor, rhs, *a, **k):
+    b, x, hx, native = batches[len(checks)]
+    np.testing.assert_allclose(b, rhs, rtol=1e-13, atol=0.)
+    A = np.asarray(factor.a); rA = rhs - A @ x; rH = rhs - hx; op = rA - rH
+    physical, scaled = factor.backward_errors_by_column(x, rhs, rA)
+    exact = original(factor, rhs, *a, **k)
+    dp, ds = factor.backward_errors_by_column(exact, rhs, rhs - A @ exact)
+    native = dict(native); sc = native.pop('_scale', None); extra = {}
+    if sc is not None:
+        rs, sden, samp = sc; v = abs(rA)*rs[:, None]/sden; extra = dict(native_metric_all_rows_dense=float(v.max()), native_metric_sample_rows_dense=float(v[samp].max()), sample_rows=len(samp),
+            sample_rows_with_zero_rhs=int((~np.any(rhs != 0, axis=1))[samp].sum()))
+    cs = getattr(factor, '_condition_scaling', None)
+    if cs is not None:
+        w = abs(rA)/np.asarray(cs[0])[:, None]; j = int(np.argmax(scaled)); z0 = ~np.any(rhs != 0, axis=1)
+        extra.update(equilibrated_numerator_share_zero_rhs_rows=float(w[z0, j].sum()/max(w[:, j].sum(), 1e-300)), row_scale_range=[float(np.min(cs[0])), float(np.max(cs[0]))],
+            row_scale_median_zero_rhs_rows=float(np.median(np.asarray(cs[0])[z0])) if z0.any() else None, row_scale_median_support_rows=float(np.median(np.asarray(cs[0])[~z0])))
+    if cs is not None:
+        from ghost_backend.linalg.workspace import equilibrated_backward_errors as _eq
+        extra.update(equilibrated_of_retained_system_residual=float(np.max(_eq(x, rhs, rH, cs))), equilibrated_of_operator_term=float(np.max(_eq(x, rhs, op, cs))))
+    AA = absA.setdefault(id(factor), (factor, abs(A)))[1]; zr = ~np.any(rhs != 0, axis=1)
+    n = lambda v: float(np.linalg.norm(v)); bn = n(rhs)
+    checks.append(dict(rows=rhs.shape[0], columns=rhs.shape[1], zero_rhs_rows=int(zr.sum()), physical=float(np.max(physical)), equilibrated=float(np.max(scaled)),
+        columns_over_1e12=int(np.sum(np.maximum(physical, scaled) > 1e-12)), dense_physical=float(np.max(dp)), dense_equilibrated=float(np.max(ds)),
+        rA=n(rA)/bn, rH=n(rH)/bn, operator_term=n(op)/bn, rA_zero_rows=n(rA[zr])/bn, rH_zero_rows=n(rH[zr])/bn, op_zero_rows=n(op[zr])/bn,
+        componentwise_zero_rows=oettli(AA, x, rhs, rA, zr), componentwise_support_rows=oettli(AA, x, rhs, rA, ~zr),
+        forward=n(x-exact)/n(exact), **native, **extra)); return exact
+rep = dict(geo=os.path.basename(geo), freq=freq, kw=kw)
+try:
+    with patch.object(sweep, 'solve', capture): meta, fields, seconds = run('compressed', kw.get('rhs', 'auto'))
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
+    cf = meta.get('compressed_factors') or []; C = lambda k_: [(f.get('compressed') or {}).get(k_) for f in cf]
+    rep.update(warnings=warned[:], fallback={k_: v for k_, v in meta.items() if 'fallback' in k_ or 'recover' in k_ or 'reject' in k_}, field_values=[[z.real, z.imag] for z in fields.tolist()], dofs=meta.get('dense_largest_system'), backend=meta.get('linear_backend'), gate=meta['quality_gate']['passed'], condition=meta.get('condition_est_max'),
+        seconds=seconds, peak_mib=peak, operators=C('operator'), max_rank=C('max_rank'), retained_bytes=C('retained_bytes'), tolerance=C('tolerance'),
+        sweep=[f.get('sweep_compression') for f in cf], sampled_backward_error=[f.get('max_sampled_backward_error') for f in cf], tightened=[f.get('tightened_operator_tolerance') for f in cf],
+        stages=(meta.get('runtime_profile') or {}).get('stage_seconds'), qr_calls=qrlog[:], fit_weights=caplog[:], factors=[{k_: v for k_, v in f.items() if not isinstance(v, (dict, list))} for f in cf],
+        forecast=[{k_: v for k_, v in (f.get('memory_forecast_observation') or {}).items() if k_ != 'peak_note'} for f in cf], inverse=[f.get('preconditioners') for f in cf],
+        compressed=[{k_: v for k_, v in (f.get('compressed') or {}).items() if not isinstance(v, (dict, list))} for f in cf])
+    if kw.get('dense', '1') == '1':
+        sweep._qr_basis = base_qr
+        with patch.object(sweep, 'solve', verify): dmeta, reference, dsec = run('dense', 'off')
+        if len(checks) != len(batches): raise RuntimeError('Incomplete audit')
+        M = lambda k_: max(c[k_] for c in checks)
+        rel = (np.max(abs((fields-reference).reshape(-1, 2)), axis=0)/np.max(abs(reference.reshape(-1, 2)), axis=0)).tolist()
+        rep.update(checks=checks, physical=M('physical'), equilibrated=M('equilibrated'), columns_over_1e12=sum(c['columns_over_1e12'] for c in checks), columns=sum(c['columns'] for c in checks),
+            dense_equilibrated=M('dense_equilibrated'), field=rel, reference_values=[[z.real, z.imag] for z in reference.tolist()], rA=M('rA'), rH=M('rH'), operator_term=M('operator_term'), cw_zero=M('componentwise_zero_rows'), cw_support=M('componentwise_support_rows'),
+            native=max((c.get('native') or 0) for c in checks), forward=M('forward'), dense_seconds=dsec)
+    rep['error'] = None
+except Exception as exc:
+    import traceback; rep['error'] = '%s: %s' % (type(exc).__name__, str(exc)[:300]); rep['trace'] = traceback.format_exc()[-900:]
+rep['eqall_history'] = eqlog; json.dump(rep, open(out, 'w'), indent=1, default=str); print(json.dumps({k: v for k, v in rep.items() if k not in ('checks', 'stages', 'qr_calls', 'factors', 'compressed', 'forecast', 'inverse', 'fit_weights', 'field_values')}, default=str))

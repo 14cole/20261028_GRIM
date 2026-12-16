@@ -1,0 +1,30 @@
+{
+ "geo": "c_base.geo",
+ "freq": 1.0,
+ "runs": [],
+ "mesh": {
+  "ppw": [
+   10.0,
+   20.0
+  ],
+  "dofs": [
+   null,
+   null
+  ],
+  "peak_normalised_complex": 0.0,
+  "deepest_null_db": -17.98418604877832,
+  "max_db_above_-40": 0.0,
+  "max_phase_deg_above_-40": 2.7011400469423518e-15,
+  "samples_above_-40": 722,
+  "max_db_above_-80": 0.0,
+  "max_phase_deg_above_-80": 2.7011400469423518e-15,
+  "samples_above_-80": 722,
+  "max_db_above_-120": 0.0,
+  "max_phase_deg_above_-120": 2.7011400469423518e-15,
+  "samples_above_-120": 722,
+  "samples_below_-80": 0,
+  "abs_error_below_-80_over_peak": null,
+  "pass_engineering": true,
+  "pass_field_1e-10": true
+ }
+}

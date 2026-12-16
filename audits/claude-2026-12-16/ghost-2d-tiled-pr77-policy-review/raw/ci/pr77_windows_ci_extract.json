@@ -1,0 +1,125 @@
+{
+ "job_153073069528.log": {
+  "comparison": {
+   "bit_identical": true,
+   "relative_peak_error": {
+    "VV": 0.0,
+    "HH": 0.0
+   },
+   "peak_change_pct": 1.0081142496810358,
+   "time_change_pct": -1.4282985113845292
+  },
+  "reports": [
+   {
+    "seconds": 249.73876059999998,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2391.14453125,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   },
+   {
+    "seconds": 246.1717456,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2415.25,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   }
+  ],
+  "tests": [],
+  "command": [
+   "\u001b[36;1mpython scripts/benchmark_twod_compact_sampling.py separate --out comparison.json @extra\u001b[0m"
+  ]
+ },
+ "job_153073069562.log": {
+  "comparison": null,
+  "reports": [],
+  "tests": [
+   [
+    188,
+    212.925
+   ],
+   "OK"
+  ],
+  "command": []
+ },
+ "job_153073069872.log": {
+  "comparison": {
+   "bit_identical": true,
+   "relative_peak_error": {
+    "VV": 0.0,
+    "HH": 0.0
+   },
+   "peak_change_pct": -12.604445634708084,
+   "time_change_pct": -1.4061216935071341
+  },
+  "reports": [
+   {
+    "seconds": 212.93179059999989,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2917.1875,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   },
+   {
+    "seconds": 209.9377105000001,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2549.4921875,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   }
+  ],
+  "tests": [],
+  "command": [
+   "\u001b[36;1mpython scripts/benchmark_twod_compact_sampling.py disk --out comparison.json @extra\u001b[0m"
+  ]
+ },
+ "job_153073070044.log": {
+  "comparison": {
+   "bit_identical": true,
+   "relative_peak_error": {
+    "VV": 0.0,
+    "HH": 0.0
+   },
+   "peak_change_pct": -12.34350379985637,
+   "time_change_pct": 0.4577520048443917
+  },
+  "reports": [
+   {
+    "seconds": 257.3535061,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2555.54296875,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   },
+   {
+    "seconds": 256.18083319999994,
+    "dofs": 30212,
+    "backend": "cpu_hmatrix",
+    "peak_mib": 2915.40625,
+    "threads": 4,
+    "frequency_ghz": 88.0
+   }
+  ],
+  "tests": [],
+  "command": [
+   "\u001b[36;1mpython scripts/benchmark_twod_compact_sampling.py disk --out comparison.json @extra\u001b[0m"
+  ]
+ },
+ "job_153073070329.log": {
+  "comparison": null,
+  "reports": [],
+  "tests": [
+   [
+    188,
+    129.328
+   ],
+   "OK"
+  ],
+  "command": []
+ }
+}

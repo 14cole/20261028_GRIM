@@ -1,0 +1,43 @@
+c_base       cond 1.0e+05 eta 1e-12 equil 1.5e-14 dx 4.8e-07 | peak-norm 1.5e-11 amp 1015 | dB>-80 2.5e-10 ph>-80 4.4e-09 | null -18 dB below-80: 0 abs None | eng True strict-field True
+c_base       cond 1.0e+05 eta 1e-10 equil 1.5e-12 dx 4.8e-05 | peak-norm 1.5e-09 amp 1015 | dB>-80 2.5e-08 ph>-80 4.4e-07 | null -18 dB below-80: 0 abs None | eng True strict-field False
+c_base       cond 1.0e+05 eta 1e-08 equil 1.5e-10 dx 4.8e-03 | peak-norm 1.5e-07 amp 1015 | dB>-80 2.5e-06 ph>-80 4.4e-05 | null -18 dB below-80: 0 abs None | eng False strict-field False
+c_base_mesh      MESH ppw [10.0, 20.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 2.7e-15 deg  null -18 dB
+c_base_mesh2     MESH ppw [20.0, 40.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 2.7e-15 deg  null -18 dB
+cyl_strong   cond 1.2e+04 eta 1e-12 equil 8.8e-14 dx 1.2e-11 | peak-norm 5.4e-11 amp 616 | dB>-80 4.1e-10 ph>-80 2.9e-09 | null -0 dB below-80: 0 abs None | eng True strict-field True
+cyl_strong   cond 1.2e+04 eta 1e-10 equil 8.8e-12 dx 1.2e-09 | peak-norm 5.4e-09 amp 616 | dB>-80 4.1e-08 ph>-80 2.9e-07 | null -0 dB below-80: 0 abs None | eng True strict-field False
+cyl_strong   cond 1.2e+04 eta 1e-08 equil 8.8e-10 dx 1.2e-07 | peak-norm 5.4e-07 amp 616 | dB>-80 4.1e-06 ph>-80 2.9e-05 | null -0 dB below-80: 0 abs None | eng False strict-field False
+d_nested     cond 4.0e+04 eta 1e-12 equil 8.1e-15 dx 9.2e-11 | peak-norm 9.8e-12 amp 1211 | dB>-80 7.3e-10 ph>-80 2.9e-09 | null -21 dB below-80: 0 abs None | eng True strict-field True
+d_nested     cond 4.0e+04 eta 1e-10 equil 8.1e-13 dx 9.2e-09 | peak-norm 9.8e-10 amp 1211 | dB>-80 7.3e-08 ph>-80 2.9e-07 | null -21 dB below-80: 0 abs None | eng True strict-field False
+d_nested     cond 4.0e+04 eta 1e-08 equil 8.1e-11 dx 9.2e-07 | peak-norm 9.8e-08 amp 1211 | dB>-80 7.3e-06 ph>-80 2.9e-05 | null -21 dB below-80: 0 abs None | eng False strict-field False
+d_nested_mesh    MESH ppw [10.0, 20.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 3.1e-15 deg  null -21 dB
+d_nested_mesh2   MESH ppw [20.0, 40.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 3.1e-15 deg  null -21 dB
+d_three      cond 2.1e+04 eta 1e-12 equil 5.9e-14 dx 1.4e-11 | peak-norm 2.3e-11 amp 394 | dB>-80 6.8e-09 ph>-80 2.5e-08 | null -36 dB below-80: 0 abs None | eng True strict-field True
+d_three      cond 2.1e+04 eta 1e-10 equil 5.9e-12 dx 1.4e-09 | peak-norm 2.3e-09 amp 394 | dB>-80 6.8e-07 ph>-80 2.5e-06 | null -36 dB below-80: 0 abs None | eng True strict-field False
+d_three      cond 2.1e+04 eta 1e-08 equil 5.9e-10 dx 1.4e-07 | peak-norm 2.3e-07 amp 394 | dB>-80 6.8e-05 ph>-80 2.5e-04 | null -36 dB below-80: 0 abs None | eng False strict-field False
+egg_mid      cond 6.6e+06 eta 1e-12 equil 3.3e-14 dx 4.7e-10 | peak-norm 5.8e-10 amp 17652 | dB>-80 5.6e-08 ph>-80 3.8e-07 | null -48 dB below-80: 0 abs None | eng True strict-field False
+egg_mid      cond 6.6e+06 eta 1e-10 equil 3.3e-12 dx 4.7e-08 | peak-norm 5.8e-08 amp 17652 | dB>-80 5.6e-06 ph>-80 3.8e-05 | null -48 dB below-80: 0 abs None | eng False strict-field False
+egg_mid      cond 6.6e+06 eta 1e-08 equil 3.3e-10 dx 4.7e-06 | peak-norm 5.8e-06 amp 17652 | dB>-80 5.6e-04 ph>-80 3.8e-03 | null -48 dB below-80: 0 abs None | eng False strict-field False
+n5_cw_m100   cond 2.8e+05 eta 1e-12 equil 1.6e-13 dx 2.5e-10 | peak-norm 7.7e-11 amp 472 | dB>-80 7.5e-10 ph>-80 6.5e-09 | null -11 dB below-80: 0 abs None | eng True strict-field True
+n5_cw_m100   cond 2.8e+05 eta 1e-10 equil 1.6e-11 dx 2.5e-08 | peak-norm 7.7e-09 amp 472 | dB>-80 7.5e-08 ph>-80 6.5e-07 | null -11 dB below-80: 0 abs None | eng True strict-field False
+n5_cw_m100   cond 2.8e+05 eta 1e-08 equil 1.6e-09 dx 2.5e-06 | peak-norm 7.7e-07 amp 472 | dB>-80 7.5e-06 ph>-80 6.5e-05 | null -11 dB below-80: 0 abs None | eng False strict-field False
+n5_cw_m100_mesh  MESH ppw [10.0, 20.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 3.0e-15 deg  null -11 dB
+n5_cw_m100_mesh2 MESH ppw [20.0, 40.0] dofs [None, None]: peak-norm 0.0e+00  dB>-40 0.0e+00  dB>-80 0.0e+00  phase>-80 3.0e-15 deg  null -11 dB
+n5_cw_m25    cond 1.0e+05 eta 1e-12 equil 1.0e-13 dx 5.4e-11 | peak-norm 4.3e-11 amp 432 | dB>-80 1.2e-09 ph>-80 1.0e-08 | null -15 dB below-80: 0 abs None | eng True strict-field True
+n5_cw_m25    cond 1.0e+05 eta 1e-10 equil 1.0e-11 dx 5.4e-09 | peak-norm 4.3e-09 amp 432 | dB>-80 1.2e-07 ph>-80 1.0e-06 | null -15 dB below-80: 0 abs None | eng True strict-field False
+n5_cw_m25    cond 1.0e+05 eta 1e-08 equil 1.0e-09 dx 5.4e-07 | peak-norm 4.3e-07 amp 432 | dB>-80 1.2e-05 ph>-80 1.0e-04 | null -15 dB below-80: 0 abs None | eng False strict-field False
+n5_cw_m400   cond 1.1e+06 eta 1e-12 equil 3.9e-13 dx 6.0e-10 | peak-norm 1.7e-10 amp 429 | dB>-80 5.3e-09 ph>-80 4.4e-08 | null -16 dB below-80: 0 abs None | eng True strict-field False
+n5_cw_m400   cond 1.1e+06 eta 1e-10 equil 3.9e-11 dx 6.0e-08 | peak-norm 1.7e-08 amp 429 | dB>-80 5.3e-07 ph>-80 4.4e-06 | null -16 dB below-80: 0 abs None | eng True strict-field False
+n5_cw_m400   cond 1.1e+06 eta 1e-08 equil 3.9e-09 dx 6.0e-06 | peak-norm 1.7e-06 amp 429 | dB>-80 5.3e-05 ph>-80 4.4e-04 | null -16 dB below-80: 0 abs None | eng False strict-field False
+pec800       cond 9.7e+02 eta 1e-12 equil 5.1e-13 dx 1.3e-11 | peak-norm 7.2e-12 amp 14 | dB>-80 9.3e-11 ph>-80 5.9e-10 | null -5 dB below-80: 0 abs None | eng True strict-field True
+pec800       cond 9.7e+02 eta 1e-10 equil 5.1e-11 dx 1.3e-09 | peak-norm 7.2e-10 amp 14 | dB>-80 9.3e-09 ph>-80 5.9e-08 | null -5 dB below-80: 0 abs None | eng True strict-field False
+pec800       cond 9.7e+02 eta 1e-08 equil 5.1e-09 dx 1.3e-07 | peak-norm 7.2e-08 amp 14 | dB>-80 9.3e-07 ph>-80 5.9e-06 | null -5 dB below-80: 0 abs None | eng True strict-field False
+pec800_mesh      MESH ppw [10.0, 20.0] dofs [None, None]: peak-norm 2.4e-03  dB>-40 2.4e-02  dB>-80 2.4e-02  phase>-80 2.0e-01 deg  null -5 dB
+pec800_mesh2     MESH ppw [20.0, 40.0] dofs [None, None]: peak-norm 1.5e-03  dB>-40 1.2e-02  dB>-80 1.2e-02  phase>-80 1.4e-01 deg  null -5 dB
+rotated80    cond 2.7e+04 eta 1e-12 equil 5.6e-14 dx 1.3e-11 | peak-norm 1.1e-10 amp 2004 | dB>-80 3.8e-08 ph>-80 5.7e-07 | null -40 dB below-80: 0 abs None | eng True strict-field False
+rotated80    cond 2.7e+04 eta 1e-10 equil 5.6e-12 dx 1.3e-09 | peak-norm 1.1e-08 amp 2004 | dB>-80 3.8e-06 ph>-80 5.7e-05 | null -40 dB below-80: 0 abs None | eng False strict-field False
+rotated80    cond 2.7e+04 eta 1e-08 equil 5.6e-10 dx 1.3e-07 | peak-norm 1.1e-06 amp 2004 | dB>-80 3.8e-04 ph>-80 5.7e-03 | null -40 dB below-80: 0 abs None | eng False strict-field False
+s48_100_mesh     MESH ppw [10.0, 20.0] dofs [None, None]: peak-norm 8.9e-04  dB>-40 1.0e-01  dB>-80 1.0e-01  phase>-80 6.1e-01 deg  null -31 dB
+s48_100_mesh2    MESH ppw [20.0, 40.0] dofs [None, None]: peak-norm 3.9e-04  dB>-40 5.5e-02  dB>-80 5.5e-02  phase>-80 3.6e-01 deg  null -31 dB
+sheet100     cond 2.5e+04 eta 1e-12 equil 2.5e-14 dx 6.5e-07 | peak-norm 5.7e-12 amp 229 | dB>-80 9.6e-10 ph>-80 6.2e-09 | null -31 dB below-80: 0 abs None | eng True strict-field True
+sheet100     cond 2.5e+04 eta 1e-10 equil 2.5e-12 dx 6.5e-05 | peak-norm 5.7e-10 amp 229 | dB>-80 9.6e-08 ph>-80 6.2e-07 | null -31 dB below-80: 0 abs None | eng True strict-field False
+sheet100     cond 2.5e+04 eta 1e-08 equil 2.5e-10 dx 6.5e-03 | peak-norm 5.7e-08 amp 229 | dB>-80 9.6e-06 ph>-80 6.2e-05 | null -31 dB below-80: 0 abs None | eng False strict-field False

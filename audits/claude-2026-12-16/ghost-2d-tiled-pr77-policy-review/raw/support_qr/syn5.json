@@ -1,0 +1,140 @@
+{
+ "100 active rows, 144 columns, 2 terms": {
+  "flag off": {
+   "equilibrated": 9.992709964547388e-13,
+   "accepted": 0,
+   "fallback_columns": 284,
+   "solved": 326,
+   "input": 288
+  },
+  "patch as written": {
+   "equilibrated": 9.992709964547388e-13,
+   "accepted": 0,
+   "fallback_columns": 284,
+   "solved": 326,
+   "input": 288
+  },
+  "no exclusion": {
+   "equilibrated": 4.949821593375513e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 21,
+   "input": 288
+  }
+ },
+ "100 active rows, 256 columns, 2 terms": {
+  "flag off": {
+   "equilibrated": 9.979692690921099e-13,
+   "accepted": 0,
+   "fallback_columns": 489,
+   "solved": 533,
+   "input": 512
+  },
+  "patch as written": {
+   "equilibrated": 9.979692690921099e-13,
+   "accepted": 0,
+   "fallback_columns": 489,
+   "solved": 533,
+   "input": 512
+  },
+  "no exclusion": {
+   "equilibrated": 5.298719910405041e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 22,
+   "input": 512
+  }
+ },
+ "40 active rows, 144 columns, 9 terms": {
+  "flag off": {
+   "equilibrated": 5.206503391389922e-13,
+   "accepted": 0,
+   "fallback_columns": 284,
+   "solved": 350,
+   "input": 288
+  },
+  "patch as written": {
+   "equilibrated": 5.206503391389922e-13,
+   "accepted": 0,
+   "fallback_columns": 284,
+   "solved": 350,
+   "input": 288
+  },
+  "no exclusion": {
+   "equilibrated": 4.575433797170272e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 33,
+   "input": 288
+  }
+ },
+ "3 active rows, 144 columns, 1 terms": {
+  "flag off": {
+   "equilibrated": 9.950232828265582e-13,
+   "accepted": 1,
+   "fallback_columns": 117,
+   "solved": 123,
+   "input": 288
+  },
+  "patch as written": {
+   "equilibrated": 9.950232828265582e-13,
+   "accepted": 1,
+   "fallback_columns": 117,
+   "solved": 123,
+   "input": 288
+  },
+  "no exclusion": {
+   "equilibrated": 4.892305608224353e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 3,
+   "input": 288
+  }
+ },
+ "1 active rows, 64 columns, 1 terms": {
+  "flag off": {
+   "equilibrated": 4.916473949891652e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 1,
+   "input": 128
+  },
+  "patch as written": {
+   "equilibrated": 4.916473949891652e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 1,
+   "input": 128
+  },
+  "no exclusion": {
+   "equilibrated": 4.916473949891652e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 1,
+   "input": 128
+  }
+ },
+ "100 active rows, 144 columns, 9 terms": {
+  "flag off": {
+   "equilibrated": 8.396671220139345e-13,
+   "accepted": 0,
+   "fallback_columns": 283,
+   "solved": 353,
+   "input": 288
+  },
+  "patch as written": {
+   "equilibrated": 8.396671220139345e-13,
+   "accepted": 0,
+   "fallback_columns": 283,
+   "solved": 353,
+   "input": 288
+  },
+  "no exclusion": {
+   "equilibrated": 4.78260704756329e-16,
+   "accepted": 2,
+   "fallback_columns": 0,
+   "solved": 35,
+   "input": 288
+  }
+ }
+}

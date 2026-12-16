@@ -1,0 +1,14 @@
+n5_cw_m100_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m100_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m200_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m200_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_three_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/d_three.geo 10 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_three_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/d_three.geo 10 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+pec800_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+pec800_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+sheet100_tile_eq1 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto supportall=1 eqall=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+sheet100_tile_eq6 SCRATCH/t/sup/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto supportall=1 eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m100_tile_eq6_off SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=off eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m400_tile_eq6_off SCRATCH/t/sup/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=off eqall=6 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000

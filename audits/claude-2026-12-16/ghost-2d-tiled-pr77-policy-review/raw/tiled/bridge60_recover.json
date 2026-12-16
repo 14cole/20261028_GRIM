@@ -1,0 +1,11 @@
+{
+ "geo": "bridge60.geo",
+ "freq": "1",
+ "kw": {
+  "rhs": "auto",
+  "reject": "assembly"
+ },
+ "error": "HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.697). Dense override for this mesh at angle batch size 256 is estimated at 1.09 GiB; fits the currently estimated 7.97 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later ",
+ "trace": "mated at 1.09 GiB; fits the currently estimated 7.97 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 1.0914740860462189, \"available_limit_gib\": 7.971439361572266, \"fits\": true, \"system_dofs\": 4473, \"nodes\": 2259, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"sheet_dielectric\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 1.09 GiB; fits the currently estimated 7.97 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "eqall_history": []
+}

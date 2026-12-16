@@ -1,0 +1,30 @@
+{
+ "geo": "pec800.geo",
+ "freq": 1.0,
+ "runs": [],
+ "mesh": {
+  "ppw": [
+   10.0,
+   20.0
+  ],
+  "dofs": [
+   null,
+   null
+  ],
+  "peak_normalised_complex": 0.0024476452939348916,
+  "deepest_null_db": -5.300014074977803,
+  "max_db_above_-40": 0.024231494518337265,
+  "max_phase_deg_above_-40": 0.20225358776495145,
+  "samples_above_-40": 722,
+  "max_db_above_-80": 0.024231494518337265,
+  "max_phase_deg_above_-80": 0.20225358776495145,
+  "samples_above_-80": 722,
+  "max_db_above_-120": 0.024231494518337265,
+  "max_phase_deg_above_-120": 0.20225358776495145,
+  "samples_above_-120": 722,
+  "samples_below_-80": 0,
+  "abs_error_below_-80_over_peak": null,
+  "pass_engineering": false,
+  "pass_field_1e-10": false
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "geo": "bodies600.geo",
+ "freq": "1",
+ "kw": {
+  "rhs": "auto",
+  "env": "GHOST_HMATRIX_MIN_UNKNOWNS:1000000"
+ },
+ "error": "HierarchicalRejected: Off-diagonal rank exceeds 256 (relative error 0.00572). Dense override for this mesh at angle batch size 256 is estimated at 1.05 GiB; fits the currently estimated 11.63 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; lat",
+ "trace": "timated at 1.05 GiB; fits the currently estimated 11.63 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 1.0528912544250488, \"available_limit_gib\": 11.63239974975586, \"fits\": true, \"system_dofs\": 4348, \"nodes\": 2174, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 1.05 GiB; fits the currently estimated 11.63 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n"
+}

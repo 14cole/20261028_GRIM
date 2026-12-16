@@ -1,0 +1,59 @@
+coatLarge_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto
+coatLarge_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+coatLarge_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto
+egg_coat_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto
+egg_coat_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+egg_coat_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto
+bridge60_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto
+bridge60_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+bridge60_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto
+tilted60_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto
+tilted60_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+tilted60_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto
+bodies600_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto
+bodies600_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+bodies600_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto
+rotated80_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto
+rotated80_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto
+n5_cw_m100_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto
+n5_cw_m100_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_m100_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto
+sheet100_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto
+sheet100_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+sheet100_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto
+airfoil_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/airfoil.geo 0.65 inches OUT rhs=auto
+airfoil_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/airfoil.geo 0.65 inches OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+airfoil_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/airfoil.geo 0.65 inches OUT rhs=auto
+pec800_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto
+pec800_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+pec800_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto
+d_nested_legacy SCRATCH/t/base/tools/GHOST SCRATCH/geo/d_nested.geo 10 meters OUT rhs=auto
+d_nested_compact SCRATCH/t/base/tools/GHOST SCRATCH/geo/d_nested.geo 10 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_nested_p77 SCRATCH/t/p77/tools/GHOST SCRATCH/geo/d_nested.geo 10 meters OUT rhs=auto
+coatLarge_p77_proj SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+coatLarge_legacy_proj SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+coatLarge_p77_flux SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+coatLarge_legacy_flux SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+coatLarge_p77_wtd SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_legacy_wtd SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_sup77_wtd SCRATCH/t/sup77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+coatLarge_p77_off SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:0
+bridge60_p77_proj SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60_legacy_proj SCRATCH/t/base/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60_p77_flux SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+bridge60_legacy_flux SCRATCH/t/base/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+bridge60_p77_wtd SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+bridge60_legacy_wtd SCRATCH/t/base/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+bridge60_sup77_wtd SCRATCH/t/sup77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+bridge60_p77_off SCRATCH/t/p77/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:0
+egg_coat_p77_proj SCRATCH/t/p77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat_legacy_proj SCRATCH/t/base/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat_p77_flux SCRATCH/t/p77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+egg_coat_legacy_flux SCRATCH/t/base/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_2D_DIRECT_FLUX:1
+egg_coat_p77_wtd SCRATCH/t/p77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_legacy_wtd SCRATCH/t/base/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_sup77_wtd SCRATCH/t/sup77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+egg_coat_p77_off SCRATCH/t/p77/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COMPACT_SAMPLING:0
+coatLarge_p77_tight SCRATCH/t/p77/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+coatLarge_legacy_tight SCRATCH/t/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
