@@ -1,0 +1,126 @@
+full support, 3 batches
+   base     {'phys': '8.22e-16', 'equil': '4.76e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '8.22e-16'}
+   support  {'phys': '8.22e-16', 'equil': '4.76e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '8.22e-16'}
+zero rows first (400 of 1000), 3 batches
+   base     {'phys': '7.16e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '7.16e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '7.37e-16'}
+zero rows last, 3 batches
+   base     {'phys': '7.35e-16', 'equil': '4.86e-16', 'fwd': '1.56e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '7.35e-16'}
+   support  {'phys': '8.00e-16', 'equil': '4.81e-16', 'fwd': '1.55e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '8.00e-16'}
+zero rows first; those matrix rows scaled by 0.0001
+   base     {'phys': '6.45e-16', 'equil': '2.16e-15', 'fwd': '9.93e-12', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '2.16e-15'}
+   support  {'phys': '7.78e-16', 'equil': '4.66e-16', 'fwd': '1.76e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '7.78e-16'}
+zero rows first; those matrix rows scaled by 1e-08
+   base     {'phys': '8.70e-16', 'equil': '5.14e-16', 'fwd': '1.72e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 3, 'fallback_columns': 429, 'solved': 513, 'input': 432, 'retained': 0, 'restarts': 0, 'recon_be': '2.01e-11'}
+   support  {'phys': '6.79e-16', 'equil': '4.50e-16', 'fwd': '1.71e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '6.79e-16'}
+zero rows first; those matrix rows scaled by 1e-12
+   base     {'phys': '9.43e-16', 'equil': '5.22e-16', 'fwd': '1.74e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 3, 'fallback_columns': 429, 'solved': 513, 'input': 432, 'retained': 0, 'restarts': 0, 'recon_be': '1.80e-07'}
+   support  {'phys': '7.34e-16', 'equil': '4.97e-16', 'fwd': '1.73e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 432, 'retained': 28, 'restarts': 0, 'recon_be': '7.34e-16'}
+support grows: batch 2 fills rows that were zero in batch 1
+   base     {'phys': '8.98e-16', 'equil': '4.92e-16', 'fwd': '1.61e-13', 'zero_leak': '2.35e-01', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 50, 'input': 432, 'retained': 50, 'restarts': 0, 'recon_be': '8.98e-16'}
+   support  {'phys': '8.00e-16', 'equil': '4.91e-16', 'fwd': '1.63e-13', 'zero_leak': '2.35e-01', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 46, 'input': 432, 'retained': 46, 'restarts': 0, 'recon_be': '8.00e-16'}
+support shrinks: full then half
+   base     {'phys': '8.12e-16', 'equil': '4.80e-16', 'fwd': '1.62e-13', 'zero_leak': '4.17e-01', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 53, 'input': 288, 'retained': 53, 'restarts': 0, 'recon_be': '8.12e-16'}
+   support  {'phys': '8.12e-16', 'equil': '4.80e-16', 'fwd': '1.62e-13', 'zero_leak': '4.17e-01', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 53, 'input': 288, 'retained': 53, 'restarts': 0, 'recon_be': '8.12e-16'}
+support moves: disjoint halves
+   base     {'phys': '7.16e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '3.07e-01', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 59, 'input': 432, 'retained': 59, 'restarts': 0, 'recon_be': '7.16e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.84e-16', 'fwd': '1.64e-13', 'zero_leak': '3.07e-01', 'rhs_leak': '0.00e+00', 'accepted': 3, 'fallback': 0, 'fallback_columns': 0, 'solved': 56, 'input': 432, 'retained': 56, 'restarts': 0, 'recon_be': '7.37e-16'}
+tiny nonzero entries (1e-06) in rows that were zero in batch 1
+   base     {'phys': '7.17e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 48, 'input': 288, 'retained': 48, 'restarts': 0, 'recon_be': '7.17e-16'}
+   support  {'phys': '7.38e-16', 'equil': '4.84e-16', 'fwd': '1.64e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 48, 'input': 288, 'retained': 48, 'restarts': 0, 'recon_be': '7.38e-16'}
+same, with those matrix rows scaled 1e-8 (tiny 1e-06)
+   base     {'phys': '8.59e-16', 'equil': '2.24e-13', 'fwd': '1.16e-09', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 1, 'fallback_columns': 143, 'solved': 199, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.76e-11'}
+   support  {'phys': '8.19e-16', 'equil': '9.72e-13', 'fwd': '5.50e-10', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 1, 'fallback_columns': 55, 'solved': 103, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '4.60e-12'}
+tiny nonzero entries (1e-10) in rows that were zero in batch 1
+   base     {'phys': '7.20e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 42, 'input': 288, 'retained': 42, 'restarts': 0, 'recon_be': '7.20e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 42, 'input': 288, 'retained': 42, 'restarts': 0, 'recon_be': '7.37e-16'}
+same, with those matrix rows scaled 1e-8 (tiny 1e-10)
+   base     {'phys': '9.29e-16', 'equil': '2.82e-13', 'fwd': '3.30e-09', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 286, 'solved': 342, 'input': 288, 'retained': 0, 'restarts': 0, 'recon_be': '1.72e-11'}
+   support  {'phys': '8.61e-16', 'equil': '5.33e-16', 'fwd': '1.78e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 1, 'fallback_columns': 130, 'solved': 172, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.12e-10'}
+tiny nonzero entries (1e-14) in rows that were zero in batch 1
+   base     {'phys': '7.17e-16', 'equil': '4.89e-16', 'fwd': '1.61e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 32, 'input': 288, 'retained': 32, 'restarts': 0, 'recon_be': '7.17e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.64e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 32, 'input': 288, 'retained': 32, 'restarts': 0, 'recon_be': '7.37e-16'}
+same, with those matrix rows scaled 1e-8 (tiny 1e-14)
+   base     {'phys': '8.63e-16', 'equil': '4.36e-13', 'fwd': '4.14e-09', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 286, 'solved': 342, 'input': 288, 'retained': 0, 'restarts': 0, 'recon_be': '1.79e-11'}
+   support  {'phys': '8.47e-16', 'equil': '5.22e-16', 'fwd': '1.81e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 1, 'fallback_columns': 140, 'solved': 172, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.04e-10'}
+tiny nonzero entries (1e-17) in rows that were zero in batch 1
+   base     {'phys': '7.16e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.16e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.37e-16'}
+same, with those matrix rows scaled 1e-8 (tiny 1e-17)
+   base     {'phys': '9.06e-16', 'equil': '4.32e-15', 'fwd': '4.11e-11', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 286, 'solved': 342, 'input': 288, 'retained': 0, 'restarts': 0, 'recon_be': '1.79e-11'}
+   support  {'phys': '9.06e-16', 'equil': '5.22e-16', 'fwd': '1.87e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 1, 'fallback_columns': 144, 'solved': 172, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.61e-12'}
+zero, duplicate and nearly dependent columns
+   base     {'phys': '7.49e-16', 'equil': '4.70e-16', 'fwd': '1.61e-13', 'zero_leak': '3.28e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.49e-16'}
+   support  {'phys': '8.30e-16', 'equil': '4.68e-16', 'fwd': '1.61e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '8.30e-16'}
+angular permutation of the same batch
+   base     {'phys': '7.19e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.19e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.37e-16'}
+all-zero batch then data
+   base     {'phys': '6.53e-16', 'equil': '4.77e-16', 'fwd': '1.62e-13', 'zero_leak': '1.97e-02', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 92, 'input': 208, 'retained': 28, 'restarts': 0, 'recon_be': '6.53e-16'}
+   support  {'phys': '6.54e-16', 'equil': '4.77e-16', 'fwd': '1.65e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 92, 'input': 208, 'retained': 28, 'restarts': 0, 'recon_be': '6.54e-16'}
+one nonzero row only
+   base     {'phys': '6.50e-16', 'equil': '4.90e-16', 'fwd': '1.55e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 1, 'input': 144, 'retained': 1, 'restarts': 0, 'recon_be': '6.50e-16'}
+   support  {'phys': '5.51e-16', 'equil': '4.63e-16', 'fwd': '1.51e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 1, 'input': 144, 'retained': 1, 'restarts': 0, 'recon_be': '5.51e-16'}
+batch width 32, zero rows first
+   base     {'phys': '7.96e-16', 'equil': '5.32e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 0, 'solved': 64, 'input': 64, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}
+   support  {'phys': '7.96e-16', 'equil': '5.32e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 0, 'solved': 64, 'input': 64, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}
+batch width 33, zero rows first
+   base     {'phys': '8.29e-16', 'equil': '5.36e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 0, 'solved': 66, 'input': 66, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}
+   support  {'phys': '8.29e-16', 'equil': '5.36e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 0, 'solved': 66, 'input': 66, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}
+batch width 64, zero rows first
+   base     {'phys': '6.95e-16', 'equil': '4.92e-16', 'fwd': '1.61e-13', 'zero_leak': '2.83e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 128, 'retained': 28, 'restarts': 0, 'recon_be': '6.95e-16'}
+   support  {'phys': '6.85e-16', 'equil': '4.92e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 128, 'retained': 28, 'restarts': 0, 'recon_be': '6.85e-16'}
+batch width 105, zero rows first
+   base     {'phys': '7.26e-16', 'equil': '5.01e-16', 'fwd': '1.61e-13', 'zero_leak': '1.89e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 210, 'retained': 28, 'restarts': 0, 'recon_be': '7.26e-16'}
+   support  {'phys': '8.01e-16', 'equil': '4.72e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 210, 'retained': 28, 'restarts': 0, 'recon_be': '8.01e-16'}
+batch width 256, zero rows first
+   base     {'phys': '7.52e-16', 'equil': '4.81e-16', 'fwd': '1.62e-13', 'zero_leak': '5.33e-01', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 30, 'input': 512, 'retained': 30, 'restarts': 0, 'recon_be': '7.52e-16'}
+   support  {'phys': '8.04e-16', 'equil': '4.84e-16', 'fwd': '1.59e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 30, 'input': 512, 'retained': 30, 'restarts': 0, 'recon_be': '8.04e-16'}
+batch width 300, zero rows first
+   base     {'phys': '8.16e-16', 'equil': '5.05e-16', 'fwd': '1.63e-13', 'zero_leak': '5.56e-01', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 30, 'input': 600, 'retained': 30, 'restarts': 0, 'recon_be': '8.16e-16'}
+   support  {'phys': '6.89e-16', 'equil': '4.71e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 30, 'input': 600, 'retained': 30, 'restarts': 0, 'recon_be': '6.89e-16'}
+condition 1e+06, zero rows first
+   base     {'phys': '2.10e-16', 'equil': '1.93e-16', 'fwd': '1.71e-10', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.10e-16'}
+   support  {'phys': '2.21e-16', 'equil': '1.76e-16', 'fwd': '1.71e-10', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.21e-16'}
+condition 1e+06, zero rows first with matrix rows scaled 1e-6
+   base     {'phys': '2.66e-16', 'equil': '2.35e-16', 'fwd': '1.07e-09', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.66e-16'}
+   support  {'phys': '2.04e-16', 'equil': '1.71e-16', 'fwd': '2.07e-10', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '2.04e-16'}
+condition 1e+10, zero rows first
+   base     {'phys': '1.48e-16', 'equil': '1.18e-16', 'fwd': '7.04e-07', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.48e-16'}
+   support  {'phys': '1.30e-16', 'equil': '1.26e-16', 'fwd': '7.04e-07', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.30e-16'}
+condition 1e+10, zero rows first with matrix rows scaled 1e-6
+   base     {'phys': '1.28e-16', 'equil': '1.09e-16', 'fwd': '7.36e-07', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.28e-16'}
+   support  {'phys': '1.22e-16', 'equil': '1.03e-16', 'fwd': '7.36e-07', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.22e-16'}
+condition 1e+13, zero rows first
+   base     {'phys': '1.16e-16', 'equil': '8.62e-17', 'fwd': '4.49e-04', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.16e-16'}
+   support  {'phys': '1.12e-16', 'equil': '9.14e-17', 'fwd': '4.49e-04', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.12e-16'}
+condition 1e+13, zero rows first with matrix rows scaled 1e-6
+   base     {'phys': '8.79e-17', 'equil': '8.21e-17', 'fwd': '4.55e-04', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '8.79e-17'}
+   support  {'phys': '1.16e-16', 'equil': '1.12e-16', 'fwd': '4.55e-04', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '1.16e-16'}
+RHS rows spanning 12 decades, zero rows first
+   base     {'phys': '8.54e-16', 'equil': '5.77e-16', 'fwd': '1.62e-13', 'zero_leak': '1.01e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '8.54e-16'}
+   support  {'phys': '7.14e-16', 'equil': '5.26e-16', 'fwd': '1.60e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.14e-16'}
+auto setting, n 1000, width 100 (LU factor)
+   base     {'phys': '8.44e-16', 'equil': '5.12e-16', 'fwd': '1.63e-13', 'zero_leak': '5.73e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 200, 'retained': 28, 'restarts': 0, 'recon_be': '8.44e-16'}
+   support  {'phys': '7.63e-16', 'equil': '5.09e-16', 'fwd': '1.60e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 200, 'retained': 28, 'restarts': 0, 'recon_be': '7.63e-16'}
+zero rows first, whole RHS amplitude 0.0001
+   base     {'phys': '3.28e-13', 'equil': '2.38e-15', 'fwd': '9.90e-12', 'zero_leak': '1.38e-02', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '3.28e-13'}
+   support  {'phys': '6.46e-16', 'equil': '4.65e-16', 'fwd': '1.60e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '6.46e-16'}
+zero rows first, whole RHS amplitude 1e-08
+   base     {'phys': '8.93e-16', 'equil': '5.27e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 286, 'solved': 342, 'input': 288, 'retained': 0, 'restarts': 0, 'recon_be': '2.95e-09'}
+   support  {'phys': '7.27e-16', 'equil': '4.56e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '7.27e-16'}
+zero rows first, whole RHS amplitude 1e-12
+   base     {'phys': '9.35e-16', 'equil': '5.36e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 2, 'fallback_columns': 286, 'solved': 342, 'input': 288, 'retained': 0, 'restarts': 0, 'recon_be': '3.12e-05'}
+   support  {'phys': '8.38e-16', 'equil': '4.83e-16', 'fwd': '1.59e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 2, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 288, 'retained': 28, 'restarts': 0, 'recon_be': '8.38e-16'}
+width 320: rows nonzero only in columns the 64-column proposal does not sample
+   base     {'phys': '8.74e-16', 'equil': '5.34e-16', 'fwd': '1.63e-13', 'zero_leak': '2.92e-07', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 65, 'input': 320, 'retained': 65, 'restarts': 0, 'recon_be': '8.74e-16'}
+   support  {'phys': '8.06e-16', 'equil': '5.48e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 65, 'input': 320, 'retained': 65, 'restarts': 0, 'recon_be': '8.06e-16'}
+same with amplitude 1e-9 in those rows
+   base     {'phys': '6.64e-16', 'equil': '4.58e-16', 'fwd': '1.58e-13', 'zero_leak': '6.06e-07', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 65, 'input': 320, 'retained': 65, 'restarts': 0, 'recon_be': '6.64e-16'}
+   support  {'phys': '6.92e-16', 'equil': '4.65e-16', 'fwd': '1.58e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 1, 'fallback': 0, 'fallback_columns': 0, 'solved': 65, 'input': 320, 'retained': 65, 'restarts': 0, 'recon_be': '6.92e-16'}
+repeat identical batch 4 times
+   base     {'phys': '7.19e-16', 'equil': '4.89e-16', 'fwd': '1.60e-13', 'zero_leak': '1.52e-02', 'rhs_leak': '0.00e+00', 'accepted': 4, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 576, 'retained': 28, 'restarts': 0, 'recon_be': '7.19e-16'}
+   support  {'phys': '7.37e-16', 'equil': '4.83e-16', 'fwd': '1.63e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 4, 'fallback': 0, 'fallback_columns': 0, 'solved': 28, 'input': 576, 'retained': 28, 'restarts': 0, 'recon_be': '7.37e-16'}
+capacity 48 with wide sweep (restarts)
+   base     {'phys': '8.88e-16', 'equil': '5.48e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 5, 'fallback_columns': 0, 'solved': 480, 'input': 480, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}
+   support  {'phys': '8.88e-16', 'equil': '5.48e-16', 'fwd': '1.62e-13', 'zero_leak': '0.00e+00', 'rhs_leak': '0.00e+00', 'accepted': 0, 'fallback': 5, 'fallback_columns': 0, 'solved': 480, 'input': 480, 'retained': 0, 'restarts': 0, 'recon_be': '0.00e+00'}

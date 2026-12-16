@@ -1,0 +1,2 @@
+egg_p3_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.5 meters OUT rhs=auto degree=3
+egg_p3_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.5 meters OUT rhs=auto degree=3 env=GHOST_HMATRIX_EXPERIMENT:weighted

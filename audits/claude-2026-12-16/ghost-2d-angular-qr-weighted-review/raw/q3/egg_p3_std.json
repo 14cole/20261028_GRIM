@@ -1,0 +1,395 @@
+{
+ "geo": "egg_coat.geo",
+ "freq": "0.5",
+ "kw": {
+  "rhs": "auto",
+  "degree": "3"
+ },
+ "dofs": 10674,
+ "backend": "cpu_hmatrix",
+ "gate": false,
+ "condition": 8012817.625363429,
+ "seconds": 74.44261067000025,
+ "peak_mib": 1318.6015625,
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "max_rank": [
+  43,
+  41
+ ],
+ "retained_bytes": [
+  276309608,
+  269283336
+ ],
+ "tolerance": [
+  1e-12,
+  1e-12
+ ],
+ "sweep": [
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 70,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.934176167648408e-15,
+   "max_reconstructed_backward_error": 9.635741691734682e-14,
+   "retained_basis_columns": 70,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "hint_recorded": true
+  },
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 70,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.934176167648408e-15,
+   "max_reconstructed_backward_error": 1.1782756373601556e-13,
+   "retained_basis_columns": 70,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "hint_recorded": true
+  }
+ ],
+ "sampled_backward_error": [
+  1.231172402856138e-13,
+  1.2481918481511885e-13
+ ],
+ "tightened": [
+  null,
+  null
+ ],
+ "stages": {
+  "operators": 26.036038985998857,
+  "hmatrix_norms": 2.6219362880001427,
+  "hmatrix_validation": 0.2396321269998225,
+  "hmatrix_assembly": 47.39128787400023,
+  "compressed_assembly": 47.648139794000144,
+  "factorization": 6.87854757399964,
+  "condition_estimation": 4.743361723000362,
+  "excitation": 0.20838099899992812,
+  "linear_solve": 3.7198564179998357,
+  "rhs_compression": 9.825042448000204,
+  "far_field": 0.10021340000093915
+ },
+ "qr_calls": [
+  [
+   7260,
+   10674,
+   64
+  ],
+  [
+   7260,
+   10674,
+   256
+  ],
+  [
+   7314,
+   10674,
+   105
+  ],
+  [
+   7260,
+   10674,
+   64
+  ],
+  [
+   7260,
+   10674,
+   256
+  ],
+  [
+   7314,
+   10674,
+   105
+  ]
+ ],
+ "factors": [
+  {
+   "unknowns": 10674,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 55,
+   "max_backward_error": 9.635741691734682e-14,
+   "max_relative_residual": 1.0596405732092054e-11,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 12,
+   "max_probe_backward_error": 1.0124179573488334e-16,
+   "max_probe_sampled_backward_error": 8.431451666179459e-14,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 1.231172402856138e-13,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  },
+  {
+   "unknowns": 10674,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 55,
+   "max_backward_error": 1.1782756373601556e-13,
+   "max_relative_residual": 9.286164706781404e-11,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 16,
+   "max_probe_backward_error": 4.112941156752558e-17,
+   "max_probe_sampled_backward_error": 7.623011965711099e-14,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 1.2481918481511885e-13,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  }
+ ],
+ "forecast": [
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 10674,
+   "operator_forecast_bytes": 276596536,
+   "inverse_forecast_bytes": 213050384,
+   "operator_actual_bytes": 276309608,
+   "inverse_actual_bytes": 143081432,
+   "storage_ratios": [
+    0.9989626478908615,
+    0.6715849524120079
+   ],
+   "construction": {
+    "checks": 1333,
+    "live_checks": 95,
+    "reused_observations": 1238,
+    "largest_increment_bytes": 140255232,
+    "peak_accounted_build_bytes": 279836144,
+    "sampled_process_growth_bytes": 161533952,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 265822640,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 1.0527174961470551,
+    "accounted_exceeds_forecast": true,
+    "forecast_discount_applied": false
+   }
+  },
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 10674,
+   "operator_forecast_bytes": 276596536,
+   "inverse_forecast_bytes": 213050384,
+   "operator_actual_bytes": 269283336,
+   "inverse_actual_bytes": 128187112,
+   "storage_ratios": [
+    0.973560044873447,
+    0.6016751042326214
+   ],
+   "construction": {
+    "checks": 1315,
+    "live_checks": 86,
+    "reused_observations": 1229,
+    "largest_increment_bytes": 137485824,
+    "peak_accounted_build_bytes": 261596464,
+    "sampled_process_growth_bytes": 69632,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 265822640,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 0.984101519720066,
+    "accounted_exceeds_forecast": false,
+    "forecast_discount_applied": false
+   }
+  }
+ ],
+ "inverse": [
+  [
+   {
+    "bytes": 143081432,
+    "max_rank": 87,
+    "leaves": 64,
+    "accesses": 3560454,
+    "oracle_calls": 128,
+    "max_query_entries": 27889,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 12904951900,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 62,
+    "direct_qr_blocks": 64,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 1333,
+     "live_checks": 95,
+     "reused_observations": 1238,
+     "largest_increment_bytes": 140255232,
+     "peak_accounted_build_bytes": 279836144,
+     "sampled_process_growth_bytes": 161533952,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ],
+  [
+   {
+    "bytes": 128187112,
+    "max_rank": 74,
+    "leaves": 64,
+    "accesses": 3560454,
+    "oracle_calls": 128,
+    "max_query_entries": 27889,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 13181261508,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 62,
+    "direct_qr_blocks": 64,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 1315,
+     "live_checks": 86,
+     "reused_observations": 1229,
+     "largest_increment_bytes": 137485824,
+     "peak_accounted_build_bytes": 261596464,
+     "sampled_process_growth_bytes": 69632,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ]
+ ],
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 10674,
+   "leaf": 194,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 2.4896717929573447e-12,
+   "retained_bytes": 276309608,
+   "storage_budget": 13450544844,
+   "near_bytes": 136539216,
+   "far_bytes": 127711648,
+   "dense_equivalent_bytes": 1822948416,
+   "extended_cluster_limit": 1024,
+   "near_rows": 64,
+   "interaction_lists": 116,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 6,
+   "svd_fraction": 0.5,
+   "max_rank": 43,
+   "mean_rank": 31.137931034482758,
+   "geometry_queries": 783,
+   "geometry_coefficients": 28820325,
+   "shared_query_targets": 2,
+   "near_coefficients": 8508004,
+   "coefficient_fraction": 0.2529557040411614,
+   "calibration_row_error": 1.4561651649369935e-12,
+   "scaled_calibration_row_error": 1.4786037264381376e-12,
+   "sampled_rows": 64,
+   "sampled_row_error": 1.6153716767700928e-12,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 5131394524564815057,
+   "sampled_row_fraction": 0.005995877833989132,
+   "uniform_single_row_miss_probability": 0.9940041221660109,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 4.6969419655977724e-11,
+   "sampled_relative_row_exceedances": 11,
+   "sample_leaf_count": 64,
+   "sampled_leaf_count": 64,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 10930176,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 10674,
+   "leaf": 194,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-12,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 3.1950102988378746e-12,
+   "retained_bytes": 269283336,
+   "storage_budget": 13450544844,
+   "near_bytes": 136539216,
+   "far_bytes": 120685376,
+   "dense_equivalent_bytes": 1822948416,
+   "extended_cluster_limit": 1024,
+   "near_rows": 64,
+   "interaction_lists": 116,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 6,
+   "svd_fraction": 0.5,
+   "max_rank": 41,
+   "mean_rank": 29.189655172413794,
+   "geometry_queries": 783,
+   "geometry_coefficients": 28820325,
+   "shared_query_targets": 2,
+   "near_coefficients": 8508004,
+   "coefficient_fraction": 0.2529557040411614,
+   "calibration_row_error": 1.5636526441015328e-12,
+   "scaled_calibration_row_error": 1.587796322255181e-12,
+   "sampled_rows": 64,
+   "sampled_row_error": 1.3215797096774943e-12,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 5131394524564815057,
+   "sampled_row_fraction": 0.005995877833989132,
+   "uniform_single_row_miss_probability": 0.9940041221660109,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 4.229888128814724e-10,
+   "sampled_relative_row_exceedances": 28,
+   "sample_leaf_count": 64,
+   "sampled_leaf_count": 64,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 10930176,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "error": "MemoryError: The multi_region 2-D solve requires an estimated 4.42 GiB, but 3.54 GiB is currently available; the safe allocation limit is 2.36 GiB. Planned system: 10674 DOFs across 2 region(s). Current angle batch: 256. Binding constraint: live_physical_ram. Owned numeric payload: 0.00 GiB. Reduce panel count o",
+ "trace": "er-20261028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/r19/t/base/tools/GHOST/ghost_backend/execution/failure.py\", line 115, in invoke\n    return function(*args, **kwargs)\n  File \"REPO/tools/GHOST/ghost_backend/twod/solver.py\", line 2668, in solve_monostatic_rcs_2d_single_polarization\n    raise MemoryError(\n    ...<15 lines>...\n    )\nMemoryError: The multi_region 2-D solve requires an estimated 4.42 GiB, but 3.54 GiB is currently available; the safe allocation limit is 2.36 GiB. Planned system: 10674 DOFs across 2 region(s). Current angle batch: 256. Binding constraint: live_physical_ram. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\n"
+}

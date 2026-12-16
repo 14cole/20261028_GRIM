@@ -1,0 +1,44 @@
+n5_cw_m100_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto
+n5_cw_m100_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+n5_cw_m60_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m60.geo 1 meters OUT rhs=auto
+n5_cw_m60_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+n5_cw_m40_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m40.geo 1 meters OUT rhs=auto
+n5_cw_m40_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m40.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+n5_cw_m25l_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto
+n5_cw_m25l_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+n5_cw_m9_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters OUT rhs=auto
+n5_cw_m9_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+n3_ccw_m25_std REPO/tools/GHOST SCRATCH/geo/n3_ccw_m25.geo 1 meters OUT rhs=auto
+n3_ccw_m25_wtd REPO/tools/GHOST SCRATCH/geo/n3_ccw_m25.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_hi_std REPO/tools/GHOST SCRATCH/geo/rt_hi.geo 1 meters OUT rhs=auto
+rt_hi_wtd REPO/tools/GHOST SCRATCH/geo/rt_hi.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_t0.03_std REPO/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1 meters OUT rhs=auto
+rt_t0.03_wtd REPO/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_100_std REPO/tools/GHOST SCRATCH/geo/rt_100.geo 1 meters OUT rhs=auto
+rt_100_wtd REPO/tools/GHOST SCRATCH/geo/rt_100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_lossy_std REPO/tools/GHOST SCRATCH/geo/rt_lossy.geo 1 meters OUT rhs=auto
+rt_lossy_wtd REPO/tools/GHOST SCRATCH/geo/rt_lossy.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_mag_std REPO/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto
+rt_mag_wtd REPO/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_three_std REPO/tools/GHOST SCRATCH/geo/rt_three.geo 1 meters OUT rhs=auto
+rt_three_wtd REPO/tools/GHOST SCRATCH/geo/rt_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_weak_std REPO/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT rhs=auto
+egg_weak_wtd REPO/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_lossless_std REPO/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT rhs=auto
+egg_lossless_wtd REPO/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+s48_4m20j_std REPO/tools/GHOST SCRATCH/geo/s48_4m20j.geo 1 meters OUT rhs=auto
+s48_4m20j_wtd REPO/tools/GHOST SCRATCH/geo/s48_4m20j.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+sheet4m20j_std REPO/tools/GHOST SCRATCH/geo/sheet4m20j.geo 1 meters OUT rhs=auto
+sheet4m20j_wtd REPO/tools/GHOST SCRATCH/geo/sheet4m20j.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+c_rev_std REPO/tools/GHOST SCRATCH/geo/c_rev.geo 1 meters OUT rhs=auto
+c_rev_wtd REPO/tools/GHOST SCRATCH/geo/c_rev.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+c_rot_std REPO/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT rhs=auto
+c_rot_wtd REPO/tools/GHOST SCRATCH/geo/c_rot.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+c_nofloat_std REPO/tools/GHOST SCRATCH/geo/c_nofloat.geo 1 meters OUT rhs=auto
+c_nofloat_wtd REPO/tools/GHOST SCRATCH/geo/c_nofloat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+d_unequal_std REPO/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto
+d_unequal_wtd REPO/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_g5e-6_std REPO/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1 meters OUT rhs=auto
+rt_g5e-6_wtd REPO/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_core_std REPO/tools/GHOST SCRATCH/geo/rt_core.geo 1 meters OUT rhs=auto
+rt_core_wtd REPO/tools/GHOST SCRATCH/geo/rt_core.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted

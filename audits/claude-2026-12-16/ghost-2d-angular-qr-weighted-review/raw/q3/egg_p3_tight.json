@@ -1,0 +1,396 @@
+{
+ "geo": "egg_coat.geo",
+ "freq": "0.5",
+ "kw": {
+  "rhs": "auto",
+  "degree": "3",
+  "env": "GHOST_HMATRIX_COATING_ACCURACY:tight"
+ },
+ "dofs": 10674,
+ "backend": "cpu_hmatrix",
+ "gate": false,
+ "condition": 8012817.628483658,
+ "seconds": 149.49839311799997,
+ "peak_mib": 1483.02734375,
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "max_rank": [
+  195,
+  187
+ ],
+ "retained_bytes": [
+  404747816,
+  387354088
+ ],
+ "tolerance": [
+  1e-13,
+  1e-13
+ ],
+ "sweep": [
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 70,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.934176167648408e-15,
+   "max_reconstructed_backward_error": 1.1009668332246288e-14,
+   "retained_basis_columns": 70,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "hint_recorded": true
+  },
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 70,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.934176167648408e-15,
+   "max_reconstructed_backward_error": 2.1131878327246016e-14,
+   "retained_basis_columns": 70,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "hint_recorded": true
+  }
+ ],
+ "sampled_backward_error": [
+  1.1009668332246288e-14,
+  2.1131878327246016e-14
+ ],
+ "tightened": [
+  null,
+  null
+ ],
+ "stages": {
+  "operators": 51.456592887999705,
+  "hmatrix_norms": 3.9535088869997708,
+  "hmatrix_validation": 0.5195365230001698,
+  "hmatrix_assembly": 116.28960494900002,
+  "compressed_assembly": 116.6086048279999,
+  "factorization": 7.974274101999981,
+  "condition_estimation": 6.649623746000088,
+  "excitation": 0.1926046679996034,
+  "linear_solve": 4.563579362999917,
+  "rhs_compression": 11.658244950999688,
+  "far_field": 0.0975832320000336
+ },
+ "qr_calls": [
+  [
+   7260,
+   10674,
+   64
+  ],
+  [
+   7260,
+   10674,
+   256
+  ],
+  [
+   7314,
+   10674,
+   105
+  ],
+  [
+   7260,
+   10674,
+   64
+  ],
+  [
+   7260,
+   10674,
+   256
+  ],
+  [
+   7314,
+   10674,
+   105
+  ]
+ ],
+ "factors": [
+  {
+   "unknowns": 10674,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 55,
+   "max_backward_error": 1.1009668332246288e-14,
+   "max_relative_residual": 1.0339157339575749e-11,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 12,
+   "max_probe_backward_error": 6.983754070852784e-17,
+   "max_probe_sampled_backward_error": 5.129353479612141e-15,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 1.1009668332246288e-14,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  },
+  {
+   "unknowns": 10674,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 55,
+   "max_backward_error": 2.1131878327246016e-14,
+   "max_relative_residual": 9.286269974298612e-11,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 16,
+   "max_probe_backward_error": 3.3973993345342597e-17,
+   "max_probe_sampled_backward_error": 1.0076691932684854e-14,
+   "sampled_rows": 64,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 2.1131878327246016e-14,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  }
+ ],
+ "forecast": [
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 10674,
+   "operator_forecast_bytes": 276596536,
+   "inverse_forecast_bytes": 213050384,
+   "operator_actual_bytes": 404747816,
+   "inverse_actual_bytes": 143081432,
+   "storage_ratios": [
+    1.4633148406457266,
+    0.6715849524120079
+   ],
+   "construction": {
+    "checks": 1333,
+    "live_checks": 97,
+    "reused_observations": 1236,
+    "largest_increment_bytes": 141997056,
+    "peak_accounted_build_bytes": 281577968,
+    "sampled_process_growth_bytes": 112996352,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 265822640,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 1.0592700757166507,
+    "accounted_exceeds_forecast": true,
+    "forecast_discount_applied": false
+   }
+  },
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 10674,
+   "operator_forecast_bytes": 276596536,
+   "inverse_forecast_bytes": 213050384,
+   "operator_actual_bytes": 387354088,
+   "inverse_actual_bytes": 128187112,
+   "storage_ratios": [
+    1.4004300039390225,
+    0.6016751042326214
+   ],
+   "construction": {
+    "checks": 1315,
+    "live_checks": 88,
+    "reused_observations": 1227,
+    "largest_increment_bytes": 139083264,
+    "peak_accounted_build_bytes": 263193904,
+    "sampled_process_growth_bytes": 73728,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 265822640,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 0.9901109401366265,
+    "accounted_exceeds_forecast": false,
+    "forecast_discount_applied": false
+   }
+  }
+ ],
+ "inverse": [
+  [
+   {
+    "bytes": 143081432,
+    "max_rank": 87,
+    "leaves": 64,
+    "accesses": 3560454,
+    "oracle_calls": 128,
+    "max_query_entries": 27889,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 12235682902,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 62,
+    "direct_qr_blocks": 64,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 1333,
+     "live_checks": 97,
+     "reused_observations": 1236,
+     "largest_increment_bytes": 141997056,
+     "peak_accounted_build_bytes": 281577968,
+     "sampled_process_growth_bytes": 112996352,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ],
+  [
+   {
+    "bytes": 128187112,
+    "max_rank": 74,
+    "leaves": 64,
+    "accesses": 3560454,
+    "oracle_calls": 128,
+    "max_query_entries": 27889,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 12640430718,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 62,
+    "direct_qr_blocks": 64,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 1315,
+     "live_checks": 88,
+     "reused_observations": 1227,
+     "largest_increment_bytes": 139083264,
+     "peak_accounted_build_bytes": 263193904,
+     "sampled_process_growth_bytes": 73728,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ]
+ ],
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 10674,
+   "leaf": 194,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-13,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 2.293129192813481e-13,
+   "retained_bytes": 404747816,
+   "storage_budget": 13027784806,
+   "near_bytes": 136539216,
+   "far_bytes": 256149856,
+   "dense_equivalent_bytes": 1822948416,
+   "extended_cluster_limit": 1024,
+   "near_rows": 64,
+   "interaction_lists": 116,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 17,
+   "svd_fraction": 0.5,
+   "max_rank": 195,
+   "mean_rank": 43.51724137931034,
+   "geometry_queries": 974,
+   "geometry_coefficients": 61152283,
+   "shared_query_targets": 2,
+   "near_coefficients": 8508004,
+   "coefficient_fraction": 0.5367329757728043,
+   "calibration_row_error": 1.828900595537584e-13,
+   "scaled_calibration_row_error": 1.8570827684672122e-13,
+   "sampled_rows": 64,
+   "sampled_row_error": 2.2583297942303e-13,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 6205859462543456645,
+   "sampled_row_fraction": 0.005995877833989132,
+   "uniform_single_row_miss_probability": 0.9940041221660109,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 2.3556789194407935e-12,
+   "sampled_relative_row_exceedances": 0,
+   "sample_leaf_count": 64,
+   "sampled_leaf_count": 64,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 10930176,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 10674,
+   "leaf": 194,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-13,
+   "compression_scaling": "galerkin_physical_units_v1",
+   "scaled_sampled_row_error": 2.277269767636833e-13,
+   "retained_bytes": 387354088,
+   "storage_budget": 13027784806,
+   "near_bytes": 136539216,
+   "far_bytes": 238756128,
+   "dense_equivalent_bytes": 1822948416,
+   "extended_cluster_limit": 1024,
+   "near_rows": 64,
+   "interaction_lists": 116,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 17,
+   "svd_fraction": 0.5,
+   "max_rank": 187,
+   "mean_rank": 40.64655172413793,
+   "geometry_queries": 974,
+   "geometry_coefficients": 61152283,
+   "shared_query_targets": 2,
+   "near_coefficients": 8508004,
+   "coefficient_fraction": 0.5367329757728043,
+   "calibration_row_error": 2.203737340505473e-13,
+   "scaled_calibration_row_error": 2.23776428714531e-13,
+   "sampled_rows": 64,
+   "sampled_row_error": 2.2426421094366289e-13,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 6205859462543456645,
+   "sampled_row_fraction": 0.005995877833989132,
+   "uniform_single_row_miss_probability": 0.9940041221660109,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 2.5392708294543557e-11,
+   "sampled_relative_row_exceedances": 14,
+   "sample_leaf_count": 64,
+   "sampled_leaf_count": 64,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 10930176,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "error": "MemoryError: Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation.",
+ "trace": "(traceback removed: contained scratch paths) MemoryError: Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+}

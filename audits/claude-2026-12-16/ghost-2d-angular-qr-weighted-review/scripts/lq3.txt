@@ -1,0 +1,16 @@
+cbase_p2_std REPO/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT rhs=auto degree=2
+cbase_p2_wtd REPO/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cbase_p2_tight REPO/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_p3_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.5 meters OUT rhs=auto degree=3
+egg_p3_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.5 meters OUT rhs=auto degree=3 env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_p3_tight REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.5 meters OUT rhs=auto degree=3 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_f07_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.7 meters OUT rhs=auto
+egg_f07_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 0.7 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_f13_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1.3 meters OUT rhs=auto
+egg_f13_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1.3 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_f13_tight REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1.3 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg15k_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 2.6 meters OUT rhs=auto dense=0
+egg15k_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 2.6 meters OUT rhs=auto dense=0 env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg15k_tight REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 2.6 meters OUT rhs=auto dense=0 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg15k_std_off REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 2.6 meters OUT rhs=off dense=0
+egg15k_std_sup REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 2.6 meters OUT rhs=auto qr=support dense=0

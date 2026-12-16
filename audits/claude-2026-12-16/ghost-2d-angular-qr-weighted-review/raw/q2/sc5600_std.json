@@ -1,0 +1,390 @@
+{
+ "geo": "sc5600.geo",
+ "freq": "1",
+ "kw": {
+  "rhs": "auto"
+ },
+ "dofs": 21828,
+ "backend": "cpu_hmatrix",
+ "gate": true,
+ "condition": 746701.923331582,
+ "seconds": 200.8735177630001,
+ "peak_mib": 1966.10546875,
+ "operators": [
+  "hmatrix",
+  "hmatrix"
+ ],
+ "max_rank": [
+  37,
+  35
+ ],
+ "retained_bytes": [
+  493156344,
+  486487784
+ ],
+ "tolerance": [
+  1e-12,
+  1e-12
+ ],
+ "sweep": [
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 48,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.398024614450449e-15,
+   "max_reconstructed_backward_error": 1.3739000246324986e-15,
+   "retained_basis_columns": 48,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "sampled_basis_accepts": 1,
+   "hint_recorded": true
+  },
+  {
+   "requested": "auto",
+   "method": "incremental_pivoted_qr",
+   "input_columns": 361,
+   "solved_columns": 47,
+   "accepted_batches": 2,
+   "fallback_batches": 0,
+   "fallback_columns": 0,
+   "max_rhs_error": 1.4096821359014265e-15,
+   "max_reconstructed_backward_error": 1.1062648328443123e-13,
+   "retained_basis_columns": 47,
+   "reused_basis_batches": 1,
+   "hint_probe": true,
+   "sampled_basis_attempts": 1,
+   "sampled_basis_accepts": 1,
+   "hint_recorded": true
+  }
+ ],
+ "sampled_backward_error": [
+  1.3739000246324986e-15,
+  1.1062648328443123e-13
+ ],
+ "tightened": [
+  null,
+  null
+ ],
+ "stages": {
+  "operators": 101.20689698498836,
+  "hmatrix_norms": 10.001120014000207,
+  "hmatrix_validation": 0.7273697610003182,
+  "hmatrix_assembly": 140.12622926599988,
+  "compressed_assembly": 140.2718380299998,
+  "factorization": 14.83323414600045,
+  "condition_estimation": 13.050781790000201,
+  "excitation": 1.1097944279999865,
+  "linear_solve": 4.597904240999924,
+  "rhs_compression": 16.917623544999515,
+  "far_field": 0.23369841900057509
+ },
+ "qr_calls": [
+  [
+   21824,
+   21828,
+   64
+  ],
+  [
+   21824,
+   21828,
+   105
+  ],
+  [
+   21828,
+   21828,
+   64
+  ],
+  [
+   21828,
+   21828,
+   105
+  ]
+ ],
+ "factors": [
+  {
+   "unknowns": 21828,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 39,
+   "max_backward_error": 1.3739000246324986e-15,
+   "max_relative_residual": 1.347184952036471e-13,
+   "gmres_columns": 0,
+   "max_refinements": 1,
+   "refinement_steps": 6,
+   "max_probe_backward_error": 2.6424856667240703e-16,
+   "max_probe_sampled_backward_error": 2.519569326835557e-16,
+   "sampled_rows": 128,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 1.3739000246324986e-15,
+   "sheet_before": 2.3605317463972595e-17,
+   "sheet_checked_error": 2.3605317463972595e-17,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  },
+  {
+   "unknowns": 21828,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 38,
+   "max_backward_error": 1.1062648328443123e-13,
+   "max_relative_residual": 2.5728380557768146e-13,
+   "gmres_columns": 0,
+   "max_refinements": 1,
+   "refinement_steps": 6,
+   "max_probe_backward_error": 1.161906278893593e-16,
+   "max_probe_sampled_backward_error": 1.3419475712230167e-15,
+   "sampled_rows": 128,
+   "initial_preconditioner_tolerance": 1e-08,
+   "solve_blas_threads": 1,
+   "solve_blas_policy": "small_products_within_requested_cap",
+   "max_sampled_backward_error": 1.1062648328443123e-13,
+   "sheet_before": 2.6071206220640205e-17,
+   "sheet_checked_error": 2.6071206220640205e-17,
+   "backward_error_scope": "retained operator and exact sample rows",
+   "exact_sample_row_limit": 1e-12
+  }
+ ],
+ "forecast": [
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 21828,
+   "operator_forecast_bytes": 584579112,
+   "inverse_forecast_bytes": 471433168,
+   "operator_actual_bytes": 493156344,
+   "inverse_actual_bytes": 282860904,
+   "storage_ratios": [
+    0.8436092461682072,
+    0.6000021279792516
+   ],
+   "construction": {
+    "checks": 2446,
+    "live_checks": 219,
+    "reused_observations": 2227,
+    "largest_increment_bytes": 120886784,
+    "peak_accounted_build_bytes": 387321768,
+    "sampled_process_growth_bytes": 267939840,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 544775248,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 0.7109753415228586,
+    "accounted_exceeds_forecast": false,
+    "forecast_discount_applied": false
+   }
+  },
+  {
+   "mode": "shadow_only",
+   "forecast_discount_applied": false,
+   "unknowns": 21828,
+   "operator_forecast_bytes": 584579112,
+   "inverse_forecast_bytes": 471433168,
+   "operator_actual_bytes": 486487784,
+   "inverse_actual_bytes": 275219480,
+   "storage_ratios": [
+    0.8322017910212296,
+    0.5837932048090431
+   ],
+   "construction": {
+    "checks": 2425,
+    "live_checks": 213,
+    "reused_observations": 2212,
+    "largest_increment_bytes": 120877568,
+    "peak_accounted_build_bytes": 379717520,
+    "sampled_process_growth_bytes": 0,
+    "process_samples_exclusive": true,
+    "forecast_discount_applied": false
+   },
+   "construction_forecast_bytes": 544775248,
+   "construction_comparison": {
+    "kind": "accounted_allowance_not_measured_peak",
+    "accounted_to_forecast_ratio": 0.6970168365652325,
+    "accounted_exceeds_forecast": false,
+    "forecast_discount_applied": false
+   }
+  }
+ ],
+ "inverse": [
+  [
+   {
+    "bytes": 282860904,
+    "max_rank": 75,
+    "leaves": 128,
+    "accesses": 7444716,
+    "oracle_calls": 256,
+    "max_query_entries": 29241,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 3355403476,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 126,
+    "direct_qr_blocks": 128,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 2446,
+     "live_checks": 219,
+     "reused_observations": 2227,
+     "largest_increment_bytes": 120886784,
+     "peak_accounted_build_bytes": 387321768,
+     "sampled_process_growth_bytes": 267939840,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ],
+  [
+   {
+    "bytes": 275219480,
+    "max_rank": 69,
+    "leaves": 128,
+    "accesses": 7444716,
+    "oracle_calls": 256,
+    "max_query_entries": 29241,
+    "relative_inf_error_bound": null,
+    "relative_one_error_bound": null,
+    "storage_budget": 3362072036,
+    "inverse_only": true,
+    "inverse_builder": "hmatrix_range_sampling",
+    "range_blocks": 126,
+    "direct_qr_blocks": 128,
+    "max_inverse_rank": 2048,
+    "inverse_blas_threads": 1,
+    "construction": {
+     "checks": 2425,
+     "live_checks": 213,
+     "reused_observations": 2212,
+     "largest_increment_bytes": 120877568,
+     "peak_accounted_build_bytes": 379717520,
+     "sampled_process_growth_bytes": 0,
+     "process_samples_exclusive": true,
+     "forecast_discount_applied": false
+    },
+    "dense_fallbacks": 0,
+    "largest_dense_fallback": 0,
+    "dense_fallback_limit": 1024
+   }
+  ]
+ ],
+ "compressed": [
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 21828,
+   "leaf": 245,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-12,
+   "compression_scaling": "sheet_dielectric_support_v1",
+   "scaled_sampled_row_error": 1.849153695678907e-12,
+   "retained_bytes": 493156344,
+   "storage_budget": 3848559820,
+   "near_bytes": 212723040,
+   "far_bytes": 233072720,
+   "dense_equivalent_bytes": 7623385344,
+   "extended_cluster_limit": 1024,
+   "near_rows": 128,
+   "interaction_lists": 246,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 0,
+   "svd_fraction": 0.5,
+   "max_rank": 37,
+   "mean_rank": 20.9390243902439,
+   "geometry_queries": 1516,
+   "geometry_coefficients": 54434060,
+   "shared_query_targets": 1,
+   "near_coefficients": 13256024,
+   "coefficient_fraction": 0.11424648246142757,
+   "calibration_row_error": 1.969465033804069e-12,
+   "scaled_calibration_row_error": 1.9696270581792066e-12,
+   "sampled_rows": 128,
+   "sampled_row_error": 1.8490015816170947e-12,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 5082343583738472703,
+   "sampled_row_fraction": 0.005864027854132307,
+   "uniform_single_row_miss_probability": 0.9941359721458677,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 1.1340981672973763e-11,
+   "sampled_relative_row_exceedances": 1,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 44703744,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  },
+  {
+   "operator": "hmatrix",
+   "projection_check": false,
+   "unknowns": 21828,
+   "leaf": 245,
+   "eta": 2.25,
+   "experiment": "standard",
+   "paired_density_sampling": false,
+   "compact_sampling": false,
+   "tolerance": 1e-12,
+   "compression_scaling": "sheet_dielectric_support_v1",
+   "scaled_sampled_row_error": 2.4127933727938037e-12,
+   "retained_bytes": 486487784,
+   "storage_budget": 3848559820,
+   "near_bytes": 212723040,
+   "far_bytes": 226404160,
+   "dense_equivalent_bytes": 7623385344,
+   "extended_cluster_limit": 1024,
+   "near_rows": 128,
+   "interaction_lists": 246,
+   "dense_interaction_lists": 0,
+   "direct_svd_lists": 0,
+   "svd_fraction": 0.5,
+   "max_rank": 35,
+   "mean_rank": 20.573170731707318,
+   "geometry_queries": 1540,
+   "geometry_coefficients": 52088275,
+   "shared_query_targets": 1,
+   "near_coefficients": 13256024,
+   "coefficient_fraction": 0.10932313695200241,
+   "calibration_row_error": 1.5371171744048268e-12,
+   "scaled_calibration_row_error": 1.537915919733088e-12,
+   "sampled_rows": 128,
+   "sampled_row_error": 2.4115402435363127e-12,
+   "validation_sampling": "stratified_random",
+   "validation_seed": 5844878700691517168,
+   "sampled_row_fraction": 0.005864027854132307,
+   "uniform_single_row_miss_probability": 0.9941359721458677,
+   "far_factor_integrity": "crc32_before_factorization",
+   "block_integrity": "crc32_worker_assembly_factorization_release",
+   "layout_integrity": "crc32_indices_ordered_block_identity",
+   "max_sampled_relative_row_error": 1.1498803806792138e-11,
+   "sampled_relative_row_exceedances": 3,
+   "sample_leaf_count": 128,
+   "sampled_leaf_count": 128,
+   "sampled_leaf_fraction": 1.0,
+   "sample_coverage_limited": false,
+   "sample_row_storage_bytes": 44703744,
+   "sample_row_storage_limit_bytes": 268435456,
+   "operator_error_limit": 1e-11,
+   "error_semantics": "measured on exactly evaluated sample rows; not a deterministic bound"
+  }
+ ],
+ "error": "MemoryError: The sheet_dielectric 2-D solve requires an estimated 15.49 GiB, but 3.94 GiB is currently available; the safe allocation limit is 3.55 GiB. Planned system: 21828 DOFs across 5 region(s). Current angle batch: 256. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel c",
+ "trace": "61028-GRIM/34683ac5-6634-5a70-a1b4-b7dff37e1b80/scratchpad/r19/t/base/tools/GHOST/ghost_backend/execution/failure.py\", line 115, in invoke\n    return function(*args, **kwargs)\n  File \"REPO/tools/GHOST/ghost_backend/twod/solver.py\", line 2668, in solve_monostatic_rcs_2d_single_polarization\n    raise MemoryError(\n    ...<15 lines>...\n    )\nMemoryError: The sheet_dielectric 2-D solve requires an estimated 15.49 GiB, but 3.94 GiB is currently available; the safe allocation limit is 3.55 GiB. Planned system: 21828 DOFs across 5 region(s). Current angle batch: 256. Binding constraint: stable_reservation. Owned numeric payload: 0.00 GiB. Reduce panel count or frequency, set an appropriate mesh_reference_ghz, or reduce the angle batch. Review the saved RAM budget and current free memory before retrying.\n"
+}

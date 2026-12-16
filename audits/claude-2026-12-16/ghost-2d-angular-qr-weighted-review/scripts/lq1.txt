@@ -1,0 +1,36 @@
+egg_coat_std_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=off
+egg_coat_std_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto
+egg_coat_std_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto qr=support
+egg_coat_tight_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_tight_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_tight_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto qr=support env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_wtd_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_wtd_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_wtd_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=256 rhs=auto qr=support env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_std_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=off
+egg_coat_std_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto
+egg_coat_std_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto qr=support
+egg_coat_tight_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_tight_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_tight_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto qr=support env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_wtd_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_wtd_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_wtd_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT batch=105 rhs=auto qr=support env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_std_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=off
+egg_mid_std_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto
+egg_mid_std_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto qr=support
+egg_mid_tight_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_tight_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_tight_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto qr=support env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_wtd_off_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_wtd_auto_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_wtd_sup_b256 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=256 rhs=auto qr=support env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_std_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=off
+egg_mid_std_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto
+egg_mid_std_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto qr=support
+egg_mid_tight_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_tight_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_tight_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto qr=support env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_mid_wtd_off_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_wtd_auto_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_mid_wtd_sup_b105 REPO/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT batch=105 rhs=auto qr=support env=GHOST_HMATRIX_EXPERIMENT:weighted

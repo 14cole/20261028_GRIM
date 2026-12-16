@@ -1,0 +1,7 @@
+split_m100_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+split_m400_wtd REPO/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+split_m100_std REPO/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto
+split_egg_std REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto
+split_egg_wtd REPO/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+split_bodies100mm_std REPO/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT rhs=auto
+split_m100_wtd_on REPO/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=on env=GHOST_HMATRIX_EXPERIMENT:weighted
