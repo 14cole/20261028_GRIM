@@ -1,0 +1,51 @@
+cw_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_lossless_p1__core.npz
+cw_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_vweak_p1__core.npz
+cw_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_weak_p1__core.npz
+cw_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/cw_mid_p1__core.npz
+cw_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=cyl orient=cw n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/cw_strong_p1__core.npz
+ecc_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_lossless_p1__core.npz
+ecc_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_vweak_p1__core.npz
+ecc_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_weak_p1__core.npz
+ecc_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc_mid_p1__core.npz
+ecc_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc_strong_p1__core.npz
+close_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/close_lossless_p1__core.npz
+close_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/close_vweak_p1__core.npz
+close_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/close_weak_p1__core.npz
+close_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/close_mid_p1__core.npz
+close_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.0415 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/close_strong_p1__core.npz
+star_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/star_lossless_p1__core.npz
+star_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/star_vweak_p1__core.npz
+star_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star_weak_p1__core.npz
+star_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/star_mid_p1__core.npz
+star_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star_strong_p1__core.npz
+square_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/square_lossless_p1__core.npz
+square_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/square_vweak_p1__core.npz
+square_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/square_weak_p1__core.npz
+square_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/square_mid_p1__core.npz
+square_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.09 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/square_strong_p1__core.npz
+thinsq_lossless_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,0,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_lossless_p1__core.npz
+thinsq_vweak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.03,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_vweak_p1__core.npz
+thinsq_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_weak_p1__core.npz
+thinsq_mid_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=4,-1.31,1,0 degree=1 step=15 save=SCRATCH/out/c/thinsq_mid_p1__core.npz
+thinsq_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=square a=0.125 b=0.13 n=256 f=1 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/thinsq_strong_p1__core.npz
+ecc3_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/ecc3_weak_p1__core.npz
+ecc3_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=ecc dx=0.03 dy=0.01 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/ecc3_strong_p1__core.npz
+star3_weak_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=4,-0.3,1,0 degree=1 step=15 save=SCRATCH/out/c/star3_weak_p1__core.npz
+star3_strong_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=star a=0.09 n=512 f=3 mat=9,-1.5,2.5,-1.2 degree=1 step=15 save=SCRATCH/out/c/star3_strong_p1__core.npz
+type4_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=file file=SCRATCH17/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=1 step=15 save=SCRATCH/out/c/type4_p1__core.npz
+type4_p3__core SCRATCH/t/p74/tools/GHOST OUT variant=core shape=file file=SCRATCH17/geo/new/w_type4_pec_backed_coating.geo f=10 ppw=60 degree=3 step=15 save=SCRATCH/out/c/type4_p3__core.npz
+n0_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n0_p1__core.npz shape=cyl orient=cw n=256 mat=19.90317267,-8.055637001,1,0 f=1.000 degree=1 step=15
+n0_p2__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n0_p2__core.npz shape=cyl orient=cw n=256 mat=19.90317267,-8.055637001,1,0 f=1.000 degree=2 step=15
+n0_p3__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n0_p3__core.npz shape=cyl orient=cw n=256 mat=19.90317267,-8.055637001,1,0 f=1.000 degree=3 step=15
+n1_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n1_p1__core.npz shape=cyl orient=cw n=256 mat=26.94255526,-9.758631043,1,0 f=1.000 degree=1 step=15
+n1_p2__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n1_p2__core.npz shape=cyl orient=cw n=256 mat=26.94255526,-9.758631043,1,0 f=1.000 degree=2 step=15
+n1_p3__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n1_p3__core.npz shape=cyl orient=cw n=256 mat=26.94255526,-9.758631043,1,0 f=1.000 degree=3 step=15
+low_p1__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/low_p1__core.npz shape=cyl orient=cw n=256 mat=82.66219848,-19.27751038,1,0 f=1.000 degree=1 step=15
+low_p2__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/low_p2__core.npz shape=cyl orient=cw n=256 mat=82.66219848,-19.27751038,1,0 f=1.000 degree=2 step=15
+low_p3__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/low_p3__core.npz shape=cyl orient=cw n=256 mat=82.66219848,-19.27751038,1,0 f=1.000 degree=3 step=15
+n0_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n0_f1.000__core.npz n=1024 mat=19.90317267,-8.055637001,1,0 f=1.000 step=90
+n0192_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n0192_f1.000__core.npz n=192 mat=19.90317267,-8.055637001,1,0 f=1.000 step=90
+n1_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n1_f1.000__core.npz n=1024 mat=26.94255526,-9.758631043,1,0 f=1.000 step=90
+n1192_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/n1192_f1.000__core.npz n=192 mat=26.94255526,-9.758631043,1,0 f=1.000 step=90
+low_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/low_f1.000__core.npz n=1024 mat=82.66219848,-19.27751038,1,0 f=1.000 step=90
+low192_f1.000__core SCRATCH/t/p74/tools/GHOST OUT variant=core save=SCRATCH/out/c/low192_f1.000__core.npz n=192 mat=82.66219848,-19.27751038,1,0 f=1.000 step=90

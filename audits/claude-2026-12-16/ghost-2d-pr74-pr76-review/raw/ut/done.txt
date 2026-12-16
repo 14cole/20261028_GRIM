@@ -1,0 +1,8 @@
+main exit 0
+p76 exit 0
+p74 exit 0
+comb exit 0
+p75 exit 0
+p74_core exit 0
+comb_flags exit 0
+comb_absorbing exit 0

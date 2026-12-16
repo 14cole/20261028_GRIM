@@ -1,0 +1,1 @@
+far_scalar.so {'cases': 33000, 'none': 0, 'masked_nonzero': 0} {'p1_q5_ns_per_pair': 1463.1, 'p1_q7_ns_per_pair': 2442.1, 'p2_q7_ns_per_pair': 2306.1, 'p3_q8_ns_per_pair': 4032.0, 'p2_q9_ns_per_pair': 4294.5, 'p3_q16_ns_per_pair': 11055.0}

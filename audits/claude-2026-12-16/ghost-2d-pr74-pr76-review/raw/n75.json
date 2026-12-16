@@ -1,0 +1,80 @@
+{
+ "none": {
+  "exit": 0,
+  "ran": [
+   "Ran 9 tests in 1.495s"
+  ],
+  "calls": [],
+  "last": "OK"
+ },
+ "count_calls": {
+  "exit": 0,
+  "ran": [
+   "Ran 9 tests in 1.488s"
+  ],
+  "calls": [
+   "FAR_BLOCK calls 288 accepted 288"
+  ],
+  "last": "OK"
+ },
+ "compile_error": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['gcc', '-fPIC', '-O3', '-std=c99', '-ffp-contract=off', '-DGHOST_NO_AVX', '-Dghost_far_block=(', '-shared', 'ghost_backend/twod/assembly/native/far.c', '-o', '"
+ },
+ "missing_flux_export": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "missing_far_export": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "library_deleted_after_build": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "shipped_library_loaded_instead": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nimport ghost_backend.twod.assembly.native as _n\\n_n.library_path = lambda name: __import__('path"
+ },
+ "native_table_missing_forces_skips": {
+  "exit": 1,
+  "ran": [
+   "Ran 9 tests in 1.380s"
+  ],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "no_tests_found": {
+  "exit": 1,
+  "ran": [],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "failing_test": {
+  "exit": 1,
+  "ran": [
+   "Ran 9 tests in 1.460s"
+  ],
+  "calls": [],
+  "last": "subprocess.CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport sys\\nimport unittest\\nfrom ghost_backend.twod.assembly.native import far, library_path\\nfrom ghost_backend.twod.assemb"
+ },
+ "shipped_copied_over_scalar_build": {
+  "exit": 0,
+  "ran": [
+   "Ran 9 tests in 1.514s"
+  ],
+  "calls": [],
+  "last": "OK"
+ }
+}

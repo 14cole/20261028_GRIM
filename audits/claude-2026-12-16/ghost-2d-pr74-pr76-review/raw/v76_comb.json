@@ -1,0 +1,121 @@
+{
+ "NATIVE_LIBRARIES_LINUX.json": {
+  "source_commit": "69aade1f8e4f0cbeee749f3d389f54d9d8a9b9df",
+  "rows": [
+   {
+    "path": "ghost_backend/twod/assembly/native/libghost_table.so",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "source_at_commit_ok": true,
+    "source_at_old_pointer_ok": true,
+    "binary_at_commit_ok": true,
+    "exports_ok": true,
+    "needed": [],
+    "needed_ok": true,
+    "versions": [],
+    "versions_ok": true
+   },
+   {
+    "path": "ghost_backend/twod/assembly/native/libghost_far.so",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "source_at_commit_ok": true,
+    "source_at_old_pointer_ok": false,
+    "binary_at_commit_ok": true,
+    "exports_ok": true,
+    "needed": [
+     "libm.so.6",
+     "libc.so.6"
+    ],
+    "needed_ok": true,
+    "versions": [
+     "GLIBC_2.2.5"
+    ],
+    "versions_ok": true
+   },
+   {
+    "path": "ghost_backend/twod/assembly/native/libghost_near.so",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "source_at_commit_ok": true,
+    "source_at_old_pointer_ok": true,
+    "binary_at_commit_ok": true,
+    "exports_ok": true,
+    "needed": [
+     "libm.so.6"
+    ],
+    "needed_ok": true,
+    "versions": [
+     "GLIBC_2.35"
+    ],
+    "versions_ok": true
+   },
+   {
+    "path": "ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "source_at_commit_ok": true,
+    "source_at_old_pointer_ok": true,
+    "binary_at_commit_ok": true,
+    "exports_ok": true,
+    "needed": [
+     "libm.so.6",
+     "libgomp.so.1",
+     "libc.so.6"
+    ],
+    "needed_ok": true,
+    "versions": [
+     "GLIBC_2.2.5",
+     "GLIBC_2.29",
+     "GOMP_1.0",
+     "GOMP_4.0",
+     "OMP_1.0"
+    ],
+    "versions_ok": true
+   }
+  ]
+ },
+ "NATIVE_LIBRARIES.json": {
+  "source_commit": null,
+  "rows": [
+   {
+    "path": "ghost_backend/twod/assembly/native/ghost_table.dll",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "exports_ok": true,
+    "coff_timestamp": 0
+   },
+   {
+    "path": "ghost_backend/twod/assembly/native/ghost_far.dll",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "exports_ok": true,
+    "coff_timestamp": 0,
+    "timestamp_ok": true
+   },
+   {
+    "path": "ghost_backend/twod/assembly/native/ghost_near.dll",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "exports_ok": true,
+    "coff_timestamp": 0
+   },
+   {
+    "path": "ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll",
+    "bytes_ok": true,
+    "sha_ok": true,
+    "source_ok": true,
+    "exports_ok": true,
+    "coff_timestamp": 0
+   }
+  ]
+ },
+ "all_ok": true
+}

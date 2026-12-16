@@ -1,0 +1,7 @@
+eggmid__standard none SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT
+eggmid__core none SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core
+eggmid__core_weighted none SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_EXPERIMENT:weighted
+eggmid__both flip_both SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT
+eggmid__both_weighted flip_both SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_HMATRIX_EXPERIMENT:weighted
+eggmid__standard_weighted none SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT env=GHOST_HMATRIX_EXPERIMENT:weighted
+eggweak__core none SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_weak.geo 1 meters OUT env=GHOST_2D_COATING_POTENTIAL:core

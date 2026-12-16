@@ -1,0 +1,1 @@
+far_shipped.so {'cases': 33000, 'none': 0, 'masked_nonzero': 0} {'p1_q5_ns_per_pair': 813.2, 'p1_q7_ns_per_pair': 1568.2, 'p2_q7_ns_per_pair': 1765.8, 'p3_q8_ns_per_pair': 2311.6, 'p2_q9_ns_per_pair': 2532.0, 'p3_q16_ns_per_pair': 7687.2}

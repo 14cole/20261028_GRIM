@@ -1,0 +1,261 @@
+rotated80__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80__main.npz
+rotated80__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80__comb.npz
+rotated80__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_core__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_core.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_core__main.npz
+rt_core__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_core.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_core__comb.npz
+rt_core__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_core.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_core__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_hi__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_hi__main.npz
+rt_hi__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_hi__comb.npz
+rt_hi__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_hi.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_hi__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_lossy__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossy__main.npz
+rt_lossy__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossy__comb.npz
+rt_lossy__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossy.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossy__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_mag__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_mag__main.npz
+rt_mag__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_mag__comb.npz
+rt_mag__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_mag.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_mag__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_g5e-6__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g5e-6__main.npz
+rt_g5e-6__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g5e-6__comb.npz
+rt_g5e-6__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g5e-6.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g5e-6__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_g3e-4__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g3e-4.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g3e-4__main.npz
+rt_g3e-4__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g3e-4.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g3e-4__comb.npz
+rt_g3e-4__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g3e-4.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g3e-4__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_g2e-5__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-5__main.npz
+rt_g2e-5__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-5__comb.npz
+rt_g2e-5__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-5__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_g2e-3__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-3.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-3__main.npz
+rt_g2e-3__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-3.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-3__comb.npz
+rt_g2e-3__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-3.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-3__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_g2e-2__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_g2e-2.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-2__main.npz
+rt_g2e-2__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-2.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-2__comb.npz
+rt_g2e-2__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_g2e-2.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_g2e-2__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_100__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_100__main.npz
+rt_100__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_100__comb.npz
+rt_100__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_100.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_100__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_lossless__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_lossless.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossless__main.npz
+rt_lossless__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossless.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossless__comb.npz
+rt_lossless__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_lossless.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_lossless__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_same__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_same.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_same__main.npz
+rt_same__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_same.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_same__comb.npz
+rt_same__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_same.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_same__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_t0.03__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.03__main.npz
+rt_t0.03__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.03__comb.npz
+rt_t0.03__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_t0.03.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.03__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_t0.1__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_t0.1.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.1__main.npz
+rt_t0.1__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_t0.1.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.1__comb.npz
+rt_t0.1__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_t0.1.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_t0.1__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+bodies600__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies600__main.npz
+bodies600__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies600__comb.npz
+bodies600__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies600__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+bodies100mm__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies100mm__main.npz
+bodies100mm__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies100mm__comb.npz
+bodies100mm__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters compressed OUT save=SCRATCH/out/cov/bodies100mm__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_three__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three__main.npz
+d_three__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three__comb.npz
+d_three__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_unequal__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_unequal__main.npz
+d_unequal__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_unequal__comb.npz
+d_unequal__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_unequal__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_nested__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested__main.npz
+d_nested__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested__comb.npz
+d_nested__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_m9__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m9__main.npz
+n5_cw_m9__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m9__comb.npz
+n5_cw_m9__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m9__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_m25__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25__main.npz
+n5_cw_m25__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25__comb.npz
+n5_cw_m25__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_m25l__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25l__main.npz
+n5_cw_m25l__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25l__comb.npz
+n5_cw_m25l__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m25l__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_m100__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m100__main.npz
+n5_cw_m100__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m100__comb.npz
+n5_cw_m100__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_m100__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n5_cw_air__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n5_cw_air.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_air__main.npz
+n5_cw_air__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_air.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_air__comb.npz
+n5_cw_air__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n5_cw_air.geo 1 meters compressed OUT save=SCRATCH/out/cov/n5_cw_air__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n3_ccw_m9__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n3_ccw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_m9__main.npz
+n3_ccw_m9__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n3_ccw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_m9__comb.npz
+n3_ccw_m9__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n3_ccw_m9.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_m9__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n3_ccw_void__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n3_ccw_void.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_void__main.npz
+n3_ccw_void__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n3_ccw_void.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_void__comb.npz
+n3_ccw_void__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n3_ccw_void.geo 1 meters compressed OUT save=SCRATCH/out/cov/n3_ccw_void__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+circ_mag__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed OUT save=SCRATCH/out/cov/circ_mag__main.npz
+circ_mag__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed OUT save=SCRATCH/out/cov/circ_mag__comb.npz
+circ_mag__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters compressed OUT save=SCRATCH/out/cov/circ_mag__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+n_none__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/n_none.geo 1 meters compressed OUT save=SCRATCH/out/cov/n_none__main.npz
+n_none__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n_none.geo 1 meters compressed OUT save=SCRATCH/out/cov/n_none__comb.npz
+n_none__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/n_none.geo 1 meters compressed OUT save=SCRATCH/out/cov/n_none__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type3_bulk_dielectric_ppw160__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw160__main.npz ppw=160
+w_type3_bulk_dielectric_ppw160__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw160__comb.npz ppw=160
+w_type3_bulk_dielectric_ppw160__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw160__comb_all.npz ppw=160 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type3_bulk_dielectric_ppw60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw60__main.npz ppw=60
+w_type3_bulk_dielectric_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw60__comb.npz ppw=60
+w_type3_bulk_dielectric_ppw60__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_bulk_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_bulk_dielectric_ppw60__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type3_magnetic_dielectric_ppw160__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw160__main.npz ppw=160
+w_type3_magnetic_dielectric_ppw160__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw160__comb.npz ppw=160
+w_type3_magnetic_dielectric_ppw160__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw160__comb_all.npz ppw=160 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type3_magnetic_dielectric_ppw60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw60__main.npz ppw=60
+w_type3_magnetic_dielectric_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw60__comb.npz ppw=60
+w_type3_magnetic_dielectric_ppw60__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type3_magnetic_dielectric.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type3_magnetic_dielectric_ppw60__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type5_two_dielectrics_ppw160__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw160__main.npz ppw=160
+w_type5_two_dielectrics_ppw160__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw160__comb.npz ppw=160
+w_type5_two_dielectrics_ppw160__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw160__comb_all.npz ppw=160 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type5_two_dielectrics_ppw60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw60__main.npz ppw=60
+w_type5_two_dielectrics_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw60__comb.npz ppw=60
+w_type5_two_dielectrics_ppw60__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type5_two_dielectrics.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type5_two_dielectrics_ppw60__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_d_nested_ppw160__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw160__main.npz ppw=160
+w_d_nested_ppw160__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw160__comb.npz ppw=160
+w_d_nested_ppw160__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw160__comb_all.npz ppw=160 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_d_nested_ppw60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__main.npz ppw=60
+w_d_nested_ppw60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__comb.npz ppw=60
+w_d_nested_ppw60__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+c_two__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__main.npz
+c_two__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__comb.npz
+c_two__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+c_base__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_base__main.npz
+c_base__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_base__comb.npz
+c_base__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/c_base.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_base__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+egg_coat__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__main.npz
+egg_coat__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__comb.npz
+egg_coat__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+bridge60__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__main.npz
+bridge60__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__comb.npz
+bridge60__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type2_pec__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_pec__main.npz ppw=200
+w_type2_pec__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_pec__comb.npz ppw=200
+w_type2_pec__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_pec.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_pec__comb_all.npz ppw=200 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type2_ibc__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__main.npz ppw=200
+w_type2_ibc__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__comb.npz ppw=200
+w_type2_ibc__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__comb_all.npz ppw=200 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type4_pec_backed_coating__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__main.npz ppw=60
+w_type4_pec_backed_coating__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__comb.npz ppw=60
+w_type4_pec_backed_coating__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type1_impedance_sheet__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__main.npz ppw=60
+w_type1_impedance_sheet__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__comb.npz ppw=60
+w_type1_impedance_sheet__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_type1_dielectric_bridge__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__main.npz ppw=60
+w_type1_dielectric_bridge__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__comb.npz ppw=60
+w_type1_dielectric_bridge__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__comb_all.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_n90_p2__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__main.npz degree=2
+rt_n90_p2__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__comb.npz degree=2
+rt_n90_p2__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__comb_all.npz degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_n90_p3__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__main.npz degree=3
+rt_n90_p3__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__comb.npz degree=3
+rt_n90_p3__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__comb_all.npz degree=3 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rt_n90_p1__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__main.npz
+rt_n90_p1__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__comb.npz
+rt_n90_p1__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+bodies600_p2_2ghz__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__main.npz degree=2
+bodies600_p2_2ghz__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__comb.npz degree=2
+bodies600_p2_2ghz__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__comb_all.npz degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_f0.3__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 0.3 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.3__main.npz
+rotated80_f0.3__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 0.3 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.3__comb.npz
+rotated80_f0.3__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 0.3 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.3__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_f0.73__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 0.73 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.73__main.npz
+rotated80_f0.73__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 0.73 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.73__comb.npz
+rotated80_f0.73__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 0.73 meters compressed OUT save=SCRATCH/out/cov/rotated80_f0.73__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_f2.9__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__main.npz
+rotated80_f2.9__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__comb.npz
+rotated80_f2.9__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_f5__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 5 meters compressed OUT save=SCRATCH/out/cov/rotated80_f5__main.npz
+rotated80_f5__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 5 meters compressed OUT save=SCRATCH/out/cov/rotated80_f5__comb.npz
+rotated80_f5__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 5 meters compressed OUT save=SCRATCH/out/cov/rotated80_f5__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_t4__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_t4__main.npz threads=4
+rotated80_t4__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_t4__comb.npz threads=4
+rotated80_t4__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_t4__comb_all.npz threads=4 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_three_t4__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_t4__main.npz threads=4
+d_three_t4__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_t4__comb.npz threads=4
+d_three_t4__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_t4__comb_all.npz threads=4 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_bi__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__main.npz bistatic=10 step=30
+rotated80_bi__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__comb.npz bistatic=10 step=30
+rotated80_bi__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__comb_all.npz bistatic=10 step=30 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_nested_bi__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested_bi__main.npz bistatic=10 step=30
+d_nested_bi__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested_bi__comb.npz bistatic=10 step=30
+d_nested_bi__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_nested.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_nested_bi__comb_all.npz bistatic=10 step=30 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_2f__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.3,1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_2f__main.npz
+rotated80_2f__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.3,1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_2f__comb.npz
+rotated80_2f__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.3,1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_2f__comb_all.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_w__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__main.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+rotated80_w__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__comb.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+rotated80_w__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__comb_all.npz env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+d_three_both__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__main.npz env=GHOST_HMATRIX_EXPERIMENT:both
+d_three_both__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__comb.npz env=GHOST_HMATRIX_EXPERIMENT:both
+d_three_both__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__comb_all.npz env=GHOST_HMATRIX_EXPERIMENT:both;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_proj__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__main.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_proj__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__comb.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_proj__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__comb_all.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_DIRECT_FLUX:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+rotated80_tiles__main SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__main.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0
+rotated80_tiles__comb SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__comb.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0
+rotated80_tiles__comb_all SCRATCH/t/comb/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__comb_all.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core;GHOST_HMATRIX_COMPACT_SAMPLING:1
+w_d_nested_ppw60__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__p74.npz ppw=60
+w_d_nested_ppw60__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__p74_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_d_nested_ppw60__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__main_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_d_nested_ppw60__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_d_nested.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_d_nested_ppw60__main_flags.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+c_two__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__p74.npz
+c_two__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__p74_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+c_two__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__main_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+c_two__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/c_two.geo 1 meters compressed OUT save=SCRATCH/out/cov/c_two__main_flags.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+egg_coat__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__p74.npz
+egg_coat__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__p74_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+egg_coat__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__main_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+egg_coat__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters compressed OUT save=SCRATCH/out/cov/egg_coat__main_flags.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bridge60__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__p74.npz
+bridge60__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__p74_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+bridge60__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__main_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+bridge60__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters compressed OUT save=SCRATCH/out/cov/bridge60__main_flags.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type2_ibc__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__p74.npz ppw=200
+w_type2_ibc__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__p74_core.npz ppw=200 env=GHOST_2D_COATING_POTENTIAL:core
+w_type2_ibc__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__main_core.npz ppw=200 env=GHOST_2D_COATING_POTENTIAL:core
+w_type2_ibc__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type2_ibc.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type2_ibc__main_flags.npz ppw=200 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type4_pec_backed_coating__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__p74.npz ppw=60
+w_type4_pec_backed_coating__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__p74_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type4_pec_backed_coating__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__main_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type4_pec_backed_coating__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type4_pec_backed_coating.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type4_pec_backed_coating__main_flags.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type1_impedance_sheet__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__p74.npz ppw=60
+w_type1_impedance_sheet__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__p74_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type1_impedance_sheet__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__main_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type1_impedance_sheet__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_impedance_sheet.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_impedance_sheet__main_flags.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+w_type1_dielectric_bridge__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__p74.npz ppw=60
+w_type1_dielectric_bridge__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__p74_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type1_dielectric_bridge__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__main_core.npz ppw=60 env=GHOST_2D_COATING_POTENTIAL:core
+w_type1_dielectric_bridge__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/new/w_type1_dielectric_bridge.geo 10 meters compressed OUT save=SCRATCH/out/cov/w_type1_dielectric_bridge__main_flags.npz ppw=60 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_n90_p2__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__p74.npz degree=2
+rt_n90_p2__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__p74_core.npz degree=2 env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p2__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__main_core.npz degree=2 env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p2__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p2__main_flags.npz degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_n90_p3__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__p74.npz degree=3
+rt_n90_p3__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__p74_core.npz degree=3 env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p3__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__main_core.npz degree=3 env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p3__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p3__main_flags.npz degree=3 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rt_n90_p1__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__p74.npz
+rt_n90_p1__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__p74_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p1__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__main_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+rt_n90_p1__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rt_n90.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rt_n90_p1__main_flags.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+bodies600_p2_2ghz__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__p74.npz degree=2
+bodies600_p2_2ghz__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__p74_core.npz degree=2 env=GHOST_2D_COATING_POTENTIAL:core
+bodies600_p2_2ghz__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__main_core.npz degree=2 env=GHOST_2D_COATING_POTENTIAL:core
+bodies600_p2_2ghz__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/bodies600.geo 2 meters compressed OUT save=SCRATCH/out/cov/bodies600_p2_2ghz__main_flags.npz degree=2 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_f2.9__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__p74.npz
+rotated80_f2.9__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__p74_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+rotated80_f2.9__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__main_core.npz env=GHOST_2D_COATING_POTENTIAL:core
+rotated80_f2.9__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 2.9 meters compressed OUT save=SCRATCH/out/cov/rotated80_f2.9__main_flags.npz env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_bi__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__p74.npz bistatic=10 step=30
+rotated80_bi__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__p74_core.npz bistatic=10 step=30 env=GHOST_2D_COATING_POTENTIAL:core
+rotated80_bi__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__main_core.npz bistatic=10 step=30 env=GHOST_2D_COATING_POTENTIAL:core
+rotated80_bi__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_bi__main_flags.npz bistatic=10 step=30 env=GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_w__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__p74.npz env=GHOST_HMATRIX_EXPERIMENT:weighted
+rotated80_w__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__p74_core.npz env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_2D_COATING_POTENTIAL:core
+rotated80_w__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__main_core.npz env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_2D_COATING_POTENTIAL:core
+rotated80_w__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_w__main_flags.npz env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+d_three_both__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__p74.npz env=GHOST_HMATRIX_EXPERIMENT:both
+d_three_both__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__p74_core.npz env=GHOST_HMATRIX_EXPERIMENT:both;GHOST_2D_COATING_POTENTIAL:core
+d_three_both__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__main_core.npz env=GHOST_HMATRIX_EXPERIMENT:both;GHOST_2D_COATING_POTENTIAL:core
+d_three_both__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/d_three.geo 1 meters compressed OUT save=SCRATCH/out/cov/d_three_both__main_flags.npz env=GHOST_HMATRIX_EXPERIMENT:both;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_proj__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__p74.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1
+rotated80_proj__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__p74_core.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core
+rotated80_proj__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__main_core.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_COATING_POTENTIAL:core
+rotated80_proj__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_proj__main_flags.npz env=GHOST_HMATRIX_PROJECTION_CHECK:1;GHOST_2D_DIRECT_FLUX:1
+rotated80_tiles__p74 SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__p74.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0
+rotated80_tiles__p74_core SCRATCH/t/p74/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__p74_core.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0;GHOST_2D_COATING_POTENTIAL:core
+rotated80_tiles__main_core SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__main_core.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0;GHOST_2D_COATING_POTENTIAL:core
+rotated80_tiles__main_flags SCRATCH/t/main/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters compressed OUT save=SCRATCH/out/cov/rotated80_tiles__main_flags.npz env=GHOST_HMATRIX_MIN_UNKNOWNS:0;GHOST_2D_DIRECT_FLUX:1;GHOST_HMATRIX_PROJECTION_CHECK:1

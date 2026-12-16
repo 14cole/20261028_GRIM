@@ -1,0 +1,274 @@
+[
+ {
+  "case": "eggmid__both",
+  "condition": 5673.861532379487,
+  "used": null,
+  "gate": true,
+  "equilibrated": 3.498863543248034e-13,
+  "physical": 5.051060908269289e-13,
+  "columns_over_1e12": 0,
+  "columns": 144,
+  "dense_physical": 1.1577514506303814e-16,
+  "dense_equilibrated": 3.795986426611305e-17,
+  "field_compressed_vs_dense": {
+   "VV": 2.794710439698735e-12,
+   "HH": 9.987257409623142e-13
+  },
+  "field_compressed_vs_refined": {
+   "VV": 2.794644318611524e-12,
+   "HH": 9.977978171886819e-13
+  },
+  "field_dense_vs_refined": {
+   "VV": 7.988635500792922e-16,
+   "HH": 1.0698248463207358e-15
+  },
+  "field_perturbed_matrix_vs_refined": {
+   "VV": 5.703123611203424e-12,
+   "HH": 1.434898152675775e-06
+  },
+  "compressed_forward_error": 9.521042215999388e-12,
+  "dense_lu_forward_error": 2.3073831656954904e-15,
+  "compressed_seconds": 29.220278787000098,
+  "compressed_peak_mib": 475.39453125,
+  "retained_bytes": [
+   127127472,
+   125591728
+  ],
+  "max_rank": [
+   65,
+   64
+  ],
+  "preconditioners": [
+   [
+    [
+     101,
+     null
+    ]
+   ],
+   [
+    [
+     94,
+     null
+    ]
+   ]
+  ],
+  "dofs": 5636,
+  "stages": {
+   "operators": 14.45126596900127,
+   "hmatrix_norms": 0.7762811590000638,
+   "hmatrix_validation": 0.13991756399946098,
+   "hmatrix_assembly": 22.60715607400016,
+   "compressed_assembly": 22.757689766000112,
+   "factorization": 3.064923009999802,
+   "condition_estimation": 1.3514753440003915,
+   "excitation": 0.04115708600011203,
+   "linear_solve": 1.1708714450005573,
+   "rhs_compression": 1.1970072420003817,
+   "far_field": 0.012839269998949021
+  }
+ },
+ {
+  "case": "eggmid__core",
+  "condition": 998064.8543396997,
+  "used": true,
+  "gate": true,
+  "equilibrated": 1.478970739754993e-12,
+  "physical": 1.92647938816191e-13,
+  "columns_over_1e12": 67,
+  "columns": 144,
+  "dense_physical": 4.8888330870524374e-15,
+  "dense_equilibrated": 1.1302037914345365e-15,
+  "field_compressed_vs_dense": {
+   "VV": 1.0493077186789427e-09,
+   "HH": 3.991033895878373e-10
+  },
+  "field_compressed_vs_refined": {
+   "VV": 1.0495203867767915e-09,
+   "HH": 3.989082157712035e-10
+  },
+  "field_dense_vs_refined": {
+   "VV": 2.953383519637989e-12,
+   "HH": 1.7010578564308195e-12
+  },
+  "field_perturbed_matrix_vs_refined": {
+   "VV": 1.020564507484525e-10,
+   "HH": 5.0681656079659884e-05
+  },
+  "compressed_forward_error": 3.568191868283277e-10,
+  "dense_lu_forward_error": 2.4546648230287954e-12,
+  "compressed_seconds": 24.698343313999885,
+  "compressed_peak_mib": 471.421875,
+  "retained_bytes": [
+   125870640,
+   124360352
+  ],
+  "max_rank": [
+   63,
+   62
+  ],
+  "preconditioners": [
+   [
+    [
+     100,
+     null
+    ]
+   ],
+   [
+    [
+     91,
+     null
+    ]
+   ]
+  ],
+  "dofs": 5636,
+  "stages": {
+   "operators": 12.19585905900476,
+   "hmatrix_norms": 0.6273410929998136,
+   "hmatrix_validation": 0.09775205200003256,
+   "hmatrix_assembly": 18.596105883999826,
+   "compressed_assembly": 18.728118988999995,
+   "factorization": 2.347334081000554,
+   "condition_estimation": 1.6817602369997076,
+   "excitation": 0.03459700799976417,
+   "linear_solve": 1.2356229380002333,
+   "rhs_compression": 1.2556643270004315,
+   "far_field": 0.010622205999879952
+  }
+ },
+ {
+  "case": "eggmid__core_weighted",
+  "condition": 998064.8543715152,
+  "used": true,
+  "gate": true,
+  "equilibrated": 1.701562977911221e-13,
+  "physical": 1.1933785766149397e-13,
+  "columns_over_1e12": 0,
+  "columns": 144,
+  "dense_physical": 4.8888330870524374e-15,
+  "dense_equilibrated": 1.1302037914345365e-15,
+  "field_compressed_vs_dense": {
+   "VV": 2.2645472533398395e-10,
+   "HH": 6.477062371449728e-11
+  },
+  "field_compressed_vs_refined": {
+   "VV": 2.2362856786645969e-10,
+   "HH": 6.402884901585934e-11
+  },
+  "field_dense_vs_refined": {
+   "VV": 2.953383519637989e-12,
+   "HH": 1.7010578564308195e-12
+  },
+  "field_perturbed_matrix_vs_refined": {
+   "VV": 1.020564507484525e-10,
+   "HH": 5.0681656079659884e-05
+  },
+  "compressed_forward_error": 7.567778355274584e-11,
+  "dense_lu_forward_error": 2.4546648230287954e-12,
+  "compressed_seconds": 30.071163080000133,
+  "compressed_peak_mib": 476.76171875,
+  "retained_bytes": [
+   127335952,
+   127406544
+  ],
+  "max_rank": [
+   65,
+   65
+  ],
+  "preconditioners": [
+   [
+    [
+     100,
+     null
+    ]
+   ],
+   [
+    [
+     91,
+     null
+    ]
+   ]
+  ],
+  "dofs": 5636,
+  "stages": {
+   "operators": 14.396412447995772,
+   "hmatrix_norms": 0.7534318629996051,
+   "hmatrix_validation": 0.1297995500003708,
+   "hmatrix_assembly": 22.467913092000344,
+   "compressed_assembly": 22.61703867000051,
+   "factorization": 2.975102735999826,
+   "condition_estimation": 2.09267693899983,
+   "excitation": 0.04073278700025185,
+   "linear_solve": 1.5447056530001646,
+   "rhs_compression": 1.570310162000169,
+   "far_field": 0.012006417999600671
+  }
+ },
+ {
+  "case": "eggmid__standard",
+  "condition": 6561282.256271905,
+  "used": null,
+  "gate": false,
+  "equilibrated": 5.240796579138366e-13,
+  "physical": 2.0104099543777602e-13,
+  "columns_over_1e12": 0,
+  "columns": 144,
+  "dense_physical": 5.681629108583425e-15,
+  "dense_equilibrated": 2.6678829770038236e-16,
+  "field_compressed_vs_dense": {
+   "VV": 4.673602968485072e-10,
+   "HH": 3.8322548177158115e-10
+  },
+  "field_compressed_vs_refined": {
+   "VV": 4.674953739047203e-10,
+   "HH": 3.8378819809752473e-10
+  },
+  "field_dense_vs_refined": {
+   "VV": 2.3019510343947265e-12,
+   "HH": 1.5097538598574981e-12
+  },
+  "field_perturbed_matrix_vs_refined": {
+   "VV": 2.0907894717491384e-10,
+   "HH": 6.587118792897373e-07
+  },
+  "compressed_forward_error": 2.5067792891945535e-10,
+  "dense_lu_forward_error": 2.769788490433587e-12,
+  "compressed_seconds": 29.038407418999668,
+  "compressed_peak_mib": 474.34765625,
+  "retained_bytes": [
+   126803376,
+   125284640
+  ],
+  "max_rank": [
+   65,
+   64
+  ],
+  "preconditioners": [
+   [
+    [
+     100,
+     null
+    ]
+   ],
+   [
+    [
+     94,
+     null
+    ]
+   ]
+  ],
+  "dofs": 5636,
+  "stages": {
+   "operators": 14.086173732009684,
+   "hmatrix_norms": 0.7523329020004894,
+   "hmatrix_validation": 0.12930964000042877,
+   "hmatrix_assembly": 22.04301717999988,
+   "compressed_assembly": 22.193926829999327,
+   "factorization": 2.9278091029996176,
+   "condition_estimation": 1.7050658879998082,
+   "excitation": 0.03771504699943762,
+   "linear_solve": 1.4148987489998035,
+   "rhs_compression": 1.4396647590006069,
+   "far_field": 0.011343784000018786
+  }
+ }
+]

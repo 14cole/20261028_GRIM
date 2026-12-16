@@ -1,0 +1,6 @@
+circle     pts  96  2A/L 1.000  zeros  26  smallest -Im k (floor is 1): 1.2814 at Re k 0.429  ; in units of 2A/L: 1.281 ; zeros below the floor: 0 []
+ellipse2   pts  96  2A/L 0.841  zeros  62  smallest -Im k (floor is 1): 1.2780 at Re k 8.535  ; in units of 2A/L: 1.075 ; zeros below the floor: 0 []
+ellipse5   pts  96  2A/L 0.447  zeros  44  smallest -Im k (floor is 1): 1.3791 at Re k 0.629  ; in units of 2A/L: 0.617 ; zeros below the floor: 0 []
+ellipse10  pts 192  2A/L 0.239  zeros  40  smallest -Im k (floor is 1): 1.4065 at Re k 0.729  ; in units of 2A/L: 0.336 ; zeros below the floor: 0 []
+kite       pts  96  2A/L 0.681  zeros  45  smallest -Im k (floor is 1): 1.3727 at Re k 0.457  ; in units of 2A/L: 0.935 ; zeros below the floor: 0 []
+star       pts  96  2A/L 0.794  zeros  48  smallest -Im k (floor is 1): 1.3775 at Re k 0.462  ; in units of 2A/L: 1.093 ; zeros below the floor: 0 []
