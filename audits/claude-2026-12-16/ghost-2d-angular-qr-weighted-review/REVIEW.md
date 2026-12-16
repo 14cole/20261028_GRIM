@@ -338,3 +338,132 @@ bash scripts/trun.sh scripts/lq1.txt 3 OUTDIR rq.py      # lists lq1 … lq7; ed
 python scripts/sm.py 'OUTDIR/*.json'; python scripts/fc.py 'OUTDIR/*.json'
 ```
 Geometry files are in `geo/` (those not already published in earlier audit folders).
+
+---
+
+# ADDENDUM (follow-up with the actual patch and coatLarge)
+
+Evidence fetched from `benchmarks/ghost-2d-windows-fit-9031e3af` at `9253e580a9db8fccbd4b1fd1bb369d9631de5c24`.
+SHA-256: `support-9031e3af.patch` `cad0915f…ccf27e` (identical to the copy inside the ZIP); ZIP `1411d9dc…ee12d0`.
+The patch was applied to a disposable checkout of `9031e3af`; its five tests pass here. The supplied scripts were
+read as claims and not executed; all numbers below come from my own harness (`scripts/rq.py`, unchanged).
+coatLarge = `type4_pec_backed_coating.geo` with both segment counts 480 → 5,832 unknowns (`geo/coatLarge.geo`).
+
+## A1. Correction to §2 and §0
+
+§2 remains true for my `egg_coat` body, but it does **not** carry over to coatLarge. On coatLarge the baseline
+angular reconstruction itself causes audit failures, and the patch removes them. Verdict B is no longer
+"not assessed".
+
+## A2. coatLarge, 722 columns, batch 256 (`raw/a1`)
+
+| fitting | RHS mode | all-row equilibrated | columns > 1e-12 | worst field | from b − Hx | from (H − A)x |
+|---|---|---|---|---|---|---|
+| standard | off | 4.25e-12 | 722 | 1.9e-11 | — | — |
+| standard | baseline auto | 5.53e-12 | 722 | 1.9e-11 | — | — |
+| standard | patch | 4.25e-12 | 722 | 1.9e-11 | — | — |
+| tight | off | 2.70e-13 | 0 | 1.7e-12 | 8.0e-17 | 2.70e-13 |
+| tight | baseline auto | **1.70e-12** | **28** | 8.6e-12 | **1.44e-12** | 2.66e-13 |
+| tight | patch | 2.70e-13 | 0 | 1.7e-12 | 1.4e-16 | 2.70e-13 |
+| weighted | off | 4.97e-13 | 0 | 4.0e-12 | — | — |
+| weighted | baseline auto | **1.89e-12** | **47** | 9.5e-12 | **1.44e-12** | 4.8e-13 |
+| weighted | patch | 4.97e-13 | 0 | 4.0e-12 | 1.4e-16 | 4.97e-13 |
+| weighted + tight | patch | 2.1e-14 | 0 | 4.5e-13 | 1.4e-16 | 2.1e-14 |
+
+These agree with every Linux figure in the supplied review that I could compare (722 / 28 / 0 / 47 / 0 misses;
+1.70e-12, 2.70e-13, 1.89e-12, 4.97e-13; retained 1.44e-12 and operator 2.66e-13 at the tight-auto peak).
+
+Further checks:
+
+* Batch 105: tight baseline 9 misses (1.29e-12), tight patch 0 (2.70e-13); weighted baseline 14 (1.50e-12),
+  weighted patch 0 (4.97e-13).
+* 2 GHz: tight baseline 3 misses (1.25e-12) → patch 0 (1.66e-13, equal to direct); weighted baseline 4 (1.40e-12)
+  → patch 0 (3.56e-13). 0.5 GHz weighted: baseline 342 misses (2.96e-12) → patch 0 (8.8e-13 — narrow margin).
+* `rhs=on` instead of `auto`: same as auto in both trees.
+* Patched tree with the flag unset: identical to the baseline in every printed digit (1.70e-12, 28).
+* My prototype on the unpatched tree gives the same numbers as the patch (2.70e-13, 4.97e-13).
+* Patch on `egg_coat`: unchanged, as predicted (standard 1.18e-12 / 46; weighted 8.2e-14).
+
+## A3. Mechanism on coatLarge — it is the contamination of §3.2
+
+* 1,960 rows have exactly zero excitation. In the failing (HH) system their equilibration row scale is 1.6e-6
+  against 8.6e-3 for the excited rows.
+* Baseline: after the first batch the retained basis is non-zero in 29 of those rows (second-batch remainder has
+  3,901 non-zero rows instead of 3,872). The retained-system term of the equilibrated error is 6.2e-13 in the
+  first batch and 1.44e-12 in the second; 89–94 % of the total numerator lies in the zero-excitation rows.
+* Patch: the remainder has 3,872 non-zero rows in every call; the retained-system term is 1e-16, the same as a
+  direct solve. What is left is the operator term, which depends only on the fit.
+* The solver's own metric on the baseline is 1.34e-13 — it sees the contamination but weights it 10× too lightly to
+  act; even on all rows with the dense residual it reads 1.34e-13.
+
+So three separable error sources are now each demonstrated on a real fixture:
+
+| source | example | cured by | visible from retained operator only? |
+|---|---|---|---|
+| reconstruction contamination of zero-excitation rows | coatLarge, tight/weighted + auto | the patch | yes (equilibrated norm) |
+| operator approximation in weak rows | egg_coat, bodies100mm, coatLarge standard | weighted or tight fit | no |
+| H-matrix solve stopped early (equilibrated sense) | nested dielectric εr ≥ 100 | none of the above | yes (equilibrated norm) |
+
+## A4. Nested high-contrast with the actual patch
+
+εr = 100, weighted + patch: 1.14e-12, 44 columns — unchanged (retained-system 1.14e-12, operator 2.9e-14).
+εr = 400: 2.61e-11, 348 columns — unchanged (2.60e-11 / 4.0e-13). Direct solves fail too (§4.2: 2.1e-12 at
+εr = 100), so this is the H-matrix solve's stopping rule, not reconstruction and not fitting. It remains open.
+
+## A5. Changing support and other adversarial cases, with the patch code path
+
+`scripts/syn2.py` runs my 42 synthetic cases through the patched `sweep.solve` (dense LU factor with
+`support_qr = True`), `raw/syn2.json`. Results are numerically the same as my prototype:
+
+* Support growing, shrinking and moving between batches; tiny entries 1e-6 … 1e-17 in previously-zero rows; zero,
+  duplicate and nearly dependent columns; permutations; widths 32–300; rows excited only in columns the 64-column
+  proposal skips; conditions to 1e13; repeated batches; capacity exhaustion: no case where the patch delivers a
+  column outside the limits, none where it solves more columns than the baseline.
+* Where the baseline rejects every batch (zero-excitation matrix rows × 1e-8, excitation × 1e-8) the patch accepts
+  with errors at 5e-16.
+* **Still open with the patch (pre-existing):** the row scale is fixed by the first batch. In the constructed case
+  "tiny 1e-6 entries in previously-zero rows, those matrix rows × 1e-8" the patched path accepts at equilibrated
+  9.7e-13 with forward error 5.5e-10 (direct solve: 1.8e-13). Inside the limits, but it is the one place where
+  changing support still costs accuracy.
+
+## A6. Review of the patch itself
+
+Correct as written: exact test (`np.any` on the complex remainder, so denormals and NaN are kept); the mask is
+recomputed for each remainder after both projections; the sampled proposal runs inside the support and its
+full-batch verification is unaffected (omitted rows contribute zero); checkpoints before and after; both call
+sites (first attempt and basis restart) use it; full support and "fewer active rows than columns" go to the
+original routine; errors still fall into the existing `LinAlgError/ValueError` handler; default off and the
+disabled path is bit-for-bit the baseline in my runs.
+
+Points to settle before it becomes default:
+
+1. **Scope.** The flag is read only by `HMatrixFactor`. Dense-LU, mirror and tile-compressed factors keep the
+   contaminated QR. For dense factors the existing equilibrated acceptance catches the damage (cost only: full
+   fallback); for the tile-compressed `CompressedFactor`, whose acceptance is not equilibrated either, the same
+   failure as coatLarge is possible and was not tested.
+2. **Memory.** `value[active]` is an extra (active rows × columns) complex copy, plus the zero-filled `q`, outside
+   any forecast or refusal check; with one zero row it duplicates the whole batch. 5,832 × 256: 16 MiB; at 200k
+   unknowns × 256 about 0.5–0.8 GiB transient. Not exercised under memory pressure here.
+3. **`rows < columns` falls back to the contaminated path.** Harmless for plane-wave sweeps, but it is a silent
+   exception to "structural zeros are preserved".
+4. Tests cover the helper only; there is no test through `sweep.solve` with a retained basis and a second batch,
+   which is where the defect lives. A dense-factor test with zero rows first and matrix rows × 1e-8 (baseline:
+   all batches fall back; patch: accepted) is deterministic and platform-independent — unlike a miss count.
+5. Evidence gains two keys (`support_qr_attempts`, `support_rows_skipped`); consumers of the evidence schema
+   should be checked.
+
+## A7. Updated verdicts
+
+| | Verdict after follow-up |
+|---|---|
+| A | Valid — confirmed with the actual code. |
+| B | **Correct and effective; ready for opt-in / internal default on H-matrix factors** once A6.2 (memory) is accounted and A6.4 (a through-`solve` regression test) is added. Extend to the other factor classes (A6.1). Not tested on Windows by me. |
+| C | Unchanged: recommended. On coatLarge weighted needs the patch to pass with reconstruction (47 misses without). |
+| D | Unchanged: safe, not sufficient alone (nested εr ≥ 100; three coated field misses on egg_coat). |
+| E | Unchanged: tight still the only setting meeting 1e-10 field on egg_coat; on coatLarge weighted + patch passes at 41 % less time by the supplied timing (not re-timed by me). |
+| F | Unchanged and sharpened: the acceptance misses all three sources in A3; two of them are detectable with an equilibrated check on the retained operator. |
+| G, H | Unchanged. For H: patch + weighted is the right first-pass combination; add the retained-operator equilibrated check with whole-batch direct retry; nested high-contrast needs a solve-side fix. |
+
+Not done in the follow-up: the other five supplied coating fixtures (coat, coatSkew, coatMag, coatHigh, coatIBC);
+P2/P3 on coatLarge; timing of the patch; Windows; memory-refusal and interrupt paths under load; the supplied
+Windows archive hashes (ZIP of 25.73 GiB not available).

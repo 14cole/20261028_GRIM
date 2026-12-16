@@ -1,0 +1,17 @@
+tight_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+tight_off REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+tight_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight;GHOST_HMATRIX_SUPPORT_QR:1
+wtd_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+wtd_off REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+std_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto
+std_off REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=off
+std_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_SUPPORT_QR:1
+tight_patchoff REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+tight_proto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto qr=support env=GHOST_HMATRIX_COATING_ACCURACY:tight
+wtd_proto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto qr=support env=GHOST_HMATRIX_EXPERIMENT:weighted
+tight_auto_b105 REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=105 env=GHOST_HMATRIX_COATING_ACCURACY:tight
+tight_patch_b105 REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=105 env=GHOST_HMATRIX_COATING_ACCURACY:tight;GHOST_HMATRIX_SUPPORT_QR:1
+wtd_auto_b105 REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=105 env=GHOST_HMATRIX_EXPERIMENT:weighted
+wtd_patch_b105 REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=105 env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+wtdtight_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_COATING_ACCURACY:tight;GHOST_HMATRIX_SUPPORT_QR:1

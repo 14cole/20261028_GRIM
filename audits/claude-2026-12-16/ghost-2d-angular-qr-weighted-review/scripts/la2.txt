@@ -1,0 +1,13 @@
+m100_wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+m400_wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+egg_std_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_SUPPORT_QR:1
+egg_wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+cl_f2_tight_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 2 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+cl_f2_tight_off REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 2 meters OUT rhs=off env=GHOST_HMATRIX_COATING_ACCURACY:tight
+cl_f2_tight_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 2 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight;GHOST_HMATRIX_SUPPORT_QR:1
+cl_f2_wtd_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 2 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+cl_f2_wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 2 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+cl_f05_wtd_auto REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+cl_f05_wtd_patch REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted;GHOST_HMATRIX_SUPPORT_QR:1
+cl_tight_on REPO/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=on env=GHOST_HMATRIX_COATING_ACCURACY:tight
+cl_tight_patch_on REPO_PATCHED/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=on env=GHOST_HMATRIX_COATING_ACCURACY:tight;GHOST_HMATRIX_SUPPORT_QR:1
