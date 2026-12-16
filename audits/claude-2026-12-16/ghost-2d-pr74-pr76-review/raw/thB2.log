@@ -1,0 +1,5 @@
+kite       pts  96  2A/L 0.681  zeros  16  smallest -Im k (floor is 1): 2.1336 at Re k 4.855  ; in units of 2A/L: 1.453 ; zeros below the floor: 0 [] | strip sigma_min 0.055 (0.07 from a true zero: 0.001..0.003)
+egg        pts  96  2A/L 0.916  zeros  23  smallest -Im k (floor is 1): 1.3169 at Re k 6.402  ; in units of 2A/L: 1.206 ; zeros below the floor: 0 [] | strip sigma_min 0.060 (0.07 from a true zero: 0.002..0.010)
+star       pts  96  2A/L 0.794  zeros  19  smallest -Im k (floor is 1): 1.5504 at Re k 2.993  ; in units of 2A/L: 1.231 ; zeros below the floor: 0 [] | strip sigma_min 0.064 (0.07 from a true zero: 0.003..0.009)
+peanut     pts  96  2A/L 0.783  zeros  18  smallest -Im k (floor is 1): 1.3929 at Re k 5.396  ; in units of 2A/L: 1.091 ; zeros below the floor: 0 [] | strip sigma_min 0.081 (0.07 from a true zero: 0.004..0.010)
+squircle   pts 144  2A/L 0.821  zeros  20  smallest -Im k (floor is 1): 1.3288 at Re k 5.295  ; in units of 2A/L: 1.091 ; zeros below the floor: 0 [] | strip sigma_min 0.077 (0.07 from a true zero: 0.004..0.010)

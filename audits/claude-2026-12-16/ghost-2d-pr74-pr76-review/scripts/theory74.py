@@ -88,7 +88,7 @@ def operator(x, d, dd):
 if 'B' in part:
     m = int(kw.get('n', 96)); rep['shapes'] = {}; rng = np.random.default_rng(1)
     for name in kw.get('shapes', 'circle,ellipse2,ellipse5,kite,star,egg,peanut,squircle,ellipse10,star5').split(','):
-        mm = m*2 if name in ('ellipse10', 'star5', 'squircle') else m
+        mm = int(m*1.5) if name in ('ellipse10', 'star5', 'squircle') else m
         x, d, dd, area = shape(name, mm); A = operator(x, d, dd); u, v = rng.normal(size=(2, mm))+1j*rng.normal(size=(2, mm))
         g = lambda k: 1/(u@np.linalg.solve(A(k), v))                                         # analytic in k, zero at a resonance
         re = np.arange(float(kw.get('remin', .3)), float(kw.get('remax', 14))+1e-9, .1); im = -np.arange(.05, float(kw.get('immax', 4))+1e-9, .08); G = np.array([[abs(g(a+1j*b)) for a in re] for b in im])
@@ -106,4 +106,5 @@ if 'B' in part:
         print('%-10s pts %3d  2A/L %.3f  zeros %3d  smallest -Im k (floor is 1): %s  ; in units of 2A/L: %s ; zeros below the floor: %d %s' % (
             name, mm, hyd, len(zs), '%.4f at Re k %.3f' % (-zs[0].imag, zs[0].real) if zs else '-', '%.3f' % (-zs[0].imag*hyd) if zs else '-',
             len(rep['shapes'][name]['below_floor']), ['%.3f%+.3fi' % z for z in rep['shapes'][name]['below_floor'][:6]]), '| strip sigma_min %.3f (0.07 from a true zero: %s)' % (strip_scan['min_sigma'], strip_scan['sigma_at_0p07_from_true_zeros'] and '%.3f..%.3f' % tuple(strip_scan['sigma_at_0p07_from_true_zeros'])), flush=True)
+        json.dump(rep, open(out, 'w'), indent=1)
 json.dump(rep, open(out, 'w'), indent=1)
