@@ -1,0 +1,112 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0,
+  1.05
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "0.7",
+  "fail": "3"
+ },
+ "error": null,
+ "backend": "cpu_compressed",
+ "selected": "compressed",
+ "initial": "compressed",
+ "failed_attempts": [
+  {
+   "backend": "compressed",
+   "error": "CorrectionRejected",
+   "message": "injected after 2 accepted batch(es) Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+   "wall_seconds": 15.083198333999917
+  }
+ ],
+ "correction_tile_retry": {
+  "reason": "HMatrixRejected: injected after 2 accepted batch(es) Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+  "assembly_threads": 1
+ },
+ "sheet_tile_retry": null,
+ "retry_order": [],
+ "samples": 16,
+ "distinct_keys": 16,
+ "expected": 16,
+ "gate": true,
+ "warnings": [
+  "GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: injected after 2 accepted batch(es) Dense override for this mesh at angle batch size 2 is "
+ ],
+ "factors": [
+  {
+   "unknowns": 3320,
+   "factorizations": 2,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 1.2109396148187332e-14,
+   "max_relative_residual": 2.6751820000335682e-08,
+   "gmres_columns": 0,
+   "max_refinements": 3,
+   "refinement_steps": 23,
+   "max_probe_backward_error": 1.2118449772035336e-14,
+   "retained_before": 1.45376968777471e-16,
+   "retained_checked_error": 1.45376968777471e-16,
+   "max_sampled_backward_error": 3.41465774348495e-13
+  },
+  {
+   "unknowns": 3320,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 6.419702295323315e-15,
+   "max_relative_residual": 2.35574642684497e-10,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 20,
+   "max_probe_backward_error": 7.794017431979034e-15,
+   "retained_before": 6.419702295323315e-15,
+   "retained_checked_error": 6.419702295323315e-15,
+   "max_sampled_backward_error": 6.9257493721968714e-15
+  },
+  {
+   "unknowns": 3320,
+   "factorizations": 2,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 1.0295746474098823e-14,
+   "max_relative_residual": 2.907894269128349e-08,
+   "gmres_columns": 0,
+   "max_refinements": 3,
+   "refinement_steps": 23,
+   "max_probe_backward_error": 1.0295479860997744e-14,
+   "retained_before": 1.9116686781588506e-16,
+   "retained_checked_error": 1.9116686781588506e-16,
+   "max_sampled_backward_error": 4.3679431021753345e-13
+  },
+  {
+   "unknowns": 3320,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 4.369798053764955e-15,
+   "max_relative_residual": 2.2498555185938936e-10,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 16,
+   "max_probe_backward_error": 8.008433353624612e-15,
+   "retained_before": 2.1976867165884647e-15,
+   "retained_checked_error": 2.1976867165884647e-15,
+   "max_sampled_backward_error": 1.4090157877406542e-14
+  }
+ ],
+ "dofs": 3320,
+ "seconds": 63.39705129900017,
+ "hierarchical_refine_calls": 3,
+ "tiled_solves": 8,
+ "dense_factorizations": [],
+ "peak_mib": 362.5546875,
+ "budget_gib": 0.7,
+ "field_vs_dense": 2.982996816108922e-12
+}

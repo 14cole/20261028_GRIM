@@ -1,0 +1,9 @@
+n5_160_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m160.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_180_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m180.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_200_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_400_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_100_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_140_nosample W/rev/tools/GHOST SCRATCH/geo/n5_cw_m140.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+defectns_in_1e-9 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto nosample=1 tiledefect=in:1e-9 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+defectns_in_3e-10 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto nosample=1 tiledefect=in:3e-10 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+half_nosample W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128 nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000

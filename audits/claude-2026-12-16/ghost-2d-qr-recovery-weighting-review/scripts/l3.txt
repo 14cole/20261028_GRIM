@@ -1,0 +1,39 @@
+defect_in_1e-9 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=in:1e-9
+defect_out_1e-9 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=out:1e-9
+defect_out_1e-6 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=out:1e-6
+defect_out_1e-11 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=out:1e-11
+defect_in_1e-11 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=in:1e-11
+defect_sample W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=sample
+defect_samplecrc W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=samplecrc
+defectL_out_1e-9 W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=out:1e-9
+defectL_in_1e-9 W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000 tiledefect=in:1e-9
+n5_120_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m120.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_140_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m140.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_160_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m160.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_180_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m180.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_25_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_40_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m40.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_60_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n3_ccw_m25_tile W/rev/tools/GHOST SCRATCH/geo/n3_ccw_m25.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cyl_strong_tile W/rev/tools/GHOST SCRATCH/geo/cyl_strong.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_unequal_tile W/rev/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+c_hi_tile W/rev/tools/GHOST SCRATCH/geo/c_hi.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+c_lossy_tile W/rev/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+c_two_tile W/rev/tools/GHOST SCRATCH/geo/c_two.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+egg_lossless_tile W/rev/tools/GHOST SCRATCH/geo/egg_lossless.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+s48_100_tile W/rev/tools/GHOST SCRATCH/geo/s48_100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+bodies600_tile W/rev/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+bridge60_tile W/rev/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cc400_768_tile W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cc100_768_tile W/rev/tools/GHOST SCRATCH/geo/cc100_768.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+rt_mag_tile W/rev/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_cw_m25l_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+half_tile W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+res16_tile W/rev/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+ringB_p2_tile W/rev/tools/GHOST SCRATCH/geo/ringB_384.geo 1.27 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+nest100_p2_tile W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cc400_384_p2_tile W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_three_p2_tile W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto degree=2 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+nest100_tile_w4 W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto threads=4 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+coatLarge_tile_w4 W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto threads=4 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+d_three_tile_w4 W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto threads=4 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000

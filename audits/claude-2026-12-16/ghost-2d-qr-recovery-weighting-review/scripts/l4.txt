@@ -1,0 +1,117 @@
+cc400_768_S W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128
+cc400_768_W W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_768_R W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_384_S W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128
+cc400_384_W W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_384_R W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_1152_S W/rev/tools/GHOST SCRATCH/geo/cc400_1152.geo 1 meters OUT rhs=auto resample=128
+cc400_1152_W W/rev/tools/GHOST SCRATCH/geo/cc400_1152.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_1152_R W/rev/tools/GHOST SCRATCH/geo/cc400_1152.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc100_768_S W/rev/tools/GHOST SCRATCH/geo/cc100_768.geo 1 meters OUT rhs=auto resample=128
+cc100_768_W W/rev/tools/GHOST SCRATCH/geo/cc100_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc100_768_R W/rev/tools/GHOST SCRATCH/geo/cc100_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400l_768_S W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128
+cc400l_768_W W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400l_768_R W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_768f07_S W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 0.7 meters OUT rhs=auto resample=128
+cc400_768f07_W W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 0.7 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_768f07_R W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 0.7 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_768f13_S W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1.3 meters OUT rhs=auto resample=128
+cc400_768f13_W W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1.3 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_768f13_R W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1.3 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_384p2_S W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 degree=2
+cc400_384p2_W W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted
+cc400_384p2_R W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest100_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128
+nest100_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest200_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128
+nest200_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest200_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest400_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128
+nest400_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest200f08_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 0.8 meters OUT rhs=auto resample=128
+nest200f08_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 0.8 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest200f08_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 0.8 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest200f12_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1.2 meters OUT rhs=auto resample=128
+nest200f12_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1.2 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest200f12_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1.2 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+nest100p2_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128 degree=2
+nest100p2_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100p2_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+half_S W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128
+half_W W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+half_R W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+rotated80_S W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128
+rotated80_W W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+rotated80_R W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+tilted60_S W/rev/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto resample=128
+tilted60_W W/rev/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+tilted60_R W/rev/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+d_unequal_S W/rev/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto resample=128
+d_unequal_W W/rev/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+d_unequal_R W/rev/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+bodies600_S W/rev/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto resample=128
+bodies600_W W/rev/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+bodies600_R W/rev/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+c_lossy_S W/rev/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT rhs=auto resample=128
+c_lossy_W W/rev/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+c_lossy_R W/rev/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+n5_25l_S W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128
+n5_25l_W W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+n5_25l_R W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+egg_coat_S W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128
+egg_coat_W W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+egg_coat_R W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+c_mag_S W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128
+c_mag_W W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+c_mag_R W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+circ_mag_S W/rev/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT rhs=auto resample=128
+circ_mag_W W/rev/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+circ_mag_R W/rev/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+rt_mag_S W/rev/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto resample=128
+rt_mag_W W/rev/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+rt_mag_R W/rev/tools/GHOST SCRATCH/geo/rt_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+ringBp2_S W/rev/tools/GHOST SCRATCH/geo/ringB_384.geo 1.27 meters OUT rhs=auto resample=128 degree=2
+ringBp2_W W/rev/tools/GHOST SCRATCH/geo/ringB_384.geo 1.27 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted
+ringBp2_R W/rev/tools/GHOST SCRATCH/geo/ringB_384.geo 1.27 meters OUT rhs=auto resample=128 degree=2 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+res16_S W/rev/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto resample=128
+res16_W W/rev/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+res16_R W/rev/tools/GHOST SCRATCH/geo/res16_544.geo 1.129287886666111 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+d_three_S W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto resample=128
+d_three_W W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+d_three_R W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+coatLarge_S W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto resample=128
+coatLarge_W W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_R W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=R
+cc400_768_C W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+cc400_768_U W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+cc400_768_M W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+cc400_384_C W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+cc400_384_U W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+cc400_384_M W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+cc400l_768_C W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+cc400l_768_U W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+cc400l_768_M W/rev/tools/GHOST SCRATCH/geo/cc400l_768.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+nest200_C W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+nest200_U W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+nest200_M W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+nest400_C W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+nest400_U W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+nest400_M W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+half_C W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+half_U W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+half_M W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto resample=128 batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+rotated80_C W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+rotated80_U W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+rotated80_M W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+n5_25l_C W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+n5_25l_U W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+n5_25l_M W/rev/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+egg_coat_C W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+egg_coat_U W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+egg_coat_M W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M
+c_mag_C W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=C
+c_mag_U W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=U
+c_mag_M W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto resample=128 env=GHOST_HMATRIX_EXPERIMENT:weighted variant=M

@@ -1,0 +1,81 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "0.7",
+  "fail": "1"
+ },
+ "error": null,
+ "backend": "cpu_compressed",
+ "selected": "compressed",
+ "initial": "compressed",
+ "failed_attempts": [
+  {
+   "backend": "compressed",
+   "error": "CorrectionRejected",
+   "message": "injected after 0 accepted batch(es) Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+   "wall_seconds": 10.024097925999968
+  }
+ ],
+ "correction_tile_retry": {
+  "reason": "HMatrixRejected: injected after 0 accepted batch(es) Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+  "assembly_threads": 1
+ },
+ "sheet_tile_retry": null,
+ "retry_order": [],
+ "samples": 8,
+ "distinct_keys": 8,
+ "expected": 8,
+ "gate": true,
+ "warnings": [
+  "GHOST switched from hierarchical to tiled compression. Runtime and peak memory may increase. HMatrixRejected: injected after 0 accepted batch(es) Dense override for this mesh at angle batch size 2 is "
+ ],
+ "factors": [
+  {
+   "unknowns": 3320,
+   "factorizations": 2,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 1.2109396148187332e-14,
+   "max_relative_residual": 2.6751820000335682e-08,
+   "gmres_columns": 0,
+   "max_refinements": 3,
+   "refinement_steps": 23,
+   "max_probe_backward_error": 1.2118449772035336e-14,
+   "retained_before": 1.45376968777471e-16,
+   "retained_checked_error": 1.45376968777471e-16,
+   "max_sampled_backward_error": 3.41465774348495e-13
+  },
+  {
+   "unknowns": 3320,
+   "factorizations": 1,
+   "rhs_batches": 2,
+   "max_rhs_columns": 2,
+   "max_backward_error": 6.419702295323315e-15,
+   "max_relative_residual": 2.35574642684497e-10,
+   "gmres_columns": 0,
+   "max_refinements": 2,
+   "refinement_steps": 20,
+   "max_probe_backward_error": 7.794017431979034e-15,
+   "retained_before": 6.419702295323315e-15,
+   "retained_checked_error": 6.419702295323315e-15,
+   "max_sampled_backward_error": 6.9257493721968714e-15
+  }
+ ],
+ "dofs": 3320,
+ "seconds": 33.853546915999914,
+ "hierarchical_refine_calls": 1,
+ "tiled_solves": 4,
+ "dense_factorizations": [],
+ "peak_mib": 362.44140625,
+ "budget_gib": 0.7,
+ "field_vs_dense": 1.3307755251391551e-12
+}

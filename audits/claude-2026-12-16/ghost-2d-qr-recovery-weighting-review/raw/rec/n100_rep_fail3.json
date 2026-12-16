@@ -1,0 +1,27 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0,
+  1.0
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "0.7",
+  "fail": "3"
+ },
+ "error": "ValueError: Duplicate frequencies are not supported.",
+ "cause": null,
+ "context": null,
+ "trace": "37e1b80/scratchpad/r23/t/rev/tools/GHOST/ghost_backend/twod/preparation.py\", line 115, in call\n    return function(*args, **kwargs)\n  File \"W/rev/tools/GHOST/ghost_backend/execution/options.py\", line 973, in call\n    result = invoke_configured(args, kwargs, admission)\n  File \"W/rev/tools/GHOST/ghost_backend/execution/options.py\", line 807, in invoke_configured\n    selection = select_backend(bound.arguments, value, certified='certified' in function.__name__)\n  File \"W/rev/tools/GHOST/ghost_backend/execution/selection.py\", line 61, in select_backend\n    return _select_backend(arguments, options, certified, checkpoint)\n  File \"W/rev/tools/GHOST/ghost_backend/execution/selection.py\", line 202, in _select_backend\n    raise ValueError('Duplicate frequencies are not supported.')\nValueError: Duplicate frequencies are not supported.\n",
+ "seconds": 0.017004323000037402,
+ "hierarchical_refine_calls": 0,
+ "tiled_solves": 0,
+ "dense_factorizations": [],
+ "peak_mib": 70.2578125,
+ "budget_gib": 0.7
+}

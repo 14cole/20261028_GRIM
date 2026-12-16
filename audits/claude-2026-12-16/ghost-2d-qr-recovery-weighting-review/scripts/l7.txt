@@ -1,0 +1,5 @@
+cc400_768_nosample W/rev/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cc400_384_p2_nosample W/rev/tools/GHOST SCRATCH/geo/cc400_384.geo 1 meters OUT rhs=auto degree=2 nosample=1 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+cc400_768_tile_base W/base/tools/GHOST SCRATCH/geo/cc400_768.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+bodies600_tile_base W/base/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+n5_160_tile_base W/base/tools/GHOST SCRATCH/geo/n5_cw_m160.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000

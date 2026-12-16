@@ -1,0 +1,36 @@
+nest100_rev_w W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest100_rev_s W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=auto
+nest200_rev_w W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest200_rev_s W/rev/tools/GHOST SCRATCH/geo/n5_cw_m200.geo 1 meters OUT rhs=auto
+nest400_rev_w W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+nest400_rev_s W/rev/tools/GHOST SCRATCH/geo/n5_cw_m400.geo 1 meters OUT rhs=auto
+half_base_w W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+half_base_s W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128
+coatLarge_tile_base W/base/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=256 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+half_rev_w W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128 env=GHOST_HMATRIX_EXPERIMENT:weighted
+half_rev_s W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 0.5 meters OUT rhs=auto batch=128
+coatLarge_tile_rev W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto batch=256 env=GHOST_HMATRIX_MIN_UNKNOWNS:1000000
+nest100_off_rev W/rev/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1 meters OUT rhs=off env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_s_rev W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto
+coatLarge_w_rev W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+coatLarge_t_rev W/rev/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_COATING_ACCURACY:tight
+egg_coat_s_rev W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto
+egg_coat_w_rev W/rev/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT rhs=auto env=GHOST_HMATRIX_EXPERIMENT:weighted
+null544_rev W/rev/tools/GHOST SCRATCH/geo/null_544.geo 1.3941457689107009 meters OUT rhs=auto bistatic=null
+bridge60_rev W/rev/tools/GHOST SCRATCH/geo/bridge60.geo 1 meters OUT rhs=auto
+tilted60_rev W/rev/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT rhs=auto
+bodies600_rev W/rev/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT rhs=auto
+bodies100mm_rev W/rev/tools/GHOST SCRATCH/geo/bodies100mm.geo 1 meters OUT rhs=auto
+rotated80_rev W/rev/tools/GHOST SCRATCH/geo/rotated80.geo 1.46 meters OUT rhs=auto
+d_nested_rev W/rev/tools/GHOST SCRATCH/geo/d_nested.geo 10 meters OUT rhs=auto
+d_three_rev W/rev/tools/GHOST SCRATCH/geo/d_three.geo 1 meters OUT rhs=auto
+pec800_rev W/rev/tools/GHOST SCRATCH/geo/pec800.geo 1 meters OUT rhs=auto
+sheet100_rev W/rev/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT rhs=auto
+s48_100_rev W/rev/tools/GHOST SCRATCH/geo/s48_100.geo 1 meters OUT rhs=auto
+airfoil_rev W/rev/tools/GHOST SCRATCH/geo/airfoil.geo 0.65 inches OUT rhs=auto
+c_mag_rev W/rev/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT rhs=auto
+circ_mag_rev W/rev/tools/GHOST SCRATCH/geo/circ_mag.geo 1 meters OUT rhs=auto
+c_base_rev W/rev/tools/GHOST SCRATCH/geo/c_base.geo 1 meters OUT rhs=auto
+egg_mid_rev W/rev/tools/GHOST SCRATCH/geo/egg_mid.geo 1 meters OUT rhs=auto
+ringB_rev W/rev/tools/GHOST SCRATCH/geo/ringB_384.geo 1.27 meters OUT rhs=auto degree=2
+res384_rev W/rev/tools/GHOST SCRATCH/geo/res_384.geo 1 meters OUT rhs=auto

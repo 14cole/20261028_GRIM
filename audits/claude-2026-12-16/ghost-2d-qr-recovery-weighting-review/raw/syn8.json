@@ -1,0 +1,862 @@
+{
+ "cases": {
+  "A1 stable support, 3 batches, zero-excitation rows weak (1e-8)": {
+   "off": {
+    "equil": 5.176784641869475e-16,
+    "phys": 9.229034306673042e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.859788912032006e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "A2 same, unit rows": {
+   "off": {
+    "equil": 4.772701047025072e-16,
+    "phys": 7.736246063916598e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   },
+   "on": {
+    "equil": 4.815404112232062e-16,
+    "phys": 7.572097454695111e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 28,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "B silent rows receive entries 0.001 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 7.7094326332055e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 1,
+    "fallback_columns": 143,
+    "solved_columns": 199,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 5.012044305014159e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 1,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "B silent rows receive entries 1e-06 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 2.4651359599999643e-13,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 1,
+    "fallback_columns": 143,
+    "solved_columns": 199,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 4.859788912032006e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 1,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "B silent rows receive entries 1e-10 in batch 2 (weak rows), then batch 3 same support": {
+   "off": {
+    "equil": 3.047574549981453e-13,
+    "phys": 8.93975023405982e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.859798477996742e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 56,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 1,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "B one entry 1e-30 appears in one silent row in batch 2": {
+   "off": {
+    "equil": 5.176784641869475e-16,
+    "phys": 9.229034306673042e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 3,
+    "fallback_columns": 429,
+    "solved_columns": 513,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.859788912032006e-16,
+    "phys": 7.891180107659166e-16,
+    "accepted_batches": 3,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 29,
+    "input_columns": 432,
+    "support_qr_attempts": 2,
+    "support_restarts": 0,
+    "support_extensions": 1,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 2
+   }
+  },
+  "C1 support alternates between two disjoint halves, 6 batches": {
+   "off": {
+    "equil": 4.778582270216184e-16,
+    "phys": 7.432146072835597e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 71,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   },
+   "on": {
+    "equil": 4.698466915968282e-16,
+    "phys": 7.112865083734073e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 58,
+    "input_columns": 576,
+    "support_qr_attempts": 2,
+    "support_restarts": 0,
+    "support_extensions": 1,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "C2 support grows by 150 rows per batch, 6 batches (same angular content)": {
+   "off": {
+    "equil": 9.246535095186304e-13,
+    "phys": 9.77839289518982e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 563,
+    "solved_columns": 731,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.839143859517688e-16,
+    "phys": 8.400538084542663e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 107,
+    "input_columns": 576,
+    "support_qr_attempts": 6,
+    "support_restarts": 0,
+    "support_extensions": 5,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "C3 support shrinks by 150 rows per batch, 6 batches": {
+   "off": {
+    "equil": 9.765992223917744e-13,
+    "phys": 9.46689978915953e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 566,
+    "solved_columns": 735,
+    "input_columns": 576,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 1.983254450811926e-15,
+    "phys": 2.5199261726209562e-15,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 161,
+    "input_columns": 576,
+    "support_qr_attempts": 6,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "D 100 active rows, 144 columns": {
+   "off": {
+    "equil": 9.964611615522015e-13,
+    "phys": 8.32483905071191e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 284,
+    "solved_columns": 326,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.713177466342879e-16,
+    "phys": 8.671624930423257e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 21,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 100 active rows, 256 columns": {
+   "off": {
+    "equil": 9.931776936028187e-13,
+    "phys": 8.990312733948192e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 491,
+    "solved_columns": 535,
+    "input_columns": 512,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.812112236144815e-16,
+    "phys": 5.200000166083507e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 22,
+    "input_columns": 512,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 40 active rows, 144 columns": {
+   "off": {
+    "equil": 5.586237306836685e-13,
+    "phys": 7.629304374082173e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 284,
+    "solved_columns": 350,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 5.200982640834888e-16,
+    "phys": 6.720850038624958e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 33,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 3 active rows, 144 columns": {
+   "off": {
+    "equil": 9.96730669316048e-13,
+    "phys": 5.358510389564057e-16,
+    "accepted_batches": 1,
+    "fallback_batches": 1,
+    "fallback_columns": 118,
+    "solved_columns": 124,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.739770223744206e-16,
+    "phys": 2.784449321235869e-16,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 3,
+    "input_columns": 288,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "D 1 active rows, 64 columns": {
+   "off": {
+    "equil": 4.668932975265726e-16,
+    "phys": 8.52250310753236e-18,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 1,
+    "input_columns": 128,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   },
+   "on": {
+    "equil": 4.668932975265726e-16,
+    "phys": 8.52250310753236e-18,
+    "accepted_batches": 2,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 1,
+    "input_columns": 128,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 1
+   }
+  },
+  "E capacity 40, 6 batches, weak zero rows": {
+   "off": {
+    "equil": 8.831999764872892e-13,
+    "phys": 8.925427860349942e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 6,
+    "fallback_columns": 424,
+    "solved_columns": 580,
+    "input_columns": 432,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 4.690111492451078e-16,
+    "phys": 8.172792608501672e-16,
+    "accepted_batches": 6,
+    "fallback_batches": 0,
+    "fallback_columns": 0,
+    "solved_columns": 26,
+    "input_columns": 432,
+    "support_qr_attempts": 1,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 5
+   }
+  },
+  "F denormal entries in otherwise-zero rows": {
+   "off": {
+    "equil": 5.176784641869474e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 0,
+    "solved_columns": 288,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   },
+   "on": {
+    "equil": 5.176784641869474e-16,
+    "phys": 8.384166854445276e-16,
+    "accepted_batches": 0,
+    "fallback_batches": 2,
+    "fallback_columns": 0,
+    "solved_columns": 288,
+    "input_columns": 288,
+    "support_qr_attempts": 0,
+    "support_restarts": 0,
+    "support_extensions": 0,
+    "qr_memory_refusals": 0,
+    "basis_restarts": 0,
+    "reused_basis_batches": 0
+   }
+  }
+ },
+ "full_support_bit_identical": true,
+ "full_support_bit_identical_256": true,
+ "injection": [
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 0,
+   "solved": 28,
+   "where": "first batch",
+   "injected": "MemoryError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 0,
+   "solved": 28,
+   "where": "first batch",
+   "injected": "InterruptedError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 1,
+   "solved": 172,
+   "where": "first batch",
+   "injected": "ValueError in _qr_basis",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.176784641869474e-16,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 1,
+   "last_refusal": "active rows",
+   "fallback_batches": 1,
+   "solved": 172,
+   "where": "first batch",
+   "injected": "ledger refusal 1 (active rows)",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.176784641869474e-16,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ]
+   ]
+  },
+  {
+   "refusals": 1,
+   "last_refusal": "basis expansion",
+   "fallback_batches": 1,
+   "solved": 172,
+   "where": "first batch",
+   "injected": "ledger refusal 2 (basis expansion)",
+   "reached": 2,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.176784641869474e-16,
+   "retry_equilibrated": 4.859788912032006e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ],
+    [
+     460000,
+     "Angular QR basis expansion"
+    ]
+   ]
+  },
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 0,
+   "solved": 46,
+   "where": "later batch",
+   "injected": "MemoryError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 0,
+   "solved": 46,
+   "where": "later batch",
+   "injected": "InterruptedError in _sweep_qr",
+   "reached": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": null,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 0,
+   "last_refusal": null,
+   "fallback_batches": 1,
+   "solved": 190,
+   "where": "later batch",
+   "injected": "ValueError in _qr_basis",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.231407054054295e-16,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": null
+  },
+  {
+   "refusals": 1,
+   "last_refusal": "active rows",
+   "fallback_batches": 1,
+   "solved": 190,
+   "where": "later batch",
+   "injected": "ledger refusal 1 (active rows)",
+   "reached": 1,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.231407054054295e-16,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ]
+   ]
+  },
+  {
+   "refusals": 1,
+   "last_refusal": "basis expansion",
+   "fallback_batches": 1,
+   "solved": 190,
+   "where": "later batch",
+   "injected": "ledger refusal 2 (basis expansion)",
+   "reached": 2,
+   "propagated_as": null,
+   "basis_unchanged": true,
+   "delivered_equilibrated_if_absorbed": 5.231407054054295e-16,
+   "retry_equilibrated": 4.88582315339604e-16,
+   "ledger_requests": [
+    [
+     1394400,
+     "Angular QR active rows"
+    ],
+    [
+     300000,
+     "Angular QR basis expansion"
+    ]
+   ]
+  }
+ ],
+ "failed_first_then_other_support": {
+  "equilibrated": 4.77553084526453e-16,
+  "support_restarts": 0,
+  "fallback_columns": 0,
+  "solved": 28
+ },
+ "workspace_batch_units": {
+  "full support": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.48,
+    3.02
+   ]
+  },
+  "one zero row": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    4.13,
+    3.02
+   ]
+  },
+  "one third zero rows": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.48,
+    3.02
+   ]
+  },
+  "90% zero rows": {
+   "off": [
+    3.48,
+    3.02
+   ],
+   "on": [
+    3.46,
+    3.01
+   ]
+  }
+ },
+ "allocation_and_cancellation": [
+  {
+   "where": "first batch",
+   "injected": "expansion",
+   "checkpoints_seen": 0,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.859788912032006e-16
+  },
+  {
+   "where": "first batch",
+   "injected": "cancel@1",
+   "checkpoints_seen": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.859788912032006e-16
+  },
+  {
+   "where": "first batch",
+   "injected": "cancel@2",
+   "checkpoints_seen": 2,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.859788912032006e-16
+  },
+  {
+   "where": "first batch",
+   "injected": "cancel@3",
+   "checkpoints_seen": 3,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.859788912032006e-16
+  },
+  {
+   "where": "first batch",
+   "injected": "cancel@4",
+   "checkpoints_seen": 4,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.859788912032006e-16
+  },
+  {
+   "where": "later batch",
+   "injected": "expansion",
+   "checkpoints_seen": 0,
+   "propagated_as": "MemoryError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.88582315339604e-16
+  },
+  {
+   "where": "later batch",
+   "injected": "cancel@1",
+   "checkpoints_seen": 1,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.88582315339604e-16
+  },
+  {
+   "where": "later batch",
+   "injected": "cancel@2",
+   "checkpoints_seen": 2,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.88582315339604e-16
+  },
+  {
+   "where": "later batch",
+   "injected": "cancel@3",
+   "checkpoints_seen": 3,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.88582315339604e-16
+  },
+  {
+   "where": "later batch",
+   "injected": "cancel@4",
+   "checkpoints_seen": 4,
+   "propagated_as": "InterruptedError",
+   "basis_unchanged": true,
+   "retry_equilibrated": 4.88582315339604e-16
+  }
+ ],
+ "all_reservations_refused": {
+  "equilibrated": 5.176784641869474e-16,
+  "refusals": 3,
+  "solved": 432,
+  "input": 432,
+  "fallback_batches": 3,
+  "basis_restarts": 0,
+  "ledger_calls": 3,
+  "events": {
+   "accepted_batches": 0,
+   "fallback_batches": 3,
+   "reused_basis_batches": 0
+  }
+ },
+ "rescale_magnitudes": {
+  "1e-200": {
+   "equilibrated": 4.816519973619825e-16,
+   "top_rows_residual_over_top_rhs": 4.346694588432495e+187,
+   "extensions": 1,
+   "solved": 56,
+   "fallback_batches": 0
+  },
+  "1e-12": {
+   "equilibrated": 4.817482047716226e-16,
+   "top_rows_residual_over_top_rhs": 0.4369014974538197,
+   "extensions": 1,
+   "solved": 56,
+   "fallback_batches": 0
+  },
+  "1e+12": {
+   "equilibrated": 4.814363463622765e-16,
+   "top_rows_residual_over_top_rhs": 3.5182912930477445e-13,
+   "extensions": 1,
+   "solved": 56,
+   "fallback_batches": 0
+  },
+  "1e+150": {
+   "equilibrated": 4.860208803249751e-16,
+   "top_rows_residual_over_top_rhs": 3.9139619865429216e-13,
+   "extensions": 1,
+   "solved": 56,
+   "fallback_batches": 0
+  }
+ }
+}

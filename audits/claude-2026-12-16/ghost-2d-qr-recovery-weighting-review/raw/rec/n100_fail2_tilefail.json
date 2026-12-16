@@ -1,0 +1,27 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "0.7",
+  "fail": "2",
+  "tilefail": "1"
+ },
+ "error": "HierarchicalRejected: injected tiled failure Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+ "cause": "CorrectionRejected: injected after 1 accepted batch(es) Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and ",
+ "context": null,
+ "trace": "('tilefail') == '1': raise type(self)._correction_rejection('injected tiled failure')\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nghost_backend.linalg.hierarchical.HierarchicalRejected: injected tiled failure Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 0.6261413469910622, \"available_limit_gib\": 0.7, \"fits\": true, \"system_dofs\": 3320, \"nodes\": 1660, \"angle_batch_size\": 2, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "seconds": 30.896456913000065,
+ "hierarchical_refine_calls": 2,
+ "tiled_solves": 1,
+ "dense_factorizations": [],
+ "peak_mib": 362.41015625,
+ "budget_gib": 0.7
+}

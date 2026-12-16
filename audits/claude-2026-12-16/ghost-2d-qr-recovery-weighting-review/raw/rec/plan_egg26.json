@@ -1,0 +1,91 @@
+{
+ "geo": "egg_coat.geo",
+ "freqs": [
+  2.6
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "plan",
+  "plans": "12,8,6,5,4,3,2"
+ },
+ "plan": [
+  {
+   "budget": 12.0,
+   "selected": "compressed",
+   "retry": [
+    "dense"
+   ],
+   "peaks": {
+    "dense": 5.475540995597839,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 8.0,
+   "selected": "compressed",
+   "retry": [
+    "dense"
+   ],
+   "peaks": {
+    "dense": 5.475540995597839,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 6.0,
+   "selected": "compressed",
+   "retry": [
+    "dense"
+   ],
+   "peaks": {
+    "dense": 3.0698869600892067,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 5.0,
+   "selected": "compressed",
+   "retry": [
+    "dense"
+   ],
+   "peaks": {
+    "dense": 3.0698869600892067,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 4.0,
+   "selected": "compressed",
+   "retry": [
+    "dense"
+   ],
+   "peaks": {
+    "dense": 3.0698869600892067,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 3.0,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 3.0698869600892067,
+    "compressed": 1.610518604516983
+   }
+  },
+  {
+   "budget": 2.0,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 3.0698869600892067,
+    "compressed": 1.610518604516983
+   }
+  }
+ ]
+}

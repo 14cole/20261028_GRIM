@@ -1,0 +1,179 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0
+ ],
+ "angles": [
+  10.0,
+  15.0,
+  20.0,
+  25.0
+ ],
+ "options": {
+  "budget": "plan"
+ },
+ "plan": [
+  {
+   "budget": 4.0,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 2.0,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 1.5,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 1.2,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 1.0,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.9,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.8,
+   "selected": "dense",
+   "retry": [
+    "compressed"
+   ],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.78,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.75,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.7,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.65,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.6,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.55,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.5,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.45,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.4,
+   "selected": "compressed",
+   "retry": [],
+   "peaks": {
+    "dense": 0.6261413469910622,
+    "compressed": 0.36739109456539154
+   }
+  },
+  {
+   "budget": 0.3,
+   "refused": "No compatible backend fits the 0.30 GiB solve budget (dense 0.63 GiB, compressed 0.30 GiB). Formulations: multi_region. "
+  }
+ ]
+}
