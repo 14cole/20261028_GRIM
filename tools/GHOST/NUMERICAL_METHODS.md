@@ -475,14 +475,15 @@ result. These checks also apply to Automatic's tiled replay. The
 an incorrect coefficient already present when a worker computes its
 checksum. They do not replace numerical acceptance checks.
 
-*Experimental sample storage.*
-Set `GHOST_HMATRIX_COMPACT_SAMPLING=1` to normalize sampled complex rows
-into a private buffer and allow pivoted QR to overwrite it. The default is
-0. The operator records the setting as `compact_sampling`. The fit discards
-intermediate arrays before recompression. Rank limits, validation and
-memory admission remain unchanged. The main benefit observed was lower
-peak resident memory during a large paired sheet assembly. Small problems
-may see no benefit, and elapsed time can increase.
+*Sample storage.*
+The hierarchical operator normalizes sampled complex128 rows into a
+private buffer. Pivoted QR may overwrite this disposable buffer. It never
+overwrites the original coefficient samples. The fit releases intermediate
+arrays before recompression. Rank limits, validation and memory admission
+are unchanged. The largest savings are expected during assembly of large
+paired sheets. For comparison, set `GHOST_HMATRIX_COMPACT_SAMPLING=0`
+before launch to restore the previous workspace. The default is 1. The
+operator records the setting as `compact_sampling`.
 
 *Optional fit verification.*
 The optional setting `GHOST_HMATRIX_PROJECTION_CHECK=1` checks each

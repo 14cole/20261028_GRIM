@@ -191,7 +191,7 @@ def run(case, method, threads=1, degree=1):
             {key: f['compressed'][key] for key in
              ('eta', 'extended_cluster_limit', 'max_rank',
               'geometry_queries', 'geometry_coefficients', 'coefficient_fraction',
-              'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
+              'compact_sampling', 'shared_query_targets', 'interaction_lists', 'dense_interaction_lists')}
             for f in hierarchical]
         report['operator_bytes_sum'] = sum(f['compressed']['retained_bytes'] for f in factors)
         report['inverse_bytes_sum'] = sum(f['preconditioners'][-1]['bytes'] for f in factors)
