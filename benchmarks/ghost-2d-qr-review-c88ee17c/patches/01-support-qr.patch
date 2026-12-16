@@ -1,0 +1,284 @@
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+index 85d223962560ed4c6b981f525a7fcfd695773330..f632ab144fd2ea34dd1beea90f8a07464ae4f906 100644
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+@@ -204,6 +204,7 @@ class HMatrixFactor(CompressedFactor):
+     """CompressedFactor for ``HMatrixOperator`` with the exact sample-row gate."""
+ 
+     small_product_blas_threads = 1
++    support_qr = True
+     _condition_stall_error = hf.HierarchicalProbeStall
+     _sheet_rejection = HMatrixRejected
+     _sheet_correction_rejection = SheetCorrectionRejected
+diff --git a/tools/GHOST/ghost_backend/compressed/memory.py b/tools/GHOST/ghost_backend/compressed/memory.py
+index baae578452db88b04bfbbaed75c8d5c28e4c7a09..f2b8c4bea247cfd98f10d7912d991faf324ad7f4 100644
+--- a/tools/GHOST/ghost_backend/compressed/memory.py
++++ b/tools/GHOST/ghost_backend/compressed/memory.py
+@@ -336,7 +336,9 @@ def hmatrix_forecast(n, d, count, batch, threads, resources, model, floor_gb=0.,
+     output_bytes = resources.get('bistatic_grid_bytes', 0)
+     overhead = 128*MIB + 6144*n + count*4096 + moment_cache + worker_bytes + polynomial_bytes + output_bytes
+     from ghost_backend.twod.assembly.kernels import PROJECTION_CACHE_BYTES
+-    solve_work = 32*MIB + 16*12*d*batch
++    # The active-row copy occupies the released scaled RHS slot.
++    from ghost_backend.linalg.sweep import support_index_bytes
++    solve_work = 32*MIB + 16*12*d*batch + support_index_bytes(d)
+     correction_work = correction_workspace(d, batch)
+     phases = dict(assembly=resident + (resident//operator)*model['assembly_workspace_bytes'] + overhead,
+                   factorization=resident + construction + overhead,
+diff --git a/tools/GHOST/ghost_backend/linalg/sweep.py b/tools/GHOST/ghost_backend/linalg/sweep.py
+index 42362144eecf1fe4d13e34f0d2d876397b488e4c..4216902c5669a1e93b8bc1696e7a1b98277b4445 100644
+--- a/tools/GHOST/ghost_backend/linalg/sweep.py
++++ b/tools/GHOST/ghost_backend/linalg/sweep.py
+@@ -164,6 +164,7 @@ class SweepBasis:
+     def __init__(self, capacity):
+         self.capacity = max(1, min(256, int(capacity)))
+         self.scale = self.q = self.x = None
++        self.inactive = None
+         self.owner = None
+         self.operator_version = None
+ 
+@@ -174,9 +175,10 @@ class SweepBasis:
+             self.operator_version = version
+             self.scale = self.q = self.x = None
+ 
+-    def reset(self, rhs):
++    def reset(self, rhs, *, track_support=False):
+         """Retain a bounded basis for the current angular neighborhood."""
+         self.scale = np.max(abs(rhs), axis=1)
++        self.inactive = self.scale == 0 if track_support else None
+         self.scale[self.scale == 0] = 1.
+         self.q = np.empty((len(rhs), 0), complex)
+         self.x = np.empty((len(rhs), 0), complex)
+@@ -212,6 +214,48 @@ def _sweep_qr(value, threshold, rank_limit, evidence, checkpoint):
+     return _qr_basis(value, threshold, max_rank=rank_limit)
+ 
+ 
++def support_index_bytes(n):
++    """One index and four bool vectors, including retained support."""
++    return int(n) * (np.dtype(np.intp).itemsize + 4)
++
++
++def _support_qr(value, threshold, rank_limit, evidence, checkpoint):
++    """Preserve structural zeros in a proposed angular extension.
++
++    This mask belongs to this remainder, after both projections. A later
++    batch may excite other rows. Never drop a nonzero by magnitude, and
++    use the original QR on full support or an all-zero remainder.
++    """
++    if rank_limit <= 0:
++        return None, None
++    checkpoint()
++    active = np.any(value, axis=1)
++    rows = int(np.count_nonzero(active))
++    if rows == len(value) or rows == 0:
++        return _sweep_qr(value, threshold, rank_limit, evidence, checkpoint)
++    evidence['support_qr_attempts'] = evidence.get('support_qr_attempts', 0) + 1
++    evidence['support_rows_skipped'] = evidence.get('support_rows_skipped', 0) + len(value) - rows
++    # The rank-limited QR also supports wide active matrices. The gather
++    # dies before expanding Q. Only the mask and indexing scratch are new.
++    from ghost_backend.execution.memory_budget import current
++    ledger = current()
++    packed_bytes = rows * value.shape[1] * value.itemsize
++    if ledger is not None:
++        ledger.require_additional(packed_bytes + support_index_bytes(len(value)),
++                                  'Angular QR active rows')
++    small, coefficients = _sweep_qr(value[active], threshold, rank_limit, evidence, checkpoint)
++    if small is None:
++        return None, None
++    checkpoint()
++    # The original full-space representation and solution checks follow.
++    if ledger is not None:
++        ledger.require_additional(len(value) * small.shape[1] * small.itemsize
++                                  + support_index_bytes(len(value)), 'Angular QR basis expansion')
++    q = np.zeros((len(value), small.shape[1]), dtype=small.dtype, order='F')
++    q[active] = small
++    return q, coefficients
++
++
+ def _evidence(factor, setting):
+     return factor.event.setdefault('sweep_compression', dict(requested=setting,
+         method='incremental_pivoted_qr', input_columns=0, solved_columns=0,
+@@ -291,8 +335,16 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
+                 return _direct(factor, rhs, evidence, count, 'suspended_batches')
+     state = basis_state if basis_state is not None else SweepBasis(count)
+     state.bind(factor)
++    track = getattr(factor, 'support_qr', False)
+     if state.scale is None:
+-        state.reset(rhs)
++        state.reset(rhs, track_support=track)
++    elif track and (state.inactive is None or (
++            state.inactive.any() and np.any(state.inactive & np.any(rhs, axis=1)))):
++        # A unit scale assigned to an exactly silent row could suppress a
++        # later nonzero illumination. Never reuse a basis at a new scale.
++        state.reset(rhs, track_support=True)
++        evidence['retained_basis_columns'] = 0
++        evidence['support_restarts'] = evidence.get('support_restarts', 0) + 1
+     # Largest new rank a batch may add: the capacity, and a rank that still
+     # saves solves (0.7 of the batch when forced, below half for 'auto').
+     rank_fraction = AUTO_MAX_RANK_FRACTION if auto else .7
+@@ -328,21 +380,25 @@ def solve(factor, rhs, basis_state=None, setting=None, hint=None):
+                 # The retained span does not cover the batch and no QR can pay.
+                 scaled = remainder = correction = recovery = None
+                 return _direct(factor, rhs, evidence, count, 'small_batches')
+-            q, extension = _sweep_qr(remainder, 2e-15*norm, rank_limit, evidence, factor.checkpoint)
++            # The remainder owns its storage. Free the scaled RHS before
++            # gathering any active rows so its batch slot is available.
++            scaled = correction = None
++            propose = _support_qr if track else _sweep_qr
++            q, extension = propose(remainder, 2e-15*norm, rank_limit, evidence, factor.checkpoint)
+             if q is None and existing and count >= 32:
+                 # A broad sweep can exhaust a useful local span. Release it
+                 # before building a fresh span for the current batch, while
+                 # keeping the same factorization, capacity and error limits.
+                 evidence['basis_restarts'] = evidence.get('basis_restarts', 0) + 1
+                 scaled = remainder = correction = recovery = None
+-                state.reset(rhs)
++                state.reset(rhs, track_support=track)
+                 evidence['retained_basis_columns'] = 0
+                 scaled = rhs / state.scale[:, None]
+                 norm = max(_frobenius_norm(scaled), 1e-300)
+                 existing = 0
+                 recovery = np.empty((0, count), complex)
+-                remainder = scaled.copy()
+-                q, extension = _sweep_qr(remainder, 2e-15*norm,
++                remainder, scaled = scaled, None
++                q, extension = propose(remainder, 2e-15*norm,
+                     min(state.capacity, int(np.ceil(rank_fraction*count))-1), evidence, factor.checkpoint)
+     except (la.LinAlgError, ValueError):
+         q = None
+diff --git a/tools/GHOST/tests/test_twod_support_qr.py b/tools/GHOST/tests/test_twod_support_qr.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..59230b75057b2b3ca0344503e57e012f5c79a153
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_support_qr.py
+@@ -0,0 +1,130 @@
++"""Regression tests for the angular basis of the 2-D H-matrix solver."""
++from unittest.mock import Mock
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from ghost_backend.linalg import sweep
++
++
++class SupportQR(unittest.TestCase):
++    def setUp(self):
++        self.rng = np.random.default_rng(723)
++        self.event = {}
++
++    def propose(self, value, limit=24):
++        return sweep._support_qr(value, 2.e-15*np.linalg.norm(value), limit,
++                                 self.event, lambda: None)
++
++    def test_noncontiguous_support_and_sampled_proposal(self):
++        for order, width in [('C', 52), ('F', 256)]:
++            a = np.zeros((1100, width), complex, order=order)
++            a[1::3] = (self.rng.normal(size=(367, 6)) + 1j*self.rng.normal(size=(367, 6))) @ (
++                self.rng.normal(size=(6, width)) + 1j*self.rng.normal(size=(6, width)))
++            old = a.copy()
++            q, r = self.propose(a)
++            np.testing.assert_array_equal(a, old)
++            self.assertFalse(q[::3].any() or q[2::3].any())
++            self.assertLess(np.linalg.norm(q@r-a)/np.linalg.norm(a), 1.e-14)
++        self.assertEqual(self.event['support_qr_attempts'], 2)
++        self.assertEqual(self.event['sampled_basis_attempts'], 1)
++
++    def test_no_size_cutoff_and_support_can_change(self):
++        value = np.zeros((168, 32), complex)
++        value[1:81] = 1.
++        value[90, 0] = 1j*np.nextafter(0., 1.)
++        with patch.object(sweep, '_sweep_qr', wraps=sweep._sweep_qr) as qr:
++            self.propose(value)
++            self.assertEqual(qr.call_args.args[0].shape[0], 81)
++            value[100] = 2.
++            q, _ = self.propose(value)
++            self.assertEqual(qr.call_args.args[0].shape[0], 82)
++            self.assertTrue(q[100].any())
++
++    def test_original_path_for_degenerate_or_full_support(self):
++        for rows in (0, 128):
++            value = np.zeros((128, 24), complex)
++            value[:rows] = 1.
++            with patch.object(sweep, '_sweep_qr', wraps=sweep._sweep_qr) as qr:
++                self.propose(value)
++                self.assertIs(qr.call_args.args[0], value)
++        self.assertFalse(self.event)
++
++    def test_capacity_and_cancel(self):
++        value = np.zeros((128, 24), complex)
++        value[40:] = self.rng.normal(size=(88, 24))
++        self.assertEqual(self.propose(value, 3), (None, None))
++        with self.assertRaises(InterruptedError):
++            sweep._support_qr(value, 1.e-12, 24, {}, self._abort)
++
++    def _abort(self):
++        raise InterruptedError
++
++    def test_wide_and_noncontiguous(self):
++        for rows in (1, 23, 61):
++            a = np.zeros((320, 256), complex, order='F')
++            a[:2*rows:2] = self.rng.normal(size=(rows, 3)) @ self.rng.normal(size=(3, 256))
++            q, r = self.propose(a)
++            self.assertFalse(q[~np.any(a, axis=1)].any())
++            np.testing.assert_allclose(q @ r, a, atol=5e-14)
++
++    def test_admission_precedes_allocation(self):
++        a = np.zeros((180, 50), complex)
++        a[1:] = 2
++        for stop in (1, 2):
++            ledger = Mock()
++            ledger.require_additional.side_effect = [None]*(stop-1) + [MemoryError]
++            with patch('ghost_backend.execution.memory_budget.current', return_value=ledger):
++                with self.assertRaises(MemoryError):
++                    self.propose(a)
++            self.assertEqual(ledger.require_additional.call_count, stop)
++            self.assertGreaterEqual(ledger.require_additional.call_args_list[0].args[0], 179*50*16)
++
++
++class SolveSupport(unittest.TestCase):
++    class Operator:
++        def __init__(self, d):
++            self.d = d
++        def __len__(self):
++            return len(self.d)
++        def __matmul__(self, x):
++            return self.d[:, None]*x
++
++    class Factor:
++        support_qr = True
++        diagnostics = None
++        def __init__(self, d):
++            self.a = SolveSupport.Operator(d)
++            self.event = dict(max_backward_error=0., max_relative_residual=0.,
++                              max_sampled_backward_error=0.)
++        def checkpoint(self):
++            pass
++        def solve(self, b):
++            return b/self.a.d[:, None]
++        def reconstruction_errors(self, x, b, residual):
++            errors = np.max(abs(residual), axis=0)
++            return errors, errors
++
++    def test_retained_basis_and_new_support(self):
++        n = 1024
++        d = np.ones(n)
++        d[:200] = 1.e-8
++        f = self.Factor(d)
++        basis = sweep.SweepBasis(64)
++        rng = np.random.default_rng(494)
++        profiles = rng.normal(size=(n, 4))
++        profiles[:200] = 0
++        for i in range(3):
++            rhs = (profiles @ rng.normal(size=(4, 64))).astype(complex)
++            if i == 2:
++                rhs[15] = 1.e-13
++            result = sweep.solve(f, rhs, basis_state=basis, setting='on')
++            np.testing.assert_allclose(result, rhs/d[:, None], atol=3.e-13, rtol=1.e-13)
++            if i < 2:
++                self.assertFalse(basis.q[:200].any())
++                self.assertFalse(result[:200].any())
++        event = f.event['sweep_compression']
++        self.assertGreaterEqual(event['reused_basis_batches'], 1)
++        self.assertEqual(event['support_restarts'], 1)
++        self.assertEqual(event['fallback_batches'], 0)

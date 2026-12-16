@@ -1,0 +1,175 @@
+diff --git a/tools/GHOST/ghost_backend/compressed/factor.py b/tools/GHOST/ghost_backend/compressed/factor.py
+index ec4b22fba14d92d7222aa71a08aa80f991426d2c..fa39af8214459f8393388fef2aa3302e81c77ab8 100644
+--- a/tools/GHOST/ghost_backend/compressed/factor.py
++++ b/tools/GHOST/ghost_backend/compressed/factor.py
+@@ -382,11 +382,16 @@ class CompressedFactor:
+         return errors
+ 
+     def _sheet_refine(self, x, b, residual):
++        self._checked_refine(x, b, residual, sheet=True)
++
++    def _checked_refine(self, x, b, residual, *, sheet):
+         """Correct one whole incident batch in place, preserving the accepted operator."""
++        key = 'sheet_' if sheet else 'retained_'
++        reject = self._sheet_correction_rejection if sheet else self._sheet_rejection
+         before = float(np.max(self._sheet_errors(x, b, residual)))
+         if not np.isfinite(before):
+-            raise self._sheet_rejection('Nonfinite equilibrated sheet solve residual.')
+-        self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
++            raise self._sheet_rejection('Nonfinite equilibrated solve residual.')
++        self.event[key + 'before'] = max(self.event.get(key + 'before', 0.), before)
+         after = before
+         if before > SOLVE_BACKWARD_ERROR_LIMIT:
+             # The retained and exact operators can straddle the limit for
+@@ -398,15 +403,15 @@ class CompressedFactor:
+             checked, sampled = self.reconstruction_errors(x, b, residual)
+             after = float(np.max(checked))
+             if not np.isfinite(after):
+-                raise self._sheet_rejection('Nonfinite corrected sheet residual.')
++                raise self._sheet_rejection('Nonfinite corrected retained residual.')
+             if after > SOLVE_BACKWARD_ERROR_LIMIT:
+-                raise self._sheet_correction_rejection('Sheet correction failed its backward error checks.')
++                raise reject('Retained correction failed its backward error checks.')
+             if sampled is not None:
+                 self.event['max_sampled_backward_error'] = max(
+                     self.event['max_sampled_backward_error'], float(np.max(sampled)))
+-            self.event['sheet_corrected_columns'] = self.event.get('sheet_corrected_columns', 0) + x.shape[1]
+-            self.event['sheet_corrected_batches'] = self.event.get('sheet_corrected_batches', 0) + 1
+-        self.event['sheet_checked_error'] = max(self.event.get('sheet_checked_error', 0.), after)
++            self.event[key + 'corrected_columns'] = self.event.get(key + 'corrected_columns', 0) + x.shape[1]
++            self.event[key + 'corrected_batches'] = self.event.get(key + 'corrected_batches', 0) + 1
++        self.event[key + 'checked_error'] = max(self.event.get(key + 'checked_error', 0.), after)
+         self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
+ 
+     def reconstruction_errors(self, x, b, residual):
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix.py b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+index ec838532c32a6b7ed624dab2fe766d9a1a5293d5..461a2772db119f11dd95ab5d4008222fc7a1ad19 100644
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+@@ -899,8 +899,7 @@ def _assemble(oracle, targets):
+         target.dense_far_rows = target.direct_svd_lists = 0
+         # A tighter rebuild changes both the operator and its equilibration.
+         target._sheet_scaling = None
+-        if getattr(target.oracle, 'kind', None) == 'sheet_dielectric':
+-            target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
++        target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
+         # Count all persistent numeric geometry, near-tail and norm vectors.
+         # Tree order/position alias the operator's fields and are counted once.
+         target._reserve(target.coordinates.nbytes + target.radius.nbytes
+@@ -1225,7 +1224,7 @@ def forecast_storage(coordinates, radius, wavenumber, leaf=None, eta=ETA):
+     metadata += sum(8*sum(tree.size(b) for b in partners) + 8*(len(partners) + 1)
+                     for _, partners in lists)
+     metadata += 16*(len(lists) + len({int(a) for a, _ in lists}))
+-    operator = 16*(near_entries + far_entries + samples*n) + metadata
++    operator = 16*(near_entries + far_entries + samples*n) + metadata + SHEET_SCALING_BYTES_PER_DOF*n
+     # Inverse (compressed.inverse tree): per node v12, v21, e1, e2 and a
+     # 2r Woodbury LU; leaves keep LU factors of their diagonal blocks.
+     peak = 0
+@@ -1843,8 +1842,7 @@ class HMatrixOperator:
+         total = np.empty(self.n); total[self.order] = sums
+         scale = np.where(scale > 0, scale, 1.)
+         result = row, scale, float(np.max(total/scale))
+-        if getattr(self.oracle, 'kind', None) == 'sheet_dielectric':
+-            self._sheet_scaling = result
++        self._sheet_scaling = result
+         return result
+ 
+     def rebuild(self, tolerance):
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+index f632ab144fd2ea34dd1beea90f8a07464ae4f906..5bdce38ce5d9701ebd23a63f88d9a6ac39384d94 100644
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+@@ -289,9 +289,8 @@ class HMatrixFactor(CompressedFactor):
+             scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
+             sampled[cols] = self.sampled_errors(x_block, b_block)
+             errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
+-            if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+-                equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
+-                errors[cols] = np.maximum(errors[cols], equilibrated)
++            equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
++            errors[cols] = np.maximum(errors[cols], equilibrated)
+         return errors, sampled
+ 
+     @factor_blas_threads
+@@ -369,6 +368,8 @@ class HMatrixFactor(CompressedFactor):
+         x, residual = self.inverse(b, return_residual=True)
+         if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+             self._sheet_refine(x, b, residual)
++        else:
++            self._checked_refine(x, b, residual, sheet=False)
+         from ghost_backend.compressed.preconditioner_hints import remember
+         remember(self)
+         self.relative_residual = self.relative_errors(x, b, residual)
+diff --git a/tools/GHOST/ghost_backend/compressed/memory.py b/tools/GHOST/ghost_backend/compressed/memory.py
+index f2b8c4bea247cfd98f10d7912d991faf324ad7f4..d170068ca6c4e9b7adf85941bb5567d9ff2f95b4 100644
+--- a/tools/GHOST/ghost_backend/compressed/memory.py
++++ b/tools/GHOST/ghost_backend/compressed/memory.py
+@@ -157,9 +157,6 @@ def hmatrix_storage(mesh, infos, formulation, system_dofs, layout=None, pressure
+     waves = [complex(value) for info in infos for value in (info.k_plus, info.k_minus) if value is not None]
+     wavenumber = max(abs(value) for value in waves) if waves else 0.
+     model = hmatrix.forecast_storage(xy, hmatrix.support_radius(mesh, xy), wavenumber)
+-    if formulation == 'sheet_dielectric':
+-        for key in ('operator_bytes', 'operator_allowance_bytes'):
+-            model[key] += hmatrix.SHEET_SCALING_BYTES_PER_DOF*system_dofs
+     media = sorted(set(waves), key=lambda k: (k.real, k.imag))
+     # Preserve loss information for matched calibration without treating one
+     # lossy-inlet experiment as permission to discount future allocations.
+diff --git a/tools/GHOST/tests/test_twod_sheet_refinement.py b/tools/GHOST/tests/test_twod_sheet_refinement.py
+index 4d17c15fe70b4e565afdef274b8dc8386f591ab5..ee0ee272af7e235d7ea3b7cabc91eefe7e561573 100644
+--- a/tools/GHOST/tests/test_twod_sheet_refinement.py
++++ b/tools/GHOST/tests/test_twod_sheet_refinement.py
+@@ -34,16 +34,44 @@ class CorrectionChecks(unittest.TestCase):
+         self.x[2, 1] += .01
+ 
+     def test_cached_scales_and_rebuild(self):
+-        base = HMatrixOperator(DiagonalOracle(len(self.xy), False), self.xy, leaf=32)
+-        self.assertEqual(self.a.bytes - base.bytes, 16*len(self.xy))
+-        old = self.a.equilibrate()
+-        self.assertIs(self.a.equilibrate(), old)
+-        self.oracle.diagonal *= 2
+-        self.a.rebuild(self.a.tolerance/10)
+-        self.assertIsNone(self.a._sheet_scaling)
+-        new = self.a.equilibrate()
+-        np.testing.assert_allclose(new[0], old[0]*2)
+-        self.assertEqual(self.a.bytes - base.bytes, 16*len(self.xy))
++        from unittest.mock import patch
++        from ghost_backend.compressed import hmatrix
++        n = len(self.xy)
++        for sheet in (False, True):
++            with self.subTest(sheet=sheet):
++                # Compare the identical reservations with the scale vectors
++                # excluded from the ledger in the control operator only.
++                with patch.object(hmatrix, 'SHEET_SCALING_BYTES_PER_DOF', 0):
++                    control = HMatrixOperator(DiagonalOracle(n, sheet), self.xy, leaf=32)
++                oracle = DiagonalOracle(n, sheet)
++                operator = HMatrixOperator(oracle, self.xy, leaf=32)
++                self.assertEqual(operator.bytes - control.bytes, 16*n)
++                old = operator.equilibrate()
++                self.assertEqual(old[0].nbytes + old[1].nbytes, 16*n)
++                self.assertIs(operator.equilibrate(), old)
++                oracle.diagonal *= 2
++                operator.rebuild(operator.tolerance/10)
++                self.assertIsNone(operator._sheet_scaling)
++                new = operator.equilibrate()
++                np.testing.assert_allclose(new[0], old[0]*2)
++                self.assertEqual(operator.bytes - control.bytes, 16*n)
++
++    def test_general_equilibrated_correction(self):
++        self.a.oracle.kind = 'multi_region'
++        r = self.a.matmul(self.x) - self.b
++        self.f._checked_refine(self.x, self.b, r, sheet=False)
++        np.testing.assert_allclose(self.x, 1.)
++        self.assertEqual(self.f.event['retained_corrected_columns'], 3)
++        self.assertNotIn('sheet_corrected_columns', self.f.event)
++        self.assertLess(self.f.event['retained_checked_error'], 1e-12)
++
++    def test_failed_general_correction_rejects(self):
++        self.a.oracle.kind = 'multi_region'
++        r = self.a.matmul(self.x) - self.b
++        self.f.factor.apply.side_effect = lambda x, **kwargs: np.zeros_like(x)
++        with self.assertRaises(HMatrixRejected):
++            self.f._checked_refine(self.x, self.b, r, sheet=False)
++        self.f.factor.apply.assert_called_once()
+ 
+     def test_reuse_without_extra_products(self):
+         self.x.fill(1)
