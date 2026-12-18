@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GHOST 2D · Angular error on coatLarge</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#141a1a);--page:light-dark(#fff,#192322);--ink:light-dark(#142725,#eff9f8);--sub:light-dark(#4a6566,#b7cfce);--line:light-dark(#d2dddb,#3c5050);--old:light-dark(#a14d0b,#ffb468);--new:light-dark(#006b71,#68d8d2);--alert:light-dark(#ae2d31,#ff9999);--fill:light-dark(#e5f0ee,#193938)}
+*{box-sizing:border-box}
+body{font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0}
+main{background:var(--page);max-width:1120px;margin:24px auto;padding:26px 46px 36px;font-variant-numeric:tabular-nums}
+.kicker{font-size:13px;letter-spacing:.1em;font-weight:600;color:var(--new)}
+h1{font-size:clamp(25px,3.7vw,36px);line-height:1.2;letter-spacing:-.025em;font-weight:650;margin:8px 0}
+p{color:var(--sub);margin:6px 0 16px}
+label{font-size:14px;font-weight:550}
+select{display:block;width:100%;height:42px;min-width:0;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--page);padding:4px 8px;margin-top:3px;font:16px "Segoe UI",sans-serif}
+nav{display:grid;grid-template-columns:1fr .7fr 1.65fr;gap:18px;margin-top:22px}
+.legends{display:flex;gap:9px 20px;flex-wrap:wrap;margin:22px 0 0;font-size:14px;align-items:center}
+.legends span{display:inline-flex;gap:7px;align-items:center}
+.legends i{display:inline-block;width:24px;border-top:3px solid}
+.auto{color:var(--old)}
+.support{color:var(--new)}
+.off{color:var(--sub)}
+.legends .off i{border-top-style:dotted}
+.threshold{color:var(--alert)}
+.legends .threshold i{border-top-style:dashed;border-top-width:2px}
+#plot{width:100%;display:block;overflow:visible;touch-action:pan-y}
+text{font-family:"Segoe UI",sans-serif;font-size:13px;fill:var(--sub)}
+.scrub{display:flex;align-items:center;gap:16px;padding:7px 0}
+input{min-width:0;flex:1;accent-color:var(--new);height:28px;margin:0}
+output{font-weight:600;display:inline-block;min-width:39px}
+button{border:0;background:var(--fill);padding:9px 14px;color:var(--new);font:600 14px "Segoe UI",sans-serif;border-radius:4px;min-height:40px}
+h2{font-size:20px;font-weight:600;margin:24px 0 3px;letter-spacing:-.015em}
+#readout{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;align-items:center;text-align:right;row-gap:0}
+#readout>div{display:contents}
+#readout span{padding:10px 0 10px 8px;border-bottom:1px solid var(--line);align-self:stretch}
+#readout span:first-child{text-align:left;padding-left:0}
+#readout [role=columnheader]{font-weight:600}
+#readout .active span{background:var(--fill);font-weight:600}
+.note{font-size:14px;margin-top:17px}
+@media(max-width:900px){main{margin:0;padding:22px}}
+@media(max-width:660px){
+main{padding:16px 12px}nav{grid-template-columns:1.15fr 1fr;gap:9px}
+nav label:last-child{grid-column:1 / -1}
+.legends{font-size:13px;gap:7px 12px}
+.scrub{flex-wrap:wrap;gap:10px}
+input{flex-basis:100%;order:-1;height:36px}
+button{margin-left:auto;min-height:44px}
+#readout{font-size:clamp(11.5px,3.1vw,14px);grid-template-columns:1.18fr 1fr 1fr 1fr}
+#readout span{padding:9px 2px;overflow-wrap:anywhere}
+text{font-size:12px}
+.note{font-size:13px}}
+@media print{main{margin:0;padding:0}nav,button,input{display:none}body{background:white}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="kicker">GHOST 2D &nbsp; / &nbsp; NATIVE WINDOWS &nbsp; / &nbsp; PHASE 4</div>
+<h1>Angular error on coatLarge</h1>
+<p>1 GHz · P1 · 5,832 unknowns · 4 threads · 256 + 105 angles</p>
+</header>
+<nav aria-label="Comparison">
+<label>Operator fit<select id="fit"><option value="s">Standard</option><option value="t" selected>Tight</option><option value="w">Weighted</option></select></label>
+<label>Polarization<select id="pol"><option>VV</option><option selected>HH</option></select></label>
+<label>Dense LU comparison<select id="metric"><option value="1" selected>Equilibrated backward error</option><option value="0">Physical backward error</option><option value="2">Complex field discrepancy</option></select></label>
+</nav>
+<h2 id="summary" aria-live="polite"></h2>
+<div class="legends"><span class="auto"><i></i>Ordinary auto</span><span class="support"><i></i>Support QR</span><span class="off"><i></i>RHS off</span><span class="threshold"><i></i>Limit</span></div>
+<svg id="plot" role="img" aria-label="Angular error divided by the acceptance limit"></svg>
+<div class="scrub"><label for="angle">Azimuth &nbsp;<output id="deg"></output></label><input type="range" min="0" max="360" value="74" step="1" id="angle"><button id="peak" type="button">Go to auto peak</button></div>
+<h2 id="location"></h2>
+<div id="readout" role="table" aria-label="Column comparison"></div>
+<p class="note">The plot shows multiples of the selected limit. The table shows the errors themselves. P and E use a limit of 10⁻¹². F uses 10⁻¹⁰ of the dense peak in the selected channel. The two E components use the same denominator as E. Their norms need not add to E. Overlapping lines indicate similar results.</p>
+</main>
+<script type="application/json" id="data">%%VALUES%%</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),ns="http://www.w3.org/2000/svg";
+const db=JSON.parse(el("data").textContent);
+const fit=el("fit"),pol=el("pol"),metric=el("metric"),angle=el("angle"),svg=el("plot");
+const colors=["var(--sub)","var(--new)","var(--old)"],kinds=["off","qr","auto"];
+let c,scale,values,lim,peak,domain,rulers=[],markers=[];
+function append(tag,attrs,label){
+ const node=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+ if(label!==undefined)node.textContent=label;
+ svg.append(node);return node;
+}
+function line(x1,y1,x2,y2,color,dash,sw=1){return append("line",{x1,y1,x2,y2,stroke:color,"stroke-width":sw,"stroke-dasharray":dash||"none"});}
+function txt(x,y,s,anchor="middle"){return append("text",{x,y,"text-anchor":anchor},s);}
+function num(t){return t.toExponential(3).replace("e-","e−");}
+function row(title,vals,active=false,heading=false){
+ const r=document.createElement("div");r.setAttribute("role","row");if(active)r.className="active";
+ [title,...vals].forEach((v,i)=>{
+  const z=document.createElement("span");z.textContent=v;z.setAttribute("role",heading?"columnheader":(i?"cell":"rowheader"));
+  if(heading&&i)z.className=["","auto","support","off"][i];r.append(z);
+ });el("readout").append(r);
+}
+function choose(){
+ const i=Number(angle.value),v=values.map(a=>a[i]);
+ el("deg").textContent=i+"°";
+ el("location").textContent=fit.selectedOptions[0].text+" · "+pol.value+" at "+i+"° · batch "+(i<256?"1":"2");
+ const x=domain.xx(i);
+ rulers[0].setAttribute("x1",x);rulers[0].setAttribute("x2",x);
+ markers.forEach((p,k)=>{p.setAttribute("cx",x);p.setAttribute("cy",scale(v[k][c]/lim));});
+ el("readout").replaceChildren();
+ row("Metric",["Auto","Support","Off"],false,true);
+ const order=[2,1,0];
+ for(const [k,label] of ["Physical P","Equilibrated E","Field F","Retained E","Operator E"].entries())row(label,order.map(z=>num(v[z][k])),k===c);
+ row("Misses / 361",order.map(z=>values[z].filter(a=>a[c]>lim).length));
+ row("Peak azimuth",order.map(z=>{const a=values[z].map(v=>v[c]);return a.indexOf(Math.max(...a))+"°";}));
+}
+function render(){
+ c=+metric.value;lim=c===2?1e-10:1e-12;
+ values=kinds.map(k=>db[fit.value+"-"+k][pol.value]);
+ const series=values.map(rows=>rows.map(v=>v[c]/lim));
+ const top=Math.max(1,...series.flat());
+ const W=svg.clientWidth,H=W>620?300:237,x0=W<400?37:46,x1=W-24,y0=39,y1=H-29;
+ const mx=top<=1.05?1.25:top<=2.2?2.5:Math.ceil(top*1.08);
+ const xx=i=>x0+(x1-x0)*i/360;
+ domain={x0,x1,xx};scale=v=>y1-(y1-y0)*v/mx;
+ svg.style.height=H+"px";svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.replaceChildren();
+ peak=series[2].indexOf(Math.max(...series[2]));
+ el("summary").textContent="Over limit · "+values[2].filter(a=>a[c]>lim).length+" auto / "+values[1].filter(a=>a[c]>lim).length+" support";
+ const ticks=mx<=1.25?[0,.25,.5,.75,1,1.25]:mx<=2.5?[0,.5,1,1.5,2,2.5]:mx<=5?[0,1,2,3,4,5].filter(k=>k<=mx):[0,1,3,5,7,9].filter(k=>k<=mx);
+ ticks.forEach(j=>{
+  line(x0,scale(j),x1,scale(j),j===1?"var(--alert)":"var(--line)",j===1?"6 4":"",j===1?1.6:1);
+  const z=txt(x0-7,scale(j)+4,j+"×","end");if(j===1)z.style.fill="var(--alert)";
+ });
+ for(let n=0;n<=360;n+=W<540?90:45)txt(xx(n),y1+21,n+"°");
+ const split=xx(255.5);line(split,y0-4,split,y1,"var(--sub)","3 4");
+ txt(x0,22,"Batch 1","start");txt(x1,22,"Batch 2","end");
+ for(const k of [2,1,0]){
+  const points=series[k].map((v,i)=>xx(i).toFixed(2)+","+scale(v).toFixed(2)).join(" ");
+  append("polyline",{points,fill:"none",stroke:colors[k],"stroke-width":[1.5,3,2][k],"stroke-linejoin":"round","stroke-dasharray":k===0?"1.5 5":"none"});
+ }
+ rulers=[line(0,y0,0,y1,"var(--ink)")];
+ markers=colors.map((color,i)=>append("circle",{r:[6,4.4,3.5][i],fill:color,stroke:"var(--page)","stroke-width":"1.1"}));
+ choose();
+}
+function pick(e){const x=e.clientX-svg.getBoundingClientRect().left;angle.value=Math.round(360*(x-domain.x0)/(domain.x1-domain.x0));choose();}
+svg.addEventListener("pointerdown",pick);
+svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&e.buttons===1)pick(e);});
+for(const sel of [fit,pol,metric])sel.addEventListener("change",render);
+angle.addEventListener("input",choose);
+el("peak").addEventListener("click",()=>{angle.value=peak;choose();});
+new ResizeObserver(render).observe(svg);render();
+</script>
+</body></html>

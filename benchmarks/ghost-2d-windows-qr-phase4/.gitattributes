@@ -1,0 +1,3 @@
+# Byte-preserving checkout for the two SHA-256 inventories on Windows and Unix.
+* -text -filter -ident
+*.gz -diff -merge

@@ -1,0 +1,12 @@
+{
+  "air10t1": {
+    "reference": "air10t4-lu",
+    "manifest": "13-foil.json",
+    "sources": {
+      "air10t1-s-auto": "air10t4-s-auto",
+      "air10t1-s-qr": "air10t4-s-qr",
+      "air10t1-w-auto": "air10t4-w-auto",
+      "air10t1-w-qr": "air10t4-w-qr"
+    }
+  }
+}

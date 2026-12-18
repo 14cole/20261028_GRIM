@@ -1,0 +1,22 @@
+{
+  "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "source": "9253e580a9db8fccbd4b1fd1bb369d9631de5c24",
+  "source_branch": "benchmarks/ghost-2d-windows-fit-9031e3af",
+  "file": "support-9031e3af.patch",
+  "patch_sha256": "cad0915fae5e2c64e47d3956f7b854ab5f154d2ae42d805d9bb441fa8dccf27e",
+  "kit_sha256": "1411d9dc1c362a8ccea2b17fb68ed14243e4da2082351d5cbbd8f89b48ee12d0",
+  "files": {
+    "tools/GHOST/ghost_backend/compressed/hmatrix_factor.py": "f9b254936fe47d5e79c389578b42fb2af2c387ac3d30eb93022d9a94cf7bf0cc",
+    "tools/GHOST/ghost_backend/execution/options.py": "f3a3b7f2caa784690d78a856a4e76406aec2b0c097153cd9ec7908f8c9f78ac9",
+    "tools/GHOST/ghost_backend/linalg/sweep.py": "e9cd2ea6d0a53dc21586f9f47960768e36a849d76925aa0937c7ef008e53640b"
+  },
+  "ignored_test": {
+    "tools/GHOST/tests/test_twod_support_qr.py": "197b818f3da7028a655c4b3ac5d003fe31c9baad124a36d9bb84a2776200e571"
+  },
+  "enable": {
+    "GHOST_HMATRIX_SUPPORT_QR": "1"
+  },
+  "disable": {
+    "GHOST_HMATRIX_SUPPORT_QR": "0"
+  }
+}

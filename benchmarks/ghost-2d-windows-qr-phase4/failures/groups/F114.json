@@ -1,0 +1,310 @@
+{
+  "id": "F114",
+  "case": "coatHighN54",
+  "classification": "new vs ordinary",
+  "polarization": "HH",
+  "metric": "equilibrated",
+  "limit": 1e-12,
+  "affected_in_full_sweep": 1,
+  "affected_angles_degrees": "237",
+  "unknowns": 2088,
+  "frequency_GHz": 1.0,
+  "degree": 3,
+  "threads": 4,
+  "solver_channels": [
+    "VV",
+    "HH"
+  ],
+  "units": "meters",
+  "geometry_snapshot": {
+    "title": "TYPE 4 explicit coating over PEC",
+    "segment_count": 2,
+    "segments": [
+      {
+        "name": "coating_outer",
+        "seg_type": "3",
+        "properties": [
+          "3",
+          "54",
+          "0",
+          "1",
+          "0"
+        ],
+        "point_pairs": [
+          {
+            "x1": -0.05,
+            "y1": -0.05,
+            "x2": -0.05,
+            "y2": 0.05
+          },
+          {
+            "x1": -0.05,
+            "y1": 0.05,
+            "x2": 0.05,
+            "y2": 0.05
+          },
+          {
+            "x1": 0.05,
+            "y1": 0.05,
+            "x2": 0.05,
+            "y2": -0.05
+          },
+          {
+            "x1": 0.05,
+            "y1": -0.05,
+            "x2": -0.05,
+            "y2": -0.05
+          }
+        ]
+      },
+      {
+        "name": "coating_inner",
+        "seg_type": "4",
+        "properties": [
+          "4",
+          "54",
+          "0",
+          "1",
+          "0"
+        ],
+        "point_pairs": [
+          {
+            "x1": -0.04,
+            "y1": -0.04,
+            "x2": -0.04,
+            "y2": 0.04
+          },
+          {
+            "x1": -0.04,
+            "y1": 0.04,
+            "x2": 0.04,
+            "y2": 0.04
+          },
+          {
+            "x1": 0.04,
+            "y1": 0.04,
+            "x2": 0.04,
+            "y2": -0.04
+          },
+          {
+            "x1": 0.04,
+            "y1": -0.04,
+            "x2": -0.04,
+            "y2": -0.04
+          }
+        ]
+      }
+    ],
+    "ibcs": [],
+    "dielectrics": [
+      [
+        "1",
+        "40",
+        "-0.06",
+        "1.0",
+        "0.0"
+      ]
+    ]
+  },
+  "snapshot_sha256": "61312fb286f17bd227214d1d0b820807faf14c715f73f45d6db2b3e3619f0b65",
+  "mesh_sha256": "bad3563ddd3c1178f235ec2e583d40d49a69963cd6e1cd2077d73a563b87da7d",
+  "fit": "tight",
+  "requests": {
+    "full": {
+      "run": "limit54t4-t-qr",
+      "manifest": "plans/41-boundary.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 0,
+      "step_degrees": 1,
+      "angles": 361,
+      "last_degree": 360,
+      "configured_batch_width": 256,
+      "observed_angle_degrees": 237.0,
+      "observed_error": 1.0004908664949102e-12,
+      "gate_misses_in_channel": 125,
+      "dense_reference": "limit54t4-lu",
+      "ordinary_control_for_regression": "limit54t4-t-auto",
+      "all_captures_in_request": [
+        "limit54t4-s-off",
+        "limit54t4-t-off",
+        "limit54t4-w-off",
+        "limit54t4-s-auto",
+        "limit54t4-t-auto",
+        "limit54t4-w-auto",
+        "limit54t4-s-qr",
+        "limit54t4-t-qr",
+        "limit54t4-w-qr"
+      ],
+      "column_records": "results/columns/limit54t4-lu.csv.gz",
+      "field_sha256": "86e719e2ebe63935d968140ceed0d283658fb46f41d5e6db5c4a82fcdb906b3b",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 256,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "315dd5edad0f5dd1"
+    },
+    "shortest": {
+      "run": "escanlimit54t4a231w31-t-qr",
+      "manifest": "subsets/smallerE.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 231,
+      "step_degrees": 1,
+      "angles": 32,
+      "last_degree": 262,
+      "configured_batch_width": 31,
+      "observed_angle_degrees": 237.0,
+      "observed_error": 1.0004894580859542e-12,
+      "gate_misses_in_channel": 26,
+      "dense_reference": "escanlimit54t4a231w31-lu",
+      "ordinary_control_for_regression": "escanlimit54t4a231w31-t-auto",
+      "all_captures_in_request": [
+        "escanlimit54t4a231w31-t-auto",
+        "escanlimit54t4a231w31-t-qr"
+      ],
+      "column_records": "results/subsets/columns/escanlimit54t4a231w31-lu.csv.gz",
+      "field_sha256": "aebb59d7f59c347521e4fa0e35bbd245f74da6e7abfe3777ffb161769c337b5a",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 31,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "d5c4bcd6bfcfea02",
+      "same_failing_angles": 1,
+      "support_qr_attempts_in_channel": 1,
+      "full_channel_dense_peak": 3.4771412894306413
+    },
+    "active": {
+      "run": "escanlimit54t4a231w31-t-qr",
+      "manifest": "subsets/smallerE.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 231,
+      "step_degrees": 1,
+      "angles": 32,
+      "last_degree": 262,
+      "configured_batch_width": 31,
+      "observed_angle_degrees": 237.0,
+      "observed_error": 1.0004894580859542e-12,
+      "gate_misses_in_channel": 26,
+      "dense_reference": "escanlimit54t4a231w31-lu",
+      "ordinary_control_for_regression": "escanlimit54t4a231w31-t-auto",
+      "all_captures_in_request": [
+        "escanlimit54t4a231w31-t-auto",
+        "escanlimit54t4a231w31-t-qr"
+      ],
+      "column_records": "results/subsets/columns/escanlimit54t4a231w31-lu.csv.gz",
+      "field_sha256": "aebb59d7f59c347521e4fa0e35bbd245f74da6e7abfe3777ffb161769c337b5a",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 31,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "d5c4bcd6bfcfea02",
+      "same_failing_angles": 1,
+      "support_qr_attempts_in_channel": 1,
+      "full_channel_dense_peak": 3.4771412894306413,
+      "accepted_proposal": {
+        "batch": 2,
+        "start": 0,
+        "width": 31,
+        "rows": 1392,
+        "rank": 13,
+        "position": 6,
+        "native_checked_error": 6.109383918784945e-15
+      }
+    }
+  }
+}

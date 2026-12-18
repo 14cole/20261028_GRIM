@@ -1,0 +1,303 @@
+{
+  "id": "F091",
+  "case": "coatHighN51",
+  "classification": "over limit",
+  "polarization": "HH",
+  "metric": "field",
+  "limit": 1e-10,
+  "affected_in_full_sweep": 12,
+  "affected_angles_degrees": "2..13",
+  "unknowns": 1980,
+  "frequency_GHz": 1.0,
+  "degree": 3,
+  "threads": 4,
+  "solver_channels": [
+    "VV",
+    "HH"
+  ],
+  "units": "meters",
+  "geometry_snapshot": {
+    "title": "TYPE 4 explicit coating over PEC",
+    "segment_count": 2,
+    "segments": [
+      {
+        "name": "coating_outer",
+        "seg_type": "3",
+        "properties": [
+          "3",
+          "51",
+          "0",
+          "1",
+          "0"
+        ],
+        "point_pairs": [
+          {
+            "x1": -0.05,
+            "y1": -0.05,
+            "x2": -0.05,
+            "y2": 0.05
+          },
+          {
+            "x1": -0.05,
+            "y1": 0.05,
+            "x2": 0.05,
+            "y2": 0.05
+          },
+          {
+            "x1": 0.05,
+            "y1": 0.05,
+            "x2": 0.05,
+            "y2": -0.05
+          },
+          {
+            "x1": 0.05,
+            "y1": -0.05,
+            "x2": -0.05,
+            "y2": -0.05
+          }
+        ]
+      },
+      {
+        "name": "coating_inner",
+        "seg_type": "4",
+        "properties": [
+          "4",
+          "51",
+          "0",
+          "1",
+          "0"
+        ],
+        "point_pairs": [
+          {
+            "x1": -0.04,
+            "y1": -0.04,
+            "x2": -0.04,
+            "y2": 0.04
+          },
+          {
+            "x1": -0.04,
+            "y1": 0.04,
+            "x2": 0.04,
+            "y2": 0.04
+          },
+          {
+            "x1": 0.04,
+            "y1": 0.04,
+            "x2": 0.04,
+            "y2": -0.04
+          },
+          {
+            "x1": 0.04,
+            "y1": -0.04,
+            "x2": -0.04,
+            "y2": -0.04
+          }
+        ]
+      }
+    ],
+    "ibcs": [],
+    "dielectrics": [
+      [
+        "1",
+        "40",
+        "-0.06",
+        "1.0",
+        "0.0"
+      ]
+    ]
+  },
+  "snapshot_sha256": "e9206bf3394ad3e06482722407d175a384265a837f9e20e2e2de39f00b5947cb",
+  "mesh_sha256": "bfbbb4874b16519a7565d2bce0625eb1627fce169ccbcf382711e3d10b7377da",
+  "fit": "tight",
+  "requests": {
+    "full": {
+      "run": "coatHighN51P3-t-qr",
+      "manifest": "plans/39-fine.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 0,
+      "step_degrees": 1,
+      "angles": 361,
+      "last_degree": 360,
+      "configured_batch_width": 256,
+      "observed_angle_degrees": 7.0,
+      "observed_error": 1.0104650560423645e-10,
+      "gate_misses_in_channel": 12,
+      "dense_reference": "coatHighN51P3-lu",
+      "ordinary_control_for_regression": null,
+      "all_captures_in_request": [
+        "coatHighN51P3-w-off",
+        "coatHighN51P3-w-auto",
+        "coatHighN51P3-w-qr",
+        "coatHighN51P3-t-qr"
+      ],
+      "column_records": "results/columns/coatHighN51P3-lu.csv.gz",
+      "field_sha256": "0669a3dec9ced315a2d939527950293f189144949514e121ff86bcd71aeb6fe2",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 256,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "315dd5edad0f5dd1"
+    },
+    "shortest": {
+      "run": "tinycoatHighN51P3a7x1-t-qr",
+      "manifest": "subsets/smallerLadder.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 7,
+      "step_degrees": 1,
+      "angles": 1,
+      "last_degree": 7,
+      "configured_batch_width": 256,
+      "observed_angle_degrees": 7.0,
+      "observed_error": 1.0212681032529217e-10,
+      "gate_misses_in_channel": 1,
+      "dense_reference": "tinycoatHighN51P3a7x1-lu",
+      "ordinary_control_for_regression": null,
+      "all_captures_in_request": [
+        "tinycoatHighN51P3a7x1-t-qr"
+      ],
+      "column_records": "results/subsets/columns/tinycoatHighN51P3a7x1-lu.csv.gz",
+      "field_sha256": "65e46e45744f0d6a79ef14784eed864531c8d34f02cf687de37137df3fe6dfd7",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 256,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "315dd5edad0f5dd1",
+      "same_failing_angles": 1,
+      "support_qr_attempts_in_channel": 0,
+      "full_channel_dense_peak": 3.4771448681325934
+    },
+    "active": {
+      "run": "tinycoatHighN51P3a0x32-t-qr",
+      "manifest": "subsets/smallerLadder.json",
+      "recorded_backend": "cpu_hmatrix",
+      "first_degree": 0,
+      "step_degrees": 1,
+      "angles": 32,
+      "last_degree": 31,
+      "configured_batch_width": 32,
+      "observed_angle_degrees": 7.0,
+      "observed_error": 1.0106472637647082e-10,
+      "gate_misses_in_channel": 12,
+      "dense_reference": "tinycoatHighN51P3a0x32-lu",
+      "ordinary_control_for_regression": null,
+      "all_captures_in_request": [
+        "tinycoatHighN51P3a0x32-t-qr"
+      ],
+      "column_records": "results/subsets/columns/tinycoatHighN51P3a0x32-lu.csv.gz",
+      "field_sha256": "d91b6f5eead02a61e68f377ac6e7bf5445f5b9bb9ed83a076a42fd9973dc0b37",
+      "solver_settings": {
+        "env": {
+          "GHOST_2D_COATING_POTENTIAL": "standard",
+          "GHOST_2D_DIRECT_FLUX": "0",
+          "GHOST_2D_MIRROR_LU": "0",
+          "GHOST_HMATRIX_COATING_ACCURACY": "tight",
+          "GHOST_HMATRIX_EXPERIMENT": "standard",
+          "GHOST_HMATRIX_PROJECTION_CHECK": "0",
+          "GHOST_HMATRIX_SHEET_PAIR": "separate",
+          "GHOST_HMATRIX_SUPPORT_QR": "1",
+          "GHOST_POLYNOMIAL_PAIR": "off",
+          "MKL_NUM_THREADS": "4",
+          "OMP_NUM_THREADS": "4",
+          "OPENBLAS_NUM_THREADS": "4"
+        },
+        "options": {
+          "angle_batch_size": 32,
+          "assembly_threads": 4,
+          "assembly_tile": 0,
+          "basis_order": 3,
+          "blas_threads": 4,
+          "compressed_far_method": "full",
+          "compressed_storage_mib": 2048,
+          "dense_residual_storage": "auto",
+          "enforce_mesh_density": true,
+          "factorization": "compressed",
+          "far_grading": true,
+          "far_quadrature_order": 0,
+          "mesh_grading": true,
+          "mesh_strategy": "global",
+          "ram_budget_gib": null,
+          "rhs_compression": "auto",
+          "temporary_directory": "",
+          "version": 1
+        }
+      },
+      "dense_settings_id": "97b97f7159f4f8c3",
+      "same_failing_angles": 12,
+      "support_qr_attempts_in_channel": 1,
+      "full_channel_dense_peak": 3.4771448681325934,
+      "accepted_proposal": {
+        "batch": 1,
+        "start": 0,
+        "width": 32,
+        "rows": 1320,
+        "rank": 13,
+        "position": 7,
+        "native_checked_error": 3.025026025070568e-15
+      }
+    }
+  }
+}
