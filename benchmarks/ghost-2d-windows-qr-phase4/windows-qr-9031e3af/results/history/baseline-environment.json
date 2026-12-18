@@ -1,0 +1,95 @@
+{
+  "sha256": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "symbols": [
+    "ghost_far_block",
+    "ghost_far_flux_p1",
+    "ghost_scatter_columns",
+    "ghost_scatter_tile",
+    "ghost_scatter_has_fused"
+  ],
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "python": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+  "psutil": "7.2.2",
+  "cutoff": 1024,
+  "limit": 1e-12,
+  "op_limit": 1e-11,
+  "potential": "standard",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "main": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "evidence": "62c42d35bae5956856ecae67f4eb566c18cd4758",
+  "source_hashes": {
+    "config.py": "57c1090438da5a857af8fd13eb64d333a7f43983239e9accbafc002c51d7664d",
+    "scenarios.py": "54303a00c00f3ebc2ea2c15424a3aa3fe20a295d8616300f08e33f899d24239e",
+    "proof.py": "9c8acecc00fe3943074888a8705c70f0bf9fff19931ff971e320ed76ad0a4a2b",
+    "job.py": "947a8f0b291ce10f63f3272a9bff8ae7768c6a166be439074b30015f83e3d661",
+    "measure.py": "f99a95177cc9ec689ed6e87d7884540e80ed7587ece0f312bec1f7315c4a4ae9",
+    "plan.py": "6811bb4a5ce48a60944848b6f018608ef2c826c3b36fbf329bf46789e1ffd1eb",
+    "snapshots.json": "02cbf7f6ca064b89a2756fd819cf7e26883e93084fab4655e99ec8bbbd4614f8"
+  },
+  "native_files": [
+    {
+      "path": "ghost_backend/twod/assembly/native/ghost_table.dll",
+      "bytes": 24871,
+      "sha256": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a",
+      "source": "ghost_backend/twod/assembly/native/table.c",
+      "source_sha256": "a17488f440f356795c4cfa7ed40431677e401bab918ada66ded4da8c6e3c1725"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/ghost_far.dll",
+      "bytes": 62464,
+      "sha256": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+      "source": "ghost_backend/twod/assembly/native/far.c",
+      "source_sha256": "c4351fed830ff5b0af0756d86c77811a44be983de8d711c049d381129fa3253f"
+    },
+    {
+      "path": "ghost_backend/twod/assembly/native/ghost_near.dll",
+      "bytes": 68526,
+      "sha256": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+      "source": "ghost_backend/twod/assembly/native/near.c",
+      "source_sha256": "370eda53b346f07b9c6d5eb8f031814d65522fc6498d4128c4c5c6312303b617"
+    }
+  ],
+  "phase2_lf_sha256": {
+    "scripts/geometry.py": "f42da914176e2d3660a4c7bf194312dfe12a675214b2f82c51a060eac838593a",
+    "scripts/common.py": "19d74b3d7ced2309a3fadf6015d5934230ffa619032f60db0e85b64a8966da11",
+    "results/geometry.json": "6baebdea6b457575c75de7ed2c523dda3d90849a730eca14fafc2e866e449b62",
+    "results/environment.json": "3ef0b05a4a5e05ad94a93f506049d9df18a4768fb558c1bb14287d8d07a58c7c",
+    "results/runs.csv": "d223e4ea396a05fcf7413b12bf712a1d7707a7b9977ba01781d7bc65a1fa8617"
+  },
+  "pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ]
+}

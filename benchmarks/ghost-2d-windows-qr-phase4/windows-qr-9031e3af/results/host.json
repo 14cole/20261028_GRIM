@@ -1,0 +1,21 @@
+{
+  "Time": "2026-12-15T20:08:12.7610457-07:00",
+  "CPU": {
+    "Name": "AMD Ryzen 7 9800X3D 8-Core Processor           ",
+    "NumberOfCores": 8,
+    "NumberOfLogicalProcessors": 16
+  },
+  "OS": {
+    "Caption": "Microsoft Windows 11 Home",
+    "Version": "10.0.26300",
+    "TotalVisibleMemorySize": 32613812,
+    "FreePhysicalMemory": 17368416
+  },
+  "InstalledBytes": 34359738368.0,
+  "Build": {
+    "DisplayVersion": "26H2",
+    "CurrentBuild": "26300",
+    "UBR": 10251
+  },
+  "Scheme": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+}

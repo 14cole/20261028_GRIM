@@ -1,0 +1,4 @@
+factor,sample_present,outcome
+CompressedFactor,False,unaltered return
+HMatrixFactor,False,incomplete H sample rejected
+HMatrixFactor,True,unaltered return

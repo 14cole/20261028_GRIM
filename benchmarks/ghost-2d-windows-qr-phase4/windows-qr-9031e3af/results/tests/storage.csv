@@ -1,0 +1,7 @@
+run,baseline,field_match,vs_split_identical,VV_field_changed,VV_peak,HH_field_changed,HH_peak,mesh_match,rhs_match,solution_match,physical_match,equilibrated_match,retained_p_match,retained_e_match,operator_p_match,operator_e_match,p_num_match,p_den_match,e_num_match,e_den_match,relative_L2_match
+storagememory-s-auto,storagememory-s-auto,True,,0,0.0,0,0.0,True,True,True,,,,,,,,,,,
+storagememory-lu,storagememory-lu,True,,0,0.0,0,0.0,True,True,True,True,True,True,True,True,True,True,True,True,True,True
+storagesplit-s-auto,storagememory-s-auto,True,,0,0.0,0,0.0,True,True,True,,,,,,,,,,,
+storagesplit-lu,storagememory-lu,False,,360,2.7243449664691658e-15,360,2.9075789650990766e-15,True,True,True,True,True,True,True,True,True,True,True,True,True,True
+storagemapped-s-auto,storagememory-s-auto,True,True,0,0.0,0,0.0,True,True,True,,,,,,,,,,,
+storagemapped-lu,storagememory-lu,False,True,360,2.7243449664691658e-15,360,2.9075789650990766e-15,True,True,True,True,True,True,True,True,True,True,True,True,True,True

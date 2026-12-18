@@ -1,0 +1,7 @@
+case,source,snapshot_sha256,settings
+coat,ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo,0151bb5aa02b7fdf02024079712a5437e1c70519cc31cf84208b2e6b707a9267,"[[""3"",""120"",""0"",""1"",""0""],[""4"",""120"",""0"",""1"",""0""]]"
+coatSkew,ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo,c0889aeb393deae8c0ab75bbbcb9758baf016a98360421342cf6fc6af4369e3c,"[[""3"",""120"",""0"",""1"",""0""],[""4"",""120"",""0"",""1"",""0""]]"
+coatMag,ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo,ce0fab2e3bc439ef064067e03e5dccffe537e4b707cfbdb6c0de92c5f13b1943,"[[""3"",""120"",""0"",""1"",""0""],[""4"",""120"",""0"",""1"",""0""]]"
+coatHigh,ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo,c883199d74ebe5a5756182c67e136897f60df69bd77268cc771c64bafda7809d,"[[""3"",""120"",""0"",""1"",""0""],[""4"",""120"",""0"",""1"",""0""]]"
+coatLarge,ghost_backend/geometry/geometries/material_examples/type4_pec_backed_coating.geo,5fc52926bd9b15f4f763c6d03980c7986fb1bf28a7f4a4fc5c2b57eb16d7fde2,"[[""3"",""480"",""0"",""1"",""0""],[""4"",""480"",""0"",""1"",""0""]]"
+coatIBC,ghost_backend/geometry/geometries/material_examples/type4_ibc_backed_coating.geo,7afa7d0720f0bccd587fb1cf434cbf46316dccda5f29f0c6d72bad3a9ffc872b,"[[""3"",""120"",""0"",""1"",""0""],[""4"",""120"",""30"",""1"",""0""]]"

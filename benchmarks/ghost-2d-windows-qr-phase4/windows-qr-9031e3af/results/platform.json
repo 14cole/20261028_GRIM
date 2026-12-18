@@ -1,0 +1,105 @@
+{
+  "binary": "ghost_far.dll",
+  "blas": [
+    {
+      "library": "libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "distribution": "numpy.libs",
+      "digest": "63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080",
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    },
+    {
+      "library": "libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+      "distribution": "scipy.libs",
+      "digest": "64eda39e79589aedb16f58e5547eb599f0b5855505d56b9d40022e2eee354a0b",
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ],
+  "sha256": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "symbols": [
+    "ghost_far_block",
+    "ghost_far_flux_p1",
+    "ghost_scatter_columns",
+    "ghost_scatter_tile",
+    "ghost_scatter_has_fused"
+  ],
+  "python": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "psutil": "7.2.2",
+  "geometry_sha256": "b167517986a9d549b024b16f37c692e0ece3382bdcaaf35fe1a036a3c5a82d70",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "cutoff": 1024,
+  "limit": 1e-12,
+  "op_limit": 1e-11,
+  "potential": "standard",
+  "observations": {
+    "plans": 3598,
+    "subsets": 751,
+    "sequences": 528,
+    "latency": 2,
+    "attempts": 44,
+    "row-check": 2,
+    "row-blocks": 3,
+    "field-trace": 14,
+    "roundoff": 4,
+    "assembly-delta": 4,
+    "angle-probe": 25,
+    "mesh-precision": 1
+  },
+  "main": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "evidence": "62c42d35bae5956856ecae67f4eb566c18cd4758",
+  "allocator": {
+    "numpy": "2.4.6",
+    "python": "3.13.18",
+    "msvc": "14.44.35207",
+    "source_lf_sha256": "01d7bf7c5eb3343e837342d7601e2d636871c0017aee3114e4a43d04d45d35d3",
+    "binary_sha256": "aaab828848924944f67901fc6191eb98b5e89696284b4b1f8af234ee260dec04",
+    "invalid_sizes_rejected": 5,
+    "owned_allocations_released": 3,
+    "restored_handler": true
+  },
+  "python_binary": "0f1df55e74e13d26a51cae41ee59932aaa0fab4973bc5936320d030c8094edb9",
+  "executable": "python.exe",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "psutil": "7.2.2"
+  },
+  "phase2": {
+    "common.py": "19d74b3d7ced2309a3fadf6015d5934230ffa619032f60db0e85b64a8966da11",
+    "geometry.py": "f42da914176e2d3660a4c7bf194312dfe12a675214b2f82c51a060eac838593a",
+    "mapped.py": "e19a9e48d0c6a84ff13db97a447b190df4740f96209cb860ca11469e67e40d9d",
+    "owned_storage.c": "01d7bf7c5eb3343e837342d7601e2d636871c0017aee3114e4a43d04d45d35d3",
+    "build_storage.py": "7457d2888e25685ad3cc0c886d3fdce987faed6d243d7b24eff41c9e5f8dad5f",
+    "watch.py": "581441d636342c3e875bc4dedee5a6b1e6455d3d81a7f3a1148f83f7387f9ba9",
+    "native_watch.py": "23fbf44e4673bcb8372d0e557f77f55b24d3324d8fb24a8cd422418b81764f88",
+    "thread-state.ps1": "6a3efc443c09380a85f813d0606b6539f6a2f17b3019571189c03b09612bbae3"
+  }
+}

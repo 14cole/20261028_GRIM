@@ -1,0 +1,9 @@
+group,requests,w_pass,t_pass,neither_pass,exchange,columns,weighted,tight,both,minimum_one_fit,weighted_only,tight_only,weighted_hidden,tight_hidden,weighted_field_alone,tight_field_alone
+All matched requests,162,122,133,23,13,116964,8881,5895,3942,4442,4939,1953,8881,5895,2278,1292
+Tiled backend,8,8,8,0,0,5776,0,0,0,0,0,0,0,0,0,0
+Both executed on an H-matrix,154,114,125,23,13,111188,8881,5895,3942,4442,4939,1953,8881,5895,2278,1292
+"Original six, both budgets",12,12,12,0,0,8664,0,0,0,0,0,0,0,0,0,0
+Lower-level 361 stress,2,2,2,0,0,1444,0,0,0,0,0,0,0,0,0,0
+"P1, public H-matrix, both active",70,61,70,0,0,50540,1187,0,0,0,1187,0,1187,0,287,0
+"P2, public H-matrix, both active",6,5,6,0,0,4332,361,0,0,0,361,0,361,0,0,0
+"P3, public H-matrix, both active",76,46,47,23,13,54872,7333,5895,3942,4442,3391,1953,7333,5895,1991,1292
