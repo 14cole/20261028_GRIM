@@ -1,0 +1,48 @@
+unknowns 3358 backend cpu profiled seconds 11.09
+stage seconds {'operators': 4.488, 'factorization': 2.885, 'rhs_compression': 2.316, 'linear_solve': 2.272, 'rhs_solve': 1.037, 'excitation': 0.14, 'condition_scaling': 0.112, 'far_field': 0.022}
+own-time shares: {'special_functions': 0.0208, 'lapack_blas': 0.0351, 'geometry_mesh': 0.0126}
+   5.357    6.569      1543 ~:0 <method 'acquire' of '_thread.lock' objects>
+   0.989    1.009        60 far.py:203 far_block
+   0.526    1.003        46 operators.py:1049 blocks
+   0.406    0.446       896 far.py:81 scatter_tile
+   0.345    0.325     10638 ~:0 <method 'reduce' of 'numpy.ufunc' objects>
+   0.268    0.423        98 polynomial_quadrature.py:477 _kernels
+   0.230    0.233        60 operators.py:1217 _stable_hankel2_array
+   0.199    0.199        73 ~:0 <built-in method numpy._core._multiarray_umath.c_einsum>
+   0.168    0.422        29 operators.py:227 _integrate_linear_pairs_box_sk_batched
+   0.141    1.122        61 operators.py:3219 _far_tile
+   0.135    0.136        41 table.py:22 evaluate
+   0.122    0.122         4 _decomp_lu.py:192 _lu_solve
+   0.109    8.741       332 threading.py:327 wait
+   0.086    0.086      8294 ~:0 <built-in method numpy.array>
+   0.085    0.159         4 dense.py:423 metrics
+   0.068    0.069        30 near.py:100 box_blocks
+   0.067    0.067         2 _decomp_lu.py:20 lu_factor
+   0.063    0.182      8251 _linalg.py:2599 norm
+   0.063    0.065       148 shape_base.py:378 stack
+   0.063    0.063         2 dense.py:153 _scale_lu_buffer
+   0.059    0.055       174 workspace.py:243 column_pass
+   0.055   14.700       234 threading.py:641 wait
+   0.051    0.051     10778 ~:0 <method 'copy' of 'numpy.ndarray' objects>
+   0.041    0.041      1847 ~:0 <built-in method numpy.zeros>
+   0.037    0.107         4 kernels.py:244 incident_loads
+   0.031    0.032        10 kernels.py:351 values
+   0.031    0.009       174 workspace.py:170 column_block
+   0.030    0.030     52140 ~:0 <built-in method builtins.abs>
+   0.026    0.075         4 dense.py:364 backward_errors_by_column
+   0.024    0.024        28 kernels.py:21 sinc_and_derivative
+   0.021    0.036         2 operators.py:3951 _build_linear_junction_constraints
+   0.021    0.032      1481 ~:0 <built-in method _io.open>
+   0.020    1.037         4 dense.py:167 _solve_lu
+   0.020    0.020       209 ~:0 <built-in method marshal.loads>
+   0.020    0.028       112 kernels.py:236 _add_load
+   0.019    0.030         1 regions.py:14 geometric_near_pair_count
+   0.017    1.062        46 operators.py:1019 _integrate_linear_touching_pairs_sk_batched
+   0.016    0.016     35687 ~:0 <built-in method numpy.asarray>
+   0.015    0.021      1513 _stride_tricks_impl.py:373 _broadcast_to
+   0.015    0.310      4899 fromnumeric.py:66 _wrapreduction
+   0.015    0.015         4 regions.py:543 dof_coordinates
+   0.014    0.021         4 operators.py:551 _single_layer_self_blocks_exact_many
+   0.014    0.014    104660 ~:0 <method 'get' of 'dict' objects>
+   0.014    0.014      6306 ~:0 <method 'dot' of 'numpy.ndarray' objects>
+   0.014    0.015        12 workspace.py:20 first_nonfinite

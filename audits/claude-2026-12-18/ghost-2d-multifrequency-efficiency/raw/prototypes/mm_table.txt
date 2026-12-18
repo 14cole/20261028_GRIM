@@ -1,0 +1,158 @@
+
+== bodies600  freqs=[6.0, 12.0, 18.0, 24.0]  (ppw=20)
+  band2  compressed    64.1s peak=388MiB dofs=[1598, 1598, 3154, 3154] be=['hmatrix'] cond=3.6e+04 8.1e+04 2.7e+05 3.9e+05
+         vs_fine=[5.3e-04 3.0e-03 1.0e-03 1.6e-03] vs_same_dense=[1.7e-12 4.1e-10 1.6e-10 1.8e-10] stages={'compressed_assembly': 35.66, 'hmatrix_assembly': 35.35, 'operators': 27.32, 'rhs_compression': 12.71, 'factorization': 7.85, 'linear_solve': 6.53}
+  band2  dense         35.4s peak=483MiB dofs=[1598, 1598, 3154, 3154] be=['cpu'] cond=3.6e+04 8.1e+04 2.7e+05 3.9e+05
+         vs_fine=[5.3e-04 3.0e-03 1.0e-03 1.6e-03] vs_same_dense=[None] stages={'operators': 14.53, 'rhs_compression': 8.23, 'factorization': 7.77, 'linear_solve': 7.28, 'rhs_solve': 3.03, 'condition_estimation': 1.17}
+  fine   dense        167.8s peak=1454MiB dofs=[6270, 6270, 6270, 6270] be=['cpu'] cond=1.4e+05 3.0e+05 5.2e+05 7.7e+05
+         vs_fine=[0.0e+00 0.0e+00 0.0e+00 0.0e+00] vs_same_dense=[None] stages={'factorization': 77.29, 'operators': 38.2, 'rhs_compression': 34.46, 'linear_solve': 34.41, 'rhs_solve': 15.81, 'condition_estimation': 6.93}
+  own    compressed    35.1s peak=388MiB dofs=[818, 1598, 2376, 3154] be=['compressed', 'hmatrix'] cond=1.9e+04 8.1e+04 2.0e+05 3.9e+05
+         vs_fine=[1.6e-03 3.0e-03 1.8e-03 1.6e-03] vs_same_dense=[9.7e-14 4.1e-10 9.7e-11 1.8e-10] stages={'compressed_assembly': 19.41, 'hmatrix_assembly': 18.1, 'operators': 14.45, 'rhs_compression': 7.07, 'factorization': 4.72, 'linear_solve': 3.9}
+  own    dense         19.0s peak=495MiB dofs=[818, 1598, 2376, 3154] be=['cpu'] cond=1.9e+04 8.1e+04 2.0e+05 3.9e+05
+         vs_fine=[1.6e-03 3.0e-03 1.8e-03 1.6e-03] vs_same_dense=[None] stages={'operators': 8.11, 'rhs_compression': 4.26, 'factorization': 3.9, 'linear_solve': 3.76, 'rhs_solve': 1.77, 'condition_estimation': 0.65}
+  top    compressed    85.5s peak=389MiB dofs=[3154, 3154, 3154, 3154] be=['hmatrix'] cond=7.1e+04 1.7e+05 2.7e+05 3.9e+05
+         vs_fine=[1.4e-04 8.1e-04 1.0e-03 1.6e-03] vs_same_dense=[1.3e-11 8.1e-11 1.6e-10 1.8e-10] stages={'compressed_assembly': 46.56, 'hmatrix_assembly': 46.18, 'operators': 34.35, 'rhs_compression': 16.0, 'factorization': 12.54, 'linear_solve': 8.06}
+  top    dense         44.1s peak=481MiB dofs=[3154, 3154, 3154, 3154] be=['cpu'] cond=7.1e+04 1.7e+05 2.7e+05 3.9e+05
+         vs_fine=[1.4e-04 8.1e-04 1.0e-03 1.6e-03] vs_same_dense=[None] stages={'operators': 15.48, 'factorization': 11.75, 'rhs_compression': 10.96, 'linear_solve': 9.44, 'rhs_solve': 4.37, 'condition_estimation': 1.57}
+
+== c_mag  freqs=[0.25, 0.5, 0.75, 1.0]  (ppw=None)
+  fixed  compressed   102.9s peak=388MiB dofs=[4236, 4217, 4198, 4182] be=['hmatrix'] cond=1.2e+05 7.4e+04 5.1e+04 4.2e+04
+         vs_fine=[None] vs_same_dense=[4.7e-11 2.3e-11 6.0e-11 2.1e-11] stages={'compressed_assembly': 77.38, 'hmatrix_assembly': 77.27, 'operators': 60.34, 'rhs_compression': 9.18, 'factorization': 8.31, 'condition_estimation': 5.23}
+  fixed  dense         89.5s peak=758MiB dofs=[4236, 4217, 4198, 4182] be=['cpu'] cond=1.2e+05 7.4e+04 5.1e+04 4.2e+04
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 36.44, 'factorization': 23.49, 'rhs_compression': 14.55, 'linear_solve': 14.52, 'rhs_solve': 6.73, 'condition_estimation': 1.6}
+
+== coatLarge  freqs=[7.5, 15.0, 22.5, 30.0]  (ppw=20)
+  band2  compressed    59.5s peak=459MiB dofs=[1912, 1912, 3784, 3784] be=['hmatrix'] cond=2.8e+04 8.9e+04 3.4e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[3.7e-11 7.8e-11 1.3e-09 7.6e-10] stages={'compressed_assembly': 36.32, 'hmatrix_assembly': 35.99, 'operators': 24.18, 'rhs_compression': 12.44, 'linear_solve': 8.98, 'factorization': 5.22}
+  band2  dense         41.0s peak=862MiB dofs=[1912, 1912, 3784, 3784] be=['cpu'] cond=2.8e+04 8.9e+04 3.4e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 15.31, 'rhs_compression': 11.65, 'linear_solve': 11.15, 'factorization': 9.34, 'rhs_solve': 5.17, 'condition_estimation': 1.05}
+  own    compressed    45.9s peak=458MiB dofs=[972, 1912, 2852, 3784] be=['compressed', 'hmatrix'] cond=1.5e+04 8.9e+04 2.6e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[3.1e-13 7.8e-11 1.1e-09 7.6e-10] stages={'compressed_assembly': 27.43, 'hmatrix_assembly': 25.58, 'operators': 18.45, 'rhs_compression': 9.9, 'linear_solve': 7.61, 'factorization': 4.06}
+  own    dense         29.6s peak=860MiB dofs=[972, 1912, 2852, 3784] be=['cpu'] cond=1.5e+04 8.9e+04 2.6e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 11.45, 'rhs_compression': 8.25, 'linear_solve': 7.56, 'factorization': 6.47, 'rhs_solve': 3.57, 'condition_estimation': 0.68}
+  top    compressed    79.5s peak=458MiB dofs=[3784, 3784, 3784, 3784] be=['hmatrix'] cond=5.6e+04 1.7e+05 3.4e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[4.8e-11 1.6e-10 1.3e-09 7.6e-10] stages={'compressed_assembly': 49.23, 'hmatrix_assembly': 48.8, 'operators': 32.35, 'rhs_compression': 15.13, 'linear_solve': 9.8, 'factorization': 7.14}
+  top    dense         63.9s peak=863MiB dofs=[3784, 3784, 3784, 3784] be=['cpu'] cond=5.6e+04 1.7e+05 3.4e+05 4.6e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 22.43, 'rhs_compression': 17.47, 'factorization': 17.04, 'linear_solve': 16.15, 'rhs_solve': 7.55, 'condition_estimation': 1.91}
+
+== csv  freqs=[0.8, 0.9, 1.0, 1.1, 1.2]  (ppw=400)
+  own    compressed    25.3s peak=242MiB dofs=[1560, 1752, 1936, 2128, 2312] be=['hmatrix'] cond=1.7e+04 1.8e+04 1.8e+04 2.1e+04 2.4e+04
+         vs_fine=[None] vs_same_dense=[4.5e-13 1.7e-12 8.1e-13 1.6e-12 8.4e-13] stages={'hmatrix_assembly': 15.27, 'operators': 12.6, 'rhs_compression': 3.63, 'factorization': 3.56, 'condition_estimation': 2.77, 'linear_solve': 1.19}
+  own    dense         17.9s peak=306MiB dofs=[1560, 1752, 1936, 2128, 2312] be=['cpu'] cond=1.7e+04 1.8e+04 1.8e+04 2.1e+04 2.4e+04
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 8.51, 'rhs_compression': 4.06, 'linear_solve': 3.14, 'factorization': 3.13, 'rhs_solve': 1.4, 'excitation': 0.34}
+  top    compressed    31.5s peak=242MiB dofs=[2312, 2312, 2312, 2312, 2312] be=['hmatrix'] cond=3.3e+04 2.8e+04 2.6e+04 2.5e+04 2.4e+04
+         vs_fine=[None] vs_same_dense=[1.1e-12 1.7e-12 1.6e-12 2.0e-12 8.4e-13] stages={'hmatrix_assembly': 19.0, 'operators': 15.31, 'factorization': 4.48, 'rhs_compression': 4.44, 'condition_estimation': 3.57, 'linear_solve': 1.45}
+  top    dense         25.0s peak=310MiB dofs=[2312, 2312, 2312, 2312, 2312] be=['cpu'] cond=3.3e+04 2.8e+04 2.6e+04 2.5e+04 2.4e+04
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 10.66, 'rhs_compression': 6.01, 'factorization': 5.26, 'linear_solve': 4.74, 'rhs_solve': 2.24, 'condition_estimation': 0.48}
+
+== egg_coat  freqs=[0.25, 0.5, 0.75, 1.0]  (ppw=20)
+  band2  compressed    96.4s peak=569MiB dofs=[3558, 3558, 5801, 5801] be=['hmatrix'] cond=1.3e+06 1.6e+06 2.3e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[4.3e-10 3.4e-10 8.3e-10 1.4e-09] stages={'compressed_assembly': 64.1, 'hmatrix_assembly': 63.51, 'operators': 42.1, 'rhs_compression': 16.21, 'factorization': 7.86, 'linear_solve': 7.55}
+  band2  dense        100.6s peak=1798MiB dofs=[3558, 3558, 5801, 5801] be=['cpu'] cond=1.3e+06 1.6e+06 2.3e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[None] stages={'factorization': 37.4, 'operators': 33.12, 'rhs_compression': 19.93, 'linear_solve': 18.78, 'rhs_solve': 8.58, 'condition_estimation': 2.39}
+  own    compressed   101.4s peak=567MiB dofs=[2400, 3558, 4391, 5801] be=['hmatrix'] cond=6.2e+05 1.6e+06 1.6e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[4.1e-10 3.4e-10 3.5e-10 1.4e-09] stages={'compressed_assembly': 68.53, 'hmatrix_assembly': 67.85, 'operators': 45.7, 'rhs_compression': 16.92, 'linear_solve': 8.29, 'factorization': 7.55}
+  own    dense         96.2s peak=1799MiB dofs=[2400, 3558, 4391, 5801] be=['cpu'] cond=6.2e+05 1.6e+06 1.6e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 35.06, 'factorization': 31.68, 'rhs_compression': 19.01, 'linear_solve': 17.67, 'rhs_solve': 7.91, 'condition_estimation': 1.99}
+  top    compressed   121.6s peak=572MiB dofs=[5801, 5801, 5801, 5801] be=['hmatrix'] cond=1.9e+06 2.2e+06 2.3e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[7.4e-10 1.1e-09 8.3e-10 1.4e-09] stages={'compressed_assembly': 81.15, 'hmatrix_assembly': 80.45, 'operators': 53.19, 'rhs_compression': 18.81, 'factorization': 10.17, 'linear_solve': 8.16}
+  top    dense        161.7s peak=1803MiB dofs=[5801, 5801, 5801, 5801] be=['cpu'] cond=1.9e+06 2.2e+06 2.3e+06 2.5e+06
+         vs_fine=[None] vs_same_dense=[None] stages={'factorization': 64.63, 'operators': 52.48, 'rhs_compression': 29.22, 'linear_solve': 29.18, 'rhs_solve': 13.52, 'condition_estimation': 4.13}
+
+== n5_cw_m25l  freqs=[0.25, 0.5, 0.75, 1.0]  (ppw=None)
+  fixed  compressed    47.7s peak=363MiB dofs=[3320, 3320, 3320, 3304] be=['hmatrix'] cond=1.6e+04 3.7e+04 8.9e+04 1.1e+05
+         vs_fine=[None] vs_same_dense=[1.1e-11 1.1e-11 1.8e-11 8.4e-11] stages={'compressed_assembly': 31.59, 'hmatrix_assembly': 31.24, 'operators': 22.27, 'rhs_compression': 5.55, 'factorization': 5.37, 'condition_estimation': 2.99}
+  fixed  dense         40.8s peak=519MiB dofs=[3320, 3320, 3320, 3304] be=['cpu'] cond=1.6e+04 3.7e+04 8.9e+04 1.1e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 14.24, 'factorization': 12.05, 'rhs_compression': 9.33, 'linear_solve': 7.38, 'rhs_solve': 3.37, 'condition_estimation': 1.2}
+
+== pec800  freqs=[20.0, 40.0, 60.0, 80.0]  (ppw=20)
+  band2  compressed    34.1s peak=253MiB dofs=[1084, 1084, 2152, 2152] be=['hmatrix'] cond=1.6e+02 2.3e+02 3.5e+02 4.3e+02
+         vs_fine=[4.4e-05 1.2e-04 4.4e-05 7.8e-05] vs_same_dense=[5.3e-14 1.1e-13 1.3e-13 2.1e-13] stages={'compressed_assembly': 22.35, 'hmatrix_assembly': 21.87, 'operators': 17.32, 'rhs_compression': 5.63, 'linear_solve': 5.27, 'factorization': 2.39}
+  band2  dense         27.0s peak=401MiB dofs=[1084, 1084, 2152, 2152] be=['cpu'] cond=1.6e+02 2.3e+02 3.5e+02 4.3e+02
+         vs_fine=[4.4e-05 1.2e-04 4.4e-05 7.8e-05] vs_same_dense=[None] stages={'operators': 12.26, 'rhs_compression': 7.93, 'linear_solve': 7.71, 'rhs_solve': 3.34, 'factorization': 2.86, 'excitation': 0.7}
+  fine   dense        104.4s peak=1118MiB dofs=[4296, 4296, 4296, 4296] be=['cpu'] cond=2.1e+02 2.8e+02 3.7e+02 4.6e+02
+         vs_fine=[0.0e+00 0.0e+00 0.0e+00 0.0e+00] vs_same_dense=[None] stages={'operators': 37.64, 'rhs_compression': 31.22, 'linear_solve': 31.18, 'factorization': 25.72, 'rhs_solve': 14.41, 'condition_estimation': 1.57}
+  own    compressed    27.7s peak=253MiB dofs=[552, 1084, 1620, 2152] be=['compressed', 'hmatrix'] cond=1.4e+02 2.3e+02 3.4e+02 4.3e+02
+         vs_fine=[1.6e-04 1.2e-04 9.6e-05 7.8e-05] vs_same_dense=[1.7e-15 1.1e-13 1.6e-13 2.1e-13] stages={'compressed_assembly': 18.02, 'hmatrix_assembly': 16.63, 'operators': 14.29, 'rhs_compression': 4.42, 'linear_solve': 4.16, 'factorization': 2.08}
+  own    dense         21.8s peak=399MiB dofs=[552, 1084, 1620, 2152] be=['cpu'] cond=1.4e+02 2.3e+02 3.4e+02 4.3e+02
+         vs_fine=[1.6e-04 1.2e-04 9.6e-05 7.8e-05] vs_same_dense=[None] stages={'operators': 9.67, 'rhs_compression': 6.69, 'linear_solve': 6.62, 'rhs_solve': 3.15, 'factorization': 2.12, 'excitation': 0.62}
+  top    compressed    45.3s peak=253MiB dofs=[2152, 2152, 2152, 2152] be=['hmatrix'] cond=1.8e+02 2.5e+02 3.5e+02 4.3e+02
+         vs_fine=[1.4e-05 2.5e-05 4.4e-05 7.8e-05] vs_same_dense=[1.1e-13 1.2e-13 1.3e-13 2.1e-13] stages={'compressed_assembly': 29.34, 'hmatrix_assembly': 28.8, 'operators': 22.58, 'rhs_compression': 7.87, 'linear_solve': 6.09, 'factorization': 3.41}
+  top    dense         44.3s peak=402MiB dofs=[2152, 2152, 2152, 2152] be=['cpu'] cond=1.8e+02 2.5e+02 3.5e+02 4.3e+02
+         vs_fine=[1.4e-05 2.5e-05 4.4e-05 7.8e-05] vs_same_dense=[None] stages={'operators': 20.36, 'rhs_compression': 12.77, 'linear_solve': 12.26, 'rhs_solve': 5.78, 'factorization': 5.21, 'excitation': 1.02}
+
+== rotated80  freqs=[6.4, 12.8, 19.2, 25.6]  (ppw=20)
+  band2  compressed    46.8s peak=410MiB dofs=[1698, 1698, 3358, 3358] be=['hmatrix'] cond=5.0e+04 1.0e+05 3.3e+05 4.9e+05
+         vs_fine=[6.6e-04 2.1e-03 1.1e-03 1.8e-03] vs_same_dense=[1.2e-11 1.5e-11 1.4e-10 1.1e-10] stages={'compressed_assembly': 30.15, 'hmatrix_assembly': 29.93, 'operators': 22.49, 'rhs_compression': 8.38, 'factorization': 4.35, 'linear_solve': 4.1}
+  band2  dense         29.4s peak=536MiB dofs=[1698, 1698, 3358, 3358] be=['cpu'] cond=5.0e+04 1.0e+05 3.3e+05 4.9e+05
+         vs_fine=[6.6e-04 2.1e-03 1.1e-03 1.8e-03] vs_same_dense=[None] stages={'operators': 12.21, 'rhs_compression': 6.81, 'factorization': 6.77, 'linear_solve': 5.89, 'rhs_solve': 2.73, 'condition_estimation': 0.61}
+  fine   dense        187.5s peak=1635MiB dofs=[6682, 6682, 6682, 6682] be=['cpu'] cond=2.0e+05 3.9e+05 6.4e+05 9.1e+05
+         vs_fine=[0.0e+00 0.0e+00 0.0e+00 0.0e+00] vs_same_dense=[None] stages={'factorization': 89.98, 'operators': 40.04, 'rhs_compression': 38.76, 'linear_solve': 33.43, 'rhs_solve': 14.74, 'condition_estimation': 6.48}
+  own    compressed    38.3s peak=410MiB dofs=[868, 1698, 2530, 3358] be=['compressed', 'hmatrix'] cond=2.6e+04 1.0e+05 2.5e+05 4.9e+05
+         vs_fine=[2.2e-03 2.1e-03 2.0e-03 1.8e-03] vs_same_dense=[1.6e-13 1.5e-11 1.2e-10 1.1e-10] stages={'compressed_assembly': 24.48, 'hmatrix_assembly': 22.53, 'operators': 17.65, 'rhs_compression': 7.23, 'linear_solve': 3.87, 'factorization': 3.49}
+  own    dense         21.9s peak=527MiB dofs=[868, 1698, 2530, 3358] be=['cpu'] cond=2.6e+04 1.0e+05 2.5e+05 4.9e+05
+         vs_fine=[2.2e-03 2.1e-03 2.0e-03 1.8e-03] vs_same_dense=[None] stages={'operators': 9.49, 'factorization': 4.94, 'rhs_compression': 4.82, 'linear_solve': 4.27, 'rhs_solve': 1.98, 'condition_estimation': 0.41}
+  top    compressed    62.3s peak=411MiB dofs=[3358, 3358, 3358, 3358] be=['hmatrix'] cond=9.8e+04 2.0e+05 3.3e+05 4.9e+05
+         vs_fine=[1.7e-04 5.6e-04 1.1e-03 1.8e-03] vs_same_dense=[3.2e-11 9.2e-11 1.4e-10 1.1e-10] stages={'compressed_assembly': 38.8, 'hmatrix_assembly': 38.47, 'operators': 27.87, 'rhs_compression': 11.36, 'factorization': 6.24, 'linear_solve': 5.32}
+  top    dense         44.2s peak=528MiB dofs=[3358, 3358, 3358, 3358] be=['cpu'] cond=9.8e+04 2.0e+05 3.3e+05 4.9e+05
+         vs_fine=[1.7e-04 5.6e-04 1.1e-03 1.8e-03] vs_same_dense=[None] stages={'operators': 16.35, 'factorization': 12.26, 'rhs_compression': 10.17, 'linear_solve': 8.53, 'rhs_solve': 3.93, 'condition_estimation': 1.08}
+
+== rt_g2e-5  freqs=[6.4, 12.8, 19.2, 25.6]  (ppw=20)
+  band2  compressed    53.4s peak=417MiB dofs=[1736, 1736, 3428, 3428] be=['hmatrix'] cond=4.8e+04 1.1e+05 3.4e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[5.4e-11 9.0e-11 3.6e-10 4.3e-10] stages={'compressed_assembly': 35.25, 'hmatrix_assembly': 35.01, 'operators': 27.08, 'rhs_compression': 9.01, 'factorization': 4.5, 'linear_solve': 4.48}
+  band2  dense         33.6s peak=554MiB dofs=[1736, 1736, 3428, 3428] be=['cpu'] cond=4.8e+04 1.1e+05 3.4e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 15.34, 'factorization': 7.85, 'rhs_compression': 6.64, 'linear_solve': 5.68, 'rhs_solve': 2.66, 'condition_estimation': 0.76}
+  own    compressed    40.9s peak=418MiB dofs=[886, 1736, 2580, 3428] be=['compressed', 'hmatrix'] cond=2.4e+04 1.1e+05 2.5e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[1.3e-13 9.0e-11 9.7e-11 4.3e-10] stages={'compressed_assembly': 26.6, 'hmatrix_assembly': 24.95, 'operators': 19.89, 'rhs_compression': 7.49, 'linear_solve': 4.12, 'factorization': 3.13}
+  own    dense         23.5s peak=544MiB dofs=[886, 1736, 2580, 3428] be=['cpu'] cond=2.4e+04 1.1e+05 2.5e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 11.01, 'rhs_compression': 4.96, 'factorization': 4.72, 'linear_solve': 4.37, 'rhs_solve': 2.03, 'condition_estimation': 0.59}
+  top    compressed    74.1s peak=418MiB dofs=[3428, 3428, 3428, 3428] be=['hmatrix'] cond=9.5e+04 2.1e+05 3.4e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[7.2e-11 1.6e-10 3.6e-10 4.3e-10] stages={'compressed_assembly': 49.6, 'hmatrix_assembly': 49.29, 'operators': 38.3, 'rhs_compression': 11.83, 'factorization': 5.99, 'linear_solve': 5.69}
+  top    dense         50.9s peak=546MiB dofs=[3428, 3428, 3428, 3428] be=['cpu'] cond=9.5e+04 2.1e+05 3.4e+05 5.0e+05
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 21.74, 'factorization': 12.97, 'rhs_compression': 10.46, 'linear_solve': 8.92, 'rhs_solve': 4.24, 'condition_estimation': 1.37}
+
+== rt_mag  freqs=[4.0, 8.0, 12.0, 16.0]  (ppw=20)
+  band2  compressed    57.7s peak=494MiB dofs=[2074, 2074, 4094, 4094] be=['hmatrix'] cond=6.5e+04 1.3e+05 4.8e+05 6.9e+05
+         vs_fine=[2.1e-04 9.2e-04 5.6e-04 4.7e-04] vs_same_dense=[3.9e-11 8.0e-11 1.9e-09 7.8e-10] stages={'compressed_assembly': 36.15, 'hmatrix_assembly': 35.86, 'operators': 26.3, 'rhs_compression': 10.45, 'factorization': 5.43, 'linear_solve': 4.98}
+  band2  dense         43.5s peak=712MiB dofs=[2074, 2074, 4094, 4094] be=['cpu'] cond=6.5e+04 1.3e+05 4.8e+05 6.9e+05
+         vs_fine=[2.1e-04 9.2e-04 5.6e-04 4.7e-04] vs_same_dense=[None] stages={'operators': 15.83, 'factorization': 12.72, 'rhs_compression': 9.92, 'linear_solve': 7.93, 'rhs_solve': 3.66, 'condition_estimation': 1.08}
+  fine   dense        304.6s peak=2335MiB dofs=[8136, 8136, 8136, 8136] be=['cpu'] cond=2.7e+05 5.6e+05 9.9e+05 1.4e+06
+         vs_fine=[0.0e+00 0.0e+00 0.0e+00 0.0e+00] vs_same_dense=[None] stages={'factorization': 164.9, 'operators': 57.05, 'rhs_compression': 56.01, 'linear_solve': 45.5, 'rhs_solve': 20.58, 'condition_estimation': 9.49}
+  own    compressed    50.5s peak=491MiB dofs=[1064, 2074, 3086, 4094] be=['hmatrix'] cond=3.2e+04 1.3e+05 3.5e+05 6.9e+05
+         vs_fine=[6.7e-04 9.2e-04 1.0e-03 4.7e-04] vs_same_dense=[1.2e-11 8.0e-11 6.7e-10 7.8e-10] stages={'compressed_assembly': 32.34, 'hmatrix_assembly': 32.09, 'operators': 24.08, 'rhs_compression': 8.8, 'linear_solve': 4.68, 'factorization': 4.5}
+  own    dense         32.3s peak=712MiB dofs=[1064, 2074, 3086, 4094] be=['cpu'] cond=3.2e+04 1.3e+05 3.5e+05 6.9e+05
+         vs_fine=[6.7e-04 9.2e-04 1.0e-03 4.7e-04] vs_same_dense=[None] stages={'operators': 12.54, 'factorization': 8.95, 'rhs_compression': 7.0, 'linear_solve': 5.59, 'rhs_solve': 2.55, 'condition_estimation': 0.83}
+  top    compressed    77.0s peak=492MiB dofs=[4094, 4094, 4094, 4094] be=['hmatrix'] cond=1.3e+05 2.7e+05 4.8e+05 6.9e+05
+         vs_fine=[5.4e-05 2.4e-04 5.6e-04 4.7e-04] vs_same_dense=[6.3e-11 5.0e-10 1.9e-09 7.8e-10] stages={'compressed_assembly': 45.76, 'hmatrix_assembly': 45.39, 'operators': 32.84, 'rhs_compression': 14.62, 'factorization': 7.73, 'linear_solve': 6.8}
+  top    dense         65.5s peak=713MiB dofs=[4094, 4094, 4094, 4094] be=['cpu'] cond=1.3e+05 2.7e+05 4.8e+05 6.9e+05
+         vs_fine=[5.4e-05 2.4e-04 5.6e-04 4.7e-04] vs_same_dense=[None] stages={'factorization': 21.82, 'operators': 20.77, 'rhs_compression': 15.39, 'linear_solve': 12.26, 'rhs_solve': 5.62, 'condition_estimation': 1.91}
+
+== sheet100  freqs=[1.25, 2.5, 3.75, 5.0]  (ppw=20)
+  band2  compressed    53.7s peak=320MiB dofs=[1964, 1964, 3740, 3740] be=['hmatrix'] cond=2.2e+04 2.1e+04 6.5e+04 3.4e+04
+         vs_fine=[5.9e-05 6.7e-05 1.2e-04 1.9e-04] vs_same_dense=[9.8e-12 1.8e-11 1.9e-11 9.6e-11] stages={'compressed_assembly': 40.57, 'hmatrix_assembly': 40.51, 'operators': 33.5, 'rhs_compression': 5.89, 'factorization': 3.27, 'linear_solve': 1.69}
+  band2  dense         43.9s peak=638MiB dofs=[1964, 1964, 3740, 3740] be=['cpu'] cond=2.2e+04 2.1e+04 6.5e+04 3.4e+04
+         vs_fine=[5.9e-05 6.7e-05 1.2e-04 1.9e-04] vs_same_dense=[None] stages={'operators': 19.83, 'factorization': 9.18, 'rhs_compression': 8.08, 'linear_solve': 6.45, 'rhs_solve': 2.99, 'condition_estimation': 0.72}
+  fine   dense        276.5s peak=1912MiB dofs=[7316, 7316, 7316, 7316] be=['cpu'] cond=1.3e+05 1.1e+05 2.0e+05 1.2e+05
+         vs_fine=[0.0e+00 0.0e+00 0.0e+00 0.0e+00] vs_same_dense=[None] stages={'factorization': 121.77, 'operators': 72.17, 'rhs_compression': 45.44, 'linear_solve': 36.82, 'rhs_solve': 16.52, 'condition_estimation': 6.38}
+  own    compressed    48.9s peak=319MiB dofs=[1068, 1964, 2847, 3740] be=['hmatrix'] cond=1.3e+04 2.1e+04 4.2e+04 3.4e+04
+         vs_fine=[2.2e-04 6.7e-05 3.1e-04 1.9e-04] vs_same_dense=[7.4e-13 1.8e-11 2.1e-11 9.6e-11] stages={'compressed_assembly': 37.28, 'hmatrix_assembly': 37.22, 'operators': 31.26, 'rhs_compression': 5.66, 'factorization': 2.73, 'linear_solve': 2.0}
+  own    dense         32.1s peak=623MiB dofs=[1068, 1964, 2847, 3740] be=['cpu'] cond=1.3e+04 2.1e+04 4.2e+04 3.4e+04
+         vs_fine=[2.2e-04 6.7e-05 3.1e-04 1.9e-04] vs_same_dense=[None] stages={'operators': 14.7, 'factorization': 6.62, 'rhs_compression': 5.72, 'linear_solve': 4.53, 'rhs_solve': 2.06, 'condition_estimation': 0.51}
+  top    compressed    73.5s peak=320MiB dofs=[3740, 3740, 3740, 3740] be=['hmatrix'] cond=4.9e+04 4.3e+04 6.5e+04 3.4e+04
+         vs_fine=[2.6e-05 2.9e-05 1.2e-04 1.9e-04] vs_same_dense=[8.0e-11 4.5e-11 1.9e-11 9.6e-11] stages={'compressed_assembly': 54.89, 'hmatrix_assembly': 54.81, 'operators': 45.31, 'rhs_compression': 8.21, 'factorization': 4.58, 'condition_estimation': 2.51}
+  top    dense         64.3s peak=623MiB dofs=[3740, 3740, 3740, 3740] be=['cpu'] cond=4.9e+04 4.3e+04 6.5e+04 3.4e+04
+         vs_fine=[2.6e-05 2.9e-05 1.2e-04 1.9e-04] vs_same_dense=[None] stages={'operators': 26.96, 'factorization': 15.41, 'rhs_compression': 11.53, 'linear_solve': 9.12, 'rhs_solve': 3.97, 'condition_estimation': 1.2}
+
+== tilted60  freqs=[3.75, 7.5, 11.25, 15.0]  (ppw=20)
+  band2  compressed    59.0s peak=293MiB dofs=[1453, 1453, 2797, 2797] be=['hmatrix'] cond=5.8e+03 4.2e+03 6.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[1.7e-11 7.9e-12 1.0e-11 8.8e-12] stages={'compressed_assembly': 45.87, 'hmatrix_assembly': 45.82, 'operators': 39.74, 'rhs_compression': 6.24, 'factorization': 3.79, 'linear_solve': 3.37}
+  band2  dense         40.4s peak=449MiB dofs=[1453, 1453, 2797, 2797] be=['cpu'] cond=5.8e+03 4.2e+03 6.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 23.9, 'rhs_compression': 8.17, 'linear_solve': 7.12, 'factorization': 4.14, 'rhs_solve': 3.28, 'excitation': 0.38}
+  own    compressed    47.2s peak=293MiB dofs=[781, 1453, 2125, 2797] be=['compressed', 'hmatrix'] cond=2.9e+03 4.2e+03 5.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[6.5e-14 7.9e-12 1.0e-11 8.8e-12] stages={'compressed_assembly': 36.82, 'hmatrix_assembly': 34.03, 'operators': 32.03, 'rhs_compression': 4.57, 'factorization': 3.34, 'compressed_coefficients': 2.6}
+  own    dense         31.1s peak=450MiB dofs=[781, 1453, 2125, 2797] be=['cpu'] cond=2.9e+03 4.2e+03 5.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 18.34, 'rhs_compression': 6.55, 'linear_solve': 5.72, 'factorization': 3.09, 'rhs_solve': 2.7, 'excitation': 0.3}
+  top    compressed    71.4s peak=293MiB dofs=[2797, 2797, 2797, 2797] be=['hmatrix'] cond=1.3e+04 8.5e+03 6.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[2.8e-11 8.2e-12 1.0e-11 8.8e-12] stages={'compressed_assembly': 53.47, 'hmatrix_assembly': 53.41, 'operators': 44.76, 'rhs_compression': 8.11, 'factorization': 5.41, 'linear_solve': 2.94}
+  top    dense         51.8s peak=456MiB dofs=[2797, 2797, 2797, 2797] be=['cpu'] cond=1.3e+04 8.5e+03 6.3e+03 6.1e+03
+         vs_fine=[None] vs_same_dense=[None] stages={'operators': 26.65, 'rhs_compression': 11.85, 'linear_solve': 10.27, 'factorization': 7.04, 'rhs_solve': 4.78, 'condition_estimation': 0.62}

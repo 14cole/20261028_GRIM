@@ -1,0 +1,489 @@
+{
+ "geo": "n5_cw_m25l.geo",
+ "freqs": [
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "kw": {
+  "save": "SCRATCH/out/npz/mm_n5_cw_m25l_fixed_compressed.npz",
+  "method": "compressed"
+ },
+ "angles": 361,
+ "options": {
+  "factorization": "compressed",
+  "basis_order": 1,
+  "mesh_strategy": "global",
+  "assembly_threads": 1,
+  "blas_threads": 1,
+  "angle_batch_size": 256,
+  "rhs_compression": "auto"
+ },
+ "frequency_execution": [
+  {
+   "mode": "sequential",
+   "computed_frequencies": 4,
+   "reused_frequencies": 0,
+   "persistent_solve_cache": false
+  }
+ ],
+ "warnings": [],
+ "error": null,
+ "seconds": 47.709083226000075,
+ "cpu_seconds": 47.493754171,
+ "child_cpu_seconds": 0.003935,
+ "peak_mib": 363.0078125,
+ "child_peak_mib": 68.2734375,
+ "per_frequency": {
+  "0.25": {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": 15811.638947026539,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.902387100005853,
+    "hmatrix_norms": 0.19198848899986842,
+    "hmatrix_validation": 0.04400731199984875,
+    "hmatrix_assembly": 8.061499118000029,
+    "compressed_assembly": 8.146972433999963,
+    "factorization": 1.2157192829999985,
+    "condition_estimation": 0.6920380739998109,
+    "excitation": 0.09841613800017512,
+    "linear_solve": 0.4023410260001583,
+    "rhs_compression": 1.3885793299991747,
+    "far_field": 0.020008176000828826
+   },
+   "stage_calls": {
+    "operators": 350,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "condition_estimation": 2,
+    "excitation": 4,
+    "linear_solve": 4,
+    "rhs_compression": 4,
+    "far_field": 16
+   },
+   "profile_wall": 12.12206101799984,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69467096,
+    69078664
+   ],
+   "coefficients": [
+    5797171,
+    5797171
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    48,
+    46
+   ],
+   "backward": [
+    3.4383861826800874e-14,
+    2.28141736435178e-14
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 12.14504056199985,
+   "rss_mib": 357.7578125
+  },
+  "0.5": {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": 36822.8038731797,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.446786159999647,
+    "hmatrix_norms": 0.24458082800038028,
+    "hmatrix_validation": 0.04845707799950105,
+    "hmatrix_assembly": 7.8771039850003035,
+    "compressed_assembly": 7.963165945999663,
+    "factorization": 1.3629043589999128,
+    "condition_estimation": 0.7846107269997447,
+    "excitation": 0.0912147880003431,
+    "linear_solve": 0.4441213800000696,
+    "rhs_compression": 1.3803635879999092,
+    "far_field": 0.020762016999924526
+   },
+   "stage_calls": {
+    "operators": 359,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "condition_estimation": 2,
+    "excitation": 4,
+    "linear_solve": 4,
+    "rhs_compression": 4,
+    "far_field": 16
+   },
+   "profile_wall": 11.979244103000383,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69765912,
+    69513592
+   ],
+   "coefficients": [
+    5856144,
+    5856144
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    48,
+    47
+   ],
+   "backward": [
+    2.830952963925964e-14,
+    8.282428818316008e-14
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 11.984478640000361,
+   "rss_mib": 362.90234375
+  },
+  "0.75": {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": 88953.62803529749,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.621907416997601,
+    "hmatrix_norms": 0.22872546200005672,
+    "hmatrix_validation": 0.0469868889999816,
+    "hmatrix_assembly": 7.941697985999781,
+    "compressed_assembly": 8.031691577999936,
+    "factorization": 1.3864613460004875,
+    "condition_estimation": 0.6786876540004414,
+    "excitation": 0.09087204900060897,
+    "linear_solve": 0.4224018189997878,
+    "rhs_compression": 1.3448521029999938,
+    "far_field": 0.01920787799917889
+   },
+   "stage_calls": {
+    "operators": 365,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "condition_estimation": 2,
+    "excitation": 4,
+    "linear_solve": 4,
+    "rhs_compression": 4,
+    "far_field": 16
+   },
+   "profile_wall": 11.911383623999882,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69951848,
+    69822392
+   ],
+   "coefficients": [
+    5835737,
+    5835737
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    49,
+    47
+   ],
+   "backward": [
+    2.0157219042577573e-14,
+    2.0502385532908703e-14
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 11.916443286999765,
+   "rss_mib": 363.0078125
+  },
+  "1.0": {
+   "dofs": 3304,
+   "backend": "cpu_hmatrix",
+   "condition": 107475.7194432171,
+   "gate": true,
+   "panels": 1652,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.300246618000983,
+    "hmatrix_norms": 0.24262946499993632,
+    "hmatrix_validation": 0.05148960699989402,
+    "hmatrix_assembly": 7.362492148000001,
+    "compressed_assembly": 7.44593570699999,
+    "factorization": 1.4031131060000916,
+    "condition_estimation": 0.8362694090001241,
+    "excitation": 0.09867437699995207,
+    "linear_solve": 0.5225359900000512,
+    "rhs_compression": 1.4345510969997122,
+    "far_field": 0.018870948999847315
+   },
+   "stage_calls": {
+    "operators": 334,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "condition_estimation": 2,
+    "excitation": 4,
+    "linear_solve": 4,
+    "rhs_compression": 4,
+    "far_field": 16
+   },
+   "profile_wall": 11.64262804100008,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    71434600,
+    71355304
+   ],
+   "coefficients": [
+    5763020,
+    5763020
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    49,
+    49
+   ],
+   "backward": [
+    3.543622418256781e-14,
+    3.878379448389573e-14
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 11.6477370409998,
+   "rss_mib": 363.0078125
+  }
+ },
+ "merged": [
+  {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": 107475.7194432171,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "hmatrix_norms": 0.9079242440002417,
+    "compressed_assembly": 31.58776566499955,
+    "rhs_compression": 5.54834611799879,
+    "linear_solve": 1.791400215000067,
+    "excitation": 0.37917735200107927,
+    "factorization": 5.3681980940004905,
+    "hmatrix_validation": 0.19094088599922543,
+    "operators": 22.271327295004085,
+    "hmatrix_assembly": 31.242793237000114,
+    "far_field": 0.07884901999977956,
+    "condition_estimation": 2.991605864000121
+   },
+   "stage_calls": {
+    "hmatrix_norms": 8,
+    "compressed_assembly": 8,
+    "rhs_compression": 16,
+    "linear_solve": 16,
+    "excitation": 16,
+    "factorization": 8,
+    "hmatrix_validation": 16,
+    "operators": 1408,
+    "hmatrix_assembly": 4,
+    "far_field": 64,
+    "condition_estimation": 8
+   },
+   "profile_wall": 47.69012574499993,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69467096,
+    69078664,
+    69765912,
+    69513592,
+    69951848,
+    69822392,
+    71434600,
+    71355304
+   ],
+   "coefficients": [
+    5797171,
+    5797171,
+    5856144,
+    5856144,
+    5835737,
+    5835737,
+    5763020,
+    5763020
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix",
+    "hmatrix",
+    "hmatrix",
+    "hmatrix",
+    "hmatrix",
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    48,
+    46,
+    48,
+    47,
+    49,
+    47,
+    49,
+    49
+   ],
+   "backward": [
+    3.4383861826800874e-14,
+    2.28141736435178e-14,
+    2.830952963925964e-14,
+    8.282428818316008e-14,
+    2.0157219042577573e-14,
+    2.0502385532908703e-14,
+    3.543622418256781e-14,
+    3.878379448389573e-14
+   ],
+   "inverse_bytes": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ]
+  }
+ ],
+ "solver_calls": [
+  [
+   [
+    0.25
+   ],
+   12.12610499199991
+  ],
+  [
+   [
+    0.5
+   ],
+   11.981956761999754
+  ],
+  [
+   [
+    0.75
+   ],
+   11.914011670000036
+  ],
+  [
+   [
+    1.0
+   ],
+   11.64527372800012
+  ]
+ ],
+ "injected": [],
+ "completed_frequencies": [
+  0.25,
+  0.5,
+  0.75,
+  1.0
+ ],
+ "solves": 16,
+ "solve_classes": [
+  [
+   0.25,
+   "HMatrixFactor"
+  ],
+  [
+   0.5,
+   "HMatrixFactor"
+  ],
+  [
+   0.75,
+   "HMatrixFactor"
+  ],
+  [
+   1.0,
+   "HMatrixFactor"
+  ]
+ ],
+ "saved": [
+  4,
+  361,
+  2,
+  0
+ ]
+}

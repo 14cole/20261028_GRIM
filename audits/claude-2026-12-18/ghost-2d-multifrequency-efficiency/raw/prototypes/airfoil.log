@@ -1,0 +1,5 @@
+2.0 dofs 11452 cpu_hmatrix 54.1s {'tree': 0.044, 'partition': 0.011, 'cross': 26.085} far-blocks 91 partition calls 3 sampled entries 2.12e+07, with known rank 7.84e+06 (37%)
+3.8 dofs 11452 cpu_hmatrix 47.9s {'tree': 0.041, 'partition': 0.011, 'cross': 20.193} far-blocks 74 partition calls 3 sampled entries 1.85e+07, with known rank 6.23e+06 (34%)
+4.0 dofs 11452 cpu_hmatrix 47.1s {'tree': 0.039, 'partition': 0.01, 'cross': 19.863} far-blocks 74 partition calls 3 sampled entries 1.88e+07, with known rank 6.17e+06 (33%)
+{"pair": [2.0, 3.8], "same_block_list": false, "same_partition_signature": true}
+{"pair": [2.0, 4.0], "same_block_list": false, "same_partition_signature": true}

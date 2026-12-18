@@ -1,0 +1,14 @@
+size_rotated80 W/tools/GHOST SCRATCH/geo/rotated80.geo 1.6 meters OUT nang=3 ppw=20 cond=0
+size_tilted60 W/tools/GHOST SCRATCH/geo/tilted60.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_bodies600 W/tools/GHOST SCRATCH/geo/bodies600.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_pec800 W/tools/GHOST SCRATCH/geo/pec800.geo 2 meters OUT nang=3 ppw=20 cond=0
+size_egg_coat W/tools/GHOST SCRATCH/geo/egg_coat.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_rt_mag W/tools/GHOST SCRATCH/geo/rt_mag.geo 1.6 meters OUT nang=3 ppw=20 cond=0
+size_c_lossy W/tools/GHOST SCRATCH/geo/c_lossy.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_d_nested W/tools/GHOST SCRATCH/geo/d_nested.geo 10 meters OUT nang=3 ppw=20 cond=0
+size_n5_cw_m25l W/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_sheet100 W/tools/GHOST SCRATCH/geo/sheet100.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_rt_g2e-5 W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 1.6 meters OUT nang=3 ppw=20 cond=0
+size_coatLarge W/tools/GHOST SCRATCH/geo/coatLarge.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_d_unequal W/tools/GHOST SCRATCH/geo/d_unequal.geo 1 meters OUT nang=3 ppw=20 cond=0
+size_c_mag W/tools/GHOST SCRATCH/geo/c_mag.geo 1 meters OUT nang=3 ppw=20 cond=0

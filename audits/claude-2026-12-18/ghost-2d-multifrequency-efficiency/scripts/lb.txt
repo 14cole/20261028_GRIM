@@ -1,0 +1,20 @@
+g_rotated80_own_t1 1 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=own save=SCRATCH/out/npzb/g_rotated80_own_t1.npz
+g_rotated80_own_t4 4 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=own save=SCRATCH/out/npzb/g_rotated80_own_t4.npz
+g_rotated80_top_t1 1 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=top save=SCRATCH/out/npzb/g_rotated80_top_t1.npz
+g_rotated80_top_t4 4 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=top save=SCRATCH/out/npzb/g_rotated80_top_t4.npz
+g_rotated80_band2_t1 1 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=band:2 save=SCRATCH/out/npzb/g_rotated80_band2_t1.npz
+g_rotated80_band2_t4 4 W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT ppw=20 mesh=band:2 save=SCRATCH/out/npzb/g_rotated80_band2_t4.npz
+g_egg_coat_own_t1 1 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=own save=SCRATCH/out/npzb/g_egg_coat_own_t1.npz
+g_egg_coat_own_t4 4 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=own save=SCRATCH/out/npzb/g_egg_coat_own_t4.npz
+g_egg_coat_top_t1 1 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=top save=SCRATCH/out/npzb/g_egg_coat_top_t1.npz
+g_egg_coat_top_t4 4 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=top save=SCRATCH/out/npzb/g_egg_coat_top_t4.npz
+g_egg_coat_band2_t1 1 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=band:2 save=SCRATCH/out/npzb/g_egg_coat_band2_t1.npz
+g_egg_coat_band2_t4 4 W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT ppw=20 mesh=band:2 save=SCRATCH/out/npzb/g_egg_coat_band2_t4.npz
+af_own_t4 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT save=SCRATCH/out/npzb/af_own_t4.npz
+af_own_t1 1 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT save=SCRATCH/out/npzb/af_own_t1.npz
+af_own_t4_wauto 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT workers=auto save=SCRATCH/out/npzb/af_own_t4_wauto.npz
+af_dense14_t4 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:4:4 inches OUT method=dense save=SCRATCH/out/npzb/af_dense14_t4.npz
+af_own_t1_w4 1 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT workers=4 save=SCRATCH/out/npzb/af_own_t1_w4.npz
+af_own_t4_w4 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT workers=4 save=SCRATCH/out/npzb/af_own_t4_w4.npz
+af_band3_t4 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT mesh=band:3 save=SCRATCH/out/npzb/af_band3_t4.npz
+af_top_t4 4 W/tools/GHOST SCRATCH/geo/airfoil.geo 1:10:10 inches OUT mesh=top save=SCRATCH/out/npzb/af_top_t4.npz

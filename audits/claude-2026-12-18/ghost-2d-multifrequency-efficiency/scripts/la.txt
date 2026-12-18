@@ -1,0 +1,88 @@
+rec_fresh_clean W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_clean.npz budget=0.7 nang=37 cond=0
+rec_direct_clean W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_direct_clean.npz budget=0.7 nang=37 cond=0 path=direct
+rec_fresh_f1 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_f1.npz budget=0.7 nang=37 cond=0 fail=1:1
+rec_direct_f1 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_direct_f1.npz budget=0.7 nang=37 cond=0 path=direct fail=1:1
+rec_fresh_f1.1 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_f1.1.npz budget=0.7 nang=37 cond=0 fail=1.1:1
+rec_direct_f1.1 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_direct_f1.1.npz budget=0.7 nang=37 cond=0 path=direct fail=1.1:1
+rec_fresh_f1.2 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_f1.2.npz budget=0.7 nang=37 cond=0 fail=1.2:1
+rec_direct_f1.2 W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_direct_f1.2.npz budget=0.7 nang=37 cond=0 path=direct fail=1.2:1
+rec_fresh_final W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_final.npz budget=0.7 nang=37 cond=0 fail=1.1:all
+rec_fresh_final_recov W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_final_recov.npz budget=0.7 nang=37 cond=0 fail=1.1:all recovery=SCRATCH/out/recdir
+rec_direct_final W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_direct_final.npz budget=0.7 nang=37 cond=0 path=direct fail=1.1:all
+rec_fresh_mem W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_mem.npz budget=0.7 nang=37 cond=0 fail=1.1:1:mem
+rec_fresh_integ W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_integ.npz budget=0.7 nang=37 cond=0 fail=1.1:1:integ
+rec_fresh_rej W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_rej.npz budget=0.7 nang=37 cond=0 fail=1.1:1:rej
+rec_fresh_clean_recov W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT save=SCRATCH/out/npz/rec_fresh_clean_recov.npz budget=0.7 nang=37 cond=0 recovery=SCRATCH/out/recdir
+mm_rotated80_own_dense W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_own_dense.npz ppw=20 mesh=own method=dense
+mm_rotated80_own_compressed W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_rotated80_top_dense W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_top_dense.npz ppw=20 mesh=top method=dense
+mm_rotated80_top_compressed W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_rotated80_band2_dense W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_rotated80_band2_compressed W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_tilted60_own_dense W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_own_dense.npz ppw=20 mesh=own method=dense
+mm_tilted60_own_compressed W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_tilted60_top_dense W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_top_dense.npz ppw=20 mesh=top method=dense
+mm_tilted60_top_compressed W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_tilted60_band2_dense W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_tilted60_band2_compressed W/tools/GHOST SCRATCH/geo/tilted60.geo 3.75,7.5,11.25,15 meters OUT save=SCRATCH/out/npz/mm_tilted60_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_bodies600_own_dense W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_own_dense.npz ppw=20 mesh=own method=dense
+mm_bodies600_own_compressed W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_bodies600_top_dense W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_top_dense.npz ppw=20 mesh=top method=dense
+mm_bodies600_top_compressed W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_bodies600_band2_dense W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_bodies600_band2_compressed W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_pec800_own_dense W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_own_dense.npz ppw=20 mesh=own method=dense
+mm_pec800_own_compressed W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_pec800_top_dense W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_top_dense.npz ppw=20 mesh=top method=dense
+mm_pec800_top_compressed W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_pec800_band2_dense W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_pec800_band2_compressed W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_egg_coat_own_dense W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_own_dense.npz ppw=20 mesh=own method=dense
+mm_egg_coat_own_compressed W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_egg_coat_top_dense W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_top_dense.npz ppw=20 mesh=top method=dense
+mm_egg_coat_top_compressed W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_egg_coat_band2_dense W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_egg_coat_band2_compressed W/tools/GHOST SCRATCH/geo/egg_coat.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_egg_coat_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_rt_mag_own_dense W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_own_dense.npz ppw=20 mesh=own method=dense
+mm_rt_mag_own_compressed W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_rt_mag_top_dense W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_top_dense.npz ppw=20 mesh=top method=dense
+mm_rt_mag_top_compressed W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_rt_mag_band2_dense W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_rt_mag_band2_compressed W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_sheet100_own_dense W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_own_dense.npz ppw=20 mesh=own method=dense
+mm_sheet100_own_compressed W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_sheet100_top_dense W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_top_dense.npz ppw=20 mesh=top method=dense
+mm_sheet100_top_compressed W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_sheet100_band2_dense W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_sheet100_band2_compressed W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_rt_g2e-5_own_dense W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_own_dense.npz ppw=20 mesh=own method=dense
+mm_rt_g2e-5_own_compressed W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_rt_g2e-5_top_dense W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_top_dense.npz ppw=20 mesh=top method=dense
+mm_rt_g2e-5_top_compressed W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_rt_g2e-5_band2_dense W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_rt_g2e-5_band2_compressed W/tools/GHOST SCRATCH/geo/rt_g2e-5.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rt_g2e-5_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_coatLarge_own_dense W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_own_dense.npz ppw=20 mesh=own method=dense
+mm_coatLarge_own_compressed W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_own_compressed.npz ppw=20 mesh=own method=compressed
+mm_coatLarge_top_dense W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_top_dense.npz ppw=20 mesh=top method=dense
+mm_coatLarge_top_compressed W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_top_compressed.npz ppw=20 mesh=top method=compressed
+mm_coatLarge_band2_dense W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_band2_dense.npz ppw=20 mesh=band:2 method=dense
+mm_coatLarge_band2_compressed W/tools/GHOST SCRATCH/geo/coatLarge.geo 7.5,15,22.5,30 meters OUT save=SCRATCH/out/npz/mm_coatLarge_band2_compressed.npz ppw=20 mesh=band:2 method=compressed
+mm_rotated80_fine_dense W/tools/GHOST SCRATCH/geo/rotated80.geo 6.4,12.8,19.2,25.6 meters OUT save=SCRATCH/out/npz/mm_rotated80_fine_dense.npz ppw=40 mesh=top method=dense
+mm_pec800_fine_dense W/tools/GHOST SCRATCH/geo/pec800.geo 20,40,60,80 meters OUT save=SCRATCH/out/npz/mm_pec800_fine_dense.npz ppw=40 mesh=top method=dense
+mm_rt_mag_fine_dense W/tools/GHOST SCRATCH/geo/rt_mag.geo 4,8,12,16 meters OUT save=SCRATCH/out/npz/mm_rt_mag_fine_dense.npz ppw=40 mesh=top method=dense
+mm_sheet100_fine_dense W/tools/GHOST SCRATCH/geo/sheet100.geo 1.25,2.5,3.75,5 meters OUT save=SCRATCH/out/npz/mm_sheet100_fine_dense.npz ppw=40 mesh=top method=dense
+mm_bodies600_fine_dense W/tools/GHOST SCRATCH/geo/bodies600.geo 6,12,18,24 meters OUT save=SCRATCH/out/npz/mm_bodies600_fine_dense.npz ppw=40 mesh=top method=dense
+mm_c_mag_fixed_dense W/tools/GHOST SCRATCH/geo/c_mag.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_c_mag_fixed_dense.npz method=dense
+mm_c_mag_fixed_compressed W/tools/GHOST SCRATCH/geo/c_mag.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_c_mag_fixed_compressed.npz method=compressed
+mm_n5_cw_m25l_fixed_dense W/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_n5_cw_m25l_fixed_dense.npz method=dense
+mm_n5_cw_m25l_fixed_compressed W/tools/GHOST SCRATCH/geo/n5_cw_m25l.geo 0.25,0.5,0.75,1 meters OUT save=SCRATCH/out/npz/mm_n5_cw_m25l_fixed_compressed.npz method=compressed
+mm_csv_own_dense W/tools/GHOST W/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo 0.8,0.9,1,1.1,1.2 meters OUT save=SCRATCH/out/npz/mm_csv_own_dense.npz ppw=400 mesh=own method=dense
+mm_csv_own_compressed W/tools/GHOST W/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo 0.8,0.9,1,1.1,1.2 meters OUT save=SCRATCH/out/npz/mm_csv_own_compressed.npz ppw=400 mesh=own method=compressed
+mm_csv_top_dense W/tools/GHOST W/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo 0.8,0.9,1,1.1,1.2 meters OUT save=SCRATCH/out/npz/mm_csv_top_dense.npz ppw=400 mesh=top method=dense
+mm_csv_top_compressed W/tools/GHOST W/tools/GHOST/ghost_backend/geometry/geometries/material_examples/type3_csv_dielectric.geo 0.8,0.9,1,1.1,1.2 meters OUT save=SCRATCH/out/npz/mm_csv_top_compressed.npz ppw=400 mesh=top method=compressed
+fine_d_unequal W/tools/GHOST SCRATCH/geo/d_unequal.geo 0.5:1.5:101 meters OUT save=SCRATCH/out/npz/fine_d_unequal.npz method=dense nang=37 cond=0
+fine_rotated80 W/tools/GHOST SCRATCH/geo/rotated80.geo 12.8:25.6:65 meters OUT save=SCRATCH/out/npz/fine_rotated80.npz ppw=20 mesh=top method=dense nang=37 cond=0
+fine_pec800 W/tools/GHOST SCRATCH/geo/pec800.geo 40:80:65 meters OUT save=SCRATCH/out/npz/fine_pec800.npz ppw=20 mesh=top method=dense nang=37 cond=0
+fine_airfoil W/tools/GHOST SCRATCH/geo/airfoil.geo 1:2:41 inches OUT save=SCRATCH/out/npz/fine_airfoil.npz mesh=top method=dense nang=37 cond=0
+low_cc400_dense W/tools/GHOST SCRATCH/geo/cc400_768.geo 1,0.3,0.1,0.03,0.01,0.003,0.001 meters OUT save=SCRATCH/out/npz/low_cc400_dense.npz method=dense
+low_cc400_compressed W/tools/GHOST SCRATCH/geo/cc400_768.geo 1,0.3,0.1,0.03,0.01,0.003,0.001 meters OUT save=SCRATCH/out/npz/low_cc400_compressed.npz method=compressed

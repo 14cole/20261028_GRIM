@@ -1,0 +1,285 @@
+{
+ "geo": "d_unequal.geo",
+ "f0": 1.0,
+ "extent_m": 0.20591260281974,
+ "k0_extent": 4.3156090357686585,
+ "extent_wavelengths": 0.6868505104946302,
+ "kw": {
+  "f0": "1"
+ },
+ "unknowns": 2488,
+ "solve_seconds_product": 4.826616703000127,
+ "lu_seconds": 0.6188563130001512,
+ "lu_solve_seconds_all_rhs": 0.017496594000022014,
+ "rhs_columns": 9,
+ "matvec_seconds_all_rhs": 0.024092122000183736,
+ "lu_reuse": [
+  {
+   "step": 0.001,
+   "delta_k_extent": 0.004315609035768659,
+   "stationary": {
+    "iterations": 7,
+    "converged": true,
+    "first": 0.005073287721350863,
+    "last": 9.041057576589627e-14,
+    "error_vs_direct": 1.5428529554217366e-13
+   },
+   "gmres": [
+    {
+     "iterations": 6,
+     "info": 0,
+     "error": 2.8061561071779838e-14
+    },
+    {
+     "iterations": 6,
+     "info": 0,
+     "error": 6.910364679427776e-14
+    },
+    {
+     "iterations": 6,
+     "info": 0,
+     "error": 3.6502905896640544e-14
+    },
+    {
+     "iterations": 6,
+     "info": 0,
+     "error": 3.283761475899787e-14
+    }
+   ],
+   "gmres_seconds_per_rhs": 0.17608092925001984,
+   "norm_I_minus_M_A_fro": 0.5401809263938635,
+   "spectral_radius": 0.031141503697067016
+  },
+  {
+   "step": 0.003,
+   "delta_k_extent": 0.012946827107305976,
+   "stationary": {
+    "iterations": 10,
+    "converged": true,
+    "first": 0.015156029787928054,
+    "last": 4.430018472110046e-13,
+    "error_vs_direct": 7.856100342116658e-13
+   },
+   "gmres": [
+    {
+     "iterations": 8,
+     "info": 0,
+     "error": 5.238680575628154e-14
+    },
+    {
+     "iterations": 8,
+     "info": 0,
+     "error": 6.149833340407102e-14
+    },
+    {
+     "iterations": 8,
+     "info": 0,
+     "error": 6.598191840029889e-14
+    },
+    {
+     "iterations": 8,
+     "info": 0,
+     "error": 5.91872793482221e-14
+    }
+   ],
+   "gmres_seconds_per_rhs": 0.21566558674999214,
+   "norm_I_minus_M_A_fro": 1.6186860928827362,
+   "spectral_radius": 0.09282538789398291
+  },
+  {
+   "step": 0.01,
+   "delta_k_extent": 0.04315609035768658,
+   "stationary": {
+    "iterations": 21,
+    "converged": true,
+    "first": 0.049769153178036034,
+    "last": 3.7974551129278524e-13,
+    "error_vs_direct": 8.10396537893705e-13
+   },
+   "gmres": [
+    {
+     "iterations": 11,
+     "info": 0,
+     "error": 4.605545089414108e-14
+    },
+    {
+     "iterations": 11,
+     "info": 0,
+     "error": 3.754559346603785e-14
+    },
+    {
+     "iterations": 11,
+     "info": 0,
+     "error": 2.591329277077003e-14
+    },
+    {
+     "iterations": 12,
+     "info": 0,
+     "error": 2.1698455229975524e-14
+    }
+   ],
+   "gmres_seconds_per_rhs": 0.2887894427499873,
+   "norm_I_minus_M_A_fro": 5.374042988563191,
+   "spectral_radius": 0.3024344005345129
+  },
+  {
+   "step": 0.03,
+   "delta_k_extent": 0.12946827107305975,
+   "stationary": {
+    "iterations": 60,
+    "converged": false,
+    "first": 0.1427176541804024,
+    "last": 5.107312856322884e-06,
+    "error_vs_direct": null
+   },
+   "gmres": [
+    {
+     "iterations": 17,
+     "info": 0,
+     "error": 5.3947838227822567e-14
+    },
+    {
+     "iterations": 18,
+     "info": 0,
+     "error": 4.6948972893054954e-14
+    },
+    {
+     "iterations": 18,
+     "info": 0,
+     "error": 6.493675006692954e-14
+    },
+    {
+     "iterations": 18,
+     "info": 0,
+     "error": 4.740941788585223e-14
+    }
+   ],
+   "gmres_seconds_per_rhs": 0.471045450250017,
+   "norm_I_minus_M_A_fro": 15.93931358720382,
+   "spectral_radius": 0.8477111703883397
+  },
+  {
+   "step": 0.1,
+   "delta_k_extent": 0.4315609035768659,
+   "stationary": {
+    "iterations": 5,
+    "converged": false,
+    "first": 0.39846815676265385,
+    "last": 11.097073249839102,
+    "error_vs_direct": null
+   },
+   "gmres": [
+    {
+     "iterations": 29,
+     "info": 0,
+     "error": 6.614480941267354e-14
+    },
+    {
+     "iterations": 30,
+     "info": 0,
+     "error": 7.800064599041071e-14
+    },
+    {
+     "iterations": 30,
+     "info": 0,
+     "error": 5.0752675872916234e-14
+    },
+    {
+     "iterations": 30,
+     "info": 0,
+     "error": 5.789075995533041e-14
+    }
+   ],
+   "gmres_seconds_per_rhs": 0.6364393675000315,
+   "norm_I_minus_M_A_fro": 51.0781882021478,
+   "spectral_radius": 2.1541053626971016
+  }
+ ],
+ "matrix_interpolation": [
+  {
+   "band": 0.02,
+   "nodes": 3,
+   "band_k_extent": 0.08631218071537317,
+   "matrix": 2.3283035082246889e-07,
+   "solution": 9.01754851429674e-05
+  },
+  {
+   "band": 0.02,
+   "nodes": 5,
+   "band_k_extent": 0.08631218071537317,
+   "matrix": 4.777544089727453e-10,
+   "solution": 1.3940127175007324e-08
+  },
+  {
+   "band": 0.02,
+   "nodes": 7,
+   "band_k_extent": 0.08631218071537317,
+   "matrix": 1.7910253401160466e-10,
+   "solution": 2.2175444222844843e-09
+  },
+  {
+   "band": 0.05,
+   "nodes": 3,
+   "band_k_extent": 0.21578045178843294,
+   "matrix": 3.482205418345732e-06,
+   "solution": 0.004576786942660162
+  },
+  {
+   "band": 0.05,
+   "nodes": 5,
+   "band_k_extent": 0.21578045178843294,
+   "matrix": 3.3177418906549527e-10,
+   "solution": 2.5358672244591717e-06
+  },
+  {
+   "band": 0.05,
+   "nodes": 7,
+   "band_k_extent": 0.21578045178843294,
+   "matrix": 3.778514895446681e-10,
+   "solution": 1.4397349234834356e-08
+  },
+  {
+   "band": 0.1,
+   "nodes": 3,
+   "band_k_extent": 0.4315609035768659,
+   "matrix": 2.5947839225371604e-05,
+   "solution": 0.016756314115082507
+  },
+  {
+   "band": 0.1,
+   "nodes": 5,
+   "band_k_extent": 0.4315609035768659,
+   "matrix": 7.210293469699082e-09,
+   "solution": 1.7847345153954395e-05
+  },
+  {
+   "band": 0.1,
+   "nodes": 7,
+   "band_k_extent": 0.4315609035768659,
+   "matrix": 1.1757592535840463e-10,
+   "solution": 1.6526497796000746e-07
+  },
+  {
+   "band": 0.2,
+   "nodes": 3,
+   "band_k_extent": 0.8631218071537318,
+   "matrix": 0.00018136264889170606,
+   "solution": 0.17916877696008515
+  },
+  {
+   "band": 0.2,
+   "nodes": 5,
+   "band_k_extent": 0.8631218071537318,
+   "matrix": 1.752130860886739e-07,
+   "solution": 0.0005953673003628792
+  },
+  {
+   "band": 0.2,
+   "nodes": 7,
+   "band_k_extent": 0.8631218071537318,
+   "matrix": 9.073980826869274e-10,
+   "solution": 3.9817849912989476e-05
+  }
+ ],
+ "assemblies": null
+}

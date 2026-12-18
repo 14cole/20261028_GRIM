@@ -1,0 +1,4 @@
+fine2_pec800 W/tools/GHOST SCRATCH/geo/pec800.geo 40:46.6:101 meters OUT save=SCRATCH/out/npz/fine2_pec800.npz ppw=20 mesh=top method=dense nang=37 cond=0
+fine2_rotated80 W/tools/GHOST SCRATCH/geo/rotated80.geo 12.8:16:101 meters OUT save=SCRATCH/out/npz/fine2_rotated80.npz ppw=20 mesh=top method=dense nang=37 cond=0
+fine2_rt_mag W/tools/GHOST SCRATCH/geo/rt_mag.geo 8:10:101 meters OUT save=SCRATCH/out/npz/fine2_rt_mag.npz ppw=20 mesh=top method=dense nang=37 cond=0
+fine2_rotated80_own W/tools/GHOST SCRATCH/geo/rotated80.geo 12.8:16:101 meters OUT save=SCRATCH/out/npz/fine2_rotated80_own.npz ppw=20 mesh=own method=dense nang=37 cond=0

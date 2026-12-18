@@ -1,0 +1,13 @@
+rec2_fresh_auto_clean W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 save=SCRATCH/out/npz/rec2_fresh_auto_clean.npz
+rec2_fresh_auto_dense_mem W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 failany=1 fail=1.1:1:mem save=SCRATCH/out/npz/rec2_fresh_auto_dense_mem.npz
+rec2_fresh_auto_dense_lin W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 failany=1 fail=1.1:1:lin save=SCRATCH/out/npz/rec2_fresh_auto_dense_lin.npz
+rec2_fresh_auto_dense_sheet W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 failany=1 fail=1.1:1:sheet save=SCRATCH/out/npz/rec2_fresh_auto_dense_sheet.npz
+rec2_fresh_auto_dense_integ W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 failany=1 fail=1.1:1:integ save=SCRATCH/out/npz/rec2_fresh_auto_dense_integ.npz
+rec2_direct_auto_dense_mem W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 path=direct failany=1 fail=1.1:1:mem save=SCRATCH/out/npz/rec2_direct_auto_dense_mem.npz
+rec2_direct_auto_dense_mem_last W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 path=direct failany=1 fail=1.2:1:mem save=SCRATCH/out/npz/rec2_direct_auto_dense_mem_last.npz
+rec2_fresh_auto_dense_mem_all W/tools/GHOST SCRATCH/geo/n5_cw_m100.geo 1,1.05,1.1,1.15,1.2 meters OUT nang=37 cond=0 failany=1 fail=1.1:all:mem recovery=SCRATCH/out/recdir save=SCRATCH/out/npz/rec2_fresh_auto_dense_mem_all.npz
+rec2_tiled_clean W/tools/GHOST SCRATCH/geo/rotated80.geo 6,6.4,6.8,7.2 meters OUT nang=37 cond=0 ppw=20 method=compressed save=SCRATCH/out/npz/rec2_tiled_clean.npz
+rec2_tiled_sheet W/tools/GHOST SCRATCH/geo/rotated80.geo 6,6.4,6.8,7.2 meters OUT nang=37 cond=0 ppw=20 method=compressed fail=6.8:1:sheet save=SCRATCH/out/npz/rec2_tiled_sheet.npz
+rec2_tiled_integ W/tools/GHOST SCRATCH/geo/rotated80.geo 6,6.4,6.8,7.2 meters OUT nang=37 cond=0 ppw=20 method=compressed fail=6.8:1:integ save=SCRATCH/out/npz/rec2_tiled_integ.npz
+rec2_tiled_mem W/tools/GHOST SCRATCH/geo/rotated80.geo 6,6.4,6.8,7.2 meters OUT nang=37 cond=0 ppw=20 method=compressed fail=6.8:1:mem save=SCRATCH/out/npz/rec2_tiled_mem.npz
+rec2_tiled_direct_integ W/tools/GHOST SCRATCH/geo/rotated80.geo 6,6.4,6.8,7.2 meters OUT nang=37 cond=0 ppw=20 method=compressed path=direct fail=6.8:1:integ save=SCRATCH/out/npz/rec2_tiled_direct_integ.npz

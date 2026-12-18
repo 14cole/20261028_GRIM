@@ -1,0 +1,7 @@
+12.8 dofs 3358 cpu_hmatrix 12.3s {'tree': 0.01, 'partition': 0.003, 'cross': 4.061} far-blocks 24 partition calls 3 sampled entries 3.04e+06, with known rank 1.42e+06 (47%)
+19.2 dofs 3358 cpu_hmatrix 11.7s {'tree': 0.009, 'partition': 0.003, 'cross': 4.063} far-blocks 24 partition calls 3 sampled entries 3.23e+06, with known rank 1.57e+06 (49%)
+24.3 dofs 3358 cpu_hmatrix 13.0s {'tree': 0.009, 'partition': 0.003, 'cross': 4.891} far-blocks 22 partition calls 3 sampled entries 3.66e+06, with known rank 1.63e+06 (45%)
+25.6 dofs 3358 cpu_hmatrix 13.1s {'tree': 0.009, 'partition': 0.003, 'cross': 4.886} far-blocks 22 partition calls 3 sampled entries 3.41e+06, with known rank 1.66e+06 (49%)
+{"pair": [12.8, 19.2], "same_block_list": true, "same_partition_signature": true, "blocks": 24, "rank_mean": [37.833333333333336, 41.958333333333336], "rank_max": [65, 72], "equal": 0.0, "within_2": 0.125, "underforecast_more_than_2": 0.875, "correlation": 0.9955916114816299}
+{"pair": [12.8, 24.3], "same_block_list": false, "same_partition_signature": true}
+{"pair": [12.8, 25.6], "same_block_list": false, "same_partition_signature": true}

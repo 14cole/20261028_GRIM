@@ -1,0 +1,237 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0,
+  1.05,
+  1.1,
+  1.15,
+  1.2
+ ],
+ "kw": {
+  "save": "SCRATCH/out/npz/rec_fresh_final.npz",
+  "budget": "0.7",
+  "nang": "37",
+  "cond": "0",
+  "fail": "1.1:all"
+ },
+ "angles": 37,
+ "options": {
+  "version": 1,
+  "factorization": "automatic",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 0.7,
+  "temporary_directory": "",
+  "assembly_threads": 1,
+  "blas_threads": 1,
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "error": "SheetCorrectionRejected: injected failure at 1.1 GHz (HMatrixFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+ "trace": "t=session.compression_hint if session is not None else None)\n  File \"SCRATCH/s/mf.py\", line 54, in solve_hook\n    injected.append((current[0], name, len(solves))); raise failure('injected failure at %g GHz (%s)' % (current[0], name))\n                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nghost_backend.compressed.hmatrix.SheetCorrectionRejected: injected failure at 1.1 GHz (HMatrixFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 0.6262672320008278, \"available_limit_gib\": 0.6991961643099784, \"fits\": true, \"system_dofs\": 3320, \"nodes\": 1660, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "seconds": 40.10562675400001,
+ "cpu_seconds": 39.82845802,
+ "child_cpu_seconds": 0.004702,
+ "peak_mib": 297.59765625,
+ "child_peak_mib": 68.14453125,
+ "per_frequency": {
+  "1.0": {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": NaN,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.898208752999267,
+    "hmatrix_norms": 0.26769941399993513,
+    "hmatrix_validation": 0.05226023900002019,
+    "hmatrix_assembly": 8.342844573999969,
+    "compressed_assembly": 8.433825425000009,
+    "factorization": 1.5834297590000688,
+    "excitation": 0.012912510999967708,
+    "linear_solve": 0.466425422000043,
+    "rhs_compression": 0.475712370999986,
+    "far_field": 0.0024193699999841556
+   },
+   "stage_calls": {
+    "operators": 392,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "excitation": 2,
+    "linear_solve": 2,
+    "rhs_compression": 2,
+    "far_field": 8
+   },
+   "profile_wall": 10.83335080300003,
+   "selected": "compressed",
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69470456,
+    70380184
+   ],
+   "coefficients": [
+    5994430,
+    5994430
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    47,
+    50
+   ],
+   "backward": [
+    1.4237034813115757e-16,
+    2.7692534408289372e-17
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 11.17949003199999,
+   "rss_mib": 296.68359375
+  },
+  "1.05": {
+   "dofs": 3320,
+   "backend": "cpu_hmatrix",
+   "condition": NaN,
+   "gate": true,
+   "panels": 1660,
+   "mesh_reference": null,
+   "stages": {
+    "operators": 5.528116391000253,
+    "hmatrix_norms": 0.2324123870000676,
+    "hmatrix_validation": 0.04223768000019845,
+    "hmatrix_assembly": 8.081648025999925,
+    "compressed_assembly": 8.170945884000048,
+    "factorization": 1.3463015869999708,
+    "excitation": 0.011809210000023995,
+    "linear_solve": 0.40796638200004054,
+    "rhs_compression": 0.41538013499996396,
+    "far_field": 0.004318128000136312
+   },
+   "stage_calls": {
+    "operators": 379,
+    "hmatrix_norms": 2,
+    "hmatrix_validation": 4,
+    "hmatrix_assembly": 1,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "excitation": 2,
+    "linear_solve": 2,
+    "rhs_compression": 2,
+    "far_field": 8
+   },
+   "profile_wall": 10.305608838000012,
+   "selected": "compressed",
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    69599944,
+    70436664
+   ],
+   "coefficients": [
+    6043922,
+    6043922
+   ],
+   "operator": [
+    "hmatrix",
+    "hmatrix"
+   ],
+   "max_rank": [
+    47,
+    50
+   ],
+   "backward": [
+    9.207403089211751e-17,
+    2.7539682874313096e-17
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 10.469090864999998,
+   "rss_mib": 297.59765625
+  }
+ },
+ "merged": [],
+ "solver_calls": [
+  [
+   [
+    1.0
+   ],
+   11.156939663000003
+  ],
+  [
+   [
+    1.05
+   ],
+   10.466783251000038
+  ],
+  [
+   [
+    1.1
+   ],
+   18.443747631000065
+  ]
+ ],
+ "injected": [
+  [
+   1.1,
+   "HMatrixFactor",
+   5
+  ],
+  [
+   1.1,
+   "HMatrixFactor",
+   6
+  ]
+ ],
+ "completed_frequencies": [
+  1.0,
+  1.05
+ ],
+ "solves": 6,
+ "solve_classes": [
+  [
+   1.0,
+   "HMatrixFactor"
+  ],
+  [
+   1.05,
+   "HMatrixFactor"
+  ],
+  [
+   1.1,
+   "HMatrixFactor"
+  ]
+ ]
+}

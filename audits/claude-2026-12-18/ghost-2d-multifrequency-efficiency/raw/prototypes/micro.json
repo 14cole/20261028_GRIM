@@ -1,0 +1,12 @@
+{
+ "pairs": 2250000,
+ "geometry_seconds": 0.03100934300005065,
+ "scipy_h0": 0.3996921090000569,
+ "scipy_h1": 0.43232076200001757,
+ "combine": -0.024265654000032555,
+ "geometry_share_of_kernel_work": 0.03593110640376419,
+ "cached_bytes_per_pair": 16,
+ "product_h0": 0.19708025300008103,
+ "product_h1": 0.19267348799996853,
+ "geometry_share_with_product_kernel": 0.07369786984459707
+}

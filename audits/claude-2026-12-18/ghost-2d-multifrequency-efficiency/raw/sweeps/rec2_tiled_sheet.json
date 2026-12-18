@@ -1,0 +1,229 @@
+{
+ "geo": "rotated80.geo",
+ "freqs": [
+  6.0,
+  6.4,
+  6.8,
+  7.2
+ ],
+ "kw": {
+  "nang": "37",
+  "cond": "0",
+  "ppw": "20",
+  "method": "compressed",
+  "fail": "6.8:1:sheet",
+  "save": "SCRATCH/out/npz/rec2_tiled_sheet.npz"
+ },
+ "angles": 37,
+ "options": {
+  "factorization": "compressed",
+  "basis_order": 1,
+  "mesh_strategy": "global",
+  "assembly_threads": 1,
+  "blas_threads": 1,
+  "angle_batch_size": 256,
+  "rhs_compression": "auto"
+ },
+ "error": "SheetCorrectionRejected: injected failure at 6.8 GHz (CompressedFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.46 GiB; fits the currently estimated 12.40 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+ "trace": "ession.compression_hint if session is not None else None)\n  File \"SCRATCH/s/mf.py\", line 54, in solve_hook\n    injected.append((current[0], name, len(solves))); raise failure('injected failure at %g GHz (%s)' % (current[0], name))\n                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nghost_backend.compressed.hmatrix.SheetCorrectionRejected: injected failure at 6.8 GHz (CompressedFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.46 GiB; fits the currently estimated 12.40 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 0.4641253128647804, \"available_limit_gib\": 12.401371383666993, \"fits\": true, \"system_dofs\": 920, \"nodes\": 460, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 0.46 GiB; fits the currently estimated 12.40 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "seconds": 5.767372786000124,
+ "cpu_seconds": 5.738845363,
+ "child_cpu_seconds": 0.0033959999999999997,
+ "peak_mib": 160.16796875,
+ "child_peak_mib": 67.80078125,
+ "per_frequency": {
+  "6.0": {
+   "dofs": 818,
+   "backend": "cpu_compressed",
+   "condition": NaN,
+   "gate": true,
+   "panels": 409,
+   "mesh_reference": null,
+   "stages": {
+    "compressed_memory_sampling": 0.0032354830009353464,
+    "operators": 1.273196425999231,
+    "compressed_coefficients": 1.3044073390001358,
+    "compressed_tile_compression": 0.19374238299951685,
+    "compressed_spool_write": 0.011930881998523546,
+    "compressed_assembly": 1.578161932000512,
+    "factorization": 0.18248379499891598,
+    "excitation": 0.00439780799933942,
+    "linear_solve": 0.05841571500059217,
+    "rhs_compression": 0.060228997000194795,
+    "far_field": 0.0006805080010963138,
+    "compressed_spool_read": 0.03904949899970234
+   },
+   "stage_calls": {
+    "compressed_memory_sampling": 2,
+    "operators": 9,
+    "compressed_coefficients": 3,
+    "compressed_tile_compression": 8,
+    "compressed_spool_write": 4,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "excitation": 2,
+    "linear_solve": 2,
+    "rhs_compression": 2,
+    "far_field": 8,
+    "compressed_spool_read": 1
+   },
+   "profile_wall": 2.0028508839995993,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    10810768,
+    10810768
+   ],
+   "coefficients": [
+    669124,
+    669124
+   ],
+   "operator": [
+    null,
+    null
+   ],
+   "max_rank": [
+    null,
+    null
+   ],
+   "backward": [
+    2.4998129970903966e-17,
+    4.6583437297020654e-17
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 2.028093997999349,
+   "rss_mib": 149.16796875
+  },
+  "6.4": {
+   "dofs": 868,
+   "backend": "cpu_compressed",
+   "condition": NaN,
+   "gate": true,
+   "panels": 434,
+   "mesh_reference": null,
+   "stages": {
+    "compressed_memory_sampling": 0.0009619749998819316,
+    "operators": 1.1793640930000038,
+    "compressed_coefficients": 1.2077902169994559,
+    "compressed_tile_compression": 0.17594998699860298,
+    "compressed_spool_write": 0.01148194599954877,
+    "compressed_assembly": 1.4637703240005067,
+    "factorization": 0.27155320499969093,
+    "excitation": 0.005708870000489696,
+    "linear_solve": 0.09190273000058369,
+    "rhs_compression": 0.09366267399946082,
+    "far_field": 0.0008548670002710423,
+    "compressed_spool_read": 0.04555660899950453
+   },
+   "stage_calls": {
+    "compressed_memory_sampling": 2,
+    "operators": 9,
+    "compressed_coefficients": 3,
+    "compressed_tile_compression": 8,
+    "compressed_spool_write": 4,
+    "compressed_assembly": 2,
+    "factorization": 2,
+    "excitation": 2,
+    "linear_solve": 2,
+    "rhs_compression": 2,
+    "far_field": 8,
+    "compressed_spool_read": 1
+   },
+   "profile_wall": 1.8913312759996188,
+   "selected": null,
+   "initial": null,
+   "failed_attempts": [],
+   "retained_bytes": [
+    12165968,
+    12165968
+   ],
+   "coefficients": [
+    753424,
+    753424
+   ],
+   "operator": [
+    null,
+    null
+   ],
+   "max_rank": [
+    null,
+    null
+   ],
+   "backward": [
+    3.8782931064417977e-17,
+    5.458418958343881e-17
+   ],
+   "inverse_bytes": [
+    null,
+    null
+   ],
+   "keys": [
+    "condition_est_computed",
+    "condition_est_max",
+    "execution_memory_reservation_gib",
+    "execution_wall_seconds",
+    "memory_accounting"
+   ],
+   "seconds": 1.8930110629999035,
+   "rss_mib": 160.16796875
+  }
+ },
+ "merged": [],
+ "solver_calls": [
+  [
+   [
+    6.0
+   ],
+   2.0047113689997786
+  ],
+  [
+   [
+    6.4
+   ],
+   1.8920304069997655
+  ],
+  [
+   [
+    6.8
+   ],
+   1.8367937530001655
+  ]
+ ],
+ "injected": [
+  [
+   6.8,
+   "CompressedFactor",
+   5
+  ]
+ ],
+ "completed_frequencies": [
+  6.0,
+  6.4
+ ],
+ "solves": 5,
+ "solve_classes": [
+  [
+   6.0,
+   "CompressedFactor"
+  ],
+  [
+   6.4,
+   "CompressedFactor"
+  ],
+  [
+   6.8,
+   "CompressedFactor"
+  ]
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "geo": "n5_cw_m100.geo",
+ "freqs": [
+  1.0,
+  1.05,
+  1.1,
+  1.15,
+  1.2
+ ],
+ "kw": {
+  "save": "SCRATCH/out/npz/rec_direct_final.npz",
+  "budget": "0.7",
+  "nang": "37",
+  "cond": "0",
+  "path": "direct",
+  "fail": "1.1:all"
+ },
+ "angles": 37,
+ "options": {
+  "version": 1,
+  "factorization": "automatic",
+  "mesh_strategy": "global",
+  "basis_order": 1,
+  "mesh_grading": true,
+  "enforce_mesh_density": true,
+  "compressed_storage_mib": 0,
+  "ram_budget_gib": 0.7,
+  "temporary_directory": "",
+  "assembly_threads": 1,
+  "blas_threads": 1,
+  "rhs_compression": "auto",
+  "angle_batch_size": 256,
+  "assembly_tile": 0,
+  "far_quadrature_order": 0,
+  "far_grading": true,
+  "dense_residual_storage": "auto",
+  "compressed_far_method": "full"
+ },
+ "error": "SheetCorrectionRejected: injected failure at 1.1 GHz (HMatrixFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+ "trace": "is,\n        hint=session.compression_hint if session is not None else None)\n  File \"SCRATCH/s/mf.py\", line 54, in solve_hook\n    injected.append((current[0], name, len(solves))); raise failure('injected failure at %g GHz (%s)' % (current[0], name))\n                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nghost_backend.compressed.hmatrix.SheetCorrectionRejected: injected failure at 1.1 GHz (HMatrixFactor) Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\nSolver diagnostics: {\"dense_override\": {\"status\": \"estimated\", \"peak_gib\": 0.6262672320008278, \"available_limit_gib\": 0.7, \"fits\": true, \"system_dofs\": 3320, \"nodes\": 1660, \"angle_batch_size\": 256, \"basis_width\": 2, \"formulation\": \"multi_region\", \"scope\": \"failed_mesh_only_after_releasing_failed_solve\", \"automatic_retry\": false, \"message\": \"Dense override for this mesh at angle batch size 256 is estimated at 0.63 GiB; fits the currently estimated 0.70 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.\"}}\n",
+ "seconds": 61.370034315,
+ "cpu_seconds": 60.958411385000005,
+ "child_cpu_seconds": 0.003221,
+ "peak_mib": 298.13671875,
+ "child_peak_mib": 68.171875,
+ "per_frequency": {},
+ "merged": [],
+ "solver_calls": [
+  [
+   [
+    1.0,
+    1.05,
+    1.1,
+    1.15,
+    1.2
+   ],
+   61.354412696000054
+  ]
+ ],
+ "injected": [
+  [
+   1.1,
+   "HMatrixFactor",
+   5
+  ],
+  [
+   1.1,
+   "HMatrixFactor",
+   10
+  ]
+ ],
+ "completed_frequencies": [],
+ "solves": 10,
+ "solve_classes": [
+  [
+   1.0,
+   "HMatrixFactor"
+  ],
+  [
+   1.05,
+   "HMatrixFactor"
+  ],
+  [
+   1.1,
+   "HMatrixFactor"
+  ]
+ ]
+}
