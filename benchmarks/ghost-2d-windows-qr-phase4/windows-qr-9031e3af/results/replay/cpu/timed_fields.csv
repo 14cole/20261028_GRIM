@@ -1,0 +1,9 @@
+run,capture,ref,same_field,hashes_in_cell,VV_peak,HH_peak,VV_missed,HH_missed,delta
+RCpu4-missQR-r01A,Romit4-w-auto,Rskew4-lu,True,1,6.577224522442686e-11,2.741030588323661e-11,0,0,0.0
+RCpu4-missQR-r01B,Romit4-w-qr,Rskew4-lu,True,1,6.57724685342561e-11,2.1137909993080572e-11,0,0,0.0
+RCpu4-missQR-r02B,Romit4-w-qr,Rskew4-lu,True,1,6.57724685342561e-11,2.1137909993080572e-11,0,0,0.0
+RCpu4-missQR-r02A,Romit4-w-auto,Rskew4-lu,True,1,6.577224522442686e-11,2.741030588323661e-11,0,0,0.0
+RCpu4-missQR-r03A,Romit4-w-auto,Rskew4-lu,True,1,6.577224522442686e-11,2.741030588323661e-11,0,0,0.0
+RCpu4-missQR-r03B,Romit4-w-qr,Rskew4-lu,True,1,6.57724685342561e-11,2.1137909993080572e-11,0,0,0.0
+RCpu4-missQR-r04B,Romit4-w-qr,Rskew4-lu,True,1,6.57724685342561e-11,2.1137909993080572e-11,0,0,0.0
+RCpu4-missQR-r04A,Romit4-w-auto,Rskew4-lu,True,1,6.577224522442686e-11,2.741030588323661e-11,0,0,0.0

@@ -1,0 +1,2 @@
+run,pair,phase,side,control,reasons,wall_s,flat_s,low_s,other_pct,max_sample_gap_s,wall_s_from_median,solver_s_from_median,cpu_s_from_median,peak_MiB_from_median,peak_commit_MiB_from_median,angular_s_from_median,assembly_s_from_median,factor_s_from_median
+Rskew4-missQR-r03B,Rskew4-missQR-r03,conditional,B,Romit4-w-qr,cpu_s,9.729686800012132,0,0,6.222900720701976,0.1112200999923516,5.18997047194704,5.741367449276184,10.037573805689748,-0.09590087414071119,-0.018691028075770198,2.081952890551378,7.3563258054004885,3.479141804421577
