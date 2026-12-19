@@ -1,0 +1,106 @@
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix.py b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+index 5bf48a0..d60a7c7 100644
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+@@ -885,6 +885,30 @@ def _verify_list_action(row, vector, expected, scales, limit):
+         raise HMatrixRejected('Far-list projection differs from the pre-compression fit.')
+ 
+ 
++def _direct_pilot_guess(previous, results, shapes):
++    """Use direct SVD ranks only when an inherited guess would retain dense lists.
++
++    A short direct list need not represent the longer ones. Require two
++    successful pilots across all polarizations. Apply the same safety
++    margin as a cross pilot, preserving the actual compression checks.
++    """
++    complete = [max(row.rank for row in rows) for rows in results.values()
++                if all(row.rank is not None and row.rank > 0 for row in rows)]
++    if len(complete) < 2:
++        return previous
++    guess = int(1.1*max(complete)) + 8
++    if guess >= previous:
++        return previous
++    for m, w in shapes:
++        if m*w > DENSE_LIST_ENTRIES:
++            continue
++        if m*w <= DIRECT_SVD_ENTRIES and min(m, w) <= DIRECT_SVD_WIDTH:
++            continue
++        if guess*(m + w) < DENSE_LIST_FRACTION*m*w <= previous*(m + w):
++            return guess
++    return previous
++
++
+ @timed_stage('hmatrix_assembly')
+ def _assemble(oracle, targets):
+     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
+@@ -986,8 +1010,8 @@ def _assemble(oracle, targets):
+             targets_tolerance = [target.tolerance*scale*weight for target, scale in zip(targets, scales)]
+             fetch = _Fetcher(oracle, order, check)
+             if m*w <= DENSE_LIST_ENTRIES and guess*(m + w) >= DENSE_LIST_FRACTION*m*w:
+-                # Preserve the one-query shortcut and keep it out of rank
+-                # calibration, even when the measured rank saves storage.
++                # No cross rank. A successful direct SVD can supply a
++                # fallback estimate if the entire pilot is direct.
+                 dense = fetch(np.arange(a, b), columns)
+                 result = []
+                 for (row_scale, col_scale), value, tol in zip(fit_scales, dense, targets_tolerance):
+@@ -1064,7 +1088,13 @@ def _assemble(oracle, targets):
+         _run([lambda check, k=k: compress(k, check) for k in pilot],
+              lambda index, result: store_far(pilot[index], result), checkpoint)
+         measured = [rank for rank in ranks.values() if rank is not None]
+-        guess = int(1.1*max(measured)) + 8 if measured else previous
++        if measured:
++            guess = int(1.1*max(measured)) + 8
++        elif rest:
++            shapes = ((tree.size(k), sum(tree.size(j) for j in far[k])) for k in rest)
++            guess = _direct_pilot_guess(previous, results, shapes)
++        else:
++            guess = previous
+         _run([lambda check, k=k: compress(k, check, guess) for k in rest],
+              lambda index, result: store_far(rest[index], result), checkpoint)
+         rank_max = max((rank for rank in ranks.values() if rank is not None), default=None)
+diff --git a/tools/GHOST/tests/test_twod_compression.py b/tools/GHOST/tests/test_twod_compression.py
+index ea8b246..cda1946 100644
+--- a/tools/GHOST/tests/test_twod_compression.py
++++ b/tools/GHOST/tests/test_twod_compression.py
+@@ -674,3 +674,40 @@ class JunctionChecks(unittest.TestCase):
+ 
+ if __name__ == '__main__':
+     unittest.main()
++
++
++class RankCalibrationTests(unittest.TestCase):
++    def test_use_complete_direct_pilots_only_when_dense_storage_is_at_risk(self):
++        def estimate(data, shape=(266,1332)):
++            rows = {k: [SimpleNamespace(rank=r) for r in ranks]
++                    for k, ranks in enumerate(data)}
++            return hm._direct_pilot_guess(119, rows, iter([shape]))
++        pilots = [[31,30], [63,62], [None,None], [32,31]]
++        self.assertEqual(estimate(pilots), 77)
++        self.assertEqual(estimate(pilots, (266, 900)), 119)
++        self.assertEqual(estimate(pilots, (512, 2049)), 119)
++        self.assertEqual(estimate(pilots, (600, 600)), 119)
++        self.assertEqual(estimate([[31, None], [63, 62]]), 119)
++        self.assertEqual(estimate([[0,0], [0,0]]), 119)
++        self.assertEqual(estimate([[32,34], [160,40]]), 119)
++        self.assertEqual(estimate([[95,31], [100,22]]), 119)
++        self.assertEqual(estimate([[31,33], [43,50]], (400,400)), 63)
++
++    def test_missing_cross_pilots_do_not_force_oversized_dense_lists(self):
++        # Shrink the SVD cutoff to exercise this branch without a 17k solve.
++        n = 1024
++        t = np.arange(n)/n
++        xy = np.column_stack((t, .15*np.sin(20*t)))
++        a = (1+1j*t[:,None])*(1-2j*t[None,:]) + .7*np.eye(n)
++        source = ArrayOracle(a)
++        with patch.object(hm, 'DIRECT_SVD_ENTRIES', 3072), \
++             patch.object(hm.secrets, 'randbits', return_value=320):
++            with patch.object(hm, '_direct_pilot_guess', side_effect=lambda rank, *_: rank):
++                control = hm.HMatrixOperator(source, xy, leaf=32)
++            calibrated = hm.HMatrixOperator(source, xy, leaf=32)
++        self.assertLess(calibrated.bytes, control.bytes)
++        self.assertLess(calibrated.fetch_entries, control.fetch_entries)
++        self.assertLess(len(calibrated.dense_far), len(control.dense_far))
++        x = np.column_stack((1+t, 1j*t))
++        for mode, ref in enumerate((a, a.T, a.conj().T)):
++            np.testing.assert_allclose(calibrated.matmul(x, mode), ref@x, rtol=1e-12, atol=1e-12)

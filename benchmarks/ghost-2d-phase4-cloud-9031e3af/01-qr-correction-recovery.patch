@@ -1,0 +1,1118 @@
+diff --git a/tools/GHOST/NUMERICAL_METHODS.md b/tools/GHOST/NUMERICAL_METHODS.md
+--- a/tools/GHOST/NUMERICAL_METHODS.md
++++ b/tools/GHOST/NUMERICAL_METHODS.md
+@@ -274,6 +274,16 @@
+ variant separate from whole-matrix LU and HODLR crossover measurements.
+ 
+ ### Angular reconstruction and storage
++
++The 2D dense, hierarchical and tiled factors form a proposed QR basis on
++the exactly nonzero rows of each scaled remainder. The solver restores
++zero rows before using the basis. A newly excited row takes its first
++nonzero batch scale. Every old basis column is zero there, so this
++preserves the physical basis. A refused reservation for the optional
++gather or expansion skips the proposal and records `qr_memory_refusals`.
++The original direct batch still needs to fit. Allocation failures during
++the operation and cancellation propagate. A change of operator generation
++invalidates the retained basis even at unchanged fit tolerance.
+ 
+ Dense angular reconstruction uses both final tests on each physical RHS,
+ including weak columns. A failed column gets a direct solve and both checks
+@@ -585,18 +595,26 @@
+ and the observed maximum on sampled rows. This check does not bound field
+ or geometry error.
+ 
+-For mixed sheets and dielectrics both compressed backends check the
++For every 2D formulation both compressed backends check the
+ equilibrated 1-norm backward error on the retained operator using the
+ same per-column formula as dense LU. A value above 1e-12 triggers one
+ correction of the entire incident batch using the current approximate
+ inverse. Adjacent columns can straddle the limit on the retained and
+ dense matrices. The corrected result must pass physical, dimensionless
+ and equilibrated checks. Hierarchical solves also check exact sample rows.
+-Tiled solves retain their coefficient error bounds. Reconstructed columns
++When any tiles are compressed, the solver independently queries original
++rows in order of decreasing estimated error divided by row maximum. Up
++to 64 control rows expand to at most 256 where that ratio exceeds 1e-12.
++The count is capped at one eighth of the system rounded up and 32 MiB.
++This sample checks the equilibrated 1-norm residual with the operator and
++RHS norms taken over the same sampled equations and the full solution
++vector. The validation rows carry a checksum. Projected operators check
++the coefficients of the projection. The sample can miss a defect on
++other rows. Tiled solves retain their coefficient error bounds. Reconstructed columns
+ also receive the equilibrated check. Failed reconstructions use the
+ existing direct retry. Condition probes keep their existing rules.
+ 
+-When a finite hierarchical sheet correction still exceeds the backward-error
++When a finite hierarchical correction still exceeds the backward-error
+ limit, Automatic keeps the planner's admitted retry order. If dense LU is
+ admitted and untried, it runs first. When dense LU is unavailable or fails
+ with a retryable error, Automatic can replay the entire request once with
+@@ -611,7 +629,9 @@
+ Explicit compression, cancellation and nonfinite residuals do not trigger this
+ retry.
+ 
+-The factor records the maximum initial equilibrated error in `sheet_before`
++For other formulations, correction records use the `retained_` prefix
++and Automatic records a successful tile replay in `correction_tile_retry`.
++For mixed sheets the factor records the maximum initial equilibrated error in `sheet_before`
+ and the checked error in `sheet_checked_error` (including all checks after
+ a correction). `sheet_corrected_batches` and `sheet_corrected_columns` are
+ present when the correction runs. The two cached scale vectors require
+@@ -791,10 +811,17 @@
+ Repeat for `standard`, `contact` and `weighted`. Use `compressed` in fresh
+ processes for timing and peak memory. The audit holds dense reference
+ data and checks all rows over 72 angles and both polarizations.
+-The two audit criteria are separate. Both physical and equilibrated
+-full-row backward errors must be at most 1e-12. The peak complex field
+-difference must also be at most 1e-10 of each dense channel peak.
+-The production sampled checks do not replace either audit.
++Both physical and equilibrated full-row backward errors must be at most
++1e-12 in the reference audit. The benchmark script separately flags
++complex differences above 1e-10 of each dense channel peak. Track this
++per fixture along with conditioning. It is not a runtime acceptance test.
++Field agreement cannot establish residual accuracy or mesh convergence.
++
++The near-zero bistatic cylinder fixture compares solvers on the same
++544-sided polygon. It is a consistency test. At the series zero of the
++continuous cylinder the polygon still gives a VV amplitude near 5.66e-5
++of peak. Agreement on that polygon does not resolve the continuous null
++or define its phase.
+ 
+ Run `python scripts/benchmark_twod_asymmetric.py slabs4 compressed --check-contact-rank`
+ to compare inverse ranks on four stacked dielectric slabs. This P1 check
+diff --git a/tools/GHOST/ghost_backend/compressed/factor.py b/tools/GHOST/ghost_backend/compressed/factor.py
+--- a/tools/GHOST/ghost_backend/compressed/factor.py
++++ b/tools/GHOST/ghost_backend/compressed/factor.py
+@@ -29,9 +29,11 @@
+ 
+ 
+ class CompressedFactor:
++    support_qr = True
+     _condition_stall_error = HierarchicalRejected
+     _sheet_rejection = HierarchicalRejected
+     _sheet_correction_rejection = HierarchicalRejected
++    _correction_rejection = HierarchicalRejected
+ 
+     def __init__(self,operator,diagnostics=None,label='compressed system',evidence=None,checkpoint=None,
+                  storage_budget_bytes=None, check_precision=True):
+@@ -382,11 +384,16 @@
+         return errors
+ 
+     def _sheet_refine(self, x, b, residual):
++        return self._checked_refine(x, b, residual, sheet=True)
++
++    def _checked_refine(self, x, b, residual, *, sheet):
+         """Correct one whole incident batch in place, preserving the accepted operator."""
++        key = 'sheet_' if sheet else 'retained_'
++        reject = self._sheet_correction_rejection if sheet else self._correction_rejection
+         before = float(np.max(self._sheet_errors(x, b, residual)))
+         if not np.isfinite(before):
+-            raise self._sheet_rejection('Nonfinite equilibrated sheet solve residual.')
+-        self.event['sheet_before'] = max(self.event.get('sheet_before', 0.), before)
++            raise self._sheet_rejection('Nonfinite equilibrated solve residual.')
++        self.event[key + 'before'] = max(self.event.get(key + 'before', 0.), before)
+         after = before
+         if before > SOLVE_BACKWARD_ERROR_LIMIT:
+             # The retained and exact operators can straddle the limit for
+@@ -398,23 +405,59 @@
+             checked, sampled = self.reconstruction_errors(x, b, residual)
+             after = float(np.max(checked))
+             if not np.isfinite(after):
+-                raise self._sheet_rejection('Nonfinite corrected sheet residual.')
++                raise self._sheet_rejection('Nonfinite corrected retained residual.')
+             if after > SOLVE_BACKWARD_ERROR_LIMIT:
+-                raise self._sheet_correction_rejection('Sheet correction failed its backward error checks.')
++                raise reject('Retained correction failed its backward error checks.')
+             if sampled is not None:
+                 self.event['max_sampled_backward_error'] = max(
+-                    self.event['max_sampled_backward_error'], float(np.max(sampled)))
+-            self.event['sheet_corrected_columns'] = self.event.get('sheet_corrected_columns', 0) + x.shape[1]
+-            self.event['sheet_corrected_batches'] = self.event.get('sheet_corrected_batches', 0) + 1
+-        self.event['sheet_checked_error'] = max(self.event.get('sheet_checked_error', 0.), after)
++                    self.event.get('max_sampled_backward_error', 0.), float(np.max(sampled)))
++            self.event[key + 'corrected_columns'] = self.event.get(key + 'corrected_columns', 0) + x.shape[1]
++            self.event[key + 'corrected_batches'] = self.event.get(key + 'corrected_batches', 0) + 1
++        self.event[key + 'checked_error'] = max(self.event.get(key + 'checked_error', 0.), after)
+         self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
++        return before > SOLVE_BACKWARD_ERROR_LIMIT
++
++    def _tile_sampled_errors(self, x, b):
++        """Equilibrated 1-norm check of the original sampled equations.
++
++        Keep the full-system scaling but take all three norms over the
++        same subsystem. This is a separate test, not a full-row estimate.
++        """
++        if self.a.validation is None:
++            return None
++        ids, values, tail = self.a.validation
++        rows, columns, _ = self.a.equilibrate()
++        scale = rows[ids]
++        norm = getattr(self, '_tile_sample_norm', None)
++        if norm is None:
++            norm = 0.
++            for first in range(0, len(rows), 512):
++                self.checkpoint()
++                sl = slice(first, first+512)
++                sums = np.sum(abs(values[:, sl])/scale[:, None], axis=0)/columns[sl]
++                if not np.all(np.isfinite(sums)):
++                    raise HierarchicalRejected('Nonfinite scaled tile validation row.')
++                norm = max(norm, float(np.max(sums)))
++            self._tile_sample_norm = norm
++        errors = np.empty(x.shape[1])
++        width = max(1, (4 * 1024**2) // (x.dtype.itemsize * len(x)))
++        for start in range(0, len(errors), width):
++            self.checkpoint()
++            sl = slice(start, start+width)
++            v, rhs = x[:, sl], b[:, sl]
++            residual = abs(values @ v - rhs[ids]) + tail[:, None]*np.max(abs(v), axis=0)
++            num = np.sum(residual/scale[:, None], axis=0)
++            den = norm*np.sum(abs(v)*columns[:, None], axis=0) + np.sum(abs(rhs[ids])/scale[:, None], axis=0)
++            errors[sl] = np.divide(num, den, out=np.zeros_like(num), where=den > 0)
++            if not np.all(np.isfinite(den) & np.isfinite(num) & ((den > 0) | (num == 0))):
++                errors[sl] = np.inf
++        return errors
+ 
+     def reconstruction_errors(self, x, b, residual):
+-        """Tile bounds cover all rows. Mixed sheets also need equilibration."""
+-        errors = self.physical_errors(x, b, residual)
+-        if getattr(self.a, 'sheet_dielectric', False):
+-            errors = np.maximum(errors, self._sheet_errors(x, b, residual))
+-        return errors, None
++        """Check both the retained equations and the independently queried rows."""
++        errors = np.maximum(self.physical_errors(x, b, residual), self._sheet_errors(x, b, residual))
++        sampled = self._tile_sampled_errors(x, b)
++        return (errors if sampled is None else np.maximum(errors, sampled)), sampled
+ 
+     @timed_stage('linear_solve')
+     def solve(self,rhs):
+@@ -422,8 +465,17 @@
+         b=np.asarray(rhs,complex);vector=b.ndim==1
+         if vector:b=b[:,None]
+         x,residual=self.inverse(b,return_residual=True)
+-        if getattr(self.a, 'sheet_dielectric', False):
+-            self._sheet_refine(x, b, residual)
++        if self.a.sheet_dielectric:
++            corrected = self._sheet_refine(x, b, residual)
++        else:
++            corrected = self._checked_refine(x, b, residual, sheet=False)
++        # A successful correction has already checked and recorded these rows.
++        sampled = None if corrected else self._tile_sampled_errors(x, b)
++        if sampled is not None:
++            peak = float(np.max(sampled))
++            if not np.isfinite(peak) or peak > SOLVE_BACKWARD_ERROR_LIMIT:
++                raise HierarchicalRejected(f'Tiled exact sample-row error {peak:.3g} exceeds the solve limit.')
++            self.event['max_sampled_backward_error'] = max(peak, self.event.get('max_sampled_backward_error', 0.))
+         self.relative_residual=self.relative_errors(x,b,residual)
+         self.event['rhs_batches']+=1
+         self.event['max_rhs_columns']=max(self.event['max_rhs_columns'],b.shape[1])
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix.py b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+@@ -129,7 +129,11 @@
+     pass
+ 
+ 
+-class SheetCorrectionRejected(HMatrixRejected):
++class CorrectionRejected(HMatrixRejected):
++    """A checked hierarchical solve needs a different admitted backend."""
++
++
++class SheetCorrectionRejected(CorrectionRejected):
+     """A finite hierarchical sheet solution still missed the bound after correction."""
+ 
+ 
+@@ -899,8 +903,7 @@
+         target.dense_far_rows = target.direct_svd_lists = 0
+         # A tighter rebuild changes both the operator and its equilibration.
+         target._sheet_scaling = None
+-        if getattr(target.oracle, 'kind', None) == 'sheet_dielectric':
+-            target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
++        target._reserve(SHEET_SCALING_BYTES_PER_DOF*n)
+         # Count all persistent numeric geometry, near-tail and norm vectors.
+         # Tree order/position alias the operator's fields and are counted once.
+         target._reserve(target.coordinates.nbytes + target.radius.nbytes
+@@ -1225,7 +1228,7 @@
+     metadata += sum(8*sum(tree.size(b) for b in partners) + 8*(len(partners) + 1)
+                     for _, partners in lists)
+     metadata += 16*(len(lists) + len({int(a) for a, _ in lists}))
+-    operator = 16*(near_entries + far_entries + samples*n) + metadata
++    operator = 16*(near_entries + far_entries + samples*n) + metadata + SHEET_SCALING_BYTES_PER_DOF*n
+     # Inverse (compressed.inverse tree): per node v12, v21, e1, e2 and a
+     # 2r Woodbury LU; leaves keep LU factors of their diagonal blocks.
+     peak = 0
+@@ -1345,6 +1348,7 @@
+         self.reserved_partner_bytes = 0
+         self.entries = self.calls = self.max_entries = 0
+         self.oracle = oracle
++        self.assembly_generation = 0
+         from ghost_backend.compressed.scaling import compression_scales
+         row_scale, column_scale, self.compression_scaling = compression_scales(oracle)
+         self.compression_rows = row_scale[self.order]
+@@ -1843,14 +1847,14 @@
+         total = np.empty(self.n); total[self.order] = sums
+         scale = np.where(scale > 0, scale, 1.)
+         result = row, scale, float(np.max(total/scale))
+-        if getattr(self.oracle, 'kind', None) == 'sheet_dielectric':
+-            self._sheet_scaling = result
++        self._sheet_scaling = result
+         return result
+ 
+     def rebuild(self, tolerance):
+         """Assemble again at another tolerance, in place (factors keep this object)."""
+         self.verify_integrity('after assembly, before rebuild')
+         self.tolerance = float(tolerance)
++        self.assembly_generation += 1
+         self.ledger.bytes -= self.bytes
+         self.bytes = 0
+         self.near = self.far = self.dense_far = self.sample_values = None
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+@@ -21,7 +21,7 @@
+ from ghost_backend.compressed.factor import (CompressedFactor, SOLVE_BACKWARD_ERROR_LIMIT,
+                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
+ from ghost_backend.compressed.hmatrix import (
+-    HMatrixRejected, SheetCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
++    HMatrixRejected, CorrectionRejected, SheetCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
+ )
+ from ghost_backend.execution.metrics import timed_stage
+ from ghost_backend.linalg.workspace import equilibrated_backward_errors
+@@ -204,6 +204,7 @@
+     """CompressedFactor for ``HMatrixOperator`` with the exact sample-row gate."""
+ 
+     small_product_blas_threads = 1
++    _correction_rejection = CorrectionRejected
+     _condition_stall_error = hf.HierarchicalProbeStall
+     _sheet_rejection = HMatrixRejected
+     _sheet_correction_rejection = SheetCorrectionRejected
+@@ -288,9 +289,8 @@
+             scaled, _ = self._backward_errors(x_block, b_block, residual_block, 0)
+             sampled[cols] = self.sampled_errors(x_block, b_block)
+             errors[cols] = np.maximum(np.maximum(physical, scaled), sampled[cols])
+-            if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+-                equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
+-                errors[cols] = np.maximum(errors[cols], equilibrated)
++            equilibrated = equilibrated_backward_errors(x_block, b_block, residual_block, self.a.equilibrate())
++            errors[cols] = np.maximum(errors[cols], equilibrated)
+         return errors, sampled
+ 
+     @factor_blas_threads
+@@ -368,6 +368,8 @@
+         x, residual = self.inverse(b, return_residual=True)
+         if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+             self._sheet_refine(x, b, residual)
++        else:
++            self._checked_refine(x, b, residual, sheet=False)
+         from ghost_backend.compressed.preconditioner_hints import remember
+         remember(self)
+         self.relative_residual = self.relative_errors(x, b, residual)
+diff --git a/tools/GHOST/ghost_backend/compressed/memory.py b/tools/GHOST/ghost_backend/compressed/memory.py
+--- a/tools/GHOST/ghost_backend/compressed/memory.py
++++ b/tools/GHOST/ghost_backend/compressed/memory.py
+@@ -62,7 +62,7 @@
+     from ghost_backend.compressed.operator import StreamedOperator
+     checkpoint = checkpoint or (lambda: None)
+     shell = StreamedOperator(oracle, coordinates, tile=tile, assemble=False,
+-        budget=max(16*MIB, 192*oracle.n), checkpoint=checkpoint)
++        budget=max(16*MIB, 224*oracle.n), checkpoint=checkpoint)
+     lengths = np.asarray([len(ids) for ids in shell.groups], dtype=np.int64)
+     groups = len(lengths)
+     diagonal = 16*int(np.dot(lengths, lengths))
+@@ -157,9 +157,6 @@
+     waves = [complex(value) for info in infos for value in (info.k_plus, info.k_minus) if value is not None]
+     wavenumber = max(abs(value) for value in waves) if waves else 0.
+     model = hmatrix.forecast_storage(xy, hmatrix.support_radius(mesh, xy), wavenumber)
+-    if formulation == 'sheet_dielectric':
+-        for key in ('operator_bytes', 'operator_allowance_bytes'):
+-            model[key] += hmatrix.SHEET_SCALING_BYTES_PER_DOF*system_dofs
+     media = sorted(set(waves), key=lambda k: (k.real, k.imag))
+     # Preserve loss information for matched calibration without treating one
+     # lossy-inlet experiment as permission to discount future allocations.
+@@ -243,8 +240,12 @@
+             operator_allowance_bytes=size, sampled=False, samples=0)
+     expected = sample['operator_bytes']
+     operator = max(sample['operator_allowance_bytes'], int(math.ceil(expected*safety))) if sample['sampled'] else expected
++    from ghost_backend.compressed.operator import validation_bytes
++    # A spooled polarization keeps its validation rows resident.
++    expected += validation_bytes(d)
++    operator += 2*validation_bytes(d) + hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+     # A sampled model already includes both vectors in the operator shell.
+-    if not sample['sampled'] and resources.get('formulation') == 'sheet_dielectric':
++    if not sample['sampled']:
+         expected += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+         operator += hmatrix.SHEET_SCALING_BYTES_PER_DOF*d
+     inverse, construction = inverse_storage(d)
+@@ -284,7 +285,8 @@
+ 
+ 
+     from ghost_backend.twod.assembly.kernels import PROJECTION_CACHE_BYTES
+-    solve_work = 32*MIB + 16*12*d*batch
++    from ghost_backend.linalg.sweep import support_index_bytes
++    solve_work = 32*MIB + 16*12*d*batch + support_index_bytes(d)
+     correction_work = correction_workspace(d, batch)
+     phases = dict(assembly=min(storage_limit,operator)+assembly_work+overhead,
+                   factorization=resident+inverse_growth+overhead,
+@@ -336,7 +338,9 @@
+     output_bytes = resources.get('bistatic_grid_bytes', 0)
+     overhead = 128*MIB + 6144*n + count*4096 + moment_cache + worker_bytes + polynomial_bytes + output_bytes
+     from ghost_backend.twod.assembly.kernels import PROJECTION_CACHE_BYTES
+-    solve_work = 32*MIB + 16*12*d*batch
++    # The active-row copy occupies the released scaled RHS slot.
++    from ghost_backend.linalg.sweep import support_index_bytes
++    solve_work = 32*MIB + 16*12*d*batch + support_index_bytes(d)
+     correction_work = correction_workspace(d, batch)
+     phases = dict(assembly=resident + (resident//operator)*model['assembly_workspace_bytes'] + overhead,
+                   factorization=resident + construction + overhead,
+diff --git a/tools/GHOST/ghost_backend/compressed/operator.py b/tools/GHOST/ghost_backend/compressed/operator.py
+--- a/tools/GHOST/ghost_backend/compressed/operator.py
++++ b/tools/GHOST/ghost_backend/compressed/operator.py
+@@ -248,6 +248,16 @@
+     return crc if right is None else _array_crc(right, crc)
+ 
+ 
++def validation_capacity(n):
++    """Reserve up to one eighth of the rows, bounded by 256 rows and 32 MiB."""
++    return min(256, (n+7)//8, (32*1024**2)//(16*n+16))
++
++
++def validation_bytes(n):
++    # Complex coefficients plus the row index and original tail sum.
++    return (16*n+16)*validation_capacity(n)
++
++
+ class StreamedOperator:
+     @property
+     def resident_bytes(self):
+@@ -302,9 +312,10 @@
+             self._placement_crc = self._placement_signature()
+         self.sheet_dielectric = getattr(oracle, 'kind', None) == 'sheet_dielectric'
+         self._sheet_scaling = None
+-        if self.sheet_dielectric:
+-            from ghost_backend.compressed.hmatrix import SHEET_SCALING_BYTES_PER_DOF
+-            self.bytes += SHEET_SCALING_BYTES_PER_DOF * self.n
++        from ghost_backend.compressed.hmatrix import SHEET_SCALING_BYTES_PER_DOF
++        self.bytes += SHEET_SCALING_BYTES_PER_DOF * self.n
++        self.validation = None
++        self._validation_crc = None
+         if self.bytes>budget:
+             raise MemoryError('Compressed operator exceeded its retained-storage cap: '
+                 '{} bytes required for geometry, {} bytes allowed ({} unknowns).'.format(self.bytes,budget,self.n))
+@@ -432,6 +443,8 @@
+         if not self.verify_tiles:
+             return
+         n = len(self.groups)
++        if self._validation_signature() != self._validation_crc:
++            raise OperatorIntegrityError(f'Tiled validation rows changed {stage}.')
+         if (len(self.tiles) != n*n or self._tile_checksums is None
+                 or self._placement_signature() != self._placement_crc):
+             raise OperatorIntegrityError(f'Tiled operator layout changed {stage}.')
+@@ -443,6 +456,49 @@
+             if _tile_crc(*key, payload) != self._tile_checksums[key]:
+                 raise OperatorIntegrityError(f'Compressed tile {key} changed {stage}.')
+ 
++    def _validation_signature(self):
++        if self.validation is None:
++            return None
++        crc = 0
++        for a in self.validation:
++            crc = _array_crc(a, crc)
++        return crc
++
++    def _validate_rows(self, oracle):
++        """Requery rows most exposed to error after row equilibration.
++
++        The query is independent of stored QR factors. For a projected
++        operator it checks the projection, not its fine-grid source.
++        """
++        if not self.compressed:
++            return
++        count = validation_capacity(self.n)
++        if not count:
++            raise MemoryError('No complete validation row fits the sample limit.')
++        score = self.row_error / np.maximum(self.row_max, 1.e-300)
++        # Expand the sample only where substantial coefficient error remains
++        # after row equilibration. Retain a small control sample elsewhere.
++        count = min(count, max(min(64, (self.n+31)//32), np.count_nonzero(score > 1.e-12)))
++        needed = int(count)*(16*self.n+16)
++        if self.bytes + needed > self.budget + getattr(self, 'spool_bytes', 0):
++            raise MemoryError('Tiled validation rows exceed the operator storage cap.')
++        self.bytes += needed
++        ids = np.argsort(-score, kind='stable')[:count].copy()
++        ids.sort()
++        values = np.empty((count, self.n), complex)
++        tail = np.zeros(count)
++        for cols in self.groups:
++            self.checkpoint()
++            for first in range(0, count, max(1, 65536//len(cols))):
++                sl = slice(first, first+max(1, 65536//len(cols)))
++                raw, error = oracle.get_with_error(ids[sl], cols)
++                if not (np.all(np.isfinite(raw)) and np.all(np.isfinite(error)) and np.all(error >= 0)):
++                    raise ValueError('Invalid coefficient in tiled validation rows.')
++                values[sl, cols] = raw
++                tail[sl] += np.sum(error, axis=1)
++        self.validation = ids, values, tail
++        self._validation_crc = self._validation_signature()
++
+     def finalize(self,oracle):
+         if len(self.tiles)!=len(self.groups)**2:raise ValueError('Operator has missing tiles.')
+         if not all(np.all(np.isfinite(a)) for a in (self.row_norm,self.row_error,self.column_norm,self.column_error,self.row_max,
+@@ -451,7 +507,9 @@
+         # Reciprocal tasks finish both directions together. Keep every later
+         # multiplication and equilibration in canonical column-major tile order.
+         self.tiles=dict(sorted(self.tiles.items(),key=lambda item:(item[0][1],item[0][0])))
++        self._validate_rows(oracle)
+         self.evidence=dict(unknowns=self.n,tiles=len(self.tiles),compressed_tiles=self.compressed,
++            validation_rows=0 if self.validation is None else len(self.validation[0]),
+             retained_bytes=self.bytes,max_query_bytes=self.peak_tile,geometry_queries=oracle.calls,
+             geometry_coefficients=oracle.entries,dropped_routes=oracle.dropped_routes,
+             row_error_bound=float(self.row_error.max()),storage_budget=self.budget,compression=self.compression)
+@@ -503,8 +561,7 @@
+         _run_groups(by_column, group, MATMUL_WORKERS)
+         column=np.where(column>0,column,1.)
+         result = row, column, float(np.max(sums/column))
+-        if self.sheet_dielectric:
+-            self._sheet_scaling = result
++        self._sheet_scaling = result
+         return result
+ 
+     def get(self,rows,cols):
+diff --git a/tools/GHOST/ghost_backend/compressed/polarization_cache.py b/tools/GHOST/ghost_backend/compressed/polarization_cache.py
+--- a/tools/GHOST/ghost_backend/compressed/polarization_cache.py
++++ b/tools/GHOST/ghost_backend/compressed/polarization_cache.py
+@@ -140,7 +140,11 @@
+                             else:
+                                 writer.submit(operators[index].compress_tile,_store(operators,budget,index),i,j,*values[index])
+                     batches=None
+-        for op,source in zip(operators,oracle.oracles):op.finalize(source)
++        # Final validation retains independent rows, including on the disk partner.
++        from ghost_backend.execution.memory_budget import payload_bytes
++        for index, (op, source) in enumerate(zip(operators, oracle.oracles)):
++            op.budget = budget - payload_bytes(operators[1-index])
++            op.finalize(source)
+     except BaseException:
+         for op in operators:
+             if isinstance(op,SpooledOperator):op.close()
+diff --git a/tools/GHOST/ghost_backend/compressed/runtime.py b/tools/GHOST/ghost_backend/compressed/runtime.py
+--- a/tools/GHOST/ghost_backend/compressed/runtime.py
++++ b/tools/GHOST/ghost_backend/compressed/runtime.py
+@@ -213,8 +213,8 @@
+     """
+     from ghost_backend.compressed import hmatrix
+     if not hierarchical_selected(oracle.n):return None,None
+-    from ghost_backend.execution.options import integrity_tile_retry
+-    reason = integrity_tile_retry.get()
++    from ghost_backend.execution.options import correction_tile_retry, integrity_tile_retry
++    reason = integrity_tile_retry.get() or correction_tile_retry.get()
+     if reason:
+         # A fresh Automatic request. Route paired and single assemblies
+         # through their usual per-source tile admission and reporting.
+diff --git a/tools/GHOST/ghost_backend/execution/options.py b/tools/GHOST/ghost_backend/execution/options.py
+--- a/tools/GHOST/ghost_backend/execution/options.py
++++ b/tools/GHOST/ghost_backend/execution/options.py
+@@ -57,6 +57,7 @@
+ _AUTOMATIC_REQUEST = ScopedValue('ghost_automatic_backend_request', default=False)
+ _AUTOMATIC_POLICY = ScopedValue('ghost_automatic_backend_policy', default=False)
+ sheet_tile_retry = ScopedValue('ghost_sheet_tile_retry', default=None)
++correction_tile_retry = ScopedValue('ghost_correction_tile_retry', default=None)
+ integrity_tile_retry = ScopedValue('ghost_integrity_tile_retry', default=None)
+ _FACTOR_EVIDENCE = ScopedValue('ghost_measured_factor_evidence', default=None)
+ 
+@@ -824,7 +825,7 @@
+             failures=[]
+             modes=[value['factorization']]+(selection.get('retry_order',[]) if selection else [])
+             attempts = [(mode, None, None) for mode in modes]
+-            integrity_cause = None
++            replay_cause = None
+             configured_threads = value['assembly_threads']
+             # The forecast of this request (its candidate meshes, priced and
+             # admitted) is visible to the adaptive controller, which would
+@@ -850,27 +851,29 @@
+                         raise
+                     if (mode == 'compressed' and automatic_policy_requested()
+                             and _PUBLIC_DEPTH.get() == 1 and tile_reason is None):
+-                        from ghost_backend.compressed.hmatrix import SheetCorrectionRejected
+-                        if isinstance(exc, (SheetCorrectionRejected, OperatorIntegrityError)):
++                        from ghost_backend.compressed.hmatrix import CorrectionRejected, SheetCorrectionRejected
++                        if isinstance(exc, (CorrectionRejected, OperatorIntegrityError)):
+                             if isinstance(exc, OperatorIntegrityError):
+                                 import warnings
+                                 # Keep the original error without a traceback that
+                                 # would pin the failed operator through the retry.
+-                                integrity_cause = OperatorIntegrityError(str(exc))
++                                replay_cause = OperatorIntegrityError(str(exc))
+                                 reason = 'OperatorIntegrityError: ' + str(exc)
+                                 warnings.warn('Discarding the damaged operator and replaying the request. '
+                                               + reason, RuntimeWarning, stacklevel=2)
+                                 retry = integrity_tile_retry
+                             else:
+                                 reason = 'HMatrixRejected: ' + str(exc)
+-                                retry = sheet_tile_retry
++                                retry = (sheet_tile_retry if isinstance(exc, SheetCorrectionRejected)
++                                         else correction_tile_retry)
++                                replay_cause = type(exc)(str(exc))
+                             # Keep all remaining admitted candidates (including
+                             # dense LU) ahead of the more expensive tile replay.
+                             # Never add an unpriced dense attempt or repeat it.
+                             attempts.append(('compressed', reason, retry))
+                     if index == len(attempts)-1:
+-                        if integrity_cause is not None:
+-                            raise exc from integrity_cause
++                        if replay_cause is not None:
++                            raise exc from replay_cause
+                         raise
+                     failures.append(dict(backend=mode,error=type(exc).__name__,message=str(exc),
+                                          wall_seconds=time.perf_counter()-attempt_start))
+@@ -879,7 +882,8 @@
+                         selection=dict(selection,initial_selection=selection['selected'],selected=mode,
+                                        failed_attempts=failures,reason='Selected after an admitted numerical/resource retry.')
+                     if tile_reason:
+-                        key = 'integrity_tile_retry' if retry is integrity_tile_retry else 'sheet_tile_retry'
++                        key = ('integrity_tile_retry' if retry is integrity_tile_retry else
++                               'correction_tile_retry' if retry is correction_tile_retry else 'sheet_tile_retry')
+                         selection[key] = dict(reason=tile_reason, assembly_threads=value['assembly_threads'])
+                     return result
+                 # Exception tracebacks no longer own failed native workspaces.
+diff --git a/tools/GHOST/ghost_backend/linalg/dense.py b/tools/GHOST/ghost_backend/linalg/dense.py
+--- a/tools/GHOST/ghost_backend/linalg/dense.py
++++ b/tools/GHOST/ghost_backend/linalg/dense.py
+@@ -45,6 +45,7 @@
+ 
+ 
+ class DenseFactor:
++    support_qr = True
+     # 'auto' RHS compression solves LU-backed batches directly from this size
+     # (linalg.sweep; the QR basis does not pay for 2-D plane-wave sweeps).
+     lu_direct_min_unknowns = LU_DIRECT_MIN_UNKNOWNS_DENSE_2D
+diff --git a/tools/GHOST/ghost_backend/linalg/sweep.py b/tools/GHOST/ghost_backend/linalg/sweep.py
+--- a/tools/GHOST/ghost_backend/linalg/sweep.py
++++ b/tools/GHOST/ghost_backend/linalg/sweep.py
+@@ -159,24 +159,31 @@
+     return q, recovery
+ 
+ 
++def _operator_version(factor):
++    a = factor.a
++    return getattr(a, 'tolerance', None), getattr(a, 'assembly_generation', 0)
++
++
+ class SweepBasis:
+     """Per-factor lifetime; retained basis and solutions never exceed one batch."""
+     def __init__(self, capacity):
+         self.capacity = max(1, min(256, int(capacity)))
+         self.scale = self.q = self.x = None
++        self.inactive = None
+         self.owner = None
+         self.operator_version = None
+ 
+     def bind(self, factor):
+-        version = getattr(factor.a, 'tolerance', None)
++        version = _operator_version(factor)
+         if self.owner is None or self.owner() is not factor or self.operator_version != version:
+             self.owner = weakref.ref(factor)
+             self.operator_version = version
+             self.scale = self.q = self.x = None
+ 
+-    def reset(self, rhs):
++    def reset(self, rhs, *, track_support=False):
+         """Retain a bounded basis for the current angular neighborhood."""
+         self.scale = np.max(abs(rhs), axis=1)
++        self.inactive = self.scale == 0 if track_support else None
+         self.scale[self.scale == 0] = 1.
+         self.q = np.empty((len(rhs), 0), complex)
+         self.x = np.empty((len(rhs), 0), complex)
+@@ -210,6 +217,60 @@
+     # Avoid forming Q when its rank cannot satisfy the existing savings/capacity
+     # requirements. The full pivoted QR still determines that rank.
+     return _qr_basis(value, threshold, max_rank=rank_limit)
++
++
++def support_index_bytes(n):
++    """One index and four bool vectors, including retained support."""
++    return int(n) * (np.dtype(np.intp).itemsize + 4)
++
++
++def _qr_space(ledger, size, label, evidence):
++    """A refused optional reservation still permits the normal direct batch."""
++    if ledger is None:
++        return True
++    try:
++        ledger.require_additional(size, 'Angular QR ' + label)
++    except MemoryError:
++        evidence['qr_memory_refusals'] = evidence.get('qr_memory_refusals', 0) + 1
++        evidence['qr_last_refusal'] = label
++        return False
++    return True
++
++
++def _support_qr(value, threshold, rank_limit, evidence, checkpoint):
++    """Preserve structural zeros in a proposed angular extension.
++
++    This mask belongs to this remainder, after both projections. A later
++    batch may excite other rows. Never drop a nonzero by magnitude, and
++    use the original QR on full support or an all-zero remainder.
++    """
++    if rank_limit <= 0:
++        return None, None
++    checkpoint()
++    active = np.any(value, axis=1)
++    rows = int(np.count_nonzero(active))
++    if rows == len(value) or rows == 0:
++        return _sweep_qr(value, threshold, rank_limit, evidence, checkpoint)
++    evidence['support_qr_attempts'] = evidence.get('support_qr_attempts', 0) + 1
++    evidence['support_rows_skipped'] = evidence.get('support_rows_skipped', 0) + len(value) - rows
++    # The rank-limited QR also supports wide active matrices. The gather
++    # dies before expanding Q. Only the mask and indexing scratch are new.
++    from ghost_backend.execution.memory_budget import current
++    ledger = current()
++    packed_bytes = rows * value.shape[1] * value.itemsize
++    if not _qr_space(ledger, packed_bytes + support_index_bytes(len(value)), 'active rows', evidence):
++        return None, None
++    small, coefficients = _sweep_qr(value[active], threshold, rank_limit, evidence, checkpoint)
++    if small is None:
++        return None, None
++    checkpoint()
++    # The original full-space representation and solution checks follow.
++    expanded = len(value) * small.shape[1] * small.itemsize
++    if not _qr_space(ledger, expanded + support_index_bytes(len(value)), 'basis expansion', evidence):
++        return None, None
++    q = np.zeros((len(value), small.shape[1]), dtype=small.dtype, order='F')
++    q[active] = small
++    return q, coefficients
+ 
+ 
+ def _evidence(factor, setting):
+@@ -291,8 +352,21 @@
+                 return _direct(factor, rhs, evidence, count, 'suspended_batches')
+     state = basis_state if basis_state is not None else SweepBasis(count)
+     state.bind(factor)
+-    if state.scale is None:
+-        state.reset(rhs)
++    # The modal solver shares this function but has a different basis policy.
++    track = getattr(factor, 'support_qr', False)
++    if state.scale is None or (track and state.inactive is None):
++        state.reset(rhs, track_support=track)
++    elif track and state.inactive.any():
++        # A never-excited row is exactly zero in every retained Q column.
++        # Scaling only those rows preserves diag(scale) @ Q and its solutions.
++        new = state.inactive & np.any(rhs, axis=1)
++        if new.any():
++            peaks = np.max(abs(rhs), axis=1)
++            state.scale[new] = peaks[new]
++            del peaks
++            state.inactive[new] = False
++            evidence['support_extensions'] = evidence.get('support_extensions', 0) + 1
++        del new
+     # Largest new rank a batch may add: the capacity, and a rank that still
+     # saves solves (0.7 of the batch when forced, below half for 'auto').
+     rank_fraction = AUTO_MAX_RANK_FRACTION if auto else .7
+@@ -328,21 +402,27 @@
+                 # The retained span does not cover the batch and no QR can pay.
+                 scaled = remainder = correction = recovery = None
+                 return _direct(factor, rhs, evidence, count, 'small_batches')
+-            q, extension = _sweep_qr(remainder, 2e-15*norm, rank_limit, evidence, factor.checkpoint)
+-            if q is None and existing and count >= 32:
++            # The remainder owns its storage. Free the scaled RHS before
++            # gathering any active rows so its batch slot is available.
++            scaled = correction = None
++            refused = evidence.get('qr_memory_refusals', 0)
++            propose = _support_qr if track else _sweep_qr
++            q, extension = propose(remainder, 2e-15*norm, rank_limit, evidence, factor.checkpoint)
++            if (q is None and existing and count >= 32
++                    and refused == evidence.get('qr_memory_refusals', 0)):
+                 # A broad sweep can exhaust a useful local span. Release it
+                 # before building a fresh span for the current batch, while
+                 # keeping the same factorization, capacity and error limits.
+                 evidence['basis_restarts'] = evidence.get('basis_restarts', 0) + 1
+                 scaled = remainder = correction = recovery = None
+-                state.reset(rhs)
++                state.reset(rhs, track_support=track)
+                 evidence['retained_basis_columns'] = 0
+                 scaled = rhs / state.scale[:, None]
+                 norm = max(_frobenius_norm(scaled), 1e-300)
+                 existing = 0
+                 recovery = np.empty((0, count), complex)
+-                remainder = scaled.copy()
+-                q, extension = _sweep_qr(remainder, 2e-15*norm,
++                remainder, scaled = scaled, None
++                q, extension = propose(remainder, 2e-15*norm,
+                     min(state.capacity, int(np.ceil(rank_fraction*count))-1), evidence, factor.checkpoint)
+     except (la.LinAlgError, ValueError):
+         q = None
+@@ -398,7 +478,7 @@
+     evidence['max_reconstructed_backward_error'] = max(evidence['max_reconstructed_backward_error'], backward)
+ 
+     if sampled is not None:
+-        version = getattr(factor.a, 'tolerance', None)
++        version = _operator_version(factor)
+         if np.any(failed) or (existing and state.operator_version != version):
+             # A direct solve can rebuild the operator in place. Retry the
+             # whole batch on one operator, releasing its old angular basis.
+diff --git a/tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py b/tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py
+--- a/tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py
++++ b/tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py
+@@ -473,10 +473,10 @@
+     from ghost_backend.twod.assembly.session import current_session
+     from ghost_backend.compressed import runtime
+     from ghost_backend.compressed.pilots import attach
+-    from ghost_backend.execution.options import integrity_tile_retry, sheet_pairing, sheet_tile_retry
++    from ghost_backend.execution.options import correction_tile_retry, integrity_tile_retry, sheet_pairing, sheet_tile_retry
+ 
+     attach(oracle, oracle.mesh, oracle.infos, oracle.pol, 'sheet_dielectric', oracle.k0)
+-    retry = sheet_tile_retry.get() or integrity_tile_retry.get()
++    retry = sheet_tile_retry.get() or integrity_tile_retry.get() or correction_tile_retry.get()
+     if retry:
+         # Reprice this polarization against live RAM before creating any tiles.
+         return runtime.build(oracle, xy, tile_reason=retry)
+diff --git a/tools/GHOST/tests/test_twod_checked_sweeps.py b/tools/GHOST/tests/test_twod_checked_sweeps.py
+new file mode 100644
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_checked_sweeps.py
+@@ -0,0 +1,92 @@
++"""Admission, retry, and sample checks for 2D solver candidates."""
++import os
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from ghost_backend.compressed import hmatrix as hm
++from ghost_backend.compressed.factor import CompressedFactor
++from ghost_backend.compressed.hmatrix_factor import HMatrixFactor
++from ghost_backend.compressed.operator import StreamedOperator
++from ghost_backend.execution.errors import OperatorIntegrityError
++from ghost_backend.execution.options import automatic_options, correction_tile_retry, execution_scope
++from ghost_backend.execution.selection import batch_selection_scope
++from ghost_backend.linalg.dense import DenseFactor
++from ghost_backend.linalg.hierarchical import HierarchicalRejected
++from ghost_backend.twod.solver import solve_monostatic_rcs_2d
++from scripts.benchmark_twod_asymmetric import geometry
++
++
++class Matrix:
++    calls = entries = dropped_routes = 0
++
++    def __init__(self):
++        self.n = 128
++        r = np.random.default_rng(25)
++        self.a = (np.eye(self.n) + r.normal(size=(self.n, 2)) @
++                  r.normal(size=(2, self.n))/self.n).astype(complex)
++
++    def get_with_error(self, rows, cols):
++        a = self.a[np.ix_(rows, cols)]
++        return a, np.zeros_like(a.real)
++
++
++class FitChecks(unittest.TestCase):
++    def setUp(self):
++        env = patch.dict(os.environ, GHOST_HMATRIX_EXPERIMENT='')
++        env.start()
++        self.addCleanup(env.stop)
++        self.source = Matrix()
++        self.xy = np.column_stack((np.arange(128), np.zeros(128)))
++
++    def test_sample_crc_and_row_rejection(self):
++        op = StreamedOperator(self.source, self.xy, tile=32)
++        f = CompressedFactor(op)
++        self.assertIsNotNone(op.validation)
++        ids, values, tail = op.validation
++        x = np.ones((len(op), 3), complex)
++        b = self.source.a @ x
++        self.assertLess(f._tile_sampled_errors(x, b).max(), 1e-12)
++        values[0, 5] += .01
++        self.assertGreater(f._tile_sampled_errors(x, b).min(), 1e-12)
++        with self.assertRaises(OperatorIntegrityError):
++            op.verify_integrity('test')
++
++    def test_storage_cap_includes_independent_sample(self):
++        a = StreamedOperator(self.source, self.xy, tile=32)
++        with self.assertRaisesRegex(MemoryError, 'validation rows'):
++            StreamedOperator(self.source, self.xy, tile=32, budget=a.bytes-1)
++
++    def test_support_scope(self):
++        for kind in [DenseFactor, CompressedFactor, HMatrixFactor]:
++            self.assertTrue(kind.support_qr)
++
++
++class RetryChecks(unittest.TestCase):
++    def test_ordinary_correction_replays_just_once(self):
++        s, d, f, units = geometry('rotated80')
++        for g in s['segments']:
++            g['properties'][1] = '12'
++        def solve(mode='automatic', retry=()):
++            opts = dict(automatic_options(), mesh_strategy='global', factorization=mode,
++                        assembly_threads=1, blas_threads=1, angle_batch_size=2, rhs_compression='off')
++            plan = dict(requested='adaptive', selected='compressed', retry_order=list(retry))
++            with execution_scope(opts, limit_blas=True), batch_selection_scope(plan):
++                return solve_monostatic_rcs_2d(s, [f], [5., 17., 92., 177.],
++                                               geometry_units=units, material_base_dir=d)
++        with patch.dict(os.environ, GHOST_HMATRIX_MIN_UNKNOWNS='1'), patch.object(
++                HMatrixFactor, '_checked_refine', side_effect=hm.CorrectionRejected('failed correction')):
++            with self.assertRaises(hm.CorrectionRejected):
++                solve('compressed')
++            result = solve(retry=['dense'])
++            self.assertEqual(result['metadata']['backend_selection']['selected'], 'dense')
++            with self.assertWarnsRegex(RuntimeWarning, 'tiled compression'):
++                result = solve()
++            self.assertIn('correction_tile_retry', result['metadata']['backend_selection'])
++            with patch.object(CompressedFactor, '_checked_refine', side_effect=HierarchicalRejected('tiles failed')), \
++                    self.assertWarnsRegex(RuntimeWarning, 'tiled compression'), \
++                    self.assertRaisesRegex(HierarchicalRejected, 'tiles failed') as error:
++                solve()
++            self.assertIsInstance(error.exception.__cause__, hm.CorrectionRejected)
++            self.assertIsNone(correction_tile_retry.get())
+diff --git a/tools/GHOST/tests/test_twod_sheet_refinement.py b/tools/GHOST/tests/test_twod_sheet_refinement.py
+--- a/tools/GHOST/tests/test_twod_sheet_refinement.py
++++ b/tools/GHOST/tests/test_twod_sheet_refinement.py
+@@ -34,16 +34,44 @@
+         self.x[2, 1] += .01
+ 
+     def test_cached_scales_and_rebuild(self):
+-        base = HMatrixOperator(DiagonalOracle(len(self.xy), False), self.xy, leaf=32)
+-        self.assertEqual(self.a.bytes - base.bytes, 16*len(self.xy))
+-        old = self.a.equilibrate()
+-        self.assertIs(self.a.equilibrate(), old)
+-        self.oracle.diagonal *= 2
+-        self.a.rebuild(self.a.tolerance/10)
+-        self.assertIsNone(self.a._sheet_scaling)
+-        new = self.a.equilibrate()
+-        np.testing.assert_allclose(new[0], old[0]*2)
+-        self.assertEqual(self.a.bytes - base.bytes, 16*len(self.xy))
++        from unittest.mock import patch
++        from ghost_backend.compressed import hmatrix
++        n = len(self.xy)
++        for sheet in (False, True):
++            with self.subTest(sheet=sheet):
++                # Compare the identical reservations with the scale vectors
++                # excluded from the ledger in the control operator only.
++                with patch.object(hmatrix, 'SHEET_SCALING_BYTES_PER_DOF', 0):
++                    control = HMatrixOperator(DiagonalOracle(n, sheet), self.xy, leaf=32)
++                oracle = DiagonalOracle(n, sheet)
++                operator = HMatrixOperator(oracle, self.xy, leaf=32)
++                self.assertEqual(operator.bytes - control.bytes, 16*n)
++                old = operator.equilibrate()
++                self.assertEqual(old[0].nbytes + old[1].nbytes, 16*n)
++                self.assertIs(operator.equilibrate(), old)
++                oracle.diagonal *= 2
++                operator.rebuild(operator.tolerance/10)
++                self.assertIsNone(operator._sheet_scaling)
++                new = operator.equilibrate()
++                np.testing.assert_allclose(new[0], old[0]*2)
++                self.assertEqual(operator.bytes - control.bytes, 16*n)
++
++    def test_general_equilibrated_correction(self):
++        self.a.oracle.kind = 'multi_region'
++        r = self.a.matmul(self.x) - self.b
++        self.f._checked_refine(self.x, self.b, r, sheet=False)
++        np.testing.assert_allclose(self.x, 1.)
++        self.assertEqual(self.f.event['retained_corrected_columns'], 3)
++        self.assertNotIn('sheet_corrected_columns', self.f.event)
++        self.assertLess(self.f.event['retained_checked_error'], 1e-12)
++
++    def test_failed_general_correction_rejects(self):
++        self.a.oracle.kind = 'multi_region'
++        r = self.a.matmul(self.x) - self.b
++        self.f.factor.apply.side_effect = lambda x, **kwargs: np.zeros_like(x)
++        with self.assertRaises(HMatrixRejected):
++            self.f._checked_refine(self.x, self.b, r, sheet=False)
++        self.f.factor.apply.assert_called_once()
+ 
+     def test_reuse_without_extra_products(self):
+         self.x.fill(1)
+@@ -106,7 +134,7 @@
+             source.calls = source.entries = source.dropped_routes = 0
+             return StreamedOperator(source, self.xy, tile=len(self.xy))
+         operator = tiled(True)
+-        self.assertEqual(operator.bytes - tiled(False).bytes, len(self.xy)*16)
++        self.assertEqual(operator.bytes, tiled(False).bytes)
+         self.assertIs(operator.equilibrate(), operator.equilibrate())
+         f = CompressedFactor.__new__(CompressedFactor)
+         f.a, f.checkpoint, f.factor = operator, self.f.checkpoint, self.f.factor
+diff --git a/tools/GHOST/tests/test_twod_support_qr.py b/tools/GHOST/tests/test_twod_support_qr.py
+new file mode 100644
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_support_qr.py
+@@ -0,0 +1,183 @@
++"""Regression tests for the angular basis of the 2-D H-matrix solver."""
++from unittest.mock import Mock
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from ghost_backend.linalg import sweep
++
++
++class SupportQR(unittest.TestCase):
++    def setUp(self):
++        self.rng = np.random.default_rng(723)
++        self.event = {}
++
++    def propose(self, value, limit=24):
++        return sweep._support_qr(value, 2.e-15*np.linalg.norm(value), limit,
++                                 self.event, lambda: None)
++
++    def test_noncontiguous_support_and_sampled_proposal(self):
++        for order, width in [('C', 52), ('F', 256)]:
++            a = np.zeros((1100, width), complex, order=order)
++            a[1::3] = (self.rng.normal(size=(367, 6)) + 1j*self.rng.normal(size=(367, 6))) @ (
++                self.rng.normal(size=(6, width)) + 1j*self.rng.normal(size=(6, width)))
++            old = a.copy()
++            q, r = self.propose(a)
++            np.testing.assert_array_equal(a, old)
++            self.assertFalse(q[::3].any() or q[2::3].any())
++            self.assertLess(np.linalg.norm(q@r-a)/np.linalg.norm(a), 1.e-14)
++        self.assertEqual(self.event['support_qr_attempts'], 2)
++        self.assertEqual(self.event['sampled_basis_attempts'], 1)
++
++    def test_no_size_cutoff_and_support_can_change(self):
++        value = np.zeros((168, 32), complex)
++        value[1:81] = 1.
++        value[90, 0] = 1j*np.nextafter(0., 1.)
++        with patch.object(sweep, '_sweep_qr', wraps=sweep._sweep_qr) as qr:
++            self.propose(value)
++            self.assertEqual(qr.call_args.args[0].shape[0], 81)
++            value[100] = 2.
++            q, _ = self.propose(value)
++            self.assertEqual(qr.call_args.args[0].shape[0], 82)
++            self.assertTrue(q[100].any())
++
++    def test_original_path_for_degenerate_or_full_support(self):
++        for rows in (0, 128):
++            value = np.zeros((128, 24), complex)
++            value[:rows] = 1.
++            with patch.object(sweep, '_sweep_qr', wraps=sweep._sweep_qr) as qr:
++                self.propose(value)
++                self.assertIs(qr.call_args.args[0], value)
++        self.assertFalse(self.event)
++
++    def test_capacity_and_cancel(self):
++        value = np.zeros((128, 24), complex)
++        value[40:] = self.rng.normal(size=(88, 24))
++        self.assertEqual(self.propose(value, 3), (None, None))
++        with self.assertRaises(InterruptedError):
++            sweep._support_qr(value, 1.e-12, 24, {}, self._abort)
++
++    def _abort(self):
++        raise InterruptedError
++
++    def test_wide_and_noncontiguous(self):
++        for rows in (1, 23, 61):
++            a = np.zeros((320, 256), complex, order='F')
++            a[:2*rows:2] = self.rng.normal(size=(rows, 3)) @ self.rng.normal(size=(3, 256))
++            q, r = self.propose(a)
++            self.assertFalse(q[~np.any(a, axis=1)].any())
++            np.testing.assert_allclose(q @ r, a, atol=5e-14)
++
++    def test_admission_precedes_allocation(self):
++        a = np.zeros((180, 50), complex)
++        a[1:] = 2
++        for stop in (1, 2):
++            ledger = Mock()
++            ledger.require_additional.side_effect = [None]*(stop-1) + [MemoryError]
++            with patch('ghost_backend.execution.memory_budget.current', return_value=ledger):
++                self.assertEqual(self.propose(a), (None, None))
++                self.assertEqual(self.event['qr_memory_refusals'], stop)
++            self.assertEqual(ledger.require_additional.call_count, stop)
++            self.assertGreaterEqual(ledger.require_additional.call_args_list[0].args[0], 179*50*16)
++
++
++class SolveSupport(unittest.TestCase):
++    class Operator:
++        def __init__(self, d):
++            self.d = d
++        def __len__(self):
++            return len(self.d)
++        def __matmul__(self, x):
++            return self.d[:, None]*x
++
++    class Factor:
++        support_qr = True
++        diagnostics = None
++        def __init__(self, d):
++            self.a = SolveSupport.Operator(d)
++            self.event = dict(max_backward_error=0., max_relative_residual=0.,
++                              max_sampled_backward_error=0.)
++        def checkpoint(self):
++            pass
++        def solve(self, b):
++            return b/self.a.d[:, None]
++        def reconstruction_errors(self, x, b, residual):
++            errors = np.max(abs(residual), axis=0)
++            return errors, errors
++
++    def test_retained_basis_and_new_support(self):
++        n = 1024
++        d = np.ones(n)
++        d[:200] = 1.e-8
++        f = self.Factor(d)
++        basis = sweep.SweepBasis(64)
++        rng = np.random.default_rng(494)
++        profiles = rng.normal(size=(n, 4))
++        profiles[:200] = 0
++        for i in range(3):
++            rhs = (profiles @ rng.normal(size=(4, 64))).astype(complex)
++            if i == 2:
++                rhs[15] = 1.e-13
++            result = sweep.solve(f, rhs, basis_state=basis, setting='on')
++            np.testing.assert_allclose(result, rhs/d[:, None], atol=3.e-13, rtol=1.e-13)
++            if i < 2:
++                self.assertFalse(basis.q[:200].any())
++                self.assertFalse(result[:200].any())
++        event = f.event['sweep_compression']
++        self.assertGreaterEqual(event['reused_basis_batches'], 1)
++        self.assertEqual(event['support_extensions'], 1)
++        self.assertEqual(event['fallback_batches'], 0)
++
++    def test_alternating_support_reuses_the_union(self):
++        f = self.Factor(np.ones(1024))
++        state = sweep.SweepBasis(64)
++        rng = np.random.default_rng(229)
++        for k in range(6):
++            a = np.zeros((1024, 64), complex)
++            a[k%2::2] = rng.normal(size=64) * (1 if k%2 else 1.e-30)
++            result = sweep.solve(f, a, basis_state=state, setting='on')
++            np.testing.assert_allclose(result, a, atol=1.e-42, rtol=1.e-12)
++        # Numerical QR may keep several columns for a rank-one block.
++        ev = f.event['sweep_compression']
++        self.assertLess(ev['solved_columns'], 10)
++        self.assertEqual(state.q.shape[1], ev['solved_columns'])
++        self.assertEqual(ev['reused_basis_batches'], 5)
++        self.assertEqual(ev['support_extensions'], 1)
++        self.assertEqual(ev['fallback_batches'], 0)
++
++    def test_optional_memory_refusal_skips_restart_and_keeps_basis(self):
++        for stop in (1, 2):
++            with self.subTest(stop=stop):
++                f = self.Factor(np.ones(1024))
++                state = sweep.SweepBasis(64)
++                a = np.zeros((1024, 64), complex)
++                a[:100] = 1
++                sweep.solve(f, a, basis_state=state, setting='on')
++                before = state.q
++                a[500:] = 2
++                ledger = Mock()
++                ledger.require_additional.side_effect = [None]*(stop-1) + [MemoryError]
++                with patch('ghost_backend.execution.memory_budget.current', return_value=ledger):
++                    x = sweep.solve(f, a, basis_state=state, setting='on')
++                np.testing.assert_array_equal(x, a)
++                self.assertIs(before, state.q)
++                ev = f.event['sweep_compression']
++                self.assertEqual(ev['qr_memory_refusals'], 1)
++                self.assertEqual(ev['solved_columns'], before.shape[1] + 64)
++                self.assertEqual(ev['fallback_batches'], 1)
++                np.testing.assert_allclose(sweep.solve(f, a, basis_state=state, setting='on'), a, atol=1e-13)
++                self.assertGreater(state.q.shape[1], before.shape[1])
++
++    def test_actual_allocation_failure_or_interrupt_propagates(self):
++        f = self.Factor(np.ones(1024))
++        state = sweep.SweepBasis(64)
++        a = np.zeros((1024, 64), complex)
++        a[20:50] = 1.
++        sweep.solve(f, a, basis_state=state, setting='on')
++        before = state.q
++        a[50:100] = 1.
++        for err in (MemoryError, InterruptedError):
++            with patch.object(sweep, '_sweep_qr', side_effect=err), self.assertRaises(err):
++                sweep.solve(f, a, basis_state=state, setting='on')
++            self.assertIs(state.q, before)

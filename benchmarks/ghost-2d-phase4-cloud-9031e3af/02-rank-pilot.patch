@@ -1,0 +1,123 @@
+diff --git a/tools/GHOST/NUMERICAL_METHODS.md b/tools/GHOST/NUMERICAL_METHODS.md
+index 15ae731..a9d429a 100644
+--- a/tools/GHOST/NUMERICAL_METHODS.md
++++ b/tools/GHOST/NUMERICAL_METHODS.md
+@@ -410,7 +410,15 @@ before storage, so public products, densities, physical residuals and field
+ normalizations retain their original units. Lists of one level are compressed
+ concurrently (single-threaded coefficient queries on all allocated logical
+ CPUs; results do not depend on the thread count), finest level first, a pilot
+-wave of eight lists calibrating each level's rank guess. TE and TM share one
++wave of up to eight lists calibrating each level's rank guess. If growth
++extrapolation would send every pilot to a full query, a pilot above the
++direct SVD size limit also checks the last measured rank with the usual
++10% margin and eight extra columns. When that estimate favors sampling,
++the pilot uses the existing adaptive cross approximation. A measured
++pilot rank sets the guess for remaining lists. Direct SVD limits, rank
++checks, residual tolerances and admission checks are unchanged.
++
++TE and TM share one
+ kernel traversal when both are built together; the TM operator is kept for
+ its solve.
+ 
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix.py b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+index 5bf48a0..4b79bbc 100644
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix.py
+@@ -885,6 +885,29 @@ def _verify_list_action(row, vector, expected, scales, limit):
+         raise HMatrixRejected('Far-list projection differs from the pre-compression fit.')
+ 
+ 
++def _pilot_guesses(previous, finer, shapes):
++    """Avoid an empty calibration when extrapolation would force dense storage.
++
++    Only retry the rank estimate when every pilot is predicted direct.
++    For a pilot too large for direct SVD, test the last measured rank
++    with the usual safety margin before extrapolating its growth.
++    """
++    if finer is None:
++        return {}
++    estimate = int(1.1*finer) + 8
++    if estimate >= previous:
++        return {}
++    adjusted = {}
++    for k, m, w in shapes:
++        if m*w > DENSE_LIST_ENTRIES or previous*(m+w) < DENSE_LIST_FRACTION*m*w:
++            return {}  # A cross pilot will already measure this level.
++        if m*w <= DIRECT_SVD_ENTRIES and min(m, w) <= DIRECT_SVD_WIDTH:
++            continue
++        if estimate*(m+w) < DENSE_LIST_FRACTION*m*w:
++            adjusted[k] = estimate
++    return adjusted
++
++
+ @timed_stage('hmatrix_assembly')
+ def _assemble(oracle, targets):
+     """Fill ``targets`` (one per polarization of ``oracle``) from shared queries."""
+@@ -1061,7 +1084,9 @@ def _assemble(oracle, targets):
+                 partner_spool.store_far(rows[1])
+             results[k], ranks[k] = rows, rank
+             count(queries)
+-        _run([lambda check, k=k: compress(k, check) for k in pilot],
++        shapes = ((k, tree.size(k), sum(tree.size(j) for j in far[k])) for k in pilot)
++        estimates = _pilot_guesses(previous, finer, shapes)
++        _run([lambda check, k=k: compress(k, check, estimates.get(k, previous)) for k in pilot],
+              lambda index, result: store_far(pilot[index], result), checkpoint)
+         measured = [rank for rank in ranks.values() if rank is not None]
+         guess = int(1.1*max(measured)) + 8 if measured else previous
+diff --git a/tools/GHOST/tests/test_twod_compression.py b/tools/GHOST/tests/test_twod_compression.py
+index ea8b246..8b2c4d1 100644
+--- a/tools/GHOST/tests/test_twod_compression.py
++++ b/tools/GHOST/tests/test_twod_compression.py
+@@ -27,6 +27,52 @@ def random_matrix(rng, rows, cols):
+ 
+ 
+ class AssemblyChecks(unittest.TestCase):
++    def test_rank_growth_does_not_skip_every_large_pilot(self):
++        # 119 extrapolated from rank 74 skips every pilot here. A
++        # cross pilot is useful only on the list above the SVD cap.
++        shapes = [(8, 266, 1332), (10, 266, 800)]
++        self.assertEqual(hm._pilot_guesses(119, 74, shapes), {8: 89})
++        self.assertEqual(hm._pilot_guesses(119, None, shapes), {})
++        self.assertEqual(hm._pilot_guesses(119, 108, shapes), {})
++        self.assertEqual(hm._pilot_guesses(119, 74, [(2, 266, 800)]), {})
++        self.assertEqual(hm._pilot_guesses(119, 74, [(2, 266, 400)]), {})
++        # Width alone can exceed the SVD cap. Equal cost stays direct.
++        self.assertEqual(hm._pilot_guesses(119, 74, [(5, 400, 400)]), {5: 89})
++        self.assertEqual(hm._pilot_guesses(119, 84, [(5, 400, 400)]), {})
++
++    def test_existing_cross_pilot_preserves_all_guesses(self):
++        direct = (0, 266, 1332)
++        for cross in [(1, 266, 2500), (1, 2048, 640)]:
++            for shapes in [(direct, cross), (cross, direct)]:
++                self.assertEqual(hm._pilot_guesses(119, 74, iter(shapes)), {})
++        # An oversized entry count alone forces cross even when the
++        # rank-based cost rule would send that pilot to dense assembly.
++        self.assertEqual(hm._pilot_guesses(119, 74,
++                         [(0, 266, 1332), (3, 100, 11000)]), {})
++
++    def test_dense_pilot_recovery_preserves_complex_products(self):
++        # Restrict direct SVD storage to reproduce the large-level switch
++        # with a small, nonsymmetric, rank-32 far operator.
++        n, rank = 1024, 32
++        rng = np.random.default_rng(335)
++        t = np.arange(n)/n
++        xy = np.column_stack((t, .03*np.sin(10*t)))
++        matrix = rng.normal(size=(n, rank)) @ rng.normal(size=(rank, n))
++        matrix = matrix + np.diag(1j+t)
++        x = random_matrix(rng, n, 3)
++        source = ArrayOracle(matrix)
++        with patch.object(hm, 'DIRECT_SVD_ENTRIES', 16384), \
++             patch.object(hm.secrets, 'randbits', return_value=323):
++            with patch.object(hm, '_pilot_guesses', return_value={}):
++                control = hm.HMatrixOperator(source, xy, leaf=32)
++            trial = hm.HMatrixOperator(source, xy, leaf=32)
++        self.assertLess(len(trial.dense_far), len(control.dense_far))
++        self.assertLess(trial.bytes, control.bytes)
++        self.assertLess(trial.fetch_entries, control.fetch_entries)
++        for mode, exact in enumerate((matrix, matrix.T, matrix.conj().T)):
++            np.testing.assert_allclose(trial.matmul(x, mode), exact @ x,
++                                       rtol=1e-12, atol=5e-12)
++
+     def test_two_rectangles_keep_densities_local_at_every_level(self):
+         # Two independent TYPE 3 contours, with exterior and interior IDs
+         # assigned in separate ranges. No sheet or reflection is needed.
