@@ -765,6 +765,15 @@ def configured_execution(function):
                          scattering='bistatic' if 'bistatic' in function.__name__ else 'monostatic',
                          certified='certified' in function.__name__)
         admit(value, bound.arguments)
+        # Keep one public memory ledger, but plan and retry each complete
+        # VV/HH unit separately. Nested, certified and fixed profiles retain
+        # their existing request and admission boundaries.
+        if (admission is not None and automatic and value['factorization'] == 'automatic'
+                and function.__name__ == 'solve_monostatic_rcs_2d'
+                and len(bound.arguments['frequencies_ghz']) > 1):
+            from ghost_backend.execution.frequency_retry import solve_frequencies
+            with execution_scope(value, limit_blas=requested is not None and inherited is None):
+                return solve_frequencies(invoke_configured, bound.arguments, value)
         timing_key=None
         # Historical timing-based backend/factor selection is retained only for
         # explicitly requested legacy adaptive profiles. Fixed modes do not read

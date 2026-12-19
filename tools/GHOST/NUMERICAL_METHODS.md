@@ -599,10 +599,11 @@ existing direct retry. Condition probes keep their existing rules.
 When a finite hierarchical sheet correction still exceeds the backward-error
 limit, Automatic keeps the planner's admitted retry order. If dense LU is
 admitted and untried, it runs first. When dense LU is unavailable or fails
-with a retryable error, Automatic can replay the entire request once with
-checked tiles, including frequencies and angles already computed. Dense LU
-is never added outside the planner's reservation or retried twice. The tile
-path assembles each sheet polarization independently, checks live memory before allocating
+with a retryable error, Automatic can retry once with checked tiles. The
+direct Automatic monostatic sweep limits this retry to the current
+frequency, including both channels. Dense LU is never added outside the
+planner's reservation or retried twice. The tile path assembles each
+sheet polarization independently, checks live memory before allocating
 tile workers, and applies the same correction and acceptance tests. Automatic
 worker sizing uses one assembly worker on this retry to reserve storage for the
 inverse. Explicit worker counts remain in force. The retry can cost more time
@@ -634,6 +635,28 @@ contains a conductor bounded by a non-incident material. The default is
 `standard` (1e-12). The tighter fit may increase kernel work, rank and peak
 memory. Storage admission and validation thresholds are unchanged. Compare
 the fields with dense LU on a representative smaller mesh before use.
+
+### Automatic monostatic frequency sweeps
+
+A direct call to `solve_monostatic_rcs_2d` with Automatic factorization
+and more than one frequency keeps one request memory ledger and the
+original mesh-sizing frequencies. Each frequency prices and attempts
+its own backends. A retry repeats the complete VV/HH pair for that
+frequency. Previously completed pairs keep their requested order.
+`metadata.frequency_metadata` records the individual backend decisions
+and attempts. `metadata.frequency_execution.retried_frequencies` lists
+successful units that needed a backend retry.
+
+If a frequency exhausts its numerical retries, subsequent frequencies can
+still finish. The call raises `IncompleteSweepError` from
+`ghost_backend.execution.frequency_retry`. Its `failures` list identifies
+the failed frequencies in GHz. Its `partial_result` is either `None` or
+the complete pairs with `metadata.incomplete` true and a failing quality
+gate. A partial sweep must never be published as a complete result.
+Cancellation, input errors, strict quality refusals, terminal memory
+errors and unsuccessful integrity replays still stop the request.
+Single-frequency calls, fixed backends, certification and bistatic APIs
+retain their existing behavior.
 
 ### Experimental potentials for a closed PEC coating
 
