@@ -2,7 +2,12 @@
 
 [Production integration and merge SHAs](../INTEGRATION.md) · [Branch snapshot](branches.tsv) · [Validation template](../validation/SCORECARD.md)
 
-The links pin exact Git trees. The independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.
+The links pin exact Git trees. Earlier independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.
+
+## December 20 independent updates
+
+- [Frequency sweeps, #78 and #79](https://github.com/14cole/20261028_GRIM/blob/a6a24aa25bc6da72879a763c20c80db3f23afdf2/audits/claude-2026-12-20/ghost-2d-frequency-sweeps-review/REVIEW.md) · [Lead checks](../completed/FREQUENCY-REVIEW.md)
+- [Fine-cylinder reference and convergence](https://github.com/14cole/20261028_GRIM/blob/f0f22d8470ad72fe5fd6dd1e75e9cdaecec09ec5/audits/claude-2026-12-20/ghost-2d-g2d-0004-review/REVIEW.md) · [Evidence limits](../completed/REVIEW-CLOSURE.md)
 
 ## Engineering packages
 

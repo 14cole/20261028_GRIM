@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0004",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "51ee30033bcb7267f1a87a9d5feef64ee067fc4249284db9859bf3ece292212d",
+  "state": "completed",
+  "at": "2026-12-20T04:29:00Z",
+  "summary": "Exploratory record accepted. Claude confirmed the dense cylinder reference and table arithmetic. Timing and generalization remain unverified.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md",
+  "next": "Use matched controls, two further seeds and an asymmetric case before requesting any rollout."
+}

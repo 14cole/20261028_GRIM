@@ -50,5 +50,5 @@ Main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4c
 
 1. Re-read baseline and head SHAs. Reconcile with outstanding independent findings. Stop on drift and pin the replacement as a new revision.
 2. Use a disposable integration tree. Validate the differential and combined suites with explicit experimental switches on and off. Confirm native DLL origin, hash, actual dispatch and no silent skips.
-3. For #76, #75, #74, #77 consider that order only after owner approval. Preserve core opt-in. Treat #77 as a default change. Check #78 and #79 independently and together after their current review. No CI result is merge authorization.
+3. For #76, #75, #74, #77 consider that order only after owner approval. Preserve core opt-in. Treat #77 as a default change. [#78 and #79 reviewed independently and together](completed/FREQUENCY-REVIEW.md). Pending earlier #78 checks and #79 native resource verification. No CI result is merge authorization.
 4. Capture the exact accepted SHAs, OS, decision and retest after any approved merge. Match failures to the original baseline before assigning responsibility.

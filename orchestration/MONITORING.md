@@ -7,7 +7,7 @@
 | Cloud session | GitHub branch discovery, commit pins, PR checks, issues and local experiments. Local validator and rendering run on demand. | A running conversation alone does not provide permanent execution. |
 | GitHub | Windows workflows and stored results exist. Read-only API checks are available. | This independent, history-free branch has no workflows. Scheduled Actions require the default branch. No changes to main, Actions permissions or existing workflows. |
 | Desktop | Earlier native publications demonstrate long runs, offline checks and repository evidence delivery. | Current process, Task Scheduler setup, token scopes, background polling, sleep behavior and wake capability are unknown. Never start a second job because a report aged out. |
-| Independent review | Pinned audit commits demonstrate independent publication. | Current review, webhook and scheduler support are unconfirmed. No direct conversation access or wake command. |
+| Independent review | [Claude enrolled](completed/REVIEW-CLOSURE.md). Git and REST read, independent audit publication and coordination writes confirmed. | Reads at active checkpoints. No automatic polling or issue notifications reported. No wake command confirmed. |
 | Notifications | GitHub issue #80 provides a durable inbox. Subscribers can receive ordinary GitHub notifications if enabled. | Delivery and notification preferences are not verified. This is not a command channel. |
 
 ## Checks available now

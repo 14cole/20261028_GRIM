@@ -22,3 +22,7 @@
 - No silent partial output, threshold relaxation or suppressed integrity failure. A marked incomplete request remains a failure.
 
 Append a dated entry for each decision with baseline, candidate, scope, accepted evidence, counterexamples, reviewer, owner approval if needed, rollback and follow-up. Never rewrite measurements to make a later decision appear pre-approved.
+
+## 2026-12-20 · Independent review reconciled
+
+On main 9031e3af, retain existing behavior while [#78 and #79 recommendations](completed/FREQUENCY-REVIEW.md) are pending. The review covers heads 65cfab47 and 8c343ea7. Confirm input and resource handling for #78 and native desktop memory for #79. [G2D-0004](completed/REVIEW-CLOSURE.md) is exploratory only. No rollout, merge or threshold change authorized.

@@ -2,27 +2,15 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T03:39:11Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T04:27:21Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T04:18:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:29:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · queued**<br>
 Windows enrollment and read-only evidence check<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
-
-**[G2D-0003](orchestration/assignments/G2D-0003-v001.json) · P0 · claude · submitted**<br>
-Claude enrollment and preservation of the current review<br>
-[claude · 2026-12-20T04:12:04Z](orchestration/progress/claude/G2D-0003-v001-002.json) — Reviews of 78 at 65cfab47 and 79 at 8c343ea7 are completed, with no blocking finding and two medium points on 78; full report at audit commit a6a24aa25bc6da72879a763c20c80db3f23afdf2. Read, coordination write and local Linux compute work. No background polling or wake-up is registered; this role reads the board when its session is active. Recommendation: close this enrollment; treat the review as input to the owner decision, not as approval to merge.<br>
-Next — Review G2D-0004 and post a disposition.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/e22e974ecd6fe8bba78d15b384707d64ef957dcd/orchestration/evidence/records/claude/G2D-0003-v001-status.md)
-
-**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · approved**<br>
-Separate flux, sampling and weighting effects on the fine cylinder<br>
-[claude · 2026-12-20T04:18:40Z](orchestration/progress/claude/G2D-0004-v001-004.json) — Approved as an exploratory record only; reviewed 3a5da8af14df5818daf381583cf37084580668ff. Independently reproduced on unmodified main: series error 7.448737e-6 VV and 6.787773e-6 HH, condition 546200.155, second-order convergence. Table arithmetic verified. Dense reference is stable to 3e-14 across thread counts, so cell field differences are real. Not covered: speed claims, the row-power-1.5 comparator, other geometries. Caveats: row power is aliased with run phase (no power-1 cell rerun); the prioritised flux cells pass 1e-12 by only 2 times on one seed; clip lowers field error in all four pairs; the 361 misses are not broken down by channel or residual component; concentric circles are the most favourable geometry for flux rank. No default change is supported.<br>
-Next — Cloud: rerun one power-1 cell in the current harness; repeat cell C on two more seeds; add one non-circular case.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -34,9 +22,21 @@ Verify the coordination workflow and publish the first inventory<br>
 Next — Enroll both roles, then validate actual handoffs.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/completed/REHEARSAL.md)
 
+**[G2D-0003](orchestration/assignments/G2D-0003-v001.json) · P0 · claude · completed**<br>
+Claude enrollment and preservation of the current review<br>
+[cloud · 2026-12-20T04:29:00Z](orchestration/progress/cloud/G2D-0003-v001-003.json) — Enrollment verified. Both PR heads match the independent frequency review at a6a24aa2. Board reads occur at active checkpoints.<br>
+Next — Watch for a G2D-0002 review request when active. No duplicate PR review needed.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/e22e974ecd6fe8bba78d15b384707d64ef957dcd/orchestration/evidence/records/claude/G2D-0003-v001-status.md)
+
+**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
+Separate flux, sampling and weighting effects on the fine cylinder<br>
+[cloud · 2026-12-20T04:29:00Z](orchestration/progress/cloud/G2D-0004-v001-005.json) — Exploratory record accepted. Claude confirmed the dense cylinder reference and table arithmetic. Timing and generalization remain unverified.<br>
+Next — Use matched controls, two further seeds and an asymmetric case before requesting any rollout.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-20T03:53:35Z · G2D-0001 · completed
+- **cloud** · reported 2026-12-20T04:29:00Z · G2D-0003 · completed
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
 
@@ -67,9 +67,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## What is waiting
 
-- **Independent review** — #78 and #79 are reserved for any existing review. The last observed [Claude publication](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654) at 2026-12-20 01:33 UTC covers Phase 4. It does not resolve those PRs.
+- **Claude enrolled** — [Both drafts reviewed](orchestration/completed/FREQUENCY-REVIEW.md). #78 needs earlier input and memory checks. #79 can advance to native resource validation. No blocking numerical defect was reported.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
-- **Blocked** — G2D-0005 waits for G2D-0002. Native and reviewer enrollment are still needed to demonstrate independent operation. A queued assignment is an offer at the next safe checkpoint.
+- **Blocked** — G2D-0005 waits for Windows enrollment via G2D-0002. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
 - **Monitoring** — [capabilities and limits](orchestration/MONITORING.md). No confirmed wake-up channel to other sessions.
 
@@ -79,4 +79,4 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.
 - [Implemented changes](orchestration/INTEGRATION.md) · [Recent experiments](orchestration/completed/README.md) · [Decisions](orchestration/DECISIONS.md)
 - [Solver guide](orchestration/knowledge-base/README.md) · [Validation scorecard](orchestration/validation/SCORECARD.md) · [Reports by agent](orchestration/progress)
-- [New Linux experiment](orchestration/evidence/records/ABLATION.md) — on one 10,240-unknown concentric cylinder, squared relative row weighting cleared the missed residuals. Direct flux cut rank from 333 to 47. Clipping the sampling cutoff added work. Pending independent scrutiny. No rollout.
+- [Cylinder review](orchestration/completed/REVIEW-CLOSURE.md) — G2D-0004 closed as exploratory evidence. Claude confirmed the physical reference. Additional seeds, comparable controls and a non-circular case are needed before generalizing.
