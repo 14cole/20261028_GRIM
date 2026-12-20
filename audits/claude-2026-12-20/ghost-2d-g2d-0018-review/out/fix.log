@@ -1,0 +1,30 @@
+oval_1000_1280-s61k0 cpu_hmatrix True 5120 31.7 550 119 20044614 0 ['weighted', 'weighted'] 29 3
+oval_1000_1280-s61k0 rc 0
+oval_1000_1280-s61k12 cpu_hmatrix True 5120 33.95 612 119 20044614 0 ['weighted', 'weighted'] 31 3
+oval_1000_1280-s61k12 rc 0
+oval_1000_1280-s33k0 cpu_hmatrix True 5120 29.32 570 119 20607154 0 ['weighted', 'weighted'] 29 3
+oval_1000_1280-s33k0 rc 0
+oval_1000_1280-s33k12 cpu_hmatrix True 5120 32.46 600 119 20607154 0 ['weighted', 'weighted'] 31 3
+oval_1000_1280-s33k12 rc 0
+oval_1000_1280-s61k4 cpu_hmatrix True 5120 32.06 597 119 20044614 0 ['weighted', 'weighted'] 31 3
+oval_1000_1280-s61k4 rc 0
+oval_1000_1280-s61k12all cpu_hmatrix True 5120 34.03 660 119 20044614 0 ['weighted', 'weighted'] 35 3
+oval_1000_1280-s61k12all rc 0
+circle_400_2208-s33k0 cpu_hmatrix True 8832 55.72 921 125 40014954 0 ['weighted', 'weighted'] 33 3
+circle_400_2208-s33k0 rc 0
+circle_400_2208-s33k12 cpu_hmatrix True 8832 59.88 1013 125 40014954 0 ['weighted', 'weighted'] 35 3
+circle_400_2208-s33k12 rc 0
+circle_400_2208-s41k0 cpu_hmatrix True 8832 55.83 922 125 40382528 0 ['weighted', 'weighted'] 33 3
+circle_400_2208-s41k0 rc 0
+circle_400_2208-s41k12 cpu_hmatrix True 8832 64.22 1038 125 40382528 0 ['weighted', 'weighted'] 35 3
+circle_400_2208-s41k12 rc 0
+circle_400_2208-s32k0 cpu_hmatrix True 8832 59.57 922 125 40273226 0 ['weighted', 'weighted'] 33 3
+circle_400_2208-s32k0 rc 0
+circle_400_2208-s32k12 cpu_hmatrix True 8832 60.11 1008 125 40273226 0 ['weighted', 'weighted'] 35 3
+circle_400_2208-s32k12 rc 0
+circle_400_2208-s34k12 cpu_hmatrix True 8832 56.92 991 125 39241426 0 ['weighted', 'weighted'] 35 3
+circle_400_2208-s34k12 rc 0
+circle_400_2208-s36k12 cpu_hmatrix True 8832 61.88 986 125 40248218 0 ['weighted', 'weighted'] 35 3
+circle_400_2208-s36k12 rc 0
+circle_400_2208-s33k12all cpu_hmatrix True 8832 67.62 1095 125 40014954 0 ['weighted', 'weighted'] 39 3
+circle_400_2208-s33k12all rc 0

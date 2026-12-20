@@ -1,0 +1,20 @@
+coathi_1550_928-wtoff cpu_hmatrix True 2784 13.57 338 76 8768666 0 ['weighted', 'weighted'] 24 2
+coathi_1550_928-wtoff rc 0
+coathi_1550_928-wtg cpu_hmatrix True 2784 11.53 326 76 8768666 0 ['weighted', 'weighted'] 24 2
+coathi_1550_928-wtg rc 0
+coathi_1550_1056-std cpu_hmatrix True 3168 14.34 322 76 8338512 0 ['standard', 'standard'] 37 2
+coathi_1550_1056-std rc 0
+coathi_1550_1056-wt cpu_hmatrix True 3168 15.1 327 76 9194066 0 ['weighted', 'weighted'] 38 2
+coathi_1550_1056-wt rc 0
+coathi_2100_928-std cpu_hmatrix True 2784 13.04 339 77 8904120 0 ['standard', 'standard'] 24 2
+coathi_2100_928-std rc 0
+coathi_2100_928-wt cpu_hmatrix True 2784 14.08 340 77 9001486 0 ['weighted', 'weighted'] 24 2
+coathi_2100_928-wt rc 0
+coathi_1550_800-std cpu_hmatrix True 2400 10.88 296 74 7057338 0 ['standard', 'standard'] 23 2
+coathi_1550_800-std rc 0
+coathi_1550_800-wt cpu_hmatrix True 2400 11.09 296 74 7081984 0 ['weighted', 'weighted'] 23 2
+coathi_1550_800-wt rc 0
+coat_1550_1056-std cpu_hmatrix True 3168 14.7 323 78 8901806 0 ['standard', 'standard'] 41 2
+coat_1550_1056-std rc 0
+coat_1550_1056-wt cpu_hmatrix True 3168 14.81 325 78 8952208 0 ['weighted', 'weighted'] 42 2
+coat_1550_1056-wt rc 0

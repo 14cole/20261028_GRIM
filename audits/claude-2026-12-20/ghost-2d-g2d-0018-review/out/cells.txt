@@ -1,0 +1,59 @@
+case coat_1550_928 dofs 2784 cond est 38548 gate True min level dB VV -36.8 HH -17.9
+coat_1550_928-std VV 1.10e-10 HH 1.18e-11 miss 24/0 at 281/308 dB 5.4e-08 deg 1.4e-07 | req 4.363M rank 35 irank 77 MiB 104 rss 326 cpu 12s wall 12s | phys 9.7e-13 eq 5.3e-12 over 361
+coat_1550_928-stdoff VV 1.10e-10 HH 1.18e-11 miss 24/0 at 281/306 dB 5.4e-08 deg 1.4e-07 | req 4.363M rank 35 irank 77 MiB 104 rss 338 cpu 13s wall 13s | phys 9.7e-13 eq 5.3e-12 over 361
+coat_1550_928-wt VV 3.36e-11 HH 9.00e-12 miss 0/0 at 65/61 dB 1.3e-08 deg 2.8e-08 | req 4.433M rank 36 irank 77 MiB 105 rss 327 cpu 13s wall 12s | phys 1.2e-13 eq 7.6e-13 over 0
+case coat_1550_704 dofs 2112 cond est 29085 gate True min level dB VV -36.8 HH -17.9
+coat_1550_704-std VV 1.44e-11 HH 2.81e-12 miss 0/0 at 275/262 dB 2.3e-09 deg 3.6e-08 | req 2.790M rank 35 irank 74 MiB 66 rss 267 cpu 9s wall 9s | phys 1.1e-13 eq 3.0e-12 over 361
+coat_1550_704-stdoff VV 1.44e-11 HH 2.81e-12 miss 0/0 at 275/262 dB 2.3e-09 deg 3.6e-08 | req 2.790M rank 35 irank 74 MiB 66 rss 269 cpu 10s wall 10s | phys 1.1e-13 eq 3.0e-12 over 361
+coat_1550_704-wt VV 1.06e-11 HH 3.27e-12 miss 0/0 at 303/325 dB 2.2e-09 deg 1.2e-08 | req 2.854M rank 36 irank 74 MiB 66 rss 269 cpu 10s wall 10s | phys 7.6e-14 eq 6.5e-13 over 0
+case coatlo_1550_928 dofs 2784 cond est 45376 gate True min level dB VV -27.2 HH -35.7
+coatlo_1550_928-std VV 4.27e-11 HH 2.19e-11 miss 0/0 at 165/136 dB 5.6e-09 deg 2.8e-08 | req 4.425M rank 36 irank 78 MiB 104 rss 326 cpu 13s wall 13s | phys 1.3e-13 eq 2.2e-12 over 361
+coatlo_1550_928-stdoff VV 4.27e-11 HH 2.19e-11 miss 0/0 at 165/136 dB 5.6e-09 deg 2.8e-08 | req 4.425M rank 36 irank 78 MiB 104 rss 338 cpu 13s wall 13s | phys 1.3e-13 eq 2.2e-12 over 361
+coatlo_1550_928-wt VV 2.02e-11 HH 2.43e-11 miss 0/0 at 177/289 dB 4.0e-09 deg 1.5e-08 | req 4.494M rank 37 irank 78 MiB 105 rss 330 cpu 13s wall 13s | phys 1.3e-13 eq 4.6e-13 over 0
+case coathi_1550_928 dofs 2784 cond est 44630 gate True min level dB VV -27.7 HH -17.1
+coathi_1550_928-std VV 2.47e-10 HH 9.75e-12 miss 51/0 at 304/300 dB 6.0e-09 deg 3.1e-08 | req 4.320M rank 34 irank 76 MiB 103 rss 328 cpu 14s wall 14s | phys 1.8e-13 eq 6.3e-12 over 361
+coathi_1550_928-stdoff VV 2.47e-10 HH 9.75e-12 miss 51/0 at 304/300 dB 6.0e-09 deg 3.1e-08 | req 4.320M rank 34 irank 76 MiB 103 rss 337 cpu 14s wall 14s | phys 1.8e-13 eq 6.3e-12 over 361
+coathi_1550_928-wt VV 1.40e-10 HH 4.11e-11 miss 53/0 at 299/302 dB 8.2e-09 deg 6.0e-08 | req 4.384M rank 35 irank 76 MiB 104 rss 326 cpu 12s wall 12s | phys 2.2e-13 eq 6.2e-13 over 0
+coathi_1550_928-wtg VV 1.40e-10 HH 4.11e-11 miss 53/0 at 299/302 dB 8.2e-09 deg 6.0e-08 | req 4.384M rank 35 irank 76 MiB 104 rss 326 cpu 12s wall 12s | phys nan eq nan over -1
+coathi_1550_928-wtoff VV 1.40e-10 HH 4.11e-11 miss 53/0 at 299/302 dB 8.2e-09 deg 6.0e-08 | req 4.384M rank 35 irank 76 MiB 104 rss 338 cpu 14s wall 14s | phys nan eq nan over -1
+case coatrot_1550_928 dofs 2784 cond est 37119 gate True min level dB VV -32.4 HH -16.8
+coatrot_1550_928-std VV 2.09e-11 HH 5.13e-12 miss 0/0 at 148/132 dB 2.5e-09 deg 1.4e-08 | req 4.210M rank 38 irank 77 MiB 99 rss 323 cpu 16s wall 16s | phys 1.1e-13 eq 4.8e-12 over 361
+coatrot_1550_928-stdoff VV 2.09e-11 HH 5.05e-12 miss 0/0 at 148/132 dB 2.5e-09 deg 1.4e-08 | req 4.210M rank 38 irank 77 MiB 99 rss 334 cpu 15s wall 15s | phys 1.1e-13 eq 4.8e-12 over 361
+coatrot_1550_928-wt VV 2.28e-11 HH 7.13e-12 miss 0/0 at 292/278 dB 1.8e-09 deg 7.4e-09 | req 4.273M rank 39 irank 77 MiB 100 rss 323 cpu 15s wall 15s | phys 8.3e-14 eq 5.6e-13 over 0
+case coat_1200_928 dofs 2784 cond est 37641 gate True min level dB VV -36.2 HH -15.9
+coat_1200_928-std VV 4.84e-11 HH 3.23e-12 miss 0/0 at 301/154 dB 2.0e-09 deg 1.8e-08 | req 4.219M rank 34 irank 75 MiB 103 rss 321 cpu 13s wall 13s | phys 1.2e-13 eq 6.2e-12 over 361
+coat_1200_928-stdoff VV 4.84e-11 HH 3.23e-12 miss 0/0 at 301/155 dB 2.0e-09 deg 1.8e-08 | req 4.219M rank 34 irank 75 MiB 103 rss 336 cpu 13s wall 13s | phys 1.2e-13 eq 6.2e-12 over 361
+coat_1200_928-wt VV 1.64e-11 HH 9.99e-12 miss 0/0 at 82/302 dB 3.9e-09 deg 4.1e-08 | req 4.425M rank 35 irank 75 MiB 104 rss 325 cpu 14s wall 14s | phys 1.0e-13 eq 7.8e-13 over 0
+case coatrot_2100_928 dofs 2784 cond est 42237 gate True min level dB VV -30.1 HH -18.0
+coatrot_2100_928-std VV 4.60e-11 HH 1.42e-11 miss 0/0 at 297/63 dB 4.6e-09 deg 2.1e-08 | req 4.251M rank 40 irank 78 MiB 101 rss 334 cpu 14s wall 14s | phys 2.0e-13 eq 4.6e-12 over 361
+coatrot_2100_928-stdoff VV 4.60e-11 HH 1.42e-11 miss 0/0 at 297/63 dB 4.6e-09 deg 2.1e-08 | req 4.251M rank 40 irank 78 MiB 101 rss 336 cpu 14s wall 14s | phys 2.0e-13 eq 4.6e-12 over 361
+coatrot_2100_928-wt VV 1.35e-11 HH 4.13e-12 miss 0/0 at 157/169 dB 6.3e-10 deg 4.3e-09 | req 4.372M rank 41 irank 78 MiB 102 rss 336 cpu 14s wall 14s | phys 8.8e-14 eq 6.5e-13 over 0
+case coathi_1550_1056 dofs 3168 cond est 51010 gate True min level dB VV -27.7 HH -17.1
+coathi_1550_1056-std VV 8.82e-11 HH 3.07e-11 miss 0/0 at 64/74 dB 4.5e-09 deg 2.1e-08 | req 4.169M rank 34 irank 76 MiB 87 rss 322 cpu 14s wall 14s | phys 2.1e-13 eq 7.7e-12 over 361
+coathi_1550_1056-wt VV 1.19e-11 HH 4.46e-12 miss 0/0 at 311/298 dB 9.8e-10 deg 4.8e-09 | req 4.597M rank 35 irank 76 MiB 88 rss 327 cpu 15s wall 15s | phys 1.0e-13 eq 1.0e-12 over 17
+case coathi_2100_928 dofs 2784 cond est 69915 gate True min level dB VV -39.8 HH -22.1
+coathi_2100_928-std VV 1.09e-10 HH 2.72e-11 miss 9/0 at 269/286 dB 9.6e-09 deg 3.0e-07 | req 4.452M rank 36 irank 77 MiB 104 rss 339 cpu 13s wall 13s | phys 1.1e-13 eq 4.4e-12 over 361
+coathi_2100_928-wt VV 3.96e-11 HH 4.58e-12 miss 0/0 at 305/305 dB 2.3e-09 deg 1.5e-08 | req 4.501M rank 37 irank 77 MiB 105 rss 340 cpu 14s wall 14s | phys 1.0e-13 eq 4.6e-13 over 0
+case coathi_1550_800 dofs 2400 cond est 38325 gate True min level dB VV -27.8 HH -17.1
+coathi_1550_800-std VV 2.71e-11 HH 7.71e-12 miss 0/0 at 238/156 dB 2.5e-09 deg 1.3e-08 | req 3.529M rank 34 irank 74 MiB 81 rss 296 cpu 11s wall 11s | phys 2.9e-13 eq 6.3e-12 over 361
+coathi_1550_800-wt VV 7.15e-11 HH 8.77e-12 miss 0/0 at 288/288 dB 8.7e-09 deg 4.5e-08 | req 3.541M rank 35 irank 74 MiB 82 rss 296 cpu 11s wall 11s | phys 1.4e-13 eq 5.6e-13 over 0
+case coat_1550_1056 dofs 3168 cond est 43965 gate True min level dB VV -36.8 HH -17.9
+coat_1550_1056-std VV 1.66e-11 HH 1.37e-11 miss 0/0 at 280/149 dB 6.1e-10 deg 1.2e-08 | req 4.451M rank 35 irank 78 MiB 88 rss 323 cpu 15s wall 15s | phys 2.0e-13 eq 6.4e-12 over 361
+coat_1550_1056-wt VV 7.07e-11 HH 1.47e-11 miss 0/0 at 286/303 dB 1.8e-09 deg 1.3e-08 | req 4.476M rank 36 irank 78 MiB 89 rss 325 cpu 15s wall 15s | phys 1.8e-13 eq 9.0e-13 over 0
+case oval_1000_1280 dofs 5120 cond est 905928 gate True min level dB VV -18.5 HH -15.6
+oval_1000_1280-s33k0 VV 1.39e-11 HH 5.46e-11 miss 0/0 at 317/121 dB 2.5e-09 deg 1.4e-08 | req 10.304M rank 49 irank 119 MiB 230 rss 570 cpu 29s wall 29s | phys 5.6e-15 eq 1.3e-13 over 0
+oval_1000_1280-s33k12 VV 1.39e-11 HH 8.60e-12 miss 0/0 at 317/246 dB 2.6e-10 deg 2.2e-09 | req 10.304M rank 49 irank 119 MiB 230 rss 600 cpu 33s wall 32s | phys 4.3e-15 eq 1.3e-13 over 0
+oval_1000_1280-s61k0 VV 1.01e-11 HH 1.19e-10 miss 0/51 at 301/322 dB 2.2e-09 deg 7.9e-09 | req 10.022M rank 49 irank 119 MiB 230 rss 550 cpu 32s wall 32s | phys 1.3e-14 eq 1.4e-13 over 0
+oval_1000_1280-s61k12 VV 1.01e-11 HH 3.54e-11 miss 0/0 at 301/323 dB 3.7e-10 deg 4.1e-09 | req 10.022M rank 49 irank 119 MiB 230 rss 612 cpu 34s wall 34s | phys 5.1e-15 eq 1.4e-13 over 0
+oval_1000_1280-s61k12all VV 9.15e-12 HH 3.54e-11 miss 0/0 at 303/323 dB 3.0e-10 deg 4.1e-09 | req 10.022M rank 49 irank 119 MiB 230 rss 660 cpu 34s wall 34s | phys 5.1e-15 eq 1.4e-13 over 0
+oval_1000_1280-s61k4 VV 1.01e-11 HH 6.08e-11 miss 0/0 at 301/320 dB 4.5e-10 deg 7.0e-09 | req 10.022M rank 49 irank 119 MiB 230 rss 597 cpu 32s wall 32s | phys 1.3e-14 eq 1.4e-13 over 0
+case circle_400_2208 dofs 8832 cond est 769122 gate True min level dB VV -8.3 HH -23.3
+circle_400_2208-s32k0 VV 1.91e-12 HH 1.17e-10 miss 0/46 at 352/85 dB 5.4e-09 deg 5.7e-08 | req 20.137M rank 49 irank 125 MiB 412 rss 922 cpu 60s wall 60s | phys 2.5e-14 eq 1.7e-13 over 0
+circle_400_2208-s32k12 VV 1.91e-12 HH 1.49e-11 miss 0/0 at 352/336 dB 7.4e-10 deg 4.2e-09 | req 20.137M rank 49 irank 125 MiB 412 rss 1008 cpu 60s wall 60s | phys 5.7e-15 eq 1.7e-13 over 0
+circle_400_2208-s33k0 VV 2.76e-12 HH 1.58e-10 miss 0/82 at 231/84 dB 9.6e-09 deg 8.0e-08 | req 20.007M rank 49 irank 125 MiB 412 rss 921 cpu 56s wall 56s | phys 1.1e-14 eq 1.7e-13 over 0
+circle_400_2208-s33k12 VV 2.76e-12 HH 3.16e-11 miss 0/0 at 231/87 dB 1.2e-09 deg 1.4e-08 | req 20.007M rank 49 irank 125 MiB 412 rss 1013 cpu 60s wall 60s | phys 6.4e-15 eq 1.7e-13 over 0
+circle_400_2208-s33k12all VV 1.94e-12 HH 3.16e-11 miss 0/0 at 228/87 dB 1.2e-09 deg 1.4e-08 | req 20.007M rank 49 irank 125 MiB 412 rss 1095 cpu 68s wall 68s | phys 6.4e-15 eq 1.7e-13 over 0
+circle_400_2208-s34k12 VV 2.65e-12 HH 1.61e-11 miss 0/0 at 23/335 dB 6.8e-10 deg 6.3e-09 | req 19.621M rank 49 irank 125 MiB 412 rss 991 cpu 57s wall 57s | phys 5.8e-15 eq 1.7e-13 over 0
+circle_400_2208-s36k12 VV 2.33e-12 HH 1.04e-11 miss 0/0 at 222/353 dB 6.5e-10 deg 4.7e-09 | req 20.124M rank 49 irank 125 MiB 412 rss 986 cpu 62s wall 62s | phys 3.8e-15 eq 1.6e-13 over 0
+circle_400_2208-s41k0 VV 2.09e-12 HH 1.34e-10 miss 0/69 at 162/85 dB 7.6e-09 deg 6.6e-08 | req 20.191M rank 49 irank 125 MiB 412 rss 922 cpu 56s wall 56s | phys 8.8e-15 eq 1.7e-13 over 0
+circle_400_2208-s41k12 VV 2.09e-12 HH 6.78e-12 miss 0/0 at 162/180 dB 2.7e-10 deg 3.3e-09 | req 20.191M rank 49 irank 125 MiB 412 rss 1038 cpu 64s wall 64s | phys 2.4e-15 eq 1.7e-13 over 0

@@ -1,0 +1,11 @@
+systems 12 cases 6 max inverse defect 2.3e-12 product estimate equals my width-2 stream 0 within 2.4e-15
+true crossings (exact > 1e6): 4
+width  2: fixed stream low on 5/12 systems (worst 0.9428 petal_850_768); any stream low on 12 systems (worst 0.5278 gap_970_800 sys 0); fixed-stream missed crossings [('weak_850_780', 0), ('weak_850_772', 0), ('petal_850_768', 0)]; crossings missed on some stream [('weak_850_780', 0, 109, 256), ('weak_850_772', 0, 110, 256), ('petal_850_768', 0, 111, 256), ('petal_850_762', 0, 106, 256)]; overestimates 0; LU cpu sum 1.32s
+width  4: fixed stream low on 3/12 systems (worst 0.8456 ferrite_850_736); any stream low on 12 systems (worst 0.5278 gap_970_800 sys 0); fixed-stream missed crossings []; crossings missed on some stream [('weak_850_780', 0, 28, 256), ('weak_850_772', 0, 30, 256), ('petal_850_768', 0, 28, 256), ('petal_850_762', 0, 24, 256)]; overestimates 0; LU cpu sum 1.44s
+width  8: fixed stream low on 2/12 systems (worst 0.9841 ferrite_850_736); any stream low on 11 systems (worst 0.5610 gap_970_800 sys 0); fixed-stream missed crossings []; crossings missed on some stream [('weak_850_780', 0, 3, 256), ('petal_850_768', 0, 1, 256), ('petal_850_762', 0, 1, 256)]; overestimates 0; LU cpu sum 1.53s
+width 16: fixed stream low on 1/12 systems (worst 1.0000 gap_970_800); any stream low on 7 systems (worst 0.8127 ferrite_850_736 sys 1); fixed-stream missed crossings []; crossings missed on some stream []; overestimates 0; LU cpu sum 1.93s
+recheck with width 8 when product estimate in [900000, 1e6]: second probe on 3 systems, crossings still missed []
+recheck with width 8 when product estimate in [960000, 1e6]: second probe on 0 systems, crossings still missed [('weak_850_780', 0), ('weak_850_772', 0), ('petal_850_768', 0)]
+recheck with width 8 when product estimate in [800000, 1e6]: second probe on 3 systems, crossings still missed []
+systems with product estimate below 900,000 and exact above 1e6: []
+lowest fixed-stream ratios, width 2: [(0.9428, 'petal_850_768', 0, 1011132), (0.9449, 'weak_850_772', 0, 1001600), (0.9449, 'weak_850_780', 0, 1012458), (0.9841, 'ferrite_850_736', 0, 110794), (0.9973, 'ferrite_850_736', 1, 44297), (1.0, 'gap_970_800', 0, 88058), (1.0, 'gap_970_800', 1, 29198), (1.0, 'petal_850_762', 0, 1002861)]

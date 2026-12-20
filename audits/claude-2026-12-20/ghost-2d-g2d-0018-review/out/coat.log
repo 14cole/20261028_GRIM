@@ -1,0 +1,42 @@
+coat_1550_928-std cpu_hmatrix True 2784 12.17 326 77 8725660 0 ['standard', 'standard'] 41 2
+coat_1550_928-std rc 0
+coat_1550_928-stdoff cpu_hmatrix True 2784 12.59 338 77 8725660 0 ['standard', 'standard'] 42 2
+coat_1550_928-stdoff rc 0
+coat_1550_928-wt cpu_hmatrix True 2784 12.48 327 77 8865614 0 ['weighted', 'weighted'] 42 2
+coat_1550_928-wt rc 0
+coat_1550_704-std cpu_hmatrix True 2112 9.3 267 74 5579124 0 ['standard', 'standard'] 37 2
+coat_1550_704-std rc 0
+coat_1550_704-stdoff cpu_hmatrix True 2112 9.51 269 74 5579124 0 ['standard', 'standard'] 37 2
+coat_1550_704-stdoff rc 0
+coat_1550_704-wt cpu_hmatrix True 2112 9.85 269 74 5708848 0 ['weighted', 'weighted'] 37 2
+coat_1550_704-wt rc 0
+coatlo_1550_928-std cpu_hmatrix True 2784 12.89 326 78 8849494 0 ['standard', 'standard'] 35 2
+coatlo_1550_928-std rc 0
+coatlo_1550_928-stdoff cpu_hmatrix True 2784 12.72 338 78 8849494 0 ['standard', 'standard'] 36 2
+coatlo_1550_928-stdoff rc 0
+coatlo_1550_928-wt cpu_hmatrix True 2784 12.54 330 78 8987100 0 ['weighted', 'weighted'] 36 2
+coatlo_1550_928-wt rc 0
+coathi_1550_928-std cpu_hmatrix True 2784 14.3 328 76 8640372 0 ['standard', 'standard'] 23 2
+coathi_1550_928-std rc 0
+coathi_1550_928-stdoff cpu_hmatrix True 2784 13.77 337 76 8640372 0 ['standard', 'standard'] 24 2
+coathi_1550_928-stdoff rc 0
+coathi_1550_928-wt cpu_hmatrix True 2784 12.35 326 76 8768666 0 ['weighted', 'weighted'] 24 2
+coathi_1550_928-wt rc 0
+coatrot_1550_928-std cpu_hmatrix True 2784 15.99 323 77 8420320 0 ['standard', 'standard'] 52 2
+coatrot_1550_928-std rc 0
+coatrot_1550_928-stdoff cpu_hmatrix True 2784 14.93 334 77 8420320 0 ['standard', 'standard'] 52 2
+coatrot_1550_928-stdoff rc 0
+coatrot_1550_928-wt cpu_hmatrix True 2784 14.77 323 77 8545252 0 ['weighted', 'weighted'] 52 2
+coatrot_1550_928-wt rc 0
+coat_1200_928-std cpu_hmatrix True 2784 12.54 321 75 8438778 0 ['standard', 'standard'] 39 2
+coat_1200_928-std rc 0
+coat_1200_928-stdoff cpu_hmatrix True 2784 13.4 336 75 8438778 0 ['standard', 'standard'] 40 2
+coat_1200_928-stdoff rc 0
+coat_1200_928-wt cpu_hmatrix True 2784 14.06 325 75 8849186 0 ['weighted', 'weighted'] 39 2
+coat_1200_928-wt rc 0
+coatrot_2100_928-std cpu_hmatrix True 2784 14.23 334 78 8501150 0 ['standard', 'standard'] 52 2
+coatrot_2100_928-std rc 0
+coatrot_2100_928-stdoff cpu_hmatrix True 2784 13.58 336 78 8501150 0 ['standard', 'standard'] 52 2
+coatrot_2100_928-stdoff rc 0
+coatrot_2100_928-wt cpu_hmatrix True 2784 14.0 336 78 8743446 0 ['weighted', 'weighted'] 52 2
+coatrot_2100_928-wt rc 0

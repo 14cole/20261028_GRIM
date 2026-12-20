@@ -1,0 +1,36 @@
+metal_1550_4096-b1 cpu_hmatrix True 4096 12.44 371 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-b1 rc 0
+metal_1550_4096-f1 cpu_hmatrix True 4096 12.06 372 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-f1 rc 0
+metal_1550_4096-f2 cpu_hmatrix True 4096 12.18 372 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-f2 rc 0
+metal_1550_4096-b2 cpu_hmatrix True 4096 12.97 372 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-b2 rc 0
+metal_1550_4096-b3 cpu_hmatrix True 4096 12.54 372 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-b3 rc 0
+metal_1550_4096-f3 cpu_hmatrix True 4096 11.97 372 37 7468220 0 ['standard', 'standard'] 19 2
+metal_1550_4096-f3 rc 0
+pair_1550_1024-b1 cpu_hmatrix True 4096 13.17 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-b1 rc 0
+pair_1550_1024-f1 cpu_hmatrix True 4096 13.48 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-f1 rc 0
+pair_1550_1024-f2 cpu_hmatrix True 4096 13.4 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-f2 rc 0
+pair_1550_1024-b2 cpu_hmatrix True 4096 14.07 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-b2 rc 0
+pair_1550_1024-b3 cpu_hmatrix True 4096 14.68 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-b3 rc 0
+pair_1550_1024-f3 cpu_hmatrix True 4096 14.61 393 50 11866254 0 ['standard', 'standard'] 38 2
+pair_1550_1024-f3 rc 0
+coat_1550_1024-b1 cpu_hmatrix True 3072 12.78 361 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-b1 rc 0
+coat_1550_1024-f1 cpu_hmatrix True 3072 12.84 361 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-f1 rc 0
+coat_1550_1024-f2 cpu_hmatrix True 3072 12.82 361 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-f2 rc 0
+coat_1550_1024-b2 cpu_hmatrix True 3072 12.64 361 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-b2 rc 0
+coat_1550_1024-b3 cpu_hmatrix True 3072 13.18 362 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-b3 rc 0
+coat_1550_1024-f3 cpu_hmatrix True 3072 12.79 361 78 10179344 0 ['standard', 'standard'] 41 2
+coat_1550_1024-f3 rc 0

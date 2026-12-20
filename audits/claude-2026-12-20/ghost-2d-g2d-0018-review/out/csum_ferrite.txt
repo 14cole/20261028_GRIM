@@ -1,0 +1,11 @@
+systems 12 cases 6 max inverse defect 4.1e-12 product estimate equals my width-2 stream 0 within 4.8e-15
+true crossings (exact > 1e6): 0
+width  2: fixed stream low on 12/12 systems (worst 0.8433 ferrite_850_736@1.1); any stream low on 12 systems (worst 0.8048 ferrite_850_736@1.1 sys 0); fixed-stream missed crossings []; crossings missed on some stream []; overestimates 0; LU cpu sum 2.86s
+width  4: fixed stream low on 10/12 systems (worst 0.8640 ferrite_850_1200); any stream low on 12 systems (worst 0.8459 ferrite_850_400 sys 1); fixed-stream missed crossings []; crossings missed on some stream []; overestimates 0; LU cpu sum 2.77s
+width  8: fixed stream low on 6/12 systems (worst 0.9700 ferrite_850_736@1.8); any stream low on 12 systems (worst 0.8004 ferrite_850_736@1.1 sys 1); fixed-stream missed crossings []; crossings missed on some stream []; overestimates 0; LU cpu sum 2.34s
+width 16: fixed stream low on 8/12 systems (worst 0.8642 ferrite_850_400); any stream low on 12 systems (worst 0.8640 ferrite_850_1200 sys 1); fixed-stream missed crossings []; crossings missed on some stream []; overestimates 0; LU cpu sum 2.65s
+recheck with width 8 when product estimate in [900000, 1e6]: second probe on 0 systems, crossings still missed []
+recheck with width 8 when product estimate in [960000, 1e6]: second probe on 0 systems, crossings still missed []
+recheck with width 8 when product estimate in [800000, 1e6]: second probe on 0 systems, crossings still missed []
+systems with product estimate below 900,000 and exact above 1e6: []
+lowest fixed-stream ratios, width 2: [(0.8433, 'ferrite_850_736@1.1', 1, 48691), (0.8642, 'ferrite_850_736@1.1', 0, 137403), (0.9271, 'ferrite_850_736@1.8', 1, 58061), (0.9289, 'ferrite_850_1200', 0, 181193), (0.9432, 'ferrite_850_736@1.4', 0, 142025), (0.9725, 'ferrite_850_736@0.6', 0, 81437), (0.9781, 'ferrite_850_400', 0, 59930), (0.986, 'ferrite_850_736@0.6', 1, 35768)]
