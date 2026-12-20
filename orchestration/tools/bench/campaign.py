@@ -119,6 +119,15 @@ def verify(out, config):
     folders = sorted(out.glob('done-*'))
     require(len(folders) <= len(tasks), 'unexpected extra results')
     prev = digest(encode(config))
+    # A previously acknowledged tail must never disappear on resume.
+    for filename in ('status.json', 'report.json'):
+        path = out / filename
+        if path.exists():
+            ack = read(path)
+            n = ack['completed']
+            require(ack['manifest'] == prev and 0 <= n <= len(folders)
+                    and (n == 0 or folders[n-1].name.endswith('-' + ack['head'])),
+                    'acknowledged checkpoint missing or changed')
     audited, records = {}, []
     for i, folder in enumerate(folders):
         job = tasks[i]
@@ -186,6 +195,7 @@ def score(config, records, tip):
                            db=max(r['validation']['errors']['db'] for r in runs),
                            phase_deg=max(r['validation']['errors']['degrees'] for r in runs),
                            exploratory=all(r['validation']['exploratory'] for r in runs),
+                           under60_per_run=runs[0]['validation']['errors']['under60'],
                            below_floor_per_run=runs[0]['validation']['errors']['nulls'],
                            mesh_digest=runs[0]['mesh_digest'], geometry=runs[0]['run']['geometry'],
                            native=runs[0]['run']['native'],

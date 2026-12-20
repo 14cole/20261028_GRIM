@@ -220,6 +220,11 @@ def integration(args):
         assert first == (initial/'result.json').stat().st_mtime_ns
         assert summary == json.loads(invoke('verify','--out',str(out)))
         print(json.dumps(summary, sort_keys=True), flush=True)
+        invoke('verify','--out',str(out),'--draft',fail=True)
+        last = sorted(out.glob('done-*'))[-1]
+        last.rename(out/'missing')
+        invoke(*cmd,fail=True)
+        (out/'missing').rename(last)
         damaged = initial/'fields.bin'
         old = damaged.read_bytes()
         damaged.write_bytes(old[:-1])

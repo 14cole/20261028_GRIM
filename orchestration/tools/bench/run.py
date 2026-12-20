@@ -9,8 +9,8 @@ import uuid
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
-from catalog import BASE, HEAD, CASES, TRIAL, encode, export, jobs, require, settings
-from campaign import atomic, binding, commit, identity, initialize, one, read, score, verify
+from catalog import ASSIGNMENT, BASE, HEAD, CASES, TRIAL, encode, export, jobs, require, settings
+from campaign import put, atomic, binding, commit, identity, initialize, one, read, score, verify
 from host import WINDOWS, exclusive
 
 
@@ -22,9 +22,21 @@ def run(args):
             config = read(out/'campaign.json')
             records, _, tip = verify(out, config)
             report = score(config, records, tip)
+            report['abandoned'] = len(list(out.glob('abandoned-*')))
             print(json.dumps(report, indent=2))
             require(report['complete'] and not any(out.glob('pending-*')), 'campaign incomplete')
             require(read(out/'report.json') == report, 'report missing or stale, resume to refresh')
+            if args.draft:
+                require(not config['rehearsal'] and config['assignment'] == ASSIGNMENT,
+                        'rehearsal cannot submit desktop evidence')
+                binding(args.board, args.expect)
+                require(len(encode(report)) <= 65536, 'split into smaller studies for a board record')
+                draft = out / ('G2D-0006-v001-bench-' + tip[:16] + '.json')
+                if draft.exists():
+                    require(read(draft) == report, 'existing draft differs')
+                else:
+                    put(draft, encode(report))
+                print('Local draft only.', draft.name)
         return
     require(len(set(args.cases)) == len(args.cases), 'duplicate case')
     rehearsal = args.rehearsal
@@ -57,7 +69,7 @@ def run(args):
             summary = score(config, records, prev)
             summary['abandoned'] = len(list(out.glob('abandoned-*')))
             atomic(out/'status.json', encode(summary))
-            atomic(out/'report.json', encode(score(config, records, prev)))
+            atomic(out/'report.json', encode(summary))
             print(f"{len(records)}/{len(tasks)} verified. Head {prev}", flush=True)
         refresh()
         begin = len(records)
@@ -92,6 +104,9 @@ def main():
     commands = parser.add_subparsers(dest='action', required=True)
     check = commands.add_parser('verify', allow_abbrev=False)
     check.add_argument('--out', type=Path, required=True)
+    check.add_argument('--draft', action='store_true', help='local role-owned evidence draft')
+    check.add_argument('--board', type=Path)
+    check.add_argument('--expect')
     start = commands.add_parser('run', allow_abbrev=False)
     for opt in ('repo', 'candidate-repo', 'out', 'board'):
         start.add_argument('--'+opt, type=Path, required=opt in ('repo', 'out'))
