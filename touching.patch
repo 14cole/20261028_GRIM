@@ -1,8 +1,6 @@
 --- a/tools/GHOST/ghost_backend/twod/operators.py
 +++ b/tools/GHOST/ghost_backend/twod/operators.py
-@@ -1047,13 +1047,35 @@
-     origin[np.linalg.norm(origin, axis=1) <= roundoff] = 0.0
- 
+@@ -1049,9 +1049,31 @@
      def blocks(pick, x0, y0, weights, acute=False):
 -        diff = (origin[pick, None, :] + x0[None, :, None] * d_o[pick, None, :]
 -                - y0[None, :, None] * d_s[pick, None, :])
@@ -41,14 +39,8 @@
 +        po, ps = basis(x0, obs_start), basis(y0, src_start)
 +        s = k = np.zeros((len(dist), 2, 2), complex)
          green, deriv = _near_kernel_values(k0, dist, compute_single_layer,
-                                            compute_double_layer and not acute, table)
-         if compute_single_layer:
-@@ -1061,7 +1083,7 @@
-         if compute_double_layer and acute:
-             deriv = _acute_touching_derivative(k0, diff, normals[pick, None, :], obs_normal_deriv)
+@@ -1063,3 +1085,3 @@
          elif compute_double_layer:
 -            deriv *= _divide_nonzero(np.sum(diff * normals[pick, None, :], axis=-1), dist)
 +            deriv *= _divide_nonzero(dot, dist)
              if obs_normal_deriv:
-                 deriv = -deriv
-         if compute_double_layer:
