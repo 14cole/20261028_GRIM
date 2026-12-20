@@ -1,0 +1,10 @@
+first system shape (1280, 2) inner rows max |rhs| 0.0
+   rows 0..N (0,minus) angle   0: min/max |rhs| 1.347e-04  correlation with |cos(node - incidence)| 1.0000
+   rows 0..N (0,minus) angle  90: min/max |rhs| 1.347e-04  correlation with |cos(node - incidence)| 1.0000
+   rows N..2N (0,plus) angle   0: min/max |rhs| 9.999e-01  correlation with |cos(node - incidence)| 0.9751
+   rows N..2N (0,plus) angle  90: min/max |rhs| 9.999e-01  correlation with |cos(node - incidence)| 0.9751
+second system shape (1280, 2) inner rows max |rhs| 0.0
+   rows 0..N (0,minus) angle   0: min/max |rhs| 1.347e-04  correlation with |cos(node - incidence)| 1.0000
+   rows 0..N (0,minus) angle  90: min/max |rhs| 1.347e-04  correlation with |cos(node - incidence)| 1.0000
+   rows N..2N (0,plus) angle   0: min/max |rhs| 9.999e-01  correlation with |cos(node - incidence)| 0.9751
+   rows N..2N (0,plus) angle  90: min/max |rhs| 9.999e-01  correlation with |cos(node - incidence)| 0.9751

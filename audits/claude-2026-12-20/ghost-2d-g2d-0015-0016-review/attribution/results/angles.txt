@@ -1,0 +1,4 @@
+ec-f33.npy misses 82 arcs (start, length) [(63, 43), (321, 39)] | detected offsets by K -> 4: 55/90, 6: 57/60, 8: 45/45, 12: 30/30, 18: 20/20, 24: 15/15, 36: 10/10
+ec-f34.npy misses 51 arcs (start, length) [(71, 25), (327, 26)] | detected offsets by K -> 4: 39/90, 6: 42/60, 8: 39/45, 12: 30/30, 18: 20/20, 24: 15/15, 36: 10/10
+e2-f41.npy misses 69 arcs (start, length) [(68, 34), (324, 35)] | detected offsets by K -> 4: 48/90, 6: 51/60, 8: 45/45, 12: 30/30, 18: 20/20, 24: 15/15, 36: 10/10
+ov-f61.npy misses 51 arcs (start, length) [(296, 51)] | detected offsets by K -> 4: 51/90, 6: 51/60, 8: 45/45, 12: 30/30, 18: 20/20, 24: 15/15, 36: 10/10

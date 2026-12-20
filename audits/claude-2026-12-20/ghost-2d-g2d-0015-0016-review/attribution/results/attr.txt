@@ -1,0 +1,19 @@
+dense cond 769122.1767272702 gate True layouts [('TE', [[0, 2208], [2208, 2208], [4416, 2208], [6624, 2208]]), ('TE', [[0, 2208], [2208, 2208], [4416, 2208], [6624, 2208]])]
+
+ec-f33  field error VV 2.7586e-12 HH 1.5759e-10  misses 0/82  audit (phys, eq, columns over) [[5.393182747523662e-16, 1.6564022699030845e-13, 0], [5.02440755410823e-16, 1.6778184063416706e-13, 0], [9.538592369997932e-15, 3.762321587917377e-14, 0], [1.0856333720934555e-14, 3.649929891508796e-14, 0]]
+  closure: |F(total) - (dense - compressed)|/peak  VV 2.19e-14 HH 8.31e-14 ;  |F(total) - F(retained) - sum F(op blocks)|/peak VV 1.52e-25 HH 1.05e-24
+  VV worst angle 230: shares of the error along its own direction: retained 0.0006, op outer flux 0.5310, op outer trace -0.0206, op inner flux 0.4241, op inner trace 0.0672  max |term|/peak: 6.77e-15, 1.60e-12, 2.51e-13, 1.70e-12, 4.85e-13
+  HH worst angle 84: shares of the error along its own direction: retained -0.0001, op outer flux 0.0045, op outer trace -0.0000, op inner flux 0.9851, op inner trace 0.0100  max |term|/peak: 1.14e-13, 2.83e-12, 7.99e-15, 1.55e-10, 2.12e-12
+  vs published: field diff 3.27e-14 ; operator blocks 1.13e-25 1.69e-25 1.90e-24 3.03e-25 ; retained total 1.55e-26   (all /peak, max over angles)
+
+ec-f34  field error VV 2.6474e-12 HH 1.1804e-10  misses 0/51  audit (phys, eq, columns over) [[1.890781952795303e-15, 1.6425750443842826e-13, 0], [2.2751039755182015e-15, 1.6697394133624969e-13, 0], [9.805283919610036e-15, 3.652446134432751e-14, 0], [1.047713882574741e-14, 3.632328805615199e-14, 0]]
+  closure: |F(total) - (dense - compressed)|/peak  VV 2.24e-14 HH 8.40e-14 ;  |F(total) - F(retained) - sum F(op blocks)|/peak VV 1.45e-25 HH 7.94e-25
+  VV worst angle 23: shares of the error along its own direction: retained -0.0001, op outer flux 0.0169, op outer trace 0.0005, op inner flux 0.9068, op inner trace 0.0765  max |term|/peak: 6.91e-15, 2.17e-12, 2.84e-13, 2.76e-12, 6.04e-13
+  HH worst angle 340: shares of the error along its own direction: retained 0.0007, op outer flux -0.0025, op outer trace -0.0000, op inner flux 1.0028, op inner trace -0.0013  max |term|/peak: 1.11e-13, 2.60e-12, 3.12e-14, 1.18e-10, 3.16e-12
+  vs published: field diff 3.22e-14 ; operator blocks 9.17e-26 1.55e-25 1.07e-24 2.40e-25 ; retained total 1.47e-26   (all /peak, max over angles)
+
+ec-f36  field error VV 2.3310e-12 HH 2.3094e-11  misses 0/0  audit (phys, eq, columns over) [[5.211971022464747e-16, 1.6422763861879532e-13, 0], [4.946912449443204e-16, 1.6175195302928213e-13, 0], [7.577149624724444e-15, 2.5128241319759802e-14, 0], [5.167378203133764e-15, 2.3909222221216787e-14, 0]]
+  closure: |F(total) - (dense - compressed)|/peak  VV 2.22e-14 HH 8.24e-14 ;  |F(total) - F(retained) - sum F(op blocks)|/peak VV 1.43e-25 HH 2.53e-25
+  VV worst angle 225: shares of the error along its own direction: retained 0.0007, op outer flux 0.4156, op outer trace 0.0207, op inner flux 0.5059, op inner trace 0.0616  max |term|/peak: 5.68e-15, 1.74e-12, 2.23e-13, 1.55e-12, 2.46e-13
+  HH worst angle 77: shares of the error along its own direction: retained 0.0016, op outer flux -0.0494, op outer trace 0.0006, op inner flux 1.0554, op inner trace -0.0071  max |term|/peak: 1.40e-13, 2.33e-12, 3.17e-14, 2.44e-11, 5.76e-13
+  vs published: field diff 3.34e-14 ; operator blocks 6.09e-26 1.45e-25 4.41e-25 6.50e-26 ; retained total 1.12e-26   (all /peak, max over angles)
