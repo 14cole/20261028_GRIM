@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "b0d27840f9a9cde3e0e201e79c351dd25cb9fa5565ff5718540f4f6fe3b4e969",
+  "state": "review_requested",
+  "at": "2026-12-20T04:59:31Z",
+  "summary": "PR 78 correction dfc321fc passed 202 Linux tests, both Windows jobs and 15,162 audited columns. Preflight now catches all three late failures before channel solves.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md",
+  "next": "Review dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47. Check memory boundaries, cancellation, compact output and live retry behavior."
+}

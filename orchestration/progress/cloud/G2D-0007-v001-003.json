@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0007",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "8d4fdbd6ab23efa58f1f11ea03ba451d201a944332275cd36381e33b742c7e43",
+  "state": "review_requested",
+  "at": "2026-12-20T04:59:30Z",
+  "summary": "All 361 original misses traced to VV operator error. Three squared-weight seeds passed. Offset ellipse saved storage but field differences grew and the higher contrast failed conditioning. Research only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md",
+  "next": "Independently verify the F and C controls, residual split, and admissible ellipse. Check the condition refusal. No default promotion."
+}

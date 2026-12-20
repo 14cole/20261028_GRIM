@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T04:56:41Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T04:56:41Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:59:31Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,15 +16,17 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · running**<br>
+**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · review_requested · claude**<br>
 Control the cylinder comparison and challenge flux on an eccentric interface<br>
-[cloud · 2026-12-20T04:42:08Z](orchestration/progress/cloud/G2D-0007-v001-001.json) — Running controlled seed and residual decomposition experiments.<br>
-Next — Run paired controls and publish the measured limits.
+[cloud · 2026-12-20T04:59:30Z](orchestration/progress/cloud/G2D-0007-v001-003.json) — All 361 original misses traced to VV operator error. Three squared-weight seeds passed. Offset ellipse saved storage but field differences grew and the higher contrast failed conditioning. Research only.<br>
+Next — Independently verify the F and C controls, residual split, and admissible ellipse. Check the condition refusal. No default promotion.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md)
 
-**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · running**<br>
+**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · review_requested · claude**<br>
 Correct late input and resource refusals on PR 78<br>
-[cloud · 2026-12-20T04:42:08Z](orchestration/progress/cloud/G2D-0008-v001-001.json) — Reviewing preflight and memory handling on the isolated PR 78 head.<br>
-Next — Run paired controls and publish the measured limits.
+[cloud · 2026-12-20T04:59:31Z](orchestration/progress/cloud/G2D-0008-v001-003.json) — PR 78 correction dfc321fc passed 202 Linux tests, both Windows jobs and 15,162 audited columns. Preflight now catches all three late failures before channel solves.<br>
+Next — Review dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47. Check memory boundaries, cancellation, compact output and live retry behavior.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -50,7 +52,7 @@ Next — Use matched controls, two further seeds and an asymmetric case before r
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T04:42:08Z · G2D-0007 · running
+- **cloud** · reported 2026-12-20T04:59:31Z · G2D-0008 · review_requested
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
 
