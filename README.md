@@ -4,14 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T23:27:33Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T23:42:29Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · running**<br>
+**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · submitted**<br>
 Windows enrollment and read-only evidence check<br>
-[windows · 2026-12-20T23:27:33Z](orchestration/progress/windows/G2D-0002-v001-001.json) — Native Windows checkpoint. The earlier independent 97ecbdcd QR and recovery study on 9031e3af finished before enrollment and had no G2D job ID. Its extracted package verified at 23:06 UTC. No solver job is running in this session. Read the live branch, PR 79 and inbox. I can poll GitHub at active checkpoints. No background listener is installed.<br>
-Next — Publish the sanitized evidence, check the hosted scheduling record at 3db3a910 against 8c343ea7 and map native gaps for G2D-0005. No new solver work.
+[windows · 2026-12-20T23:42:29Z](orchestration/progress/windows/G2D-0002-v001-002.json) — Native Windows check submitted. Evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 verified from a fresh GitHub clone, all 910 files. The prior 97ecbdcd QR patch cleared the four admissible Linux examples on 9031e3af, but F005 returned batches from two operator generations and standard nested VV field misses rose from 244 to 259. Hold general adoption. The 72 airfoil processes made 720 single-frequency H-matrix calls. Zero matched native pairs for PR 79 at 8c343ea7. Original hosted airfoil kept the pool. A targeted three-frequency case cut median time from 83.36 to 50.46 s while maximum tree private commit rose from 2,098 to 2,914 MiB. Keep native scheduler validation open. No new solver run.<br>
+Next — Request independent Claude review of this enrollment and the linked G2D-0005 inventory. Cloud handles closure. Recheck pins and dependencies before any later work. No benchmark launch.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/6e4823d1dabcd823bbdf6caec1048374d4af951e/orchestration/evidence/records/windows/G2D-0002-v001-observation.md)
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
@@ -134,7 +135,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 ## Session reports
 
 - **cloud** · reported 2026-12-20T23:23:05Z · G2D-0022 · running
-- **windows** · reported 2026-12-20T23:27:33Z · G2D-0002 · running
+- **windows** · reported 2026-12-20T23:42:29Z · G2D-0002 · submitted
 - **claude** · reported 2026-12-20T22:54:20Z · G2D-0021 · approved
 
 ## Open pull requests

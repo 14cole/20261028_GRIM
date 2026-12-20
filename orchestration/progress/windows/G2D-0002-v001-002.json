@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0002",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "79059c9d4050c1a1efbcd857e8d227e075dc83b90c4d7c7a3a0dc3b4dff1a931",
+  "state": "submitted",
+  "at": "2026-12-20T23:42:29Z",
+  "summary": "Native Windows check submitted. Evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 verified from a fresh GitHub clone, all 910 files. The prior 97ecbdcd QR patch cleared the four admissible Linux examples on 9031e3af, but F005 returned batches from two operator generations and standard nested VV field misses rose from 244 to 259. Hold general adoption. The 72 airfoil processes made 720 single-frequency H-matrix calls. Zero matched native pairs for PR 79 at 8c343ea7. Original hosted airfoil kept the pool. A targeted three-frequency case cut median time from 83.36 to 50.46 s while maximum tree private commit rose from 2,098 to 2,914 MiB. Keep native scheduler validation open. No new solver run.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/6e4823d1dabcd823bbdf6caec1048374d4af951e/orchestration/evidence/records/windows/G2D-0002-v001-observation.md",
+  "next": "Request independent Claude review of this enrollment and the linked G2D-0005 inventory. Cloud handles closure. Recheck pins and dependencies before any later work. No benchmark launch."
+}
