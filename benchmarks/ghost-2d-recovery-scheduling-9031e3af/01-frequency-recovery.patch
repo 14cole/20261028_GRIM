@@ -1,0 +1,352 @@
+diff --git a/tools/GHOST/NUMERICAL_METHODS.md b/tools/GHOST/NUMERICAL_METHODS.md
+index 31771b2..4022b59 100644
+--- a/tools/GHOST/NUMERICAL_METHODS.md
++++ b/tools/GHOST/NUMERICAL_METHODS.md
+@@ -599,10 +599,11 @@ existing direct retry. Condition probes keep their existing rules.
+ When a finite hierarchical sheet correction still exceeds the backward-error
+ limit, Automatic keeps the planner's admitted retry order. If dense LU is
+ admitted and untried, it runs first. When dense LU is unavailable or fails
+-with a retryable error, Automatic can replay the entire request once with
+-checked tiles, including frequencies and angles already computed. Dense LU
+-is never added outside the planner's reservation or retried twice. The tile
+-path assembles each sheet polarization independently, checks live memory before allocating
++with a retryable error, Automatic can retry once with checked tiles. The
++direct Automatic monostatic sweep limits this retry to the current
++frequency, including both channels. Dense LU is never added outside the
++planner's reservation or retried twice. The tile path assembles each
++sheet polarization independently, checks live memory before allocating
+ tile workers, and applies the same correction and acceptance tests. Automatic
+ worker sizing uses one assembly worker on this retry to reserve storage for the
+ inverse. Explicit worker counts remain in force. The retry can cost more time
+@@ -635,6 +636,28 @@ contains a conductor bounded by a non-incident material. The default is
+ memory. Storage admission and validation thresholds are unchanged. Compare
+ the fields with dense LU on a representative smaller mesh before use.
+ 
++### Automatic monostatic frequency sweeps
++
++A direct call to `solve_monostatic_rcs_2d` with Automatic factorization
++and more than one frequency keeps one request memory ledger and the
++original mesh-sizing frequencies. Each frequency prices and attempts
++its own backends. A retry repeats the complete VV/HH pair for that
++frequency. Previously completed pairs keep their requested order.
++`metadata.frequency_metadata` records the individual backend decisions
++and attempts. `metadata.frequency_execution.retried_frequencies` lists
++successful units that needed a backend retry.
++
++If a frequency exhausts its numerical retries, subsequent frequencies can
++still finish. The call raises `IncompleteSweepError` from
++`ghost_backend.execution.frequency_retry`. Its `failures` list identifies
++the failed frequencies in GHz. Its `partial_result` is either `None` or
++the complete pairs with `metadata.incomplete` true and a failing quality
++gate. A partial sweep must never be published as a complete result.
++Cancellation, input errors, strict quality refusals, terminal memory
++errors and unsuccessful integrity replays still stop the request.
++Single-frequency calls, fixed backends, certification and bistatic APIs
++retain their existing behavior.
++
+ ### Experimental potentials for a closed PEC coating
+ 
+ `GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
+diff --git a/tools/GHOST/ghost_backend/execution/frequency_retry.py b/tools/GHOST/ghost_backend/execution/frequency_retry.py
+new file mode 100644
+index 0000000..65318d9
+--- /dev/null
++++ b/tools/GHOST/ghost_backend/execution/frequency_retry.py
+@@ -0,0 +1,126 @@
++"""Automatic monostatic API sweeps with one retry boundary per frequency."""
++import math
++import time
++
++from numpy.linalg import LinAlgError
++
++from ghost_backend.execution import angle_batch
++from ghost_backend.execution.errors import BackendNumericalError, OperatorIntegrityError
++from ghost_backend.execution.fresh_sweep import frequency_memory_scope
++from ghost_backend.execution.metrics import profiled_solve
++
++
++class IncompleteSweepError(BackendNumericalError):
++    """One or more frequencies exhausted numerical recovery.
++
++    partial_result contains only complete channel pairs, or None. It is
++    deliberately marked incomplete and cannot pass the quality gate.
++    """
++    def __init__(self, failures, partial_result):
++        self.failures = failures
++        self.partial_result = partial_result
++        failed = ', '.join(str(item['frequency_ghz']) for item in failures)
++        super().__init__(f'Incomplete sweep. Numerical recovery failed at {failed} GHz. '
++                         + failures[0]['message'])
++
++    def __reduce__(self):
++        # A caller may run a direct sweep in its own process pool.
++        return type(self), (self.failures, self.partial_result), self.__dict__
++
++
++def _fatal_chain(error):
++    """Never turn a failed integrity replay or resource failure into a partial solve."""
++    seen = set()
++    while error is not None and id(error) not in seen:
++        if isinstance(error, (OperatorIntegrityError, MemoryError, OSError, KeyboardInterrupt)):
++            return True
++        seen.add(id(error))
++        error = error.__cause__ or error.__context__
++    return False
++
++
++@profiled_solve
++def solve_frequencies(invoke, arguments, options):
++    from ghost_backend.twod.checkpoints import _retained_sweep_bytes
++    from ghost_backend.twod.solver import _merge_frequency_results, _solve_memory_limit_gb
++
++    started = time.perf_counter()
++    frequencies = arguments['frequencies_ghz']
++    if any(not math.isfinite(f) or f <= 0 for f in frequencies):
++        raise ValueError('Frequencies must be finite positive GHz values.')
++    if len(set(frequencies)) != len(frequencies):
++        raise ValueError('Duplicate frequencies are not supported.')
++    abort = arguments.get('abort_event')
++    progress = arguments.get('progress_callback')
++    initial_budget = _solve_memory_limit_gb()
++    total = len(frequencies) * 1000
++    completed = []
++    failures = []
++    results = []
++    retained = 0
++    last = 0
++
++    def checkpoint():
++        if abort is not None and abort.is_set():
++            raise InterruptedError('Solve canceled by user.')
++
++    def report(done, count, text):
++        nonlocal last
++        if progress is not None:
++            last = max(last, index*1000 + min(1000, int(1000 * done / max(count, 1))))
++            try:
++                progress(last, total, text)
++            except (LinAlgError, BackendNumericalError, MemoryError) as error:
++                # A callback exception must not look like a failed factorization.
++                raise RuntimeError('Frequency progress callback failed.') from error
++
++    for index, frequency in enumerate(frequencies):
++        checkpoint()
++        unit = dict(arguments, frequencies_ghz=[frequency], solver_method='auto',
++                    progress_callback=report if progress is not None else None)
++        with angle_batch.scope(), frequency_memory_scope(initial_budget, retained):
++            try:
++                # Re-enter with the normalized profile, still at public depth 1.
++                # This includes normal dense and tile replay and live admission.
++                result = invoke((), unit)
++            except (BackendNumericalError, LinAlgError) as error:
++                if _fatal_chain(error):
++                    raise
++                # Do not retain the traceback and all of its numerical buffers.
++                failures.append(dict(frequency_ghz=frequency, error=type(error).__name__,
++                                     message=str(error),
++                                     diagnostics=getattr(error, 'solver_diagnostics', {})))
++            else:
++                completed.append(frequency)
++                results.append(result)
++                if index + 1 < len(frequencies):
++                    retained += _retained_sweep_bytes({frequency: result}, standard_bistatic=False)
++        checkpoint()
++        status = 'complete' if completed and completed[-1] == frequency else 'failed'
++        report(1, 1, f'Frequency {frequency:g} GHz {status}.')
++    checkpoint()
++    if not results:
++        raise IncompleteSweepError(failures, None)
++
++    merged = _merge_frequency_results(iter(results), completed)
++    meta = merged['metadata']
++    selections = [item['metadata']['backend_selection'] for item in results]
++    choices = sorted({plan['selected'] for plan in selections})
++    meta['backend_selection'] = dict(requested='automatic',
++        selected=choices[0] if len(choices) == 1 else 'mixed', choices=choices,
++        reason='Each frequency was admitted separately. See frequency_metadata for attempts.')
++    methods = {item['metadata'].get('solver_method') for item in results}
++    if len(methods) > 1:
++        meta['solver_method'] = 'mixed (see frequency metadata)'
++    meta['execution_options'] = dict(options)
++    meta['execution_options_scope'] = 'request; effective settings are in frequency_metadata'
++    meta['execution_wall_seconds'] = time.perf_counter() - started
++    meta['frequency_execution'] = dict(mode='sequential', computed_frequencies=len(completed),
++        retried_frequencies=[f for f, plan in zip(completed, selections) if plan.get('failed_attempts')])
++    checkpoint()
++    if failures:
++        meta.update(incomplete=True, requested_frequencies_ghz=frequencies, failed_frequencies=failures)
++        meta['quality_gate'] = dict(meta.get('quality_gate', {}), passed=False, incomplete=True,
++                                    reason='One or more requested frequencies failed.')
++        raise IncompleteSweepError(failures, merged)
++    return merged
+diff --git a/tools/GHOST/ghost_backend/execution/options.py b/tools/GHOST/ghost_backend/execution/options.py
+index dc132e7..27ff0fb 100644
+--- a/tools/GHOST/ghost_backend/execution/options.py
++++ b/tools/GHOST/ghost_backend/execution/options.py
+@@ -765,6 +765,15 @@ def configured_execution(function):
+                          scattering='bistatic' if 'bistatic' in function.__name__ else 'monostatic',
+                          certified='certified' in function.__name__)
+         admit(value, bound.arguments)
++        # Keep one public memory ledger, but plan and retry each complete
++        # VV/HH unit separately. Nested, certified and fixed profiles retain
++        # their existing request and admission boundaries.
++        if (admission is not None and automatic and value['factorization'] == 'automatic'
++                and function.__name__ == 'solve_monostatic_rcs_2d'
++                and len(bound.arguments['frequencies_ghz']) > 1):
++            from ghost_backend.execution.frequency_retry import solve_frequencies
++            with execution_scope(value, limit_blas=requested is not None and inherited is None):
++                return solve_frequencies(invoke_configured, bound.arguments, value)
+         timing_key=None
+         # Historical timing-based backend/factor selection is retained only for
+         # explicitly requested legacy adaptive profiles. Fixed modes do not read
+diff --git a/tools/GHOST/tests/test_twod_frequency_retry.py b/tools/GHOST/tests/test_twod_frequency_retry.py
+new file mode 100644
+index 0000000..b6f78bd
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_frequency_retry.py
+@@ -0,0 +1,145 @@
++"""Failure boundaries for direct Automatic monostatic requests."""
++import pickle
++import threading
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++
++from ghost_backend.execution import options, selection
++from ghost_backend.execution.errors import BackendNumericalError, OperatorIntegrityError
++from ghost_backend.execution.frequency_retry import IncompleteSweepError, solve_frequencies
++from ghost_backend.twod import solver
++from scripts.benchmark_twod_asymmetric import geometry
++
++
++class LocalRetryTests(unittest.TestCase):
++    def setUp(self):
++        self.snapshot, self.directory, _, self.units = geometry('rotated80')
++        for seg in self.snapshot['segments']:
++            seg['properties'][1] = '8'
++        self.profile = dict(options.automatic_options(2.), mesh_strategy='global',
++                            assembly_threads=1, blas_threads=1)
++        self.frequencies = [1., .8, 1.2]
++        self.angles = [11., 47.]
++        self.visited = []
++        self.single = solver.solve_monostatic_rcs_2d_single_polarization
++
++    def execute(self, reject, **kwargs):
++        def channel(**unit):
++            f = unit['frequencies_ghz'][0]
++            mode = options.option('factorization')
++            self.visited.append((f, unit['polarization'], mode))
++            if unit['polarization'] == 'TM' and reject(f, mode):
++                raise np.linalg.LinAlgError('synthetic second-channel failure')
++            return self.single(**unit)
++        plan = dict(requested='adaptive', selected='dense', retry_order=['compressed'])
++        with patch.object(solver, 'solve_monostatic_rcs_2d_single_polarization', channel), \
++                selection.batch_selection_scope(plan):
++            return solver.solve_monostatic_rcs_2d(
++                self.snapshot, np.array(self.frequencies), self.angles,
++                geometry_units=self.units, material_base_dir=self.directory,
++                execution_options=self.profile, **kwargs)
++
++    def assert_grid(self, result, frequencies):
++        expected = [(f, a, p) for f in frequencies for a in self.angles for p in ('VV', 'HH')]
++        self.assertEqual(expected, [(r['frequency_ghz'], r['theta_inc_deg'], r['polarization'])
++                                    for r in result['samples']])
++        for pol in ('VV', 'HH'):
++            self.assertEqual(len(result['co_solved_samples'][pol]), len(expected)//2)
++
++    def test_retry_is_local_and_preserves_order(self):
++        events = []
++        result = self.execute(lambda f, m: f == .8 and m == 'dense',
++                              progress_callback=lambda n, t, text: events.append(n/t))
++        self.assert_grid(result, self.frequencies)
++        self.assertEqual([v[0] for v in self.visited], [1., 1., .8, .8, .8, .8, 1.2, 1.2])
++        self.assertEqual(events, sorted(events))
++        self.assertEqual(events[-1], 1.)
++        meta = result['metadata']
++        self.assertEqual(meta['frequency_execution']['retried_frequencies'], [.8])
++        self.assertEqual(meta['backend_selection']['selected'], 'mixed')
++        self.assertEqual(meta['backend_selection']['requested'], 'automatic')
++        self.assertTrue(meta['quality_gate']['passed'])
++        plans = [v['metadata']['backend_selection'] for v in meta['frequency_metadata']]
++        self.assertEqual([v['selected'] for v in plans], ['dense', 'compressed', 'dense'])
++        self.assertEqual(plans[1]['failed_attempts'][0]['error'], 'LinAlgError')
++        self.assertIsNone(options.current_options())
++
++    def test_exhaustion_is_explicit(self):
++        with self.assertRaises(IncompleteSweepError) as cm:
++            self.execute(lambda f, m: f == .8)
++        partial = cm.exception.partial_result
++        self.assert_grid(partial, [1., 1.2])
++        self.assertEqual(cm.exception.failures[0]['frequency_ghz'], .8)
++        self.assertTrue(partial['metadata']['incomplete'])
++        self.assertFalse(partial['metadata']['quality_gate']['passed'])
++
++    def test_every_frequency_failed(self):
++        with self.assertRaises(IncompleteSweepError) as cm:
++            self.execute(lambda f, m: True)
++        self.assertIsNone(cm.exception.partial_result)
++        self.assertEqual(len(cm.exception.failures), 3)
++        restored = pickle.loads(pickle.dumps(cm.exception))
++        self.assertEqual(restored.failures, cm.exception.failures)
++        self.assertIsNone(restored.partial_result)
++
++    def test_invalid_frequency_fails_before_solving(self):
++        for frequencies in ([1., 1.], [1., 0.], [1., np.nan]):
++            self.frequencies = frequencies
++            with self.assertRaises(ValueError):
++                self.execute(lambda f, m: False)
++        self.assertEqual(self.visited, [])
++
++    def test_fatal_errors_never_publish_partial_data(self):
++        for error in (MemoryError(), InterruptedError(), OperatorIntegrityError(),
++                      KeyboardInterrupt(), ValueError(), OSError()):
++            def fail(*_):
++                raise error
++            with self.assertRaises(type(error)) as caught:
++                solve_frequencies(fail, {'frequencies_ghz': [1., 2.]}, self.profile)
++            self.assertIs(caught.exception, error)
++
++    def test_failed_integrity_replay(self):
++        def fail(*_):
++            raise BackendNumericalError('failed replay') from OperatorIntegrityError('corrupt')
++        with self.assertRaises(BackendNumericalError) as cm:
++            solve_frequencies(fail, {'frequencies_ghz': [1., 2.]}, self.profile)
++        self.assertIsInstance(cm.exception.__cause__, OperatorIntegrityError)
++
++    def test_abort_and_progress_error(self):
++        event = threading.Event()
++        def cancel(*_):
++            event.set()
++            raise np.linalg.LinAlgError('aborted')
++        with self.assertRaises(InterruptedError):
++            solve_frequencies(cancel, dict(frequencies_ghz=[1., 2.], abort_event=event), self.profile)
++        def failure(*args):
++            raise np.linalg.LinAlgError('caller')
++        with self.assertRaisesRegex(RuntimeError, 'callback'):
++            self.execute(lambda f, m: False, progress_callback=failure)
++
++    def test_automatic_profile_matches_individual_units(self):
++        profile = dict(options.automatic_options(2.), assembly_threads=1, blas_threads=1)
++
++        def solve(fs):
++            return solver.solve_monostatic_rcs_2d(
++                self.snapshot, fs, self.angles, geometry_units=self.units,
++                material_base_dir=self.directory, execution_options=profile)
++
++        full = solve([.85, 1.05])
++        self.assert_grid(full, [.85, 1.05])
++        self.assertTrue(full['metadata']['quality_gate']['passed'])
++        self.assertEqual(full['metadata']['frequency_execution']['retried_frequencies'], [])
++        reference = [v for f in (.85, 1.05) for v in solve([f])['samples']]
++        for key in ('rcs_amp_real', 'rcs_amp_imag'):
++            np.testing.assert_allclose([r[key] for r in full['samples']],
++                                       [r[key] for r in reference], rtol=1e-11, atol=1e-13)
++
++    def test_fixed_profile_is_not_enrolled(self):
++        with patch('ghost_backend.execution.frequency_retry.solve_frequencies') as local:
++            r = solver.solve_monostatic_rcs_2d(
++                self.snapshot, [.85, 1.05], self.angles, geometry_units=self.units,
++                material_base_dir=self.directory, execution_options=dict(self.profile, factorization='dense'))
++        local.assert_not_called()
++        self.assert_grid(r, [.85, 1.05])

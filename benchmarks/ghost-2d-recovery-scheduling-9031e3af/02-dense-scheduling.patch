@@ -1,0 +1,164 @@
+diff --git a/tools/GHOST/NUMERICAL_METHODS.md b/tools/GHOST/NUMERICAL_METHODS.md
+index 4022b59..b74b881 100644
+--- a/tools/GHOST/NUMERICAL_METHODS.md
++++ b/tools/GHOST/NUMERICAL_METHODS.md
+@@ -658,6 +658,18 @@ errors and unsuccessful integrity replays still stop the request.
+ Single-frequency calls, fixed backends, certification and bistatic APIs
+ retain their existing behavior.
+ 
++Fresh desktop sweeps already solve each frequency separately. With
++automatic worker sizing, an in-memory dense frequency may require so
++much RAM that even the smallest other job cannot run alongside it.
++The scheduler sums the forecast costs of these isolated jobs. It
++uses the normal sequential driver only when the whole dense sweep
++on the parent CPU team is priced below that subtotal and fits the
++existing budget without changing the angle batches. Incomplete plans,
++disk traffic, mixed backends and explicit worker counts bypass this
++optimization. These costs are estimates. A larger thread team may
++increase measured peak RAM within the same cap. Live admission,
++scratch reservations and cancellation still apply.
++
+ ### Experimental potentials for a closed PEC coating
+ 
+ `GHOST_2D_COATING_POTENTIAL` defaults to `standard`. Two explicit alternatives
+diff --git a/tools/GHOST/ghost_backend/execution/frequency_sweep.py b/tools/GHOST/ghost_backend/execution/frequency_sweep.py
+index e69f3f1..634bf54 100644
+--- a/tools/GHOST/ghost_backend/execution/frequency_sweep.py
++++ b/tools/GHOST/ghost_backend/execution/frequency_sweep.py
+@@ -214,6 +214,42 @@ def _plan(arguments, options, certified, frequencies, workers, budget, cores, *,
+     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
+ 
+ 
++def _prefer_serial_dense(records, available, cores, arguments, options, budget):
++    """Choose the full CPU team only when isolated dense work dominates.
++
++    An expensive frequency that cannot fit beside even the smallest other
++    reservation must run alone. Its worker would still get only a fraction
++    of the cores. Compare the *sum* of these unavoidable serial costs with
++    the price of the *entire* sweep on the parent team. Never extrapolate
++    dense scaling to hierarchical jobs, disk traffic or missing forecasts.
++    """
++    if len(records) != len(arguments['frequencies_ghz']) or len(records) < 2:
++        return False
++
++    def in_memory_dense(job):
++        return (job['selection']['selected'] == 'dense'
++                and not job['temporary_disk_bytes'])
++
++    if not all(map(in_memory_dense, records)):
++        return False
++    smallest = min(r['memory_gib'] for r in records)
++    isolated = sum(r['cost'] for r in records if r['memory_gib'] + smallest > available)
++    team = min(cores, max(cores if options[k] == 'auto' else options[k]
++                          for k in ('assembly_threads', 'blas_threads')))
++    # Even ideal linear scaling cannot repay the change in this case.
++    if isolated * team <= sum(r['cost'] for r in records) * records[0]['cpus']:
++        return False
++    proposal = _plan(arguments, options, False, arguments['frequencies_ghz'], 1, budget, cores)
++    if len(proposal) != len(records) or not all(map(in_memory_dense, proposal)):
++        return False
++    batches = {r['frequency']: r['angle_batch_size'] for r in records}
++    if any(max(r['memory_gib'], r.get('paired_memory_gib', 0)) > budget
++           or r['angle_batch_size'] != batches[r['frequency']]
++           for r in proposal):
++        return False
++    return sum(r['cost'] for r in proposal) < isolated
++
++
+ def _fund_dense_partners(records, workers, available):
+     """Fund optional paired assembly only if every possible wave still fits."""
+     if not any('paired_memory_gib' in r for r in records):
+@@ -398,6 +434,13 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
+     if funded is None:
+         return None
+     workers, available, records = funded
++    if (requested_workers == 'auto' and fresh_2d and not certified
++            and name == 'solve_monostatic_rcs_2d' and precision == 'double'
++            and options['factorization'] == 'automatic'
++            and _prefer_serial_dense(records, available, team_cores, arguments, options, budget)):
++        # Reuse normal sequential dispatch, including live admission, callbacks,
++        # cancellation, retained-result accounting and checkpoint handling.
++        return None
+     can_fund_partners = fresh_2d and precision == 'double'
+     if can_fund_partners and recovery_directory is not None:
+         # Completed recovery fields live on disk, so later waves keep this allowance.
+diff --git a/tools/GHOST/tests/test_twod_frequency_scheduling.py b/tools/GHOST/tests/test_twod_frequency_scheduling.py
+new file mode 100644
+index 0000000..9118d0b
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_frequency_scheduling.py
+@@ -0,0 +1,74 @@
++"""Keep Automatic's dense scheduling decision conservative and reproducible."""
++from threading import Event
++import unittest
++from unittest.mock import patch
++
++from ghost_backend.execution import frequency_sweep as fs
++
++
++def unit(frequency, ram, cost, backend='dense', **kw):
++    return dict(frequency=frequency, memory_gib=ram, cost=cost, angle_batch_size=256,
++                cpus=1, temporary_disk_bytes=0, selection=dict(selected=backend), **kw)
++
++
++class DenseSweepTests(unittest.TestCase):
++    def setUp(self):
++        self.jobs = [unit(3., 2.8, 80), unit(1., 1., 15), unit(2., .8, 10)]
++        self.opts = dict(assembly_threads=4, blas_threads=4)
++        self.args = dict(frequencies_ghz=[1., 2., 3.])
++        self.serial = [dict(j, cost=j['cost']/4, cpus=4) for j in self.jobs]
++
++    def decide(self, available=3.):
++        return fs._prefer_serial_dense(self.jobs, available, 4, self.args, self.opts, 4.5)
++
++    def test_parent_must_beat_isolated_jobs_alone(self):
++        with patch.object(fs, '_plan', return_value=self.serial) as price:
++            self.assertTrue(self.decide())
++            price.assert_called_once_with(self.args, self.opts, False, [1., 2., 3.], 1, 4.5, 4)
++            self.serial[0]['cost'] = 80
++            self.assertFalse(self.decide())
++        self.assertEqual([r['cpus'] for r in self.jobs], [1, 1, 1])
++
++    def test_co_resident_and_small_jobs_keep_the_pool(self):
++        with patch.object(fs, '_plan') as price:
++            self.assertFalse(self.decide(3.6))
++            self.jobs[0]['cost'] = 1.
++            self.assertFalse(self.decide())
++            price.assert_not_called()
++
++    def test_missing_disk_and_hierarchical_jobs_are_excluded(self):
++        with patch.object(fs, '_plan') as price:
++            self.jobs[0]['selection']['selected'] = 'compressed'
++            self.assertFalse(self.decide())
++            self.jobs[0]['selection']['selected'] = 'dense'
++            self.jobs[0]['temporary_disk_bytes'] = 200
++            self.assertFalse(self.decide())
++            self.jobs.pop(0)
++            self.assertFalse(self.decide())
++            price.assert_not_called()
++
++    def test_refuse_unfunded_or_different_parent_plan(self):
++        for change in (dict(memory_gib=4.51), dict(paired_memory_gib=4.51),
++                       dict(angle_batch_size=128), dict(selection={'selected': 'compressed'}),
++                       dict(temporary_disk_bytes=1)):
++            candidate = [dict(self.serial[0], **change)] + self.serial[1:]
++            with self.subTest(change=change), patch.object(fs, '_plan', return_value=candidate):
++                self.assertFalse(self.decide())
++        with patch.object(fs, '_plan', return_value=self.serial[:2]):
++            self.assertFalse(self.decide())
++
++    def test_explicit_thread_limits(self):
++        self.opts.update(assembly_threads=1, blas_threads=1)
++        with patch.object(fs, '_plan') as price:
++            self.assertFalse(self.decide())
++            price.assert_not_called()
++        self.opts.update(assembly_threads='auto', blas_threads='auto')
++        with patch.object(fs, '_plan', return_value=self.serial):
++            self.assertTrue(self.decide())
++
++    def test_planning_cancellation(self):
++        event = Event()
++        event.set()
++        self.args['abort_event'] = event
++        with self.assertRaises(InterruptedError):
++            self.decide()
