@@ -9,7 +9,7 @@ Main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4c
 | PR | Change | Head | Merge |
 |---|---|---|---|
 | [#79](https://github.com/14cole/20261028_GRIM/pull/79) | Validate RAM-aware scheduling for dense frequency sweeps on Windows | [8c343ea7](https://github.com/14cole/20261028_GRIM/commit/8c343ea738e8a641ecd64e946611808c2e3b58e6) | Open |
-| [#78](https://github.com/14cole/20261028_GRIM/pull/78) | Retry only the failed frequency in direct Automatic sweeps | [65cfab47](https://github.com/14cole/20261028_GRIM/commit/65cfab47e2a0a523c5dc50fed76f513116fd3ec7) | Open |
+| [#78](https://github.com/14cole/20261028_GRIM/pull/78) | Retry only the failed frequency in direct Automatic sweeps | [dfc321fc](https://github.com/14cole/20261028_GRIM/commit/dfc321fc1dafb4635f6fae5e9e69f9a7ba742111) | Open, updated 2026-12-20 |
 | [#77](https://github.com/14cole/20261028_GRIM/pull/77) | Validate compact sampling as the default for hierarchical assembly | [92aeac9a](https://github.com/14cole/20261028_GRIM/commit/92aeac9a7ae52eabbd8ec7e11b2b40163e7b86ac) | Open |
 | [#76](https://github.com/14cole/20261028_GRIM/pull/76) | correct the Linux native source revision after #72 | [aeb4f4d3](https://github.com/14cole/20261028_GRIM/commit/aeb4f4d3108c4633cf81f8da30ee657643234958) | Open |
 | [#75](https://github.com/14cole/20261028_GRIM/pull/75) | exercise scalar far-panel integration on Windows | [a289698a](https://github.com/14cole/20261028_GRIM/commit/a289698a303408a75d404ee1076690c05ce48108) | Open |
@@ -50,5 +50,5 @@ Main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4c
 
 1. Re-read baseline and head SHAs. Reconcile with outstanding independent findings. Stop on drift and pin the replacement as a new revision.
 2. Use a disposable integration tree. Validate the differential and combined suites with explicit experimental switches on and off. Confirm native DLL origin, hash, actual dispatch and no silent skips.
-3. For #76, #75, #74, #77 consider that order only after owner approval. Preserve core opt-in. Treat #77 as a default change. [#78 and #79 reviewed independently and together](completed/FREQUENCY-REVIEW.md). Pending earlier #78 checks and #79 native resource verification. No CI result is merge authorization.
+3. For #76, #75, #74, #77 consider that order only after owner approval. Preserve core opt-in. Treat #77 as a default change. [#78 and #79 reviewed independently and together](completed/FREQUENCY-REVIEW.md). That independent review covers 65cfab47. Pending [review of the #78 delta](evidence/records/cloud/G2D-0008-v001-recovery.md) and #79 native resource verification. No CI result is merge authorization.
 4. Capture the exact accepted SHAs, OS, decision and retest after any approved merge. Match failures to the original baseline before assigning responsibility.

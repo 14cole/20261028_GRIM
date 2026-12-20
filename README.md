@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T04:27:21Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T04:56:41Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T04:42:08Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:56:41Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -61,7 +61,7 @@ All decisions to merge or change defaults require owner approval. CI reflects th
 **[#79](https://github.com/14cole/20261028_GRIM/pull/79)** · draft · [8c343ea7](https://github.com/14cole/20261028_GRIM/commit/8c343ea738e8a641ecd64e946611808c2e3b58e6) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50558819252) / [success](https://github.com/14cole/20261028_GRIM/actions/runs/50558819214)<br>
 Validate RAM-aware scheduling for dense frequency sweeps on Windows
 
-**[#78](https://github.com/14cole/20261028_GRIM/pull/78)** · draft · [65cfab47](https://github.com/14cole/20261028_GRIM/commit/65cfab47e2a0a523c5dc50fed76f513116fd3ec7) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50558069200)<br>
+**[#78](https://github.com/14cole/20261028_GRIM/pull/78)** · draft · [dfc321fc](https://github.com/14cole/20261028_GRIM/commit/dfc321fc1dafb4635f6fae5e9e69f9a7ba742111) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50582825506)<br>
 Retry only the failed frequency in direct Automatic sweeps
 
 **[#77](https://github.com/14cole/20261028_GRIM/pull/77)** · draft · [92aeac9a](https://github.com/14cole/20261028_GRIM/commit/92aeac9a7ae52eabbd8ec7e11b2b40163e7b86ac) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/49693558268) / [success](https://github.com/14cole/20261028_GRIM/actions/runs/49693558112)<br>
@@ -81,7 +81,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## What is waiting
 
-- **Claude enrolled** — [Both drafts reviewed](orchestration/completed/FREQUENCY-REVIEW.md). #78 needs earlier input and memory checks. #79 can advance to native resource validation. No blocking numerical defect was reported.
+- **Claude enrolled** — [Both drafts reviewed](orchestration/completed/FREQUENCY-REVIEW.md). [#78 correction](orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md) caught all three failing requests before any channel solve. Independent review of the new head is needed.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
 - **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
@@ -93,4 +93,4 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.
 - [Implemented changes](orchestration/INTEGRATION.md) · [Recent experiments](orchestration/completed/README.md) · [Decisions](orchestration/DECISIONS.md)
 - [Solver guide](orchestration/knowledge-base/README.md) · [Validation scorecard](orchestration/validation/SCORECARD.md) · [Reports by agent](orchestration/progress)
-- [Cylinder review](orchestration/completed/REVIEW-CLOSURE.md) — G2D-0004 closed as exploratory evidence. Claude confirmed the physical reference. Additional seeds, comparable controls and a non-circular case are needed before generalizing.
+- [New compression controls](orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md) — all 361 cylinder misses were VV. Squared row weighting cleared three seeds. Direct flux cut retained storage by 14% on an accepted ellipse. The higher-contrast case failed conditioning even with dense LU. Research only.

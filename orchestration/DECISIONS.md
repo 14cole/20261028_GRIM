@@ -26,3 +26,7 @@ Append a dated entry for each decision with baseline, candidate, scope, accepted
 ## 2026-12-20 · Independent review reconciled
 
 On main 9031e3af, retain existing behavior while [#78 and #79 recommendations](completed/FREQUENCY-REVIEW.md) are pending. The review covers heads 65cfab47 and 8c343ea7. Confirm input and resource handling for #78 and native desktop memory for #79. [G2D-0004](completed/REVIEW-CLOSURE.md) is exploratory only. No rollout, merge or threshold change authorized.
+
+## 2026-12-20 · Recovery correction and compression controls
+
+Cloud advanced [#78 to dfc321fc](evidence/records/cloud/G2D-0008-v001-recovery.md) for independent review. Parent 65cfab47 remains the comparison and rollback point. [#79 desktop validation](assignments/G2D-0006-v001.json) is assigned after safe enrollment and coverage inventory. The [compression controls](evidence/records/cloud/G2D-0007-v001-investigation.md) support further testing only. Reject automatic promotion given the high-contrast condition failure and increased field discrepancies on the asymmetric tests. No solver changes are present on main.

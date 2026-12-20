@@ -9,6 +9,11 @@ The links pin exact Git trees. Earlier independent reports share a verified cumu
 - [Frequency sweeps, #78 and #79](https://github.com/14cole/20261028_GRIM/blob/a6a24aa25bc6da72879a763c20c80db3f23afdf2/audits/claude-2026-12-20/ghost-2d-frequency-sweeps-review/REVIEW.md) · [Lead checks](../completed/FREQUENCY-REVIEW.md)
 - [Fine-cylinder reference and convergence](https://github.com/14cole/20261028_GRIM/blob/f0f22d8470ad72fe5fd6dd1e75e9cdaecec09ec5/audits/claude-2026-12-20/ghost-2d-g2d-0004-review/REVIEW.md) · [Evidence limits](../completed/REVIEW-CLOSURE.md)
 
+## Cloud follow-up, December 20
+
+- [G2D-0008 recovery changes, matched timings and dense audits](records/cloud/G2D-0008-v001-recovery.md)
+- [G2D-0007 seeds, operator error and asymmetric controls](records/cloud/G2D-0007-v001-investigation.md)
+
 ## Engineering packages
 
 - [Cloud Phase 4 fitting, rank pilot and SVD experiments](https://github.com/14cole/20261028_GRIM/tree/2644209bf0e2dbc37618da7d3196801affd714a3/benchmarks/ghost-2d-phase4-cloud-9031e3af) · [2644209b](https://github.com/14cole/20261028_GRIM/commit/2644209bf0e2dbc37618da7d3196801affd714a3)
