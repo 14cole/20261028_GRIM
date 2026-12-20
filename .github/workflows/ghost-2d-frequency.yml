@@ -16,10 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {fixture: trap, mesh: global}
-          - {fixture: pair, mesh: global}
+          - {fixture: trap-tail, mesh: global}
+          - {fixture: pair-tail, mesh: global}
+          - {fixture: blob-tail, mesh: global}
           - {fixture: control, mesh: adaptive}
-          - {fixture: foil, mesh: global}
+          - {fixture: foil-tail, mesh: global}
     steps:
       - uses: actions/checkout@v4
         with:

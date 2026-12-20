@@ -19,6 +19,12 @@ CASES = {
     'pair': ('rotated80', [6, 9, 14, 18, 25, 32], 3.3, -20),
     'foil': ('airfoil', [.7, 1.05, 1.4, 1.75, 2.1, 2.45], 4.5, None),
     'blob': ('blob3', [1.2, 1.8, 2.4, 3, 4.6, 6.6], 3.45, None),
+    # A single dominant job cannot share RAM with the smallest neighbor.
+    # Exercise the branch even on four logical slots backed by two cores.
+    'trap-tail': ('trap2', [8, 11, 16, 46], 3.2, None),
+    'pair-tail': ('rotated80', [6, 8, 11, 32], 3.27, -20),
+    'blob-tail': ('blob3', [1.2, 1.8, 2.4, 6.6], 3.42, None),
+    'foil-tail': ('airfoil', [.7, 1.05, 2.45], 4.3, None),
     'control': ('rotated80', [.7, 1., 1.25, 1.45, 1.65], 3.2, 94),
 }
 
@@ -150,10 +156,18 @@ def benchmark(args):
             records.append(run)
             path.with_suffix('.json').write_text(json.dumps(run, indent=2))
             print(tag, {k:run[k] for k in ('mode','seconds','rss_mib','private_mib','error')}, flush=True)
-    report = dict(case=args.case, mesh=args.mesh, columns=exact.size, issues=issues)
+    changed = sum(a['mode'] == 'parallel' and b['mode'] == 'sequential'
+                  for a, b in zip([r for r in records if r['method'] == 'baseline'],
+                                  [r for r in records if r['method'] == 'candidate']))
+    if args.case.endswith('-tail') and changed != args.pairs:
+        issues.append('The runner did not exercise the scheduling change in every pair')
+    report = dict(case=args.case, mesh=args.mesh, columns=exact.size, issues=issues,
+                  cpus=reference['cpus'], changed_pairs=changed)
     for method in ('baseline', 'candidate'):
         group = [r for r in records if r['method'] == method]
         report[method] = dict(median_s=statistics.median(r['seconds'] for r in group),
+                             max_db=max(r['db'] for r in group),
+                             max_deg=max(r['phase'] for r in group),
                              max_rss_mib=max(r['rss_mib'] for r in group),
                              max_private_mib=max((r['private_mib'] or 0) for r in group) or None,
                              mode=[r['mode'] for r in group], max_error=max(r['error'] for r in group))
