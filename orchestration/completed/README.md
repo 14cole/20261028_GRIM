@@ -1,0 +1,23 @@
+# Completed investigations and remaining limitations
+
+These are evidence milestones. Completion of a study does not imply adoption. Refer to the [immutable source index](../evidence/README.md), [production inventory](../INTEGRATION.md) and [open decisions](../ROADMAP.md).
+
+| Subject | Finding | Remaining boundary |
+|---|---|---|
+| Large asymmetric PEC and dielectric | Initial #47 review on Linux measured 1,100 → 948 s and 5,347 → 4,873 MiB at 30,277 asymmetric PEC unknowns. 19,436 dielectric unknowns took 177 → 137 s. | Single large runs, different ranks and later code. |
+| Mixed sheet/PEC and dielectric | Combined formulation brought compressed/dense disagreement from about 1e−4 to 1e−12 on reviewed controls. Fused assembly reduced 10,923-unknown dense time from 264 to 145 s. | Independent FEM covers selected bridges. TE high-permittivity contact and gap limits remain. |
+| Contact ordering | A 21,873-unknown bridge exceeded the original rank cap. Modified ordering solved it. Unchecked crossing cuts doubled slab ranks. | Keep a stacked-slab control. Rotation and near-contact forecasts matter. |
+| Mixed sheet joint assembly | Disk pairing at 29,940 unknowns reduced Linux median time from 494.6 to 358.6 s. Peak rose from 2,416 to 2,656 MiB. | Four-thread peaks can be higher. #77 reduced peaks about 12–14% in disk mode. Separate-mode benefit was inconsistent. |
+| Block and tile integrity | Independent retained-tile faults stopped 421/421 after checksums. A previous optional inverse upgrade masked integrity rejection. | Construction errors before the initial checksum and unqueried coefficients can evade checks. |
+| Fine-mesh direct flux | 8,320-unknown separated pair about 215 → 32–34 s and 4,545 → 547–570 MiB. | Extremely fine P1 case. No broad speedup established. |
+| Native #63 Windows | Airfoil 1–10 GHz, 361 azimuths and both channels. Total 414.80 → 402.03 s with 7,220 equal values. Assembly −4.21%, peak +0.08%. | No reproducible RAM benefit. Timing pause attribution unresolved. |
+| #66 inverse workspace | High-rank bridge peaks fell 7–13% on reviewed P1/P2 cases. | Ordinary cases flat and slabs4 +1%. Airfoil timing drift was in unchanged assembly. |
+| Angular decomposition | Retained error, operator error and basis leakage are distinct. Revised QR/correction research cleared 1,010 misses of 3,610 selected columns on Linux. | Other standard runs retain weak-row errors. Conservative tiled sample checks can refuse valid cases. |
+| Native Windows QR Phase 4 | Windows 11, Ryzen 7 9800X3D, 32 GiB. 795,644 audited columns, 208 dense references, 1,144 timing pairs, 52 sweep pairs. Improved QR cleared 202 tight and 245 weighted HH misses on coatLarge. | Standard still missed 722. Weighting increased retained operator storage by 312.89 MiB on airfoil at 6 GHz. The one-thread 10 GHz dense comparison used matched four-thread reference records. |
+| Phase 4 independent Linux | Four-core host, about 15 GiB, Python 3.13, NumPy 2.4.6, SciPy 1.17.1. Weighted airfoil rank pilot at 6 GHz reduced median peak from 2,091 to 1,760 MiB. Total time within noise. | Pilot inactive on standard. Power fits at 17k increased TM rank 33 → 254. Altering seeds broke some promising fits. |
+| Phases 5 and 6 local | Extra retained correction reduced a common nested offset. Selective cross approximation cleared 7,220 selected columns. Analytic VV and HH null studies recorded 976 observations below −80 dB with worst peak error 4.95e−13. | These are local research summaries. The null samples share incident solutions. No general phase guarantee. No universal weighting promotion. |
+| Phase 7 local | 96 comparisons, 69,312 columns. The U combination passed 11/11 trials. Across the broader trials 17 failed a strict check. Six new P3 coating controls passed with both stronger fits. | Combined sampling and flux require further validation. Only Linux, isolated workers. No monostatic null below −80 dB here. [Follow-up eight-cell study](../evidence/records/ABLATION.md). |
+| Frequency dispatch | Independent four-core study found 959 → 566 s with up to three simultaneous processes on airfoil. A 5 GHz request on a 7 GHz mesh fell back to costlier tiles. | Concurrency and memory contention are hardware-dependent. The #79 draft addresses a different dense scheduling case. |
+| #78 and #79 | Linux injected late failures saved 39.2% with #78. #79 Windows CI changed-plan controls saved 22.7–42.2%, with higher private commit. | Pending independent reconciliation. Hosted CI is not desktop timing or evidence for an unrestricted 1–10 GHz speedup. |
+
+[Coordination rehearsal](REHEARSAL.md) · [Latest task events](../progress)

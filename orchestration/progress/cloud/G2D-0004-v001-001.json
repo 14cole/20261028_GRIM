@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0004",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "7a61df48fcf4498578aa742054dd7679d7f83d64f40f984a4fe6385dd4cf98d6",
+  "state": "running",
+  "at": "2026-12-20T03:44:18Z",
+  "summary": "Four local cases running on an isolated copy of the research harness.",
+  "evidence": "-",
+  "next": "Match the dense field digest and evaluate both residuals on all rows."
+}

@@ -1,0 +1,27 @@
+# Program roadmap
+
+[Dashboard](../README.md) · [Ledger rules](PROTOCOL.md) · [Scorecard](validation/SCORECARD.md)
+
+A priority reserves attention, never a running computer. The machine-readable assignments are the only offers. Active work has right of way. The research backlog below has no scheduled jobs.
+
+## P0 · Protect current work and reconcile
+
+- Cloud G2D-0001 owns the ledger, evidence index and release recommendations. Enroll native Windows via G2D-0002 and Claude via G2D-0003 when safe. One reviewed submission from the desktop, a separate Claude report and lead disposition will demonstrate the cross-session path. Preserve existing #78 and #79 investigations regardless of status.
+- Reconcile pinned review and CI results before deciding #74–#79. Verify partial pairs, cancellation and RAM reservations separately from concurrency choices. Respect the distinction between hosted and desktop results. Resolve #64's documentation cutoff. Only the owner can authorize merges.
+
+## P1 · Correctness and resources
+
+- Finish the G2D-0004 factorial review. Challenge direct flux without clipped sampling on asymmetric TYPE 5 interfaces. Use multiple seeds, coarse and fine P1, sharp and non-circular interfaces, weak attenuation, near contact and material changes. Verify P2/P3 stay on supported formulas. Confirm worst errors, analytical convergence and rank tails before any implementation proposal.
+- Separate support QR, retained-system correction and weak-row approximation. First review the exact implementation, then reproduce nested 100/200/400, the 5,832-unknown coatLarge 256+105 split and support changes on both compressed paths. Tiled conservative sampling has false refusals. Keep physical checks, all-row audits, conditioning and integrity. Do not route automatically using a sample alone.
+- Map peak memory by stage, private commit, process tree, retained storage and inverse workspace. Include rotated narrow gaps, stacked slabs, large coatings and near-contact cross-cut counts. Test a conservative rank floor and holdout geometries. Never discount forecasts solely because median observed RSS is smaller.
+- G2D-0005 checks what remains after native evidence is reconciled. Only then propose a native campaign covering #79, mixed worker counts, 1–10 GHz airfoil and dissimilar asymmetric lossy, coated and magnetic workloads. Keep per-frequency meshes. Include zero-benefit and slower controls, resource caps, failures and unmodified main.
+
+## P2 · Physical accuracy and generalization
+
+- Study 0.00001 dB and 0.00001° under the existing checks. Use the [dynamic range protocol](validation/SCORECARD.md), analytic zeros and deep bistatic nulls on asymmetric bodies, polarization changes, loss, near resonances, and mesh convergence. Compare direct and reconstructed batches. Assess the forecast cost of satisfying angular phase near zero. Do not lower production criteria.
+- Investigate independent face selection on each coated core, loss floor, complementary uniqueness, partial and IBC-backed coatings, nested dielectric shells, and two-face behavior on weak loss. Keep the standard representation while counterexamples remain.
+- Revisit contact mesh refinement near high-permittivity gaps, multiple cards, tapered impedance and dispersive junctions. Compare independent FEM and extrapolation over grading floors. Never issue a convergence certificate from a saturated junction.
+
+## P3 · Longer horizon
+
+Explore nested-basis construction or proxy surfaces above 30k, condition estimation cost, and tile-integrity overhead only after a measured bottleneck. Prefer replacing a slower method with one proven internal choice. Retire test switches once a default and rollback window are approved. No symmetry-specific development or accuracy menu.

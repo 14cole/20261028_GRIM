@@ -1,0 +1,134 @@
+{
+  "64": {
+    "title": "Document GHOST 2D engineering decisions, benchmarks and independent reviews",
+    "head": "docs/ghost-2d-engineering-history",
+    "sha": "e6f7486ea1655ed8e5a18b2d578985e2df2d19ea",
+    "base": "main",
+    "baseSHA": "1e208f417a5cfd4f0b3f2d295d0ca1ebbe81eee5",
+    "updated": "2026-12-15T01:07:35Z",
+    "draft": true,
+    "runs": []
+  },
+  "74": {
+    "title": "GHOST 2D – limit the opt-in core potential for weakly attenuating coatings",
+    "head": "ghost-2d/coating-core-floor",
+    "sha": "ec7755e8d591a6e2b213f35281096e5b3d3e2c72",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-15T23:12:00Z",
+    "draft": true,
+    "runs": [
+      [
+        49671267621,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  },
+  "75": {
+    "title": "GHOST 2D – exercise scalar far-panel integration on Windows",
+    "head": "ghost-2d/scalar-far-windows",
+    "sha": "a289698a303408a75d404ee1076690c05ce48108",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-15T23:17:20Z",
+    "draft": true,
+    "runs": [
+      [
+        49672199413,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  },
+  "76": {
+    "title": "GHOST 2D – correct the Linux native source revision after #72",
+    "head": "ghost-2d/linux-source-provenance",
+    "sha": "aeb4f4d3108c4633cf81f8da30ee657643234958",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-15T23:12:12Z",
+    "draft": true,
+    "runs": [
+      [
+        49671304056,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  },
+  "77": {
+    "title": "GHOST 2D — Validate compact sampling as the default for hierarchical assembly",
+    "head": "ghost-2d/compact-sampling-validation",
+    "sha": "92aeac9a7ae52eabbd8ec7e11b2b40163e7b86ac",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-16T01:31:54Z",
+    "draft": true,
+    "runs": [
+      [
+        49693558268,
+        "GHOST 2D Windows compact sampling",
+        "completed",
+        "success",
+        null
+      ],
+      [
+        49693558112,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  },
+  "78": {
+    "title": "GHOST 2D — Retry only the failed frequency in direct Automatic sweeps",
+    "head": "ghost-2d/frequency-local-recovery",
+    "sha": "65cfab47e2a0a523c5dc50fed76f513116fd3ec7",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-20T00:23:38Z",
+    "draft": true,
+    "runs": [
+      [
+        50558069200,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  },
+  "79": {
+    "title": "GHOST 2D — Validate RAM-aware scheduling for dense frequency sweeps on Windows",
+    "head": "ghost-2d/dense-frequency-scheduling",
+    "sha": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+    "base": "main",
+    "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "updated": "2026-12-20T00:39:06Z",
+    "draft": true,
+    "runs": [
+      [
+        50558819252,
+        "GHOST 2D Windows frequency scheduling",
+        "completed",
+        "success",
+        null
+      ],
+      [
+        50558819214,
+        "GHOST 2D Windows",
+        "completed",
+        "success",
+        null
+      ]
+    ]
+  }
+}

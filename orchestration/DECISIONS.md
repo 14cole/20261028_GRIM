@@ -1,0 +1,24 @@
+# Decision history
+
+[Exact merge and PR ledger](INTEGRATION.md) · [Reports](evidence/README.md) · [Roadmap](ROADMAP.md)
+
+| Period | Decision and evidence | Revisit when |
+|---|---|---|
+| Dec 12–13 | #47 capped relaxed admissibility at 1,024 and removed a sample cache. Wider pairs and cache overhead regressed large cases. Keep general asymmetric testing primary. | New benefit survives 20k–30k and multiple densities. |
+| Dec 13 | #48–52 fixed combined-field consistency, junction handling and tied ordering. #53 kept near-contact and weighted modes opt-in. A crossing-only split harmed slabs. | Check rotations, long faces, stacked slabs and multi-region controls. |
+| Dec 13–14 | #54–59 improved correction, shared assembly, topology warnings and recovery. Pairing stays separate by default. | Reproduce real memory, commit and scratch behavior at scale on Windows. |
+| Dec 14–15 | #60–66 improved integrity, geometry lookup and inverse workspace. Retain strong checks and require field-preserving measurements. #61 enabled experiments on fine dielectric loops only. | Verify unsupported cases, scalar and vector builds, all reconstruction and replay paths. |
+| Dec 15 | #67–73 incorporated validation, panel integration and two opt-in experiments. Standard coating potential and standard sampling still form the comparison point. | Owner decision after independent review and integration checks. |
+| Dec 16–20 | Retain per-frequency meshes. Review compact sampling separately from weighted fitting, recovery and scheduling. Support-aware QR and exact retained-error correction warrant independent attention. | No global fit or scheduling change on one benchmark. |
+| Current | Keep existing numerical limits and forecasts. Investigate engineering phase and dB criteria without changing release tests. Preserve one ordinary user workflow. Require approval for defaults and merges. | Physical, numerical, failure and scaling evidence plus explicit approval. |
+
+## Deferred and rejected directions
+
+- No global admission discount. Overprediction on ordinary cases coexists with underprediction at near-contact cuts. Keep one solver with internal choices subject to proof.
+- No highest-frequency mesh for speed. On an airfoil sweep own meshes took 959 s on four threads, the top mesh took 2,083 s, and a three-band plan took 1,483 s. A fine mesh can worsen conditioning, increase ranks and change fallback. Geometry/partition reuse represented roughly 1–7% of work. Previous-frequency LU, matrix interpolation and unverified field interpolation have insufficient benefit or accuracy coverage.
+- No automatic fit selected solely from conditioning, sampled validation or matrix size. A retained correction cannot fix weak-row operator error. Fixed row/column powers and tight fits can inflate rank or fail on alternate seeds. A rank pilot was inert on standard fitting in the latest independent study.
+- No symmetry-first roadmap. Preserve existing eligible optimization. Use arbitrary asymmetric geometry, material contrast and independent physical tests to decide general changes.
+- No blanket reversal of all coating faces. Weak-loss and multiple-core cases require explicit controls. Mesh refinement changes the threshold near the perimeter floor.
+- No silent partial output, threshold relaxation or suppressed integrity failure. A marked incomplete request remains a failure.
+
+Append a dated entry for each decision with baseline, candidate, scope, accepted evidence, counterexamples, reviewer, owner approval if needed, rollback and follow-up. Never rewrite measurements to make a later decision appear pre-approved.
