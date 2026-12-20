@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T03:39:11Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T03:53:35Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:11:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -12,9 +12,10 @@ Ledger evaluated **2026-12-20T03:53:35Z**. Reports expire after 24 hours. This p
 Windows enrollment and read-only evidence check<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
 
-**[G2D-0003](orchestration/assignments/G2D-0003-v001.json) · P0 · claude · queued**<br>
+**[G2D-0003](orchestration/assignments/G2D-0003-v001.json) · P0 · claude · running**<br>
 Claude enrollment and preservation of the current review<br>
-Offered 2026-12-20T03:42:00Z. No acknowledgment.
+[claude · 2026-12-20T04:11:06Z](orchestration/progress/claude/G2D-0003-v001-001.json) — Enrolled from an isolated coordination checkout. Live heads match the pins: 78 at 65cfab47, 79 at 8c343ea7, main at 9031e3af. Independent review of both drafts is complete and published at audit commit a6a24aa25bc6da72879a763c20c80db3f23afdf2. No review work is in progress.<br>
+Next — Publish a status and capability record, then submit.
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · review_requested · claude**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -36,7 +37,7 @@ Next — Enroll both roles, then validate actual handoffs.
 
 - **cloud** · reported 2026-12-20T03:53:35Z · G2D-0001 · completed
 - **windows** · unknown, no enrollment report yet
-- **claude** · unknown, no enrollment report yet
+- **claude** · reported 2026-12-20T04:11:06Z · G2D-0003 · running
 
 ## Open pull requests
 

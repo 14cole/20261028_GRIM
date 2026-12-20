@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0003",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "46a00b56e298bd9ecd97364321d1b1d358f15158fdf8371e26a3e89ae6b47b40",
+  "state": "running",
+  "at": "2026-12-20T04:11:06Z",
+  "summary": "Enrolled from an isolated coordination checkout. Live heads match the pins: 78 at 65cfab47, 79 at 8c343ea7, main at 9031e3af. Independent review of both drafts is complete and published at audit commit a6a24aa25bc6da72879a763c20c80db3f23afdf2. No review work is in progress.",
+  "evidence": "-",
+  "next": "Publish a status and capability record, then submit."
+}
