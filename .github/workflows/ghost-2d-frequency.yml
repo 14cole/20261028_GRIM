@@ -1,0 +1,51 @@
+name: GHOST 2D Windows frequency scheduling
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ghost-2d-frequency.yml'
+      - 'tools/GHOST/ghost_backend/execution/frequency_sweep.py'
+      - 'tools/GHOST/scripts/benchmark_twod_frequency.py'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {fixture: trap, mesh: global}
+          - {fixture: pair, mesh: global}
+          - {fixture: control, mesh: adaptive}
+          - {fixture: foil, mesh: global}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+          sparse-checkout: tools/GHOST
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - name: Compare scheduled sweeps and dense LU on the same runner
+        run: >-
+          python -u candidate/tools/GHOST/scripts/benchmark_twod_frequency.py
+          ${{ matrix.fixture }} --mesh ${{ matrix.mesh }} --pairs 3
+          --baseline baseline/tools/GHOST --candidate candidate/tools/GHOST --out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frequency-${{ matrix.fixture }}
+          path: results
+          if-no-files-found: warn
+          retention-days: 14
