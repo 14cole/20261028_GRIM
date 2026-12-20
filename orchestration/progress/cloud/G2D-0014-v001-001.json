@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0014",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "f8244f743f25d16c93206d0aa6d001b8f0618725f4c849ea42c3ecf8d9a48a1b",
+  "state": "withdrawn",
+  "at": "2026-12-20T18:06:59Z",
+  "summary": "Withdraw the unclaimed conditional timing offer. The seed failures and corrected eligibility count make a full desktop campaign premature. No machine or active task touched.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md",
+  "next": "Reissue a focused matched pair only after a reproducible accuracy fix and fresh lead clearance. Earlier Windows tasks keep their priority."
+}

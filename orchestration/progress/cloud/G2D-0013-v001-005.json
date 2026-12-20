@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0013",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "87055be088563d60f2e440e0811f3803b00ac05a7dedacea13fc40e6f5915f23",
+  "state": "completed",
+  "at": "2026-12-20T18:06:59Z",
+  "summary": "Research only. Correct the primary count to 21 of 36 after excluding the three petal_850_800 runs. Full scaled condition 1055184 exceeds 1000000 despite a product estimate of 994908. No Windows timing clearance.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md",
+  "next": "Follow up on condition estimation, field sensitivity and block coverage. Keep the large magnetic gain conditional. No release change."
+}

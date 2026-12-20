@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "bed551a90e883f14f379bb7ab628ec31601da7583759917a95d12ad4f9d8ff44",
+  "state": "completed",
+  "at": "2026-12-20T18:06:59Z",
+  "summary": "Close as research only. The coverage guard removes specific cost spikes. The revised fit missed the HH field target at 2208 sides on seeds 32, 33 and 34 despite passing all residual checks.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md",
+  "next": "Separate field contributions by equation and polarization. Test selective fit budgets against all failing seeds and passing controls before any proposal."
+}

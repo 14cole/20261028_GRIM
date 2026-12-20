@@ -74,3 +74,5 @@ Use repository permalinks, never mutable links for acceptance. For a future resu
 
 - [G2D-0011](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) · Price alternatives, false refusals and completed sweep comparisons against #78 d946ee12.
 - [G2D-0012](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md) · Leaf sampling, rank growth, controlled HH tests and analytical convergence on main 9031e3af with two isolated research overlays.
+
+[December 20 independent corrections and dispositions](../completed/MATERIAL-REVIEW.md) supersede the earlier conditional timing plan. Keep the 192 KiB forecast, hold the compression fit and count 21 eligible primary runs after the condition correction. No Windows clearance for G2D-0014.

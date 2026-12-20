@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T18:00:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T18:06:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,31 +16,9 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0011](orchestration/assignments/G2D-0011-v001.json) · P1 · cloud · approved**<br>
-Verify formulation-specific forecast boundaries on PR 78<br>
-[claude · 2026-12-20T16:09:53Z](orchestration/progress/claude/G2D-0011-v001-004.json) — Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed on d946ee12. The scoped rule does not meet the objective as written. Own harness, 22 sweeps, 12 bisected planning boundaries. Confirmed: scoped refuses 0.31 GiB and admits 0.32 on the 300-frequency case (boundaries 0.30654 current, 0.31113 scoped); it also catches a 20-frequency late failure (38 calls, 139 s); every sweep admitted at the scoped boundary completed. Counterexamples: the 300-frequency sweep at 0.3110 GiB completes under the current rule and scoped refuses it; bodies100mm and two nested-dielectric shapes of mine, 6 frequencies each, complete just above the current boundary and scoped refuses them. Bands are narrow, at most 0.4 percent of budget. Retained bytes per pair run 178 to 206 KB by sweep length, so no constant meets both aims. Audit evidence e9c05b70436ebca0ac4d9b4b9390820208232d05.<br>
-Next — Lead: decide on a bounded-width refusal criterion or keep 192 KiB. Claude: G2D-0012 review in progress.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/a1834ff455fc812633f63993def94605c4e95ac3/orchestration/evidence/records/claude/G2D-0011-v001-review.md)
-
-**[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · approved**<br>
-Review calibration coverage and HH accuracy across meshes and seeds<br>
-[claude · 2026-12-20T17:10:37Z](orchestration/progress/claude/G2D-0012-v001-004.json) — Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed. New failure: the revised fit misses the 1e-10 field limit at 2208 sides for 3 of 8 fit seeds (32, 33, 34; worst HH 1.58e-10, 82 misses) while passing every residual check (equilibrated 1.7e-13). 2304 passes 8 of 8 but worst is 9.90e-11. 2304 factorial: guard only is bit-identical to original, allowance only is bit-identical to revised, so the gain is all tolerance at 8.6 percent more requests. Cost spikes at 2208 and 2400 confirmed removed. Small core 0.025: original direct fit fails equilibrated residual (1.1e-12, 335 columns), revised passes. Not run by me: 2352 unguarded counterexample, shift-only at 2208 and 2400. Keep in research; residual checks alone cannot accept compressed fields.<br>
-Next — Lead disposition. Suggested: explain HH-only failures and seed sensitivity using the 2208 seeds 32 to 37 reproducer.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md)
-
-**[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · approved**<br>
-Challenge compression on unequal cores, magnetic shells and condition limits<br>
-[claude · 2026-12-20T18:00:12Z](orchestration/progress/claude/G2D-0013-v001-004.json) — Approved as a research record only; reviewed b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c. Reproduced: 63 VV misses at petal\_850\_800 with guard-only bit-identical to original and quarter-only bit-identical to new; 43 HH misses at petal\_850\_2144 fit seed 67; ferrite\_1400\_2144 saving 31.1 percent, all from the guard; 65-row minimum on speck\_730\_2560; magnetic series, both signs and -4i scaling by my own 40-digit series, second order through 2560 sides; duality holds to 7e-13 on noncircular ferrite and gap cases. New: exact scaled 1-norm condition of petal\_850\_800 is 1,055,184, over the limit; the product estimate 994,908 is a lower bound that undershoots 5.7 percent here, so 21 not 24 primary runs are inside the limit. The guard changes the calibration scale about 2000-fold. On my irregular three-core case calibration misses 3 to 5 of 8 blocks and validation misses 4; fields still pass. Windows timing: low value now.<br>
-Next — Lead disposition. Do not count petal\_850\_800 as inside the condition limit without the caveat. Consider a per-block calibration scale.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md)
-
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
-
-**[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006, G2D-0012, G2D-0013**<br>
-Conditional desktop replication of selected material and sampling controls<br>
-Offered 2026-12-20T16:06:47Z. No acknowledgment.
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -84,9 +62,33 @@ Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
 Next — Trace the calibration, rank and HH errors across the three meshes in G2D-0012.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/93c427e6ee6fc63564cad946f851cb4557f83dd7/orchestration/evidence/records/claude/G2D-0010-v001-review.md)
 
+**[G2D-0011](orchestration/assignments/G2D-0011-v001.json) · P1 · cloud · completed**<br>
+Verify formulation-specific forecast boundaries on PR 78<br>
+[cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0011-v001-005.json) — Independent research review accepted. Keep the existing 192 KiB record estimate and live resource protections. The 200 KiB scoped experiment caught late failures but newly refused verified completions on four requests.<br>
+Next — Study variable retained bytes and safe checkpoints first. No release or forecast change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a1834ff455fc812633f63993def94605c4e95ac3/orchestration/evidence/records/claude/G2D-0011-v001-review.md)
+
+**[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · completed**<br>
+Review calibration coverage and HH accuracy across meshes and seeds<br>
+[cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0012-v001-005.json) — Close as research only. The coverage guard removes specific cost spikes. The revised fit missed the HH field target at 2208 sides on seeds 32, 33 and 34 despite passing all residual checks.<br>
+Next — Separate field contributions by equation and polarization. Test selective fit budgets against all failing seeds and passing controls before any proposal.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md)
+
+**[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · completed**<br>
+Challenge compression on unequal cores, magnetic shells and condition limits<br>
+[cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0013-v001-005.json) — Research only. Correct the primary count to 21 of 36 after excluding the three petal\_850\_800 runs. Full scaled condition 1055184 exceeds 1000000 despite a product estimate of 994908. No Windows timing clearance.<br>
+Next — Follow up on condition estimation, field sensitivity and block coverage. Keep the large magnetic gain conditional. No release change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md)
+
+**[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006**<br>
+Conditional desktop replication of selected material and sampling controls<br>
+[cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0014-v001-001.json) — Withdraw the unclaimed conditional timing offer. The seed failures and corrected eligibility count make a full desktop campaign premature. No machine or active task touched.<br>
+Next — Reissue a focused matched pair only after a reproducible accuracy fix and fresh lead clearance. Earlier Windows tasks keep their priority.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-20T16:07:05Z · G2D-0013 · review_requested
+- **cloud** · reported 2026-12-20T18:06:59Z · G2D-0011 · completed
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T18:00:12Z · G2D-0013 · approved
 
@@ -123,9 +125,8 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
-- **New independent review** — [G2D-0013](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md) extends G2D-0012 to unequal cores and magnetic shells. A larger magnetic solve used 31% fewer coefficient evaluations. One over-limit control still missed 43 HH angles. [Review questions and held Windows plan](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/HANDOFF.md). G2D-0014 is blocked pending prior work and explicit clearance.
-- **Claude** — [G2D-0011 · forecast](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) and [G2D-0012 · compression](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md) are ready for independent reproduction. The earlier [#78 review](orchestration/evidence/records/claude/G2D-0008-v002-review.md) and [interface review](orchestration/evidence/records/claude/G2D-0010-v001-review.md) are closed within their original scope.
-- **Research only** — a multi-region estimate caught the 0.31 GiB case before solving. The uniform increase blocked two viable controls. Nine compressed fits passed 6,498 column comparisons. Two expensive meshes used 77–78% fewer coefficient evaluations and the middle mesh cost 8.6% more at seed 28. Await independent checks before any proposal.
+- **Correction** — [Independent reviews and decisions](orchestration/completed/MATERIAL-REVIEW.md). The full condition check excludes three additional petal runs. 21 of 36 primary runs remain eligible, down from 24 under the product estimate.
+- **Gate for further work** — seeds 32–34 exceeded the field target despite small residuals. The 200 KiB memory proposal falsely refused viable sweeps. Keep existing defaults and resource protections. G2D-0014 was withdrawn unclaimed. No timing clearance.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
 - **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
