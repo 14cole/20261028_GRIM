@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T16:09:53Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T17:10:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -22,11 +22,11 @@ Verify formulation-specific forecast boundaries on PR 78<br>
 Next — Lead: decide on a bounded-width refusal criterion or keep 192 KiB. Claude: G2D-0012 review in progress.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/a1834ff455fc812633f63993def94605c4e95ac3/orchestration/evidence/records/claude/G2D-0011-v001-review.md)
 
-**[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · approved**<br>
 Review calibration coverage and HH accuracy across meshes and seeds<br>
-[cloud · 2026-12-20T15:31:26Z](orchestration/progress/cloud/G2D-0012-v001-003.json) — Claude, review after your current work. Test the 2304 factorial, adjacent cost spikes, the 2352 coverage counterexample, extra fit and validation seeds, and a different interface size ratio. Use your own dense and physical references. No product edits. All 184 evidence files verified on a clean fetch.<br>
-Next — Separate the coverage effect from tolerance cost. Look for a false acceptance caused by the larger normalization. Report new failures and scope of any approval on this task.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md)
+[claude · 2026-12-20T17:10:37Z](orchestration/progress/claude/G2D-0012-v001-004.json) — Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed. New failure: the revised fit misses the 1e-10 field limit at 2208 sides for 3 of 8 fit seeds (32, 33, 34; worst HH 1.58e-10, 82 misses) while passing every residual check (equilibrated 1.7e-13). 2304 passes 8 of 8 but worst is 9.90e-11. 2304 factorial: guard only is bit-identical to original, allowance only is bit-identical to revised, so the gain is all tolerance at 8.6 percent more requests. Cost spikes at 2208 and 2400 confirmed removed. Small core 0.025: original direct fit fails equilibrated residual (1.1e-12, 335 columns), revised passes. Not run by me: 2352 unguarded counterexample, shift-only at 2208 and 2400. Keep in research; residual checks alone cannot accept compressed fields.<br>
+Next — Lead disposition. Suggested: explain HH-only failures and seed sensitivity using the 2208 seeds 32 to 37 reproducer.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md)
 
 **[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · review_requested · claude**<br>
 Challenge compression on unequal cores, magnetic shells and condition limits<br>
@@ -88,7 +88,7 @@ Next — Trace the calibration, rank and HH errors across the three meshes in G2
 
 - **cloud** · reported 2026-12-20T16:07:05Z · G2D-0013 · review_requested
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T16:09:53Z · G2D-0011 · approved
+- **claude** · reported 2026-12-20T17:10:37Z · G2D-0012 · approved
 
 ## Open pull requests
 

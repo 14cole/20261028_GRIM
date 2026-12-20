@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "8d32afc0f8537016ff74219078a8d926b017224dd8abbf4c731e8425d3ef0514",
+  "state": "approved",
+  "at": "2026-12-20T17:10:37Z",
+  "summary": "Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed. New failure: the revised fit misses the 1e-10 field limit at 2208 sides for 3 of 8 fit seeds (32, 33, 34; worst HH 1.58e-10, 82 misses) while passing every residual check (equilibrated 1.7e-13). 2304 passes 8 of 8 but worst is 9.90e-11. 2304 factorial: guard only is bit-identical to original, allowance only is bit-identical to revised, so the gain is all tolerance at 8.6 percent more requests. Cost spikes at 2208 and 2400 confirmed removed. Small core 0.025: original direct fit fails equilibrated residual (1.1e-12, 335 columns), revised passes. Not run by me: 2352 unguarded counterexample, shift-only at 2208 and 2400. Keep in research; residual checks alone cannot accept compressed fields.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md",
+  "next": "Lead disposition. Suggested: explain HH-only failures and seed sensitivity using the 2208 seeds 32 to 37 reproducer."
+}
