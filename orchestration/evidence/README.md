@@ -62,3 +62,4 @@ Use repository permalinks, never mutable links for acceptance. For a future resu
 
 - [G2D-0004 cloud report](records/ABLATION.md) and [paired metrics](records/ablation.csv) document three controlled factors on identical mesh and independent dense fields. The current review scope is arithmetic and inference. Public metadata does not supply all source overlays.
 - [Disposable ledger rehearsal](../completed/REHEARSAL.md) records the initial seven tests. A subsequent eighth test checks ownership and immutability of new per-agent evidence. Run the current suite with `python3 -B orchestration/tools/test_board.py`.
+- [G2D-0009 Windows harness verification](records/cloud/G2D-0009-v001-validation.md) covers local restart, independent dense checks and a disposable evidence handoff. [Compact scorecards](records/cloud/G2D-0009-v001-scores.json) are infrastructure tests only.

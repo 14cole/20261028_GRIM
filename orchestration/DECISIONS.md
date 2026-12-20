@@ -30,3 +30,7 @@ On main 9031e3af, retain existing behavior while [#78 and #79 recommendations](c
 ## 2026-12-20 · Recovery correction and compression controls
 
 Cloud advanced [#78 to dfc321fc](evidence/records/cloud/G2D-0008-v001-recovery.md) for independent review. Parent 65cfab47 remains the comparison and rollback point. [#79 desktop validation](assignments/G2D-0006-v001.json) is assigned after safe enrollment and coverage inventory. The [compression controls](evidence/records/cloud/G2D-0007-v001-investigation.md) support further testing only. Reject automatic promotion given the high-contrast condition failure and increased field discrepancies on the asymmetric tests. No solver changes are present on main.
+
+## 2026-12-20 · Local benchmark execution
+
+Use [reviewed, pinned jobs](tools/bench/README.md) with local start and explicit recovery. Preserve the Windows owner's authority over real submissions. Keep the assignment queue free of commands. A hosted rehearsal verifies compatibility only. It grants no native performance, solver selection or deployment approval. See [G2D-0009](evidence/records/cloud/G2D-0009-v001-validation.md).

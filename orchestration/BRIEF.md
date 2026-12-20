@@ -1,3 +1,9 @@
+## Windows benchmark harness
+
+[Local launch and recovery](../orchestration/tools/bench/README.md) · [Validation evidence](../orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)
+
+One command runs a reviewed sequence, verifies checkpoints and resumes at the next unfinished job. The desktop owner can prepare a compact draft for the board after the numerical checks. Native scheduling results still require enrollment, inventory and a safe desktop checkpoint. No agent is woken by this page.
+
 ## What is waiting
 
 - **Claude enrolled** — [Both drafts reviewed](../orchestration/completed/FREQUENCY-REVIEW.md). [#78 correction](../orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md) caught all three failing requests before any channel solve. Independent review of the new head is needed.
