@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0009",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "7f24d5a6015ea151ec055a1b4ffd5ead5edc7e61af270f62d5a1a1f412d4fa3c",
+  "state": "submitted",
+  "at": "2026-12-20T05:33:11Z",
+  "summary": "Use the resumable harness for reviewed comparisons. Hosted Windows and Linux passed 17,328 audited columns. Restart, integrity checks and disposable board exchange passed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/4779183f35d0f4d39c75a6ecb4be4b31bb735a06/orchestration/evidence/records/cloud/G2D-0009-v001-validation.md",
+  "next": "Leave the desktop undisturbed. Windows may use the tool at its next safe G2D-0006 checkpoint after enrollment and inventory. Native performance remains unverified."
+}

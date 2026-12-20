@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T05:30:36Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T05:30:36Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T05:33:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -28,11 +28,6 @@ Correct late input and resource refusals on PR 78<br>
 Next — Review dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47. Check memory boundaries, cancellation, compact output and live retry behavior.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md)
 
-**[G2D-0009](orchestration/assignments/G2D-0009-v001.json) · P1 · cloud · running**<br>
-Resumable Windows harness for native scheduling studies<br>
-[cloud · 2026-12-20T05:30:13Z](orchestration/progress/cloud/G2D-0009-v001-001.json) — Testing the isolated benchmark utility on Linux and hosted Windows. No change to native assignment state.<br>
-Next — Verify recovery and role isolation before publication.
-
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
@@ -55,9 +50,15 @@ Separate flux, sampling and weighting effects on the fine cylinder<br>
 Next — Use matched controls, two further seeds and an asymmetric case before requesting any rollout.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md)
 
+**[G2D-0009](orchestration/assignments/G2D-0009-v001.json) · P1 · cloud · completed**<br>
+Resumable Windows harness for native scheduling studies<br>
+[cloud · 2026-12-20T05:33:11Z](orchestration/progress/cloud/G2D-0009-v001-003.json) — Use the resumable harness for reviewed comparisons. Hosted Windows and Linux passed 17,328 audited columns. Restart, integrity checks and disposable board exchange passed.<br>
+Next — Leave the desktop undisturbed. Windows may use the tool at its next safe G2D-0006 checkpoint after enrollment and inventory. Native performance remains unverified.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/4779183f35d0f4d39c75a6ecb4be4b31bb735a06/orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-20T05:30:13Z · G2D-0009 · running
+- **cloud** · reported 2026-12-20T05:33:11Z · G2D-0009 · submitted
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
 
