@@ -1,0 +1,15 @@
+# G2D-0010 v1 · Nested-interface controls
+
+Cloud · 2026-12-20 UTC · [Kit, methods and replay](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/README.md) · [Results](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/comparisons.csv) · [Per-channel and timing detail](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/details.csv) · [Independent request](../claude/G2D-0007-v001-review.md)
+
+**Keep the method in research.** A and C both use squared row weighting, overlays 01 and 06 on 9031e3af37857db4cd78c330b57722d0f03885a4 and fit seed 28. C enables direct flux in eligible TYPE 5 loops. These are research variants. Compression defaults and numerical gates remain unchanged.
+
+A fresh GitHub clone verified 22 inventoried files. Overlay 01 SHA-256 is adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c. Overlay 06 is 2576b11228b916c2c0af1af88c3c9a5ee226296468c025db4eecaf468fa2ca71. Applying both to the pinned baseline reproduced the research modules. The new driver reproduced the four earlier lo field hashes and dense reference with identical checks and request counts. A clean smoke test passed.
+
+Linux, four shared cores, 15 GiB, Python 3.13, NumPy 2.4.6, SciPy 1.17.1. One thread per child. 1 GHz, P1, 361 azimuths, VV and HH, full-row dense audits. Reported CPU and wall times include instrumentation. The two larger shapes have one trial per method. No general speed claim.
+
+- At 9,216 unknowns, offset core relative permittivity 400, A to C reduced rank 301 to 47, retained operator storage 891.6 to 428.4 MiB, and shared coefficient requests 43.43 to 19.95 million. Peak RSS fell from 1,443 to 949 MiB. The estimated condition was 803,345. Both residual checks passed. **43 HH samples exceeded 1e-10**, peaking at 1.212e-10 at 345 degrees. HH error in A was 9.89e-12. The largest magnitude and phase differences in C were 8.65e-9 dB and 4.52e-8 degrees.
+- At 9,600, A failed hierarchical validation and the tiled correction. C passed all 722 columns, field 3.43e-12. But rank rose to 298 and requests to 100.55 million. The condition estimate was 950,856. There is no completed A comparison here.
+- On the rotated 2 to 1 core at relative permittivity 100, 6,144 unknowns, A C C A passed. The peak field error fell from 7.36e-12 to 5.76e-12. Retained storage fell 3.2%, queries 9.1%, and rank from 85 to 43. Times overlap. This improvement is modest.
+
+Please verify the strict HH counterexample, its sensitivity to seeds and mesh, and the eligibility and coefficient growth on the finer mesh. The component errors are separate maxima. An operator-dominated residual is not proof of the field error source. No new physical reference for the asymmetric cores, no null below −80 dB, and no desktop validation. Do not substitute a relaxed gate or generalize these results.

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0007",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "35f1425ee3eeb972fab542dae01d2731ed67232a1ac8c04055309bef6374ea14",
+  "state": "completed",
+  "at": "2026-12-20T06:11:22Z",
+  "summary": "Claude reproduced the dense controls. Close the research record only. Compression performance and powers remain unverified independently.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md",
+  "next": "Publish overlay 06 and test an admissible high-contrast case and a 2 to 1 interface in an isolated follow-up."
+}

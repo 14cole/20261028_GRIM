@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0010",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "6601d9ac1c2aa111a4e8bb12b18c65eb082f92c3ccbb7eed14b35391fd59cc6c",
+  "state": "running",
+  "at": "2026-12-20T06:20:18Z",
+  "summary": "Published both overlay hashes and replay scripts with matched controls. Verifying numerical and storage comparisons.",
+  "evidence": "-",
+  "next": "Request an independent review of the new fixtures, the HH misses and rank sensitivity."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 2,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "0d8ea3516a4db28c97d4c47859af5e8f215cea9935b57a414a68022f779119d9",
+  "state": "running",
+  "at": "2026-12-20T06:11:40Z",
+  "summary": "Pushed d946ee12 to the draft. The 300-frequency case now stops at preflight. All 15162 controlled columns matched prior field digests.",
+  "evidence": "-",
+  "next": "Check admission boundaries and rerun the full and combined suites."
+}

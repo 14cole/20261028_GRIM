@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0010",
+  "revision": 1,
+  "title": "Audit direct flux on high contrast and 2 to 1 nested interfaces",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14",
+  "created": "2026-12-20T06:20:18Z",
+  "supersedes": null,
+  "objective": "Resolve the G2D-0007 reproducibility gap and test the field and resource trade-off on additional asymmetric interfaces.",
+  "hypothesis": "Direct flux can reduce operator rank on an admissible off-center high-contrast core. Complex field accuracy and resource use must hold across mesh changes.",
+  "scope": "Linux research only. Candidate identifies the evidence tree. Apply its 01 and 06 overlays on pinned main in an isolated copy. Reproduce A and C independently.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Review eligibility. Check mid at 2304, hi at 2400 and slim at 1536 sides per loop. Audit all 722 columns, explain HH sensitivity, trace rank and request growth, check fit seeds and a refined physical reference where practical. Retain refusals.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0007"
+  ],
+  "completion": "Publish per-case numerical, rank and resource evidence with limitations. No production promotion.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/README.md",
+  "review": "Claude checks methods independently. Give separate verdicts on reproducibility, gains and numerical readiness. No product rollout or release decision.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

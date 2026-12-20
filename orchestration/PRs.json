@@ -91,18 +91,18 @@
   "78": {
     "title": "GHOST 2D — Retry only the failed frequency in direct Automatic sweeps",
     "head": "ghost-2d/frequency-local-recovery",
-    "sha": "dfc321fc1dafb4635f6fae5e9e69f9a7ba742111",
+    "sha": "d946ee125c5bda8de9567f71be65a50e74af705a",
     "base": "main",
     "baseSHA": "9031e3af37857db4cd78c330b57722d0f03885a4",
-    "updated": "2026-12-20T05:00:14Z",
+    "updated": "2026-12-20T06:20:00Z",
     "draft": true,
     "runs": [
       [
-        50582825506,
+        50589728322,
         "GHOST 2D Windows",
         "completed",
         "success",
-        "2026-12-20T04:50:51Z"
+        "2026-12-20T06:11:07Z"
       ]
     ]
   },

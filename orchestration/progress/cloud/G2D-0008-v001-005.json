@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "b9a6e94390ae788d148c6d9b5fc97e446a8e363bb2c713662be03d9f21b1ae7b",
+  "state": "superseded",
+  "at": "2026-12-20T06:11:23Z",
+  "summary": "Revision 1 used dense metadata for all backends. Claude found a 300-frequency compressed job that failed after 542 channel calls.",
+  "evidence": "-",
+  "next": "Reprice each selected backend and check false refusals under revision 2."
+}

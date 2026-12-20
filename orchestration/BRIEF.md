@@ -6,7 +6,7 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
-- **Claude enrolled** — [Both drafts reviewed](../orchestration/completed/FREQUENCY-REVIEW.md). [#78 correction](../orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md) caught all three failing requests before any channel solve. Independent review of the new head is needed.
+- **Independent review** — [#78 v2](../orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md) addresses [Claude’s finding](../orchestration/evidence/records/claude/G2D-0008-v001-review.md). The 300-frequency case stopped before solving. Four other live storage failures remain. [New compression tests](../orchestration/evidence/records/cloud/G2D-0010-v001-controls.md) include an HH counterexample. Check the task ledger for review status.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
 - **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](../orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
@@ -15,7 +15,8 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 ## Latest evidence
 
 - [Frequency recovery and scheduling](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) — #78 reduced Linux runtime by 39.2% on an injected final-frequency rejection. Under #79, targeted Windows CI workloads ran 22.7–42.2% faster when dispatch changed. Some used up to 39% more private commit. Original controls often kept the pool.
+- [#78 admission data](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) — six successful controls preserved 86,724 field values. Both Windows CI jobs passed 204 tests.
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.
 - [Implemented changes](../orchestration/INTEGRATION.md) · [Recent experiments](../orchestration/completed/README.md) · [Decisions](../orchestration/DECISIONS.md)
 - [Solver guide](../orchestration/knowledge-base/README.md) · [Validation scorecard](../orchestration/validation/SCORECARD.md) · [Reports by agent](../orchestration/progress)
-- [New compression controls](../orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md) — all 361 cylinder misses were VV. Squared row weighting cleared three seeds. Direct flux cut retained storage by 14% on an accepted ellipse. The higher-contrast case failed conditioning even with dense LU. Research only.
+- [Interface study](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/README.md) — 52% less retained storage on one high-contrast mesh, 43 HH field misses. Keep experimental. [Earlier study](../orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md) closed as research only.

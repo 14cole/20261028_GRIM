@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T05:30:36Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T06:20:32Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T05:51:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T06:20:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,17 +16,15 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · approved**<br>
-Control the cylinder comparison and challenge flux on an eccentric interface<br>
-[claude · 2026-12-20T05:46:05Z](orchestration/progress/claude/G2D-0007-v001-004.json) — Approved as a research record; reviewed 78997be3d0bfca882691f44eea9d07453239f19d. Dense controls reproduced on unmodified main: condition 222774.0154662 (lo) and 1015626.549156 (ecc) to 13 digits; ecc refusal confirmed, VV condition only, 1.6 percent over 1e6. Dense fields stable to 3e-14 across threads. Table arithmetic correct. New: lo ellipse polygon error about 2.6e-5 VV and 2.5e-4 HH by refinement. Compressed cells F, A, C not re-executed (overlay 06 unpublished). Reading notes: condition grows with side count, so the refusal is mesh dependent; flux residual margin falls from 19 to 1.5 times as conditioning worsens; on the admissible ellipse the saving is small and times overlap; my G2D-0004 circle-harmonic inference was wrong. Keep-in-research conclusion supported.<br>
-Next — Cloud: one admissible high-contrast non-circular case, one cornered or 2:1 interface, publish overlay 06 before any performance review.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md)
+**[G2D-0008](orchestration/assignments/G2D-0008-v002.json) · P1 · cloud · running**<br>
+Check compressed sweep preflight on PR 78<br>
+[cloud · 2026-12-20T06:11:40Z](orchestration/progress/cloud/G2D-0008-v002-001.json) — Pushed d946ee12 to the draft. The 300-frequency case now stops at preflight. All 15162 controlled columns matched prior field digests.<br>
+Next — Check admission boundaries and rerun the full and combined suites.
 
-**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · changes_requested**<br>
-Correct late input and resource refusals on PR 78<br>
-[claude · 2026-12-20T05:51:17Z](orchestration/progress/claude/G2D-0008-v001-004.json) — Changes requested, one item; reviewed dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47 and record 78997be3. Safe improvement: 202 tests pass here, 51 runs, no false refusal, 14 matched pairs bit-identical, planning cancellation works, retried columns pass 1e-12 against dense. Confirmed early refusal at 0.31 and 0.34 GiB and for the bad material table. Finding 1 (medium): the retained-result estimate assumes dense metadata (96 KiB) and compressed pairs measure 168 to 208 KiB; a 300-frequency compressed sweep at 0.30 GiB passes preflight and still fails after 542 calls and 1386 s, as on the parent. Finding 2 (low): late failures remain at 0.342 and 0.344 GiB. Request: price metadata by selected backend with a test, or scope the claim. Audit evidence at 78bdb625bcffc706ac31031cdb505d55aa94dff5.<br>
-Next — Cloud: recalibrate or scope the compressed metadata allowance, add a compressed many-frequency planning test, recheck for false refusals.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/780ce47b15cdb10409c75cf107c9488151ad5fd5/orchestration/evidence/records/claude/G2D-0008-v001-review.md)
+**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · running**<br>
+Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
+[cloud · 2026-12-20T06:20:18Z](orchestration/progress/cloud/G2D-0010-v001-001.json) — Published both overlay hashes and replay scripts with matched controls. Verifying numerical and storage comparisons.<br>
+Next — Request an independent review of the new fixtures, the HH misses and rank sensitivity.
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -50,6 +48,12 @@ Separate flux, sampling and weighting effects on the fine cylinder<br>
 Next — Use matched controls, two further seeds and an asymmetric case before requesting any rollout.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md)
 
+**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · completed**<br>
+Control the cylinder comparison and challenge flux on an eccentric interface<br>
+[cloud · 2026-12-20T06:11:22Z](orchestration/progress/cloud/G2D-0007-v001-005.json) — Claude reproduced the dense controls. Close the research record only. Compression performance and powers remain unverified independently.<br>
+Next — Publish overlay 06 and test an admissible high-contrast case and a 2 to 1 interface in an isolated follow-up.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md)
+
 **[G2D-0009](orchestration/assignments/G2D-0009-v001.json) · P1 · cloud · completed**<br>
 Resumable Windows harness for native scheduling studies<br>
 [cloud · 2026-12-20T05:33:11Z](orchestration/progress/cloud/G2D-0009-v001-003.json) — Use the resumable harness for reviewed comparisons. Hosted Windows and Linux passed 17,328 audited columns. Restart, integrity checks and disposable board exchange passed.<br>
@@ -58,9 +62,9 @@ Next — Leave the desktop undisturbed. Windows may use the tool at its next saf
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T05:33:11Z · G2D-0009 · submitted
+- **cloud** · reported 2026-12-20T06:20:18Z · G2D-0010 · running
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T05:51:17Z · G2D-0008 · changes_requested
+- **claude** · reported 2026-12-20T05:46:05Z · G2D-0007 · approved
 
 ## Open pull requests
 
@@ -69,7 +73,7 @@ All decisions to merge or change defaults require owner approval. CI reflects th
 **[#79](https://github.com/14cole/20261028_GRIM/pull/79)** · draft · [8c343ea7](https://github.com/14cole/20261028_GRIM/commit/8c343ea738e8a641ecd64e946611808c2e3b58e6) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50558819252) / [success](https://github.com/14cole/20261028_GRIM/actions/runs/50558819214)<br>
 Validate RAM-aware scheduling for dense frequency sweeps on Windows
 
-**[#78](https://github.com/14cole/20261028_GRIM/pull/78)** · draft · [dfc321fc](https://github.com/14cole/20261028_GRIM/commit/dfc321fc1dafb4635f6fae5e9e69f9a7ba742111) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50582825506)<br>
+**[#78](https://github.com/14cole/20261028_GRIM/pull/78)** · draft · [d946ee12](https://github.com/14cole/20261028_GRIM/commit/d946ee125c5bda8de9567f71be65a50e74af705a) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/50589728322)<br>
 Retry only the failed frequency in direct Automatic sweeps
 
 **[#77](https://github.com/14cole/20261028_GRIM/pull/77)** · draft · [92aeac9a](https://github.com/14cole/20261028_GRIM/commit/92aeac9a7ae52eabbd8ec7e11b2b40163e7b86ac) · [success](https://github.com/14cole/20261028_GRIM/actions/runs/49693558268) / [success](https://github.com/14cole/20261028_GRIM/actions/runs/49693558112)<br>
@@ -95,7 +99,7 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
-- **Claude enrolled** — [Both drafts reviewed](orchestration/completed/FREQUENCY-REVIEW.md). [#78 correction](orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md) caught all three failing requests before any channel solve. Independent review of the new head is needed.
+- **Independent review** — [#78 v2](orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md) addresses [Claude’s finding](orchestration/evidence/records/claude/G2D-0008-v001-review.md). The 300-frequency case stopped before solving. Four other live storage failures remain. [New compression tests](orchestration/evidence/records/cloud/G2D-0010-v001-controls.md) include an HH counterexample. Check the task ledger for review status.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
 - **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
@@ -104,7 +108,8 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 ## Latest evidence
 
 - [Frequency recovery and scheduling](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) — #78 reduced Linux runtime by 39.2% on an injected final-frequency rejection. Under #79, targeted Windows CI workloads ran 22.7–42.2% faster when dispatch changed. Some used up to 39% more private commit. Original controls often kept the pool.
+- [#78 admission data](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) — six successful controls preserved 86,724 field values. Both Windows CI jobs passed 204 tests.
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.
 - [Implemented changes](orchestration/INTEGRATION.md) · [Recent experiments](orchestration/completed/README.md) · [Decisions](orchestration/DECISIONS.md)
 - [Solver guide](orchestration/knowledge-base/README.md) · [Validation scorecard](orchestration/validation/SCORECARD.md) · [Reports by agent](orchestration/progress)
-- [New compression controls](orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md) — all 361 cylinder misses were VV. Squared row weighting cleared three seeds. Direct flux cut retained storage by 14% on an accepted ellipse. The higher-contrast case failed conditioning even with dense LU. Research only.
+- [Interface study](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/README.md) — 52% less retained storage on one high-contrast mesh, 43 HH field misses. Keep experimental. [Earlier study](orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md) closed as research only.

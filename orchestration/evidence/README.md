@@ -6,6 +6,8 @@ The links pin exact Git trees. Earlier independent reports share a verified cumu
 
 ## December 20 independent updates
 
+- [PR 78 preflight v2](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) · [Independent change request](records/claude/G2D-0008-v001-review.md)
+- [Closed TYPE 5 controls and both overlays](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-interface-controls-9031e3af/README.md) · [G2D-0007 review](records/claude/G2D-0007-v001-review.md)
 - [Frequency sweeps, #78 and #79](https://github.com/14cole/20261028_GRIM/blob/a6a24aa25bc6da72879a763c20c80db3f23afdf2/audits/claude-2026-12-20/ghost-2d-frequency-sweeps-review/REVIEW.md) · [Lead checks](../completed/FREQUENCY-REVIEW.md)
 - [Fine-cylinder reference and convergence](https://github.com/14cole/20261028_GRIM/blob/f0f22d8470ad72fe5fd6dd1e75e9cdaecec09ec5/audits/claude-2026-12-20/ghost-2d-g2d-0004-review/REVIEW.md) · [Evidence limits](../completed/REVIEW-CLOSURE.md)
 

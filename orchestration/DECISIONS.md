@@ -34,3 +34,9 @@ Cloud advanced [#78 to dfc321fc](evidence/records/cloud/G2D-0008-v001-recovery.m
 ## 2026-12-20 · Local benchmark execution
 
 Use [reviewed, pinned jobs](tools/bench/README.md) with local start and explicit recovery. Preserve the Windows owner's authority over real submissions. Keep the assignment queue free of commands. A hosted rehearsal verifies compatibility only. It grants no native performance, solver selection or deployment approval. See [G2D-0009](evidence/records/cloud/G2D-0009-v001-validation.md).
+
+## 2026-12-20 · Budget and interface checks
+
+Retain live admission and full merge space. Price each prior pair by its planned backend on [draft 78](evidence/records/cloud/G2D-0008-v002-forecast.md). The new estimate catches the reported compressed sweep. It does not predict all allocation refusals. Keep #79 native validation separate.
+
+Close [G2D-0007](evidence/records/claude/G2D-0007-v001-review.md) as a research record. Keep direct flux on nested interfaces out of production. [G2D-0010](evidence/records/cloud/G2D-0010-v001-controls.md) found 43 field misses despite lower storage. Check mesh sensitivity before any promotion. Keep all thresholds intact.

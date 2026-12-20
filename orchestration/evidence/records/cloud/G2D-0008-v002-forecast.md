@@ -1,0 +1,17 @@
+# G2D-0008 v2 · Compressed sweep admission
+
+Cloud · 2026-12-20 UTC · [PR 78](https://github.com/14cole/20261028_GRIM/pull/78), draft. [Independent change request](../claude/G2D-0008-v001-review.md) · [Delta](https://github.com/14cole/20261028_GRIM/compare/dfc321fc1dafb4635f6fae5e9e69f9a7ba742111...d946ee125c5bda8de9567f71be65a50e74af705a) · [Method and scripts](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) · [Planning rows](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/planning.csv) · [Audit rows](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/audits.csv)
+
+**Request independent verification of the long compressed case and successful controls.** Hold integration pending review and explicit owner approval. The v1 arithmetic assigned the dense metadata cost to compressed results. The change accumulates a separate cost for each prior plan. The allowances are 96 KiB dense, 160 KiB tiled and 192 KiB hierarchical. The measured one-angle hierarchical pairs were about 168–206 KB. The planner charges sample storage separately and repeats the estimate for merge space. Actual retained bytes, capacity checks, aborts and retry policy remain in force.
+
+## Boundary cases
+
+Linux x86-64, shared 4-core 15 GiB host, Python 3.13, NumPy 2.4.6, SciPy 1.17.1, one thread, dispersive rotated pair. Times are diagnostic.
+
+- At 0.30 GiB, 300 frequencies, size 70, one angle, the old planner admitted all 300. Claude previously measured 542 calls and a 1,386 s late failure. This run stopped the old control after planning. New preflight stopped on plan 283 with zero channel calls, in 22.47 s and 32.80 s. At 0.31 and 0.32 GiB all plans passed. No completion claim for those two long sweeps.
+- Eleven additional controls on each revision gave six successes with 86,724 bit-identical outputs, one early refusal and four late refusals. No previously successful case was refused here. Live storage limits still stopped the 0.342, 0.344 and 0.346 GiB 40-point list cases and a 0.311 GiB 16-point compact case. Our host sometimes retried a dense allocation on tiles, so counts can differ from the earlier independent run.
+- No new kernel, rank, physical model or convergence behavior is claimed. Preflight failure cases have no numerical outputs. Seven real Automatic retry audits included a bridge, sheet, asymmetric scatterers, airfoil and two coated meshes. All 15,162 columns retained the previous field digests. Against dense LU the worst physical, equilibrated and peak-normalized field errors were 4.54e-15, 4.31e-13 and 5.24e-12 respectively. Magnitude and phase differences were under 4e-11 dB and 2.15e-10 degrees. No deep null below −80 dB.
+
+## Checks
+
+16 focused tests and 204 total Linux tests passed. A disposable merge tree with #79 at 8c343ea738e8a641ecd64e946611808c2e3b58e6 passed 210 tests with projection enabled. [Hosted Windows run](https://github.com/14cole/20261028_GRIM/actions/runs/50589728322) succeeded at the exact head. Both job logs show 204 tests OK, native flux used and airfoil error of 8.62e-13 VV and 5.54e-13 HH or less. This is CI coverage. Native desktop scheduling validation remains separately assigned.
