@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0007",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "0ad0af9f6ed4d87fa7ce8d8c1c580675311f9640a8ad4dcc50ad586d4eb84b74",
+  "state": "approved",
+  "at": "2026-12-20T05:46:05Z",
+  "summary": "Approved as a research record; reviewed 78997be3d0bfca882691f44eea9d07453239f19d. Dense controls reproduced on unmodified main: condition 222774.0154662 (lo) and 1015626.549156 (ecc) to 13 digits; ecc refusal confirmed, VV condition only, 1.6 percent over 1e6. Dense fields stable to 3e-14 across threads. Table arithmetic correct. New: lo ellipse polygon error about 2.6e-5 VV and 2.5e-4 HH by refinement. Compressed cells F, A, C not re-executed (overlay 06 unpublished). Reading notes: condition grows with side count, so the refusal is mesh dependent; flux residual margin falls from 19 to 1.5 times as conditioning worsens; on the admissible ellipse the saving is small and times overlap; my G2D-0004 circle-harmonic inference was wrong. Keep-in-research conclusion supported.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md",
+  "next": "Cloud: one admissible high-contrast non-circular case, one cornered or 2:1 interface, publish overlay 06 before any performance review."
+}

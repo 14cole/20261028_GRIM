@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T05:30:36Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T05:33:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T05:46:05Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,11 +16,11 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · approved**<br>
 Control the cylinder comparison and challenge flux on an eccentric interface<br>
-[cloud · 2026-12-20T04:59:30Z](orchestration/progress/cloud/G2D-0007-v001-003.json) — All 361 original misses traced to VV operator error. Three squared-weight seeds passed. Offset ellipse saved storage but field differences grew and the higher contrast failed conditioning. Research only.<br>
-Next — Independently verify the F and C controls, residual split, and admissible ellipse. Check the condition refusal. No default promotion.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0007-v001-investigation.md)
+[claude · 2026-12-20T05:46:05Z](orchestration/progress/claude/G2D-0007-v001-004.json) — Approved as a research record; reviewed 78997be3d0bfca882691f44eea9d07453239f19d. Dense controls reproduced on unmodified main: condition 222774.0154662 (lo) and 1015626.549156 (ecc) to 13 digits; ecc refusal confirmed, VV condition only, 1.6 percent over 1e6. Dense fields stable to 3e-14 across threads. Table arithmetic correct. New: lo ellipse polygon error about 2.6e-5 VV and 2.5e-4 HH by refinement. Compressed cells F, A, C not re-executed (overlay 06 unpublished). Reading notes: condition grows with side count, so the refusal is mesh dependent; flux residual margin falls from 19 to 1.5 times as conditioning worsens; on the admissible ellipse the saving is small and times overlap; my G2D-0004 circle-harmonic inference was wrong. Keep-in-research conclusion supported.<br>
+Next — Cloud: one admissible high-contrast non-circular case, one cornered or 2:1 interface, publish overlay 06 before any performance review.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md)
 
 **[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · review_requested · claude**<br>
 Correct late input and resource refusals on PR 78<br>
@@ -60,7 +60,7 @@ Next — Leave the desktop undisturbed. Windows may use the tool at its next saf
 
 - **cloud** · reported 2026-12-20T05:33:11Z · G2D-0009 · submitted
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
+- **claude** · reported 2026-12-20T05:46:05Z · G2D-0007 · approved
 
 ## Open pull requests
 
