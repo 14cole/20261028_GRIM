@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0001",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "d34b7a7c5480d9243416b909d096f5856f30e396df470d9094c2054dd07ab45c",
+  "state": "submitted",
+  "at": "2026-12-20T03:53:11Z",
+  "summary": "Local rehearsal passed and the branch was read back. Recommend independent enrollment.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/completed/REHEARSAL.md",
+  "next": "Verify the monitor and separate the live participation test."
+}

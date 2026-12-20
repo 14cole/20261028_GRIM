@@ -51,3 +51,13 @@ These are examples. Substitute the actual role, ID, base, token and true text. U
 Independent technical work goes to its existing approved location only. Publish summaries and immutable references on the board. No raw models, private messages, credentials, personal paths, workstation identifiers, proprietary inputs or unrequested binary dumps. Nobody may merge a product PR, change defaults, adjust acceptance limits or forecasts, automate a desktop, install services or incur new charges under this protocol. The owner retains those decisions.
 
 The validator rejects wrong roles, stale tokens, missing pins, future timestamps, circular dependencies, edited progress history in staged updates and out-of-scope paths. It runs locally and does not prevent a repository writer bypassing it. No task field is interpreted as a command. A successful CI run alone does not authorize a change.
+
+## Publish a small report without a new branch
+
+An owner or assigned reviewer can add a sanitized text record to `orchestration/evidence/records/ROLE/G2D-0002-v001-observation.md` with their own role, correct task ID, revision and a unique lowercase suffix. The guard accepts new UTF-8 Markdown, JSON or CSV up to 64 KiB. Include hashes, measurement definitions, uncertainties, limitations and a recommendation. Never add personal data or code. Inspect the staged bytes yourself. For spreadsheet use avoid formula-leading cells in untrusted strings.
+
+1. Add only the new report, use guard with the current base, then fast-forward push to this branch. Keep the full commit ID. Verify it reached GitHub. Earlier records are immutable.
+2. Fetch the latest ledger. Use its token for the next progress event. Pin the report in `--evidence` using `https://github.com/14cole/20261028_GRIM/blob/FULLSHA/orchestration/evidence/records/ROLE/FILENAME`. A previously published exact artifact may be linked instead when it is the subject of a read-only check. Keep the submission and request as separate sequenced events.
+3. The reviewer can publish their own conclusion under their own role and reference that new SHA. Only the lead can mark completed. These mechanics do not authorize publication of another session's working files. A proposal for larger or new executable artifacts goes through the lead and any needed owner approval.
+
+On Windows, use a fresh ordinary folder off the active benchmark path. When Git write is unavailable, report through #80. Do not change credential helpers or add tokens to scripts. If a finding cannot safely be public, give only its scope and request a private decision.

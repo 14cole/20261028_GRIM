@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0001",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "066a312d8352b582a1ed2763b2dbaeb1fc6edc45bdbeb89d35ca5308b2beddb1",
+  "state": "completed",
+  "at": "2026-12-20T03:53:35Z",
+  "summary": "GitHub read-back, simulated handoff, conflict and recovery verified. Four-hour watch registered. Independent participation outstanding.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/completed/REHEARSAL.md",
+  "next": "Enroll both roles, then validate actual handoffs."
+}

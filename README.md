@@ -4,14 +4,9 @@
 
 Repository snapshot **2026-12-20T03:39:11Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T03:44:18Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T03:53:35Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
-
-**[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · running**<br>
-Verify the coordination workflow and publish the first inventory<br>
-[cloud · 2026-12-20T03:44:18Z](orchestration/progress/cloud/G2D-0001-v001-001.json) — Verified main, seven open drafts, native evidence and prior review locations.<br>
-Next — Exercise the ledger in a disposable Git remote and verify publication.
 
 **[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · queued**<br>
 Windows enrollment and read-only evidence check<br>
@@ -21,18 +16,25 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Claude enrollment and preservation of the current review<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
 
-**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · running**<br>
+**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · review_requested · claude**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
-[cloud · 2026-12-20T03:44:18Z](orchestration/progress/cloud/G2D-0004-v001-001.json) — Four local cases running on an isolated copy of the research harness.<br>
-Next — Match the dense field digest and evaluate both residuals on all rows.
+[cloud · 2026-12-20T03:53:35Z](orchestration/progress/cloud/G2D-0004-v001-003.json) — Review the pinned factorial table and numerical interpretation after prior obligations. No competing solver run requested.<br>
+Next — Claude to challenge the inference at a safe checkpoint. No default change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/evidence/records/ABLATION.md)
 
-**[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · queued**<br>
+**[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
 
+**[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
+Verify the coordination workflow and publish the first inventory<br>
+[cloud · 2026-12-20T03:53:35Z](orchestration/progress/cloud/G2D-0001-v001-003.json) — GitHub read-back, simulated handoff, conflict and recovery verified. Four-hour watch registered. Independent participation outstanding.<br>
+Next — Enroll both roles, then validate actual handoffs.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/completed/REHEARSAL.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-20T03:44:18Z · G2D-0001 · running
+- **cloud** · reported 2026-12-20T03:53:35Z · G2D-0001 · completed
 - **windows** · unknown, no enrollment report yet
 - **claude** · unknown, no enrollment report yet
 
@@ -75,3 +77,4 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.
 - [Implemented changes](orchestration/INTEGRATION.md) · [Recent experiments](orchestration/completed/README.md) · [Decisions](orchestration/DECISIONS.md)
 - [Solver guide](orchestration/knowledge-base/README.md) · [Validation scorecard](orchestration/validation/SCORECARD.md) · [Reports by agent](orchestration/progress)
+- [New Linux experiment](orchestration/evidence/records/ABLATION.md) — on one 10,240-unknown concentric cylinder, squared relative row weighting cleared the missed residuals. Direct flux cut rank from 333 to 47. Clipping the sampling cutoff added work. Pending independent scrutiny. No rollout.

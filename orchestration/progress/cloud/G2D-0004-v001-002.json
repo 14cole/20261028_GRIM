@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0004",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "24fe3cdcb1b83a26b591f8049d362b8732e43a1cd18efc57b69f038e63c5647c",
+  "state": "submitted",
+  "at": "2026-12-20T03:53:11Z",
+  "summary": "All 2888 new columns passed. Prioritize unmodified cutoff with direct flux and squared weighting for further study.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/evidence/records/ABLATION.md",
+  "next": "Review inference independently when available."
+}

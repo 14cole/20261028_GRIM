@@ -199,13 +199,18 @@ def dashboard(root,board,at):
          '## Assignments', '']
     for key,rec in sorted(board.items(),key=lambda x:(x[1]['state'] in TERMINAL,x[1]['task']['priority'],x[0])):
         a=rec['task']
-        out.append(f"**[{key}](orchestration/assignments/{key}-v{a['revision']:03}.json) · {a['priority']} · {a['owner']} · {age(rec,at)}**  ")
+        waiting=[dep for dep in a['dependencies'] if board[dep]['state']!='completed']
+        label=age(rec,at)
+        if waiting:label='waiting for '+', '.join(waiting)
+        if rec['state']=='review_requested':label+=' · '+a['reviewer']
+        out.append(f"**[{key}](orchestration/assignments/{key}-v{a['revision']:03}.json) · {a['priority']} · {a['owner']} · {label}**  ")
         out.append(md(a['title'])+'  ')
         if rec['log']:
             e=rec['log'][-1]
             url=event_path(root,e).relative_to(root).as_posix()
             out.append(f"[{e['actor']} · {rec['at']}]({url}) — "+md(e['summary'])+'  ')
             out.append('Next — '+md(e['next']))
+            if rec['evidence']!='-':out.append('[Evidence]('+rec['evidence']+')')
         else:out.append('Offered '+a['created']+'. No acknowledgment.')
         out.append('')
     out.extend(['## Session reports',''])
@@ -239,7 +244,24 @@ def diff_guard(root,base,actor):
         mode,path=line.split('\t')
         immutable=path.startswith(('orchestration/assignments/','orchestration/progress/','orchestration/completed/','orchestration/evidence/records/'))
         require(not immutable or mode=='A','historical entry edited or removed')
+        perm=git('ls-files','--stage','--',path).split()
+        require(perm and perm[0]=='100644','no executable, linked, or missing file')
         if path=='README.md':continue
+        if path.startswith('orchestration/evidence/records/'):
+            prefix='orchestration/evidence/records/'+actor+'/'
+            require(path.startswith(prefix),'evidence must be owned')
+            pat=re.fullmatch(r'(G2D-[0-9]{4})-v([0-9]{3})-[a-z0-9-]{1,48}\.(md|csv|json)',path[len(prefix):])
+            require(pat,'invalid evidence name')
+            target=load(root,now()).get(pat[1])
+            require(target and target['task']['revision']==int(pat[2]),'unknown or obsolete evidence task')
+            a=target['task']
+            require(actor in [a['owner'],a['reviewer']] and target['state'] not in TERMINAL,'evidence role or status')
+            data=(root/path).read_bytes()
+            require(0<len(data)<=65536 and b'\0' not in data,'evidence must be compact text')
+            text=data.decode('utf-8')
+            require(not re.search(r'/home/|/Users/|[A-Za-z]:\\|gh[pousr]_|github_pat_|BEGIN .*PRIVATE KEY',text),'sensitive text')
+            if pat[3]=='json':json.loads(text,object_pairs_hook=unique)
+            continue
         if path.startswith('orchestration/progress/'):
             require(path.startswith(f'orchestration/progress/{actor}/'),'another role owns progress')
         else:

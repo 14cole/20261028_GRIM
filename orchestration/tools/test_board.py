@@ -105,6 +105,25 @@ class TestBoard(unittest.TestCase):
         self.assertEqual(r.returncode==0,ok,r.stderr)
         return r.stdout.strip()
 
+    def test_scoped_evidence(self):
+        self.git(self.r,'init','-b','rehearsal')
+        self.git(self.r,'add','.')
+        self.git(self.r,'commit','-m','Fixture')
+        base=self.git(self.r,'rev-parse','HEAD')
+        self.post()
+        self.render(self.r)
+        folder=self.o/'evidence/records/windows'
+        folder.mkdir(parents=True)
+        item=folder/'G2D-9000-v001-metrics.md'
+        item.write_text('Reproducible evidence')
+        self.git(self.r,'add','.')
+        b.diff_guard(self.r,base,'windows')
+        with self.assertRaises(ValueError):b.diff_guard(self.r,base,'claude')
+        self.git(self.r,'commit','-m','Immutable evidence')
+        item.write_text('Accidental overwrite')
+        self.git(self.r,'add','.')
+        with self.assertRaises(ValueError):b.diff_guard(self.r,self.git(self.r,'rev-parse','HEAD'),'windows')
+
     def test_real_git_conflict(self):
         bare=self.host/'remote.git'
         two=self.host/'two'

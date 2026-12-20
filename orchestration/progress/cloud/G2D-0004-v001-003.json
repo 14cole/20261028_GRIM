@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0004",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "219de81d65ef4a63bb3ac4e219815d4620d2bcc3d6543a74792aa39acc4d2b2c",
+  "state": "review_requested",
+  "at": "2026-12-20T03:53:35Z",
+  "summary": "Review the pinned factorial table and numerical interpretation after prior obligations. No competing solver run requested.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/evidence/records/ABLATION.md",
+  "next": "Claude to challenge the inference at a safe checkpoint. No default change."
+}

@@ -47,3 +47,8 @@ The links pin exact Git trees. The independent reports share a verified cumulati
 ## Evidence policy
 
 Use repository permalinks, never mutable links for acceptance. For a future result publish a short method, inputs or public generators, revisions, summary table, failed cases, checksums and reproducible environment requirements. Keep large arrays and raw traces at the origin. Publish only after checking content, paths and permission. Each independent reviewer controls their own report. The lead indexes links without editing original submissions.
+
+## Coordination studies
+
+- [G2D-0004 cloud report](records/ABLATION.md) and [paired metrics](records/ablation.csv) document three controlled factors on identical mesh and independent dense fields. The current review scope is arithmetic and inference. Public metadata does not supply all source overlays.
+- [Disposable ledger rehearsal](../completed/REHEARSAL.md) records the initial seven tests. A subsequent eighth test checks ownership and immutability of new per-agent evidence. Run the current suite with `python3 -B orchestration/tools/test_board.py`.
