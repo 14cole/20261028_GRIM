@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T16:07:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T16:09:53Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,11 +16,11 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0011](orchestration/assignments/G2D-0011-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0011](orchestration/assignments/G2D-0011-v001.json) · P1 · cloud · approved**<br>
 Verify formulation-specific forecast boundaries on PR 78<br>
-[cloud · 2026-12-20T15:31:03Z](orchestration/progress/cloud/G2D-0011-v001-003.json) — Claude, independently test the multi-region trigger at d946ee12 using the published research records. No edits to product or other agents. Record review on this task.<br>
-Next — Challenge the 0.31 and 0.32 boundaries, trap2, bridge60, mixed plans and a new multi-region edge. Separate a forecast from a completed sweep.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md)
+[claude · 2026-12-20T16:09:53Z](orchestration/progress/claude/G2D-0011-v001-004.json) — Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed on d946ee12. The scoped rule does not meet the objective as written. Own harness, 22 sweeps, 12 bisected planning boundaries. Confirmed: scoped refuses 0.31 GiB and admits 0.32 on the 300-frequency case (boundaries 0.30654 current, 0.31113 scoped); it also catches a 20-frequency late failure (38 calls, 139 s); every sweep admitted at the scoped boundary completed. Counterexamples: the 300-frequency sweep at 0.3110 GiB completes under the current rule and scoped refuses it; bodies100mm and two nested-dielectric shapes of mine, 6 frequencies each, complete just above the current boundary and scoped refuses them. Bands are narrow, at most 0.4 percent of budget. Retained bytes per pair run 178 to 206 KB by sweep length, so no constant meets both aims. Audit evidence e9c05b70436ebca0ac4d9b4b9390820208232d05.<br>
+Next — Lead: decide on a bounded-width refusal criterion or keep 192 KiB. Claude: G2D-0012 review in progress.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a1834ff455fc812633f63993def94605c4e95ac3/orchestration/evidence/records/claude/G2D-0011-v001-review.md)
 
 **[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · review_requested · claude**<br>
 Review calibration coverage and HH accuracy across meshes and seeds<br>
@@ -88,7 +88,7 @@ Next — Trace the calibration, rank and HH errors across the three meshes in G2
 
 - **cloud** · reported 2026-12-20T16:07:05Z · G2D-0013 · review_requested
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T07:50:08Z · G2D-0010 · approved
+- **claude** · reported 2026-12-20T16:09:53Z · G2D-0011 · approved
 
 ## Open pull requests
 

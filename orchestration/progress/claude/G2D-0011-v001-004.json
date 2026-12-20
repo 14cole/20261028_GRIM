@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0011",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "4478a7dca6103ede3295ec99553b74edd3836b04552d8cc49752ba14b32dba7a",
+  "state": "approved",
+  "at": "2026-12-20T16:09:53Z",
+  "summary": "Approved as a research record only; reviewed 9297c412e911e7ac553978283a20c6708900c6ed on d946ee12. The scoped rule does not meet the objective as written. Own harness, 22 sweeps, 12 bisected planning boundaries. Confirmed: scoped refuses 0.31 GiB and admits 0.32 on the 300-frequency case (boundaries 0.30654 current, 0.31113 scoped); it also catches a 20-frequency late failure (38 calls, 139 s); every sweep admitted at the scoped boundary completed. Counterexamples: the 300-frequency sweep at 0.3110 GiB completes under the current rule and scoped refuses it; bodies100mm and two nested-dielectric shapes of mine, 6 frequencies each, complete just above the current boundary and scoped refuses them. Bands are narrow, at most 0.4 percent of budget. Retained bytes per pair run 178 to 206 KB by sweep length, so no constant meets both aims. Audit evidence e9c05b70436ebca0ac4d9b4b9390820208232d05.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a1834ff455fc812633f63993def94605c4e95ac3/orchestration/evidence/records/claude/G2D-0011-v001-review.md",
+  "next": "Lead: decide on a bounded-width refusal criterion or keep 192 KiB. Claude: G2D-0012 review in progress."
+}
