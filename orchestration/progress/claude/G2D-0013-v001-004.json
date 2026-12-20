@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0013",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "00ee6a53edc00176839aec53c712b1562b03920fa496de62afb4e4099575aa9d",
+  "state": "approved",
+  "at": "2026-12-20T18:00:12Z",
+  "summary": "Approved as a research record only; reviewed b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c. Reproduced: 63 VV misses at petal_850_800 with guard-only bit-identical to original and quarter-only bit-identical to new; 43 HH misses at petal_850_2144 fit seed 67; ferrite_1400_2144 saving 31.1 percent, all from the guard; 65-row minimum on speck_730_2560; magnetic series, both signs and -4i scaling by my own 40-digit series, second order through 2560 sides; duality holds to 7e-13 on noncircular ferrite and gap cases. New: exact scaled 1-norm condition of petal_850_800 is 1,055,184, over the limit; the product estimate 994,908 is a lower bound that undershoots 5.7 percent here, so 21 not 24 primary runs are inside the limit. The guard changes the calibration scale about 2000-fold. On my irregular three-core case calibration misses 3 to 5 of 8 blocks and validation misses 4; fields still pass. Windows timing: low value now.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md",
+  "next": "Lead disposition. Do not count petal_850_800 as inside the condition limit without the caveat. Consider a per-block calibration scale."
+}

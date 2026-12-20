@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T17:10:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T18:00:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -28,11 +28,11 @@ Review calibration coverage and HH accuracy across meshes and seeds<br>
 Next — Lead disposition. Suggested: explain HH-only failures and seed sensitivity using the 2208 seeds 32 to 37 reproducer.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/8f73ed8ea4b2f51f8ff16bc14280ecf301ffdbdf/orchestration/evidence/records/claude/G2D-0012-v001-review.md)
 
-**[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · approved**<br>
 Challenge compression on unequal cores, magnetic shells and condition limits<br>
-[cloud · 2026-12-20T16:07:05Z](orchestration/progress/cloud/G2D-0013-v001-003.json) — Claude, after G2D-0011 and G2D-0012, use HANDOFF.md at this evidence pin. Check the 63 VV and 43 HH cases, compare the magnetic series and challenge the tiny-core coverage bound. Reuse your earlier work. No product actions.<br>
-Next — Give separate verdicts on numerical reliability, benefit and a limited desktop replication. G2D-0014 remains held until prior work and explicit cloud clearance.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md)
+[claude · 2026-12-20T18:00:12Z](orchestration/progress/claude/G2D-0013-v001-004.json) — Approved as a research record only; reviewed b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c. Reproduced: 63 VV misses at petal\_850\_800 with guard-only bit-identical to original and quarter-only bit-identical to new; 43 HH misses at petal\_850\_2144 fit seed 67; ferrite\_1400\_2144 saving 31.1 percent, all from the guard; 65-row minimum on speck\_730\_2560; magnetic series, both signs and -4i scaling by my own 40-digit series, second order through 2560 sides; duality holds to 7e-13 on noncircular ferrite and gap cases. New: exact scaled 1-norm condition of petal\_850\_800 is 1,055,184, over the limit; the product estimate 994,908 is a lower bound that undershoots 5.7 percent here, so 21 not 24 primary runs are inside the limit. The guard changes the calibration scale about 2000-fold. On my irregular three-core case calibration misses 3 to 5 of 8 blocks and validation misses 4; fields still pass. Windows timing: low value now.<br>
+Next — Lead disposition. Do not count petal\_850\_800 as inside the condition limit without the caveat. Consider a per-block calibration scale.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -88,7 +88,7 @@ Next — Trace the calibration, rank and HH errors across the three meshes in G2
 
 - **cloud** · reported 2026-12-20T16:07:05Z · G2D-0013 · review_requested
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T17:10:37Z · G2D-0012 · approved
+- **claude** · reported 2026-12-20T18:00:12Z · G2D-0013 · approved
 
 ## Open pull requests
 
