@@ -1,0 +1,54 @@
+--- a/tools/GHOST/ghost_backend/twod/operators.py
++++ b/tools/GHOST/ghost_backend/twod/operators.py
+@@ -1047,13 +1047,35 @@
+     origin[np.linalg.norm(origin, axis=1) <= roundoff] = 0.0
+ 
+     def blocks(pick, x0, y0, weights, acute=False):
+-        diff = (origin[pick, None, :] + x0[None, :, None] * d_o[pick, None, :]
+-                - y0[None, :, None] * d_s[pick, None, :])
+-        x = np.where(obs_start[pick], x0[None, :], 1.0 - x0[None, :])
+-        y = np.where(src_start[pick], y0[None, :], 1.0 - y0[None, :])
+-        po, ps = np.stack((1-x, x), axis=-1), np.stack((1-y, y), axis=-1)
+-        dist = np.linalg.norm(diff, axis=-1)
+-        s = k = np.zeros((len(diff), 2, 2), complex)
++        # Each pair has exactly two Cartesian components. Keeping the two
++        # planes separate avoids a strided reduction and interleaved copies
++        # at every quadrature point. Preserve the original operation order.
++        def component(axis):
++            return (origin[pick, None, axis] + x0 * d_o[pick, None, axis]
++                    - y0 * d_s[pick, None, axis])
++
++        dx, dy = component(0), component(1)
++        dist = np.sqrt(dx * dx + dy * dy)
++        if compute_double_layer:
++            if acute:
++                diff = np.stack((dx, dy), axis=-1)
++            else:
++                normal = normals[pick]
++                dot = dx * normal[:, :1] + dy * normal[:, 1:2]
++        del dx, dy
++
++        def basis(nodes, start):
++            # Evaluate both endpoint conventions, including the second
++            # subtraction for reversed elements, before gathering pairs.
++            if len(dist) <= 2:
++                xi = np.where(start[pick], nodes[None, :], 1.0 - nodes[None, :])
++                return np.stack((1.0 - xi, xi), axis=-1)
++            xi = np.stack((1.0 - nodes, nodes))
++            values = np.stack((1.0 - xi, xi), axis=-1)
++            return values[start[pick, 0].astype(np.intp)]
++
++        po, ps = basis(x0, obs_start), basis(y0, src_start)
++        s = k = np.zeros((len(dist), 2, 2), complex)
+         green, deriv = _near_kernel_values(k0, dist, compute_single_layer,
+                                            compute_double_layer and not acute, table)
+         if compute_single_layer:
+@@ -1061,7 +1083,7 @@
+         if compute_double_layer and acute:
+             deriv = _acute_touching_derivative(k0, diff, normals[pick, None, :], obs_normal_deriv)
+         elif compute_double_layer:
+-            deriv *= _divide_nonzero(np.sum(diff * normals[pick, None, :], axis=-1), dist)
++            deriv *= _divide_nonzero(dot, dist)
+             if obs_normal_deriv:
+                 deriv = -deriv
+         if compute_double_layer:
