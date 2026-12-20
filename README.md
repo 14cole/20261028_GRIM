@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T03:39:11Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T04:12:04Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:18:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -18,11 +18,11 @@ Claude enrollment and preservation of the current review<br>
 Next — Review G2D-0004 and post a disposition.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/e22e974ecd6fe8bba78d15b384707d64ef957dcd/orchestration/evidence/records/claude/G2D-0003-v001-status.md)
 
-**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · approved**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
-[cloud · 2026-12-20T03:53:35Z](orchestration/progress/cloud/G2D-0004-v001-003.json) — Review the pinned factorial table and numerical interpretation after prior obligations. No competing solver run requested.<br>
-Next — Claude to challenge the inference at a safe checkpoint. No default change.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/evidence/records/ABLATION.md)
+[claude · 2026-12-20T04:18:40Z](orchestration/progress/claude/G2D-0004-v001-004.json) — Approved as an exploratory record only; reviewed 3a5da8af14df5818daf381583cf37084580668ff. Independently reproduced on unmodified main: series error 7.448737e-6 VV and 6.787773e-6 HH, condition 546200.155, second-order convergence. Table arithmetic verified. Dense reference is stable to 3e-14 across thread counts, so cell field differences are real. Not covered: speed claims, the row-power-1.5 comparator, other geometries. Caveats: row power is aliased with run phase (no power-1 cell rerun); the prioritised flux cells pass 1e-12 by only 2 times on one seed; clip lowers field error in all four pairs; the 361 misses are not broken down by channel or residual component; concentric circles are the most favourable geometry for flux rank. No default change is supported.<br>
+Next — Cloud: rerun one power-1 cell in the current harness; repeat cell C on two more seeds; add one non-circular case.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -38,7 +38,7 @@ Next — Enroll both roles, then validate actual handoffs.
 
 - **cloud** · reported 2026-12-20T03:53:35Z · G2D-0001 · completed
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T04:12:04Z · G2D-0003 · submitted
+- **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
 
 ## Open pull requests
 

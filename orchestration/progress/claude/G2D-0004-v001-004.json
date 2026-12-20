@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0004",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "3a33d6afa88359c8bb26bcbbaf6e09d3a7294a7df7d1addb6b50c595f724de15",
+  "state": "approved",
+  "at": "2026-12-20T04:18:40Z",
+  "summary": "Approved as an exploratory record only; reviewed 3a5da8af14df5818daf381583cf37084580668ff. Independently reproduced on unmodified main: series error 7.448737e-6 VV and 6.787773e-6 HH, condition 546200.155, second-order convergence. Table arithmetic verified. Dense reference is stable to 3e-14 across thread counts, so cell field differences are real. Not covered: speed claims, the row-power-1.5 comparator, other geometries. Caveats: row power is aliased with run phase (no power-1 cell rerun); the prioritised flux cells pass 1e-12 by only 2 times on one seed; clip lowers field error in all four pairs; the 361 misses are not broken down by channel or residual component; concentric circles are the most favourable geometry for flux rank. No default change is supported.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/d8abdbd5dd88cdaab40a6e7937df39cda0ac8cfb/orchestration/evidence/records/claude/G2D-0004-v001-review.md",
+  "next": "Cloud: rerun one power-1 cell in the current harness; repeat cell C on two more seeds; add one non-circular case."
+}
