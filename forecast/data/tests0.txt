@@ -1,0 +1,15 @@
+..............F..
+======================================================================
+FAIL: test_mixed_preflight_accumulates_each_backend_once (test_twod_frequency_retry.LocalRetryTests.test_mixed_preflight_accumulates_each_backend_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_twod_frequency_retry.py", line 161, in test_mixed_preflight_accumulates_each_backend_once
+    self.assertAlmostEqual((a - b) * 1024**3, 2 * (kib * 1024 + sample_bytes))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 409888.0 != 393504 within 7 places (16384.0 difference)
+
+----------------------------------------------------------------------
+Ran 17 tests in 27.845s
+
+FAILED (failures=1)
+Only the pinned 192 KiB assertion failed. Report separately.
