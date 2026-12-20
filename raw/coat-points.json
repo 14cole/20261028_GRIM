@@ -1,0 +1,48 @@
+{
+ "roots": [
+  {
+   "inc": 56.98634714055714,
+   "obs": 146.4973744929999,
+   "speed": 0.007504805666303336,
+   "score": 5.231549169152518e-05,
+   "pol": 0,
+   "available": 28
+  }
+ ],
+ "analytic": false,
+ "reciprocity": [
+  4.839573987526034e-07,
+  4.5100545000697333e-07
+ ],
+ "survey": {
+  "case": "coat",
+  "n": 704,
+  "degree": 1,
+  "ghz": 1.55,
+  "method": "dense",
+  "backend": "cpu",
+  "threads": 1,
+  "rhs": "off",
+  "seed": 923641,
+  "incidents": 120,
+  "obs": 120,
+  "seconds": 4.092334953002137,
+  "cpu": 4.148141618,
+  "rss": 333.3671875,
+  "unknowns": 2112,
+  "cond": 29085.26282003484,
+  "gate": true,
+  "stages": {
+   "operators": 2.4961075730025186,
+   "condition_scaling": 0.023602077999385074,
+   "factorization": 0.6395751279997057,
+   "condition_estimation": 0.10433706399635412,
+   "excitation": 0.019680601999425562,
+   "rhs_solve": 0.12218878000203404,
+   "linear_solve": 0.2523446569975931,
+   "rhs_compression": 0.25352541000029305,
+   "far_field": 0.05801031700320891
+  },
+  "digest": "1792928d05388936993f734c9dae890404ab050b800b027ab0bec172449b3a30"
+ }
+}

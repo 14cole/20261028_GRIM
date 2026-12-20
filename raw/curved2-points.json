@@ -1,0 +1,56 @@
+{
+ "roots": [
+  {
+   "inc": 280.96659858579915,
+   "obs": 251.70916979099735,
+   "speed": 0.02058832840278649,
+   "score": 0.0004523326220326421,
+   "pol": 0,
+   "available": 42
+  },
+  {
+   "inc": 207.47952771792902,
+   "obs": 57.42126580526717,
+   "speed": 0.0251132728203057,
+   "score": 0.0005443530880764384,
+   "pol": 1,
+   "available": 76
+  }
+ ],
+ "analytic": false,
+ "reciprocity": [
+  1.0703163058947859e-07,
+  1.3717372011406455e-07
+ ],
+ "survey": {
+  "case": "curved2",
+  "n": 384,
+  "degree": 2,
+  "ghz": 2.04,
+  "method": "dense",
+  "backend": "cpu",
+  "threads": 1,
+  "rhs": "off",
+  "seed": 923641,
+  "incidents": 120,
+  "obs": 120,
+  "seconds": 2.8984506919987325,
+  "cpu": 2.9223505000000003,
+  "rss": 192.01171875,
+  "unknowns": 1536,
+  "cond": 7573.338417156892,
+  "gate": true,
+  "stages": {
+   "operators": 1.6734197980003955,
+   "condition_scaling": 0.021469921000971226,
+   "factorization": 0.4131513950014778,
+   "condition_estimation": 0.0708468160009943,
+   "excitation": 0.019250008997914847,
+   "rhs_solve": 0.09916811399671133,
+   "linear_solve": 0.2122396029990341,
+   "rhs_compression": 0.2133632340010081,
+   "far_field": 0.06638540100902901
+  },
+  "digest": "a9d964bb47457e484ff70e3240563656c791ddb39d316dfbc81daf6c4c9b68b5"
+ }
+}

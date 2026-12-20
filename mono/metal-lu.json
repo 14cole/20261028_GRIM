@@ -1,0 +1,130 @@
+{
+ "case": "metal",
+ "n": 1536,
+ "degree": 1,
+ "ghz": 2.054246409258255,
+ "method": "dense",
+ "backend": "cpu",
+ "threads": 1,
+ "rhs": "off",
+ "seed": 923641,
+ "incidents": 426,
+ "obs": 1,
+ "seconds": 8.53013352400012,
+ "cpu": 6.785817917,
+ "rss": 266.70703125,
+ "unknowns": 1536,
+ "cond": 217.3601259771499,
+ "gate": true,
+ "stages": {
+  "operators": 3.4117571380011213,
+  "condition_scaling": 0.06229428699953132,
+  "factorization": 0.4640721109972219,
+  "condition_estimation": 0.10577255100361072,
+  "excitation": 0.2682031430013012,
+  "rhs_solve": 0.717067205998319,
+  "linear_solve": 1.4964856110018445,
+  "rhs_compression": 1.4989381970008253,
+  "far_field": 0.02128703799826326
+ },
+ "digest": "0185c112691a9a3b4059c2af3ea3a8fdc56de5af3e5437fd402c0c8316af0d85",
+ "checks": [
+  {
+   "trial": "s",
+   "batch": 0,
+   "cols": 256,
+   "physical": 1.7361228794253758e-13,
+   "eq": 3.8733388766939273e-14,
+   "misses": 0
+  },
+  {
+   "trial": "w",
+   "batch": 0,
+   "cols": 256,
+   "physical": 1.7361228794253758e-13,
+   "eq": 3.8733388766939273e-14,
+   "misses": 0
+  },
+  {
+   "trial": "d",
+   "batch": 0,
+   "cols": 256,
+   "physical": 1.7361228794253758e-13,
+   "eq": 3.8733388766939273e-14,
+   "misses": 0
+  },
+  {
+   "trial": "s",
+   "batch": 1,
+   "cols": 170,
+   "physical": 1.7567175550369177e-13,
+   "eq": 3.0640798381542e-14,
+   "misses": 0
+  },
+  {
+   "trial": "w",
+   "batch": 1,
+   "cols": 170,
+   "physical": 1.7567175550369177e-13,
+   "eq": 3.0640798381542e-14,
+   "misses": 0
+  },
+  {
+   "trial": "d",
+   "batch": 1,
+   "cols": 170,
+   "physical": 1.7555153631661577e-13,
+   "eq": 3.064240437820837e-14,
+   "misses": 0
+  },
+  {
+   "trial": "s",
+   "batch": 2,
+   "cols": 256,
+   "physical": 1.265130799078164e-13,
+   "eq": 3.453525460866288e-14,
+   "misses": 0
+  },
+  {
+   "trial": "w",
+   "batch": 2,
+   "cols": 256,
+   "physical": 1.265130799078164e-13,
+   "eq": 3.453525460866288e-14,
+   "misses": 0
+  },
+  {
+   "trial": "d",
+   "batch": 2,
+   "cols": 256,
+   "physical": 1.265130799078164e-13,
+   "eq": 3.453525460866288e-14,
+   "misses": 0
+  },
+  {
+   "trial": "s",
+   "batch": 3,
+   "cols": 170,
+   "physical": 1.2604234366623872e-13,
+   "eq": 3.399326573633743e-14,
+   "misses": 0
+  },
+  {
+   "trial": "w",
+   "batch": 3,
+   "cols": 170,
+   "physical": 1.2604234366623872e-13,
+   "eq": 3.399326573633743e-14,
+   "misses": 0
+  },
+  {
+   "trial": "d",
+   "batch": 3,
+   "cols": 170,
+   "physical": 1.2610808410131872e-13,
+   "eq": 3.3992295013357055e-14,
+   "misses": 0
+  }
+ ],
+ "trial": "lu"
+}

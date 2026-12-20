@@ -1,0 +1,64 @@
+{
+ "case": "magnet",
+ "n": 768,
+ "degree": 1,
+ "ghz": 1.56,
+ "method": "dense",
+ "backend": "cpu",
+ "threads": 1,
+ "rhs": "auto",
+ "seed": 923641,
+ "incidents": 40,
+ "obs": 2161,
+ "seconds": 2.11019286300143,
+ "cpu": 2.143927165,
+ "rss": 194.5078125,
+ "unknowns": 1536,
+ "cond": 4783.737097462557,
+ "gate": true,
+ "stages": {
+  "operators": 1.410873487002391,
+  "condition_scaling": 0.011314600997138768,
+  "factorization": 0.2471382559997437,
+  "condition_estimation": 0.03305518599881907,
+  "excitation": 0.008149635003064759,
+  "rhs_solve": 0.025580230001651216,
+  "linear_solve": 0.05543069700070191,
+  "rhs_compression": 0.05915379399812082,
+  "far_field": 0.068471351005428
+ },
+ "digest": "5e9a3aef979c44427c2eb796ace62d24691461c23854ca19d011112a1f4317b7",
+ "arm": "spectral",
+ "trial": 2,
+ "profile": "dense",
+ "trace": [
+  [
+   2161,
+   61,
+   5.5474782646669345,
+   768,
+   "DLP"
+  ],
+  [
+   2161,
+   61,
+   5.5474782646669345,
+   768,
+   "SLP"
+  ],
+  [
+   2161,
+   61,
+   5.5474782646669345,
+   768,
+   "DLP"
+  ],
+  [
+   2161,
+   61,
+   5.5474782646669345,
+   768,
+   "SLP"
+  ]
+ ]
+}

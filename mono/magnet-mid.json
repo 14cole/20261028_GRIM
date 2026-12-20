@@ -1,0 +1,33 @@
+{
+ "case": "magnet",
+ "n": 384,
+ "degree": 1,
+ "ghz": 1.668076944213451,
+ "method": "dense",
+ "backend": "cpu",
+ "threads": 1,
+ "rhs": "off",
+ "seed": 923641,
+ "incidents": 426,
+ "obs": 1,
+ "seconds": 1.4018183209991548,
+ "cpu": 1.374428128,
+ "rss": 126.88671875,
+ "unknowns": 768,
+ "cond": 1763.533476899641,
+ "gate": true,
+ "stages": {
+  "operators": 0.6964108460015268,
+  "condition_scaling": 0.006642446998739615,
+  "factorization": 0.04965553000147338,
+  "condition_estimation": 0.014731177001522155,
+  "excitation": 0.040769899995211745,
+  "rhs_solve": 0.11651068199716974,
+  "linear_solve": 0.24865450000288547,
+  "rhs_compression": 0.25013659999967786,
+  "far_field": 0.007806719997461187
+ },
+ "digest": "32201be686401373a9d9a9c0dadb0360c11ecbe798d43a3bdff9a823cdf7289c",
+ "checks": [],
+ "trial": "mid"
+}

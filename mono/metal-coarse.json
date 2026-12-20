@@ -1,0 +1,33 @@
+{
+ "case": "metal",
+ "n": 384,
+ "degree": 1,
+ "ghz": 2.054246409258255,
+ "method": "dense",
+ "backend": "cpu",
+ "threads": 1,
+ "rhs": "off",
+ "seed": 923641,
+ "incidents": 426,
+ "obs": 1,
+ "seconds": 0.7543422499984445,
+ "cpu": 0.753051145,
+ "rss": 117.67578125,
+ "unknowns": 384,
+ "cond": 84.5962660735654,
+ "gate": true,
+ "stages": {
+  "operators": 0.3209806609993393,
+  "condition_scaling": 0.0014116899983491749,
+  "factorization": 0.00714819699715008,
+  "condition_estimation": 0.004250640999089228,
+  "excitation": 0.03597829999853275,
+  "rhs_solve": 0.03860255699692061,
+  "linear_solve": 0.07189847100016777,
+  "rhs_compression": 0.07254500400813413,
+  "far_field": 0.004260547004378168
+ },
+ "digest": "1e719edc6211c61e11fd7a56457d61fda1367e348c0ccb6789081cc77c9f8c53",
+ "checks": [],
+ "trial": "coarse"
+}

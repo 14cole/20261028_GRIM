@@ -1,0 +1,39 @@
+{
+ "case": "curved2",
+ "n": 96,
+ "degree": 2,
+ "ghz": 2.04,
+ "method": "dense",
+ "backend": "cpu",
+ "threads": 1,
+ "rhs": "off",
+ "seed": 923641,
+ "incidents": 4,
+ "obs": 556,
+ "seconds": 0.5691005570006382,
+ "cpu": 0.567851398,
+ "rss": 103.4921875,
+ "unknowns": 384,
+ "cond": 884.1369841017811,
+ "gate": true,
+ "stages": {
+  "operators": 0.3226074680023885,
+  "condition_scaling": 0.0015215229977911804,
+  "factorization": 0.006863422000606079,
+  "condition_estimation": 0.0043442240021249745,
+  "excitation": 0.0010809160012286156,
+  "rhs_solve": 0.0006384779990185052,
+  "linear_solve": 0.0017254000013053883,
+  "rhs_compression": 0.0018334479973418638,
+  "far_field": 0.03494044698527432
+ },
+ "digest": "ceab9f91cfbfbd6557ff4389872070ce6766f8330c5d06be86db2969ae577d4c",
+ "components": [
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "trace": [],
+ "checks": []
+}
