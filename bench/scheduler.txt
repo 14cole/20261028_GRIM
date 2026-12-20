@@ -1,0 +1,12 @@
+test_exceptions (__main__.Plans.test_exceptions) ... ok
+test_extra (__main__.Plans.test_extra) ... ok
+test_protected (__main__.Plans.test_protected) ... ok
+test_random_caps (__main__.Plans.test_random_caps) ... ok
+test_reprice (__main__.Plans.test_reprice) ... ok
+test_span (__main__.Plans.test_span) ... ok
+test_tight_grant_and_drift (__main__.Plans.test_tight_grant_and_drift) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.119s
+
+OK

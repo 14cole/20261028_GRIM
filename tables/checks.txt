@@ -1,0 +1,23 @@
+replay blob 7 frequencies, bit-identical to {'fund1': 7, 'fund2': 7, 'test1': 5, 'test2': 4}
+replay coat 7 frequencies, bit-identical to {'final2': 6, 'final1': 6, 'fund1': 7, 'together': 7}
+replay even 6 frequencies, bit-identical to {'main1': 6, 'fund1': 6, 'test2': 6, 'main2': 6, 'test1': 6}
+replay foil 6 frequencies, bit-identical to {'fund1': 6, 'together': 6, 'fund2': 6}
+replay normal 8 frequencies, bit-identical to {'together': 8, 'fund1': 8, 'main1': 7}
+replay tail 6 frequencies, bit-identical to {'fund1': 6, 'test2': 6, 'test1': 6, 'together': 6}
+replay trap 8 frequencies, bit-identical to {'test2': 8, 'together': 8, 'test1': 8, 'fund1': 8, 'fund2': 8}
+candidate residual peaks, exceedances 1.8103646520923436e-15 1.0517946943140813e-13 0 0
+reference residual peaks, exceedances 2.1985453814419555e-15 2.729998398123658e-15 0 0
+Field peak, misses, degrees, dB, below -80 dB, weak peak
+all timed (2.5407458869449655e-12, 0, 3.66538687350336e-09, 3.754203973570403e-10, 0, 0.0)
+full captures (9.657970181378283e-13, 0, 1.5553628210328048e-10, 2.9271195919709156e-11, 0, 0.0)
+funded (9.657970181378283e-13, 0, 1.5553628210328048e-10, 2.9271195919709156e-11, 0, 0.0)
+timed 42 sweeps 285 freqs 205770 fields replay 34656
+After preserving grants (9.657970181378283e-13, 0, 1.5553628210328048e-10, 2.9271195919709156e-11, 0, 0.0)
+scale magnet [('main', 4.1379, 1.9641, 261.8), ('native', 3.6313, 1.5263, 255.1)]
+scale metal [('main', 6.3231, 3.0288, 393.6), ('native', 5.7129, 2.4986, 394.1)]
+scale pair [('main', 6.8557, 3.7424, 220.3), ('native', 6.3061, 3.1115, 220.6)]
+time magnet [('main', 1.622, 0.8945, 136.9), ('native', 1.3479, 0.6468, 136.9), ('numpy', 1.4693, 0.7082, 137.1)]
+time metal [('main', 2.2982, 1.1264, 182.6), ('native', 2.0131, 0.886, 182.7), ('numpy', 2.1688, 1.0236, 183.5)]
+time pair [('main', 3.1818, 1.8445, 156.8), ('native', 2.8105, 1.5066, 156.9), ('numpy', 3.2056, 1.8097, 156.9)]
+PEC series peaks [0.003206742021341526, 0.0007963205533730206]
+Evidence checks passed

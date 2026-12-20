@@ -1,0 +1,64 @@
+def _dispatch_span(records, width, available):
+    """Simulate first-fit dispatch with finite RAM, including the tail wave."""
+    pending = list(records)
+    running = []
+    now = 0.
+    while pending or running:
+        used = sum(size for _, size in running)
+        for job in list(pending):
+            if len(running) >= width:
+                break
+            if used + job['memory_gib'] <= available:
+                running.append((now + job['cost'], job['memory_gib']))
+                pending.remove(job)
+                used += job['memory_gib']
+        if not running:
+            return math.inf
+        now = min(end for end, _ in running)
+        running = [(end, size) for end, size in running if end > now]
+    return now
+
+
+def _compare_dense_width(funded, arguments, options, budget, cores):
+    """Compare a wide pool with fewer, fully priced two-core teams."""
+    width, room, initial = funded
+    short = cores // 2
+    frequencies = arguments['frequencies_ghz']
+    if (short < 2 or short >= width or width > cores or cores > 16
+            or len(frequencies) > 64 or len(initial) != len(frequencies)
+            or any(options[k] != 'auto' and options[k] < 2
+                   for k in ('assembly_threads', 'blas_threads'))):
+        return funded
+
+    def compatible(plan):
+        return (len(plan) == len(frequencies) and
+                all((r.get('selection') or {}).get('selected') == 'dense'
+                    and not r.get('temporary_disk_bytes') and r['cost'] > 0
+                    and math.isfinite(r['cost']) for r in plan))
+
+    if not compatible(initial):
+        return funded
+    # Do not reprice well-packed plans. Assume only sqrt(2) speedup
+    # when two cores are used, despite the linear thread prior.
+    span = _dispatch_span(initial, width, room)
+    if (not math.isfinite(span) or
+            sum(r['cost'] for r in initial) >= .87 * span * short * math.sqrt(2.)):
+        return funded
+    proposed_room = budget - short * WORKER_GIB
+    try:
+        plan = _plan(arguments, options, False, frequencies, short, proposed_room, cores)
+    except MemoryError:
+        return funded
+    if not compatible(plan):
+        return funded
+    batches = {r['frequency']: r['angle_batch_size'] for r in initial}
+    if any(batches.get(r['frequency']) != r['angle_batch_size'] for r in plan):
+        return funded
+    if sum(sorted(r['memory_gib'] for r in plan)[:short]) > proposed_room:
+        return funded
+    # Reuse the wide plan's relative costs to isolate the change in packing.
+    prices = {r['frequency']: r['cost'] for r in initial}
+    compare = [dict(r, cost=prices[r['frequency']]) for r in plan]
+    if _dispatch_span(compare, short, proposed_room) < .87 * span * math.sqrt(2.):
+        return short, proposed_room, plan
+    return funded

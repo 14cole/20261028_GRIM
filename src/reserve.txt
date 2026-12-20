@@ -1,0 +1,21 @@
+def _fund_copy_slack(records, width, available):
+    """Share only the surplus over the largest possible simultaneous cohort.
+
+    The late LU check also counts the process's resident pages, including
+    allocator caches from a previous frequency. Keep the live copy gate,
+    per-job forecasts, interpreter reservations, and all disk plans intact.
+    """
+    if (width < 2 or len(records) < width or
+            any((r.get('selection') or {}).get('selected') != 'dense'
+                or r.get('temporary_disk_bytes') for r in records)):
+        return
+    from ghost_backend.linalg.residual_spool import COPY_MARGIN_BYTES
+    peaks = sorted((r['memory_gib'] for r in records), reverse=True)
+    surplus = available - math.fsum(peaks[:width])
+    if not math.isfinite(surplus) or surplus <= 0:
+        return
+    # Keep a quarter of surplus for accumulated output. The existing
+    # admission test also charges retained bytes at every launch.
+    extra = min(COPY_MARGIN_BYTES / 1024**3, .75 * surplus / width)
+    for job in records:
+        job['memory_gib'] += extra
