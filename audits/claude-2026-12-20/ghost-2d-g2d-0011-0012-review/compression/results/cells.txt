@@ -1,0 +1,58 @@
+kit dense vs my dense: 1.64e-13 cond 712100.1477489952 gate True
+m2048-o28 VV 1.66e-11 HH 1.68e-10 miss 0/94 at 340 rank 49 req 20.31M MiB 492 rss 965 51s gate True direct 1317 phys 6.2e-14 eq 5.0e-13 miss 0 HHop 1.3e-13
+m2048-r28 VV 2.14e-12 HH 3.63e-11 miss 0/0 at 341 rank 51 req 20.58M MiB 498 rss 987 49s gate True direct 1288 phys 5.1e-15 eq 1.6e-13 miss 0 HHop 2.3e-14
+m2048-r29 VV 3.81e-12 HH 1.82e-11 miss 0/0 at 77 rank 51 req 20.62M MiB 498 rss 971 51s gate True direct 1306 phys 9.7e-15 eq 1.6e-13 miss 0 HHop 2.4e-14
+m2048-r30 VV 1.62e-12 HH 2.72e-11 miss 0/0 at 88 rank 51 req 20.63M MiB 498 rss 987 53s gate True direct 1297 phys 5.1e-15 eq 1.6e-13 miss 0 HHop 2.4e-14
+kit dense vs my dense: 2.20e-13 cond 769122.1767272718 gate True
+m2208-a28 VV 2.33e-11 HH 1.17e-11 miss 0/0 at 83 rank 288 req 40.78M MiB 830 rss 1371 82s gate True direct None phys 1.0e-14 eq 2.8e-13 miss 0 HHop 3.5e-14
+m2208-r28 VV 2.50e-12 HH 4.82e-11 miss 0/0 at 338 rank 49 req 20.60M MiB 412 rss 922 57s gate True direct 2583 phys 1.0e-14 eq 1.7e-13 miss 0 HHop 2.4e-14
+m2208-r31 VV 2.79e-12 HH 3.89e-11 miss 0/0 at 339 rank 49 req 20.14M MiB 412 rss 922 61s gate True direct 2465 phys 5.6e-15 eq 1.7e-13 miss 0 HHop 2.2e-14
+m2208-r32 VV 1.92e-12 HH 1.17e-10 miss 0/46 at 85 rank 49 req 20.14M MiB 412 rss 922 63s gate True direct 2499 phys 2.5e-14 eq 1.7e-13 miss 0 HHop 4.7e-14
+kit dense vs my dense: 3.00e-13 cond 803344.8939539185 gate True
+m2304-g28 VV 8.50e-12 HH 1.21e-10 miss 0/43 at 345 rank 47 req 19.95M MiB 428 rss 967 56s gate True direct 2335 phys 2.7e-14 eq 5.7e-13 miss 0 HHop 1.5e-13
+m2304-o28 VV 8.50e-12 HH 1.21e-10 miss 0/43 at 345 rank 47 req 19.95M MiB 428 rss 958 55s gate True direct 2335 phys 2.7e-14 eq 5.7e-13 miss 0 HHop 1.5e-13
+m2304-r28 VV 1.98e-12 HH 2.17e-11 miss 0/0 at 253 rank 50 req 21.66M MiB 438 rss 977 57s gate True direct 2657 phys 5.5e-15 eq 1.7e-13 miss 0 HHop 1.8e-14
+m2304-r31 VV 3.32e-12 HH 2.65e-11 miss 0/0 at 81 rank 49 req 20.78M MiB 437 rss 967 57s gate True direct 2495 phys 8.8e-15 eq 1.6e-13 miss 0 HHop 2.9e-14
+m2304-r32 VV 2.21e-12 HH 2.89e-11 miss 0/0 at 340 rank 50 req 21.05M MiB 438 rss 977 61s gate True direct 2551 phys 5.5e-15 eq 1.7e-13 miss 0 HHop 2.2e-14
+m2304-r33 VV 4.07e-12 HH 7.70e-11 miss 0/0 at 84 rank 49 req 21.33M MiB 438 rss 967 63s gate True direct 2642 phys 8.3e-15 eq 1.7e-13 miss 0 HHop 1.9e-14
+m2304-t28 VV 1.98e-12 HH 2.17e-11 miss 0/0 at 253 rank 50 req 21.66M MiB 438 rss 977 60s gate True direct 2657 phys 5.5e-15 eq 1.7e-13 miss 0 HHop 1.8e-14
+m2304-v28 VV 1.98e-12 HH 2.17e-11 miss 0/0 at 253 rank 50 req 21.66M MiB 438 rss 968 58s gate True direct 2657 phys nan eq nan miss nan HHop nan
+kit dense vs my dense: 5.83e-13 cond 941954.4920682615 gate True
+m2352-r28 VV 3.29e-12 HH 2.59e-11 miss 0/0 at 339 rank 49 req 21.89M MiB 452 rss 1003 56s gate True direct 2589 phys 1.1e-14 eq 1.8e-13 miss 0 HHop 3.1e-14
+m2352-r29 VV 3.59e-12 HH 1.51e-11 miss 0/0 at 69 rank 49 req 21.39M MiB 452 rss 993 60s gate True direct 2553 phys 1.6e-14 eq 1.8e-13 miss 0 HHop 3.7e-14
+m2352-r30 VV 2.50e-12 HH 2.17e-11 miss 0/0 at 337 rank 49 req 21.64M MiB 452 rss 993 63s gate True direct 2591 phys 4.4e-15 eq 1.8e-13 miss 0 HHop 1.8e-14
+kit dense vs my dense: 2.18e-13 cond 950856.4688224497 gate True
+m2400-r28 VV 2.89e-12 HH 2.90e-11 miss 0/0 at 89 rank 49 req 22.27M MiB 464 rss 1015 56s gate True direct 2667 phys 6.2e-15 eq 1.9e-13 miss 0 HHop 1.8e-14
+m2400-r31 VV 2.52e-12 HH 4.42e-11 miss 0/0 at 85 rank 49 req 23.00M MiB 464 rss 1015 58s gate True direct 2753 phys 6.5e-15 eq 1.9e-13 miss 0 HHop 2.4e-14
+m2400-r32 VV 2.82e-12 HH 5.17e-11 miss 0/0 at 84 rank 49 req 22.60M MiB 464 rss 1015 59s gate True direct 2721 phys 5.9e-15 eq 1.9e-13 miss 0 HHop 2.6e-14
+kit dense vs my dense: 2.20e-13 cond 769122.1767272718 gate True
+x2208-r33 VV 2.75e-12 HH 1.58e-10 miss 0/82 at 84 rank 49 req 20.01M MiB 412 rss 922 58s gate True direct 2501 phys 1.1e-14 eq 1.7e-13 miss 0 HHop 3.7e-14
+x2208-r34 VV 2.66e-12 HH 1.18e-10 miss 0/50 at 340 rank 49 req 19.62M MiB 412 rss 922 61s gate True direct 2405 phys 1.0e-14 eq 1.7e-13 miss 0 HHop 3.6e-14
+x2208-r35 VV 2.21e-12 HH 8.22e-11 miss 0/0 at 82 rank 49 req 20.06M MiB 412 rss 922 64s gate True direct 2518 phys 9.0e-15 eq 1.7e-13 miss 0 HHop 2.8e-14
+x2208-r36 VV 2.33e-12 HH 2.30e-11 miss 0/0 at 77 rank 49 req 20.12M MiB 412 rss 922 63s gate True direct 2474 phys 7.6e-15 eq 1.6e-13 miss 0 HHop 2.4e-14
+x2208-r37 VV 3.12e-12 HH 2.48e-11 miss 0/0 at 80 rank 49 req 19.89M MiB 412 rss 922 57s gate True direct 2453 phys 6.2e-15 eq 1.6e-13 miss 0 HHop 2.9e-14
+kit dense vs my dense: 3.00e-13 cond 803344.8939539185 gate True
+x2304-r34 VV 1.87e-12 HH 2.25e-11 miss 0/0 at 334 rank 49 req 20.88M MiB 438 rss 967 64s gate True direct 2508 phys 5.1e-15 eq 1.8e-13 miss 0 HHop 3.2e-14
+x2304-r35 VV 1.69e-12 HH 4.75e-11 miss 0/0 at 83 rank 49 req 20.94M MiB 438 rss 976 68s gate True direct 2503 phys 8.1e-15 eq 1.7e-13 miss 0 HHop 2.3e-14
+x2304-r36 VV 2.66e-12 HH 9.90e-11 miss 0/0 at 342 rank 49 req 21.53M MiB 438 rss 968 65s gate True direct 2568 phys 7.8e-15 eq 1.7e-13 miss 0 HHop 2.7e-14
+x2304-r37 VV 3.26e-12 HH 2.18e-11 miss 0/0 at 337 rank 50 req 21.05M MiB 438 rss 967 66s gate True direct 2545 phys 6.0e-15 eq 1.8e-13 miss 0 HHop 2.6e-14
+kit dense vs my dense: 2.18e-13 cond 950856.4688224497 gate True
+x2400-r33 VV 3.10e-12 HH 4.30e-11 miss 0/0 at 347 rank 49 req 22.27M MiB 464 rss 1015 67s gate True direct 2671 phys 5.7e-15 eq 1.9e-13 miss 0 HHop 2.4e-14
+x2400-r34 VV 3.24e-12 HH 3.45e-11 miss 0/0 at 340 rank 49 req 21.93M MiB 464 rss 1015 64s gate True direct 2540 phys 5.9e-15 eq 1.9e-13 miss 0 HHop 2.3e-14
+x2400-r35 VV 2.58e-12 HH 1.33e-11 miss 0/0 at 169 rank 49 req 22.44M MiB 464 rss 1015 71s gate True direct 2735 phys 4.8e-15 eq 1.9e-13 miss 0 HHop 2.3e-14
+kit dense vs my dense: 1.04e-13 cond 1672736.2965555082 gate False
+i07-a28 VV 1.28e-10 HH 2.05e-11 miss 85/0 at 130 rank 302 req 46.97M MiB 811 rss 1380 103s gate False direct None phys 1.2e-14 eq 2.0e-13 miss 0 HHop 3.2e-14
+i07-o28 VV 5.02e-11 HH 8.90e-11 miss 0/0 at 224 rank 54 req 20.46M MiB 428 rss 964 55s gate False direct 2137 phys 3.6e-14 eq 5.0e-13 miss 0 HHop 7.1e-14
+i07-r28 VV 7.09e-11 HH 4.03e-11 miss 0/0 at 214 rank 56 req 21.57M MiB 438 rss 974 59s gate False direct 2239 phys 1.1e-14 eq 1.0e-13 miss 0 HHop 2.8e-14
+i07-r29 VV 6.69e-12 HH 1.64e-11 miss 0/0 at 107 rank 56 req 21.68M MiB 438 rss 974 59s gate False direct 2253 phys 6.3e-15 eq 9.6e-14 miss 0 HHop 1.4e-14
+kit dense vs my dense: 2.06e-14 cond 681219.1204269935 gate True
+i025-a28 VV 2.24e-11 HH 4.50e-12 miss 0/0 at 8 rank 300 req 42.92M MiB 851 rss 1398 89s gate True direct None phys 1.2e-14 eq 4.7e-13 miss 0 HHop 4.1e-14
+i025-o28 VV 9.41e-12 HH 5.61e-12 miss 0/0 at 306 rank 41 req 19.45M MiB 408 rss 939 55s gate True direct 2448 phys 2.6e-14 eq 1.1e-12 miss 335 HHop 1.3e-13
+i025-r28 VV 1.06e-12 HH 3.09e-12 miss 0/0 at 109 rank 51 req 21.11M MiB 419 rss 951 59s gate True direct 2678 phys 6.9e-15 eq 2.3e-13 miss 0 HHop 3.2e-14
+i025-r29 VV 1.63e-12 HH 2.81e-12 miss 0/0 at 115 rank 51 req 21.00M MiB 419 rss 951 63s gate True direct 2644 phys 5.7e-15 eq 2.3e-13 miss 0 HHop 2.8e-14
+kit dense vs my dense: 1.05e-13 cond 1494072.2198476694 gate False
+j07-a28 VV 2.20e-11 HH 4.32e-12 miss 0/0 at 79 rank 198 req 33.12M MiB 520 rss 986 74s gate False direct None phys 1.9e-14 eq 2.5e-14 miss 0 HHop 1.6e-14
+j07-o28 VV 4.09e-11 HH 2.63e-11 miss 0/0 at 198 rank 51 req 19.63M MiB 416 rss 866 53s gate False direct 2101 phys 5.0e-14 eq 6.3e-14 miss 0 HHop 5.4e-14
+j07-o29 VV 3.72e-11 HH 2.79e-11 miss 0/0 at 201 rank 51 req 19.52M MiB 416 rss 867 54s gate False direct 2070 phys 5.0e-14 eq 6.5e-14 miss 0 HHop 5.9e-14
+j07-r28 VV 4.13e-12 HH 5.32e-12 miss 0/0 at 264 rank 52 req 20.38M MiB 426 rss 876 58s gate False direct 2173 phys 1.3e-14 eq 1.4e-14 miss 0 HHop 8.0e-15
+j07-r29 VV 5.33e-12 HH 3.48e-12 miss 0/0 at 194 rank 52 req 20.30M MiB 426 rss 878 56s gate False direct 2157 phys 8.2e-15 eq 1.4e-14 miss 0 HHop 8.2e-15

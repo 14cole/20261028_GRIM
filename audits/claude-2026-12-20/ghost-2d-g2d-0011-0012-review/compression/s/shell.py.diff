@@ -1,0 +1,4 @@
+4c4
+< R,A=.10,.045
+---
+> R,A=.10,float(__import__("os").environ.get("INNER","0.045"))  # reviewer: optional inner radius
