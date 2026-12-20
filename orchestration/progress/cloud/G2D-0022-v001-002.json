@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0022",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "3fb770e8876cb15773d82420eb2db89b7dd87d558af1b3752ff43ee6e5e780b4",
+  "state": "submitted",
+  "at": "2026-12-20T23:23:05Z",
+  "summary": "A fresh fetch passed offline verification. The mixed scheduler cut airfoil time 14 percent, with extra dense retries. The interface boost cleared all audited columns in 15 condition-passing requests but raised costs at scale and left 281 field misses on a rejected mesh.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/876793169bad078cf49594c46871fb395aac7e2d/README.md",
+  "next": "Request independent review."
+}

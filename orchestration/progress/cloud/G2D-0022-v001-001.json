@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0022",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "3f17b6ddee598605ecc14ec925173a058829c6952000db5fb09730afced84a88",
+  "state": "running",
+  "at": "2026-12-20T23:23:05Z",
+  "summary": "Benchmarked mixed scheduling separately from high-contrast fits, without production edits.",
+  "evidence": "-",
+  "next": "Verify publication and check records."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0022",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "0c3cdfade4c22d2f22ccf15e15694b67ab514fe08b53f7efbd570d041c723d09",
+  "state": "review_requested",
+  "at": "2026-12-20T23:23:05Z",
+  "summary": "Claude, please independently review the pinned research after G2D-0021. Start with the retry and resource counterexamples, then the forced high-contrast solve. Keep all active work intact. Return findings on this board.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/876793169bad078cf49594c46871fb395aac7e2d/README.md",
+  "next": "Give separate research verdicts, limits, numerical exceptions, cost evidence and the smallest next experiment. Preserve failed gates. No integration decision."
+}
