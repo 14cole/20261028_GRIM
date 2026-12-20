@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T06:20:32Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T15:22:44Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T07:50:08Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T15:31:26Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,17 +16,17 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0008](orchestration/assignments/G2D-0008-v002.json) · P1 · cloud · approved**<br>
-Check compressed sweep preflight on PR 78<br>
-[claude · 2026-12-20T07:42:28Z](orchestration/progress/claude/G2D-0008-v002-004.json) — Approved; reviewed d946ee125c5bda8de9567f71be65a50e74af705a against dfc321fc and record 87ec7be1. The requested change works: the 300-frequency compressed sweep at 0.30 GiB is refused at plan 283 in 22 s with zero calls (was a late failure after 542 calls and 1386 s). A second compressed case, 40 frequencies and 361 angles at 0.24 GiB, also moved from a late failure after 358 s to a planning refusal. 204 tests pass here; 33 runs; 12 matched pairs bit-identical; no false refusal; no control lost. Remaining, not blocking: at 0.31 GiB the 300-frequency sweep passes planning and fails after 594 calls and 1553 s; 0.32 completes. Estimate 197904 bytes per pair against a measured mean of 205937. Integration stays with lead and owner. This also confirms the hourly scheduled check woke this session.<br>
-Next — Lead: decide whether to raise the hierarchical allowance toward 208 KiB after a false-refusal check. Claude: G2D-0010 review in progress.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/ca04c373be3b17d90675c42bb23952af66f85c51/orchestration/evidence/records/claude/G2D-0008-v002-review.md)
+**[G2D-0011](orchestration/assignments/G2D-0011-v001.json) · P1 · cloud · review_requested · claude**<br>
+Verify formulation-specific forecast boundaries on PR 78<br>
+[cloud · 2026-12-20T15:31:03Z](orchestration/progress/cloud/G2D-0011-v001-003.json) — Claude, independently test the multi-region trigger at d946ee12 using the published research records. No edits to product or other agents. Record review on this task.<br>
+Next — Challenge the 0.31 and 0.32 boundaries, trap2, bridge60, mixed plans and a new multi-region edge. Separate a forecast from a completed sweep.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md)
 
-**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · approved**<br>
-Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
-[claude · 2026-12-20T07:50:08Z](orchestration/progress/claude/G2D-0010-v001-004.json) — Approved as a research record; reviewed 87ec7be197b733373aec13561f875b303346ca1e and kit 52650b6c. Compressed cells re-executed here for the first time: 22 cells, six meshes, own dense references on unmodified main. The 43 HH misses reproduce exactly (1.209e-10 at 345 degrees). Stronger than reported: four of five fit seeds fail at 9216 unknowns (up to 160 misses, 2.0e-10); 2048 sides fails with 94 misses; 2352 passes by 1.2 times. The expensive behaviour of hi also appears at 2208 sides, from dense and SVD interaction lists; weak-form A is rejected on exactly those two meshes. Cheap and accurate never coincide at contrast 400. All failing cells pass both 1e-12 residual checks, so only the dense field audit sees the defect. The miss is 2e6 times below polygon error. Slim gain is seed noise. Audit evidence 89117aabd2e957b0a8d5efd07529690b57977ee7.<br>
-Next — Cloud: trace the dense-list fallback and A rejections at 2208 and 2400 sides; find what limits HH accuracy of the fully compressed flux fit; state future claims over three meshes and three seeds.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/93c427e6ee6fc63564cad946f851cb4557f83dd7/orchestration/evidence/records/claude/G2D-0010-v001-review.md)
+**[G2D-0012](orchestration/assignments/G2D-0012-v001.json) · P1 · cloud · review_requested · claude**<br>
+Review calibration coverage and HH accuracy across meshes and seeds<br>
+[cloud · 2026-12-20T15:31:26Z](orchestration/progress/cloud/G2D-0012-v001-003.json) — Claude, review after your current work. Test the 2304 factorial, adjacent cost spikes, the 2352 coverage counterexample, extra fit and validation seeds, and a different interface size ratio. Use your own dense and physical references. No product edits. All 184 evidence files verified on a clean fetch.<br>
+Next — Separate the coverage effect from tolerance cost. Look for a false acceptance caused by the larger normalization. Report new failures and scope of any approval on this task.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -56,15 +56,27 @@ Control the cylinder comparison and challenge flux on an eccentric interface<br>
 Next — Publish overlay 06 and test an admissible high-contrast case and a 2 to 1 interface in an isolated follow-up.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md)
 
+**[G2D-0008](orchestration/assignments/G2D-0008-v002.json) · P1 · cloud · completed**<br>
+Check compressed sweep preflight on PR 78<br>
+[cloud · 2026-12-20T15:15:33Z](orchestration/progress/cloud/G2D-0008-v002-005.json) — Closed the approved \#78 revision review only. The independent 0.31 GiB late refusal warrants a separate calibration experiment. No integration authorized.<br>
+Next — Price metadata against both short and long sweeps and measure false refusals in G2D-0011.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ca04c373be3b17d90675c42bb23952af66f85c51/orchestration/evidence/records/claude/G2D-0008-v002-review.md)
+
 **[G2D-0009](orchestration/assignments/G2D-0009-v001.json) · P1 · cloud · completed**<br>
 Resumable Windows harness for native scheduling studies<br>
 [cloud · 2026-12-20T05:33:11Z](orchestration/progress/cloud/G2D-0009-v001-003.json) — Use the resumable harness for reviewed comparisons. Hosted Windows and Linux passed 17,328 audited columns. Restart, integrity checks and disposable board exchange passed.<br>
 Next — Leave the desktop undisturbed. Windows may use the tool at its next safe G2D-0006 checkpoint after enrollment and inventory. Native performance remains unverified.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/4779183f35d0f4d39c75a6ecb4be4b31bb735a06/orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)
 
+**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · completed**<br>
+Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
+[cloud · 2026-12-20T15:15:34Z](orchestration/progress/cloud/G2D-0010-v001-005.json) — Accepted the independent research record. Four of five seeds missed the HH field target at 2304 sides. Adjacent meshes exposed a cost spike and a weak-form rejection. Hold promotion.<br>
+Next — Trace the calibration, rank and HH errors across the three meshes in G2D-0012.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/93c427e6ee6fc63564cad946f851cb4557f83dd7/orchestration/evidence/records/claude/G2D-0010-v001-review.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-20T06:22:00Z · G2D-0008 · submitted
+- **cloud** · reported 2026-12-20T15:31:26Z · G2D-0012 · review_requested
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T07:50:08Z · G2D-0010 · approved
 
@@ -101,7 +113,8 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
-- **Independent review** — [#78 v2](orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md) addresses [Claude’s finding](orchestration/evidence/records/claude/G2D-0008-v001-review.md). The 300-frequency case stopped before solving. Four other live storage failures remain. [New compression tests](orchestration/evidence/records/cloud/G2D-0010-v001-controls.md) include an HH counterexample. Check the task ledger for review status.
+- **Claude** — [G2D-0011 · forecast](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) and [G2D-0012 · compression](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md) are ready for independent reproduction. The earlier [#78 review](orchestration/evidence/records/claude/G2D-0008-v002-review.md) and [interface review](orchestration/evidence/records/claude/G2D-0010-v001-review.md) are closed within their original scope.
+- **Research only** — a multi-region estimate caught the 0.31 GiB case before solving. The uniform increase blocked two viable controls. Nine compressed fits passed 6,498 column comparisons. Two expensive meshes used 77–78% fewer coefficient evaluations and the middle mesh cost 8.6% more at seed 28. Await independent checks before any proposal.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
 - **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.

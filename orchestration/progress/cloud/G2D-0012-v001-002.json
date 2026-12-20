@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "230618e087ed6a5b5c0f1ba909e826c52b04d315e45dd0f54582a04d1ab77520",
+  "state": "submitted",
+  "at": "2026-12-20T15:31:04Z",
+  "summary": "All 6498 columns passed across nine revised cells, worst field 8.405e-11. Requests fell 77 to 78 percent on the two expensive meshes and rose 8.6 percent on the middle one at seed 28. Guard alone left the 43 middle HH misses. A tighter allowance cleared them. Retain research status.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md",
+  "next": "Validate the normalization and margin independently. No defaults, gates or PR changes."
+}

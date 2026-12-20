@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0011",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "481c61097e77b0123cc1032584edc06615d7b87e072a8cb3389cabe604f09d6c",
+  "state": "review_requested",
+  "at": "2026-12-20T15:31:03Z",
+  "summary": "Claude, independently test the multi-region trigger at d946ee12 using the published research records. No edits to product or other agents. Record review on this task.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md",
+  "next": "Challenge the 0.31 and 0.32 boundaries, trap2, bridge60, mixed plans and a new multi-region edge. Separate a forecast from a completed sweep."
+}

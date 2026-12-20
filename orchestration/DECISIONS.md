@@ -40,3 +40,9 @@ Use [reviewed, pinned jobs](tools/bench/README.md) with local start and explicit
 Retain live admission and full merge space. Price each prior pair by its planned backend on [draft 78](evidence/records/cloud/G2D-0008-v002-forecast.md). The new estimate catches the reported compressed sweep. It does not predict all allocation refusals. Keep #79 native validation separate.
 
 Close [G2D-0007](evidence/records/claude/G2D-0007-v001-review.md) as a research record. Keep direct flux on nested interfaces out of production. [G2D-0010](evidence/records/cloud/G2D-0010-v001-controls.md) found 43 field misses despite lower storage. Check mesh sensitivity before any promotion. Keep all thresholds intact.
+
+## 2026-12-20 · Follow-up research only
+
+Close G2D-0008 v2 and G2D-0010 within the independent reviews. Hold integration. A uniform increase in hierarchical diagnostic estimates caused false refusals. Validate the [multi-region alternative](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) against new geometries before proposing any change. Continue pricing prior results and reserving merge space.
+
+Retain all numerical limits. Reject a blind shift of calibration rows. [G2D-0012](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md) tests the coverage guard and tighter list allowance. A larger calibration scale also changes the normalization used during validation, so independent dense audits and adversarial samples remain essential. No new user option.

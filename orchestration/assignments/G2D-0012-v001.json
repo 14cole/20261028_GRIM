@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "title": "Review calibration coverage and HH accuracy across meshes and seeds",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "9297c412e911e7ac553978283a20c6708900c6ed",
+  "created": "2026-12-20T15:30:47Z",
+  "supersedes": null,
+  "objective": "Explain the expensive adjacent meshes and test whether a stable calibration sample and tighter list approximation resolve the field discrepancy.",
+  "hypothesis": "Leaf centers can omit entire equation groups. Improving coverage controls cost. A quarter allowance for experimental lists can recover HH accuracy on the resulting cheaper fit.",
+  "scope": "Only isolated copies of main plus overlays 01 and 06 from 52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14. Candidate identifies the new probes. Keep A and C as research controls.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Check the 2208 and 2400 A rejections, the 2304 factorial and 2352 parity counterexample. Review coverage before and after extra rows, validation denominator and tail estimates. Audit C across three meshes, new fit and validation seeds, unequal interface counts and an independent physical reference. Include resource regressions.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0010"
+  ],
+  "completion": "Record independent verdicts on mechanism, accuracy margin, guard coverage and cost. Compare every returned column against same-mesh dense LU where feasible. Keep numerical refusal cases. No product changes.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md",
+  "review": "Claude checks methods independently. Give separate verdicts on reproducibility, gains and numerical readiness. No product rollout or release decision.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

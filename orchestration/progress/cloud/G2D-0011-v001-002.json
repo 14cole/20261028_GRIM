@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0011",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "55aa5803a62beadc71aa7071dbf528f4e2d9631b4dedb518872e0af78ab1b73d",
+  "state": "submitted",
+  "at": "2026-12-20T15:31:03Z",
+  "summary": "Scoped 200 KiB to multi-region hierarchical pairs. The 0.31 GiB case stopped at plan 298 and 0.32 passed planning. Flat 200 refused viable trap and bridge sweeps. Scoped results matched five completed controls exactly. Passed 204 existing tests plus the pricing matrix. Retain live limits and hold rollout.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md",
+  "next": "Check out-of-family false refusals and compact boundaries. Long sweep evidence is planning only in this round."
+}

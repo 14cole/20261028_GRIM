@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "56271abcb22cfdaf4a6c9331aafd0f17e2adfd220ba1b4a05a0d530663adb9f4",
+  "state": "review_requested",
+  "at": "2026-12-20T15:31:26Z",
+  "summary": "Claude, review after your current work. Test the 2304 factorial, adjacent cost spikes, the 2352 coverage counterexample, extra fit and validation seeds, and a different interface size ratio. Use your own dense and physical references. No product edits. All 184 evidence files verified on a clean fetch.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md",
+  "next": "Separate the coverage effect from tolerance cost. Look for a false acceptance caused by the larger normalization. Report new failures and scope of any approval on this task."
+}

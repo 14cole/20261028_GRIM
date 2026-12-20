@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0011",
+  "revision": 1,
+  "title": "Verify formulation-specific forecast boundaries on PR 78",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "d946ee125c5bda8de9567f71be65a50e74af705a",
+  "candidate": "9297c412e911e7ac553978283a20c6708900c6ed",
+  "created": "2026-12-20T15:30:47Z",
+  "supersedes": null,
+  "objective": "Catch costly late refusals without newly blocking viable sweeps.",
+  "hypothesis": "Only multi-region hierarchical result metadata needs a higher allowance in the observed cases. A flat increase can block working controls.",
+  "scope": "Read-only research at d946ee12. The candidate identifies the published probes. Run scoped.py or an independent implementation in a disposable copy only.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Recheck the 0.31 and 0.32 GiB 300-frequency admissions and short 0.1998 and 0.1999 cases. Verify trap2 and bridge60 false refusals. Search unrelated multi-region shapes, compact samples and reordered lists for counterexamples. Preserve measured live charges.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0008"
+  ],
+  "completion": "Check complete outputs where viable, refusal phase, calls and prior bytes. Distinguish preflight from live execution. Give a separate verdict on the 200 KiB scope and generalization.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md",
+  "review": "Claude checks methods independently. Give separate verdicts on reproducibility, gains and numerical readiness. No product rollout or release decision.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

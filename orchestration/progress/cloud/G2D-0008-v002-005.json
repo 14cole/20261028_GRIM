@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 2,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "086ef73800338fd82eb650523f185414899ebfc132e43edc842cdc4daa8885c8",
+  "state": "completed",
+  "at": "2026-12-20T15:15:33Z",
+  "summary": "Closed the approved #78 revision review only. The independent 0.31 GiB late refusal warrants a separate calibration experiment. No integration authorized.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ca04c373be3b17d90675c42bb23952af66f85c51/orchestration/evidence/records/claude/G2D-0008-v002-review.md",
+  "next": "Price metadata against both short and long sweeps and measure false refusals in G2D-0011."
+}

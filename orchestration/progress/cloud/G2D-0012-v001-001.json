@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0012",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "48f35e13243f2a49ef62c3093c2caff079ee0aabd5faf1142edd9b2f3b95ec07",
+  "state": "running",
+  "at": "2026-12-20T15:31:04Z",
+  "summary": "Registering this session’s isolated calibration and field experiments with the verified evidence tree.",
+  "evidence": "-",
+  "next": "Check three meshes by three seeds plus field-only comparisons, two refusal traces and physical controls."
+}

@@ -9,7 +9,7 @@ Main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4c
 | PR | Change | Head | Merge |
 |---|---|---|---|
 | [#79](https://github.com/14cole/20261028_GRIM/pull/79) | Validate RAM-aware scheduling for dense frequency sweeps on Windows | [8c343ea7](https://github.com/14cole/20261028_GRIM/commit/8c343ea738e8a641ecd64e946611808c2e3b58e6) | Open |
-| [#78](https://github.com/14cole/20261028_GRIM/pull/78) | Retry only the failed frequency in direct Automatic sweeps | [dfc321fc](https://github.com/14cole/20261028_GRIM/commit/dfc321fc1dafb4635f6fae5e9e69f9a7ba742111) | Open, updated 2026-12-20 |
+| [#78](https://github.com/14cole/20261028_GRIM/pull/78) | Retry only the failed frequency in direct Automatic sweeps | [d946ee12](https://github.com/14cole/20261028_GRIM/commit/d946ee125c5bda8de9567f71be65a50e74af705a) | Open, reviewed. G2D-0011 remains separate |
 | [#77](https://github.com/14cole/20261028_GRIM/pull/77) | Validate compact sampling as the default for hierarchical assembly | [92aeac9a](https://github.com/14cole/20261028_GRIM/commit/92aeac9a7ae52eabbd8ec7e11b2b40163e7b86ac) | Open |
 | [#76](https://github.com/14cole/20261028_GRIM/pull/76) | correct the Linux native source revision after #72 | [aeb4f4d3](https://github.com/14cole/20261028_GRIM/commit/aeb4f4d3108c4633cf81f8da30ee657643234958) | Open |
 | [#75](https://github.com/14cole/20261028_GRIM/pull/75) | exercise scalar far-panel integration on Windows | [a289698a](https://github.com/14cole/20261028_GRIM/commit/a289698a303408a75d404ee1076690c05ce48108) | Open |

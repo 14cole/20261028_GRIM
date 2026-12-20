@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0010",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "5091cd39d6a95610896ef80482ade302989958cb8c0431b49d8ce0a4ef9d6942",
+  "state": "completed",
+  "at": "2026-12-20T15:15:34Z",
+  "summary": "Accepted the independent research record. Four of five seeds missed the HH field target at 2304 sides. Adjacent meshes exposed a cost spike and a weak-form rejection. Hold promotion.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/93c427e6ee6fc63564cad946f851cb4557f83dd7/orchestration/evidence/records/claude/G2D-0010-v001-review.md",
+  "next": "Trace the calibration, rank and HH errors across the three meshes in G2D-0012."
+}
