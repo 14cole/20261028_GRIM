@@ -1,0 +1,8 @@
+all both pair-tail.fail.both.1 pair-tail fail=32:TM:dense:LinAlgError
+all p79 pair-tail.fail.p79.1 pair-tail fail=32:TM:dense:LinAlgError
+all both pair-tail.exh.both.1 pair-tail fail=32:TM:*:LinAlgError
+all p79 pair-tail.exh.p79.1 pair-tail fail=32:TM:*:LinAlgError
+all both pair-tail.c4p4.both.1 pair-tail
+all both pair-tail.w1.both.1 pair-tail workers=1
+all both control.c4p4.both.1 control
+all both pair-tail.c1.both.1 pair-tail threads=1

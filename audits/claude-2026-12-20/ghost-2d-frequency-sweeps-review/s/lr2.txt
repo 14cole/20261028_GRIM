@@ -1,0 +1,87 @@
+p78 cb-LinAlgError-1-p78 disp=1 size=70 cb=1:LinAlgError
+p78 cb-LinAlgError-200-p78 disp=1 size=70 cb=200:LinAlgError
+p78 cb-LinAlgError-405-p78 disp=1 size=70 cb=405:LinAlgError
+p78 cb-BackendNumericalError-1-p78 disp=1 size=70 cb=1:BackendNumericalError
+p78 cb-BackendNumericalError-200-p78 disp=1 size=70 cb=200:BackendNumericalError
+p78 cb-BackendNumericalError-405-p78 disp=1 size=70 cb=405:BackendNumericalError
+p78 cb-MemoryError-1-p78 disp=1 size=70 cb=1:MemoryError
+p78 cb-MemoryError-200-p78 disp=1 size=70 cb=200:MemoryError
+p78 cb-MemoryError-405-p78 disp=1 size=70 cb=405:MemoryError
+p78 cb-ValueError-1-p78 disp=1 size=70 cb=1:ValueError
+p78 cb-ValueError-200-p78 disp=1 size=70 cb=200:ValueError
+p78 cb-ValueError-405-p78 disp=1 size=70 cb=405:ValueError
+p78 cb-OSError-1-p78 disp=1 size=70 cb=1:OSError
+p78 cb-OSError-200-p78 disp=1 size=70 cb=200:OSError
+p78 cb-OSError-405-p78 disp=1 size=70 cb=405:OSError
+p78 cb-KeyboardInterrupt-1-p78 disp=1 size=70 cb=1:KeyboardInterrupt
+p78 cb-KeyboardInterrupt-200-p78 disp=1 size=70 cb=200:KeyboardInterrupt
+p78 cb-KeyboardInterrupt-405-p78 disp=1 size=70 cb=405:KeyboardInterrupt
+p78 cb-RuntimeError-1-p78 disp=1 size=70 cb=1:RuntimeError
+p78 cb-RuntimeError-200-p78 disp=1 size=70 cb=200:RuntimeError
+p78 cb-RuntimeError-405-p78 disp=1 size=70 cb=405:RuntimeError
+base cb-LinAlgError-200-base disp=1 size=70 cb=200:LinAlgError
+base cb-BackendNumericalError-200-base disp=1 size=70 cb=200:BackendNumericalError
+base cb-MemoryError-200-base disp=1 size=70 cb=200:MemoryError
+base cb-ValueError-200-base disp=1 size=70 cb=200:ValueError
+p78 cbabort-1-p78 disp=1 size=70 cbabort=1
+p78 cbabort-200-p78 disp=1 size=70 cbabort=200
+p78 cbabort-405-p78 disp=1 size=70 cbabort=405
+base cbabort-200-base disp=1 size=70 cbabort=200
+p78 mem-0.6-p78 disp=1 size=70 budget=0.6
+base mem-0.6-base disp=1 size=70 budget=0.6
+p78 mem-0.5-p78 disp=1 size=70 budget=0.5
+base mem-0.5-base disp=1 size=70 budget=0.5
+p78 mem-0.45-p78 disp=1 size=70 budget=0.45
+base mem-0.45-base disp=1 size=70 budget=0.45
+p78 mem-0.4-p78 disp=1 size=70 budget=0.4
+base mem-0.4-base disp=1 size=70 budget=0.4
+p78 mem-0.3-p78 disp=1 size=70 budget=0.3
+base mem-0.3-base disp=1 size=70 budget=0.3
+p78 mem-0.2-p78 disp=1 size=70 budget=0.2
+base mem-0.2-base disp=1 size=70 budget=0.2
+p78 mem-0.1-p78 disp=1 size=70 budget=0.1
+base mem-0.1-base disp=1 size=70 budget=0.1
+p78 mem-inj-0.5-p78 disp=1 size=70 budget=0.5 plan=forced fail=1.3:TM:dense:LinAlgError
+base mem-inj-0.5-base disp=1 size=70 budget=0.5 plan=forced fail=1.3:TM:dense:LinAlgError
+p78 ret-0.03-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.03
+base ret-0.03-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.03
+p78 ret-0.05-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.05
+base ret-0.05-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.05
+p78 ret-0.08-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.08
+base ret-0.08-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.08
+p78 ret-0.12-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.12
+base ret-0.12-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.12
+p78 ret-0.2-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.2
+base ret-0.2-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.2
+p78 ret-0.5-p78 disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.5
+base ret-0.5-base disp=1 size=14 angles=361 fs=1.1846,1.0308,0.8769,1.1077,1.1205,1.2872,0.9154,1.0949,0.8256,1.0179,1.0821,1.2487,1.2359,1.1462,1.0564,0.9538,0.8897,1.2615,1.3,0.941,1.1718,1.0436,1.1333,1.159,1.1974,0.8385,1.2103,0.9026,1.2231,0.9667,1.0692,0.8128,1.0051,0.9795,0.8513,0.8641,0.9923,0.9282,0.8,1.2744 budget=0.5
+p78 bd-single-p78 disp=1 size=70 api=single fs=1.3
+p78 bd-single-inj-p78 disp=1 size=70 api=single fs=1.3 plan=forced fail=1.3:TM:dense:LinAlgError
+p78 bd-dense-p78 disp=1 size=70 prof=dense
+p78 bd-dense-inj-p78 disp=1 size=70 prof=dense fail=1.3:TM:*:LinAlgError
+p78 bd-comp-p78 disp=1 size=70 prof=compressed
+p78 bd-comp-inj-p78 disp=1 size=70 prof=compressed fail=1.3:TM:*:LinAlgError
+p78 bd-cert-p78 disp=1 size=70 api=cert fs=1,1.3,0.9
+p78 bd-cert-inj-p78 disp=1 size=70 api=cert fs=1,1.3,0.9 plan=forced fail=1.3:TM:dense:LinAlgError
+p78 bd-bist-p78 disp=1 size=70 api=bist
+p78 bd-bist-inj-p78 disp=1 size=70 api=bist plan=forced fail=1.3:TM:dense:LinAlgError
+p78 bd-two-p78 disp=1 size=70 fs=1,1.3
+p78 bd-two-inj-p78 disp=1 size=70 fs=1,1.3 plan=forced fail=1.3:TM:dense:LinAlgError
+p78 bd-two-exh-p78 disp=1 size=70 fs=1,1.3 plan=forced fail=1.3:TM:*:LinAlgError
+base bd-single-base disp=1 size=70 api=single fs=1.3
+base bd-single-inj-base disp=1 size=70 api=single fs=1.3 plan=forced fail=1.3:TM:dense:LinAlgError
+base bd-dense-base disp=1 size=70 prof=dense
+base bd-dense-inj-base disp=1 size=70 prof=dense fail=1.3:TM:*:LinAlgError
+base bd-comp-base disp=1 size=70 prof=compressed
+base bd-comp-inj-base disp=1 size=70 prof=compressed fail=1.3:TM:*:LinAlgError
+base bd-cert-base disp=1 size=70 api=cert fs=1,1.3,0.9
+base bd-cert-inj-base disp=1 size=70 api=cert fs=1,1.3,0.9 plan=forced fail=1.3:TM:dense:LinAlgError
+base bd-bist-base disp=1 size=70 api=bist
+base bd-bist-inj-base disp=1 size=70 api=bist plan=forced fail=1.3:TM:dense:LinAlgError
+base bd-two-base disp=1 size=70 fs=1,1.3
+base bd-two-inj-base disp=1 size=70 fs=1,1.3 plan=forced fail=1.3:TM:dense:LinAlgError
+base bd-two-exh-base disp=1 size=70 fs=1,1.3 plan=forced fail=1.3:TM:*:LinAlgError
+base dn-g disp=1 size=70 prof=dense mesh=global refs=clean-g-p78,clean-gF-p78,inj-first-p78,inj-mid-p78,inj-last-p78,inj-mid-nat-p78,inj-mid-bne-p78,inj-two-p78
+base dn-a disp=1 size=70 prof=dense mesh=adaptive refs=clean-a-p78,inj-mid-a-p78
+base dn-r disp=1 size=70 prof=dense ref=1.3 refs=clean-r-p78,inj-mid-r-p78
+base dn-ar disp=1 size=70 prof=dense mesh=adaptive ref=1.3 refs=clean-ar-p78

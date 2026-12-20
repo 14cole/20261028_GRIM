@@ -1,0 +1,64 @@
+case       grant    cpus      | base           | draft          | decision (draft)
+pair-tail  c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 57.2 prop 14.5 sel=dddd
+pair-tail  c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 57.2 prop 19.2 sel=dddd
+pair-tail  c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 57.2 prop - sel=dddd
+pair-tail  c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+pair-tail  c4p2emu  [4, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 57.2 prop 28.7 sel=dddd
+pair-tail  c3p2emu  [3, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 57.2 prop 28.7 sel=dddd
+pair-tail  c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 57.2 prop - sel=dddd
+trap-tail  c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 12.6 prop 3.3 sel=dddd
+trap-tail  c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 12.6 prop 4.3 sel=dddd
+trap-tail  c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 12.6 prop - sel=dddd
+trap-tail  c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+trap-tail  c4p2emu  [4, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 12.6 prop 6.4 sel=dddd
+trap-tail  c3p2emu  [3, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 12.6 prop 6.4 sel=dddd
+trap-tail  c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 12.6 prop - sel=dddd
+blob-tail  c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 92.0 prop 23.1 sel=dddd
+blob-tail  c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 92.0 prop 30.8 sel=dddd
+blob-tail  c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 92.0 prop - sel=dddd
+blob-tail  c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+blob-tail  c4p2emu  [4, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 92.0 prop 46.1 sel=dddd
+blob-tail  c3p2emu  [3, 2, 2] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 92.0 prop 46.1 sel=dddd
+blob-tail  c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 92.0 prop - sel=dddd
+foil-tail  c4p4     [4, 4, 4] | pool w2 x2cpu  | sequential     | serial=True isolated=[2.45] iso 54.6 pool 71.2 prop 35.7 sel=ddd
+foil-tail  c3p3     [3, 3, 4] | pool w2 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 142.2 prop 47.5 sel=ddd
+foil-tail  c2p2     [2, 2, 4] | pool w2 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 142.2 prop 71.2 sel=ddd
+foil-tail  c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+foil-tail  c4p2emu  [4, 2, 2] | pool w2 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 142.2 prop 71.2 sel=ddd
+foil-tail  c3p2emu  [3, 2, 2] | pool w2 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 142.2 prop 71.2 sel=ddd
+foil-tail  c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[2.45] iso 109.1 pool 142.2 prop - sel=ddd
+control    c4p4     [4, 4, 4] | pool w2 x2cpu  | pool w2 x2cpu  | serial=False isolated=[] iso 0.0 pool 16.4 prop - sel=ddddd
+control    c3p3     [3, 3, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 32.5 prop - sel=ddddd
+control    c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 32.5 prop - sel=ddddd
+control    c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+control    c4p2emu  [4, 2, 2] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 32.5 prop - sel=ddddd
+control    c3p2emu  [3, 2, 2] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 32.5 prop - sel=ddddd
+control    c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 32.5 prop - sel=ddddd
+pair       c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 104.9 prop 26.4 sel=dddddd
+pair       c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[32.0] iso 46.3 pool 104.9 prop 35.2 sel=dddddd
+pair       c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 104.9 prop - sel=dddddd
+pair       c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+pair       c4p2emu  [4, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[32.0] iso 46.3 pool 104.9 prop - sel=dddddd
+pair       c3p2emu  [3, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[32.0] iso 46.3 pool 104.9 prop - sel=dddddd
+pair       c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 104.9 prop - sel=dddddd
+trap       c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 20.9 prop 5.5 sel=dddddd
+trap       c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[46.0] iso 10.3 pool 20.9 prop 7.2 sel=dddddd
+trap       c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 20.9 prop - sel=dddddd
+trap       c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+trap       c4p2emu  [4, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[46.0] iso 10.3 pool 20.9 prop - sel=dddddd
+trap       c3p2emu  [3, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[46.0] iso 10.3 pool 20.9 prop - sel=dddddd
+trap       c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 20.9 prop - sel=dddddd
+blob       c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 145.6 prop 36.6 sel=dddddd
+blob       c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[6.6] iso 68.1 pool 145.6 prop 48.7 sel=dddddd
+blob       c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 145.6 prop - sel=dddddd
+blob       c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+blob       c4p2emu  [4, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[6.6] iso 68.1 pool 145.6 prop - sel=dddddd
+blob       c3p2emu  [3, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[6.6] iso 68.1 pool 145.6 prop - sel=dddddd
+blob       c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 145.6 prop - sel=dddddd
+foil       c4p4     [4, 4, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 318.3 prop 79.8 sel=dddddd
+foil       c3p3     [3, 3, 4] | pool w3 x1cpu  | sequential     | serial=True isolated=[2.45] iso 109.1 pool 318.3 prop 106.3 sel=dddddd
+foil       c2p2     [2, 2, 4] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 318.3 prop - sel=dddddd
+foil       c1p1     [1, 1, 4] | sequential     | sequential     | not consulted sel=
+foil       c4p2emu  [4, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[2.45] iso 109.1 pool 318.3 prop - sel=dddddd
+foil       c3p2emu  [3, 2, 2] | pool w3 x1cpu  | pool w3 x1cpu  | serial=False isolated=[2.45] iso 109.1 pool 318.3 prop - sel=dddddd
+foil       c2p1emu  [2, 1, 1] | pool w2 x1cpu  | pool w2 x1cpu  | serial=False isolated=[] iso 0.0 pool 318.3 prop - sel=dddddd

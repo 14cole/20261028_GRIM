@@ -1,0 +1,24 @@
+p78 cbf-LinAlgError-81-p78 disp=1 size=70 cb=81:LinAlgError
+p78 cbf-LinAlgError-243-p78 disp=1 size=70 cb=243:LinAlgError
+p78 cbf-BackendNumericalError-243-p78 disp=1 size=70 cb=243:BackendNumericalError
+p78 cbf-MemoryError-243-p78 disp=1 size=70 cb=243:MemoryError
+p78 cbf-ValueError-243-p78 disp=1 size=70 cb=243:ValueError
+p78 cbf-OSError-243-p78 disp=1 size=70 cb=243:OSError
+p78 cbf-KeyboardInterrupt-243-p78 disp=1 size=70 cb=243:KeyboardInterrupt
+p78 cbf-exh-LinAlgError-324-p78 disp=1 size=70 plan=forced fail=0.8:TM:*:LinAlgError cb=324:LinAlgError
+p78 bd-bistd-p78 disp=1 size=70 api=bist prof=dense
+base bd-bistd-base disp=1 size=70 api=bist prof=dense
+p78 wide-0.25-p78 disp=1 size=70 fs=0.8,1,2.6 budget=0.25
+base wide-0.25-base disp=1 size=70 fs=0.8,1,2.6 budget=0.25
+p78 wide-0.35-p78 disp=1 size=70 fs=0.8,1,2.6 budget=0.35
+base wide-0.35-base disp=1 size=70 fs=0.8,1,2.6 budget=0.35
+p78 wide-0.5-p78 disp=1 size=70 fs=0.8,1,2.6 budget=0.5
+base wide-0.5-base disp=1 size=70 fs=0.8,1,2.6 budget=0.5
+p78 wide-0.8-p78 disp=1 size=70 fs=0.8,1,2.6 budget=0.8
+base wide-0.8-base disp=1 size=70 fs=0.8,1,2.6 budget=0.8
+both clean-g-both disp=1 size=70 mesh=global
+both inj-mid-both disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError
+both exh-mid-both disp=1 size=70 plan=forced fail=1.3:TM:*:LinAlgError
+both int-fail-both disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError;1.3:TM:compressed:OperatorIntegrityError
+both bd-cert-both disp=1 size=70 api=cert fs=1,1.3,0.9
+both bd-single-both disp=1 size=70 api=single fs=1.3

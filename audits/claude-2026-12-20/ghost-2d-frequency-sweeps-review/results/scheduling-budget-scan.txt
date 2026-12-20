@@ -1,0 +1,418 @@
+blob       b0.6   c4p2emu  base seq                    draft seq                     
+blob       b0.8   c4p2emu  base seq                    draft seq                     
+blob       b1.0   c4p2emu  base seq                    draft seq                     
+blob       b1.3   c4p2emu  base seq                    draft seq                     
+blob       b1.6   c4p2emu  base seq                    draft seq                     
+blob       b1.9   c4p2emu  base seq                    draft seq                     
+blob       b2.2   c4p2emu  base seq                    draft seq                     
+blob       b2.5   c4p2emu  base w2[dddddd]             draft seq                    CHANGED isolated [6.6, 4.6] share 0.71 cutoff 0.50 proposal/isolated 0.70 serial=True proposal mem max 1.82 sel d
+blob       b2.8   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [6.6] share 0.47 cutoff 0.50
+blob       b3.1   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b3.4   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [6.6] share 0.47 cutoff 0.50
+blob       b3.7   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b4.0   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b4.5   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b5.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b6.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b8.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b0.6   c4p4     base seq                    draft seq                     
+blob       b0.8   c4p4     base seq                    draft seq                     
+blob       b1.0   c4p4     base seq                    draft seq                     
+blob       b1.3   c4p4     base seq                    draft seq                     
+blob       b1.6   c4p4     base seq                    draft seq                     
+blob       b1.9   c4p4     base seq                    draft seq                     
+blob       b2.2   c4p4     base seq                    draft seq                     
+blob       b2.5   c4p4     base w2[dddddd]             draft seq                    CHANGED isolated [6.6, 4.6] share 0.71 cutoff 0.50 proposal/isolated 0.70 serial=True proposal mem max 1.82 sel d
+blob       b2.8   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [6.6] share 0.47 cutoff 0.50
+blob       b3.1   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+blob       b3.4   c4p4     base w3[dddddd]             draft seq                    CHANGED isolated [6.6] share 0.47 cutoff 0.25 proposal/isolated 0.54 serial=True proposal mem max 1.82 sel d
+blob       b3.7   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       b4.0   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       b4.5   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       b5.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       b6.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       b8.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+blob       w1     c4p4     base seq                    draft seq                     
+blob       w2     c4p4     base w2[dddddd]             draft w2[dddddd]              
+blob       w3     c4p4     base w3[dddddd]             draft w3[dddddd]              
+blob       w4     c4p4     base w3[dddddd]             draft w3[dddddd]              
+blob-tail  b0.6   c4p2emu  base seq                    draft seq                     
+blob-tail  b0.8   c4p2emu  base seq                    draft seq                     
+blob-tail  b1.0   c4p2emu  base seq                    draft seq                     
+blob-tail  b1.3   c4p2emu  base seq                    draft seq                     
+blob-tail  b1.6   c4p2emu  base seq                    draft seq                     
+blob-tail  b1.9   c4p2emu  base seq                    draft seq                     
+blob-tail  b2.2   c4p2emu  base seq                    draft seq                     
+blob-tail  b2.5   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.82 sel d
+blob-tail  b2.8   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.82 sel d
+blob-tail  b3.1   c4p2emu  base w2[dddd]               draft w2[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b3.4   c4p2emu  base w3[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.82 sel d
+blob-tail  b3.7   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b4.0   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b4.5   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b5.0   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b6.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b8.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b0.6   c4p4     base seq                    draft seq                     
+blob-tail  b0.8   c4p4     base seq                    draft seq                     
+blob-tail  b1.0   c4p4     base seq                    draft seq                     
+blob-tail  b1.3   c4p4     base seq                    draft seq                     
+blob-tail  b1.6   c4p4     base seq                    draft seq                     
+blob-tail  b1.9   c4p4     base seq                    draft seq                     
+blob-tail  b2.2   c4p4     base seq                    draft seq                     
+blob-tail  b2.5   c4p4     base w2[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.82 sel d
+blob-tail  b2.8   c4p4     base w2[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.82 sel d
+blob-tail  b3.1   c4p4     base w2[dddd]               draft w2[dddd]                isolated [] share 0.00 cutoff 0.50
+blob-tail  b3.4   c4p4     base w3[dddd]               draft seq                    CHANGED isolated [6.6] share 0.74 cutoff 0.25 proposal/isolated 0.34 serial=True proposal mem max 1.82 sel d
+blob-tail  b3.7   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  b4.0   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  b4.5   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  b5.0   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  b6.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  b8.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+blob-tail  w1     c4p4     base seq                    draft seq                     
+blob-tail  w2     c4p4     base w2[dddd]               draft w2[dddd]                
+blob-tail  w3     c4p4     base w3[dddd]               draft w3[dddd]                
+blob-tail  w4     c4p4     base w3[dddd]               draft w3[dddd]                
+control    b0.6   c4p2emu  base seq                    draft seq                     
+control    b0.8   c4p2emu  base seq                    draft seq                     
+control    b1.0   c4p2emu  base seq                    draft seq                     
+control    b1.3   c4p2emu  base seq                    draft seq                     
+control    b1.6   c4p2emu  base seq                    draft seq                     
+control    b1.9   c4p2emu  base seq                    draft seq                     
+control    b2.2   c4p2emu  base seq                    draft seq                     
+control    b2.5   c4p2emu  base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b2.8   c4p2emu  base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b3.1   c4p2emu  base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b3.4   c4p2emu  base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b3.7   c4p2emu  base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b4.0   c4p2emu  base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b4.5   c4p2emu  base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b5.0   c4p2emu  base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b6.0   c4p2emu  base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b8.0   c4p2emu  base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b0.6   c4p4     base seq                    draft seq                     
+control    b0.8   c4p4     base seq                    draft seq                     
+control    b1.0   c4p4     base seq                    draft seq                     
+control    b1.3   c4p4     base seq                    draft seq                     
+control    b1.6   c4p4     base seq                    draft seq                     
+control    b1.9   c4p4     base seq                    draft seq                     
+control    b2.2   c4p4     base seq                    draft seq                     
+control    b2.5   c4p4     base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b2.8   c4p4     base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b3.1   c4p4     base w2[ddddd]              draft w2[ddddd]               isolated [] share 0.00 cutoff 0.50
+control    b3.4   c4p4     base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b3.7   c4p4     base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b4.0   c4p4     base w3[ddddd]              draft w3[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b4.5   c4p4     base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b5.0   c4p4     base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b6.0   c4p4     base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    b8.0   c4p4     base w4[ddddd]              draft w4[ddddd]               isolated [] share 0.00 cutoff 0.25
+control    w1     c4p4     base seq                    draft seq                     
+control    w2     c4p4     base w2[ddddd]              draft w2[ddddd]               
+control    w3     c4p4     base w2[ddddd]              draft w2[ddddd]               
+control    w4     c4p4     base w2[ddddd]              draft w2[ddddd]               
+foil       b0.6   c4p2emu  base seq                    draft seq                     
+foil       b0.8   c4p2emu  base seq                    draft seq                     
+foil       b1.0   c4p2emu  base seq                    draft seq                     
+foil       b1.3   c4p2emu  base seq                    draft seq                     
+foil       b1.6   c4p2emu  base seq                    draft seq                     
+foil       b1.9   c4p2emu  base seq                    draft seq                     
+foil       b2.2   c4p2emu  base seq                    draft seq                     
+foil       b2.5   c4p2emu  base seq                    draft seq                     
+foil       b2.8   c4p2emu  base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1, 1.75, 1.4] share 0.90 cutoff 0.50
+foil       b3.1   c4p2emu  base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1, 1.75] share 0.78 cutoff 0.50
+foil       b3.4   c4p2emu  base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1] share 0.59 cutoff 0.50
+foil       b3.7   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [2.45, 2.1] share 0.59 cutoff 0.50 proposal/isolated 0.85 serial=False proposal mem max 3.84 sel d
+foil       b4.0   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [2.45] share 0.34 cutoff 0.50
+foil       b4.5   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [2.45] share 0.34 cutoff 0.50
+foil       b5.0   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+foil       b6.0   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+foil       b8.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+foil       b0.6   c4p4     base seq                    draft seq                     
+foil       b0.8   c4p4     base seq                    draft seq                     
+foil       b1.0   c4p4     base seq                    draft seq                     
+foil       b1.3   c4p4     base seq                    draft seq                     
+foil       b1.6   c4p4     base seq                    draft seq                     
+foil       b1.9   c4p4     base seq                    draft seq                     
+foil       b2.2   c4p4     base seq                    draft seq                     
+foil       b2.5   c4p4     base seq                    draft seq                     
+foil       b2.8   c4p4     base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1, 1.75, 1.4] share 0.90 cutoff 0.50
+foil       b3.1   c4p4     base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1, 1.75] share 0.78 cutoff 0.50
+foil       b3.4   c4p4     base w2[dddddd]D            draft w2[dddddd]D             isolated [2.45, 2.1] share 0.59 cutoff 0.50
+foil       b3.7   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [2.45, 2.1] share 0.59 cutoff 0.50 proposal/isolated 0.85 serial=False proposal mem max 3.84 sel d
+foil       b4.0   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [2.45] share 0.34 cutoff 0.50
+foil       b4.5   c4p4     base w3[dddddd]             draft seq                    CHANGED isolated [2.45] share 0.34 cutoff 0.25 proposal/isolated 0.73 serial=True proposal mem max 3.84 sel d
+foil       b5.0   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+foil       b6.0   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+foil       b8.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+foil       w1     c4p4     base seq                    draft seq                     
+foil       w2     c4p4     base w2[dddddd]             draft w2[dddddd]              
+foil       w3     c4p4     base w3[dddddd]             draft w3[dddddd]              
+foil       w4     c4p4     base w3[dddddd]             draft w3[dddddd]              
+foil-tail  b0.6   c4p2emu  base seq                    draft seq                     
+foil-tail  b0.8   c4p2emu  base seq                    draft seq                     
+foil-tail  b1.0   c4p2emu  base seq                    draft seq                     
+foil-tail  b1.3   c4p2emu  base seq                    draft seq                     
+foil-tail  b1.6   c4p2emu  base seq                    draft seq                     
+foil-tail  b1.9   c4p2emu  base seq                    draft seq                     
+foil-tail  b2.2   c4p2emu  base seq                    draft seq                     
+foil-tail  b2.5   c4p2emu  base seq                    draft seq                     
+foil-tail  b2.8   c4p2emu  base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.1   c4p2emu  base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.4   c4p2emu  base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.7   c4p2emu  base w2[ddd]                draft w2[ddd]                 isolated [2.45] share 0.77 cutoff 0.50 proposal/isolated 0.65 serial=False proposal mem max 3.84 sel d
+foil-tail  b4.0   c4p2emu  base w2[ddd]                draft seq                    CHANGED isolated [2.45] share 0.77 cutoff 0.50 proposal/isolated 0.65 serial=True proposal mem max 3.84 sel d
+foil-tail  b4.5   c4p2emu  base w2[ddd]                draft w2[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b5.0   c4p2emu  base w2[ddd]                draft w2[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b6.0   c4p2emu  base w3[ddd]                draft w3[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b8.0   c4p2emu  base w3[ddd]                draft w3[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b0.6   c4p4     base seq                    draft seq                     
+foil-tail  b0.8   c4p4     base seq                    draft seq                     
+foil-tail  b1.0   c4p4     base seq                    draft seq                     
+foil-tail  b1.3   c4p4     base seq                    draft seq                     
+foil-tail  b1.6   c4p4     base seq                    draft seq                     
+foil-tail  b1.9   c4p4     base seq                    draft seq                     
+foil-tail  b2.2   c4p4     base seq                    draft seq                     
+foil-tail  b2.5   c4p4     base seq                    draft seq                     
+foil-tail  b2.8   c4p4     base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.1   c4p4     base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.4   c4p4     base w2[ddd]D               draft w2[ddd]D                isolated [2.45] share 0.77 cutoff 0.50
+foil-tail  b3.7   c4p4     base w2[ddd]                draft w2[ddd]                 isolated [2.45] share 0.77 cutoff 0.50 proposal/isolated 0.65 serial=False proposal mem max 3.84 sel d
+foil-tail  b4.0   c4p4     base w2[ddd]                draft seq                    CHANGED isolated [2.45] share 0.77 cutoff 0.50 proposal/isolated 0.65 serial=True proposal mem max 3.84 sel d
+foil-tail  b4.5   c4p4     base w2[ddd]                draft w2[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b5.0   c4p4     base w2[ddd]                draft w2[ddd]                 isolated [] share 0.00 cutoff 0.50
+foil-tail  b6.0   c4p4     base w3[ddd]                draft w3[ddd]                 isolated [] share 0.00 cutoff 0.25
+foil-tail  b8.0   c4p4     base w3[ddd]                draft w3[ddd]                 isolated [] share 0.00 cutoff 0.25
+foil-tail  w1     c4p4     base seq                    draft seq                     
+foil-tail  w2     c4p4     base w2[ddd]                draft w2[ddd]                 
+foil-tail  w3     c4p4     base w2[ddd]                draft w2[ddd]                 
+foil-tail  w4     c4p4     base w2[ddd]                draft w2[ddd]                 
+pair       b0.6   c4p2emu  base seq                    draft seq                     
+pair       b0.8   c4p2emu  base seq                    draft seq                     
+pair       b1.0   c4p2emu  base seq                    draft seq                     
+pair       b1.3   c4p2emu  base seq                    draft seq                     
+pair       b1.6   c4p2emu  base seq                    draft seq                     
+pair       b1.9   c4p2emu  base seq                    draft seq                     
+pair       b2.2   c4p2emu  base w2[dddddd]             draft seq                    CHANGED isolated [32.0, 25.0, 18.0] share 0.86 cutoff 0.50 proposal/isolated 0.59 serial=True proposal mem max 1.26 sel d
+pair       b2.5   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [32.0] share 0.44 cutoff 0.50
+pair       b2.8   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [32.0] share 0.44 cutoff 0.50
+pair       b3.1   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b3.4   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b3.7   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b4.0   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b4.5   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b5.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b6.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b8.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b0.6   c4p4     base seq                    draft seq                     
+pair       b0.8   c4p4     base seq                    draft seq                     
+pair       b1.0   c4p4     base seq                    draft seq                     
+pair       b1.3   c4p4     base seq                    draft seq                     
+pair       b1.6   c4p4     base seq                    draft seq                     
+pair       b1.9   c4p4     base seq                    draft seq                     
+pair       b2.2   c4p4     base w2[dddddd]             draft seq                    CHANGED isolated [32.0, 25.0, 18.0] share 0.86 cutoff 0.50 proposal/isolated 0.59 serial=True proposal mem max 1.26 sel d
+pair       b2.5   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [32.0] share 0.44 cutoff 0.50
+pair       b2.8   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [32.0] share 0.44 cutoff 0.50
+pair       b3.1   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+pair       b3.4   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b3.7   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b4.0   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b4.5   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b5.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b6.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       b8.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+pair       w1     c4p4     base seq                    draft seq                     
+pair       w2     c4p4     base w2[dddddd]             draft w2[dddddd]              
+pair       w3     c4p4     base w3[dddddd]             draft w3[dddddd]              
+pair       w4     c4p4     base w3[dddddd]             draft w3[dddddd]              
+pair-tail  b0.6   c4p2emu  base seq                    draft seq                     
+pair-tail  b0.8   c4p2emu  base seq                    draft seq                     
+pair-tail  b1.0   c4p2emu  base seq                    draft seq                     
+pair-tail  b1.3   c4p2emu  base seq                    draft seq                     
+pair-tail  b1.6   c4p2emu  base seq                    draft seq                     
+pair-tail  b1.9   c4p2emu  base seq                    draft seq                     
+pair-tail  b2.2   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b2.5   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b2.8   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b3.1   c4p2emu  base w2[dddd]               draft w2[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b3.4   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b3.7   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b4.0   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b4.5   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b5.0   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b6.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b8.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b0.6   c4p4     base seq                    draft seq                     
+pair-tail  b0.8   c4p4     base seq                    draft seq                     
+pair-tail  b1.0   c4p4     base seq                    draft seq                     
+pair-tail  b1.3   c4p4     base seq                    draft seq                     
+pair-tail  b1.6   c4p4     base seq                    draft seq                     
+pair-tail  b1.9   c4p4     base seq                    draft seq                     
+pair-tail  b2.2   c4p4     base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b2.5   c4p4     base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b2.8   c4p4     base w2[dddd]               draft seq                    CHANGED isolated [32.0] share 0.81 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.26 sel d
+pair-tail  b3.1   c4p4     base w2[dddd]               draft w2[dddd]                isolated [] share 0.00 cutoff 0.50
+pair-tail  b3.4   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b3.7   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b4.0   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b4.5   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b5.0   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b6.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  b8.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+pair-tail  w1     c4p4     base seq                    draft seq                     
+pair-tail  w2     c4p4     base w2[dddd]               draft w2[dddd]                
+pair-tail  w3     c4p4     base w3[dddd]               draft w3[dddd]                
+pair-tail  w4     c4p4     base w3[dddd]               draft w3[dddd]                
+pairlong   b0.6   c4p2emu  base seq                    draft seq                     
+pairlong   b0.8   c4p2emu  base seq                    draft seq                     
+pairlong   b1.0   c4p2emu  base seq                    draft seq                     
+pairlong   b1.3   c4p2emu  base seq                    draft seq                     
+pairlong   b1.6   c4p2emu  base seq                    draft seq                     
+pairlong   b1.9   c4p2emu  base seq                    draft seq                     
+pairlong   b2.2   c4p2emu  base w2[dddddddddddddddddddddd] draft seq                    CHANGED isolated [32.0, 26.0, 25.0, 24.0, 23.0, 22.0, 21.0, 20.0, 19.0, 18.0, 17.0, 16.0] share 0.83 cutoff 0.50 proposal/isolated 0.61 serial=True proposal mem m
+pairlong   b2.5   c4p2emu  base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [32.0, 26.0] share 0.23 cutoff 0.50
+pairlong   b2.8   c4p2emu  base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [32.0] share 0.14 cutoff 0.50
+pairlong   b3.1   c4p2emu  base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b3.4   c4p2emu  base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b3.7   c4p2emu  base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b4.0   c4p2emu  base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b4.5   c4p2emu  base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b5.0   c4p2emu  base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b6.0   c4p2emu  base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b8.0   c4p2emu  base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b0.6   c4p4     base seq                    draft seq                     
+pairlong   b0.8   c4p4     base seq                    draft seq                     
+pairlong   b1.0   c4p4     base seq                    draft seq                     
+pairlong   b1.3   c4p4     base seq                    draft seq                     
+pairlong   b1.6   c4p4     base seq                    draft seq                     
+pairlong   b1.9   c4p4     base seq                    draft seq                     
+pairlong   b2.2   c4p4     base w2[dddddddddddddddddddddd] draft seq                    CHANGED isolated [32.0, 26.0, 25.0, 24.0, 23.0, 22.0, 21.0, 20.0, 19.0, 18.0, 17.0, 16.0] share 0.83 cutoff 0.50 proposal/isolated 0.61 serial=True proposal mem m
+pairlong   b2.5   c4p4     base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [32.0, 26.0] share 0.23 cutoff 0.50
+pairlong   b2.8   c4p4     base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [32.0] share 0.14 cutoff 0.50
+pairlong   b3.1   c4p4     base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.50
+pairlong   b3.4   c4p4     base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b3.7   c4p4     base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b4.0   c4p4     base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b4.5   c4p4     base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b5.0   c4p4     base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b6.0   c4p4     base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   b8.0   c4p4     base w4[dddddddddddddddddddddd] draft w4[dddddddddddddddddddddd]  isolated [] share 0.00 cutoff 0.25
+pairlong   w1     c4p4     base seq                    draft seq                     
+pairlong   w2     c4p4     base w2[dddddddddddddddddddddd] draft w2[dddddddddddddddddddddd]  
+pairlong   w3     c4p4     base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  
+pairlong   w4     c4p4     base w3[dddddddddddddddddddddd] draft w3[dddddddddddddddddddddd]  
+trap       b0.6   c4p2emu  base seq                    draft seq                     
+trap       b0.8   c4p2emu  base seq                    draft seq                     
+trap       b1.0   c4p2emu  base seq                    draft seq                     
+trap       b1.3   c4p2emu  base seq                    draft seq                     
+trap       b1.6   c4p2emu  base seq                    draft seq                     
+trap       b1.9   c4p2emu  base seq                    draft seq                     
+trap       b2.2   c4p2emu  base w2[dddddd]D            draft w2[dddddd]D             isolated [46.0, 34.0, 24.0] share 0.89 cutoff 0.50
+trap       b2.5   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [46.0] share 0.49 cutoff 0.50
+trap       b2.8   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [46.0] share 0.49 cutoff 0.50
+trap       b3.1   c4p2emu  base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b3.4   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b3.7   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b4.0   c4p2emu  base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b4.5   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b5.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b6.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b8.0   c4p2emu  base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b0.6   c4p4     base seq                    draft seq                     
+trap       b0.8   c4p4     base seq                    draft seq                     
+trap       b1.0   c4p4     base seq                    draft seq                     
+trap       b1.3   c4p4     base seq                    draft seq                     
+trap       b1.6   c4p4     base seq                    draft seq                     
+trap       b1.9   c4p4     base seq                    draft seq                     
+trap       b2.2   c4p4     base seq                    draft seq                     
+trap       b2.5   c4p4     base w2[dddddd]             draft seq                    CHANGED isolated [46.0, 34.0] share 0.75 cutoff 0.50 proposal/isolated 0.68 serial=True proposal mem max 1.36 sel d
+trap       b2.8   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [46.0] share 0.49 cutoff 0.50
+trap       b3.1   c4p4     base w2[dddddd]             draft w2[dddddd]              isolated [] share 0.00 cutoff 0.50
+trap       b3.4   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b3.7   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b4.0   c4p4     base w3[dddddd]             draft w3[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b4.5   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b5.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b6.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       b8.0   c4p4     base w4[dddddd]             draft w4[dddddd]              isolated [] share 0.00 cutoff 0.25
+trap       w1     c4p4     base seq                    draft seq                     
+trap       w2     c4p4     base w2[dddddd]             draft w2[dddddd]              
+trap       w3     c4p4     base w3[dddddd]             draft w3[dddddd]              
+trap       w4     c4p4     base w3[dddddd]             draft w3[dddddd]              
+trap-tail  b0.6   c4p2emu  base seq                    draft seq                     
+trap-tail  b0.8   c4p2emu  base seq                    draft seq                     
+trap-tail  b1.0   c4p2emu  base seq                    draft seq                     
+trap-tail  b1.3   c4p2emu  base seq                    draft seq                     
+trap-tail  b1.6   c4p2emu  base seq                    draft seq                     
+trap-tail  b1.9   c4p2emu  base seq                    draft seq                     
+trap-tail  b2.2   c4p2emu  base w2[dddd]D              draft w2[dddd]D               isolated [46.0] share 0.82 cutoff 0.50
+trap-tail  b2.5   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [46.0] share 0.82 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.34 sel d
+trap-tail  b2.8   c4p2emu  base w2[dddd]               draft seq                    CHANGED isolated [46.0] share 0.82 cutoff 0.50 proposal/isolated 0.62 serial=True proposal mem max 1.34 sel d
+trap-tail  b3.1   c4p2emu  base w2[dddd]               draft w2[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b3.4   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b3.7   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b4.0   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b4.5   c4p2emu  base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b5.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b6.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b8.0   c4p2emu  base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.50
+trap-tail  b0.6   c4p4     base seq                    draft seq                     
+trap-tail  b0.8   c4p4     base seq                    draft seq                     
+trap-tail  b1.0   c4p4     base seq                    draft seq                     
+trap-tail  b1.3   c4p4     base seq                    draft seq                     
+trap-tail  b1.6   c4p4     base seq                    draft seq                     
+trap-tail  b1.9   c4p4     base seq                    draft seq                     
+trap-tail  b2.2   c4p4     base seq                    draft seq                     
+trap-tail  b2.5   c4p4     base seq                    draft seq                     
+trap-tail  b2.8   c4p4     base seq                    draft seq                     
+trap-tail  b3.1   c4p4     base seq                    draft seq                     
+trap-tail  b3.4   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b3.7   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b4.0   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b4.5   c4p4     base w3[dddd]               draft w3[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b5.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b6.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  b8.0   c4p4     base w4[dddd]               draft w4[dddd]                isolated [] share 0.00 cutoff 0.25
+trap-tail  w1     c4p4     base seq                    draft seq                     
+trap-tail  w2     c4p4     base w2[dddd]               draft w2[dddd]                
+trap-tail  w3     c4p4     base w3[dddd]               draft w3[dddd]                
+trap-tail  w4     c4p4     base w3[dddd]               draft w3[dddd]                
+traplong   b0.6   c4p2emu  base seq                    draft seq                     
+traplong   b0.8   c4p2emu  base seq                    draft seq                     
+traplong   b1.0   c4p2emu  base seq                    draft seq                     
+traplong   b1.3   c4p2emu  base seq                    draft seq                     
+traplong   b1.6   c4p2emu  base seq                    draft seq                     
+traplong   b1.9   c4p2emu  base seq                    draft seq                     
+traplong   b2.2   c4p2emu  base w2[ddddddddddddddd]D   draft w2[ddddddddddddddd]D    isolated [46.0, 34.0, 32.0, 30.0, 28.0, 26.0, 24.0] share 0.78 cutoff 0.50
+traplong   b2.5   c4p2emu  base w2[ddddddddddddddd]    draft w2[ddddddddddddddd]     isolated [46.0] share 0.23 cutoff 0.50
+traplong   b2.8   c4p2emu  base w2[ddddddddddddddd]    draft w2[ddddddddddddddd]     isolated [46.0] share 0.23 cutoff 0.50
+traplong   b3.1   c4p2emu  base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [46.0] share 0.23 cutoff 0.50
+traplong   b3.4   c4p2emu  base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b3.7   c4p2emu  base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b4.0   c4p2emu  base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b4.5   c4p2emu  base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b5.0   c4p2emu  base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b6.0   c4p2emu  base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b8.0   c4p2emu  base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.50
+traplong   b0.6   c4p4     base seq                    draft seq                     
+traplong   b0.8   c4p4     base seq                    draft seq                     
+traplong   b1.0   c4p4     base seq                    draft seq                     
+traplong   b1.3   c4p4     base seq                    draft seq                     
+traplong   b1.6   c4p4     base seq                    draft seq                     
+traplong   b1.9   c4p4     base seq                    draft seq                     
+traplong   b2.2   c4p4     base seq                    draft seq                     
+traplong   b2.5   c4p4     base w2[ddddddddddddddd]    draft seq                    CHANGED isolated [46.0, 34.0, 32.0, 30.0] share 0.56 cutoff 0.50 proposal/isolated 0.93 serial=True proposal mem max 1.36 sel d
+traplong   b2.8   c4p4     base w2[ddddddddddddddd]    draft w2[ddddddddddddddd]     isolated [46.0] share 0.23 cutoff 0.50
+traplong   b3.1   c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [46.0] share 0.23 cutoff 0.25
+traplong   b3.4   c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b3.7   c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b4.0   c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b4.5   c4p4     base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b5.0   c4p4     base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b6.0   c4p4     base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   b8.0   c4p4     base w4[ddddddddddddddd]    draft w4[ddddddddddddddd]     isolated [] share 0.00 cutoff 0.25
+traplong   w1     c4p4     base seq                    draft seq                     
+traplong   w2     c4p4     base w2[ddddddddddddddd]    draft w2[ddddddddddddddd]     
+traplong   w3     c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     
+traplong   w4     c4p4     base w3[ddddddddddddddd]    draft w3[ddddddddddddddd]     

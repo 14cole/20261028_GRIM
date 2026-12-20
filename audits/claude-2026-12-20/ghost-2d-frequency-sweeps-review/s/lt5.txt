@@ -1,0 +1,20 @@
+all base gap.ref gap method=ref
+all base gap.ref4.base.1 gap method=ref threads=4
+all base gap.pool.base.1 gap
+all p79 gap.auto.p79.1 gap
+all base gap.seq4.base.1 gap workers=1
+all base mag.ref mag method=ref
+all base mag.ref4.base.1 mag method=ref threads=4
+all base mag.pool.base.1 mag
+all p79 mag.auto.p79.1 mag
+all base mag.seq4.base.1 mag workers=1
+all base sheet.ref sheet method=ref
+all base sheet.ref4.base.1 sheet method=ref threads=4
+all base sheet.pool.base.1 sheet
+all p79 sheet.auto.p79.1 sheet
+all base sheet.seq4.base.1 sheet workers=1
+all base tilt.ref tilt method=ref
+all base tilt.ref4.base.1 tilt method=ref threads=4
+all base tilt.pool.base.1 tilt
+all p79 tilt.auto.p79.1 tilt
+all base tilt.seq4.base.1 tilt workers=1

@@ -1,0 +1,89 @@
+all base pair-tail.ref pair-tail method=ref
+all base pair-tail.c4p4.base.1 pair-tail
+all p79 pair-tail.c4p4.p79.1 pair-tail
+all p79 pair-tail.c4p4.p79.2 pair-tail
+all base pair-tail.c4p4.base.2 pair-tail
+all base trap-tail.ref trap-tail method=ref
+all base trap-tail.c4p4.base.1 trap-tail
+all p79 trap-tail.c4p4.p79.1 trap-tail
+all p79 trap-tail.c4p4.p79.2 trap-tail
+all base trap-tail.c4p4.base.2 trap-tail
+all base blob-tail.ref blob-tail method=ref
+all base blob-tail.c4p4.base.1 blob-tail
+all p79 blob-tail.c4p4.p79.1 blob-tail
+all p79 blob-tail.c4p4.p79.2 blob-tail
+all base blob-tail.c4p4.base.2 blob-tail
+all base foil-tail.ref foil-tail method=ref
+all base foil-tail.c4p4.base.1 foil-tail
+all p79 foil-tail.c4p4.p79.1 foil-tail
+all p79 foil-tail.c4p4.p79.2 foil-tail
+all base foil-tail.c4p4.base.2 foil-tail
+all base control.ref control method=ref
+all base control.c4p4.base.1 control
+all p79 control.c4p4.p79.1 control
+all p79 control.c4p4.p79.2 control
+all base control.c4p4.base.2 control
+all base pair.ref pair method=ref
+all base pair.c4p4.base.1 pair
+all p79 pair.c4p4.p79.1 pair
+all p79 pair.c4p4.p79.2 pair
+all base pair.c4p4.base.2 pair
+all base trap.ref trap method=ref
+all base trap.c4p4.base.1 trap
+all p79 trap.c4p4.p79.1 trap
+all p79 trap.c4p4.p79.2 trap
+all base trap.c4p4.base.2 trap
+all base blob.ref blob method=ref
+all base blob.c4p4.base.1 blob
+all p79 blob.c4p4.p79.1 blob
+all p79 blob.c4p4.p79.2 blob
+all base blob.c4p4.base.2 blob
+all base foil.ref foil method=ref
+all base foil.c4p4.base.1 foil
+all p79 foil.c4p4.p79.1 foil
+all p79 foil.c4p4.p79.2 foil
+all base foil.c4p4.base.2 foil
+all p79 pair-tail.c4p2emu.p79.1 pair-tail phys=2
+all base pair-tail.c4p2emu.base.1 pair-tail phys=2
+all base pair-tail.c4p2emu.base.2 pair-tail phys=2
+all p79 pair-tail.c4p2emu.p79.2 pair-tail phys=2
+all p79 trap-tail.c4p2emu.p79.1 trap-tail phys=2
+all base trap-tail.c4p2emu.base.1 trap-tail phys=2
+all base trap-tail.c4p2emu.base.2 trap-tail phys=2
+all p79 trap-tail.c4p2emu.p79.2 trap-tail phys=2
+all p79 blob-tail.c4p2emu.p79.1 blob-tail phys=2
+all base blob-tail.c4p2emu.base.1 blob-tail phys=2
+all base blob-tail.c4p2emu.base.2 blob-tail phys=2
+all p79 blob-tail.c4p2emu.p79.2 blob-tail phys=2
+all p79 foil-tail.c4p2emu.p79.1 foil-tail phys=2
+all base foil-tail.c4p2emu.base.1 foil-tail phys=2
+all base foil-tail.c4p2emu.base.2 foil-tail phys=2
+all p79 foil-tail.c4p2emu.p79.2 foil-tail phys=2
+0-2 base pair-tail.c3p3.base.1 pair-tail
+0-2 p79 pair-tail.c3p3.p79.1 pair-tail
+0-2 p79 pair-tail.c3p3.p79.2 pair-tail
+0-2 base pair-tail.c3p3.base.2 pair-tail
+0-2 base trap-tail.c3p3.base.1 trap-tail
+0-2 p79 trap-tail.c3p3.p79.1 trap-tail
+0-2 p79 trap-tail.c3p3.p79.2 trap-tail
+0-2 base trap-tail.c3p3.base.2 trap-tail
+0-2 base blob-tail.c3p3.base.1 blob-tail
+0-2 p79 blob-tail.c3p3.p79.1 blob-tail
+0-2 p79 blob-tail.c3p3.p79.2 blob-tail
+0-2 base blob-tail.c3p3.base.2 blob-tail
+0-2 base foil-tail.c3p3.base.1 foil-tail
+0-2 p79 foil-tail.c3p3.p79.1 foil-tail
+0-2 p79 foil-tail.c3p3.p79.2 foil-tail
+0-2 base foil-tail.c3p3.base.2 foil-tail
+0-2 base pair.c3p3.base.1 pair
+0-2 p79 pair.c3p3.p79.1 pair
+0-2 base trap.c3p3.base.1 trap
+0-2 p79 trap.c3p3.p79.1 trap
+0-2 base blob.c3p3.base.1 blob
+0-2 p79 blob.c3p3.p79.1 blob
+0-2 base foil.c3p3.base.1 foil
+0-2 p79 foil.c3p3.p79.1 foil
+0-1 base foil-tail.c2p2.base.1 foil-tail
+0-1 p79 foil-tail.c2p2.p79.1 foil-tail
+0-1 p79 foil-tail.c2p2.p79.2 foil-tail
+0-1 base foil-tail.c2p2.base.2 foil-tail

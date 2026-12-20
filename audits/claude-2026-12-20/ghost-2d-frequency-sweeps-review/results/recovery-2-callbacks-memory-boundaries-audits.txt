@@ -1,0 +1,197 @@
+--- callbacks
+cb-BackendNumericalError-1-p78 result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-BackendNumericalError-200-base result visits  10 local 0 cb 400 | result f6897c86 gate True units ddddd local-retry None
+cb-BackendNumericalError-200-p78 result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-BackendNumericalError-405-p78 raised visits  10 local 1 cb 405 RuntimeError chain=['RuntimeError', 'BackendNumericalError'] msg='Frequency progress callback failed.'
+cb-KeyboardInterrupt-1-p78   raised visits   1 local 1 cb   1 KeyboardInterrupt chain=['KeyboardInterrupt'] msg='synthetic callback failure'
+cb-KeyboardInterrupt-200-p78 raised visits   5 local 1 cb 200 KeyboardInterrupt chain=['KeyboardInterrupt'] msg='synthetic callback failure'
+cb-KeyboardInterrupt-405-p78 raised visits  10 local 1 cb 405 KeyboardInterrupt chain=['KeyboardInterrupt'] msg='synthetic callback failure'
+cb-LinAlgError-1-p78         result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-LinAlgError-200-base      result visits  10 local 0 cb 400 | result f6897c86 gate True units ddddd local-retry None
+cb-LinAlgError-200-p78       result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-LinAlgError-405-p78       raised visits  10 local 1 cb 405 RuntimeError chain=['RuntimeError', 'LinAlgError'] msg='Frequency progress callback failed.'
+cb-MemoryError-1-p78         result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-MemoryError-200-base      result visits  10 local 0 cb 400 | result f6897c86 gate True units ddddd local-retry None
+cb-MemoryError-200-p78       result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-MemoryError-405-p78       raised visits  10 local 1 cb 405 RuntimeError chain=['RuntimeError', 'MemoryError'] msg='Frequency progress callback failed.'
+cb-OSError-1-p78             result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-OSError-200-p78           result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-OSError-405-p78           raised visits  10 local 1 cb 405 OSError chain=['OSError'] msg='synthetic callback failure'
+cb-RuntimeError-1-p78        result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-RuntimeError-200-p78      result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-RuntimeError-405-p78      raised visits  10 local 1 cb 405 RuntimeError chain=['RuntimeError'] msg='synthetic callback failure'
+cb-ValueError-1-p78          result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-ValueError-200-base       result visits  10 local 0 cb 400 | result f6897c86 gate True units ddddd local-retry None
+cb-ValueError-200-p78        result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cb-ValueError-405-p78        raised visits  10 local 1 cb 405 ValueError chain=['ValueError'] msg='synthetic callback failure'
+cb-count-base                result visits  10 local 0 cb 400 | result f6897c86 gate True units ddddd local-retry None
+cb-count-p78                 result visits  10 local 1 cb 405 | result f6897c86 gate True units ddddd local-retry []
+cbabort-1-p78                raised visits   1 local 1 cb   1 InterruptedError chain=['InterruptedError'] msg='Solve canceled by user.'
+cbabort-200-base             raised visits   6 local 0 cb 200 InterruptedError chain=['InterruptedError'] msg='Solve canceled by user.'
+cbabort-200-p78              raised visits   6 local 1 cb 202 InterruptedError chain=['InterruptedError'] msg='Solve canceled by user.'
+cbabort-405-p78              raised visits  10 local 1 cb 405 InterruptedError chain=['InterruptedError'] msg='Solve canceled by user.'
+cbf-BackendNumericalError-243-p78 raised visits   6 local 1 cb 243 RuntimeError chain=['RuntimeError', 'BackendNumericalError'] msg='Frequency progress callback failed.'
+cbf-KeyboardInterrupt-243-p78 raised visits   6 local 1 cb 243 KeyboardInterrupt chain=['KeyboardInterrupt'] msg='synthetic callback failure'
+cbf-LinAlgError-243-p78      raised visits   6 local 1 cb 243 RuntimeError chain=['RuntimeError', 'LinAlgError'] msg='Frequency progress callback failed.'
+cbf-LinAlgError-81-p78       raised visits   2 local 1 cb  81 RuntimeError chain=['RuntimeError', 'LinAlgError'] msg='Frequency progress callback failed.'
+cbf-MemoryError-243-p78      raised visits   6 local 1 cb 243 RuntimeError chain=['RuntimeError', 'MemoryError'] msg='Frequency progress callback failed.'
+cbf-OSError-243-p78          raised visits   6 local 1 cb 243 OSError chain=['OSError'] msg='synthetic callback failure'
+cbf-ValueError-243-p78       raised visits   6 local 1 cb 243 ValueError chain=['ValueError'] msg='synthetic callback failure'
+cbf-exh-LinAlgError-324-p78  raised visits  12 local 1 cb 483 IncompleteSweepError partial=yes chain=['IncompleteSweepError'] msg='Incomplete sweep. Numerical recovery failed at 0.8 GHz. synthetic failure after the channe' | partial 66050e83 gate False units dddd local-retry []
+--- combined tree (65cfab47 + diff of 8c343ea7)
+bd-cert-both                 result visits  12 local 0 cb   0 | result 3dace9b6 gate True units ddd local-retry None
+bd-single-both               result visits   2 local 0 cb   0 | result d95c76ea gate True units  local-retry None
+clean-g-both                 result visits  10 local 1 cb   0 | result f6897c86 gate True units ddddd local-retry []
+exh-mid-both                 raised visits  12 local 1 cb   0 IncompleteSweepError partial=yes chain=['IncompleteSweepError'] msg='Incomplete sweep. Numerical recovery failed at 1.3 GHz. synthetic failure after the channe' | partial f35e00b2 gate False units dddd local-retry []
+inj-mid-both                 result visits  12 local 1 cb   0 | result 6d4d7164 gate True units ddhdd local-retry [1.3]
+int-fail-both                raised visits  10 local 1 cb   0 OperatorIntegrityError chain=['OperatorIntegrityError', 'OperatorIntegrityError'] msg='synthetic failure after the channel solve'
+--- memory and whole-request validation
+mem-0.1-base                 raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.10 GiB solve budget (dense 0.48 GiB, compressed 0.20 GiB)'
+mem-0.1-p78                  raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.10 GiB solve budget (dense 0.48 GiB, compressed 0.20 GiB)'
+mem-0.2-base                 result visits  10 local 0 cb   0 | result ec99635a gate True units hhhhh local-retry None
+mem-0.2-p78                  result visits  10 local 1 cb   0 | result 2ca61d8c gate True units hhhhh local-retry []
+mem-0.3-base                 result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+mem-0.3-p78                  result visits  10 local 1 cb   0 | result 336ef5a0 gate True units hhhhh local-retry []
+mem-0.4-base                 result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+mem-0.4-p78                  result visits  10 local 1 cb   0 | result 336ef5a0 gate True units hhhhh local-retry []
+mem-0.45-base                result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+mem-0.45-p78                 result visits  10 local 1 cb   0 | result 336ef5a0 gate True units hhhhh local-retry []
+mem-0.5-base                 result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+mem-0.5-p78                  result visits  10 local 1 cb   0 | result 336ef5a0 gate True units hhhhh local-retry []
+mem-0.6-base                 result visits  10 local 0 cb   0 | result f6897c86 gate True units ddddd local-retry None
+mem-0.6-p78                  result visits  10 local 1 cb   0 | result d5ed7d25 gate True units ddddh local-retry []
+mem-inj-0.5-base             result visits  16 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+mem-inj-0.5-p78              result visits  12 local 1 cb   0 | result 1a49a326 gate True units ddhdd local-retry [1.3]
+range-last-base              raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+range-last-p78               raised visits   8 local 1 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+ret-0.03-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.03 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.03-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.03 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.05-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.05 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.05-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.05 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.08-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.08 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.08-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.08 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.12-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.12 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.12-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.12 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.2-base                 raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.20 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.2-p78                  raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.20 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.22-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.22 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.22-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.22 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.25-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.25 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.25-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.25 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.28-base                raised visits   0 local 0 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.28 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.28-p78                 raised visits   0 local 1 cb   0 MemoryError chain=['MemoryError', 'MemoryError', 'MemoryError'] msg='No compatible backend fits the 0.28 GiB solve budget (dense 0.30 GiB, compressed 0.30 GiB)'
+ret-0.31-base                result visits  80 local 0 cb   0 | result 36ad21b7 gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.31-p78                 raised visits  17 local 1 cb   0 MemoryError chain=['MemoryError'] msg='Compressed operator exceeded its retained-storage cap: 1098084 bytes required, 750037 byte'
+ret-0.34-base                result visits  80 local 0 cb   0 | result 36ad21b7 gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.34-p78                 raised visits  73 local 1 cb   0 MemoryError chain=['MemoryError'] msg='Compressed operator exceeded its retained-storage cap: 1081380 bytes required, 559924 byte'
+ret-0.37-base                result visits  80 local 0 cb   0 | result 36ad21b7 gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.37-p78                 result visits  80 local 1 cb   0 | result 36ad21b7 gate True units dddddddddddddddddddddddddddddddddddddddd local-retry []
+ret-0.4-base                 result visits  80 local 0 cb   0 | result 8256b15a gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.4-p78                  result visits  80 local 1 cb   0 | result e1816ae9 gate True units ddddddddddddddddddddccccdddddddddddddddd local-retry []
+ret-0.45-base                result visits  80 local 0 cb   0 | result 8256b15a gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.45-p78                 result visits  80 local 1 cb   0 | result 8256b15a gate True units dddddddddddddddddddddddddddddddddddddddd local-retry []
+ret-0.5-base                 result visits  80 local 0 cb   0 | result 8256b15a gate True units dddddddddddddddddddddddddddddddddddddddd local-retry None
+ret-0.5-p78                  result visits  80 local 1 cb   0 | result 8256b15a gate True units dddddddddddddddddddddddddddddddddddddddd local-retry []
+wide-0.25-base               raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.25-p78                raised visits   4 local 1 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.35-base               raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.35-p78                raised visits   4 local 1 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.5-base                raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.5-p78                 raised visits   4 local 1 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.8-base                raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide-0.8-p78                 raised visits   4 local 1 cb   0 ValueError chain=['ValueError'] msg='Material-table sample frequency 2.6000000000000001 GHz is outside the characterized range '
+wide2-0.25-base              result visits   6 local 0 cb   0 | result db6ad671 gate True units hhh local-retry None
+wide2-0.25-p78               result visits   6 local 1 cb   0 | result db6ad671 gate True units hhh local-retry []
+wide2-0.35-base              result visits   6 local 0 cb   0 | result db6ad671 gate True units hhh local-retry None
+wide2-0.35-p78               result visits   6 local 1 cb   0 | result db6ad671 gate True units hhh local-retry []
+wide2-0.6-base               result visits   6 local 0 cb   0 | result a659cd6e gate True units ddd local-retry None
+wide2-0.6-p78                result visits   6 local 1 cb   0 | result a659cd6e gate True units ddd local-retry []
+wide2-1.0-base               result visits   6 local 0 cb   0 | result a659cd6e gate True units ddd local-retry None
+wide2-1.0-p78                result visits   6 local 1 cb   0 | result a659cd6e gate True units ddd local-retry []
+--- boundaries (identical = bit-identical fields base vs draft)
+bd-bist-inj-p78              raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Hierarchical and compressed runs require monostatic scattering and double precision.'
+bd-bist-inj-base             raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Hierarchical and compressed runs require monostatic scattering and double precision.'
+     identical: None  same visits: True  same exception: True
+bd-bist-p78                  raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Hierarchical and compressed runs require monostatic scattering and double precision.'
+bd-bist-base                 raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Hierarchical and compressed runs require monostatic scattering and double precision.'
+     identical: None  same visits: True  same exception: True
+bd-bista-p78                 raised visits   0 local 0 cb   0 ValueError chain=['ValueError'] msg='Hierarchical and compressed runs require monostatic scattering and double precision.'
+bd-bistd-p78                 result visits   0 local 0 cb   0 | result bccdc6ef gate True units ddddd local-retry None
+bd-bistd-base                result visits   0 local 0 cb   0 | result bccdc6ef gate True units ddddd local-retry None
+     identical: True  same visits: True  same exception: True
+bd-cert-inj-p78              result visits  18 local 0 cb   0 | result 12261327 gate True units hhh local-retry None
+bd-cert-inj-base             result visits  18 local 0 cb   0 | result 12261327 gate True units hhh local-retry None
+     identical: True  same visits: True  same exception: True
+bd-cert-p78                  result visits  12 local 0 cb   0 | result 3dace9b6 gate True units ddd local-retry None
+bd-cert-base                 result visits  12 local 0 cb   0 | result 3dace9b6 gate True units ddd local-retry None
+     identical: True  same visits: True  same exception: True
+bd-comp-inj-p78              raised visits   6 local 0 cb   0 LinAlgError chain=['LinAlgError'] msg='synthetic failure after the channel solve Dense override for this mesh at angle batch size'
+bd-comp-inj-base             raised visits   6 local 0 cb   0 LinAlgError chain=['LinAlgError'] msg='synthetic failure after the channel solve Dense override for this mesh at angle batch size'
+     identical: None  same visits: True  same exception: True
+bd-comp-p78                  result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+bd-comp-base                 result visits  10 local 0 cb   0 | result 336ef5a0 gate True units hhhhh local-retry None
+     identical: True  same visits: True  same exception: True
+bd-dense-inj-p78             raised visits   6 local 0 cb   0 LinAlgError chain=['LinAlgError'] msg='synthetic failure after the channel solve'
+bd-dense-inj-base            raised visits   6 local 0 cb   0 LinAlgError chain=['LinAlgError'] msg='synthetic failure after the channel solve'
+     identical: None  same visits: True  same exception: True
+bd-dense-p78                 result visits  10 local 0 cb   0 | result f6897c86 gate True units ddddd local-retry None
+bd-dense-base                result visits  10 local 0 cb   0 | result f6897c86 gate True units ddddd local-retry None
+     identical: True  same visits: True  same exception: True
+bd-single-inj-p78            result visits   4 local 0 cb   0 | result e1788023 gate True units  local-retry None
+bd-single-inj-base           result visits   4 local 0 cb   0 | result e1788023 gate True units  local-retry None
+     identical: True  same visits: True  same exception: True
+bd-single-p78                result visits   2 local 0 cb   0 | result d95c76ea gate True units  local-retry None
+bd-single-base               result visits   2 local 0 cb   0 | result d95c76ea gate True units  local-retry None
+     identical: True  same visits: True  same exception: True
+bd-two-exh-p78               raised visits   6 local 1 cb   0 IncompleteSweepError partial=yes chain=['IncompleteSweepError'] msg='Incomplete sweep. Numerical recovery failed at 1.3 GHz. synthetic failure after the channe' | partial 9f2b555a gate False units d local-retry []
+bd-two-exh-base              raised visits   8 local 0 cb   0 LinAlgError chain=['LinAlgError'] msg='synthetic failure after the channel solve Dense override for this mesh at angle batch size'
+     identical: None  same visits: False  same exception: False
+bd-two-inj-p78               result visits   6 local 1 cb   0 | result 73a0d80b gate True units dh local-retry [1.3]
+bd-two-inj-base              result visits   8 local 0 cb   0 | result 4a3a88ad gate True units hh local-retry None
+     identical: False  same visits: False  same exception: True
+bd-two-p78                   result visits   4 local 1 cb   0 | result 2316494e gate True units dd local-retry []
+bd-two-base                  result visits   4 local 0 cb   0 | result 2316494e gate True units dd local-retry None
+     identical: True  same visits: True  same exception: True
+--- dense audits (all rows; worst over all columns)
+dn-a n [1164, 1166, 1168, 1170] norm check 2.886579864025407e-15 missing [] 0
+   clean-a-p78        dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   dense                         physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-mid-a-p78      compressed physical 4.13e-14 equilibrated 1.24e-13 rowwise 9.26e-12 columns   72 over-limit 0 blocks 2
+   inj-mid-a-p78      dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   field clean-a-p78        VV 0.00e+00 HH 0.00e+00
+   field inj-mid-a-p78      VV 2.17e-12 HH 1.27e-12
+dn-ar n [1172] norm check 2.886579864025407e-15 missing [] 0
+   clean-ar-p78       dense      physical 3.89e-16 equilibrated 9.68e-17 rowwise 5.53e-15 columns  360 over-limit 0 blocks 10
+   dense                         physical 3.89e-16 equilibrated 9.68e-17 rowwise 5.53e-15 columns  360 over-limit 0 blocks 10
+   field clean-ar-p78       VV 0.00e+00 HH 0.00e+00
+dn-g n [1164, 1166, 1168, 1170] norm check 2.886579864025407e-15 missing [] 0
+   clean-g-p78        dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   clean-gF-p78       dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   dense                         physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-first-p78      compressed physical 1.34e-13 equilibrated 2.86e-13 rowwise 2.01e-11 columns   72 over-limit 0 blocks 2
+   inj-first-p78      dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-last-p78       compressed physical 3.58e-14 equilibrated 1.69e-13 rowwise 1.04e-11 columns   72 over-limit 0 blocks 2
+   inj-last-p78       dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-mid-bne-p78    compressed physical 4.13e-14 equilibrated 1.24e-13 rowwise 9.26e-12 columns   72 over-limit 0 blocks 2
+   inj-mid-bne-p78    dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-mid-nat-p78    compressed physical 4.13e-14 equilibrated 1.24e-13 rowwise 9.26e-12 columns   72 over-limit 0 blocks 2
+   inj-mid-nat-p78    dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-mid-p78        compressed physical 4.13e-14 equilibrated 1.24e-13 rowwise 9.26e-12 columns   72 over-limit 0 blocks 2
+   inj-mid-p78        dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   inj-two-p78        compressed physical 1.11e-13 equilibrated 2.86e-13 rowwise 1.52e-11 columns  144 over-limit 0 blocks 4
+   inj-two-p78        dense      physical 4.08e-16 equilibrated 9.71e-17 rowwise 4.40e-15 columns  360 over-limit 0 blocks 10
+   field clean-g-p78        VV 0.00e+00 HH 0.00e+00
+   field clean-gF-p78       VV 0.00e+00 HH 0.00e+00
+   field inj-first-p78      VV 2.51e-12 HH 1.59e-12
+   field inj-mid-p78        VV 2.17e-12 HH 1.27e-12
+   field inj-last-p78       VV 1.80e-12 HH 5.04e-13
+   field inj-mid-nat-p78    VV 2.17e-12 HH 1.27e-12
+   field inj-mid-bne-p78    VV 2.17e-12 HH 1.27e-12
+   field inj-two-p78        VV 2.54e-12 HH 1.32e-12
+dn-r n [1172] norm check 2.886579864025407e-15 missing [] 0
+   clean-r-p78        dense      physical 3.89e-16 equilibrated 9.68e-17 rowwise 5.53e-15 columns  360 over-limit 0 blocks 10
+   dense                         physical 3.89e-16 equilibrated 9.68e-17 rowwise 5.53e-15 columns  360 over-limit 0 blocks 10
+   inj-mid-r-p78      compressed physical 3.62e-14 equilibrated 1.25e-13 rowwise 7.35e-12 columns   72 over-limit 0 blocks 2
+   inj-mid-r-p78      dense      physical 3.89e-16 equilibrated 9.68e-17 rowwise 5.53e-15 columns  360 over-limit 0 blocks 10
+   field clean-r-p78        VV 0.00e+00 HH 0.00e+00
+   field inj-mid-r-p78      VV 2.33e-12 HH 6.52e-13

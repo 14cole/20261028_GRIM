@@ -1,0 +1,69 @@
+base clean-g-base disp=1 size=70 mesh=global
+p78 clean-g-p78 disp=1 size=70 mesh=global save=1
+base clean-a-base disp=1 size=70 mesh=adaptive
+p78 clean-a-p78 disp=1 size=70 mesh=adaptive save=1
+base clean-r-base disp=1 size=70 mesh=global ref=1.3
+p78 clean-r-p78 disp=1 size=70 mesh=global ref=1.3 save=1
+base clean-ar-base disp=1 size=70 mesh=adaptive ref=1.3
+p78 clean-ar-p78 disp=1 size=70 mesh=adaptive ref=1.3 save=1
+base clean-gF-base disp=1 size=70 mesh=global plan=forced
+p78 clean-gF-p78 disp=1 size=70 mesh=global plan=forced save=1
+p78 inj-first-p78 disp=1 size=70 plan=forced fail=1:TM:dense:LinAlgError save=1
+base inj-first-base disp=1 size=70 plan=forced fail=1:TM:dense:LinAlgError
+p78 inj-mid-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError save=1
+base inj-mid-base disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError
+p78 inj-last-p78 disp=1 size=70 plan=forced fail=1.15:TM:dense:LinAlgError save=1
+base inj-last-base disp=1 size=70 plan=forced fail=1.15:TM:dense:LinAlgError
+p78 inj-mid-nat-p78 disp=1 size=70 fail=1.3:TM:dense:LinAlgError save=1
+base inj-mid-nat-base disp=1 size=70 fail=1.3:TM:dense:LinAlgError
+p78 inj-mid-r-p78 disp=1 size=70 plan=forced mesh=global ref=1.3 fail=1.3:TM:dense:LinAlgError save=1
+p78 inj-mid-a-p78 disp=1 size=70 plan=forced mesh=adaptive fail=1.3:TM:dense:LinAlgError save=1
+p78 inj-mid-bne-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:BackendNumericalError save=1
+p78 inj-mid-before-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError:before
+p78 inj-mid-TE-p78 disp=1 size=70 plan=forced fail=1.3:TE:dense:LinAlgError
+p78 inj-two-p78 disp=1 size=70 plan=forced fail=0.8:TM:dense:LinAlgError;0.9:TM:dense:LinAlgError save=1
+p78 inj-mid-mem-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:MemoryError
+base inj-mid-mem-base disp=1 size=70 plan=forced fail=1.3:TM:dense:MemoryError
+p78 exh-first-p78 disp=1 size=70 plan=forced fail=1:TM:*:LinAlgError
+p78 exh-mid-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:LinAlgError
+p78 exh-last-p78 disp=1 size=70 plan=forced fail=1.15:TM:*:LinAlgError
+base exh-mid-base disp=1 size=70 plan=forced fail=1.3:TM:*:LinAlgError
+p78 exh-two-p78 disp=1 size=70 plan=forced fail=0.8:TM:*:LinAlgError;0.9:TM:*:BackendNumericalError
+p78 exh-all-p78 disp=1 size=70 plan=forced fail=1:TM:*:LinAlgError;0.8:TM:*:LinAlgError;1.3:TM:*:LinAlgError;0.9:TM:*:LinAlgError;1.15:TM:*:LinAlgError
+p78 exh-allbutlast-p78 disp=1 size=70 plan=forced fail=1:TM:*:LinAlgError;0.8:TM:*:LinAlgError;1.3:TM:*:LinAlgError;0.9:TM:*:LinAlgError
+p78 exh-mid-nat-p78 disp=1 size=70 fail=1.3:TM:*:LinAlgError
+p78 exh-mid-strict-p78 disp=1 size=70 plan=forced strict=1 fail=1.3:TM:*:LinAlgError
+p78 exh-mid-memthenlin-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:MemoryError;1.3:TM:compressed:LinAlgError
+p78 typ-MemoryError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:MemoryError
+base typ-MemoryError-base disp=1 size=70 plan=forced fail=1.3:TM:*:MemoryError
+p78 typ-OSError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:OSError
+base typ-OSError-base disp=1 size=70 plan=forced fail=1.3:TM:*:OSError
+p78 typ-OperatorIntegrityError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:OperatorIntegrityError
+base typ-OperatorIntegrityError-base disp=1 size=70 plan=forced fail=1.3:TM:*:OperatorIntegrityError
+p78 typ-ValueError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:ValueError
+base typ-ValueError-base disp=1 size=70 plan=forced fail=1.3:TM:*:ValueError
+p78 typ-RuntimeError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:RuntimeError
+base typ-RuntimeError-base disp=1 size=70 plan=forced fail=1.3:TM:*:RuntimeError
+p78 typ-FloatingPointError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:FloatingPointError
+base typ-FloatingPointError-base disp=1 size=70 plan=forced fail=1.3:TM:*:FloatingPointError
+p78 typ-ZeroDivisionError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:ZeroDivisionError
+base typ-ZeroDivisionError-base disp=1 size=70 plan=forced fail=1.3:TM:*:ZeroDivisionError
+p78 typ-KeyboardInterrupt-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:KeyboardInterrupt
+base typ-KeyboardInterrupt-base disp=1 size=70 plan=forced fail=1.3:TM:*:KeyboardInterrupt
+p78 typ-InterruptedError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:InterruptedError
+base typ-InterruptedError-base disp=1 size=70 plan=forced fail=1.3:TM:*:InterruptedError
+p78 typ-TypeError-p78 disp=1 size=70 plan=forced fail=1.3:TM:*:TypeError
+base typ-TypeError-base disp=1 size=70 plan=forced fail=1.3:TM:*:TypeError
+p78 int-once-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError;1.3:TM:compressed:OperatorIntegrityError:once
+p78 int-fail-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError;1.3:TM:compressed:OperatorIntegrityError
+base int-fail-base disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError;1.3:TM:compressed:OperatorIntegrityError
+p78 int-last-p78 disp=1 size=70 plan=forced fail=1.15:TM:dense:LinAlgError;1.15:TM:compressed:OperatorIntegrityError
+p78 int-thenlin-p78 disp=1 size=70 plan=forced fail=1.3:TM:dense:LinAlgError;1.3:TM:compressed:OperatorIntegrityError:once;1.3:TE:compressed:LinAlgError
+p78 abort-first-p78 disp=1 size=70 plan=forced abort=1:TM
+p78 abort-mid-p78 disp=1 size=70 plan=forced abort=1.3:TM
+p78 abort-last-p78 disp=1 size=70 plan=forced abort=1.15:TM
+p78 abort-fail-p78 disp=1 size=70 plan=forced abort=1.3:TM fail=1.3:TM:*:LinAlgError
+p78 abort-lastfail-p78 disp=1 size=70 plan=forced abort=1.15:TM fail=1.15:TM:*:LinAlgError
+p78 abort-afterexh-p78 disp=1 size=70 plan=forced abort=1.15:TM fail=0.8:TM:*:LinAlgError
+p78 cb-count-p78 disp=1 size=70 plan=forced progress=1
+base cb-count-base disp=1 size=70 plan=forced progress=1

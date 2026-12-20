@@ -1,0 +1,29 @@
+# near-cutoff timing (alone on the host), then a few behaviour checks
+# the tables for these runs also need the references pair.ref, trap.ref, blob.ref, foil-tail.ref and pair-tail.ref (json and npy) copied from the lt1 output directory
+all base traplong.ref traplong method=ref
+all base traplong.b25.base.1 traplong budget=2.5
+all p79 traplong.b25.p79.1 traplong budget=2.5
+all p79 traplong.b25.p79.2 traplong budget=2.5
+all base traplong.b25.base.2 traplong budget=2.5
+all base blob.b34.base.1 blob budget=3.4
+all p79 blob.b34.p79.1 blob budget=3.4
+all p79 pair.b22.p79.1 pair budget=2.2
+all base pair.b22.base.1 pair budget=2.2
+all base trap.b25.base.1 trap budget=2.5
+all p79 trap.b25.p79.1 trap budget=2.5
+all base pairlong.ref pairlong method=ref
+all p79 pairlong.b22.p79.1 pairlong budget=2.2
+all base pairlong.b22.base.1 pairlong budget=2.2
+all base foil-tail.b31.base.1 foil-tail budget=3.1
+all p79 foil-tail.b31.p79.1 foil-tail budget=3.1
+all base pair-tail.b005.base.1 pair-tail budget=0.05
+all p79 pair-tail.b005.p79.1 pair-tail budget=0.05
+all base pair-tail.b10.base.1 pair-tail budget=1.0
+all p79 pair-tail.b10.p79.1 pair-tail budget=1.0
+all base pairhi4.ref pairhi4 method=ref
+all base pairhi4.ref4.base.1 pairhi4 method=ref threads=4
+all base pairhi4.pool.base.1 pairhi4
+all p79 pairhi4.auto.p79.1 pairhi4 budget=3.4
+all base pairhi4.b34.base.1 pairhi4 budget=3.4
+all base foilmix.x.base.1 foilmix plan=1
+all p79 foilmix.x.p79.1 foilmix plan=1

@@ -1,0 +1,293 @@
+== blobhi  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['1e-02', '2e-02'], ['9e-03', '1e-02'], ['9e-03', '1e-02']]  HH/VV peak ratio ['1', '1', '0.99']
+   auto.p79.1                 parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 2418 MiB 49.4s
+         5.6 GHz n= 3958 cond 7.8e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00 | HH err 1.5e-15 dB 2.9e-13 deg 1.5e-12 null 1.7e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.1e-13 deg 2.0e-12 null 2.0e-16
+         7.6 GHz n= 5223 cond 8.6e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.3e-13 deg 1.7e-12 null 1.4e-16
+   pool.base.1                parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 2420 MiB 52.0s
+         5.6 GHz n= 3958 cond 7.8e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00 | HH err 1.5e-15 dB 2.9e-13 deg 1.5e-12 null 1.7e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.1e-13 deg 2.0e-12 null 2.0e-16
+         7.6 GHz n= 5223 cond 8.6e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.3e-13 deg 1.7e-12 null 1.4e-16
+   ref4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 4}"] rss 1667 MiB 60.9s
+         5.6 GHz n= 3958 cond 7.8e+02 | VV err 9.8e-16 dB 2.7e-13 deg 1.2e-12 null 2.1e-16 | HH err 1.5e-15 dB 2.5e-13 deg 1.8e-12 null 1.6e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 6.6e-16 dB 4.1e-13 deg 1.5e-12 null 1.3e-16 | HH err 1.5e-15 dB 2.9e-13 deg 2.1e-12 null 1.7e-16
+         7.6 GHz n= 5223 cond 8.6e+02 | VV err 6.7e-16 dB 1.8e-13 deg 1.1e-12 null 1.5e-16 | HH err 1.1e-15 dB 2.4e-13 deg 2.5e-12 null 1.2e-16
+   seq4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 1672 MiB 60.1s
+         5.6 GHz n= 3958 cond 7.8e+02 | VV err 9.8e-16 dB 2.7e-13 deg 1.2e-12 null 2.1e-16 | HH err 1.5e-15 dB 2.5e-13 deg 1.8e-12 null 1.6e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 6.6e-16 dB 4.1e-13 deg 1.5e-12 null 1.3e-16 | HH err 1.5e-15 dB 2.9e-13 deg 2.1e-12 null 1.7e-16
+         7.6 GHz n= 5223 cond 8.6e+02 | VV err 6.7e-16 dB 1.8e-13 deg 1.1e-12 null 1.5e-16 | HH err 1.1e-15 dB 2.4e-13 deg 2.5e-12 null 1.2e-16
+== pair-tail  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '4e-02'], ['3e-02', '1e-02'], ['1e-02', '3e-03'], ['1e-03', '1e-03']]  HH/VV peak ratio ['0.92', '0.9', '1.1', '1']
+   auto.p79.1                 sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 842 MiB 25.9s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+   autoenv1.p79.1             sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 843 MiB 29.7s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+   pool.base.1                parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 863 MiB 18.8s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-14 dB 1.2e-12 deg 8.0e-12 null 9.7e-15 | HH err 1.2e-14 dB 4.9e-13 deg 9.0e-12 null 5.6e-15
+           8 GHz n= 1082 cond 3.6e+04 | VV err 2.8e-14 dB 1.4e-12 deg 9.3e-12 null 0.0e+00 | HH err 2.9e-14 dB 3.9e-12 deg 4.8e-11 null 1.9e-14
+          11 GHz n= 1468 cond 7.0e+04 | VV err 8.8e-14 dB 3.5e-12 deg 2.4e-11 null 2.6e-14 | HH err 5.2e-14 dB 1.7e-12 deg 1.3e-11 null 0.0e+00
+          32 GHz n= 4192 cond 8.1e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00
+   ref2.base.1                sequential ['cpu'] threads ["{'assembly': 2, 'blas': 2}"] rss 829 MiB 17.5s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-13 dB 7.2e-12 deg 5.9e-11 null 6.1e-14 | HH err 9.9e-14 dB 7.1e-12 deg 9.0e-11 null 8.6e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 4.6e-13 dB 2.0e-11 deg 1.7e-10 null 1.5e-13 | HH err 2.7e-13 dB 5.7e-11 deg 1.5e-10 null 2.1e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.0e-12 dB 1.4e-10 deg 7.1e-10 null 5.9e-13 | HH err 1.3e-12 dB 3.6e-10 deg 2.1e-09 null 5.2e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.3e-11 dB 8.2e-09 deg 5.0e-08 null 1.8e-12 | HH err 2.8e-11 dB 7.8e-08 deg 1.7e-07 null 1.6e-11
+   ref4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 4}"] rss 841 MiB 19.8s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 5.0e-11 deg 1.4e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+   seq1.base.1                sequential ['cpu'] threads ["{'assembly': 1, 'blas': 1}"] rss 737 MiB 21.6s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-14 dB 1.2e-12 deg 8.0e-12 null 9.7e-15 | HH err 1.2e-14 dB 4.9e-13 deg 9.0e-12 null 5.6e-15
+           8 GHz n= 1082 cond 3.6e+04 | VV err 2.8e-14 dB 1.4e-12 deg 9.3e-12 null 0.0e+00 | HH err 2.9e-14 dB 3.9e-12 deg 4.8e-11 null 1.9e-14
+          11 GHz n= 1468 cond 7.0e+04 | VV err 8.8e-14 dB 3.5e-12 deg 2.4e-11 null 2.6e-14 | HH err 5.2e-14 dB 1.7e-12 deg 1.3e-11 null 0.0e+00
+          32 GHz n= 4192 cond 8.1e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00
+   seq2.base.1                sequential ['cpu'] threads ["{'assembly': 2, 'blas': 2}"] rss 832 MiB 15.7s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-13 dB 7.7e-12 deg 5.9e-11 null 6.1e-14 | HH err 9.9e-14 dB 7.1e-12 deg 9.0e-11 null 8.6e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 4.6e-13 dB 2.0e-11 deg 1.7e-10 null 1.5e-13 | HH err 2.7e-13 dB 5.8e-11 deg 1.5e-10 null 2.1e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.0e-12 dB 1.4e-10 deg 7.1e-10 null 5.9e-13 | HH err 1.3e-12 dB 3.6e-10 deg 2.1e-09 null 5.2e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.3e-11 dB 8.2e-09 deg 5.0e-08 null 1.8e-12 | HH err 2.8e-11 dB 7.8e-08 deg 1.7e-07 null 1.6e-11
+   seq4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 852 MiB 27.8s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+   seq4env1.base.1            sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 850 MiB 25.0s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+== traphi  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-03', '5e-04'], ['2e-04', '7e-04'], ['7e-04', '7e-04'], ['7e-04', '1e-03']]  HH/VV peak ratio ['1', '1', '1', '1']
+   auto.p79.1                 parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 2714 MiB 54.3s
+          40 GHz n= 3834 cond 1.3e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.2e-15 null 0.0e+00
+          46 GHz n= 4404 cond 1.5e+03 | VV err 0.0e+00 dB 9.6e-16 deg 3.8e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00
+          52 GHz n= 4978 cond 1.5e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00
+          60 GHz n= 5742 cond 1.6e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.1e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 3.5e-15 null 0.0e+00
+   pool.base.1                parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 2803 MiB 57.9s
+          40 GHz n= 3834 cond 1.3e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.2e-15 null 0.0e+00
+          46 GHz n= 4404 cond 1.5e+03 | VV err 0.0e+00 dB 9.6e-16 deg 3.8e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00
+          52 GHz n= 4978 cond 1.5e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00
+          60 GHz n= 5742 cond 1.6e+03 | VV err 0.0e+00 dB 9.6e-16 deg 4.1e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 3.5e-15 null 0.0e+00
+   ref4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 4}"] rss 1402 MiB 72.0s
+          40 GHz n= 3834 cond 1.3e+03 | VV err 2.3e-15 dB 8.5e-13 deg 5.9e-12 null 3.1e-16 | HH err 1.9e-15 dB 5.5e-12 deg 1.6e-11 null 3.7e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 4.3e-15 dB 1.8e-12 deg 1.3e-10 null 4.1e-16 | HH err 3.2e-15 dB 7.3e-13 deg 2.8e-11 null 4.6e-16
+          52 GHz n= 4978 cond 1.5e+03 | VV err 2.1e-15 dB 2.7e-12 deg 2.6e-11 null 5.8e-16 | HH err 2.7e-15 dB 3.6e-12 deg 1.1e-11 null 3.7e-16
+          60 GHz n= 5742 cond 1.6e+03 | VV err 2.2e-15 dB 1.9e-12 deg 1.8e-11 null 3.4e-16 | HH err 3.5e-15 dB 1.8e-12 deg 6.0e-12 null 4.2e-16
+   seq4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 1416 MiB 71.4s
+          40 GHz n= 3834 cond 1.3e+03 | VV err 2.3e-15 dB 8.5e-13 deg 5.9e-12 null 3.1e-16 | HH err 1.9e-15 dB 5.5e-12 deg 1.6e-11 null 3.7e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 4.3e-15 dB 1.8e-12 deg 1.3e-10 null 4.1e-16 | HH err 3.2e-15 dB 7.3e-13 deg 2.8e-11 null 4.6e-16
+          52 GHz n= 4978 cond 1.5e+03 | VV err 2.1e-15 dB 2.7e-12 deg 2.6e-11 null 5.8e-16 | HH err 2.7e-15 dB 3.6e-12 deg 1.1e-11 null 3.7e-16
+          60 GHz n= 5742 cond 1.6e+03 | VV err 2.2e-15 dB 1.9e-12 deg 1.8e-11 null 3.4e-16 | HH err 3.5e-15 dB 1.8e-12 deg 6.0e-12 null 4.2e-16
+== blob  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['5e-03', '1e-02'], ['8e-03', '4e-03'], ['1e-02', '1e-02'], ['6e-03', '1e-02'], ['1e-02', '2e-02'], ['9e-03', '1e-02']]  HH/VV peak ratio ['1', '0.98', '1', '1', '0.99', '1']
+   b34.base.1                 parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 1050 MiB 57.6s
+         1.2 GHz n= 1151 cond 2.0e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 3.8e-15 null 0.0e+00
+         1.8 GHz n= 1522 cond 3.4e+02 | VV err 0.0e+00 dB 9.6e-16 deg 3.8e-15 null 0.0e+00 | HH err 1.1e-15 dB 1.7e-13 deg 1.9e-12 null 2.3e-16
+         2.4 GHz n= 1956 cond 4.4e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.6e-15 null 0.0e+00 | HH err 1.2e-15 dB 2.4e-13 deg 1.0e-12 null 1.8e-16
+           3 GHz n= 2359 cond 5.3e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 9.9e-16 dB 2.2e-13 deg 1.5e-12 null 4.9e-16
+         4.6 GHz n= 3358 cond 6.5e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.8e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.1e-13 deg 1.4e-12 null 1.6e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 1.4e-15 dB 3.1e-13 deg 2.0e-12 null 2.0e-16
+   b34.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 1407 MiB 30.9s
+         1.2 GHz n= 1151 cond 2.0e+02 | VV err 5.2e-16 dB 1.7e-13 deg 2.0e-12 null 2.2e-16 | HH err 1.0e-15 dB 1.4e-13 deg 5.9e-13 null 3.0e-16
+         1.8 GHz n= 1522 cond 3.4e+02 | VV err 7.8e-16 dB 2.6e-13 deg 1.2e-12 null 2.6e-16 | HH err 1.1e-15 dB 1.7e-13 deg 1.1e-12 null 2.7e-16
+         2.4 GHz n= 1956 cond 4.4e+02 | VV err 7.2e-16 dB 3.5e-13 deg 2.6e-12 null 2.5e-16 | HH err 1.7e-15 dB 2.4e-13 deg 1.5e-12 null 2.1e-16
+           3 GHz n= 2359 cond 5.3e+02 | VV err 7.1e-16 dB 2.1e-13 deg 1.3e-12 null 2.7e-16 | HH err 1.3e-15 dB 1.8e-13 deg 1.3e-12 null 2.5e-16
+         4.6 GHz n= 3358 cond 6.5e+02 | VV err 9.5e-16 dB 1.9e-13 deg 1.5e-12 null 2.5e-16 | HH err 1.4e-15 dB 2.7e-13 deg 1.2e-12 null 2.6e-16
+         6.6 GHz n= 4622 cond 7.5e+02 | VV err 6.6e-16 dB 4.1e-13 deg 1.5e-12 null 1.3e-16 | HH err 1.5e-15 dB 2.9e-13 deg 2.1e-12 null 1.7e-16
+== foil-tail  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['9e-03', '2e-01'], ['2e-03', '2e-01'], ['4e-03', '6e-02']]  HH/VV peak ratio ['0.87', '0.98', '0.92']
+   b31.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 1471 MiB 47.1s
+         0.7 GHz n= 2170 cond 1.4e+04 | VV err 3.2e-15 dB 1.5e-13 deg 1.2e-12 null 2.9e-16 | HH err 4.5e-13 dB 3.0e-12 deg 1.8e-11 null 6.7e-14
+        1.05 GHz n= 3256 cond 2.1e+04 | VV err 5.7e-15 dB 1.1e-12 deg 1.0e-11 null 8.1e-16 | HH err 2.8e-13 dB 6.3e-12 deg 3.8e-11 null 5.8e-14
+        2.45 GHz n= 7390 cond 3.5e+04 | VV err 4.7e-14 dB 1.6e-12 deg 8.9e-12 null 1.4e-15 | HH err 7.6e-13 dB 4.2e-11 deg 2.6e-10 null 5.2e-14
+   b31.p79.1                  parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 1486 MiB 46.0s
+         0.7 GHz n= 2170 cond 1.4e+04 | VV err 3.2e-15 dB 1.5e-13 deg 1.2e-12 null 2.9e-16 | HH err 4.5e-13 dB 3.0e-12 deg 1.8e-11 null 6.7e-14
+        1.05 GHz n= 3256 cond 2.1e+04 | VV err 5.7e-15 dB 1.1e-12 deg 1.0e-11 null 8.1e-16 | HH err 2.8e-13 dB 6.3e-12 deg 3.8e-11 null 5.8e-14
+        2.45 GHz n= 7390 cond 3.5e+04 | VV err 4.7e-14 dB 1.6e-12 deg 8.9e-12 null 1.4e-15 | HH err 7.6e-13 dB 4.2e-11 deg 2.6e-10 null 5.2e-14
+== pair-tail  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '4e-02'], ['3e-02', '1e-02'], ['1e-02', '3e-03'], ['1e-03', '1e-03']]  HH/VV peak ratio ['0.92', '0.9', '1.1', '1']
+   b10.base.1                 sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 568 MiB 11.3s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.0e-11 dB 5.2e-09 deg 4.5e-08 null 3.0e-12 | HH err 1.7e-11 dB 5.7e-08 deg 2.0e-07 null 8.6e-12
+   b10.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 567 MiB 11.0s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.0e-11 dB 5.2e-09 deg 4.5e-08 null 3.0e-12 | HH err 1.7e-11 dB 5.7e-08 deg 2.0e-07 null 8.6e-12
+== pair  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '4e-02'], ['1e-02', '1e-02'], ['4e-03', '1e-02'], ['4e-03', '4e-03'], ['2e-03', '1e-03'], ['1e-03', '1e-03']]  HH/VV peak ratio ['0.92', '1', '1', '1.1', '0.99', '1']
+   b22.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 834 MiB 25.4s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-13 dB 7.7e-12 deg 5.9e-11 null 6.1e-14 | HH err 9.9e-14 dB 7.1e-12 deg 9.0e-11 null 8.6e-14
+           9 GHz n= 1208 cond 4.9e+04 | VV err 1.2e-12 dB 2.5e-10 deg 2.9e-09 null 6.0e-13 | HH err 6.6e-13 dB 6.4e-11 deg 7.5e-10 null 5.1e-13
+          14 GHz n= 1856 cond 1.2e+05 | VV err 3.8e-12 dB 1.1e-09 deg 9.9e-09 null 3.0e-12 | HH err 1.7e-12 dB 1.2e-10 deg 6.5e-10 null 4.3e-13
+          18 GHz n= 2376 cond 2.1e+05 | VV err 4.2e-12 dB 4.7e-10 deg 2.5e-09 null 7.9e-13 | HH err 2.3e-12 dB 3.8e-10 deg 3.0e-09 null 5.6e-13
+          25 GHz n= 3284 cond 4.5e+05 | VV err 9.9e-12 dB 2.3e-09 deg 1.3e-08 null 7.9e-13 | HH err 8.0e-12 dB 3.1e-09 deg 1.6e-08 null 2.8e-12
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.9e-11 dB 5.2e-09 deg 7.8e-08 null 1.3e-12 | HH err 1.5e-11 dB 5.4e-08 deg 9.7e-08 null 6.8e-12
+   b22.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 843 MiB 22.7s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           9 GHz n= 1208 cond 4.9e+04 | VV err 1.1e-12 dB 3.8e-10 deg 1.3e-09 null 5.8e-13 | HH err 6.1e-13 dB 1.9e-10 deg 5.3e-10 null 3.6e-13
+          14 GHz n= 1856 cond 1.2e+05 | VV err 4.2e-12 dB 6.5e-10 deg 1.2e-08 null 3.0e-12 | HH err 2.5e-12 dB 1.2e-10 deg 9.0e-10 null 4.9e-13
+          18 GHz n= 2376 cond 2.1e+05 | VV err 6.5e-12 dB 9.6e-10 deg 5.1e-09 null 2.0e-12 | HH err 2.0e-12 dB 2.7e-10 deg 2.8e-09 null 5.3e-13
+          25 GHz n= 3284 cond 4.5e+05 | VV err 1.5e-11 dB 4.1e-09 deg 1.4e-08 null 6.7e-13 | HH err 7.3e-12 dB 3.7e-09 deg 1.6e-08 null 2.2e-12
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+== pairhi4  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-03', '3e-03'], ['1e-03', '3e-03'], ['1e-03', '1e-03'], ['1e-03', '1e-03']]  HH/VV peak ratio ['0.99', '1', '1', '1']
+   auto.p79.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 1513 MiB 33.6s
+          28 GHz n= 3672 cond 5.8e+05 | VV err 1.6e-11 dB 4.2e-08 deg 2.2e-08 null 1.3e-11 | HH err 2.4e-11 dB 2.1e-09 deg 1.9e-08 null 1.0e-12
+          30 GHz n= 3934 cond 6.9e+05 | VV err 2.3e-11 dB 2.7e-09 deg 1.4e-08 null 1.8e-12 | HH err 1.1e-11 dB 1.6e-09 deg 1.3e-08 null 1.0e-12
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.3e-11 dB 8.2e-09 deg 5.0e-08 null 1.8e-12 | HH err 2.8e-11 dB 7.8e-08 deg 1.7e-07 null 1.6e-11
+          34 GHz n= 4450 cond 9.4e+05 | VV err 2.4e-11 dB 5.5e-09 deg 3.5e-08 null 2.2e-12 | HH err 2.0e-11 dB 3.2e-09 deg 2.5e-08 null 5.7e-13
+   b34.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 1515 MiB 35.0s
+          28 GHz n= 3672 cond 5.8e+05 | VV err 1.6e-11 dB 4.2e-08 deg 2.2e-08 null 1.3e-11 | HH err 2.4e-11 dB 2.1e-09 deg 1.9e-08 null 1.0e-12
+          30 GHz n= 3934 cond 6.9e+05 | VV err 2.3e-11 dB 2.7e-09 deg 1.4e-08 null 1.8e-12 | HH err 1.1e-11 dB 1.6e-09 deg 1.3e-08 null 1.0e-12
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.3e-11 dB 8.2e-09 deg 5.0e-08 null 1.8e-12 | HH err 2.8e-11 dB 7.8e-08 deg 1.7e-07 null 1.6e-11
+          34 GHz n= 4450 cond 9.4e+05 | VV err 2.4e-11 dB 5.5e-09 deg 3.5e-08 null 2.2e-12 | HH err 2.0e-11 dB 3.2e-09 deg 2.5e-08 null 5.7e-13
+   pool.base.1                parallel   ['cpu'] threads ["{'assembly': 1, 'blas': 'auto'}"] rss 2238 MiB 28.4s
+          28 GHz n= 3672 cond 5.8e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.1e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 3.7e-15 null 0.0e+00
+          30 GHz n= 3934 cond 6.9e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.5e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.4e-15 null 0.0e+00
+          32 GHz n= 4192 cond 8.1e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.7e-15 null 0.0e+00
+          34 GHz n= 4450 cond 9.4e+05 | VV err 0.0e+00 dB 9.6e-16 deg 4.3e-15 null 0.0e+00 | HH err 0.0e+00 dB 9.6e-16 deg 4.1e-15 null 0.0e+00
+   ref4.base.1                sequential ['cpu'] threads ["{'assembly': 4, 'blas': 4}"] rss 911 MiB 26.3s
+          28 GHz n= 3672 cond 5.8e+05 | VV err 2.9e-11 dB 6.7e-09 deg 1.4e-07 null 6.7e-12 | HH err 1.6e-11 dB 1.6e-09 deg 1.3e-08 null 4.8e-13
+          30 GHz n= 3934 cond 6.9e+05 | VV err 2.0e-11 dB 2.3e-09 deg 1.6e-08 null 1.4e-12 | HH err 2.0e-11 dB 1.6e-09 deg 3.8e-08 null 9.2e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+          34 GHz n= 4450 cond 9.4e+05 | VV err 3.2e-11 dB 9.7e-09 deg 9.0e-08 null 3.1e-12 | HH err 1.1e-11 dB 3.3e-09 deg 1.4e-08 null 4.8e-13
+== pairlong  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '4e-02'], ['1e-02', '3e-02'], ['3e-02', '1e-02'], ['1e-02', '1e-02'], ['4e-03', '7e-03'], ['1e-02', '3e-03'], ['1e-02', '7e-03'], ['2e-02', '2e-02'], ['4e-03', '1e-02'], ['5e-03', '4e-03'], ['4e-03', '9e-04'], ['6e-03', '2e-03'], ['4e-03', '4e-03'], ['3e-03', '3e-03'], ['3e-03', '9e-04'], ['5e-03', '3e-03'], ['1e-03', '4e-03'], ['2e-03', '9e-04'], ['3e-03', '2e-03'], ['2e-03', '1e-03'], ['1e-03', '3e-03'], ['1e-03', '1e-03']]  HH/VV peak ratio ['0.92', '0.86', '0.9', '1', '1', '1.1', '1.1', '1', '1', '1', '1.1', '1.1', '1.1', '1', '0.99', '0.96', '0.95', '0.97', '0.98', '0.99', '0.99', '1']
+   b22.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 834 MiB 79.6s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.9e-13 dB 7.7e-12 deg 5.9e-11 null 6.1e-14 | HH err 9.9e-14 dB 7.1e-12 deg 9.0e-11 null 8.6e-14
+           7 GHz n=  946 cond 2.5e+04 | VV err 6.6e-13 dB 3.0e-11 deg 2.1e-10 null 7.4e-14 | HH err 4.3e-13 dB 4.1e-11 deg 1.9e-10 null 3.0e-13
+           8 GHz n= 1082 cond 3.6e+04 | VV err 4.6e-13 dB 2.0e-11 deg 1.7e-10 null 1.5e-13 | HH err 2.7e-13 dB 5.8e-11 deg 1.5e-10 null 2.1e-13
+           9 GHz n= 1208 cond 4.9e+04 | VV err 1.2e-12 dB 2.5e-10 deg 2.9e-09 null 6.0e-13 | HH err 6.6e-13 dB 6.4e-11 deg 7.5e-10 null 5.1e-13
+          10 GHz n= 1336 cond 5.9e+04 | VV err 9.3e-13 dB 2.1e-10 deg 4.6e-09 null 8.6e-13 | HH err 4.0e-13 dB 1.3e-10 deg 1.1e-09 null 2.6e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.0e-12 dB 1.4e-10 deg 7.1e-10 null 5.9e-13 | HH err 1.3e-12 dB 3.6e-10 deg 2.1e-09 null 5.2e-13
+          12 GHz n= 1598 cond 8.1e+04 | VV err 2.1e-12 dB 1.6e-10 deg 1.3e-09 null 8.5e-13 | HH err 1.2e-12 dB 1.0e-10 deg 9.8e-10 null 7.6e-13
+          13 GHz n= 1728 cond 1.1e+05 | VV err 3.6e-12 dB 2.7e-10 deg 2.5e-09 null 1.2e-12 | HH err 2.5e-12 dB 2.1e-10 deg 1.7e-09 null 8.5e-13
+          14 GHz n= 1856 cond 1.2e+05 | VV err 3.8e-12 dB 1.1e-09 deg 9.9e-09 null 3.0e-12 | HH err 1.7e-12 dB 1.2e-10 deg 6.5e-10 null 4.3e-13
+          15 GHz n= 1982 cond 1.5e+05 | VV err 6.4e-12 dB 5.1e-10 deg 4.2e-09 null 1.3e-12 | HH err 3.1e-12 dB 2.2e-10 deg 2.1e-09 null 7.8e-13
+          16 GHz n= 2118 cond 1.5e+05 | VV err 6.5e-12 dB 1.4e-09 deg 1.1e-08 null 2.8e-12 | HH err 2.4e-12 dB 3.4e-10 deg 3.0e-09 null 2.4e-13
+          17 GHz n= 2246 cond 1.9e+05 | VV err 8.3e-12 dB 1.0e-09 deg 7.6e-09 null 1.7e-12 | HH err 4.8e-12 dB 4.9e-10 deg 1.0e-08 null 2.6e-12
+          18 GHz n= 2376 cond 2.1e+05 | VV err 4.2e-12 dB 4.7e-10 deg 2.5e-09 null 7.9e-13 | HH err 2.3e-12 dB 3.8e-10 deg 3.0e-09 null 5.6e-13
+          19 GHz n= 2502 cond 2.4e+05 | VV err 1.1e-11 dB 4.2e-09 deg 5.3e-08 null 4.0e-12 | HH err 5.3e-12 dB 8.9e-10 deg 8.5e-09 null 2.9e-12
+          20 GHz n= 2634 cond 2.8e+05 | VV err 8.8e-12 dB 9.6e-10 deg 4.3e-09 null 1.2e-12 | HH err 5.2e-12 dB 3.7e-09 deg 1.3e-08 null 2.3e-12
+          21 GHz n= 2764 cond 3.0e+05 | VV err 9.1e-12 dB 1.6e-09 deg 2.1e-08 null 3.0e-12 | HH err 4.5e-12 dB 1.2e-09 deg 4.6e-09 null 2.0e-12
+          22 GHz n= 2894 cond 3.3e+05 | VV err 1.8e-11 dB 2.2e-09 deg 6.1e-09 null 2.1e-12 | HH err 9.8e-12 dB 2.9e-09 deg 2.2e-08 null 2.5e-12
+          23 GHz n= 3026 cond 3.7e+05 | VV err 1.2e-11 dB 1.5e-09 deg 6.8e-09 null 5.7e-13 | HH err 4.6e-12 dB 1.2e-09 deg 4.2e-09 null 8.3e-13
+          24 GHz n= 3154 cond 4.1e+05 | VV err 1.8e-11 dB 8.7e-10 deg 8.4e-09 null 3.8e-13 | HH err 1.4e-11 dB 9.1e-10 deg 5.8e-09 null 5.6e-13
+          25 GHz n= 3284 cond 4.5e+05 | VV err 9.9e-12 dB 2.3e-09 deg 1.3e-08 null 7.9e-13 | HH err 8.0e-12 dB 3.1e-09 deg 1.6e-08 null 2.8e-12
+          26 GHz n= 3412 cond 5.0e+05 | VV err 2.2e-11 dB 2.8e-09 deg 1.3e-08 null 1.5e-12 | HH err 1.2e-11 dB 1.1e-09 deg 2.0e-08 null 9.3e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.9e-11 dB 5.2e-09 deg 7.8e-08 null 1.3e-12 | HH err 1.5e-11 dB 5.4e-08 deg 9.7e-08 null 6.8e-12
+   b22.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 851 MiB 68.1s
+           6 GHz n=  818 cond 1.9e+04 | VV err 1.4e-13 dB 1.1e-11 deg 5.2e-11 null 5.2e-14 | HH err 8.1e-14 dB 8.7e-12 deg 7.0e-11 null 8.1e-14
+           7 GHz n=  946 cond 2.5e+04 | VV err 6.9e-13 dB 6.0e-11 deg 1.6e-10 null 1.0e-13 | HH err 3.5e-13 dB 2.9e-11 deg 1.9e-10 null 2.8e-13
+           8 GHz n= 1082 cond 3.6e+04 | VV err 3.6e-13 dB 2.1e-11 deg 2.3e-10 null 1.8e-13 | HH err 2.4e-13 dB 4.8e-11 deg 1.7e-10 null 1.2e-13
+           9 GHz n= 1208 cond 4.9e+04 | VV err 1.1e-12 dB 3.8e-10 deg 1.3e-09 null 5.8e-13 | HH err 6.1e-13 dB 1.9e-10 deg 5.3e-10 null 3.6e-13
+          10 GHz n= 1336 cond 5.9e+04 | VV err 8.2e-13 dB 1.1e-10 deg 4.6e-09 null 5.3e-13 | HH err 3.6e-13 dB 7.5e-11 deg 5.6e-10 null 1.8e-13
+          11 GHz n= 1468 cond 7.0e+04 | VV err 2.7e-12 dB 8.5e-11 deg 1.0e-09 null 5.1e-13 | HH err 1.6e-12 dB 2.8e-10 deg 5.9e-10 null 3.0e-13
+          12 GHz n= 1598 cond 8.1e+04 | VV err 1.9e-12 dB 1.2e-10 deg 1.2e-09 null 1.0e-12 | HH err 1.1e-12 dB 1.5e-10 deg 8.0e-10 null 8.1e-13
+          13 GHz n= 1728 cond 1.1e+05 | VV err 5.0e-12 dB 3.0e-10 deg 4.0e-09 null 1.5e-12 | HH err 2.5e-12 dB 2.4e-10 deg 6.6e-10 null 4.5e-13
+          14 GHz n= 1856 cond 1.2e+05 | VV err 4.2e-12 dB 6.5e-10 deg 1.2e-08 null 3.0e-12 | HH err 2.5e-12 dB 1.2e-10 deg 9.0e-10 null 4.9e-13
+          15 GHz n= 1982 cond 1.5e+05 | VV err 5.7e-12 dB 8.9e-10 deg 3.3e-09 null 1.8e-12 | HH err 2.4e-12 dB 2.3e-10 deg 1.8e-09 null 3.6e-13
+          16 GHz n= 2118 cond 1.5e+05 | VV err 5.8e-12 dB 1.1e-09 deg 1.6e-08 null 3.5e-12 | HH err 3.2e-12 dB 3.1e-10 deg 2.2e-09 null 2.9e-13
+          17 GHz n= 2246 cond 1.9e+05 | VV err 9.0e-12 dB 6.0e-10 deg 4.0e-09 null 1.4e-12 | HH err 2.8e-12 dB 3.3e-10 deg 9.5e-09 null 2.4e-12
+          18 GHz n= 2376 cond 2.1e+05 | VV err 6.5e-12 dB 9.6e-10 deg 5.1e-09 null 2.0e-12 | HH err 2.0e-12 dB 2.7e-10 deg 2.8e-09 null 5.3e-13
+          19 GHz n= 2502 cond 2.4e+05 | VV err 7.0e-12 dB 6.0e-09 deg 1.5e-08 null 3.5e-12 | HH err 6.3e-12 dB 4.0e-10 deg 3.5e-09 null 9.6e-13
+          20 GHz n= 2634 cond 2.8e+05 | VV err 1.0e-11 dB 1.1e-09 deg 7.3e-09 null 1.5e-12 | HH err 5.8e-12 dB 1.8e-09 deg 1.7e-08 null 8.1e-13
+          21 GHz n= 2764 cond 3.0e+05 | VV err 9.8e-12 dB 2.1e-09 deg 1.3e-08 null 2.7e-12 | HH err 3.9e-12 dB 7.7e-10 deg 5.6e-09 null 1.6e-12
+          22 GHz n= 2894 cond 3.3e+05 | VV err 1.4e-11 dB 8.5e-10 deg 8.0e-09 null 1.3e-12 | HH err 8.3e-12 dB 3.7e-09 deg 3.6e-08 null 3.8e-12
+          23 GHz n= 3026 cond 3.7e+05 | VV err 1.3e-11 dB 2.7e-09 deg 1.1e-08 null 1.2e-12 | HH err 4.5e-12 dB 1.3e-09 deg 2.9e-09 null 4.2e-13
+          24 GHz n= 3154 cond 4.1e+05 | VV err 1.9e-11 dB 1.1e-09 deg 5.0e-09 null 9.6e-13 | HH err 1.1e-11 dB 9.5e-10 deg 2.1e-09 null 2.5e-13
+          25 GHz n= 3284 cond 4.5e+05 | VV err 1.5e-11 dB 4.1e-09 deg 1.4e-08 null 6.7e-13 | HH err 7.3e-12 dB 3.7e-09 deg 1.6e-08 null 2.2e-12
+          26 GHz n= 3412 cond 5.0e+05 | VV err 2.2e-11 dB 2.0e-09 deg 1.6e-08 null 1.1e-12 | HH err 8.4e-12 dB 1.6e-09 deg 4.5e-09 null 5.7e-13
+          32 GHz n= 4192 cond 8.1e+05 | VV err 4.2e-11 dB 8.9e-09 deg 3.6e-08 null 3.2e-12 | HH err 2.0e-11 dB 4.1e-08 deg 1.2e-07 null 1.4e-11
+== trap  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '3e-02'], ['8e-03', '1e-02'], ['7e-03', '1e-03'], ['3e-03', '2e-03'], ['8e-04', '2e-03'], ['2e-04', '7e-04']]  HH/VV peak ratio ['0.96', '0.96', '0.95', '0.92', '1', '1']
+   b25.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 942 MiB 25.7s
+           8 GHz n=  784 cond 8.5e+02 | VV err 3.2e-15 dB 1.2e-13 deg 6.4e-13 null 9.4e-16 | HH err 3.3e-15 dB 1.5e-13 deg 8.2e-13 null 7.3e-16
+          11 GHz n= 1068 cond 9.3e+02 | VV err 3.6e-15 dB 1.5e-13 deg 1.4e-12 null 7.4e-16 | HH err 4.8e-15 dB 2.9e-13 deg 2.2e-12 null 6.0e-16
+          16 GHz n= 1546 cond 1.0e+03 | VV err 4.1e-15 dB 7.2e-13 deg 1.1e-12 null 5.9e-16 | HH err 3.9e-15 dB 5.8e-13 deg 8.6e-12 null 8.8e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 1.8e-15 dB 6.4e-13 deg 2.5e-12 null 2.9e-16 | HH err 3.7e-15 dB 7.0e-13 deg 4.7e-12 null 6.0e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 1.7e-15 dB 6.8e-13 deg 8.7e-12 null 3.5e-16 | HH err 3.1e-15 dB 4.0e-13 deg 1.1e-11 null 8.2e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 2.1e-15 dB 6.3e-12 deg 3.7e-11 null 8.5e-16 | HH err 3.0e-15 dB 1.4e-12 deg 2.7e-11 null 7.0e-16
+   b25.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 929 MiB 22.0s
+           8 GHz n=  784 cond 8.5e+02 | VV err 4.3e-15 dB 1.1e-13 deg 6.2e-13 null 6.1e-16 | HH err 3.1e-15 dB 1.8e-13 deg 6.2e-13 null 7.8e-16
+          11 GHz n= 1068 cond 9.3e+02 | VV err 4.6e-15 dB 2.2e-13 deg 1.3e-12 null 5.0e-16 | HH err 6.0e-15 dB 2.1e-13 deg 1.5e-12 null 5.3e-16
+          16 GHz n= 1546 cond 1.0e+03 | VV err 3.4e-15 dB 3.8e-13 deg 1.5e-12 null 7.9e-16 | HH err 4.7e-15 dB 1.6e-12 deg 4.2e-12 null 6.2e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 3.6e-15 dB 5.2e-13 deg 4.9e-12 null 4.3e-16 | HH err 3.9e-15 dB 9.5e-13 deg 6.5e-12 null 7.8e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 3.6e-15 dB 1.1e-12 deg 9.9e-12 null 1.2e-15 | HH err 3.9e-15 dB 7.0e-13 deg 5.4e-12 null 6.8e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 4.3e-15 dB 1.8e-12 deg 1.3e-10 null 4.1e-16 | HH err 3.2e-15 dB 7.3e-13 deg 2.8e-11 null 4.6e-16
+== traplong  reference backends ['cpu']
+   dynamic range of the reference (min/peak) VV, HH per frequency: [['2e-02', '3e-02'], ['8e-03', '1e-02'], ['8e-03', '2e-03'], ['1e-02', '7e-03'], ['7e-03', '1e-03'], ['6e-03', '5e-03'], ['3e-03', '5e-03'], ['1e-03', '3e-03'], ['3e-03', '2e-03'], ['8e-04', '4e-03'], ['2e-03', '7e-04'], ['9e-04', '2e-03'], ['1e-03', '1e-03'], ['8e-04', '2e-03'], ['2e-04', '7e-04']]  HH/VV peak ratio ['0.96', '0.87', '0.99', '1', '0.95', '1.1', '0.92', '1.1', '0.92', '1.1', '0.97', '1', '1', '1', '1']
+   b25.base.1                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 942 MiB 50.4s
+           8 GHz n=  784 cond 8.5e+02 | VV err 3.2e-15 dB 1.2e-13 deg 6.4e-13 null 9.4e-16 | HH err 3.3e-15 dB 1.5e-13 deg 8.2e-13 null 7.3e-16
+          10 GHz n=  974 cond 9.1e+02 | VV err 3.4e-15 dB 8.7e-13 deg 4.6e-12 null 1.1e-15 | HH err 5.7e-15 dB 7.3e-13 deg 3.3e-12 null 1.8e-15
+          12 GHz n= 1162 cond 9.5e+02 | VV err 3.2e-15 dB 1.9e-13 deg 1.2e-12 null 5.4e-16 | HH err 3.4e-15 dB 3.1e-13 deg 1.9e-12 null 7.2e-16
+          14 GHz n= 1354 cond 1.1e+03 | VV err 4.2e-15 dB 1.4e-13 deg 2.5e-12 null 5.8e-16 | HH err 6.1e-15 dB 5.2e-13 deg 2.5e-12 null 6.0e-16
+          16 GHz n= 1546 cond 1.0e+03 | VV err 4.1e-15 dB 7.2e-13 deg 1.1e-12 null 5.9e-16 | HH err 3.9e-15 dB 5.8e-13 deg 8.6e-12 null 8.8e-16
+          18 GHz n= 1734 cond 1.0e+03 | VV err 5.6e-15 dB 3.9e-13 deg 6.3e-12 null 8.0e-16 | HH err 4.3e-15 dB 5.9e-13 deg 5.8e-12 null 1.1e-15
+          20 GHz n= 1928 cond 9.9e+02 | VV err 4.0e-15 dB 1.3e-12 deg 1.1e-11 null 7.4e-16 | HH err 5.2e-15 dB 1.1e-12 deg 2.3e-12 null 2.5e-15
+          22 GHz n= 2118 cond 1.0e+03 | VV err 5.2e-15 dB 4.4e-13 deg 8.2e-12 null 5.3e-16 | HH err 4.9e-15 dB 4.1e-13 deg 5.5e-12 null 7.1e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 1.8e-15 dB 6.4e-13 deg 2.5e-12 null 2.9e-16 | HH err 3.7e-15 dB 7.0e-13 deg 4.7e-12 null 6.0e-16
+          26 GHz n= 2500 cond 1.1e+03 | VV err 2.7e-15 dB 1.0e-12 deg 4.8e-12 null 4.3e-16 | HH err 3.0e-15 dB 3.5e-13 deg 5.4e-12 null 3.9e-16
+          28 GHz n= 2688 cond 1.1e+03 | VV err 2.5e-15 dB 7.9e-13 deg 9.4e-12 null 5.3e-16 | HH err 3.6e-15 dB 2.2e-12 deg 8.3e-12 null 4.2e-16
+          30 GHz n= 2880 cond 1.2e+03 | VV err 2.7e-15 dB 3.3e-12 deg 1.1e-11 null 4.5e-16 | HH err 2.9e-15 dB 1.4e-12 deg 3.7e-12 null 3.6e-16
+          32 GHz n= 3072 cond 1.2e+03 | VV err 2.6e-15 dB 1.2e-12 deg 8.3e-12 null 4.7e-16 | HH err 3.4e-15 dB 7.1e-13 deg 4.1e-12 null 4.8e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 1.7e-15 dB 6.8e-13 deg 8.7e-12 null 3.5e-16 | HH err 3.1e-15 dB 4.0e-13 deg 1.1e-11 null 8.2e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 2.1e-15 dB 6.3e-12 deg 3.7e-11 null 8.5e-16 | HH err 3.0e-15 dB 1.4e-12 deg 2.7e-11 null 7.0e-16
+   b25.base.2                 parallel   ['cpu'] threads ["{'assembly': 2, 'blas': 'auto'}"] rss 942 MiB 52.0s
+           8 GHz n=  784 cond 8.5e+02 | VV err 3.2e-15 dB 1.2e-13 deg 6.4e-13 null 9.4e-16 | HH err 3.3e-15 dB 1.5e-13 deg 8.2e-13 null 7.3e-16
+          10 GHz n=  974 cond 9.1e+02 | VV err 3.4e-15 dB 8.7e-13 deg 4.6e-12 null 1.1e-15 | HH err 5.7e-15 dB 7.3e-13 deg 3.3e-12 null 1.8e-15
+          12 GHz n= 1162 cond 9.5e+02 | VV err 3.2e-15 dB 1.9e-13 deg 1.2e-12 null 5.4e-16 | HH err 3.4e-15 dB 3.1e-13 deg 1.9e-12 null 7.2e-16
+          14 GHz n= 1354 cond 1.1e+03 | VV err 4.2e-15 dB 1.4e-13 deg 2.5e-12 null 5.8e-16 | HH err 6.1e-15 dB 5.2e-13 deg 2.5e-12 null 6.0e-16
+          16 GHz n= 1546 cond 1.0e+03 | VV err 4.1e-15 dB 7.2e-13 deg 1.1e-12 null 5.9e-16 | HH err 3.9e-15 dB 5.8e-13 deg 8.6e-12 null 8.8e-16
+          18 GHz n= 1734 cond 1.0e+03 | VV err 5.6e-15 dB 3.9e-13 deg 6.3e-12 null 8.0e-16 | HH err 4.3e-15 dB 5.9e-13 deg 5.8e-12 null 1.1e-15
+          20 GHz n= 1928 cond 9.9e+02 | VV err 4.0e-15 dB 1.3e-12 deg 1.1e-11 null 7.4e-16 | HH err 5.2e-15 dB 1.1e-12 deg 2.3e-12 null 2.5e-15
+          22 GHz n= 2118 cond 1.0e+03 | VV err 5.2e-15 dB 4.4e-13 deg 8.2e-12 null 5.3e-16 | HH err 4.9e-15 dB 4.1e-13 deg 5.5e-12 null 7.1e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 1.8e-15 dB 6.4e-13 deg 2.5e-12 null 2.9e-16 | HH err 3.7e-15 dB 7.0e-13 deg 4.7e-12 null 6.0e-16
+          26 GHz n= 2500 cond 1.1e+03 | VV err 2.7e-15 dB 1.0e-12 deg 4.8e-12 null 4.3e-16 | HH err 3.0e-15 dB 3.5e-13 deg 5.4e-12 null 3.9e-16
+          28 GHz n= 2688 cond 1.1e+03 | VV err 2.5e-15 dB 7.9e-13 deg 9.4e-12 null 5.3e-16 | HH err 3.6e-15 dB 2.2e-12 deg 8.3e-12 null 4.2e-16
+          30 GHz n= 2880 cond 1.2e+03 | VV err 2.7e-15 dB 3.3e-12 deg 1.1e-11 null 4.5e-16 | HH err 2.9e-15 dB 1.4e-12 deg 3.7e-12 null 3.6e-16
+          32 GHz n= 3072 cond 1.2e+03 | VV err 2.6e-15 dB 1.2e-12 deg 8.3e-12 null 4.7e-16 | HH err 3.4e-15 dB 7.1e-13 deg 4.1e-12 null 4.8e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 1.7e-15 dB 6.8e-13 deg 8.7e-12 null 3.5e-16 | HH err 3.1e-15 dB 4.0e-13 deg 1.1e-11 null 8.2e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 2.1e-15 dB 6.3e-12 deg 3.7e-11 null 8.5e-16 | HH err 3.0e-15 dB 1.4e-12 deg 2.7e-11 null 7.0e-16
+   b25.p79.1                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 931 MiB 49.6s
+           8 GHz n=  784 cond 8.5e+02 | VV err 4.3e-15 dB 1.1e-13 deg 6.2e-13 null 6.1e-16 | HH err 3.1e-15 dB 1.8e-13 deg 6.2e-13 null 7.8e-16
+          10 GHz n=  974 cond 9.1e+02 | VV err 3.3e-15 dB 4.8e-13 deg 2.4e-12 null 6.7e-16 | HH err 4.7e-15 dB 8.2e-13 deg 4.4e-12 null 2.1e-15
+          12 GHz n= 1162 cond 9.5e+02 | VV err 4.3e-15 dB 2.5e-13 deg 1.2e-12 null 5.8e-16 | HH err 3.8e-15 dB 9.9e-13 deg 2.8e-12 null 5.9e-16
+          14 GHz n= 1354 cond 1.1e+03 | VV err 3.8e-15 dB 2.3e-13 deg 2.2e-12 null 6.2e-16 | HH err 6.3e-15 dB 6.0e-13 deg 5.8e-12 null 1.4e-15
+          16 GHz n= 1546 cond 1.0e+03 | VV err 3.4e-15 dB 3.8e-13 deg 1.5e-12 null 7.9e-16 | HH err 4.7e-15 dB 1.6e-12 deg 4.2e-12 null 6.2e-16
+          18 GHz n= 1734 cond 1.0e+03 | VV err 4.5e-15 dB 4.3e-13 deg 6.6e-12 null 7.4e-16 | HH err 6.6e-15 dB 5.6e-13 deg 3.3e-12 null 1.1e-15
+          20 GHz n= 1928 cond 9.9e+02 | VV err 3.5e-15 dB 6.6e-13 deg 4.0e-12 null 7.6e-16 | HH err 5.0e-15 dB 9.8e-13 deg 4.2e-12 null 2.5e-15
+          22 GHz n= 2118 cond 1.0e+03 | VV err 5.1e-15 dB 1.2e-12 deg 5.6e-12 null 6.0e-16 | HH err 3.4e-15 dB 6.9e-13 deg 4.1e-12 null 7.2e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 3.6e-15 dB 5.2e-13 deg 4.9e-12 null 4.3e-16 | HH err 3.9e-15 dB 9.5e-13 deg 6.5e-12 null 7.8e-16
+          26 GHz n= 2500 cond 1.1e+03 | VV err 3.1e-15 dB 4.7e-13 deg 3.5e-12 null 4.1e-16 | HH err 3.0e-15 dB 3.1e-13 deg 5.9e-12 null 4.2e-16
+          28 GHz n= 2688 cond 1.1e+03 | VV err 2.4e-15 dB 1.0e-12 deg 7.8e-12 null 5.4e-16 | HH err 3.9e-15 dB 2.1e-12 deg 3.7e-12 null 4.7e-16
+          30 GHz n= 2880 cond 1.2e+03 | VV err 2.0e-15 dB 1.2e-12 deg 1.2e-11 null 4.3e-16 | HH err 3.3e-15 dB 8.8e-13 deg 2.1e-12 null 4.1e-16
+          32 GHz n= 3072 cond 1.2e+03 | VV err 2.8e-15 dB 1.2e-12 deg 7.0e-12 null 5.1e-16 | HH err 2.9e-15 dB 4.8e-13 deg 8.9e-12 null 3.9e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 3.6e-15 dB 1.1e-12 deg 9.9e-12 null 1.2e-15 | HH err 3.9e-15 dB 7.0e-13 deg 5.4e-12 null 6.8e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 4.3e-15 dB 1.8e-12 deg 1.3e-10 null 4.1e-16 | HH err 3.2e-15 dB 7.3e-13 deg 2.8e-11 null 4.6e-16
+   b25.p79.2                  sequential ['cpu'] threads ["{'assembly': 4, 'blas': 'auto'}"] rss 931 MiB 50.3s
+           8 GHz n=  784 cond 8.5e+02 | VV err 4.3e-15 dB 1.1e-13 deg 6.2e-13 null 6.1e-16 | HH err 3.1e-15 dB 1.8e-13 deg 6.2e-13 null 7.8e-16
+          10 GHz n=  974 cond 9.1e+02 | VV err 3.3e-15 dB 4.8e-13 deg 2.4e-12 null 6.7e-16 | HH err 4.7e-15 dB 8.2e-13 deg 4.4e-12 null 2.1e-15
+          12 GHz n= 1162 cond 9.5e+02 | VV err 4.3e-15 dB 2.5e-13 deg 1.2e-12 null 5.8e-16 | HH err 3.8e-15 dB 9.9e-13 deg 2.8e-12 null 5.9e-16
+          14 GHz n= 1354 cond 1.1e+03 | VV err 3.8e-15 dB 2.3e-13 deg 2.2e-12 null 6.2e-16 | HH err 6.3e-15 dB 6.0e-13 deg 5.8e-12 null 1.4e-15
+          16 GHz n= 1546 cond 1.0e+03 | VV err 3.4e-15 dB 3.8e-13 deg 1.5e-12 null 7.9e-16 | HH err 4.7e-15 dB 1.6e-12 deg 4.2e-12 null 6.2e-16
+          18 GHz n= 1734 cond 1.0e+03 | VV err 4.5e-15 dB 4.3e-13 deg 6.6e-12 null 7.4e-16 | HH err 6.6e-15 dB 5.6e-13 deg 3.3e-12 null 1.1e-15
+          20 GHz n= 1928 cond 9.9e+02 | VV err 3.5e-15 dB 6.6e-13 deg 4.0e-12 null 7.6e-16 | HH err 5.0e-15 dB 9.8e-13 deg 4.2e-12 null 2.5e-15
+          22 GHz n= 2118 cond 1.0e+03 | VV err 5.1e-15 dB 1.2e-12 deg 5.6e-12 null 6.0e-16 | HH err 3.4e-15 dB 6.9e-13 deg 4.1e-12 null 7.2e-16
+          24 GHz n= 2308 cond 1.1e+03 | VV err 3.6e-15 dB 5.2e-13 deg 4.9e-12 null 4.3e-16 | HH err 3.9e-15 dB 9.5e-13 deg 6.5e-12 null 7.8e-16
+          26 GHz n= 2500 cond 1.1e+03 | VV err 3.1e-15 dB 4.7e-13 deg 3.5e-12 null 4.1e-16 | HH err 3.0e-15 dB 3.1e-13 deg 5.9e-12 null 4.2e-16
+          28 GHz n= 2688 cond 1.1e+03 | VV err 2.4e-15 dB 1.0e-12 deg 7.8e-12 null 5.4e-16 | HH err 3.9e-15 dB 2.1e-12 deg 3.7e-12 null 4.7e-16
+          30 GHz n= 2880 cond 1.2e+03 | VV err 2.0e-15 dB 1.2e-12 deg 1.2e-11 null 4.3e-16 | HH err 3.3e-15 dB 8.8e-13 deg 2.1e-12 null 4.1e-16
+          32 GHz n= 3072 cond 1.2e+03 | VV err 2.8e-15 dB 1.2e-12 deg 7.0e-12 null 5.1e-16 | HH err 2.9e-15 dB 4.8e-13 deg 8.9e-12 null 3.9e-16
+          34 GHz n= 3260 cond 1.2e+03 | VV err 3.6e-15 dB 1.1e-12 deg 9.9e-12 null 1.2e-15 | HH err 3.9e-15 dB 7.0e-13 deg 5.4e-12 null 6.8e-16
+          46 GHz n= 4404 cond 1.5e+03 | VV err 4.3e-15 dB 1.8e-12 deg 1.3e-10 null 4.1e-16 | HH err 3.2e-15 dB 7.3e-13 deg 2.8e-11 null 4.6e-16

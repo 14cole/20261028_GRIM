@@ -1,0 +1,10 @@
+Inspection of workflow data committed by the draft author (evidence commit 3db3a910); nothing here was executed by this review.
+blob-tail cpus [4, 2] fs [1.2, 1.8, 2.4, 6.6] wall 52.5 -> 30.4 s (-42.2%) private 1084 -> 1384 MiB error 1.60e-15 -> 1.26e-15 mode parallel -> sequential baseline workers 3 units [[1151, 'global', 'cpu'], [1522, 'global', 'cpu'], [1956, 'global', 'cpu'], [4622, 'global', 'cpu']]
+control cpus [4, 2] fs [0.7, 1.0, 1.25, 1.45, 1.65] wall 15.8 -> 15.9 s (0.8%) private 619 -> 617 MiB error 1.64e-14 -> 1.64e-14 mode parallel -> parallel baseline workers 2 units [[1554, 'global', 'cpu'], [1550, 'global', 'cpu'], [1550, 'global', 'cpu'], [1550, 'global', 'cpu'], [1550, 'global', 'cpu']]
+foil-tail cpus [4, 2] fs [0.7, 1.05, 2.45] wall 83.4 -> 50.5 s (-39.5%) private 2098 -> 2914 MiB error 2.58e-12 -> 2.58e-12 mode parallel -> sequential baseline workers 2 units [[2170, 'global', 'cpu'], [3256, 'global', 'cpu'], [7390, 'global', 'cpu']]
+pair-tail cpus [4, 2] fs [6, 8, 11, 32] wall 28.1 -> 21.7 s (-22.7%) private 877 -> 864 MiB error 7.14e-14 -> 3.27e-11 mode parallel -> sequential baseline workers 3 units [[818, 'global', 'cpu'], [1082, 'global', 'cpu'], [1468, 'global', 'cpu'], [4192, 'global', 'cpu']]
+trap-tail cpus [4, 2] fs [8, 11, 16, 46] wall 35.0 -> 23.0 s (-34.3%) private 999 -> 945 MiB error 5.13e-15 -> 5.93e-15 mode parallel -> sequential baseline workers 3 units [[784, 'global', 'cpu'], [1068, 'global', 'cpu'], [1546, 'global', 'cpu'], [4404, 'global', 'cpu']]
+original list control adaptive parallel -> parallel 10.4 -> 9.9 s
+original list pair global parallel -> parallel 35.2 -> 35.0 s
+original list trap global parallel -> parallel 40.2 -> 40.4 s
+original list foil global parallel -> parallel 180.2 -> 179.5 s

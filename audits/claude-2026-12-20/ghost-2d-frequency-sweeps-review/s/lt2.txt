@@ -1,0 +1,27 @@
+# accuracy study (wall times not used: other light jobs may run). Tags CASE.VARIANT.base.1; references CASE.ref (1 thread)
+all base pair-tail.ref pair-tail method=ref
+all base pair-tail.ref2.base.1 pair-tail method=ref threads=2
+all base pair-tail.ref4.base.1 pair-tail method=ref threads=4
+all base pair-tail.seq4.base.1 pair-tail workers=1
+all base pair-tail.seq2.base.1 pair-tail workers=1 threads=2
+all base pair-tail.seq1.base.1 pair-tail workers=1 threads=1
+all base pair-tail.seq4env1.base.1 pair-tail workers=1 blasenv=1
+all base pair-tail.pool.base.1 pair-tail
+all p79 pair-tail.auto.p79.1 pair-tail
+all p79 pair-tail.autoenv1.p79.1 pair-tail blasenv=1
+all base pairhi.ref pairhi method=ref
+all base pairhi.ref4.base.1 pairhi method=ref threads=4
+all base pairhi.ref2.base.1 pairhi method=ref threads=2
+all base pairhi.seq4.base.1 pairhi workers=1
+all base pairhi.pool.base.1 pairhi
+all p79 pairhi.auto.p79.1 pairhi
+all base traphi.ref traphi method=ref
+all base traphi.ref4.base.1 traphi method=ref threads=4
+all base traphi.seq4.base.1 traphi workers=1
+all base traphi.pool.base.1 traphi
+all p79 traphi.auto.p79.1 traphi
+all base blobhi.ref blobhi method=ref
+all base blobhi.ref4.base.1 blobhi method=ref threads=4
+all base blobhi.seq4.base.1 blobhi workers=1
+all base blobhi.pool.base.1 blobhi
+all p79 blobhi.auto.p79.1 blobhi
