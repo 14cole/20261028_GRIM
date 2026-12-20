@@ -59,7 +59,7 @@ def export(repo, revision, dest):
     tree = TREES[revision]
 
     def git(*args, data=None):
-        return subprocess.check_output(['git', '--no-replace-objects', '-C', str(repo), *args],
+        return subprocess.check_output(['git', '--no-lazy-fetch', '--no-replace-objects', '-C', str(repo), *args],
                                        input=data)
     root = git('rev-parse', revision + ':tools/GHOST').decode().strip()
     require(root == tree, 'GHOST source tree differs from the reviewed tree')

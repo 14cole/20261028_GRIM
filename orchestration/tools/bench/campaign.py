@@ -235,4 +235,7 @@ def score(config, records, tip):
     total = len(list(jobs(config)))
     return dict(task=config['task'], rehearsal=config['rehearsal'], completed=len(records),
                 total=total, complete=len(records)==total, manifest=digest(encode(config)),
-                head=tip, base=BASE, candidate=HEAD, platform=config['platform'], cases=cases)
+                head=tip, base=BASE, candidate=HEAD, platform=config['platform'], cases=cases,
+                started=records[0]['started'] if records else None,
+                last_checkpoint=records[-1]['ended'] if records else None,
+                tools=digest(encode(config['code'])))
