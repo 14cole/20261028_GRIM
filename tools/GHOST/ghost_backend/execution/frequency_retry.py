@@ -1,5 +1,6 @@
 """Automatic monostatic API sweeps with one retry boundary per frequency."""
 import math
+import sys
 import time
 
 from numpy.linalg import LinAlgError
@@ -39,6 +40,46 @@ def _fatal_chain(error):
     return False
 
 
+def _result_estimate(angle_count):
+    """Bytes retained per completed pair, before any completed data is available."""
+    from ghost_backend.twod.samples import FIELDS, compact_samples_enabled
+
+    # The normal API shares each dictionary between the combined and channel
+    # lists. Frequency and labels are shared, as are incident/scattered angles.
+    # Compact tables share their float64 buffers with the interleaved view.
+    if compact_samples_enabled():
+        row = 8 * len(FIELDS)
+    else:
+        schema = dict.fromkeys((*FIELDS, 'polarization', 'polarization_internal'))
+        pointers = sys.getsizeof([None, None]) - sys.getsizeof([])
+        row = sys.getsizeof(schema) + (len(FIELDS) - 2) * sys.getsizeof(0.) + pointers
+    # The dense dispersive control retained ~92 KiB in plans and diagnostics.
+    # This is a planning estimate. Actual retained bytes govern each live solve.
+    return 96 * 1024 + 2 * angle_count * row
+
+
+def _preflight(arguments, options, budget, checkpoint):
+    """Validate every frequency and price the growing result before any solve."""
+    from ghost_backend.execution.selection import select_backend
+
+    estimate = _result_estimate(len(arguments['elevations_deg']))
+    for index, frequency in enumerate(arguments['frequencies_ghz']):
+        checkpoint()
+        retained = index * estimate
+        try:
+            # Reuse the bounded request forecast cache. No common backend,
+            # batch width or grant is imposed on the individual frequencies.
+            with angle_batch.scope(), frequency_memory_scope(budget, retained):
+                select_backend(dict(arguments, frequencies_ghz=[frequency]), options,
+                               checkpoint=checkpoint)
+        except MemoryError as err:
+            raise MemoryError(
+                f'Sweep preflight at {frequency:g} GHz with a {budget:.3f} GiB budget '
+                f'and {2 * retained / 1024**2:.2f} MiB estimated for prior results '
+                f'and merge workspace. Run fewer frequencies or angles. {err}'
+            ) from err
+
+
 @profiled_solve
 def solve_frequencies(invoke, arguments, options):
     from ghost_backend.twod.checkpoints import _retained_sweep_bytes
@@ -74,6 +115,7 @@ def solve_frequencies(invoke, arguments, options):
                 # A callback exception must not look like a failed factorization.
                 raise RuntimeError('Frequency progress callback failed.') from error
 
+    _preflight(arguments, options, initial_budget, checkpoint)
     for index, frequency in enumerate(frequencies):
         checkpoint()
         unit = dict(arguments, frequencies_ghz=[frequency], solver_method='auto',

@@ -640,7 +640,18 @@ the fields with dense LU on a representative smaller mesh before use.
 
 A direct call to `solve_monostatic_rcs_2d` with Automatic factorization
 and more than one frequency keeps one request memory ledger and the
-original mesh-sizing frequencies. Each frequency prices and attempts
+original mesh-sizing frequencies. Before solving either polarization,
+the planner validates each frequency, including material table coverage,
+and estimates the memory needed for earlier results and merge workspace.
+The estimate prices two sample rows per angle, sharing rows between
+channel and combined lists, or float64 columns for compact output.
+It includes 96 KiB per completed frequency for metadata, based on the
+dispersive dense control. The planner reserves the same amount again for
+merging. This estimate can differ from actual storage, especially after
+retries. It does not guarantee completion. A live refusal remains fatal.
+
+The bounded request cache reuses geometry forecasts. Each frequency
+rechecks actual retained bytes and live RAM, then prices and attempts
 its own backends. A retry repeats the complete VV/HH pair for that
 frequency. Previously completed pairs keep their requested order.
 `metadata.frequency_metadata` records the individual backend decisions

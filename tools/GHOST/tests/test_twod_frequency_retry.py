@@ -1,5 +1,7 @@
 """Failure boundaries for direct Automatic monostatic requests."""
 import pickle
+from pathlib import Path
+import tempfile
 import threading
 import unittest
 from unittest.mock import patch
@@ -24,6 +26,11 @@ class LocalRetryTests(unittest.TestCase):
         self.angles = [11., 47.]
         self.visited = []
         self.single = solver.solve_monostatic_rcs_2d_single_polarization
+
+    def arguments(self, **kwargs):
+        return dict(geometry_snapshot=self.snapshot, material_base_dir=self.directory,
+                    geometry_units=self.units, elevations_deg=self.angles,
+                    frequencies_ghz=self.frequencies, **kwargs)
 
     def execute(self, reject, **kwargs):
         def channel(**unit):
@@ -91,20 +98,91 @@ class LocalRetryTests(unittest.TestCase):
                 self.execute(lambda f, m: False)
         self.assertEqual(self.visited, [])
 
+    def test_final_out_of_range_material_fails_before_either_channel(self):
+        self.frequencies = [1., .8, 1.3, .9, 2.6]
+        with tempfile.TemporaryDirectory() as directory:
+            self.directory = directory
+            Path(directory, 'medium.csv').write_text(
+                'frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n'
+                '500000000,4.6,-0.3,1,0\n2500000000,2.4,-0.3,1,0\n',
+                encoding='ascii')
+            self.snapshot['dielectrics'][0] = ['1', 'medium.csv']
+            with self.assertRaisesRegex(ValueError, 'outside the characterized range'):
+                self.execute(lambda f, m: False)
+        self.assertEqual(self.visited, [])
+
+    def test_result_and_merge_budget_is_checked_before_solving(self):
+        from ghost_backend.execution.frequency_retry import _result_estimate
+        from ghost_backend.twod.samples import compact_samples
+
+        self.angles = list(range(361))
+        estimate = _result_estimate(len(self.angles))
+        with compact_samples():
+            self.assertLess(_result_estimate(len(self.angles)), estimate)
+        limits = []
+
+        def planner(unit, options_profile, checkpoint):
+            limits.append(options.allocated_memory_budget())
+            if len(limits) == 3:
+                raise MemoryError('no backend fits')
+
+        with patch.object(selection, 'select_backend', planner):
+            with self.assertRaisesRegex(MemoryError, 'preflight at 1.2 GHz') as cm:
+                self.execute(lambda f, m: False)
+        self.assertIsInstance(cm.exception.__cause__, MemoryError)
+        self.assertEqual(self.visited, [])
+        self.assertEqual(len(limits), 3)
+        self.assertAlmostEqual(limits[0] - limits[-1], 4 * estimate / 1024**3)
+        self.assertIsNone(options.allocated_memory_budget())
+
+    def test_live_retained_charge_can_still_stop_the_sweep(self):
+        with patch('ghost_backend.twod.checkpoints._retained_sweep_bytes',
+                   return_value=2 * 1024**3):
+            with self.assertRaisesRegex(MemoryError, 'Completed results'):
+                self.execute(lambda f, m: False)
+        self.assertEqual([f for f, _, _ in self.visited], [1., 1.])
+        self.assertIsNone(options.allocated_memory_budget())
+
+    def test_cancel_during_forecast_prevents_first_solve(self):
+        event = threading.Event()
+
+        def stop(*args, **kw):
+            event.set()
+
+        with patch.object(selection, 'select_backend', side_effect=stop) as forecast:
+            with self.assertRaises(InterruptedError):
+                self.execute(lambda f, m: False, abort_event=event)
+        self.assertEqual(forecast.call_count, 1)
+        self.assertEqual(self.visited, [])
+
+    def test_automatic_dense_advisory_avoids_circular_retry_advice(self):
+        from types import SimpleNamespace
+        from ghost_backend.execution.failure import dense_advisory
+
+        state = SimpleNamespace(current_resources=dict(nodes=8, system_dofs=16), n_rhs=2)
+        with options.execution_scope(self.profile), \
+                patch.object(options, 'automatic_backend_requested', return_value=True), \
+                patch.object(solver, '_solve_memory_limit_gb', return_value=1.), \
+                patch.object(solver, '_estimate_memory_gb', return_value=.5):
+            advice = dense_advisory(state)
+        self.assertTrue(advice['fits'])
+        self.assertNotIn('Select Automatic', advice['message'])
+        self.assertIn('fresh admission', advice['message'])
+
     def test_fatal_errors_never_publish_partial_data(self):
         for error in (MemoryError(), InterruptedError(), OperatorIntegrityError(),
                       KeyboardInterrupt(), ValueError(), OSError()):
             def fail(*_):
                 raise error
             with self.assertRaises(type(error)) as caught:
-                solve_frequencies(fail, {'frequencies_ghz': [1., 2.]}, self.profile)
+                solve_frequencies(fail, self.arguments(), self.profile)
             self.assertIs(caught.exception, error)
 
     def test_failed_integrity_replay(self):
         def fail(*_):
             raise BackendNumericalError('failed replay') from OperatorIntegrityError('corrupt')
         with self.assertRaises(BackendNumericalError) as cm:
-            solve_frequencies(fail, {'frequencies_ghz': [1., 2.]}, self.profile)
+            solve_frequencies(fail, self.arguments(), self.profile)
         self.assertIsInstance(cm.exception.__cause__, OperatorIntegrityError)
 
     def test_abort_and_progress_error(self):
@@ -113,7 +191,7 @@ class LocalRetryTests(unittest.TestCase):
             event.set()
             raise np.linalg.LinAlgError('aborted')
         with self.assertRaises(InterruptedError):
-            solve_frequencies(cancel, dict(frequencies_ghz=[1., 2.], abort_event=event), self.profile)
+            solve_frequencies(cancel, self.arguments(abort_event=event), self.profile)
         def failure(*args):
             raise np.linalg.LinAlgError('caller')
         with self.assertRaisesRegex(RuntimeError, 'callback'):

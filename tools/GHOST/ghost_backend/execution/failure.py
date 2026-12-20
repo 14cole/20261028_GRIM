@@ -60,7 +60,8 @@ def adaptive_failure(exc, coarsening, reason, steps, transition):
 
 def dense_advisory(state):
     """Forecast a fresh, explicitly selected dense solve of this exact mesh only."""
-    from ghost_backend.execution.options import current_options, execution_scope, from_environment
+    from ghost_backend.execution.options import (automatic_backend_requested, current_options,
+                                                 execution_scope, from_environment)
     from ghost_backend.execution import memory_budget
     from ghost_backend.execution.angle_batch import scope as fresh_batch_scope
     from ghost_backend.compressed.worker_pool import retained_bytes
@@ -91,9 +92,13 @@ def dense_advisory(state):
     if not all(math.isfinite(v) and v >= 0 for v in (peak, limit)):
         raise ValueError('Dense forecast or available allowance is not finite and nonnegative.')
     fits = peak <= limit
-    action = ('Select Automatic, or Dense explicitly, to retry.' if fits else
-              'A dense retry is not currently estimated to fit; Automatic selects a compressed '
-              'representation that fits the RAM budget where one exists.')
+    if automatic_backend_requested():
+        action = ('An explicit Dense request requires fresh admission.' if fits else
+                  'Review the RAM budget or reduce the solve scope before retrying.')
+    else:
+        action = ('Select Automatic, or Dense explicitly, to retry.' if fits else
+                  'A dense retry is not currently estimated to fit; Automatic selects a compressed '
+                  'representation that fits the RAM budget where one exists.')
     return dict(status='estimated', peak_gib=peak, available_limit_gib=limit,
         fits=fits, system_dofs=resources['system_dofs'], nodes=resources['nodes'],
         angle_batch_size=options.get('angle_batch_size', 256),
