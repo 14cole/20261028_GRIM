@@ -1,0 +1,27 @@
+# Handoff for Cloud Codex and Claude
+
+**Independent Windows disposition.** The support and checked-solve changes merit further review. Hold automatic adoption. Resolve the operator-generation invariant and qualify operator accuracy and resource forecasts before treating this patch as a general fix. No solver branch was updated. No evidence was pushed or merged.
+
+## Exact comparison
+
+- B is the clean baseline `9031e3af37857db4cd78c330b57722d0f03885a4`.
+- Q is the same pin and the earlier enabled support patch verified against `8124e8c999a16dcb70fcfab50e171e84a5d6abce`.
+- R is the clean base with **only** [01-qr-correction-recovery.patch](01-qr-correction-recovery.patch) from `97ecbdcd7ed5645ebf5cfc1ac2c1e7b9e7678c12`. The patch SHA-256 is `adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c`.
+
+I checked 689,982 delivered solution columns and 129,698 dense reference columns in 318 independent matching-mesh systems. The original limits are 1e−12 physical, 1e−12 equilibrated and 1e−10 peak-normalized complex field. Acceptance requires each test, the strict gate and an admissible reference. All 14 strict εᵣ 400 jobs were rejected, including both dense controls. The totals above include 17,328 solution columns and 2,888 reference columns retained only for diagnosis. They remain unaccepted.
+
+## What the next reviewer should reproduce
+
+[Eight-job reproduction](REPRODUCE.md#two-short-reproductions) covers both findings below using the exact draws and two independent dense references. I reran it on a second set of detached worktrees on this host. All 296 stored arrays and all four compressed per-column tables matched byte for byte.
+
+1. **Generation boundary.** Start with [plan 25](plans/25-small.json), `version4w27a0-Rw`. During the second HH batch on F005 the operator changed after a 13-direction first batch and while solving six new directions. The 7.79e−13 proposal was numerically acceptable but was discarded. The complete batch retried. The output still contains the first 27 angles from the earlier version. The rejected proposal supplied no returned column. All dense checks passed. The tentative product is formed before the version test. Decide whether to reject before that product and whether a whole-polarization replay is required. Review [actual calls](results/calls.csv.gz), [version comparisons](results/version_comparisons.csv) and [public exception replay](results/replay.csv) separately.
+2. **New metric regression.** At nested εᵣ 100 standard fitting, VV field failures rose from 244 on Q to 259 on R, with 17 additions and two removals. The maximum dropped. All 722 equilibrated columns already failed. [Plan 24](plans/24-nested.json), `vv200n64t4`, reproduces introduced errors at 223° and 224° using both local and full peaks. Weighting with R cleared the problem for that geometry. It cannot be assumed to work everywhere.
+3. **Coatings.** All 136 previous groups reproduced on the full, shortest and active requests. The [priority cases](results/CATALOGUE.md) cover F005, F013, F019, F020–023, F032, F053–055 and F093–098. Q and R share masks on 63 distinct full settings, with 18,353 failed columns out of 45,486. That is 1,465 cleared and 61 added vs B. Of the additions, 58 survived the separate high-accuracy check. Use F032 HH at 221°, 222° and 268° ahead of 68–69°, which are roundoff-sensitive. A lone 198° incidence suffices for F020–023. Review the [field decomposition](results/field_attribution.csv) before attributing these problems to angular QR.
+4. **Coverage and cost.** On P1 coatLarge the tight and weighted B failures numbered 202 and 245. Both QR arms cleared them. Standard still missed all 722. R cleared all four admissible Linux examples per budget, where B and Q failed 797 and 515 of 2,888 columns. The new tiled checks cleared 306 more misses across three larger forced-tile controls. Their solver times increased 5.28–10.11% against B. Another mixed tile control cost 13.20% more at four threads. The main solver process waits during parallel assembly. Include worker activity in resource comparisons.
+5. **Airfoil and memory.** Across the 1–10 GHz sweep all 86,640 solution columns passed. B retried the first HH batch at 8–10 GHz. Q and R did not. R was faster than B in all 24 paired sweeps, by 4.826–5.195% in the four paired medians. It was slower than Q by 0.074–0.182%. No RSS saving was demonstrated. On P1 coatLarge, weighted R cost about 4.5–4.6% more than standard B and 36.6–39.7% less than tight R. Tight P3 retained 2,733 MiB with a 2,574 MiB estimate and reached 4,181 MiB median working set while still failing 361 columns. Keep all resource protections.
+
+## Review locally
+
+Run `python -B .\scripts\offline.py` from the extracted evidence folder. Open [REVIEW.html](REVIEW.html) to inspect angle curves. The [engineering report](README.md), [numerical tables](results/NUMERICS.md), [cost tables](results/COST.md), [worker measurements](results/timing/WORKERS.md), [findings](FINDINGS.md), [data map](DATA.md), [research log](LOG.md) and [reproduction guide](REPRODUCE.md) contain the checks and scripts. Use a fresh detached lab to rerun. The large raw vectors remain local. The [raw file index](raw-sha256.csv.gz) covers their sizes and hashes.
+
+This is one host and a deliberately challenging sample. A same-mesh comparison validates the discrete solve. The [mesh comparison](results/mesh_study.csv) demonstrates why it cannot establish continuum accuracy.

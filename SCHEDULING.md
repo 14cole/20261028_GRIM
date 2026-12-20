@@ -1,0 +1,54 @@
+# Windows scheduling coverage · G2D-0002 and G2D-0005
+
+**Read-only inventory, December 20, 2026 UTC.** No new solver jobs were launched. No native scheduler timing is claimed. The controlling assignments are [G2D-0002 v1](https://github.com/14cole/20261028_GRIM/blob/7f11ba18cd40e2d63115e7c49eb3a1981fb83e21/orchestration/assignments/G2D-0002-v001.json) and [G2D-0005 v1](https://github.com/14cole/20261028_GRIM/blob/7f11ba18cd40e2d63115e7c49eb3a1981fb83e21/orchestration/assignments/G2D-0005-v001.json). This supporting inventory can be checked before formal G2D-0005 activation. Cloud owns closure. A future benchmark requires separate authorization.
+
+## Revision and workflow match
+
+The assignments target [main 9031e3af37857db4cd78c330b57722d0f03885a4](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4) and [PR #79 at 8c343ea738e8a641ecd64e946611808c2e3b58e6](https://github.com/14cole/20261028_GRIM/commit/8c343ea738e8a641ecd64e946611808c2e3b58e6). Both matched the live refs at enrollment. This candidate changes how an eligible Automatic multi-frequency dense request uses its CPU team when memory limits concurrency.
+
+| Source | What it establishes | What it leaves open |
+|---|---|---|
+| [Completed native Windows QR study](benchmarks/ghost-2d-windows-qr-recovery-97ecbdcd/README.md) | Same unmodified base, earlier support QR and standalone QR/correction patch from 97ecbdcd. 774 clean processes and 1,422 calls. One and four threads. | The scheduler revision was absent. Zero comparable native PR #79 pairs. |
+| [Earlier Phase 4 Windows record](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) | Support QR on the same base. Native accuracy and cost context. | No pinned scheduler arm. |
+| [Hosted Windows report](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) and [compact records](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/windows-results.json) | A Windows Server 2022 runner exercised the targeted dense decision and unchanged pool at the scheduler head. | Desktop elapsed, peak and admission behavior, complete-row residuals of actually scheduled columns and deep nulls. |
+| [Independent scheduler review](https://github.com/14cole/20261028_GRIM/blob/7f11ba18cd40e2d63115e7c49eb3a1981fb83e21/orchestration/completed/FREQUENCY-REVIEW.md) | Linux data include a near-tie and a thread-sensitive rotated dielectric pair. | Native behavior at matched thread counts and private-commit limits. |
+
+The native airfoil timing used 72 fresh processes, each containing **ten independent calls** at 1–10 GHz with 361 incidences, P1, VV and HH. See the [single-frequency request](benchmarks/ghost-2d-windows-qr-recovery-97ecbdcd/scripts/worker.py#L119-L127), [frequency loop](benchmarks/ghost-2d-windows-qr-recovery-97ecbdcd/scripts/worker.py#L218-L236), [first timing plan](benchmarks/ghost-2d-windows-qr-recovery-97ecbdcd/plans/12-band1.json) and [actual backend table](benchmarks/ghost-2d-windows-qr-recovery-97ecbdcd/results/runs.csv). All 720 airfoil calls used `cpu_hmatrix`. The 702 remaining timed calls used 504 H-matrix and 198 tiled solves. All 1,422 calls requested compressed factorization without an explicit study RAM cap. Native admission and live protections remained on. The 318 LU audit runs used separate processes. They cannot supply timed Automatic frequency-pool observations.
+
+The native airfoil snapshot SHA-256 is `0740e254a30705505f8278fe6181ab5f618130161dff45fc8c875b65721a6d57`. The meshes span 2,940–28,402 unknowns. A shared airfoil name alone cannot match different lists, meshes, memory policies, validation draws or dispatch. The 54 extra observed process-tree runs concern **tile assembly workers**. The nine late-failure injections concern request replay. Neither measures frequency worker selection. The cumulative historical comparison in [G2D-0019](https://github.com/14cole/20261028_GRIM/blob/7f11ba18cd40e2d63115e7c49eb3a1981fb83e21/orchestration/assignments/G2D-0019-v001.json) also has different arms. No credit is claimed for that task.
+
+## Hosted observations and independent arithmetic
+
+[Original hosted measurements](https://github.com/14cole/20261028_GRIM/actions/runs/50558347507) at [e1d92cf5](https://github.com/14cole/20261028_GRIM/blob/e1d92cf5ea9c3179772088e23cd6edaa8ce05451/tools/GHOST/scripts/benchmark_twod_frequency.py) kept the pool in both arms on all four reported schedules. The six-frequency 0.70–2.45 GHz airfoil at 4.5 GiB took 180.19 and 179.48 s median, about −0.4%. Maximum sampled private memory went from 2,092 to 2,110 MiB. The other three schedules ranged from −4.9% to +0.4%. These are earlier measurements summarized by the source. The full 1–10 GHz exercise in that report was a Linux planning probe. Both builds chose a pool at four allowances and two mesh profiles, all including compressed units. No elapsed time was measured in that probe.
+
+[Targeted measurements](https://github.com/14cole/20261028_GRIM/actions/runs/50558819252) used four logical CPUs and a two-core BLAS budget. Four short global-mesh lists deliberately emphasize one large dense unit. The adaptive rotated control kept the pool. The [recomputed inventory](inventory.json) uses three pairs per fixture. Times are medians in seconds. Each MiB column is the maximum of the three sampled process-tree peaks. The change column compares medians, matching the published convention. The last column shows the median of the three individual paired changes. Compare within a row only.
+
+| Fixture | GiB | Baseline → candidate | Wall s | Change | RSS MiB | Private MiB | Paired |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Asymmetric PEC | 3.42 | pool → sequential | 52.50 → 30.37 | −42.16% | 1,003 → 1,260 | 1,084 → 1,384 | −42.16% |
+| Adaptive rotated | 3.20 | pool → pool | 15.76 → 15.89 | +0.83% | 474 → 472 | 619 → 617 | +0.19% |
+| Short airfoil | 4.30 | pool → sequential | 83.36 → 50.46 | −39.47% | 2,018 → 2,641 | 2,098 → 2,914 | −39.47% |
+| Dielectric pair | 3.27 | pool → sequential | 28.07 → 21.70 | −22.69% | 796 → 737 | 877 → 864 | −23.63% |
+| Magnetic trapezoid | 3.20 | pool → sequential | 35.04 → 23.02 | −34.30% | 904 → 831 | 999 → 945 | −34.33% |
+
+All 12 changed pairs improved. For the airfoil, the cost of saving about 32.90 s was an extra 816.54 MiB of sampled private commitment, about 38.9%. The pool control has one faster and two slower pairs. Approximately 100 ms samples can miss peaks. Tree working sets can double-count shared pages. Private commitment is distinct from total system commit. The compact records preserve pair IDs and metrics. The [pinned benchmark driver](https://github.com/14cole/20261028_GRIM/blob/8c343ea738e8a641ecd64e946611808c2e3b58e6/tools/GHOST/scripts/benchmark_twod_frequency.py) runs baseline first on pairs one and three and candidate first on pair two. The compact JSON groups records by pair, so its row order alone cannot verify the execution order.
+
+The 20 frequency points across the five fixtures give 14,440 complex comparisons per repetition per arm. The 43,320 candidate comparisons had zero reported channel-peak failures, maximum 3.275e−11. Dielectric error rose from 7.14e−14 to 3.275e−11. Largest reported supplemental discrepancies were about 4.81e−8 dB and 1.28e−7°. No reference points fell below −80 dB. Field screens do not imply all-row acceptance. I rechecked the published run summaries, arithmetic, dimensions, modes and denominators. I did not independently recompute the hosted raw fields. Scheduled physical and equilibrated residuals, continuum checks and new solver metrics for this inventory are N/A.
+
+## Gaps and minimal future decision
+
+1. **First discriminating pair set, only if authorized.** Compare exactly the two assigned pins using one public Automatic request per list. Start with the short airfoil at 0.70, 1.05 and 2.45 GHz with 4.30 GiB, the rotated asymmetric dielectric pair at 6, 8, 11 and 32 GHz with 3.27 GiB, and the unchanged adaptive rotated control at 0.70, 1.00, 1.25, 1.45 and 1.65 GHz with 3.20 GiB. Use four threads and at least three fresh alternating pairs per list. The first two bound a memory trade-off and an accuracy concern. The control checks the cost of an unchanged decision. These are study caps subject to live admission.
+2. **Outstanding scope.** Preserve the original lists as controls, including six-frequency airfoil. Other gaps include the asymmetric PEC blob, lossy magnetic trapezoid, dissimilar lossy and coated bodies, near-cutoff RAM and commit headroom, explicit worker override, 1/2/4 and feasible desktop thread counts, and mixed/compressed and full-band 1–10 GHz requests. Verify actual dispatch. If neither arm changes plan, record the outcome without attributing a scheduling gain. Keep tile worker accounting separate. The first set alone cannot complete [G2D-0006](https://github.com/14cole/20261028_GRIM/blob/7f11ba18cd40e2d63115e7c49eb3a1981fb83e21/orchestration/assignments/G2D-0006-v001.json).
+3. **Preserve gates.** Record cold process order, snapshot, per-frequency mesh and RHS identities, numerical seeds, grants, workers, all stages and retries, peak tree RSS, private and system commit, scratch, reservations and refusals. Compare every delivered column to independent same-mesh direct-RHS LU where admitted. Include one-thread and matched-thread references at 32 GHz and preserve the 36 GHz refusal. Keep 1e−12 physical, 1e−12 equilibrated, 1e−10 channel-peak complex and the native strict condition and resource checks. Preserve failures and partial-pair accounting. Stop on drift, unsafe pressure or integrity failures. No relaxed settings.
+
+## Recompute the inventory
+
+The [offline script](check_inventory.py) only reads evidence. Its default checks the native metadata. The optional hosted check reconstructs summary values from 30 timed records and checks the source SHA-256 `07cecc479cc820e7124f1658f9741108bf65c2495feaf882f42b90db31fefe2e`. From the branch root, use either a local object store containing `3db3a91064e6b43c9718f8504f25b54b462a2c75` or the exact [JSON bytes](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/windows-results.json).
+
+```powershell
+python -I -B ./check_inventory.py
+python -I -B ./check_inventory.py --repo ../repository-with-the-hosted-commit
+python -I -B ./check_inventory.py --hosted ../windows-results.json
+```
+
+The optional arguments above are alternatives. Substitute actual paths. The source observations, the historical QR studies and any future scheduler measurements must remain separate.

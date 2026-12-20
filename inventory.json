@@ -1,0 +1,275 @@
+{
+  "hosted": {
+    "candidate_field_comparisons": 43320,
+    "cases": [
+      {
+        "arms": {
+          "baseline": {
+            "max_tree_private_mib": 1084.359375,
+            "max_tree_rss_mib": 1003.3359375,
+            "median_s": 52.497520699999995,
+            "mode": "parallel",
+            "worst_db": 2.1022338770861403e-13,
+            "worst_degrees": 2.2868658030118053e-12,
+            "worst_field": 1.6024786881689657e-15
+          },
+          "candidate": {
+            "max_tree_private_mib": 1384.33203125,
+            "max_tree_rss_mib": 1260.1328125,
+            "median_s": 30.365953999999988,
+            "mode": "sequential",
+            "worst_db": 3.741590570226673e-13,
+            "worst_degrees": 2.655950841900624e-12,
+            "worst_field": 1.255385474724648e-15
+          }
+        },
+        "cap_gib": 3.42,
+        "case": "blob-tail",
+        "changed_dispatch": true,
+        "columns_per_arm": 8664,
+        "frequencies_ghz": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "median_paired_percent": -42.15735601395746,
+        "mesh_profile": "global",
+        "pair_changes_percent": [
+          -42.15735601395746,
+          -41.70404499801879,
+          -43.93763866724355
+        ],
+        "percent_from_medians": -42.15735601395746,
+        "reference_unknowns": [
+          1151,
+          1522,
+          1956,
+          4622
+        ],
+        "source_artifact_digest": "sha256:c0e07c38e9fa982db64c0ee5bec48fc1f146f282fa944af22c30cd548cd7d490",
+        "source_artifact_id": 17338177054
+      },
+      {
+        "arms": {
+          "baseline": {
+            "max_tree_private_mib": 618.7890625,
+            "max_tree_rss_mib": 474.0703125,
+            "median_s": 15.764428299999963,
+            "mode": "parallel",
+            "worst_db": 5.294157791377707e-13,
+            "worst_degrees": 5.0984378728360166e-12,
+            "worst_field": 1.642014920608511e-14
+          },
+          "candidate": {
+            "max_tree_private_mib": 616.8828125,
+            "max_tree_rss_mib": 471.62890625,
+            "median_s": 15.89472109999997,
+            "mode": "parallel",
+            "worst_db": 5.294157791377707e-13,
+            "worst_degrees": 5.0984378728360166e-12,
+            "worst_field": 1.642014920608511e-14
+          }
+        },
+        "cap_gib": 3.2,
+        "case": "control",
+        "changed_dispatch": false,
+        "columns_per_arm": 10830,
+        "frequencies_ghz": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "median_paired_percent": 0.18985969284672777,
+        "mesh_profile": "adaptive",
+        "pair_changes_percent": [
+          -0.19935990720748586,
+          0.838829023695431,
+          0.18985969284672777
+        ],
+        "percent_from_medians": 0.8264987319585027,
+        "reference_unknowns": [
+          1554,
+          1550,
+          1550,
+          1550,
+          1550
+        ],
+        "source_artifact_digest": "sha256:2cf10921c9b47bf73cc22c52432cb68e7fead66ba369b0dab750e09df4371c05",
+        "source_artifact_id": 17338511080
+      },
+      {
+        "arms": {
+          "baseline": {
+            "max_tree_private_mib": 2097.71875,
+            "max_tree_rss_mib": 2018.4296875,
+            "median_s": 83.36348399999997,
+            "mode": "parallel",
+            "worst_db": 7.560905934224796e-11,
+            "worst_degrees": 3.1103844694526353e-10,
+            "worst_field": 2.5828937488307688e-12
+          },
+          "candidate": {
+            "max_tree_private_mib": 2914.26171875,
+            "max_tree_rss_mib": 2641.2421875,
+            "median_s": 50.462326400000165,
+            "mode": "sequential",
+            "worst_db": 7.546441022226621e-11,
+            "worst_degrees": 3.1089995931286547e-10,
+            "worst_field": 2.5769767109815096e-12
+          }
+        },
+        "cap_gib": 4.3,
+        "case": "foil-tail",
+        "changed_dispatch": true,
+        "columns_per_arm": 6498,
+        "frequencies_ghz": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "median_paired_percent": -39.46710960400818,
+        "mesh_profile": "global",
+        "pair_changes_percent": [
+          -38.77949903418924,
+          -39.58982361518299,
+          -39.46710960400818
+        ],
+        "percent_from_medians": -39.46710960400818,
+        "reference_unknowns": [
+          2170,
+          3256,
+          7390
+        ],
+        "source_artifact_digest": "sha256:842fe7868d00551242607720316036a01f208049394595dc5b7402a8e683f730",
+        "source_artifact_id": 17339070543
+      },
+      {
+        "arms": {
+          "baseline": {
+            "max_tree_private_mib": 876.7109375,
+            "max_tree_rss_mib": 795.52734375,
+            "median_s": 28.070850000000064,
+            "mode": "parallel",
+            "worst_db": 6.098406898480847e-12,
+            "worst_degrees": 4.2467984009943974e-11,
+            "worst_field": 7.135943956504495e-14
+          },
+          "candidate": {
+            "max_tree_private_mib": 864.234375,
+            "max_tree_rss_mib": 736.97265625,
+            "median_s": 21.70156769999994,
+            "mode": "sequential",
+            "worst_db": 4.808118798436017e-08,
+            "worst_degrees": 1.280192901447637e-07,
+            "worst_field": 3.274886518483745e-11
+          }
+        },
+        "cap_gib": 3.27,
+        "case": "pair-tail",
+        "changed_dispatch": true,
+        "columns_per_arm": 8664,
+        "frequencies_ghz": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "median_paired_percent": -23.627373170401366,
+        "mesh_profile": "global",
+        "pair_changes_percent": [
+          -22.35801735839571,
+          -23.627373170401366,
+          -23.644661632976003
+        ],
+        "percent_from_medians": -22.690022924136986,
+        "reference_unknowns": [
+          818,
+          1082,
+          1468,
+          4192
+        ],
+        "source_artifact_digest": "sha256:779058f4e2ed372acc4c71c9b7fd82f03d7bcf1b659188cd13eaedcaa19e792e",
+        "source_artifact_id": 17338645988
+      },
+      {
+        "arms": {
+          "baseline": {
+            "max_tree_private_mib": 999.3359375,
+            "max_tree_rss_mib": 903.86328125,
+            "median_s": 35.04038270000001,
+            "mode": "parallel",
+            "worst_db": 4.657701663452502e-13,
+            "worst_degrees": 1.7103172374031104e-12,
+            "worst_field": 5.131088647354076e-15
+          },
+          "candidate": {
+            "max_tree_private_mib": 944.6796875,
+            "max_tree_rss_mib": 830.953125,
+            "median_s": 23.023052200000166,
+            "mode": "sequential",
+            "worst_db": 6.5632127373641516e-12,
+            "worst_degrees": 7.077837153576364e-11,
+            "worst_field": 5.9316771105066916e-15
+          }
+        },
+        "cap_gib": 3.2,
+        "case": "trap-tail",
+        "changed_dispatch": true,
+        "columns_per_arm": 8664,
+        "frequencies_ghz": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "median_paired_percent": -34.32743396609544,
+        "mesh_profile": "global",
+        "pair_changes_percent": [
+          -33.3086042464938,
+          -34.32743396609544,
+          -34.83039820651287
+        ],
+        "percent_from_medians": -34.29565996149877,
+        "reference_unknowns": [
+          784,
+          1068,
+          1546,
+          4404
+        ],
+        "source_artifact_digest": "sha256:02759035cb6ee475debe7f6e386ff87a90a2fa8bae51b6224c52f05c285baa1b",
+        "source_artifact_id": 17338052817
+      }
+    ],
+    "changed_plan_candidate_faster": 12,
+    "changed_plan_pairs": 12,
+    "path": "benchmarks/ghost-2d-recovery-scheduling-9031e3af/windows-results.json",
+    "scheduling_head": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+    "sha256": "07cecc479cc820e7124f1658f9741108bf65c2495feaf882f42b90db31fefe2e",
+    "source": "3db3a91064e6b43c9718f8504f25b54b462a2c75"
+  },
+  "native": {
+    "airfoil_calls_by_arm": {
+      "B": 240,
+      "Q": 240,
+      "R": 240
+    },
+    "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "candidate_evidence": "97ecbdcd7ed5645ebf5cfc1ac2c1e7b9e7678c12",
+    "candidate_patch_sha256": "adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c",
+    "clean_calls_per_backend": {
+      "cpu_compressed": 198,
+      "cpu_hmatrix": 1224
+    },
+    "clean_processes_by_calls": {
+      "1": 702,
+      "10": 72
+    },
+    "dense_audit_runs": 318,
+    "earlier_evidence": "8124e8c999a16dcb70fcfab50e171e84a5d6abce",
+    "earlier_patch_sha256": "cad0915fae5e2c64e47d3956f7b854ab5f154d2ae42d805d9bb441fa8dccf27e",
+    "matched_PR79_native_pairs": 0
+  }
+}
