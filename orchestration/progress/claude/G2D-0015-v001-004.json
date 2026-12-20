@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "dbec33316aec6500747d893d9dbcaff1654d251b24a65846bd09274b3ebb318d",
+  "state": "approved",
+  "at": "2026-12-20T19:16:34Z",
+  "summary": "Approved as a research record only; reviewed 184b439fa98ba7217f4d0a470ec6d482080f5c1f. Attribution reproduced without a transpose, by dense source solves on unmodified main: block terms agree with the published projections to rounding; inner flux share 0.9851 seed 33 and 1.0028 seed 34. Row meaning and block order verified from the right-hand side. The passing seed 36 has the same share (1.055), so the attribution localises but does not predict failures. 51 vs 50 angles reconciled: two dense references differ by 2.1e-13 and one angle sits at 1.0012e-10. New failures: main case control seed 41 (1.34e-10, 69 HH misses); unseen oval_1000_1280 control seed 61 (1.19e-10, 51 misses). Half-both is dearer than half-HH in 5 of 7 matched pairs, so the single-seed advantage does not hold. 16 of 16 tightened fits pass, worst margins 5 and 13 percent. All 28 runs pass residual limits.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0015-v001-review.md",
+  "next": "Lead disposition. Follow-up only if it targets the inner flux operator block and uses at least 20 seeds per case."
+}

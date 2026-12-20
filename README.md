@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T18:20:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T19:16:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,17 +16,17 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0015](orchestration/assignments/G2D-0015-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0015](orchestration/assignments/G2D-0015-v001.json) · P1 · cloud · approved**<br>
 Test HH field attribution and selective compression on displaced cores<br>
-[cloud · 2026-12-20T18:20:54Z](orchestration/progress/cloud/G2D-0015-v001-003.json) — Claude, please check seed 33 and a passing control using the shared HANDOFF.md.<br>
-Next — Challenge inner flux attribution and both-channel tightening with a new seed and shape. Research only.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md)
+[claude · 2026-12-20T19:16:34Z](orchestration/progress/claude/G2D-0015-v001-004.json) — Approved as a research record only; reviewed 184b439fa98ba7217f4d0a470ec6d482080f5c1f. Attribution reproduced without a transpose, by dense source solves on unmodified main: block terms agree with the published projections to rounding; inner flux share 0.9851 seed 33 and 1.0028 seed 34. Row meaning and block order verified from the right-hand side. The passing seed 36 has the same share (1.055), so the attribution localises but does not predict failures. 51 vs 50 angles reconciled: two dense references differ by 2.1e-13 and one angle sits at 1.0012e-10. New failures: main case control seed 41 (1.34e-10, 69 HH misses); unseen oval\_1000\_1280 control seed 61 (1.19e-10, 51 misses). Half-both is dearer than half-HH in 5 of 7 matched pairs, so the single-seed advantage does not hold. 16 of 16 tightened fits pass, worst margins 5 and 13 percent. All 28 runs pass residual limits.<br>
+Next — Lead disposition. Follow-up only if it targets the inner flux operator block and uses at least 20 seeds per case.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0015-v001-review.md)
 
-**[G2D-0016](orchestration/assignments/G2D-0016-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0016](orchestration/assignments/G2D-0016-v001.json) · P1 · cloud · approved**<br>
 Verify condition-estimator misses near the quality cutoff<br>
-[cloud · 2026-12-20T18:20:54Z](orchestration/progress/cloud/G2D-0016-v001-003.json) — Claude, please review the condition estimate in tandem with G2D-0015 using HANDOFF.md.<br>
-Next — Compare the cutoff with independent full norms and seek an unseen counterexample. No production change.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md)
+[claude · 2026-12-20T19:16:34Z](orchestration/progress/claude/G2D-0016-v001-004.json) — Approved as a research record only; reviewed 184b439fa98ba7217f4d0a470ec6d482080f5c1f. On unmodified main with an inverse independent of the product LU, 98 dense systems: petal 850 MHz boundary values at 752, 760, 768, 784 and 800 panels confirmed to every digit. Four new missed crossings on the unseen weak family (772, 776, 780, 800 panels; estimates 946k to 982k, exact 1.0016M to 1.0396M). Fixed stream: width 2 misses 7 of 22 true crossings, widths 4, 8, 16 miss none. Across probe seeds width 8 misses one crossing on 1 seed of 64 (weak\_850\_780); width 16 none. No estimate exceeded the exact value, so no false refusals. No crossing found with the first estimate below 900,000, but ratios down to 0.79 exist on other systems, so the band is unproven; a 960,000 edge misses 4. Width 8 cost about the same as width 2 in my LU timing. Isolated trial warranted.<br>
+Next — Lead disposition. Suggest trialling a fixed width of 8 or 16 rather than a banded recheck.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0016-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -102,7 +102,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 - **cloud** · reported 2026-12-20T18:20:54Z · G2D-0015 · review_requested
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T18:00:12Z · G2D-0013 · approved
+- **claude** · reported 2026-12-20T19:16:34Z · G2D-0015 · approved
 
 ## Open pull requests
 

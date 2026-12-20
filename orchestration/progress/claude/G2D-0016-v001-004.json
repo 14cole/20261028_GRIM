@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0016",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "f2f38cdd41d49eeb3e727d67d50cfefb2352687eabaa81a960e1f6bcea357bf8",
+  "state": "approved",
+  "at": "2026-12-20T19:16:34Z",
+  "summary": "Approved as a research record only; reviewed 184b439fa98ba7217f4d0a470ec6d482080f5c1f. On unmodified main with an inverse independent of the product LU, 98 dense systems: petal 850 MHz boundary values at 752, 760, 768, 784 and 800 panels confirmed to every digit. Four new missed crossings on the unseen weak family (772, 776, 780, 800 panels; estimates 946k to 982k, exact 1.0016M to 1.0396M). Fixed stream: width 2 misses 7 of 22 true crossings, widths 4, 8, 16 miss none. Across probe seeds width 8 misses one crossing on 1 seed of 64 (weak_850_780); width 16 none. No estimate exceeded the exact value, so no false refusals. No crossing found with the first estimate below 900,000, but ratios down to 0.79 exist on other systems, so the band is unproven; a 960,000 edge misses 4. Width 8 cost about the same as width 2 in my LU timing. Isolated trial warranted.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0016-v001-review.md",
+  "next": "Lead disposition. Suggest trialling a fixed width of 8 or 16 rather than a banded recheck."
+}
