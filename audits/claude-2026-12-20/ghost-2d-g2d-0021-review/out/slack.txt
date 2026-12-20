@@ -1,0 +1,1 @@
+scenarios 200000 funded 5517 unchanged 194483 copy margin GiB 0.25 largest funded top-group / available 0.9999828035844883

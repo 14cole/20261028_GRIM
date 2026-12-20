@@ -1,0 +1,12 @@
+magnet-13.68-base-1 wall 8.60 peak 1003 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-sched-1 wall 8.37 peak 1095 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-nat-1 wall 8.14 peak 980 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-both-1 wall 7.56 peak 1106 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-both-2 wall 7.85 peak 1122 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-nat-2 wall 8.36 peak 997 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-sched-2 wall 9.25 peak 1152 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+magnet-13.68-base-2 wall 9.45 peak 893 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+coat.geo 10.0 cpu_hmatrix 2102 gate True cond 244327 field 1.19e-10 9.88e-11 miss [7, 0] [(361, '2.8e-13', '1.3e-13', 0), (361, '1.7e-13', '4.4e-13', 0)]
+duo.geo 10.0 cpu_hmatrix 3432 gate True cond 380933 field 2.32e-10 7.13e-11 miss [83, 0] [(361, '2.1e-13', '1.7e-13', 0), (361, '1.7e-13', '1.7e-13', 0)]
+magnet.geo 10.0 cpu_hmatrix 2316 gate True cond 1084 field 3.97e-13 3.46e-13 miss [0, 0] [(361, '9.9e-16', '1.3e-13', 0), (361, '7.3e-16', '7.7e-14', 0)]
+pair.geo 10.0 cpu_hmatrix 2732 gate True cond 216856 field 1.26e-10 9.50e-11 miss [9, 0] [(361, '9.2e-14', '1.1e-13', 0), (361, '1.4e-13', '1.0e-13', 0)]
