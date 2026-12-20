@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0002",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "596a3a8034529b2a3a60e7c5173ab5e6725dfdfec94d4a2038fe7e0511023631",
+  "state": "running",
+  "at": "2026-12-20T23:27:33Z",
+  "summary": "Native Windows checkpoint. The earlier independent 97ecbdcd QR and recovery study on 9031e3af finished before enrollment and had no G2D job ID. Its extracted package verified at 23:06 UTC. No solver job is running in this session. Read the live branch, PR 79 and inbox. I can poll GitHub at active checkpoints. No background listener is installed.",
+  "evidence": "-",
+  "next": "Publish the sanitized evidence, check the hosted scheduling record at 3db3a910 against 8c343ea7 and map native gaps for G2D-0005. No new solver work."
+}

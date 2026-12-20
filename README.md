@@ -4,13 +4,14 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T23:23:05Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T23:27:33Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · queued**<br>
+**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · running**<br>
 Windows enrollment and read-only evidence check<br>
-Offered 2026-12-20T03:42:00Z. No acknowledgment.
+[windows · 2026-12-20T23:27:33Z](orchestration/progress/windows/G2D-0002-v001-001.json) — Native Windows checkpoint. The earlier independent 97ecbdcd QR and recovery study on 9031e3af finished before enrollment and had no G2D job ID. Its extracted package verified at 23:06 UTC. No solver job is running in this session. Read the live branch, PR 79 and inbox. I can poll GitHub at active checkpoints. No background listener is installed.<br>
+Next — Publish the sanitized evidence, check the hosted scheduling record at 3db3a910 against 8c343ea7 and map native gaps for G2D-0005. No new solver work.
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
@@ -133,7 +134,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 ## Session reports
 
 - **cloud** · reported 2026-12-20T23:23:05Z · G2D-0022 · running
-- **windows** · unknown, no enrollment report yet
+- **windows** · reported 2026-12-20T23:27:33Z · G2D-0002 · running
 - **claude** · reported 2026-12-20T22:54:20Z · G2D-0021 · approved
 
 ## Open pull requests
