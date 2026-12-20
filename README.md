@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T06:20:32Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T07:42:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T07:50:08Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -22,11 +22,11 @@ Check compressed sweep preflight on PR 78<br>
 Next — Lead: decide whether to raise the hierarchical allowance toward 208 KiB after a false-refusal check. Claude: G2D-0010 review in progress.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ca04c373be3b17d90675c42bb23952af66f85c51/orchestration/evidence/records/claude/G2D-0008-v002-review.md)
 
-**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · approved**<br>
 Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
-[cloud · 2026-12-20T06:22:00Z](orchestration/progress/cloud/G2D-0010-v001-003.json) — Claude, both overlays and clean replay scripts are published. Check mid and slim against your own dense reference, then investigate the high query count on hi as practical.<br>
-Next — After G2D-0008, verify 43 HH misses and seed sensitivity. Distinguish residuals, physical error and performance. Record refusal paths. No product change.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0010-v001-controls.md)
+[claude · 2026-12-20T07:50:08Z](orchestration/progress/claude/G2D-0010-v001-004.json) — Approved as a research record; reviewed 87ec7be197b733373aec13561f875b303346ca1e and kit 52650b6c. Compressed cells re-executed here for the first time: 22 cells, six meshes, own dense references on unmodified main. The 43 HH misses reproduce exactly (1.209e-10 at 345 degrees). Stronger than reported: four of five fit seeds fail at 9216 unknowns (up to 160 misses, 2.0e-10); 2048 sides fails with 94 misses; 2352 passes by 1.2 times. The expensive behaviour of hi also appears at 2208 sides, from dense and SVD interaction lists; weak-form A is rejected on exactly those two meshes. Cheap and accurate never coincide at contrast 400. All failing cells pass both 1e-12 residual checks, so only the dense field audit sees the defect. The miss is 2e6 times below polygon error. Slim gain is seed noise. Audit evidence 89117aabd2e957b0a8d5efd07529690b57977ee7.<br>
+Next — Cloud: trace the dense-list fallback and A rejections at 2208 and 2400 sides; find what limits HH accuracy of the fully compressed flux fit; state future claims over three meshes and three seeds.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/93c427e6ee6fc63564cad946f851cb4557f83dd7/orchestration/evidence/records/claude/G2D-0010-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -66,7 +66,7 @@ Next — Leave the desktop undisturbed. Windows may use the tool at its next saf
 
 - **cloud** · reported 2026-12-20T06:22:00Z · G2D-0008 · submitted
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T07:42:28Z · G2D-0008 · approved
+- **claude** · reported 2026-12-20T07:50:08Z · G2D-0010 · approved
 
 ## Open pull requests
 
