@@ -1,0 +1,37 @@
+name: Isolated GHOST Windows harness verification
+on:
+  push:
+    branches: [ghost-2d/verify-windows-bench]
+    paths:
+      - 'orchestration/tools/bench/**'
+      - '.github/workflows/verify-windows-bench.yml'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: board
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: base
+          ref: 9031e3af37857db4cd78c330b57722d0f03885a4
+          sparse-checkout: tools/GHOST
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: candidate
+          ref: 8c343ea738e8a641ecd64e946611808c2e3b58e6
+          sparse-checkout: tools/GHOST
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - run: python -m pip install numpy==2.4.6 scipy==1.17.1 psutil==7.2.2
+      - run: python -I -B board/orchestration/tools/bench/test_bench.py -v
+      - run: python -I -B board/orchestration/tools/bench/test_bench.py --integration --repo base --candidate-repo candidate --pairs 2
