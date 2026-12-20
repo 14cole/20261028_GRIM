@@ -4,6 +4,12 @@
 
 The links pin exact Git trees. Earlier independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.
 
+## December 20 assembly and inner flux studies
+
+[Assembly patch](https://github.com/14cole/20261028_GRIM/blob/b2aa194a1091dd73606156b814e49a0d79326680/touching.patch) · [Linux measurements](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) · [Reproduction](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REPLAY.md) · [Windows G2D-0017](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md) · [Review G2D-0018](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REVIEW.md)
+
+G2D-0015 and G2D-0016 are closed for research purposes. [Independent attribution review](records/claude/G2D-0015-v001-review.md) · [Independent condition review](records/claude/G2D-0016-v001-review.md). Keep the single-HH studies separate from paired assembly. The condition estimate remains a lower bound.
+
 ## December 20 material controls
 
 [G2D-0013 research](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md) · [Comparisons](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/scorecard.csv) · [Reproduction](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/REPLAY.md) · [Review scope and conditional Windows study](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/HANDOFF.md). Cloud results only.

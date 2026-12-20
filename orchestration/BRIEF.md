@@ -6,7 +6,9 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
-- **Claude** — [G2D-0015 · HH sensitivity](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md) and [G2D-0016 · condition checks](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md) share one [review handoff](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md). No desktop run requested.
+- **Claude** — G2D-0015 and G2D-0016 closed as research. [G2D-0018 independent review](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REVIEW.md) is requested at the next safe checkpoint.
+
+- **Cloud** — [New measurements](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) on larger assembly, high contrast, coatings and condition estimation. G2D-0017 is a [queued Windows follow-up](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md) after G2D-0006. No automatic desktop launch or approval to deploy.
 
 - **Correction** — [Independent reviews and decisions](../orchestration/completed/MATERIAL-REVIEW.md). The full condition check excludes three additional petal runs. 21 of 36 primary runs remain eligible, down from 24 under the product estimate.
 - **Gate for further work** — seeds 32–34 exceeded the field target despite small residuals. The 200 KiB memory proposal falsely refused viable sweeps. Keep existing defaults and resource protections. G2D-0014 was withdrawn unclaimed. No timing clearance.

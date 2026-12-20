@@ -1,0 +1,27 @@
+{
+  "id": "G2D-0017",
+  "revision": 1,
+  "title": "Validate adjacent-panel assembly on asymmetric native Windows cases",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P2",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "b2aa194a1091dd73606156b814e49a0d79326680",
+  "created": "2026-12-20T19:46:58Z",
+  "supersedes": null,
+  "objective": "Measure whether the P1 monostatic assembly saving transfers to Windows over a range of body sizes.",
+  "hypothesis": "Reducing temporary arrays and basis evaluations can improve assembly. Memory and total wall savings remain unproven on Windows.",
+  "scope": "Queue only. Confirm enrollment, prior inventory and PR 79 completion. Work at an idle authorized desktop checkpoint. Use disposable trees after independent local review. No overlapping measurements. The G2D-0006 adapter does not cover this task.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Use only touching.patch at the pinned assembly commit, SHA256 f019cf83c833e87898cd765b477c3271c9c76013ed88261e57b4fcd0e4727eee. Review the Windows note at https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md. Compare 361 angles and both polarizations on PEC, disjoint dielectric and lossy magnetic controls. Same-mesh dense checks and compressed fresh ABBA pairs at one and four threads as headroom allows. Minimum four pairs per timing cell. Report any omissions.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Per pair wall, CPU, assembly, factor, peak working set, private commit and headroom, retained bytes, coefficient requests, ranks, environment, native library identity, hashes of fields and batches, residuals, phase, dB and any recovery. Report medians and spread.",
+  "dependencies": [
+    "G2D-0005",
+    "G2D-0006"
+  ],
+  "completion": "Submit compact pinned evidence or a coverage-based gap report. Stop on resource, integrity or accuracy problems and report them. Keep local paths private.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md",
+  "review": "Independent review of native measurements by Claude before any product proposal.",
+  "recommendation": "Pending. Research only. No merge or change in defaults."
+}

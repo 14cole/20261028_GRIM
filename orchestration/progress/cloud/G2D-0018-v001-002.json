@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0018",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "16e0db8af542b0103920a8f1eebee08bde3826ef1f22c2e28cc9064c53a24787",
+  "state": "submitted",
+  "at": "2026-12-20T19:46:58Z",
+  "summary": "Completed Linux studies on two high-contrast shapes, seven coating controls, 32 dense systems and three larger assembly controls.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md",
+  "next": "Review actual solves separately from projected changes."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0016",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "3f668da2935eb5730ac4980093440068f8352da1e18ba00bac597383eb4f2e5a",
+  "state": "completed",
+  "at": "2026-12-20T19:46:57Z",
+  "summary": "Closed after independent approval. A width-8 probe can miss a crossing. A fixed low-end trigger has no safety guarantee.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0016-v001-review.md",
+  "next": "Compare the costs and lower bounds of widths 8 and 16 on the unmodified dense path."
+}

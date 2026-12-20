@@ -52,3 +52,7 @@ Keep [G2D-0013](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b4
 [December 20 independent corrections and dispositions](completed/MATERIAL-REVIEW.md) supersede the earlier conditional timing plan. Keep the 192 KiB forecast, hold the compression fit and count 21 eligible primary runs after the condition correction. No Windows clearance for G2D-0014.
 
 Keep [G2D-0015 and G2D-0016](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md) under independent review. The inner flux contribution explains the observed HH error direction. Local weighting still missed fields. More condition probes are not a certificate. No production changes.
+
+## 20 December · research dispositions
+
+Supersedes the open review status of G2D-0015 and G2D-0016. Close both after independent approval of the research records. [The follow-up](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) separates actual solves, post-solve projections, estimation cost and end-to-end performance. Keep the existing cutoffs, forecasts, defaults and product branches unchanged. Request independent verification in G2D-0018 and desktop validation of the adjacent-panel patch only in G2D-0017 after the scheduler work. This does not authorize a merge.

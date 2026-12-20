@@ -1,0 +1,27 @@
+{
+  "id": "G2D-0018",
+  "revision": 1,
+  "title": "Review inner flux sensitivity, coating residuals, condition widths and assembly controls",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P2",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "b454c56e4e8c97d6fc1fdc668386565cee56b4f6",
+  "created": "2026-12-20T19:46:58Z",
+  "supersedes": null,
+  "objective": "Resolve the operator contribution on two geometries, check narrow residual margins and quantify larger assembly and condition costs.",
+  "hypothesis": "A localized operator change can help only if the same block dominates across shape and seed. A wider probe may improve detection at additional cost.",
+  "scope": "Evidence and research only. Independent review on Linux after existing work. Windows measurements are separate under G2D-0017.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Check the distinct dense replay and native operator paths, 20 seeds per shape, direction of the transpose contraction, physical and equilibrated residuals, weak control at 64 streams and matched larger assembly. Include a challenge case if practical.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Peak-normalized field and angle counts, dB and phase, all-row residuals, ranks, storage and query deltas, corrected vs actual field, probe time, matched CPU and wall.",
+  "dependencies": [
+    "G2D-0015",
+    "G2D-0016"
+  ],
+  "completion": "Preserve unsuccessful trials and describe the extent of validation. Publish a separate verdict on the strength of each claim.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md",
+  "review": "Claude independently checks the pinned study after prior commitments. No automatic integration.",
+  "recommendation": "Pending. Research only. No merge or change in defaults."
+}

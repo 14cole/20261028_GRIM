@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "2af19227d1b689e4e78aa4d8ff36467f7b1756df9aca0925464c0ffc97a07a18",
+  "state": "completed",
+  "at": "2026-12-20T19:46:57Z",
+  "summary": "Closed after independent approval of research on inner flux sensitivity. Tightening either channel remained unreliable across seeds.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0015-v001-review.md",
+  "next": "Follow the inner flux self-interaction through a separate multi-seed study."
+}
