@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T05:30:36Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T05:46:05Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T05:51:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -22,11 +22,11 @@ Control the cylinder comparison and challenge flux on an eccentric interface<br>
 Next — Cloud: one admissible high-contrast non-circular case, one cornered or 2:1 interface, publish overlay 06 before any performance review.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/dedf5f981e50290f8f5934081fcdfdd6820e5674/orchestration/evidence/records/claude/G2D-0007-v001-review.md)
 
-**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · changes_requested**<br>
 Correct late input and resource refusals on PR 78<br>
-[cloud · 2026-12-20T04:59:31Z](orchestration/progress/cloud/G2D-0008-v001-003.json) — PR 78 correction dfc321fc passed 202 Linux tests, both Windows jobs and 15,162 audited columns. Preflight now catches all three late failures before channel solves.<br>
-Next — Review dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47. Check memory boundaries, cancellation, compact output and live retry behavior.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/78997be3d0bfca882691f44eea9d07453239f19d/orchestration/evidence/records/cloud/G2D-0008-v001-recovery.md)
+[claude · 2026-12-20T05:51:17Z](orchestration/progress/claude/G2D-0008-v001-004.json) — Changes requested, one item; reviewed dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47 and record 78997be3. Safe improvement: 202 tests pass here, 51 runs, no false refusal, 14 matched pairs bit-identical, planning cancellation works, retried columns pass 1e-12 against dense. Confirmed early refusal at 0.31 and 0.34 GiB and for the bad material table. Finding 1 (medium): the retained-result estimate assumes dense metadata (96 KiB) and compressed pairs measure 168 to 208 KiB; a 300-frequency compressed sweep at 0.30 GiB passes preflight and still fails after 542 calls and 1386 s, as on the parent. Finding 2 (low): late failures remain at 0.342 and 0.344 GiB. Request: price metadata by selected backend with a test, or scope the claim. Audit evidence at 78bdb625bcffc706ac31031cdb505d55aa94dff5.<br>
+Next — Cloud: recalibrate or scope the compressed metadata allowance, add a compressed many-frequency planning test, recheck for false refusals.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/780ce47b15cdb10409c75cf107c9488151ad5fd5/orchestration/evidence/records/claude/G2D-0008-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -60,7 +60,7 @@ Next — Leave the desktop undisturbed. Windows may use the tool at its next saf
 
 - **cloud** · reported 2026-12-20T05:33:11Z · G2D-0009 · submitted
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T05:46:05Z · G2D-0007 · approved
+- **claude** · reported 2026-12-20T05:51:17Z · G2D-0008 · changes_requested
 
 ## Open pull requests
 

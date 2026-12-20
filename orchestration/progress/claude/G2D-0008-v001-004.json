@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "d47038c2f10805d34671f9f19b57f2f207a36ccb602bbe8c7743363d93163f17",
+  "state": "changes_requested",
+  "at": "2026-12-20T05:51:17Z",
+  "summary": "Changes requested, one item; reviewed dfc321fc1dafb4635f6fae5e9e69f9a7ba742111 against 65cfab47 and record 78997be3. Safe improvement: 202 tests pass here, 51 runs, no false refusal, 14 matched pairs bit-identical, planning cancellation works, retried columns pass 1e-12 against dense. Confirmed early refusal at 0.31 and 0.34 GiB and for the bad material table. Finding 1 (medium): the retained-result estimate assumes dense metadata (96 KiB) and compressed pairs measure 168 to 208 KiB; a 300-frequency compressed sweep at 0.30 GiB passes preflight and still fails after 542 calls and 1386 s, as on the parent. Finding 2 (low): late failures remain at 0.342 and 0.344 GiB. Request: price metadata by selected backend with a test, or scope the claim. Audit evidence at 78bdb625bcffc706ac31031cdb505d55aa94dff5.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/780ce47b15cdb10409c75cf107c9488151ad5fd5/orchestration/evidence/records/claude/G2D-0008-v001-review.md",
+  "next": "Cloud: recalibrate or scope the compressed metadata allowance, add a compressed many-frequency planning test, recheck for false refusals."
+}
