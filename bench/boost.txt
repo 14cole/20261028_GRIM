@@ -1,0 +1,9 @@
+test_boundary (__main__.TestGroups.test_boundary) ... ok
+test_channel (__main__.TestGroups.test_channel) ... ok
+test_eligibility (__main__.TestGroups.test_eligibility) ... ok
+test_materials (__main__.TestGroups.test_materials) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.017s
+
+OK

@@ -1,0 +1,11 @@
+test_exceptions (__main__.TestMix.test_exceptions) ... ok
+test_no_drift (__main__.TestMix.test_no_drift) ... ok
+test_random (__main__.TestMix.test_random) ... ok
+test_skip (__main__.TestMix.test_skip) ... ok
+test_work (__main__.TestMix.test_work) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.453s
+
+OK
+random grants, proposed / held 1229 1771

@@ -1,0 +1,5 @@
+    if (requested_workers == 'auto' and fresh_2d and not certified and recovery_directory is None
+            and name == 'solve_monostatic_rcs_2d' and precision == 'double'
+            and options['factorization'] == 'automatic' and options['mesh_strategy'] == 'global'
+            and options['basis_order'] == 1):
+        funded = _mixed_plan(funded, arguments, options, budget, team_cores)

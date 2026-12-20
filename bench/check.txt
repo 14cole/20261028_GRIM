@@ -1,0 +1,13 @@
+air time/RSS % -13.97 -37.09 gates True True field 9.891576417683045e-13
+magnet time/RSS % -8.94 -9.96 gates True True field 9.57639795587078e-13
+pair time/RSS % -49.07 12.29 gates False False field 2.605905579527334e-11
+ibc time/RSS % -25.1 -5.28 gates True True field 1.7351337078311527e-14
+timed / audit digest exceptions []
+17 stock physical / eq / field misses 0 8904 5766 worst field 1.9e-07
+17 W physical / eq / field misses 0 618 1351 worst field 4.94e-10
+17 I physical / eq / field misses 0 0 281 worst field 5.07e-10
+15 stock physical / eq / field misses 0 7460 4468 worst field 1.55e-08
+15 W physical / eq / field misses 0 361 1075 worst field 4.94e-10
+15 I physical / eq / field misses 0 0 0 worst field 8.22e-11
+OK 11 sweeps 75 jobs 103 audits 38 timings
+All offline checks passed

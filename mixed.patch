@@ -1,0 +1,104 @@
+--- a/tools/GHOST/ghost_backend/execution/frequency_sweep.py
++++ b/tools/GHOST/ghost_backend/execution/frequency_sweep.py
+@@ -213,6 +213,89 @@
+         records.append(record)
+     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
+ 
++
++
++def _mixed_finish(records, width, room, duration):
++    """First-fit estimate, in relative cost units. The real dispatcher still prices retained output."""
++    waiting, active, now = list(records), [], 0.
++    while waiting or active:
++        used = math.fsum(grant for end, grant in active)
++        for r in list(waiting):
++            if len(active) == width:
++                break
++            grant = r['memory_gib']
++            if used + grant <= room:
++                active.append((now + duration[r['frequency']], grant))
++                used += grant
++                waiting.remove(r)
++        if not active:
++            return math.inf
++        now = min(end for end, grant in active)
++        active = [(end, grant) for end, grant in active if end > now]
++    return now
++
++
++def _mixed_plan(funded, arguments, options, budget, cores):
++    """Compare a fully repriced two-thread plan on poorly packed mixed sweeps."""
++    width, room, original = funded
++    frequencies = arguments['frequencies_ghz']
++    teams = cores // 2
++    if (cores != 4 or width not in (3, 4) or not 3 <= len(frequencies) <= 32 or
++            any(options[k] != 'auto' and options[k] < 2 for k in ('assembly_threads', 'blas_threads'))):
++        return funded
++
++    def signature(records, cpus, capacity):
++        if len(records) != len(frequencies):
++            return {}
++        result = {}
++        for r in records:
++            mode = (r.get('selection') or {}).get('selected')
++            if (mode not in ('dense', 'compressed') or r.get('temporary_disk_bytes')
++                    or r['cpus'] != cpus or not 0. < r['memory_gib'] <= capacity
++                    or not 0. < r['cost'] < math.inf):
++                return {}
++            result[r['frequency']] = (mode, r['angle_batch_size'])
++        return result if len(result) == len(frequencies) and set(result) == set(frequencies) else {}
++
++    contracts = signature(original, 1, room)
++    if {x[0] for x in contracts.values()} != {'dense', 'compressed'}:
++        return funded
++    costs = {r['frequency']: r['cost'] for r in original}
++    before = _mixed_finish(original, width, room, costs)
++    # Even perfect packing on two teams at 1.5x scaling cannot clear the hurdle.
++    if not math.isfinite(before) or sum(costs.values()) >= .90 * before * teams * 1.5:
++        return funded
++    capacity = budget - teams * WORKER_GIB
++    try:
++        proposed = _plan(arguments, options, False, frequencies, teams, capacity, cores)
++    except MemoryError:
++        return funded
++    if signature(proposed, 2, capacity) != contracts:
++        return funded
++    if sum(sorted(r['memory_gib'] for r in proposed)[:teams]) > capacity:
++        return funded
++
++    # Bound every pair that can change, including optional copies. Compressed-only pairs are unchanged.
++    from ghost_backend.linalg.residual_spool import COPY_MARGIN_BYTES
++    sizes = [max(r.get('paired_memory_gib', 0.), r['memory_gib']) for r in proposed]
++    biggest = max(a+b for i,a in enumerate(sizes) if contracts[proposed[i]['frequency']][0] == 'dense'
++                  for j,b in enumerate(sizes) if j != i)
++    spare = max(0., capacity - biggest)
++    pad = min(COPY_MARGIN_BYTES/1024**3, .75 * spare/teams)
++    durations = {}
++    for r in proposed:
++        f = r['frequency']
++        dense = contracts[f][0] == 'dense'
++        if dense and pad > 0:
++            r['memory_gib'] += pad
++            if 'paired_memory_gib' in r:
++                r['paired_memory_gib'] = max(r['paired_memory_gib'], r['memory_gib'])
++        # The work prior often assumes linear scaling. Cap the speedup for screening.
++        durations[f] = max(r['cost'], costs[f]/(1.5 if dense else 1.2))
++    after = _mixed_finish(proposed, teams, capacity, durations)
++    if after < .90 * before:
++        return teams, capacity, proposed
++    return funded
+ 
+ def _fund_dense_partners(records, workers, available):
+     """Fund optional paired assembly only if every possible wave still fits."""
+@@ -397,6 +480,11 @@
+         workers = high if high-low <= 2 else (low+high+1)//2
+     if funded is None:
+         return None
++    if (requested_workers == 'auto' and fresh_2d and not certified and recovery_directory is None
++            and name == 'solve_monostatic_rcs_2d' and precision == 'double'
++            and options['factorization'] == 'automatic' and options['mesh_strategy'] == 'global'
++            and options['basis_order'] == 1):
++        funded = _mixed_plan(funded, arguments, options, budget, team_cores)
+     workers, available, records = funded
+     can_fund_partners = fresh_2d and precision == 'double'
+     if can_fund_partners and recovery_directory is not None:
