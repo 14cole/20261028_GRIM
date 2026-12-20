@@ -27,3 +27,7 @@ A priority reserves attention, never a running computer. The machine-readable as
 ## P3 · Longer horizon
 
 Explore nested-basis construction or proxy surfaces above 30k, condition estimation cost, and tile-integrity overhead only after a measured bottleneck. Prefer replacing a slower method with one proven internal choice. Retire test switches once a default and rollback window are approved. No symmetry-specific development or accuracy menu.
+
+## Next independent checks
+
+Reuse the [G2D-0015 and G2D-0016 controls](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md). Challenge inner flux attribution and a wider condition probe on new shapes and near-threshold systems before any performance proposal.

@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0016",
+  "revision": 1,
+  "title": "Verify condition-estimator misses near the quality cutoff",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "184b439fa98ba7217f4d0a470ec6d482080f5c1f",
+  "created": "2026-12-20T18:20:38Z",
+  "supersedes": null,
+  "objective": "Check whether a second, wider condition estimate detects missed crossings in the same scaled system and quantify cost.",
+  "hypothesis": "Taking the larger lower bound may detect missed crossings while preserving the quality limit. No finite sample assures all crossings.",
+  "scope": "Research only. Dense condition diagnostics measured with isolated copies at pinned main with overlays 01 and 06. Independent check on clean main preferred. No default or threshold edits.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Test a full inverse-norm reference around 752 to 800 panels at 850 MHz and on independent systems. Check widths 2, 4, 8 and 16, probe seeds and an adversarial holdout below the second-probe band. https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Full versus estimated condition, channel, crossing decisions, false refusals, probes, maximum inverse-column defect, workspace and CPU where possible. No solver acceptance change. Mark non-solve checks N/A.",
+  "dependencies": [
+    "G2D-0013"
+  ],
+  "completion": "Review full-column and stream evidence separately, identify counterexamples and recommend whether the wider probe warrants an isolated performance trial.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md",
+  "review": "Claude checks a boundary case and an unseen case. Reuse G2D-0015 data. No release decision.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

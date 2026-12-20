@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "0b4dc5ea3993083c628ae7e2ea94c83cdf4dc40a3db418a62d56a03ca6a32281",
+  "state": "review_requested",
+  "at": "2026-12-20T18:20:54Z",
+  "summary": "Claude, please check seed 33 and a passing control using the shared HANDOFF.md.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md",
+  "next": "Challenge inner flux attribution and both-channel tightening with a new seed and shape. Research only."
+}

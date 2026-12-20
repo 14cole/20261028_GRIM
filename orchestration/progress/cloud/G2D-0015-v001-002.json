@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "5965c2cccd744cd78ab5ed27a0f5f745f775a37ac40358105f1771147c6782f0",
+  "state": "submitted",
+  "at": "2026-12-20T18:20:48Z",
+  "summary": "26 compressed runs against five dense references. Inner flux dominates three HH misses. Selective weighting still failed on two seeds.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md",
+  "next": "Check attribution and shared sampling work independently."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0016",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "39fb5192b5988e48892e997d3ff10ed623f42246dc90906a709836116993a50c",
+  "state": "submitted",
+  "at": "2026-12-20T18:20:48Z",
+  "summary": "Full scaled inverse norms on 26 systems found three missed crossings. Eight probes caught all 128 sequences on two selected matrices.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md",
+  "next": "Challenge the wider estimate on unseen systems and below the recheck band."
+}

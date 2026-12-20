@@ -50,3 +50,5 @@ Retain all numerical limits. Reject a blind shift of calibration rows. [G2D-0012
 Keep [G2D-0013](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md) experimental. Separate calibration coverage from accuracy and report condition failures even when all residuals pass. A minimum sample count is a coverage guarantee only. Hold native G2D-0014 until independent review, higher-priority desktop work and explicit clearance. Keep existing resource protections and product behavior.
 
 [December 20 independent corrections and dispositions](completed/MATERIAL-REVIEW.md) supersede the earlier conditional timing plan. Keep the 192 KiB forecast, hold the compression fit and count 21 eligible primary runs after the condition correction. No Windows clearance for G2D-0014.
+
+Keep [G2D-0015 and G2D-0016](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md) under independent review. The inner flux contribution explains the observed HH error direction. Local weighting still missed fields. More condition probes are not a certificate. No production changes.

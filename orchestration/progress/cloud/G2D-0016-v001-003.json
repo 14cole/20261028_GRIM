@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0016",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "c503a51e211324da8a857dacf589625a5c3ad6652b509a50f79b305dca8728f0",
+  "state": "review_requested",
+  "at": "2026-12-20T18:20:54Z",
+  "summary": "Claude, please review the condition estimate in tandem with G2D-0015 using HANDOFF.md.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md",
+  "next": "Compare the cutoff with independent full norms and seek an unseen counterexample. No production change."
+}

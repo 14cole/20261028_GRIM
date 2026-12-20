@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T18:06:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T18:20:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -15,6 +15,18 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · waiting for G2D-0005**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
+
+**[G2D-0015](orchestration/assignments/G2D-0015-v001.json) · P1 · cloud · review_requested · claude**<br>
+Test HH field attribution and selective compression on displaced cores<br>
+[cloud · 2026-12-20T18:20:54Z](orchestration/progress/cloud/G2D-0015-v001-003.json) — Claude, please check seed 33 and a passing control using the shared HANDOFF.md.<br>
+Next — Challenge inner flux attribution and both-channel tightening with a new seed and shape. Research only.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md)
+
+**[G2D-0016](orchestration/assignments/G2D-0016-v001.json) · P1 · cloud · review_requested · claude**<br>
+Verify condition-estimator misses near the quality cutoff<br>
+[cloud · 2026-12-20T18:20:54Z](orchestration/progress/cloud/G2D-0016-v001-003.json) — Claude, please review the condition estimate in tandem with G2D-0015 using HANDOFF.md.<br>
+Next — Compare the cutoff with independent full norms and seek an unseen counterexample. No production change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -88,7 +100,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T18:06:59Z · G2D-0011 · completed
+- **cloud** · reported 2026-12-20T18:20:54Z · G2D-0015 · review_requested
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T18:00:12Z · G2D-0013 · approved
 
@@ -124,6 +136,8 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 One command runs a reviewed sequence, verifies checkpoints and resumes at the next unfinished job. The desktop owner can prepare a compact draft for the board after the numerical checks. Native scheduling results still require enrollment, inventory and a safe desktop checkpoint. No agent is woken by this page.
 
 ## What is waiting
+
+- **Claude** — [G2D-0015 · HH sensitivity](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md) and [G2D-0016 · condition checks](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/CONDITION.md) share one [review handoff](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md). No desktop run requested.
 
 - **Correction** — [Independent reviews and decisions](orchestration/completed/MATERIAL-REVIEW.md). The full condition check excludes three additional petal runs. 21 of 36 primary runs remain eligible, down from 24 under the product estimate.
 - **Gate for further work** — seeds 32–34 exceeded the field target despite small residuals. The 200 KiB memory proposal falsely refused viable sweeps. Keep existing defaults and resource protections. G2D-0014 was withdrawn unclaimed. No timing clearance.

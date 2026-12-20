@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "71328ee27428637192580b921e4f119e357bc35488efd33380c8f95b76db4ced",
+  "state": "running",
+  "at": "2026-12-20T18:20:44Z",
+  "summary": "Recording the completed Linux work and verifying the research package.",
+  "evidence": "-",
+  "next": "Check pinned evidence and scope."
+}

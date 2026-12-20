@@ -1,0 +1,27 @@
+{
+  "id": "G2D-0015",
+  "revision": 1,
+  "title": "Test HH field attribution and selective compression on displaced cores",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "184b439fa98ba7217f4d0a470ec6d482080f5c1f",
+  "created": "2026-12-20T18:20:38Z",
+  "supersedes": null,
+  "objective": "Explain the three fit-seed failures. Check whether weighting the responsible equation block saves work without field regressions.",
+  "hypothesis": "The nested flux term dominates HH error at the failing angles. Raising its fit weight may still change the shared fit unpredictably.",
+  "scope": "Research only on 9031e3af with overlays 01 and 06 from 52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14. No Windows assignment or solver changes. Coordinate with the separate condition review to reuse references.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Verify adjoint sign and four row blocks on an independent dense reference. Check seed 33 and a passing control. Reconcile 51 vs 50 angles for 34 if possible. Challenge angular coverage and compare HH-only and shared tightening at fresh fit seeds and an unseen shape. https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Every available angle, HH and VV peak-normalized errors, both full residuals, signed operator shares, closure defect, condition, rank, request count and paired storage. Mark missing timing and physical checks.",
+  "dependencies": [
+    "G2D-0012",
+    "G2D-0013"
+  ],
+  "completion": "Give separate conclusions on the explanation, transferability, probe cost and whether an adaptive research follow-up is justified. Retain adverse results. No rollout.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/README.md",
+  "review": "Claude independently reconstructs selected adjoint responses or equivalent source solves and challenges at least one new holdout. Do not repeat earlier sweeps unnecessarily.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}
