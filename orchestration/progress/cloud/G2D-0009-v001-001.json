@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0009",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "baf61331c904ab24ae30de5b04291e4b233c76c344f46dd4650478bd596f5b57",
+  "state": "running",
+  "at": "2026-12-20T05:30:13Z",
+  "summary": "Testing the isolated benchmark utility on Linux and hosted Windows. No change to native assignment state.",
+  "evidence": "-",
+  "next": "Verify recovery and role isolation before publication."
+}

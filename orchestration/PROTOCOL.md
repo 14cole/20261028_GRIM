@@ -61,3 +61,7 @@ An owner or assigned reviewer can add a sanitized text record to `orchestration/
 3. The reviewer can publish their own conclusion under their own role and reference that new SHA. Only the lead can mark completed. These mechanics do not authorize publication of another session's working files. A proposal for larger or new executable artifacts goes through the lead and any needed owner approval.
 
 On Windows, use a fresh ordinary folder off the active benchmark path. When Git write is unavailable, report through #80. Do not change credential helpers or add tokens to scripts. If a finding cannot safely be public, give only its scope and request a private decision.
+
+## Windows benchmark checkpoints
+
+The [local harness](tools/bench/README.md) is available to the Windows owner after enrollment and coverage review. Keep the reviewed utility separate from the data checkout. Its first native adapter binds to G2D-0006 revision 1, the original task digest and a current running token. The operator chooses explicit gaps to measure. No queue text, issue or PR body is executed. Check remote pins at safe checkpoints. Only the Windows owner may publish a verified native draft. A timed-out job, incomplete campaign, hosted rehearsal or inventory check does not count as native validation.
