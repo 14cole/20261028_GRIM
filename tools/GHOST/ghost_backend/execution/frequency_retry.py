@@ -40,7 +40,7 @@ def _fatal_chain(error):
     return False
 
 
-def _result_estimate(angle_count):
+def _result_estimate(angle_count, plan):
     """Bytes retained per completed pair, before any completed data is available."""
     from ghost_backend.twod.samples import FIELDS, compact_samples_enabled
 
@@ -53,25 +53,30 @@ def _result_estimate(angle_count):
         schema = dict.fromkeys((*FIELDS, 'polarization', 'polarization_internal'))
         pointers = sys.getsizeof([None, None]) - sys.getsizeof([])
         row = sys.getsizeof(schema) + (len(FIELDS) - 2) * sys.getsizeof(0.) + pointers
-    # The dense dispersive control retained ~92 KiB in plans and diagnostics.
-    # This is a planning estimate. Actual retained bytes govern each live solve.
-    return 96 * 1024 + 2 * angle_count * row
+    # Dispersive controls retained about 92 KiB of dense diagnostics,
+    # 156 KiB for tiles and typically 201 KiB for hierarchical compression.
+    # Allow for the lighter first pair. Live admission uses measured bytes.
+    metadata_kib = 96
+    if plan['selected'] == 'compressed':
+        metadata_kib = 192 if plan['candidates']['compressed'].get('hmatrix') else 160
+    return metadata_kib * 1024 + 2 * angle_count * row
 
 
 def _preflight(arguments, options, budget, checkpoint):
     """Validate every frequency and price the growing result before any solve."""
     from ghost_backend.execution.selection import select_backend
 
-    estimate = _result_estimate(len(arguments['elevations_deg']))
-    for index, frequency in enumerate(arguments['frequencies_ghz']):
+    angle_count = len(arguments['elevations_deg'])
+    retained = 0
+    for frequency in arguments['frequencies_ghz']:
         checkpoint()
-        retained = index * estimate
         try:
-            # Reuse the bounded request forecast cache. No common backend,
-            # batch width or grant is imposed on the individual frequencies.
+            # Each plan sees only the results that precede it. Keep the sum,
+            # not the plans, so a backend switch never reprices earlier pairs.
             with angle_batch.scope(), frequency_memory_scope(budget, retained):
-                select_backend(dict(arguments, frequencies_ghz=[frequency]), options,
-                               checkpoint=checkpoint)
+                plan = select_backend(dict(arguments, frequencies_ghz=[frequency]), options,
+                                      checkpoint=checkpoint)
+            retained += _result_estimate(angle_count, plan)
         except MemoryError as err:
             raise MemoryError(
                 f'Sweep preflight at {frequency:g} GHz with a {budget:.3f} GiB budget '

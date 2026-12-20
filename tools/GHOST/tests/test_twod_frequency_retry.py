@@ -116,15 +116,17 @@ class LocalRetryTests(unittest.TestCase):
         from ghost_backend.twod.samples import compact_samples
 
         self.angles = list(range(361))
-        estimate = _result_estimate(len(self.angles))
+        dense = {'selected': 'dense'}
+        estimate = _result_estimate(len(self.angles), dense)
         with compact_samples():
-            self.assertLess(_result_estimate(len(self.angles)), estimate)
+            self.assertLess(_result_estimate(len(self.angles), dense), estimate)
         limits = []
 
         def planner(unit, options_profile, checkpoint):
             limits.append(options.allocated_memory_budget())
             if len(limits) == 3:
                 raise MemoryError('no backend fits')
+            return dense
 
         with patch.object(selection, 'select_backend', planner):
             with self.assertRaisesRegex(MemoryError, 'preflight at 1.2 GHz') as cm:
@@ -133,6 +135,48 @@ class LocalRetryTests(unittest.TestCase):
         self.assertEqual(self.visited, [])
         self.assertEqual(len(limits), 3)
         self.assertAlmostEqual(limits[0] - limits[-1], 4 * estimate / 1024**3)
+        self.assertIsNone(options.allocated_memory_budget())
+
+    def test_mixed_preflight_accumulates_each_backend_once(self):
+        from ghost_backend.execution.frequency_retry import _preflight, _result_estimate
+        from ghost_backend.twod.samples import compact_samples
+
+        dense = {'selected': 'dense'}
+        tiles = {'selected': 'compressed', 'candidates': {'compressed': {}}}
+        hierarchical = {'selected': 'compressed', 'candidates': {'compressed': {'hmatrix': True}}}
+        self.frequencies = [1., .8, 1.2, 1.4]
+        self.angles = [0.]
+        plans = [dense, hierarchical, tiles, dense]
+        limits = []
+
+        def planner(*args, **kwargs):
+            limits.append(options.allocated_memory_budget())
+            return plans[len(limits) - 1]
+
+        with compact_samples(), patch.object(selection, 'select_backend', planner):
+            _preflight(self.arguments(), self.profile, 2., lambda: None)
+            sample_bytes = _result_estimate(1, dense) - 96 * 1024
+        self.assertEqual(len(limits), 4)
+        for a, b, kib in zip(limits, limits[1:], (96, 192, 160)):
+            self.assertAlmostEqual((a - b) * 1024**3, 2 * (kib * 1024 + sample_bytes))
+        self.assertIsNone(options.allocated_memory_budget())
+
+    def test_long_compressed_sweep_refused_before_first_channel(self):
+        self.frequencies = [1. + i / 1000 for i in range(300)]
+        self.angles = [0.]
+        self.profile.update(options.automatic_options(.30))
+
+        def planner(*args, **kwargs):
+            if options.allocated_memory_budget() < .20:
+                raise MemoryError('no compressed workspace')
+            return {'selected': 'compressed', 'candidates': {'compressed': {'hmatrix': True}}}
+
+        with patch.object(selection, 'select_backend', side_effect=planner) as forecast:
+            with self.assertRaisesRegex(MemoryError, 'Sweep preflight.*no compressed workspace'):
+                self.execute(lambda f, m: False)
+        self.assertGreater(forecast.call_count, 250)
+        self.assertLess(forecast.call_count, 300)
+        self.assertEqual(self.visited, [])
         self.assertIsNone(options.allocated_memory_budget())
 
     def test_live_retained_charge_can_still_stop_the_sweep(self):
@@ -148,6 +192,7 @@ class LocalRetryTests(unittest.TestCase):
 
         def stop(*args, **kw):
             event.set()
+            return {'selected': 'dense'}
 
         with patch.object(selection, 'select_backend', side_effect=stop) as forecast:
             with self.assertRaises(InterruptedError):

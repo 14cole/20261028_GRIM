@@ -645,10 +645,13 @@ the planner validates each frequency, including material table coverage,
 and estimates the memory needed for earlier results and merge workspace.
 The estimate prices two sample rows per angle, sharing rows between
 channel and combined lists, or float64 columns for compact output.
-It includes 96 KiB per completed frequency for metadata, based on the
-dispersive dense control. The planner reserves the same amount again for
-merging. This estimate can differ from actual storage, especially after
-retries. It does not guarantee completion. A live refusal remains fatal.
+The planner adds metadata for each VV/HH pair according to the selected
+backend. It reserves 96 KiB for dense LU, 160 KiB for tiled compression
+and 192 KiB for hierarchical compression, based on dispersive sweeps.
+Changing the planned backend affects only that frequency's contribution.
+The planner reserves the same total again for merging. The estimate can
+miss live backend switches, retry diagnostics, and storage limits during
+assembly. A live refusal remains fatal.
 
 The bounded request cache reuses geometry forecasts. Each frequency
 rechecks actual retained bytes and live RAM, then prices and attempts
