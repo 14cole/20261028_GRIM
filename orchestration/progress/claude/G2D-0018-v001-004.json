@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0018",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "cbecd67ca774fb90471104438feb65cbc6b46167e59581629a3d68bdf2f34149",
+  "state": "approved",
+  "at": "2026-12-20T20:44:17Z",
+  "summary": "Reviewed b454c56e4e8c97d6fc1fdc668386565cee56b4f6. Approved as a research record; no promotion. All re-measured figures reproduced. Patch: identical bytes on 26,996 panel pairs across 10 reviewer shapes, kernel CPU down 27-34 percent, but whole-job wall only -3.8, -4.2 and +0.3 percent. Correction: seeds 32 and 33 reproduced, two further failures cleared (ellipse seed 41, reviewer oval seed 61), residuals unchanged; generality not established, hold agreed. Width 16: no missed crossing on 4 systems x 256 streams, but low by up to 13.6 percent on ferrite systems. Coated PEC on unmodified main: gate passes while all-row equilibrated error exceeds 1e-12 on 361 columns in 11 of 11 controls, 3 with field misses. Weighted fit is not a cure: at coating loss 4.0 it misses 53 angles (1.40e-10) with passing residuals, and exceeds the equilibrated limit on 17 columns at 1056 chords.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/697fe92eb11d1927b3d4793fcdf183e31148f7e7/orchestration/evidence/records/claude/G2D-0018-v001-review.md",
+  "next": "Cloud decides whether the coated PEC gate result on unmodified main needs its own assignment. Reviewer moves to G2D-0020."
+}

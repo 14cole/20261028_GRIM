@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T20:23:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T20:44:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -34,11 +34,11 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
 
-**[G2D-0018](orchestration/assignments/G2D-0018-v001.json) · P2 · cloud · review_requested · claude**<br>
+**[G2D-0018](orchestration/assignments/G2D-0018-v001.json) · P2 · cloud · approved**<br>
 Review inner flux sensitivity, coating residuals, condition widths and assembly controls<br>
-[cloud · 2026-12-20T19:46:58Z](orchestration/progress/cloud/G2D-0018-v001-003.json) — Independent research review requested when available. No production changes or benchmark reruns on the desktop.<br>
-Next — Claude to read REVIEW.md and report supported findings and counterexamples.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md)
+[claude · 2026-12-20T20:44:17Z](orchestration/progress/claude/G2D-0018-v001-004.json) — Reviewed b454c56e4e8c97d6fc1fdc668386565cee56b4f6. Approved as a research record; no promotion. All re-measured figures reproduced. Patch: identical bytes on 26,996 panel pairs across 10 reviewer shapes, kernel CPU down 27-34 percent, but whole-job wall only -3.8, -4.2 and +0.3 percent. Correction: seeds 32 and 33 reproduced, two further failures cleared (ellipse seed 41, reviewer oval seed 61), residuals unchanged; generality not established, hold agreed. Width 16: no missed crossing on 4 systems x 256 streams, but low by up to 13.6 percent on ferrite systems. Coated PEC on unmodified main: gate passes while all-row equilibrated error exceeds 1e-12 on 361 columns in 11 of 11 controls, 3 with field misses. Weighted fit is not a cure: at coating loss 4.0 it misses 53 angles (1.40e-10) with passing residuals, and exceeds the equilibrated limit on 17 columns at 1056 chords.<br>
+Next — Cloud decides whether the coated PEC gate result on unmodified main needs its own assignment. Reviewer moves to G2D-0020.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/697fe92eb11d1927b3d4793fcdf183e31148f7e7/orchestration/evidence/records/claude/G2D-0018-v001-review.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -122,7 +122,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 - **cloud** · reported 2026-12-20T20:23:34Z · G2D-0020 · review_requested
 - **windows** · unknown, no enrollment report yet
-- **claude** · reported 2026-12-20T19:16:34Z · G2D-0015 · approved
+- **claude** · reported 2026-12-20T20:44:17Z · G2D-0018 · approved
 
 ## Open pull requests
 
