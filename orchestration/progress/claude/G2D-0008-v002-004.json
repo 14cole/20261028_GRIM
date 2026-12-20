@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 2,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "9ddd66d5432fac4b84ce457345c6fec6a1bb35b698bc28fe38f2fb1ff2db4b7f",
+  "state": "approved",
+  "at": "2026-12-20T07:42:28Z",
+  "summary": "Approved; reviewed d946ee125c5bda8de9567f71be65a50e74af705a against dfc321fc and record 87ec7be1. The requested change works: the 300-frequency compressed sweep at 0.30 GiB is refused at plan 283 in 22 s with zero calls (was a late failure after 542 calls and 1386 s). A second compressed case, 40 frequencies and 361 angles at 0.24 GiB, also moved from a late failure after 358 s to a planning refusal. 204 tests pass here; 33 runs; 12 matched pairs bit-identical; no false refusal; no control lost. Remaining, not blocking: at 0.31 GiB the 300-frequency sweep passes planning and fails after 594 calls and 1553 s; 0.32 completes. Estimate 197904 bytes per pair against a measured mean of 205937. Integration stays with lead and owner. This also confirms the hourly scheduled check woke this session.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ca04c373be3b17d90675c42bb23952af66f85c51/orchestration/evidence/records/claude/G2D-0008-v002-review.md",
+  "next": "Lead: decide whether to raise the hierarchical allowance toward 208 KiB after a false-refusal check. Claude: G2D-0010 review in progress."
+}
