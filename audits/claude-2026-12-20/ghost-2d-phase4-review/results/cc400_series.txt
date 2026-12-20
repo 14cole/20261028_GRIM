@@ -1,0 +1,8 @@
+series orders +-33, change with 12 more orders 0.0e+00
+channel 0 matches -4j x H-par
+channel 1 matches -4j x E-par
+lu     | ch0 vs series: complex 8.290e-05, magnitude 1.200e-04 dB, phase 4.683e-03 deg, spread over angle 8.4e-14; vs dense complex 0.00e+00 | ch1 vs series: complex 7.515e-05, magnitude 5.800e-04 dB, phase 1.975e-03 deg, spread over angle 2.8e-13; vs dense complex 0.00e+00
+S      | ch0 vs series: complex 8.290e-05, magnitude 1.200e-04 dB, phase 4.683e-03 deg, spread over angle 5.9e-10; vs dense complex 5.83e-10 | ch1 vs series: complex 7.515e-05, magnitude 5.800e-04 dB, phase 1.975e-03 deg, spread over angle 2.1e-10; vs dense complex 2.90e-10
+W      | ch0 vs series: complex 8.290e-05, magnitude 1.200e-04 dB, phase 4.683e-03 deg, spread over angle 3.6e-11; vs dense complex 4.60e-11 | ch1 vs series: complex 7.515e-05, magnitude 5.800e-04 dB, phase 1.975e-03 deg, spread over angle 4.9e-12; vs dense complex 5.37e-12
+D      | ch0 vs series: complex 8.290e-05, magnitude 1.200e-04 dB, phase 4.683e-03 deg, spread over angle 6.1e-12; vs dense complex 6.97e-12 | ch1 vs series: complex 7.515e-05, magnitude 5.800e-04 dB, phase 1.975e-03 deg, spread over angle 7.4e-12; vs dense complex 7.55e-12
+B      | ch0 vs series: complex 8.290e-05, magnitude 1.200e-04 dB, phase 4.683e-03 deg, spread over angle 4.2e-12; vs dense complex 5.16e-12 | ch1 vs series: complex 7.515e-05, magnitude 5.800e-04 dB, phase 1.975e-03 deg, spread over angle 8.0e-13; vs dense complex 8.09e-13

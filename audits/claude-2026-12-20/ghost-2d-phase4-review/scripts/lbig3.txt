@@ -1,0 +1,1 @@
+TREES/c01 air:6 dense air-TM-lu t=4 pol=TM samerhs=0 refs=air-W,air-X,air-P,air-S,air-SX,air-D
