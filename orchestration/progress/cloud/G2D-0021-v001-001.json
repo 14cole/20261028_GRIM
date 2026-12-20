@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0021",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "a9145b47683db6322ce7d4a597a3e34a73325260449f42ee8de7fe2de71c15c1",
+  "state": "running",
+  "at": "2026-12-20T22:25:32Z",
+  "summary": "Benchmarked integrated assembly and the dense planner in isolation from product work.",
+  "evidence": "-",
+  "next": "Verify publication and check records."
+}

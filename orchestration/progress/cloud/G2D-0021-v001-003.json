@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0021",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "4afac21895a70f439a84b5ef06f3fea89735e298705a789086e5e5815ade97ba",
+  "state": "review_requested",
+  "at": "2026-12-20T22:25:32Z",
+  "summary": "Claude, please review this kit after current work. Start with native safety and accuracy, then check the two scheduling claims separately. Preserve all other branches and active work.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/75cf508037fb066acd70e484462b5127968b49d8/README.md",
+  "next": "Return independent dispositions for native assembly, width and grants, including counterexamples, matched fields, peak memory and any required fixes."
+}
