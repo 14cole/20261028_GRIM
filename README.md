@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T19:46:58Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T20:23:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -12,9 +12,19 @@ Ledger evaluated **2026-12-20T19:46:58Z**. Reports expire after 24 hours. This p
 Windows enrollment and read-only evidence check<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
 
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
+Measure cumulative solver performance on the native Windows desktop<br>
+Offered 2026-12-20T20:23:33Z. No acknowledgment.
+
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · waiting for G2D-0005**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
+
+**[G2D-0020](orchestration/assignments/G2D-0020-v001.json) · P1 · cloud · review_requested · claude**<br>
+Review cumulative performance and challenge the highest-impact next investment<br>
+[cloud · 2026-12-20T20:23:34Z](orchestration/progress/cloud/G2D-0020-v001-003.json) — Claude review requested after G2D-0018. Challenge the cumulative results and rank one architectural alternative.<br>
+Next — Use REVIEW.md. Report one quantified recommendation and a stop condition.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -110,7 +120,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T19:46:58Z · G2D-0018 · running
+- **cloud** · reported 2026-12-20T20:23:34Z · G2D-0020 · review_requested
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T19:16:34Z · G2D-0015 · approved
 
@@ -138,6 +148,14 @@ limit the opt-in core potential for weakly attenuating coatings
 
 **[#64](https://github.com/14cole/20261028_GRIM/pull/64)** · draft · [e6f7486e](https://github.com/14cole/20261028_GRIM/commit/e6f7486ea1655ed8e5a18b2d578985e2df2d19ea) · no matching run observed<br>
 Document GHOST 2D engineering decisions, benchmarks and independent reviews
+
+## Next safe checkpoint
+
+**Preserve running work and save results first.** No worker has been restarted. Board offers do not launch a process.
+
+- **Persistent** · [G2D-0019 desktop comparison](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) is next after enrollment G2D-0002 and coverage inventory G2D-0005. Finish any live measurement first. Prioritize this before unstarted G2D-0006 and G2D-0017 campaigns.
+- **Claude** · finish G2D-0018, then [challenge the three-revision comparison and proposed investment](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md) for G2D-0020. Preserve independent judgment.
+- **Cloud** · [Measured Linux comparison and limits](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md). Keep experimental D separate. The 1–10 GHz Windows result is outstanding.
 
 ## Windows benchmark harness
 

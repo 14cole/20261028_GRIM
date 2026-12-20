@@ -4,6 +4,10 @@
 
 The links pin exact Git trees. Earlier independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.
 
+## December 20 cumulative comparison
+
+[Results](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md) · [Linux scorecard](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/pilot/summary.csv) · [Desktop plan](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) · [Independent challenge](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md). A, B and C are historical production code. D is isolated research.
+
 ## December 20 assembly and inner flux studies
 
 [Assembly patch](https://github.com/14cole/20261028_GRIM/blob/b2aa194a1091dd73606156b814e49a0d79326680/touching.patch) · [Linux measurements](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) · [Reproduction](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REPLAY.md) · [Windows G2D-0017](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md) · [Review G2D-0018](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REVIEW.md)

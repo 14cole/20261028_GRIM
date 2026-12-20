@@ -1,3 +1,11 @@
+## Next safe checkpoint
+
+**Preserve running work and save results first.** No worker has been restarted. Board offers do not launch a process.
+
+- **Persistent** · [G2D-0019 desktop comparison](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) is next after enrollment G2D-0002 and coverage inventory G2D-0005. Finish any live measurement first. Prioritize this before unstarted G2D-0006 and G2D-0017 campaigns.
+- **Claude** · finish G2D-0018, then [challenge the three-revision comparison and proposed investment](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md) for G2D-0020. Preserve independent judgment.
+- **Cloud** · [Measured Linux comparison and limits](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md). Keep experimental D separate. The 1–10 GHz Windows result is outstanding.
+
 ## Windows benchmark harness
 
 [Local launch and recovery](../orchestration/tools/bench/README.md) · [Validation evidence](../orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)

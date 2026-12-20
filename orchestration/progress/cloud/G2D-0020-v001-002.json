@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0020",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "504bbff22ff2493835d571a4d1fbf4a4a6e2b97db594f57bac9b815ac3e74c1b",
+  "state": "submitted",
+  "at": "2026-12-20T20:23:33Z",
+  "summary": "Completed three rotated rounds across nine automatic workloads. Compressed diagnostics are separate from timings.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md",
+  "next": "Check solver and mesh parity, negative cases and stage bounds."
+}

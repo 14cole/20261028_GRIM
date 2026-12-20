@@ -56,3 +56,7 @@ Keep [G2D-0015 and G2D-0016](https://github.com/14cole/20261028_GRIM/blob/184b43
 ## 20 December · research dispositions
 
 Supersedes the open review status of G2D-0015 and G2D-0016. Close both after independent approval of the research records. [The follow-up](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) separates actual solves, post-solve projections, estimation cost and end-to-end performance. Keep the existing cutoffs, forecasts, defaults and product branches unchanged. Request independent verification in G2D-0018 and desktop validation of the adjacent-panel patch only in G2D-0017 after the scheduler work. This does not authorize a merge.
+
+## 20 December · concentrate on cumulative performance
+
+Keep ongoing work intact. At the next safe checkpoint give G2D-0019 priority over unstarted desktop timing tasks after enrollment and inventory. G2D-0020 follows the ongoing review request for G2D-0018. [Linux evidence](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md) is exploratory. No combining speedups from separate studies. Defer additional parameter sweeps until an end-to-end cost model identifies a worthwhile opportunity. Existing safety, accuracy and resource protections remain in force.

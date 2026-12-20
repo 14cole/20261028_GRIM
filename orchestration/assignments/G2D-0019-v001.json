@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "title": "Measure cumulative solver performance on the native Windows desktop",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P0",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "created": "2026-12-20T20:23:33Z",
+  "supersedes": null,
+  "objective": "Measure the same work at A 6a1e8a5af4982c1942a7472cff0f82a1ed533bf7, B 8b7f11c267c0ea1b7b5ba757f4e645ae466cac84, and C 9031e3af37857db4cd78c330b57722d0f03885a4. Report A to C separately from B to C. Kit c228d43110d13ff2e5d4797e45387257ca7b239c.",
+  "hypothesis": "The largest cumulative change should be visible in real assembly and sweep times. Recent incremental costs may depend on the workload.",
+  "scope": "After current work and enrollment only. Reuse exact existing evidence. First unstarted performance objective after inventory, ahead of further scheduler and panel runs. No interruption. Read WINDOWS.md, inspect the fixed local harness and verify pins. Only the Windows owner may launch.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Native 4-thread automatic, P1, all 361 azimuths VV and HH. At an idle checkpoint start with one matched triplet. Rotate order over three rounds. Run controls and the stock airfoil 1 to 10 GHz sweep. Include 1-thread controls where practical. Preserve per-frequency mesh and record the actual solver. Pause on drift, failed gates or pressure. Check identical-mesh dense references where admitted.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Scorecard. Compare both cumulative and incremental elapsed, CPU, stages, backend, peak working set, commit, conditional recovery, gate status, field digests, errors and missing controls. Separate sequential subtotals from concurrent desktop elapsed.",
+  "dependencies": [
+    "G2D-0005"
+  ],
+  "completion": "Submit matched results, dispersion and failures or an existing artifact index. Flag unmeasured checks. Report the dominant cost and the single best next objective.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md",
+  "review": "Claude independently reviews the resulting native evidence after submission. No defaults or changes to product code.",
+  "recommendation": "Pending. Research only. No merge or change in defaults."
+}

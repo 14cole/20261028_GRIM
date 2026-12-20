@@ -4,6 +4,12 @@
 
 A priority reserves attention, never a running computer. The machine-readable assignments are the only offers. Active work has right of way. The research backlog below has no scheduled jobs.
 
+## Current sequence · 20 December
+
+1. Establish cumulative A/B/C performance across geometry families. [Desktop protocol](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) and [Linux controls](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md).
+2. Consolidate only independently supported improvements. Keep recovery, scheduler concurrency, compression memory, angular QR and adjacent integration attributable. Preserve near-contact ordering as research until adverse cases pass.
+3. Evaluate parallel assembly and frequency throughput against measured cost bounds first. Require a credible route to roughly 15% end-to-end time or 20% memory before a large performance project. This is a research prioritization heuristic. Correctness and simple low-cost improvements retain independent value. Study hierarchical nested bases, multipole methods and mixed precision with refinement only against demonstrated bottlenecks. No automatic adoption or new user setting.
+
 ## P0 · Protect current work and reconcile
 
 - Cloud G2D-0001 owns the ledger, evidence index and release recommendations. Claude completed G2D-0003 and reviewed G2D-0004. The remaining desktop path is G2D-0002, independent review and lead closure. G2D-0005 is an inventory at a safe checkpoint.
