@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0013",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "0ed9026f5b498ef7caeef58223d0aea946623bdb8081c02e673fd2039df8ff9c",
+  "state": "running",
+  "at": "2026-12-20T16:06:54Z",
+  "summary": "Registering completed Linux material controls and verifying the immutable evidence and ledger. No product or agent checkout touched.",
+  "evidence": "-",
+  "next": "Check the publication digest, scorecard and exceptions."
+}

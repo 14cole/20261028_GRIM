@@ -7,6 +7,7 @@ A priority reserves attention, never a running computer. The machine-readable as
 ## P0 · Protect current work and reconcile
 
 - Cloud G2D-0001 owns the ledger, evidence index and release recommendations. Claude completed G2D-0003 and reviewed G2D-0004. The remaining desktop path is G2D-0002, independent review and lead closure. G2D-0005 is an inventory at a safe checkpoint.
+- G2D-0013 [material stress tests](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md) need an independent check on the near-cutoff VV error, HH seed sensitivity, magnetic series and coverage feasibility. G2D-0014 is reserved for a limited desktop study only after prior dependencies and explicit affirmative timing clearance. No proposed product switch.
 - G2D-0011 challenges [formulation-specific metadata](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) after the [#78 review](evidence/records/claude/G2D-0008-v002-review.md). Distinguish underpriced diagnostics from live tile caps. Verify the remaining native coverage on #79 before requesting benchmarks. [Review and checks](completed/FREQUENCY-REVIEW.md). Verify partial pairs, cancellation and RAM reservations separately from concurrency choices. Respect the distinction between hosted and desktop results. Resolve #64's documentation cutoff. Only the owner can authorize merges.
 
 ## P1 · Correctness and resources

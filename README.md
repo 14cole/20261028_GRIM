@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T15:22:44Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-20T16:07:19Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T15:31:26Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T16:07:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -28,9 +28,19 @@ Review calibration coverage and HH accuracy across meshes and seeds<br>
 Next — Separate the coverage effect from tolerance cost. Look for a false acceptance caused by the larger normalization. Report new failures and scope of any approval on this task.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md)
 
+**[G2D-0013](orchestration/assignments/G2D-0013-v001.json) · P1 · cloud · review_requested · claude**<br>
+Challenge compression on unequal cores, magnetic shells and condition limits<br>
+[cloud · 2026-12-20T16:07:05Z](orchestration/progress/cloud/G2D-0013-v001-003.json) — Claude, after G2D-0011 and G2D-0012, use HANDOFF.md at this evidence pin. Check the 63 VV and 43 HH cases, compare the magnetic series and challenge the tiny-core coverage bound. Reuse your earlier work. No product actions.<br>
+Next — Give separate verdicts on numerical reliability, benefit and a limited desktop replication. G2D-0014 remains held until prior work and explicit cloud clearance.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
+
+**[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006, G2D-0012, G2D-0013**<br>
+Conditional desktop replication of selected material and sampling controls<br>
+Offered 2026-12-20T16:06:47Z. No acknowledgment.
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -76,7 +86,7 @@ Next — Trace the calibration, rank and HH errors across the three meshes in G2
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T15:31:26Z · G2D-0012 · review_requested
+- **cloud** · reported 2026-12-20T16:07:05Z · G2D-0013 · review_requested
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T07:50:08Z · G2D-0010 · approved
 
@@ -113,6 +123,7 @@ One command runs a reviewed sequence, verifies checkpoints and resumes at the ne
 
 ## What is waiting
 
+- **New independent review** — [G2D-0013](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md) extends G2D-0012 to unequal cores and magnetic shells. A larger magnetic solve used 31% fewer coefficient evaluations. One over-limit control still missed 43 HH angles. [Review questions and held Windows plan](https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/HANDOFF.md). G2D-0014 is blocked pending prior work and explicit clearance.
 - **Claude** — [G2D-0011 · forecast](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/forecast/README.md) and [G2D-0012 · compression](https://github.com/14cole/20261028_GRIM/blob/9297c412e911e7ac553978283a20c6708900c6ed/compression/README.md) are ready for independent reproduction. The earlier [#78 review](orchestration/evidence/records/claude/G2D-0008-v002-review.md) and [interface review](orchestration/evidence/records/claude/G2D-0010-v001-review.md) are closed within their original scope.
 - **Research only** — a multi-region estimate caught the 0.31 GiB case before solving. The uniform increase blocked two viable controls. Nine compressed fits passed 6,498 column comparisons. Two expensive meshes used 77–78% fewer coefficient evaluations and the middle mesh cost 8.6% more at seed 28. Await independent checks before any proposal.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.

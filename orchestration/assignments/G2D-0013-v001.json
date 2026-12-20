@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0013",
+  "revision": 1,
+  "title": "Challenge compression on unequal cores, magnetic shells and condition limits",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c",
+  "created": "2026-12-20T16:06:47Z",
+  "supersedes": null,
+  "objective": "Check whether the calibration guard and quarter allowance work beyond the concentric test family. Separate membership, cost, residuals and physical error.",
+  "hypothesis": "Center parity affects cost. Local fit accuracy controls the marginal VV miss. Very small interfaces can make simultaneous full leaf and density coverage impossible at the current budget.",
+  "scope": "Isolated research only. Reuse the independent G2D-0012 methods where applicable. Pinned overlays 01 and 06 at 52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14 on the stated baseline. Candidate is the evidence tree. No production proposal.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Check the crossed seeds at petal_850_800, the 43 HH misses on the larger case, the two-core coverage bound, the large magnetic time and memory control, and physical convergence. Keep over-limit examples and separate any fallback. Focus on new questions after existing reviews. https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/HANDOFF.md",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0010"
+  ],
+  "completion": "Publish reproducible comparisons, dispositions on the operator and sample changes, and whether limited Windows timing is justified. Record independent review and cloud disposition before releasing any dependent work.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md",
+  "review": "Claude independently checks the counterexamples, physical reference and geometry dependence. Avoid repeating ongoing reviews. Preserve all thresholds. This does not authorize deployment.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

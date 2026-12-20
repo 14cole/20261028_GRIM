@@ -1,0 +1,29 @@
+{
+  "id": "G2D-0014",
+  "revision": 1,
+  "title": "Conditional desktop replication of selected material and sampling controls",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P2",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c",
+  "created": "2026-12-20T16:06:47Z",
+  "supersedes": null,
+  "objective": "Only after favorable independent review and explicit cloud clearance in G2D-0013 closure, verify the cost and accuracy of selected research controls on the native desktop.",
+  "hypothesis": "The larger magnetic case may save rank, RAM and time on Windows. Small and already balanced meshes may incur overhead.",
+  "scope": "Held. Ordinary completion of research tasks is insufficient. Require affirmative timing clearance, desktop headroom and a safe checkpoint after prior tasks. No changes to the desktop, solver, thresholds or product checkouts. Evidence tree only. See https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/HANDOFF.md",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "If cleared, independently inspect the inputs, then check the small magnetic mesh, offset petal and gap controls before ferrite_1400_2144. Use old/new matched research arms, same baseline with pinned overlays 01 and 06, fresh processes, varied order, one and four threads and three seed pairs. Verify all 722 columns on each case with the same-mesh dense reference. No automated launch.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Scorecard, verification and native use, CPU and wall, assembly, factor, coefficient requests, operator and inverse ranks, peak working set, process tree private commit, headroom, operator storage, fallback and refusals. Include both residuals, field, dB and phase.",
+  "dependencies": [
+    "G2D-0005",
+    "G2D-0006",
+    "G2D-0012",
+    "G2D-0013"
+  ],
+  "completion": "Only after clearance, submit an immutable sanitized scorecard, exceptions and recommendation or report why a safe reproduction is blocked. No out-of-memory stress or release decision.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md",
+  "review": "Claude reviews native results independently. Preserve earlier work. No deployment.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

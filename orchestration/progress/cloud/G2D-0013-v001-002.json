@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0013",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "a790617b4a7114311a57fd5cf4b7c2f8d0197a2894121d31e34ac0bedf8d3997",
+  "state": "submitted",
+  "at": "2026-12-20T16:06:58Z",
+  "summary": "Fresh fetch verified 330 hashes. 24 of 24 revised survey runs inside the condition limit passed, 12 outside excluded. One original control refused. The large magnetic case used 31.1% fewer queries, the smaller one 10.9% more. One excluded seed missed 43 HH angles. Hold deployment.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b8678b72958ee6792b466c86fb0a0a0cb0c5bf6c/README.md",
+  "next": "Request independent review of placement, fit allowance, coverage lower bound, forecast misses and physical convergence."
+}
