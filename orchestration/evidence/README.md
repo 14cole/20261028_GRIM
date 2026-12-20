@@ -4,6 +4,10 @@
 
 The links pin exact Git trees. Earlier independent reports share a verified cumulative tip [2be4e6e3](https://github.com/14cole/20261028_GRIM/commit/2be4e6e3ef6aa8237d714d3018f569e488d89654). They address different solver revisions. Use the revision inside each report for reproduction. Redo path substitutions in a disposable copy and inspect every harness before running.
 
+## December 20 frequency scheduling and near-panel assembly
+
+[Linux research report](https://github.com/14cole/20261028_GRIM/blob/23a9410c12c1d17f378affe3e5945c48d8df6c8a/README.md) · [Worker budgets and times](https://github.com/14cole/20261028_GRIM/blob/23a9410c12c1d17f378affe3e5945c48d8df6c8a/tables/sweeps.csv) · [Numerical checks](https://github.com/14cole/20261028_GRIM/blob/23a9410c12c1d17f378affe3e5945c48d8df6c8a/tables/checks.txt) · [Methods and limitations](https://github.com/14cole/20261028_GRIM/blob/23a9410c12c1d17f378affe3e5945c48d8df6c8a/METHODS.md) · [Reproduction](https://github.com/14cole/20261028_GRIM/blob/23a9410c12c1d17f378affe3e5945c48d8df6c8a/REPLAY.md). Isolated experiments on 9031e3af, independent of the cumulative comparison and PRs 78 and 79. The benchmark includes increased peak memory on the repeated scheduling cases, an unsuccessful width-only policy, and the late grant correction. No change to agent objectives, production or acceptance limits.
+
 ## December 20 cumulative comparison
 
 [Results](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md) · [Linux scorecard](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/pilot/summary.csv) · [Desktop plan](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) · [Independent challenge](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md). A, B and C are historical production code. D is isolated research.
