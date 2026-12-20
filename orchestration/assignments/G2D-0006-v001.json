@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0006",
+  "revision": 1,
+  "title": "Validate PR 79 on native Windows under real CPU and memory limits",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+  "created": "2026-12-20T04:42:08Z",
+  "supersedes": null,
+  "objective": "Determine when the dense scheduler improves wall time within RAM and commit limits on the native desktop. Cover gaps only.",
+  "hypothesis": "Avoiding process overhead on uneven dense sweeps saves time when all-worker concurrency is memory limited. Paired assembly may increase peak memory.",
+  "scope": "Authorized native measurements only at an idle desktop checkpoint after enrollment and inventory. Use fresh isolated exports of both pins. Resume completed pairs by digest. Never interrupt work or rerun matching evidence. If the PR moves, report drift and wait for reconciliation.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Alternate baseline and candidate in fresh processes, minimum three matched pairs per changed-plan workload. Use asymmetric pair, trapezoid, blob, airfoil controls, original and tail schedules. Include near-cutoff and unchanged pool, manual worker override and mixed/compressed controls. Record actual thread grants, 1/2/4 and normal desktop concurrency where feasible. Vary solver budgets within safe headroom, never induce OS exhaustion. Compare 32 GHz rotated pair with thread-matched and one-thread dense, retain 36 GHz refusal. Use the existing study workloads at the evidence pin after local inspection.",
+  "acceptance": "Follow validation/SCORECARD.md. Both polarizations on identical meshes, physical and equilibrated backward error at most 1e-12, channel-peak field error at most 1e-10. Report any exception. Measure phase, dB, null scope, reproducibility and resource refusal. No relaxed limits or unsupported extrapolation.",
+  "metrics": "Per pair record order, job and mesh digests, elapsed, assembly, factor, batch, process-tree private commit and peak working set, headroom, reservations, workers, fallback, retries and errors. Summarize medians and spread by shape and budget. Distinguish RAM from commit.",
+  "dependencies": [
+    "G2D-0005"
+  ],
+  "completion": "Submit sanitized scorecard, exact pinned evidence links or compact role-owned records, workloads omitted and recommendation. If covered already, submit the matching artifact index. Stop and report blockers on resource or integrity errors.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/tree/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af",
+  "review": "Independent review of the pinned candidate and published evidence by Claude before integration. No merge without owner approval.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

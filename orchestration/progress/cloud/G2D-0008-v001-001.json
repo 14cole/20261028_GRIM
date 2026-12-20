@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "06990ca78da0c5f413ae05e4f53eb0defdf17627827809ea799e07dfec6a7558",
+  "state": "running",
+  "at": "2026-12-20T04:42:08Z",
+  "summary": "Reviewing preflight and memory handling on the isolated PR 78 head.",
+  "evidence": "-",
+  "next": "Run paired controls and publish the measured limits."
+}

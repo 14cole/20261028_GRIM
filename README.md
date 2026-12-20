@@ -4,13 +4,27 @@
 
 Repository snapshot **2026-12-20T04:27:21Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T04:29:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T04:42:08Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · queued**<br>
 Windows enrollment and read-only evidence check<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
+
+**[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · waiting for G2D-0005**<br>
+Validate PR 79 on native Windows under real CPU and memory limits<br>
+Offered 2026-12-20T04:42:08Z. No acknowledgment.
+
+**[G2D-0007](orchestration/assignments/G2D-0007-v001.json) · P1 · cloud · running**<br>
+Control the cylinder comparison and challenge flux on an eccentric interface<br>
+[cloud · 2026-12-20T04:42:08Z](orchestration/progress/cloud/G2D-0007-v001-001.json) — Running controlled seed and residual decomposition experiments.<br>
+Next — Run paired controls and publish the measured limits.
+
+**[G2D-0008](orchestration/assignments/G2D-0008-v001.json) · P1 · cloud · running**<br>
+Correct late input and resource refusals on PR 78<br>
+[cloud · 2026-12-20T04:42:08Z](orchestration/progress/cloud/G2D-0008-v001-001.json) — Reviewing preflight and memory handling on the isolated PR 78 head.<br>
+Next — Run paired controls and publish the measured limits.
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -36,7 +50,7 @@ Next — Use matched controls, two further seeds and an asymmetric case before r
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T04:29:00Z · G2D-0003 · completed
+- **cloud** · reported 2026-12-20T04:42:08Z · G2D-0007 · running
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T04:18:40Z · G2D-0004 · approved
 
@@ -69,7 +83,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Claude enrolled** — [Both drafts reviewed](orchestration/completed/FREQUENCY-REVIEW.md). #78 needs earlier input and memory checks. #79 can advance to native resource validation. No blocking numerical defect was reported.
 - **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
-- **Blocked** — G2D-0005 waits for Windows enrollment via G2D-0002. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
+- **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
 - **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
 - **Monitoring** — [capabilities and limits](orchestration/MONITORING.md). No confirmed wake-up channel to other sessions.
 

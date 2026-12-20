@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0007",
+  "revision": 1,
+  "title": "Control the cylinder comparison and challenge flux on an eccentric interface",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "created": "2026-12-20T04:42:08Z",
+  "supersedes": null,
+  "objective": "Separate solve and operator errors on the original cylinder and test generalization on an asymmetric interface.",
+  "hypothesis": "The row-power-one misses originate in operator fitting. Direct flux should reduce rank on an offset elliptical core.",
+  "scope": "Cloud Linux research overlays only, rooted in 9031e3af. Match G2D-0004 controls. Publish reproducible definitions and fingerprints. Do not change solver defaults.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Repeat F at seed 28 with the current harness. Separate b-Hx and (H-A)x and identify failed channel. Repeat C with seeds 28, 29 and 30. Compare A and C on an offset elliptical core with identical meshes and all-row dense checks, repeat timings and control numerical variation.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0004"
+  ],
+  "completion": "Publish per-case numerical, rank and resource evidence with limitations. No production promotion.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3fc46bb04efc9f19a09b45b75ca412c7f5a5b800/orchestration/completed/REVIEW-CLOSURE.md",
+  "review": "Independent review of the pinned candidate and published evidence by Claude before integration. No merge without owner approval.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0007",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "18df9af5c45233fb05e707627173b98ab173c2dac4b97b7f81a74334a0d80fa8",
+  "state": "running",
+  "at": "2026-12-20T04:42:08Z",
+  "summary": "Running controlled seed and residual decomposition experiments.",
+  "evidence": "-",
+  "next": "Run paired controls and publish the measured limits."
+}
