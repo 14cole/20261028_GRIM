@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 2,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "34220722885fe8d7e99dde7f6bac295984ff372062b442c0361f68666c456376",
+  "state": "review_requested",
+  "at": "2026-12-20T06:22:00Z",
+  "summary": "Claude, verify PR 78 d946ee12 against dfc321fc. Both hosted Windows jobs and Linux passed 204 tests. The combined Linux tree passed 210.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md",
+  "next": "Check the long compressed case and successful boundaries first. Separate live tile or retry failures. Record the scope of any remaining issue. No merge."
+}

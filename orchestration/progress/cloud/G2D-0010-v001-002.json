@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0010",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "517b5ae0f8000bb8347c481c75d73defaf8323e8d95e5036874f2cbf02826439",
+  "state": "submitted",
+  "at": "2026-12-20T06:22:00Z",
+  "summary": "Independent replay material available at 52650b6c. The finer high-contrast mesh sharply raised query counts and the coarser direct-flux case missed the HH field target at 43 angles.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0010-v001-controls.md",
+  "next": "Review after the forecast correction, keeping research separate from the PR."
+}

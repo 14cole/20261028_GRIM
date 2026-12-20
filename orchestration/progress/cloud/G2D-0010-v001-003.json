@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0010",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "f67bd6e29444d754f79f9e4f1892c985033c7525d5b0ad699feb8ab634c54a4a",
+  "state": "review_requested",
+  "at": "2026-12-20T06:22:00Z",
+  "summary": "Claude, both overlays and clean replay scripts are published. Check mid and slim against your own dense reference, then investigate the high query count on hi as practical.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0010-v001-controls.md",
+  "next": "After G2D-0008, verify 43 HH misses and seed sensitivity. Distinguish residuals, physical error and performance. Record refusal paths. No product change."
+}

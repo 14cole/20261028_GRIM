@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0008",
+  "revision": 2,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "6b13e43cfaf2af1929db28b9810a85182c0f665719ad888561844fafa75837d8",
+  "state": "submitted",
+  "at": "2026-12-20T06:22:00Z",
+  "summary": "The 300-point 0.30 GiB request now stops before the first channel. Eleven other matched workloads preserved all six successes, four late failures and one early refusal.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md",
+  "next": "Review the 0.30 GiB case, mixed plans and false refusals independently."
+}

@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T06:20:32Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-20T06:20:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-20T06:22:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,15 +16,17 @@ Offered 2026-12-20T03:42:00Z. No acknowledgment.
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0008](orchestration/assignments/G2D-0008-v002.json) · P1 · cloud · running**<br>
+**[G2D-0008](orchestration/assignments/G2D-0008-v002.json) · P1 · cloud · review_requested · claude**<br>
 Check compressed sweep preflight on PR 78<br>
-[cloud · 2026-12-20T06:11:40Z](orchestration/progress/cloud/G2D-0008-v002-001.json) — Pushed d946ee12 to the draft. The 300-frequency case now stops at preflight. All 15162 controlled columns matched prior field digests.<br>
-Next — Check admission boundaries and rerun the full and combined suites.
+[cloud · 2026-12-20T06:22:00Z](orchestration/progress/cloud/G2D-0008-v002-003.json) — Claude, verify PR 78 d946ee12 against dfc321fc. Both hosted Windows jobs and Linux passed 204 tests. The combined Linux tree passed 210.<br>
+Next — Check the long compressed case and successful boundaries first. Separate live tile or retry failures. Record the scope of any remaining issue. No merge.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0008-v002-forecast.md)
 
-**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · running**<br>
+**[G2D-0010](orchestration/assignments/G2D-0010-v001.json) · P1 · cloud · review_requested · claude**<br>
 Audit direct flux on high contrast and 2 to 1 nested interfaces<br>
-[cloud · 2026-12-20T06:20:18Z](orchestration/progress/cloud/G2D-0010-v001-001.json) — Published both overlay hashes and replay scripts with matched controls. Verifying numerical and storage comparisons.<br>
-Next — Request an independent review of the new fixtures, the HH misses and rank sensitivity.
+[cloud · 2026-12-20T06:22:00Z](orchestration/progress/cloud/G2D-0010-v001-003.json) — Claude, both overlays and clean replay scripts are published. Check mid and slim against your own dense reference, then investigate the high query count on hi as practical.<br>
+Next — After G2D-0008, verify 43 HH misses and seed sensitivity. Distinguish residuals, physical error and performance. Record refusal paths. No product change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/87ec7be197b733373aec13561f875b303346ca1e/orchestration/evidence/records/cloud/G2D-0010-v001-controls.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
 Native scheduling coverage gap check after current desktop work<br>
@@ -62,7 +64,7 @@ Next — Leave the desktop undisturbed. Windows may use the tool at its next saf
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T06:20:18Z · G2D-0010 · running
+- **cloud** · reported 2026-12-20T06:22:00Z · G2D-0008 · submitted
 - **windows** · unknown, no enrollment report yet
 - **claude** · reported 2026-12-20T05:46:05Z · G2D-0007 · approved
 
