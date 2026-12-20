@@ -1,0 +1,58 @@
+
+speck_730_2560 n 9024 leaves 64 blocks 6 budget 64 matching 5 minimum 65 (brute 65) leaf sizes 141..141
+  block 0 ['0', 'minus'] size 2560 centre (-0.0000, -0.0000) extent 0.2000 leaves 40 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 18 shifted 36  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 1 ['0', 'plus'] size 2560 centre (-0.0000, -0.0000) extent 0.2000 leaves 40 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 18 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 1920 centre (-0.0381, 0.0055) extent 0.0606 leaves 30 [np.int64(6), np.int64(7), np.int64(9), np.int64(10)] midpoint rows 14 shifted 28  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 3 ['1', 'plus'] size 1920 centre (-0.0381, 0.0055) extent 0.0606 leaves 30 [np.int64(6), np.int64(7), np.int64(9), np.int64(10)] midpoint rows 14 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 4 ['2', 'minus'] size 32 centre (0.0391, -0.0061) extent 0.0040 leaves 1 [np.int64(44)] midpoint rows 0 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.23
+  block 5 ['2', 'plus'] size 32 centre (0.0391, -0.0061) extent 0.0040 leaves 1 [np.int64(44)] midpoint rows 0 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.23
+  blocks with no midpoint row: [4, 5]  with shifted midpoints: [1, 3, 4, 5]  free random rows: 0
+
+tiny_730_2560 n 9000 leaves 64 blocks 6 budget 64 matching 5 minimum 65 (brute 65) leaf sizes 140..141
+  block 0 ['0', 'minus'] size 2560 centre (-0.0000, -0.0000) extent 0.2000 leaves 40 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 16 shifted 19  P(random fill hits) 0.000  max share of a leaf 0.51
+  block 1 ['0', 'plus'] size 2560 centre (-0.0000, -0.0000) extent 0.2000 leaves 40 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 19 shifted 16  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 1920 centre (-0.0381, 0.0055) extent 0.0606 leaves 30 [np.int64(6), np.int64(7), np.int64(9), np.int64(10)] midpoint rows 17 shifted 16  P(random fill hits) 0.000  max share of a leaf 0.51
+  block 3 ['1', 'plus'] size 1920 centre (-0.0381, 0.0055) extent 0.0606 leaves 30 [np.int64(6), np.int64(7), np.int64(9), np.int64(10)] midpoint rows 12 shifted 13  P(random fill hits) 0.000  max share of a leaf 0.50
+  block 4 ['2', 'minus'] size 20 centre (0.0391, -0.0062) extent 0.0039 leaves 1 [np.int64(44)] midpoint rows 0 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.14
+  block 5 ['2', 'plus'] size 20 centre (0.0391, -0.0062) extent 0.0039 leaves 1 [np.int64(44)] midpoint rows 0 shifted 0  P(random fill hits) 0.000  max share of a leaf 0.14
+  blocks with no midpoint row: [4, 5]  with shifted midpoints: [4, 5]  free random rows: 0
+
+speck_730_704 n 2528 leaves 16 blocks 6 budget 64 matching 6 minimum 16 (brute 16) leaf sizes 158..158
+  block 0 ['0', 'minus'] size 704 centre (-0.0000, -0.0000) extent 0.2000 leaves 12 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 0 shifted 4  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 1 ['0', 'plus'] size 704 centre (-0.0000, -0.0000) extent 0.2000 leaves 12 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 9 shifted 5  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 528 centre (-0.0381, 0.0055) extent 0.0606 leaves 10 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 0 shifted 4  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 3 ['1', 'plus'] size 528 centre (-0.0381, 0.0055) extent 0.0606 leaves 10 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 7 shifted 3  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 4 ['2', 'minus'] size 32 centre (0.0391, -0.0061) extent 0.0040 leaves 2 [np.int64(9), np.int64(11)] midpoint rows 0 shifted 0  P(random fill hits) 0.457  max share of a leaf 0.15
+  block 5 ['2', 'plus'] size 32 centre (0.0391, -0.0061) extent 0.0040 leaves 2 [np.int64(9), np.int64(11)] midpoint rows 0 shifted 0  P(random fill hits) 0.457  max share of a leaf 0.15
+  blocks with no midpoint row: [0, 2, 4, 5]  with shifted midpoints: [4, 5]  free random rows: 48
+
+twins_730_704 n 2816 leaves 16 blocks 6 budget 64 matching 6 minimum 16 (brute 16) leaf sizes 176..176
+  block 0 ['0', 'minus'] size 704 centre (-0.0000, -0.0000) extent 0.2000 leaves 12 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 9 shifted 5  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 1 ['0', 'plus'] size 704 centre (-0.0000, -0.0000) extent 0.2000 leaves 12 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 0 shifted 2  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 528 centre (-0.0381, 0.0055) extent 0.0606 leaves 9 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 7 shifted 3  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 3 ['1', 'plus'] size 528 centre (-0.0381, 0.0055) extent 0.0606 leaves 9 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 0 shifted 4  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 4 ['2', 'minus'] size 176 centre (0.0399, -0.0067) extent 0.0403 leaves 5 [np.int64(8), np.int64(9), np.int64(11), np.int64(12)] midpoint rows 0 shifted 0  P(random fill hits) 0.955  max share of a leaf 0.34
+  block 5 ['2', 'plus'] size 176 centre (0.0399, -0.0067) extent 0.0403 leaves 5 [np.int64(8), np.int64(9), np.int64(11), np.int64(12)] midpoint rows 0 shifted 2  P(random fill hits) 0.955  max share of a leaf 0.34
+  blocks with no midpoint row: [1, 3, 4, 5]  with shifted midpoints: [4]  free random rows: 48
+
+trio_730_1024 n 3400 leaves 16 blocks 8 budget 64 matching 7 minimum 17 (brute 17) leaf sizes 212..213
+  block 0 ['0', 'minus'] size 1024 centre (-0.0000, -0.0000) extent 0.1996 leaves 13 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 5 shifted 8  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 1 ['0', 'plus'] size 1024 centre (-0.0000, -0.0000) extent 0.1996 leaves 13 [np.int64(0), np.int64(1), np.int64(2), np.int64(4)] midpoint rows 4 shifted 1  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 640 centre (-0.0380, 0.0040) extent 0.0571 leaves 9 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 3 shifted 5  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 3 ['1', 'plus'] size 640 centre (-0.0380, 0.0040) extent 0.0571 leaves 9 [np.int64(1), np.int64(2), np.int64(3), np.int64(4)] midpoint rows 3 shifted 1  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 4 ['2', 'minus'] size 24 centre (0.0410, -0.0120) extent 0.0044 leaves 2 [np.int64(9), np.int64(11)] midpoint rows 1 shifted 0  P(random fill hits) 0.288  max share of a leaf 0.08
+  block 5 ['2', 'plus'] size 24 centre (0.0410, -0.0120) extent 0.0044 leaves 2 [np.int64(9), np.int64(11)] midpoint rows 0 shifted 1  P(random fill hits) 0.288  max share of a leaf 0.09
+  block 6 ['3', 'minus'] size 12 centre (0.0200, 0.0460) extent 0.0022 leaves 1 [np.int64(13)] midpoint rows 0 shifted 0  P(random fill hits) 0.156  max share of a leaf 0.06
+  block 7 ['3', 'plus'] size 12 centre (0.0200, 0.0460) extent 0.0022 leaves 1 [np.int64(13)] midpoint rows 0 shifted 0  P(random fill hits) 0.156  max share of a leaf 0.06
+  blocks with no midpoint row: [5, 6, 7]  with shifted midpoints: [4, 6, 7]  free random rows: 48
+
+knot_730_2048 n 4256 leaves 32 blocks 8 budget 64 matching 5 minimum 35 (brute 35) leaf sizes 133..133
+  block 0 ['0', 'minus'] size 2048 centre (0.0000, 0.0000) extent 0.1996 leaves 32 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 15 shifted 31  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 1 ['0', 'plus'] size 2048 centre (0.0000, 0.0000) extent 0.1996 leaves 32 [np.int64(0), np.int64(1), np.int64(2), np.int64(3)] midpoint rows 16 shifted 0  P(random fill hits) 1.000  max share of a leaf 0.50
+  block 2 ['1', 'minus'] size 48 centre (-0.0500, 0.0100) extent 0.0076 leaves 1 [np.int64(12)] midpoint rows 1 shifted 1  P(random fill hits) 0.304  max share of a leaf 0.36
+  block 3 ['1', 'plus'] size 48 centre (-0.0500, 0.0100) extent 0.0076 leaves 1 [np.int64(12)] midpoint rows 0 shifted 0  P(random fill hits) 0.304  max share of a leaf 0.36
+  block 4 ['2', 'minus'] size 22 centre (0.0452, -0.0201) extent 0.0036 leaves 1 [np.int64(19)] midpoint rows 0 shifted 0  P(random fill hits) 0.153  max share of a leaf 0.17
+  block 5 ['2', 'plus'] size 22 centre (0.0452, -0.0201) extent 0.0036 leaves 1 [np.int64(19)] midpoint rows 0 shifted 0  P(random fill hits) 0.153  max share of a leaf 0.17
+  block 6 ['3', 'minus'] size 10 centre (-0.0000, 0.0500) extent 0.0018 leaves 1 [np.int64(24)] midpoint rows 0 shifted 0  P(random fill hits) 0.073  max share of a leaf 0.08
+  block 7 ['3', 'plus'] size 10 centre (-0.0000, 0.0500) extent 0.0018 leaves 1 [np.int64(24)] midpoint rows 0 shifted 0  P(random fill hits) 0.073  max share of a leaf 0.08
+  blocks with no midpoint row: [3, 4, 5, 6, 7]  with shifted midpoints: [1, 3, 4, 5, 6, 7]  free random rows: 32

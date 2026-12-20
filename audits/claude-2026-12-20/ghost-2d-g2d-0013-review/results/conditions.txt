@@ -1,0 +1,16 @@
+ferrite_1400_2144_dense_t1 system 0 n 8576 estimate 417423 exact 417604 ratio 0.9996 inverse check 7.3e-13 gate True
+ferrite_1400_2144_dense_t1 system 1 n 8576 estimate 144091 exact 144210 ratio 0.9992 inverse check 1.2e-11 gate True
+knot_730_2048_dense_t1 system 0 n 4256 estimate 20719.1 exact 20724.4 ratio 0.9997 inverse check 5.4e-15 gate True
+knot_730_2048_dense_t1 system 1 n 4256 estimate 14941.2 exact 14941.5 ratio 1.0000 inverse check 5.4e-15 gate True
+petal_850_2144_dense_t1 system 0 n 8576 estimate 2.91616e+06 exact 2.91616e+06 ratio 1.0000 inverse check 9.1e-12 gate False
+petal_850_2144_dense_t1 system 1 n 8576 estimate 297277 exact 297280 ratio 1.0000 inverse check 4.5e-12 gate False
+petal_850_640_dense_t1 system 0 n 2560 estimate 835165 exact 835165 ratio 1.0000 inverse check 1.8e-12 gate True
+petal_850_640_dense_t1 system 1 n 2560 estimate 88700.9 exact 88700.9 ratio 1.0000 inverse check 9.6e-13 gate True
+petal_850_704_dense_t1 system 0 n 2816 estimate 923088 exact 923088 ratio 1.0000 inverse check 1.8e-12 gate True
+petal_850_704_dense_t1 system 1 n 2816 estimate 83259.9 exact 97593.7 ratio 0.8531 inverse check 1.5e-12 gate True
+petal_850_800_dense_t1 system 0 n 3200 estimate 994908 exact 1.05518e+06 ratio 0.9429 inverse check 2.1e-12 gate True
+petal_850_800_dense_t1 system 1 n 3200 estimate 110888 exact 110888 ratio 1.0000 inverse check 9.1e-13 gate True
+speck_730_2560_dense_t1 system 0 n 9024 estimate 1.51661e+06 exact 1.51661e+06 ratio 1.0000 inverse check 5.0e-13 gate False
+speck_730_2560_dense_t1 system 1 n 9024 estimate 125745 exact 125745 ratio 1.0000 inverse check 2.0e-13 gate False
+trio_730_1024_dense_t1 system 0 n 3400 estimate 314472 exact 314472 ratio 1.0000 inverse check 1.7e-13 gate True
+trio_730_1024_dense_t1 system 1 n 3400 estimate 41345.6 exact 41345.6 ratio 1.0000 inverse check 4.2e-13 gate True

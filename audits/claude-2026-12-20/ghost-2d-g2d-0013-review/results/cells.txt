@@ -1,0 +1,67 @@
+== petal_850_800
+kit dense vs my dense: 0.00e+00 cond 994908.4542225582 gate True
+p8-guard43v2245 VV 1.54e-10 HH 2.78e-11 miss 63/0 at 92/136 rank 50 irank 114 req 6.074M MiB 156 rss 407 17s gate True direct 326 phys 1.2e-14 eq 5.9e-13 miss 0 VVop 5.9e-13 HHop 4.6e-14 b3db3c92
+p8-new211v2245 VV 3.25e-12 HH 2.68e-11 miss 0/0 at 68/310 rank 52 irank 114 req 6.338M MiB 158 rss 409 20s gate True direct 390 phys 6.3e-15 eq 9.0e-14 miss 0 VVop 9.0e-14 HHop 2.2e-14 55b7fa23
+p8-new307v2245 VV 7.96e-12 HH 4.66e-12 miss 0/0 at 66/121 rank 52 irank 114 req 6.337M MiB 158 rss 400 17s gate True direct 378 phys 2.0e-15 eq 7.7e-14 miss 0 VVop 7.7e-14 HHop 8.7e-15 a5fb0573
+p8-new409v2245 VV 1.02e-11 HH 9.47e-12 miss 0/0 at 308/138 rank 52 irank 114 req 6.439M MiB 158 rss 400 17s gate True direct 400 phys 4.1e-15 eq 7.9e-14 miss 0 VVop 7.9e-14 HHop 1.5e-14 737c7bfc
+p8-new43v2245 VV 9.63e-12 HH 1.82e-11 miss 0/0 at 323/130 rank 52 irank 114 req 6.316M MiB 158 rss 409 18s gate True direct 381 phys 4.8e-15 eq 1.0e-13 miss 0 VVop 1.0e-13 HHop 3.1e-14 b0f3d58e
+p8-new503v2245 VV 3.88e-12 HH 3.40e-12 miss 0/0 at 310/163 rank 52 irank 114 req 6.361M MiB 158 rss 409 16s gate True direct 376 phys 2.0e-15 eq 7.6e-14 miss 0 VVop 7.6e-14 HHop 8.2e-15 732551e2
+p8-new601v2245 VV 1.68e-11 HH 2.69e-12 miss 0/0 at 66/113 rank 52 irank 114 req 6.304M MiB 158 rss 400 15s gate True direct 371 phys 2.0e-15 eq 7.7e-14 miss 0 VVop 7.7e-14 HHop 1.0e-14 912464f4
+p8-old43v2245 VV 1.54e-10 HH 2.78e-11 miss 63/0 at 92/136 rank 50 irank 114 req 6.074M MiB 156 rss 407 17s gate True direct 326 phys 1.2e-14 eq 5.9e-13 miss 0 VVop 5.9e-13 HHop 4.6e-14 b3db3c92
+p8-quarter43v2245 VV 9.63e-12 HH 1.82e-11 miss 0/0 at 323/130 rank 52 irank 114 req 6.316M MiB 158 rss 400 20s gate True direct 381 phys 4.8e-15 eq 1.0e-13 miss 0 VVop 1.0e-13 HHop 3.1e-14 b0f3d58e
+p8-shift43v2245 VV 1.54e-10 HH 2.78e-11 miss 63/0 at 92/136 rank 50 irank 114 req 6.074M MiB 156 rss 407 17s gate True direct 326 phys 1.2e-14 eq 5.9e-13 miss 0 VVop 5.9e-13 HHop 4.6e-14 b3db3c92
+== petal_850_704
+kit dense vs my dense: 0.00e+00 cond 923087.7353847289 gate True
+p7-new211v2245 VV 1.72e-11 HH 6.71e-12 miss 0/0 at 237/35 rank 52 irank 111 req 5.202M MiB 127 rss 350 12s gate True direct 329 phys 1.5e-14 eq 8.7e-14 miss 0 VVop 8.7e-14 HHop 1.2e-14 a8c08add
+p7-new307v2245 VV 1.18e-11 HH 1.95e-11 miss 0/0 at 86/128 rank 52 irank 111 req 5.303M MiB 127 rss 350 12s gate True direct 355 phys 3.5e-15 eq 9.8e-14 miss 0 VVop 9.8e-14 HHop 2.0e-14 a1944adc
+p7-new409v2245 VV 5.80e-12 HH 1.42e-11 miss 0/0 at 86/140 rank 52 irank 111 req 5.140M MiB 127 rss 351 13s gate True direct 328 phys 4.2e-15 eq 8.0e-14 miss 0 VVop 8.0e-14 HHop 1.0e-14 6251a15c
+p7-new43v2245 VV 1.10e-11 HH 3.63e-11 miss 0/0 at 76/137 rank 52 irank 111 req 5.152M MiB 127 rss 351 13s gate True direct 321 phys 1.5e-14 eq 1.1e-13 miss 0 VVop 1.1e-13 HHop 2.9e-14 f33c0636
+p7-new67v4177 VV 1.11e-11 HH 1.88e-11 miss 0/0 at 97/132 rank 52 irank 111 req 5.246M MiB 127 rss 350 13s gate True direct 343 phys 1.5e-14 eq 1.1e-13 miss 0 VVop 1.1e-13 HHop 2.4e-14 c6dc3882
+p7-old43v2245 VV 5.57e-11 HH 4.83e-11 miss 0/0 at 239/134 rank 50 irank 111 req 4.988M MiB 126 rss 349 13s gate True direct 289 phys 2.8e-14 eq 2.6e-13 miss 0 VVop 2.6e-13 HHop 4.0e-14 1dc6711a
+== petal_850_2144
+kit dense vs my dense: 0.00e+00 cond 2916164.4997387854 gate False
+pw-eighth67v4177 VV 6.87e-12 HH 6.36e-11 miss 0/0 at 281/136 rank 53 irank 123 req 20.922M MiB 396 rss 899 64s gate False direct 2460 phys 7.3e-15 eq 9.7e-14 miss 0 VVop 9.7e-14 HHop 1.2e-14 7e480cbe
+pw-new211v2245 VV 8.91e-12 HH 3.87e-11 miss 0/0 at 204/129 rank 52 irank 123 req 19.176M MiB 391 rss 893 62s gate False direct 2265 phys 8.8e-15 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.9e-14 c9584d0a
+pw-new307v2245 VV 1.18e-11 HH 2.76e-11 miss 0/0 at 269/309 rank 52 irank 123 req 19.082M MiB 391 rss 893 66s gate False direct 2209 phys 8.5e-15 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.2e-14 c6f1efad
+pw-new409v2245 VV 7.25e-12 HH 4.93e-11 miss 0/0 at 191/137 rank 52 irank 123 req 19.019M MiB 391 rss 893 61s gate False direct 2182 phys 4.4e-15 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.8e-14 6ac751f4
+pw-new43v2245 VV 5.35e-12 HH 2.76e-11 miss 0/0 at 123/144 rank 52 irank 123 req 19.114M MiB 391 rss 893 55s gate False direct 2195 phys 3.5e-15 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.2e-14 93b62ae0
+pw-new67v2245 VV 1.65e-11 HH 1.24e-10 miss 0/43 at 248/135 rank 52 irank 123 req 18.921M MiB 391 rss 893 53s gate False direct 2196 phys 1.2e-14 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.9e-14 c8127e81
+pw-new67v4177 VV 1.65e-11 HH 1.24e-10 miss 0/43 at 248/135 rank 52 irank 123 req 18.921M MiB 391 rss 893 58s gate False direct 2196 phys 1.2e-14 eq 2.0e-13 miss 0 VVop 2.0e-13 HHop 2.9e-14 c8127e81
+pw-old43v2245 VV 1.10e-12 HH 5.21e-13 miss 0/0 at 245/141 rank 276 irank 123 req 85.552M MiB 817 rss 1662 179s gate False direct 4098 phys 2.1e-16 eq 3.7e-15 miss 0 VVop 3.7e-15 HHop 2.7e-15 71e18ee2
+pw-quarter67v4177 VV 1.04e-12 HH 4.34e-13 miss 0/0 at 255/120 rank 285 irank 123 req 90.525M MiB 1024 rss 1799 191s gate False direct 4320 phys 2.1e-16 eq 4.7e-15 miss 0 VVop 4.7e-15 HHop 2.9e-15 cedf9a35
+== ferrite_1400_2144
+kit dense vs my dense: 0.00e+00 cond 417422.9912149721 gate True
+fe-guard43v2245 VV 2.27e-11 HH 9.66e-12 miss 0/0 at 88/91 rank 50 irank 98 req 18.077M MiB 386 rss 820 58s gate True direct 2055 phys 4.1e-14 eq 3.6e-14 miss 0 VVop 3.6e-14 HHop 3.1e-14 a7e55009
+fe-new211v2245 VV 9.42e-12 HH 3.83e-12 miss 0/0 at 304/52 rank 52 irank 98 req 19.108M MiB 394 rss 828 60s gate True direct 2259 phys 1.2e-14 eq 1.0e-14 miss 0 VVop 6.7e-15 HHop 1.0e-14 5d0d6d10
+fe-new43v2245 VV 9.72e-12 HH 5.17e-12 miss 0/0 at 82/322 rank 52 irank 98 req 18.893M MiB 395 rss 828 57s gate True direct 2203 phys 1.1e-14 eq 1.2e-14 miss 0 VVop 1.0e-14 HHop 1.2e-14 20f69da8
+fe-old211v2245 VV 1.00e-11 HH 1.73e-12 miss 0/0 at 111/147 rank 90 irank 98 req 27.008M MiB 426 rss 861 72s gate True direct 2694 phys 1.9e-15 eq 2.0e-15 miss 0 VVop 1.4e-15 HHop 2.0e-15 3e21159c
+fe-old43v2245 VV 3.40e-12 HH 1.34e-12 miss 0/0 at 227/102 rank 116 irank 98 req 27.424M MiB 434 rss 881 68s gate True direct 3099 phys 1.6e-15 eq 2.1e-15 miss 0 VVop 1.4e-15 HHop 2.1e-15 3c564c99
+fe-quarter43v2245 VV 4.26e-12 HH 8.31e-13 miss 0/0 at 114/86 rank 284 irank 98 req 77.156M MiB 831 rss 1377 128s gate True direct 4493 phys 7.2e-16 eq 8.1e-16 miss 0 VVop 7.1e-16 HHop 8.0e-16 e09c6496
+== ferrite_1400_720
+kit dense vs my dense: 0.00e+00 cond 130731.68494862864 gate True
+fs-guard43v2245 VV 2.26e-11 HH 5.84e-12 miss 0/0 at 276/221 rank 51 irank 91 req 5.259M MiB 131 rss 352 14s gate True direct 112 phys 3.0e-14 eq 1.5e-14 miss 0 VVop 1.5e-14 HHop 1.3e-14 f60d800a
+fs-new211v2245 VV 8.60e-13 HH 6.84e-13 miss 0/0 at 77/106 rank 74 irank 91 req 5.761M MiB 135 rss 355 15s gate True direct 108 phys 1.4e-15 eq 1.1e-15 miss 0 VVop 1.0e-15 HHop 1.1e-15 e27963fc
+fs-new43v2245 VV 2.04e-12 HH 7.42e-13 miss 0/0 at 0/73 rank 80 irank 91 req 5.832M MiB 135 rss 355 15s gate True direct 111 phys 1.8e-15 eq 1.6e-15 miss 0 VVop 1.6e-15 HHop 1.0e-15 921b74a2
+fs-old211v2245 VV 1.60e-11 HH 3.62e-12 miss 0/0 at 199/86 rank 51 irank 91 req 5.284M MiB 131 rss 352 15s gate True direct 114 phys 3.0e-14 eq 9.5e-15 miss 0 VVop 9.5e-15 HHop 8.7e-15 2fdea4da
+fs-old43v2245 VV 2.26e-11 HH 5.84e-12 miss 0/0 at 276/221 rank 51 irank 91 req 5.259M MiB 131 rss 352 16s gate True direct 112 phys 3.0e-14 eq 1.5e-14 miss 0 VVop 1.5e-14 HHop 1.3e-14 f60d800a
+fs-quarter43v2245 VV 2.04e-12 HH 7.42e-13 miss 0/0 at 0/73 rank 80 irank 91 req 5.832M MiB 135 rss 355 16s gate True direct 111 phys 1.8e-15 eq 1.6e-15 miss 0 VVop 1.6e-15 HHop 1.0e-15 921b74a2
+== trio_730_1024
+kit dense vs my dense: 0.00e+00 cond 314472.0934666116 gate True
+tr-new211v2245 VV 3.99e-12 HH 2.90e-12 miss 0/0 at 100/233 rank 50 irank 108 req 6.706M MiB 167 rss 415 16s gate True direct 435 phys 3.2e-15 eq 3.6e-14 miss 0 VVop 3.5e-14 HHop 6.2e-15 3d9d95b5
+tr-new307v2245 VV 3.93e-12 HH 3.85e-12 miss 0/0 at 102/231 rank 50 irank 108 req 6.725M MiB 167 rss 423 16s gate True direct 445 phys 3.2e-15 eq 3.6e-14 miss 0 VVop 3.6e-14 HHop 7.0e-15 d241ee5e
+tr-new409v2245 VV 3.93e-12 HH 2.73e-12 miss 0/0 at 102/231 rank 50 irank 108 req 6.759M MiB 167 rss 416 17s gate True direct 454 phys 3.2e-15 eq 3.5e-14 miss 0 VVop 3.5e-14 HHop 6.4e-15 15e1545e
+tr-new43v2245 VV 3.58e-12 HH 6.61e-12 miss 0/0 at 153/349 rank 50 irank 108 req 6.686M MiB 167 rss 416 17s gate True direct 429 phys 1.4e-14 eq 3.7e-14 miss 0 VVop 3.6e-14 HHop 1.4e-14 89ff2e09
+tr-new503v2245 VV 3.96e-12 HH 2.53e-12 miss 0/0 at 103/233 rank 50 irank 108 req 6.852M MiB 167 rss 416 17s gate True direct 477 phys 3.2e-15 eq 3.5e-14 miss 0 VVop 3.5e-14 HHop 6.1e-15 43e05cd6
+tr-new67v2245 VV 1.52e-13 HH 2.08e-12 miss 0/0 at 289/9 rank 50 irank 108 req 6.743M MiB 167 rss 423 17s gate True direct 446 phys 7.1e-16 eq 1.8e-14 miss 0 VVop 1.7e-14 HHop 2.1e-15 04393f8f
+tr-old43v2245 VV 2.91e-11 HH 6.25e-12 miss 0/0 at 116/13 rank 48 irank 108 req 6.564M MiB 166 rss 421 17s gate True direct 394 phys 1.9e-14 eq 8.6e-14 miss 0 VVop 8.6e-14 HHop 3.4e-14 59f767b1
+tr-old67v2245 VV 2.91e-11 HH 6.09e-12 miss 0/0 at 117/9 rank 48 irank 108 req 6.636M MiB 166 rss 421 17s gate True direct 424 phys 1.9e-14 eq 8.6e-14 miss 0 VVop 8.6e-14 HHop 3.3e-14 c0685011
+== knot_730_2048
+kit dense vs my dense: 0.00e+00 cond 20719.065969514402 gate True
+kn-new211v2245 VV 1.77e-13 HH 4.66e-13 miss 0/0 at 177/102 rank 41 irank 56 req 5.857M MiB 115 rss 373 17s gate True direct 920 phys 2.8e-15 eq 3.8e-15 miss 0 VVop 3.8e-15 HHop 3.3e-15 bf064c7c
+kn-new307v2245 VV 1.92e-13 HH 3.92e-13 miss 0/0 at 177/110 rank 41 irank 56 req 5.892M MiB 115 rss 370 18s gate True direct 935 phys 2.8e-15 eq 3.8e-15 miss 0 VVop 3.8e-15 HHop 2.8e-15 552a3538
+kn-new409v2245 VV 1.98e-13 HH 4.43e-13 miss 0/0 at 177/192 rank 41 irank 56 req 5.859M MiB 115 rss 371 18s gate True direct 921 phys 2.8e-15 eq 4.1e-15 miss 0 VVop 4.1e-15 HHop 3.0e-15 b7d1202f
+kn-new43v2245 VV 4.07e-13 HH 7.82e-13 miss 0/0 at 95/115 rank 41 irank 56 req 5.791M MiB 115 rss 372 16s gate True direct 897 phys 4.7e-15 eq 3.7e-15 miss 0 VVop 3.7e-15 HHop 3.1e-15 7de24de6
+kn-new503v2245 VV 1.68e-13 HH 4.96e-13 miss 0/0 at 177/220 rank 41 irank 56 req 5.823M MiB 115 rss 372 20s gate True direct 914 phys 2.8e-15 eq 3.8e-15 miss 0 VVop 3.8e-15 HHop 3.1e-15 2a79b046
+kn-new67v2245 VV 2.12e-13 HH 5.30e-13 miss 0/0 at 177/172 rank 41 irank 56 req 5.895M MiB 115 rss 372 18s gate True direct 939 phys 4.4e-15 eq 3.7e-15 miss 0 VVop 3.7e-15 HHop 2.2e-15 3ae3c9ec
+kn-old43v2245 VV 6.20e-13 HH 1.25e-12 miss 0/0 at 287/333 rank 40 irank 56 req 5.608M MiB 113 rss 370 18s gate True direct 826 phys 7.1e-15 eq 1.0e-14 miss 0 VVop 9.7e-15 HHop 1.0e-14 bfaaf15d
+kn-old67v2245 VV 5.89e-13 HH 1.22e-12 miss 0/0 at 280/327 rank 40 irank 56 req 5.608M MiB 113 rss 370 17s gate True direct 826 phys 7.0e-15 eq 9.6e-15 miss 0 VVop 9.6e-15 HHop 9.5e-15 a9db74b5

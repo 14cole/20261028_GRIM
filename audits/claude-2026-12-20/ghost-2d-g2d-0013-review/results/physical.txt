@@ -1,0 +1,13 @@
+duality: max |VV_dual - HH| / peak, |HH_dual - VV| / peak
+ ferrite_1400_360   3.93e-13 1.08e-13   (for scale VV vs HH differ by 1.61e+00)
+ ferrite_1400_720   6.95e-13 1.40e-13   (for scale VV vs HH differ by 1.61e+00)
+ gap_1130_432       4.80e-14 1.42e-14   (for scale VV vs HH differ by 1.40e+00)
+ gap_1130_864       4.97e-14 2.33e-14   (for scale VV vs HH differ by 1.40e+00)
+ mag_1100_640       3.34e-13 2.00e-13   (for scale VV vs HH differ by 3.44e+00)
+convergence: channel-peak complex difference between meshes; order = log2(d(N,2N)/d(2N,4N)); Richardson limit R = f4 + (f4 - f2)/3
+ ferrite_1400  VV  d 9.12e-04 2.30e-04 order 1.99  error vs R: 1.22e-03 3.07e-04 7.66e-05  finest: max |dB| 0.00345 max |deg| 0.0214 worst angle 304  floor -22.6 dB
+ ferrite_1400  HH  d 4.33e-04 1.09e-04 order 1.98  error vs R: 5.78e-04 1.46e-04 3.65e-05  finest: max |dB| 0.00044 max |deg| 0.0030 worst angle 222  floor -10.7 dB
+ gap_1130      VV  d 3.43e-04 8.25e-05 order 2.06  error vs R: 4.53e-04 1.10e-04 2.75e-05  finest: max |dB| 0.00512 max |deg| 0.0196 worst angle 131  floor -28.2 dB
+ gap_1130      HH  d 4.65e-04 1.17e-04 order 1.99  error vs R: 6.21e-04 1.56e-04 3.89e-05  finest: max |dB| 0.00029 max |deg| 0.0032 worst angle 90  floor -14.2 dB
+ mag_1100      VV  d 3.02e-04 7.60e-05 order 1.99  error vs R: 4.03e-04 1.01e-04 2.53e-05  finest: max |dB| 0.00008 max |deg| 0.0014 worst angle 119  floor -0.0 dB
+ mag_1100      HH  d 2.42e-04 5.89e-05 order 2.04  error vs R: 3.21e-04 7.85e-05 1.96e-05  finest: max |dB| 0.00017 max |deg| 0.0000 worst angle 346  floor -0.0 dB
