@@ -1,0 +1,81 @@
+
+
+@lru_cache(None)
+def _p1_functions():
+    """An older library must still serve the original close-box kernels."""
+    dll = _dll()
+    if dll is None:
+        return None
+    try:
+        nodes = dll.ghost_near_p1_nodes
+        weight = dll.ghost_near_p1_weight
+        fixed = dll.ghost_near_p1_fixed
+    except AttributeError:
+        return None
+    pair = [ct.c_int64, ct.c_int64]
+    p = ct.c_void_p
+    nodes.argtypes = pair + [p] * 6
+    weight.argtypes = pair + [p] * 5 + [ct.c_int, p]
+    fixed.argtypes = pair + [p] * 5
+    for function in (nodes, weight, fixed):
+        function.restype = None
+    return nodes, weight, fixed
+
+
+def _real_p1(value, shape):
+    result = np.require(value, dtype=np.float64, requirements=['C', 'A'])
+    if result.shape != shape:
+        raise ValueError('Invalid P1 quadrature layout.')
+    return result
+
+
+def p1_fixed(obs, src, normals):
+    """Compute real distances and unscaled normal projections for regular near pairs."""
+    functions = _p1_functions() if ENABLED else None
+    if functions is None:
+        return None
+    n, q = obs.shape[:2]
+    obs = _real_p1(obs, (n, q, 2))
+    src = _real_p1(src, (n, q, 2))
+    normals = _real_p1(normals, (n, 2))
+    distance = np.empty((n, q, q))
+    dot = np.empty_like(distance)
+    functions[2](n, q, obs.ctypes.data, src.ctypes.data, normals.ctypes.data,
+                 distance.ctypes.data, dot.ctypes.data)
+    return distance, dot
+
+
+def p1_touching(origin, obs_edge, src_edge, normals, obs_start, src_start,
+                x, y, weights, with_s, with_k, obs_deriv, kernels):
+    """Use exactly the caller's kernel and contractions on ordinary touching pairs."""
+    functions = _p1_functions() if ENABLED else None
+    if functions is None:
+        return None
+    nodes, weight, _ = functions
+    n, q = len(origin), len(x)
+    directions = (origin, obs_edge, src_edge, normals)
+    if any(a.shape != (n, 2) for a in directions) or any(
+            a.shape != (n, 1) for a in (obs_start, src_start)):
+        raise ValueError('Invalid P1 touching geometry.')
+    frame = _real_p1(np.column_stack((*directions, obs_start, src_start)), (n, 10))
+    x, y, weights = (_real_p1(v, (q,)) for v in (x, y, weights))
+    distance = np.empty((n, q))
+    projection = np.empty_like(distance)
+    basis = np.empty((n, q, 2))
+    nodes(n, q, frame.ctypes.data, x.ctypes.data, y.ctypes.data,
+          distance.ctypes.data, projection.ctypes.data, basis.ctypes.data)
+    green, derivative = kernels(distance)
+    del distance
+    weighted = np.empty((n, q, 2), complex)
+
+    def contract(values, direction):
+        v = np.require(values, dtype=np.complex128, requirements=['C', 'A'])
+        if v.shape != (n, q):
+            raise ValueError('Invalid P1 touching kernel dimensions.')
+        weight(n, q, frame.ctypes.data, y.ctypes.data, weights.ctypes.data,
+               projection.ctypes.data, v.ctypes.data, direction, weighted.ctypes.data)
+        return basis.swapaxes(1, 2) @ weighted
+
+    single = contract(green, 0) if with_s else np.zeros((n, 2, 2), complex)
+    double = contract(derivative, -1 if obs_deriv else 1) if with_k else np.zeros((n, 2, 2), complex)
+    return single, double

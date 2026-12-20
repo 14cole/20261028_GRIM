@@ -1,0 +1,53 @@
+air linked+schedule 1 536.26 s -7.23 % 6816 MiB
+air main 2 578.06 s 0.0 % 6998 MiB
+air native 1 563.68 s -2.49 % 8368 MiB
+air shim+schedule 1 561.29 s -2.9 % 6417 MiB
+coat both 2 15.04 s -9.69 % 685 MiB
+coat main 2 16.65 s 0.0 % 744 MiB
+coat native 2 17.82 s 7.01 % 722 MiB
+coat schedule 1 17.06 s 2.42 % 700 MiB
+generous both 2 8.84 s -53.58 % 1070 MiB
+generous main 2 19.05 s 0.0 % 996 MiB
+generous native 2 19.69 s 3.36 % 1010 MiB
+generous schedule 2 9.44 s -50.42 % 1088 MiB
+magnet both 2 19.84 s -14.94 % 773 MiB
+magnet main 2 23.32 s 0.0 % 745 MiB
+magnet native 2 18.59 s -20.29 % 808 MiB
+magnet schedule 1 23.35 s 0.13 % 798 MiB
+pair both 2 13.71 s -33.03 % 800 MiB
+pair main 2 20.47 s 0.0 % 796 MiB
+pair native 2 17.36 s -15.16 % 790 MiB
+pair schedule 1 14.81 s -27.64 % 784 MiB
+timed sweep coverage 34 340 245480
+cross-run peak, misses 6.826705574675079e-11 0
+coat exact replay frequencies {'main2': 9, 'main1': 9, 'both2': 9, 'native2': 9, 'both1': 9, 'schedule1': 9, 'native1': 9}
+generous exact replay frequencies {'native1': 2, 'main2': 1, 'both2': 10, 'native2': 2, 'both1': 10, 'schedule2': 10, 'schedule1': 10}
+magnet exact replay frequencies {'main1': 10, 'main2': 8, 'schedule1': 8, 'native2': 8, 'both2': 10, 'both1': 8, 'native1': 8}
+pair exact replay frequencies {'schedule1': 10, 'both2': 10, 'both1': 10}
+all-row columns 28880
+captured physical/equilibrated, misses 2.849115249545128e-13 4.3953448930097945e-13 0 0
+dense physical/equilibrated, misses 7.622757869772883e-15 2.876517169989791e-15 0 0
+material field comparisons vs LU including replays 238260
+field audit vs LU 252700 worst 1.1944484202288369e-10 misses 56
+magnitude/phase maxima 3.889004794081061e-08 1.3735468638801041e-07 below -80 dB 0
+series pec [0.003931409713202173, 0.000983252166064915, 0.0002459077363799657] [1.9994133580686253, 1.999444335817639]
+series magnet [0.06652152794036119, 0.016285830319015978, 0.004029683154513077] [2.0302040302567335, 2.0148789639144282]
+paired blocks fixed 643320 entries {'main_s': 2.304551433, 'native_s': 1.335201451}
+paired blocks touch 243856 entries {'main_s': 4.084035523, 'native_s': 1.7893978550000003}
+stress 1.0 100 automatic same fields, field/equilibrated misses 0 0
+stress 1.0 100 compressed same fields, field/equilibrated misses 48 361
+stress 1.0 100 dense same fields, field/equilibrated misses 0 0
+stress 1.0 400 automatic same fields, field/equilibrated misses 0 0
+stress 1.0 400 compressed same fields, field/equilibrated misses 355 361
+stress 1.0 400 dense same fields, field/equilibrated misses 0 0
+stress 1.13 100 automatic same fields, field/equilibrated misses 0 0
+stress 1.13 100 compressed same fields, field/equilibrated misses 34 361
+stress 1.13 100 dense same fields, field/equilibrated misses 0 0
+stress 1.13 400 automatic same fields, field/equilibrated misses 0 0
+stress 1.13 400 compressed same fields, field/equilibrated misses 496 657
+stress 1.13 400 dense same fields, field/equilibrated misses 0 0
+coating 10 GHz compressed auto main/candidate identical, misses 7
+coating 10 GHz dense auto main/candidate identical, misses 0
+coating 10 GHz compressed off main/candidate identical, misses 7
+coating 10 GHz dense off main/candidate identical, misses 0
+Published records and arithmetic verified

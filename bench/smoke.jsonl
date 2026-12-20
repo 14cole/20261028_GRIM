@@ -1,0 +1,8 @@
+{"candidate": false, "calls": {"p1_touching": 0, "p1_fixed": 0}, "library_sha": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba"}
+{"candidate": true, "calls": {"p1_touching": 142, "p1_fixed": 95}, "library_sha": "04b8c1ab85a8538f61677c0ea704a8d3f15137888c3d3dbfc500b34b8c796990"}
+{"case": "coat-compressed", "exact": true, "vs_same": 0.0, "vs_dense": 2.0509670668654623e-11}
+{"case": "coat-dense", "exact": true, "vs_same": 0.0, "vs_dense": 0.0}
+{"case": "magnet-compressed", "exact": true, "vs_same": 0.0, "vs_dense": 1.3790261146848858e-13}
+{"case": "magnet-dense", "exact": true, "vs_same": 0.0, "vs_dense": 0.0}
+{"case": "pair-compressed", "exact": true, "vs_same": 0.0, "vs_dense": 6.582305552079298e-12}
+{"case": "pair-dense", "exact": true, "vs_same": 0.0, "vs_dense": 0.0}

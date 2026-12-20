@@ -1,0 +1,240 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1225" viewBox="0 0 1060 1225">
+<title>Airfoil worker occupancy for five full sweeps</title>
+<desc>Each colored block is one frequency on a worker. White gaps between jobs are time without an assigned frequency.</desc>
+<rect width="1060" height="1225" fill="#f8fafc"/>
+<text x="28.00" y="39.00" font-family="system-ui,sans-serif" font-size="28" font-weight="650" text-anchor="start" fill="#1e293b">Airfoil   /   1–10 GHz</text>
+<text x="28.00" y="68.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="start" fill="#1e293b">One block per frequency. Labels show GHz. All sweeps have the same four-core limit.</text>
+<rect x="28.00" y="89.00" width="21.00" height="16.00" rx="3" fill="#155e75"><title></title></rect>
+<text x="57.00" y="103.00" font-family="system-ui,sans-serif" font-size="15" font-weight="440" text-anchor="start" fill="#1e293b">Hierarchical solve</text>
+<rect x="270.00" y="89.00" width="21.00" height="16.00" rx="3" fill="#0e806f"><title></title></rect>
+<text x="299.00" y="103.00" font-family="system-ui,sans-serif" font-size="15" font-weight="440" text-anchor="start" fill="#1e293b">Dense LU</text>
+<rect x="454.00" y="89.00" width="21.00" height="16.00" rx="3" fill="#b45309"><title></title></rect>
+<text x="483.00" y="103.00" font-family="system-ui,sans-serif" font-size="15" font-weight="440" text-anchor="start" fill="#1e293b">Worker retried a solve</text>
+<text x="1028.00" y="103.00" font-family="system-ui,sans-serif" font-size="15" font-weight="440" text-anchor="end" fill="#1e293b">Elapsed seconds</text>
+<text x="28.00" y="144.00" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="start" fill="#1e293b">Native prototype + scheduler</text>
+<text x="1028.00" y="144.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="end" fill="#1e293b">561.3 s   ·   6.27 GiB sampled peak RSS</text>
+<text x="30.00" y="181.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 1</text>
+<rect x="100.00" y="161.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="213.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 2</text>
+<rect x="100.00" y="193.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="245.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 3</text>
+<rect x="100.00" y="225.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="277.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 4</text>
+<rect x="100.00" y="257.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<path d="M100.00 159L100.00 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="100.00" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">0</text>
+<path d="M254.67 159L254.67 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="254.67" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">100</text>
+<path d="M409.33 159L409.33 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="409.33" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">200</text>
+<path d="M564.00 159L564.00 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="564.00" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">300</text>
+<path d="M718.67 159L718.67 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="718.67" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">400</text>
+<path d="M873.33 159L873.33 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="873.33" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">500</text>
+<path d="M1028.00 159L1028.00 289" stroke="#bbcbd9" stroke-width="1"/>
+<text x="1028.00" y="310.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">600</text>
+<rect x="119.39" y="161.00" width="394.86" height="26.00" rx="3" fill="#155e75"><title>10 GHz, 12.5 to 267.8 seconds</title></rect>
+<text x="316.82" y="179.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">10</text>
+<rect x="119.41" y="193.00" width="243.14" height="26.00" rx="3" fill="#155e75"><title>7 GHz, 12.5 to 169.8 seconds</title></rect>
+<text x="240.98" y="211.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="362.57" y="193.00" width="191.54" height="26.00" rx="3" fill="#155e75"><title>6 GHz, 169.8 to 293.6 seconds</title></rect>
+<text x="458.34" y="211.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="362.73" y="225.00" width="17.19" height="26.00" rx="3" fill="#0e806f"><title>1 GHz, 169.9 to 181.0 seconds</title></rect>
+<text x="371.32" y="243.00" font-family="system-ui,sans-serif" font-size="13" font-weight="650" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="514.27" y="161.00" width="362.79" height="26.00" rx="3" fill="#155e75"><title>9 GHz, 267.8 to 502.4 seconds</title></rect>
+<text x="695.66" y="179.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="554.13" y="193.00" width="258.38" height="26.00" rx="3" fill="#155e75"><title>8 GHz, 293.6 to 460.7 seconds</title></rect>
+<text x="683.33" y="211.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="812.54" y="193.00" width="130.05" height="26.00" rx="3" fill="#155e75"><title>4 GHz, 460.7 to 544.8 seconds</title></rect>
+<text x="877.57" y="211.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="812.54" y="225.00" width="155.31" height="26.00" rx="3" fill="#155e75"><title>5 GHz, 460.7 to 561.1 seconds</title></rect>
+<text x="890.20" y="243.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="877.12" y="161.00" width="78.73" height="26.00" rx="3" fill="#b45309"><title>3 GHz, 502.5 to 553.4 seconds</title></rect>
+<text x="916.49" y="179.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="877.32" y="257.00" width="87.21" height="26.00" rx="3" fill="#0e806f"><title>2 GHz, 502.6 to 559.0 seconds</title></rect>
+<text x="920.93" y="275.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">2</text>
+<path d="M968.13 154L968.13 289" stroke="#142f44" stroke-width="1.8"/>
+<text x="28.00" y="350.00" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="start" fill="#1e293b">Main · first run</text>
+<text x="1028.00" y="350.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="end" fill="#1e293b">583.9 s   ·   6.85 GiB sampled peak RSS</text>
+<text x="30.00" y="387.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 1</text>
+<rect x="100.00" y="367.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="419.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 2</text>
+<rect x="100.00" y="399.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="451.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 3</text>
+<rect x="100.00" y="431.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="483.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 4</text>
+<rect x="100.00" y="463.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<path d="M100.00 365L100.00 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="100.00" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">0</text>
+<path d="M254.67 365L254.67 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="254.67" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">100</text>
+<path d="M409.33 365L409.33 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="409.33" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">200</text>
+<path d="M564.00 365L564.00 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="564.00" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">300</text>
+<path d="M718.67 365L718.67 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="718.67" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">400</text>
+<path d="M873.33 365L873.33 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="873.33" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">500</text>
+<path d="M1028.00 365L1028.00 495" stroke="#bbcbd9" stroke-width="1"/>
+<text x="1028.00" y="516.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">600</text>
+<rect x="119.86" y="367.00" width="366.02" height="26.00" rx="3" fill="#155e75"><title>10 GHz, 12.8 to 249.5 seconds</title></rect>
+<text x="302.86" y="385.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">10</text>
+<rect x="119.86" y="399.00" width="246.49" height="26.00" rx="3" fill="#155e75"><title>7 GHz, 12.8 to 172.2 seconds</title></rect>
+<text x="243.10" y="417.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="366.37" y="399.00" width="171.04" height="26.00" rx="3" fill="#155e75"><title>6 GHz, 172.2 to 282.8 seconds</title></rect>
+<text x="451.89" y="417.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="366.45" y="431.00" width="18.67" height="26.00" rx="3" fill="#0e806f"><title>1 GHz, 172.3 to 184.3 seconds</title></rect>
+<text x="375.79" y="449.00" font-family="system-ui,sans-serif" font-size="13" font-weight="650" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="485.90" y="367.00" width="376.46" height="26.00" rx="3" fill="#155e75"><title>9 GHz, 249.5 to 492.9 seconds</title></rect>
+<text x="674.13" y="385.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="537.44" y="399.00" width="267.02" height="26.00" rx="3" fill="#155e75"><title>8 GHz, 282.8 to 455.5 seconds</title></rect>
+<text x="670.95" y="417.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="804.49" y="399.00" width="198.30" height="26.00" rx="3" fill="#155e75"><title>5 GHz, 455.5 to 583.7 seconds</title></rect>
+<text x="903.64" y="417.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="804.50" y="431.00" width="154.14" height="26.00" rx="3" fill="#155e75"><title>4 GHz, 455.5 to 555.2 seconds</title></rect>
+<text x="881.56" y="449.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="862.43" y="367.00" width="138.10" height="26.00" rx="3" fill="#b45309"><title>3 GHz, 492.9 to 582.2 seconds</title></rect>
+<text x="931.48" y="385.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="862.50" y="463.00" width="62.45" height="26.00" rx="3" fill="#0e806f"><title>2 GHz, 493.0 to 533.4 seconds</title></rect>
+<text x="893.73" y="481.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">2</text>
+<path d="M1003.08 360L1003.08 495" stroke="#142f44" stroke-width="1.8"/>
+<text x="28.00" y="556.00" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="start" fill="#1e293b">Main · repeat</text>
+<text x="1028.00" y="556.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="end" fill="#1e293b">572.2 s   ·   6.82 GiB sampled peak RSS</text>
+<text x="30.00" y="593.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 1</text>
+<rect x="100.00" y="573.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="625.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 2</text>
+<rect x="100.00" y="605.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="657.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 3</text>
+<rect x="100.00" y="637.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="689.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 4</text>
+<rect x="100.00" y="669.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<path d="M100.00 571L100.00 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="100.00" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">0</text>
+<path d="M254.67 571L254.67 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="254.67" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">100</text>
+<path d="M409.33 571L409.33 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="409.33" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">200</text>
+<path d="M564.00 571L564.00 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="564.00" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">300</text>
+<path d="M718.67 571L718.67 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="718.67" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">400</text>
+<path d="M873.33 571L873.33 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="873.33" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">500</text>
+<path d="M1028.00 571L1028.00 701" stroke="#bbcbd9" stroke-width="1"/>
+<text x="1028.00" y="722.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">600</text>
+<rect x="118.90" y="573.00" width="389.22" height="26.00" rx="3" fill="#155e75"><title>10 GHz, 12.2 to 263.9 seconds</title></rect>
+<text x="313.51" y="591.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">10</text>
+<rect x="118.92" y="605.00" width="222.57" height="26.00" rx="3" fill="#155e75"><title>7 GHz, 12.2 to 156.1 seconds</title></rect>
+<text x="230.21" y="623.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="341.51" y="605.00" width="192.67" height="26.00" rx="3" fill="#155e75"><title>6 GHz, 156.1 to 280.7 seconds</title></rect>
+<text x="437.85" y="623.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="341.66" y="637.00" width="32.54" height="26.00" rx="3" fill="#0e806f"><title>1 GHz, 156.2 to 177.3 seconds</title></rect>
+<text x="357.93" y="655.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="508.16" y="573.00" width="335.11" height="26.00" rx="3" fill="#155e75"><title>9 GHz, 263.9 to 480.6 seconds</title></rect>
+<text x="675.72" y="591.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="534.21" y="605.00" width="249.35" height="26.00" rx="3" fill="#155e75"><title>8 GHz, 280.7 to 442.0 seconds</title></rect>
+<text x="658.89" y="623.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="783.60" y="605.00" width="146.54" height="26.00" rx="3" fill="#155e75"><title>4 GHz, 442.0 to 536.7 seconds</title></rect>
+<text x="856.87" y="623.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="783.60" y="637.00" width="201.20" height="26.00" rx="3" fill="#155e75"><title>5 GHz, 442.0 to 572.1 seconds</title></rect>
+<text x="884.20" y="655.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="843.31" y="573.00" width="124.30" height="26.00" rx="3" fill="#b45309"><title>3 GHz, 480.6 to 561.0 seconds</title></rect>
+<text x="905.46" y="591.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="843.50" y="669.00" width="90.89" height="26.00" rx="3" fill="#0e806f"><title>2 GHz, 480.7 to 539.5 seconds</title></rect>
+<text x="888.94" y="687.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">2</text>
+<path d="M985.06 566L985.06 701" stroke="#142f44" stroke-width="1.8"/>
+<text x="28.00" y="762.00" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="start" fill="#1e293b">Integrated native + scheduler</text>
+<text x="1028.00" y="762.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="end" fill="#1e293b">536.3 s   ·   6.66 GiB sampled peak RSS</text>
+<text x="30.00" y="799.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 1</text>
+<rect x="100.00" y="779.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="831.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 2</text>
+<rect x="100.00" y="811.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="863.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 3</text>
+<rect x="100.00" y="843.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="895.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 4</text>
+<rect x="100.00" y="875.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<path d="M100.00 777L100.00 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="100.00" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">0</text>
+<path d="M254.67 777L254.67 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="254.67" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">100</text>
+<path d="M409.33 777L409.33 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="409.33" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">200</text>
+<path d="M564.00 777L564.00 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="564.00" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">300</text>
+<path d="M718.67 777L718.67 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="718.67" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">400</text>
+<path d="M873.33 777L873.33 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="873.33" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">500</text>
+<path d="M1028.00 777L1028.00 907" stroke="#bbcbd9" stroke-width="1"/>
+<text x="1028.00" y="928.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">600</text>
+<rect x="120.01" y="779.00" width="397.52" height="26.00" rx="3" fill="#155e75"><title>10 GHz, 12.9 to 270.0 seconds</title></rect>
+<text x="318.77" y="797.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">10</text>
+<rect x="120.06" y="811.00" width="235.18" height="26.00" rx="3" fill="#155e75"><title>7 GHz, 13.0 to 165.0 seconds</title></rect>
+<text x="237.65" y="829.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="355.25" y="811.00" width="188.05" height="26.00" rx="3" fill="#155e75"><title>6 GHz, 165.0 to 286.6 seconds</title></rect>
+<text x="449.28" y="829.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="355.38" y="843.00" width="27.65" height="26.00" rx="3" fill="#0e806f"><title>1 GHz, 165.1 to 183.0 seconds</title></rect>
+<text x="369.21" y="861.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="517.55" y="779.00" width="330.05" height="26.00" rx="3" fill="#155e75"><title>9 GHz, 270.0 to 483.4 seconds</title></rect>
+<text x="682.58" y="797.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="543.33" y="811.00" width="216.45" height="26.00" rx="3" fill="#155e75"><title>8 GHz, 286.6 to 426.6 seconds</title></rect>
+<text x="651.55" y="829.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="759.81" y="811.00" width="151.31" height="26.00" rx="3" fill="#155e75"><title>5 GHz, 426.6 to 524.4 seconds</title></rect>
+<text x="835.46" y="829.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="759.81" y="843.00" width="90.22" height="26.00" rx="3" fill="#155e75"><title>4 GHz, 426.6 to 484.9 seconds</title></rect>
+<text x="804.92" y="861.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="847.67" y="779.00" width="81.44" height="26.00" rx="3" fill="#b45309"><title>3 GHz, 483.4 to 536.1 seconds</title></rect>
+<text x="888.39" y="797.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="847.88" y="875.00" width="64.45" height="26.00" rx="3" fill="#0e806f"><title>2 GHz, 483.5 to 525.2 seconds</title></rect>
+<text x="880.10" y="893.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">2</text>
+<path d="M929.41 772L929.41 907" stroke="#142f44" stroke-width="1.8"/>
+<text x="28.00" y="968.00" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="start" fill="#1e293b">Integrated native only</text>
+<text x="1028.00" y="968.00" font-family="system-ui,sans-serif" font-size="17" font-weight="440" text-anchor="end" fill="#1e293b">563.7 s   ·   8.17 GiB sampled peak RSS</text>
+<text x="30.00" y="1005.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 1</text>
+<rect x="100.00" y="985.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="1037.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 2</text>
+<rect x="100.00" y="1017.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="1069.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 3</text>
+<rect x="100.00" y="1049.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<text x="30.00" y="1101.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="start" fill="#1e293b">Lane 4</text>
+<rect x="100.00" y="1081.00" width="928.00" height="26.00" rx="3" fill="#e2e8f0"><title></title></rect>
+<path d="M100.00 983L100.00 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="100.00" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">0</text>
+<path d="M254.67 983L254.67 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="254.67" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">100</text>
+<path d="M409.33 983L409.33 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="409.33" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">200</text>
+<path d="M564.00 983L564.00 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="564.00" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">300</text>
+<path d="M718.67 983L718.67 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="718.67" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">400</text>
+<path d="M873.33 983L873.33 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="873.33" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">500</text>
+<path d="M1028.00 983L1028.00 1113" stroke="#bbcbd9" stroke-width="1"/>
+<text x="1028.00" y="1134.00" font-family="system-ui,sans-serif" font-size="14" font-weight="440" text-anchor="middle" fill="#1e293b">600</text>
+<rect x="119.54" y="985.00" width="362.96" height="26.00" rx="3" fill="#155e75"><title>10 GHz, 12.6 to 247.3 seconds</title></rect>
+<text x="301.02" y="1003.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">10</text>
+<rect x="119.55" y="1017.00" width="192.97" height="26.00" rx="3" fill="#155e75"><title>7 GHz, 12.6 to 137.4 seconds</title></rect>
+<text x="216.03" y="1035.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="312.53" y="1017.00" width="161.09" height="26.00" rx="3" fill="#155e75"><title>6 GHz, 137.4 to 241.6 seconds</title></rect>
+<text x="393.07" y="1035.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="312.66" y="1049.00" width="30.19" height="26.00" rx="3" fill="#0e806f"><title>1 GHz, 137.5 to 157.0 seconds</title></rect>
+<text x="327.75" y="1067.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="473.64" y="1017.00" width="136.59" height="26.00" rx="3" fill="#155e75"><title>5 GHz, 241.6 to 329.9 seconds</title></rect>
+<text x="541.93" y="1035.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">5</text>
+<rect x="482.52" y="985.00" width="130.98" height="26.00" rx="3" fill="#155e75"><title>4 GHz, 247.3 to 332.0 seconds</title></rect>
+<text x="548.02" y="1003.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="482.52" y="1049.00" width="380.13" height="26.00" rx="3" fill="#155e75"><title>9 GHz, 247.3 to 493.1 seconds</title></rect>
+<text x="672.59" y="1067.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">9</text>
+<rect x="610.25" y="1017.00" width="42.74" height="26.00" rx="3" fill="#b45309"><title>2 GHz, 329.9 to 357.5 seconds</title></rect>
+<text x="631.62" y="1035.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="653.03" y="985.00" width="250.71" height="26.00" rx="3" fill="#155e75"><title>8 GHz, 357.6 to 519.7 seconds</title></rect>
+<text x="778.39" y="1003.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">8</text>
+<rect x="862.70" y="1017.00" width="108.84" height="26.00" rx="3" fill="#0e806f"><title>3 GHz, 493.1 to 563.5 seconds</title></rect>
+<text x="917.12" y="1035.00" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle" fill="#ffffff">3</text>
+<path d="M971.82 978L971.82 1113" stroke="#142f44" stroke-width="1.8"/>
+<text x="28.00" y="1193.00" font-family="system-ui,sans-serif" font-size="15" font-weight="440" text-anchor="start" fill="#1e293b">Lanes show overlapping intervals, independent of process ID. Idle capacity includes planning and RAM admission.</text>
+</svg>

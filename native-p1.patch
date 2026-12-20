@@ -1,0 +1,208 @@
+--- a/tools/GHOST/ghost_backend/twod/assembly/native/near.c
++++ b/tools/GHOST/ghost_backend/twod/assembly/native/near.c
+@@ -570,3 +570,51 @@
+ 
+ /* 1 when this build can form NumPy's fused complex product. */
+ EXPORT int ghost_near_has_fused(void) { return GHOST_HAVE_FUSED; }
++
++/* P1 panels. Frame rows contain origin, two edge vectors, normal and
++   two orientation flags. Python validates the shapes and owns all storage.
++   Kernel evaluation and complex contractions stay on their original paths. */
++EXPORT void ghost_near_p1_nodes(int64_t m, int64_t q, const double *frame, const double *x, const double *y,
++           double *restrict dist, double *restrict projection, double *restrict basis) {
++    for(int64_t i=0;i<m;i++) {
++        const double *a=frame+10*i;
++        for(int64_t j=0;j<q;j++) {
++            const double dx=(a[0]+x[j]*a[2])-y[j]*a[4];
++            const double dy=(a[1]+x[j]*a[3])-y[j]*a[5];
++            const double r=sqrt(dx*dx+dy*dy);
++            const double u=a[8]?x[j]:1.0-x[j];
++            int64_t k=i*q+j;
++            dist[k]=r;
++            projection[k]=r!=0.0?(dx*a[6]+dy*a[7])/r:0.0;
++            basis[2*k]=1.0-u;
++            basis[2*k+1]=u;
++        }
++    }
++}
++EXPORT void ghost_near_p1_weight(int64_t m,int64_t q,const double *frame,const double *y,const double *w,
++            const double *projection,const double *values, int mode, double *restrict out) {
++    for(int64_t i=0;i<m;i++) {
++        const int direct=frame[10*i+9]!=0.;
++        for(int64_t j=0;j<q;j++) {
++            int64_t k=i*q+j;
++            double u=direct?y[j]:1.0-y[j];
++            double re=values[k*2], im=values[k*2+1];
++            if(mode) {
++                re*=projection[k]; im*=projection[k];
++                if(mode<0) { re=-re; im=-im; }
++            }
++            re*=w[j]; im*=w[j];
++            out[4*k]=re*(1.-u); out[4*k+1]=im*(1.-u);
++            out[4*k+2]=re*u; out[4*k+3]=im*u;
++        }
++    }
++}
++EXPORT void ghost_near_p1_fixed(int64_t m,int64_t q,const double *o,const double *s,const double *n,
++           double *restrict dist,double *restrict dot) {
++    for(int64_t i=0;i<m;i++) for(int64_t a=0;a<q;a++) for(int64_t b=0;b<q;b++) {
++        int64_t k=(i*q+a)*q+b;
++        double x=o[2*(i*q+a)]-s[2*(i*q+b)], y=o[2*(i*q+a)+1]-s[2*(i*q+b)+1];
++        dist[k]=sqrt(x*x+y*y);
++        dot[k]=x*n[2*i]+y*n[2*i+1];
++    }
++}
+--- a/tools/GHOST/ghost_backend/twod/assembly/native/near.py
++++ b/tools/GHOST/ghost_backend/twod/assembly/native/near.py
+@@ -193,3 +193,84 @@
+     _check(_dll().ghost_thin_contract(n, q, size, outer.ctypes.data, values.ctypes.data, out.ctypes.data),
+            'thin-gap contraction')
+     return out
++
++
++@lru_cache(None)
++def _p1_functions():
++    """An older library must still serve the original close-box kernels."""
++    dll = _dll()
++    if dll is None:
++        return None
++    try:
++        nodes = dll.ghost_near_p1_nodes
++        weight = dll.ghost_near_p1_weight
++        fixed = dll.ghost_near_p1_fixed
++    except AttributeError:
++        return None
++    pair = [ct.c_int64, ct.c_int64]
++    p = ct.c_void_p
++    nodes.argtypes = pair + [p] * 6
++    weight.argtypes = pair + [p] * 5 + [ct.c_int, p]
++    fixed.argtypes = pair + [p] * 5
++    for function in (nodes, weight, fixed):
++        function.restype = None
++    return nodes, weight, fixed
++
++
++def _real_p1(value, shape):
++    result = np.require(value, dtype=np.float64, requirements=['C', 'A'])
++    if result.shape != shape:
++        raise ValueError('Invalid P1 quadrature layout.')
++    return result
++
++
++def p1_fixed(obs, src, normals):
++    """Compute real distances and unscaled normal projections for regular near pairs."""
++    functions = _p1_functions() if ENABLED else None
++    if functions is None:
++        return None
++    n, q = obs.shape[:2]
++    obs = _real_p1(obs, (n, q, 2))
++    src = _real_p1(src, (n, q, 2))
++    normals = _real_p1(normals, (n, 2))
++    distance = np.empty((n, q, q))
++    dot = np.empty_like(distance)
++    functions[2](n, q, obs.ctypes.data, src.ctypes.data, normals.ctypes.data,
++                 distance.ctypes.data, dot.ctypes.data)
++    return distance, dot
++
++
++def p1_touching(origin, obs_edge, src_edge, normals, obs_start, src_start,
++                x, y, weights, with_s, with_k, obs_deriv, kernels):
++    """Use exactly the caller's kernel and contractions on ordinary touching pairs."""
++    functions = _p1_functions() if ENABLED else None
++    if functions is None:
++        return None
++    nodes, weight, _ = functions
++    n, q = len(origin), len(x)
++    directions = (origin, obs_edge, src_edge, normals)
++    if any(a.shape != (n, 2) for a in directions) or any(
++            a.shape != (n, 1) for a in (obs_start, src_start)):
++        raise ValueError('Invalid P1 touching geometry.')
++    frame = _real_p1(np.column_stack((*directions, obs_start, src_start)), (n, 10))
++    x, y, weights = (_real_p1(v, (q,)) for v in (x, y, weights))
++    distance = np.empty((n, q))
++    projection = np.empty_like(distance)
++    basis = np.empty((n, q, 2))
++    nodes(n, q, frame.ctypes.data, x.ctypes.data, y.ctypes.data,
++          distance.ctypes.data, projection.ctypes.data, basis.ctypes.data)
++    green, derivative = kernels(distance)
++    del distance
++    weighted = np.empty((n, q, 2), complex)
++
++    def contract(values, direction):
++        v = np.require(values, dtype=np.complex128, requirements=['C', 'A'])
++        if v.shape != (n, q):
++            raise ValueError('Invalid P1 touching kernel dimensions.')
++        weight(n, q, frame.ctypes.data, y.ctypes.data, weights.ctypes.data,
++               projection.ctypes.data, v.ctypes.data, direction, weighted.ctypes.data)
++        return basis.swapaxes(1, 2) @ weighted
++
++    single = contract(green, 0) if with_s else np.zeros((n, 2, 2), complex)
++    double = contract(derivative, -1 if obs_deriv else 1) if with_k else np.zeros((n, 2, 2), complex)
++    return single, double
+--- a/tools/GHOST/ghost_backend/twod/assembly/native/build.py
++++ b/tools/GHOST/ghost_backend/twod/assembly/native/build.py
+@@ -18,7 +18,8 @@
+             'ghost_scatter_has_fused'),
+     'near': ('ghost_near_box_arguments', 'ghost_near_box_blocks', 'ghost_thin_analytic',
+              'ghost_thin_squares', 'ghost_thin_remainder', 'ghost_thin_contract',
+-             'ghost_near_has_fused'),
++             'ghost_near_has_fused', 'ghost_near_p1_nodes', 'ghost_near_p1_weight',
++             'ghost_near_p1_fixed'),
+ }
+ _LOAD_CHECK = (
+     'import ctypes, sys\n'
+--- a/tools/GHOST/ghost_backend/twod/operators.py
++++ b/tools/GHOST/ghost_backend/twod/operators.py
+@@ -285,8 +285,15 @@
+         pair_scales = lengths[obs_ids] * lengths[src_ids]
+     obs_pts = obs_p0[:, None, :] + q[None, :, None] * obs_seg[:, None, :]
+     src_pts = src_p0[:, None, :] + q[None, :, None] * src_seg[:, None, :]
+-    diff = obs_pts[:, :, None, :] - src_pts[:, None, :, :]
+-    dist = np.sqrt(np.sum(diff * diff, axis=3))
++    from ghost_backend.twod.assembly.native import near
++    geometry = near.p1_fixed(obs_pts, src_pts, normals)
++    if geometry is None:
++        diff = obs_pts[:, :, None, :] - src_pts[:, None, :, :]
++        dist = np.sqrt(np.sum(diff * diff, axis=3))
++        if compute_double_layer:
++            dot = np.sum(diff * normals[:, None, None, :], axis=3)
++    else:
++        dist, dot = geometry
+     dist_safe = np.maximum(dist, EPS)
+     kr = np.asarray(complex(k0) * dist_safe, dtype=np.complex128)
+     tiny = np.abs(kr) <= 1e-12
+@@ -315,16 +322,8 @@
+     if compute_double_layer:
+         if derivative is None:
+             derivative = (0.25j * complex(k0)) * _hankel2_1_array(kr.reshape(-1)).reshape(dist.shape)
+-        if obs_normal_deriv:
+-            proj = np.sum(
+-                diff * normals[:, None, None, :], axis=3
+-            ) / dist_safe
+-            dk_vals = -derivative * proj
+-        else:
+-            proj = np.sum(
+-                diff * normals[:, None, None, :], axis=3
+-            ) / dist_safe
+-            dk_vals = derivative * proj
++        proj = dot / dist_safe
++        dk_vals = (-derivative if obs_normal_deriv else derivative) * proj
+         dk_vals[dist <= EPS] = 0.0
+         k_blocks = phi.T @ (w_outer[None, :, :] * dk_vals) @ phi
+     else:
+@@ -1047,6 +1046,15 @@
+     origin[np.linalg.norm(origin, axis=1) <= roundoff] = 0.0
+ 
+     def blocks(pick, x0, y0, weights, acute=False):
++        if not acute:
++            from ghost_backend.twod.assembly.native import near
++            result = near.p1_touching(
++                origin, d_o, d_s, normals, obs_start, src_start, x0, y0, weights,
++                compute_single_layer, compute_double_layer, obs_normal_deriv,
++                lambda r: _near_kernel_values(k0, r, compute_single_layer, compute_double_layer, table))
++            if result is not None:
++                scale = (obs_len * src_len)[:, None, None]
++                return result[0] * scale, result[1] * scale
+         diff = (origin[pick, None, :] + x0[None, :, None] * d_o[pick, None, :]
+                 - y0[None, :, None] * d_s[pick, None, :])
+         x = np.where(obs_start[pick], x0[None, :], 1.0 - x0[None, :])

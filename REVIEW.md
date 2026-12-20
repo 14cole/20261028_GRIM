@@ -1,0 +1,13 @@
+# Independent review checklist
+
+[Results](README.md) · [Methods](METHODS.md) · [Reproduction](REPLAY.md) · [Candidate](native-p1.patch)
+
+The evidence targets [9031e3af](https://github.com/14cole/20261028_GRIM/tree/9031e3af37857db4cd78c330b57722d0f03885a4). It is separate from product PRs, the cumulative history comparison and desktop work. This checklist is for future use. It does not assign or interrupt any current review.
+
+1. Verify the source patch in isolation. Inspect buffer lifetimes, signed 64-bit sizes, real and imaginary layout, normals, orientation, cancellation at acute tips, and reuse of the temporary output during the second contraction. Confirm native activation for the two changed routines and positive old-library coverage for the original kernels. Review Windows build provenance before proposing any binary.
+2. Rebuild independently and compare full matrix entries and solution fields, including high condition numbers and absolute near-zero values. Include steep corners, highly unequal panel lengths, complex and magnetic material parameters, narrow air gaps, short batches, very small and large length units, and higher-order controls. Compare analytic and mesh-refinement errors separately from agreement with the same discrete system.
+3. Check automatic grants on the two budget settings. Compare four arms in balanced order, repeated at least three times per arm on the same quiet machine. Separate absolute RAM cap, effective cap, reservations and observed use. Separate direct-LU retries from changes to the arithmetic. Check interruption, memory pressure, memory refusals, spilled matrices, resume and explicit worker choices before using the policy in production.
+4. Confirm the airfoil result at all ten frequencies and 361 azimuths on the reference desktop. Add a large asymmetric material sweep with compressed frequencies at the high end. Confirm compression plan, number of concurrent workers, copy retries, rank, storage, peak working set and committed bytes. Investigate all discrepancies against an independently assembled dense reference where feasible.
+5. Cross-check [the previous independent high-contrast finding](https://github.com/14cole/20261028_GRIM/blob/51603d4e03a2c63a3401699a38ea62bb6c058883/orchestration/evidence/records/claude/G2D-0020-v001-review.md) on the same and unseen inputs. That review predates this study and does not approve these candidates. A clean solver quality flag can coexist with unacceptable external all-row residuals. Avoid promoting compression to fit extra simultaneous workers until this risk is resolved.
+
+The present package does not justify any change to acceptance thresholds, paired assembly defaults, memory forecasts, fit powers or production worker settings.
