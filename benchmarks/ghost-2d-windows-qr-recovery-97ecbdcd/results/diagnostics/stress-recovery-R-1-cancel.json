@@ -1,0 +1,135 @@
+{
+  "signature": {
+    "name": "stress_recovery",
+    "arm": "R",
+    "threads": 1,
+    "args": [
+      "cancel"
+    ],
+    "script": "b09b4da04303e3009d21770265bedcd3a8be64a15acb6d10cc675176912a3ca5"
+  },
+  "start": "2026-12-20T01:21:09.807952+00:00",
+  "wall_s": 8.643460499999492,
+  "result_sha256": "d646d1cdc8922f194143a5b794dd35669f89b6a8a04ea7ffe2a36a723638d344",
+  "leftovers": [],
+  "results": {
+    "variant": "cancel",
+    "case": "n5_100",
+    "degree": 1,
+    "threads": 1,
+    "angles": [
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ],
+    "frequencies": [
+      1.0
+    ],
+    "actual_price": {
+      "budget": 0.78,
+      "selected": "compressed",
+      "retry": [],
+      "peaks": {
+        "dense": 0.6261413469910622,
+        "compressed": 0.36739109456539154
+      },
+      "admitted_gib": 0.78,
+      "margin": 0.2,
+      "ranking": {
+        "cost_winner": "compressed",
+        "selected": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "budget_gib": 0.78,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {
+          "dense": "outside_memory_margin"
+        },
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 3320,
+        "dense_limit": 10000,
+        "preferred": "dense"
+      }
+    },
+    "pricing": [
+      {
+        "budget": 0.78,
+        "selected": "compressed",
+        "retry": [],
+        "peaks": {
+          "dense": 0.6261413469910622,
+          "compressed": 0.36739109456539154
+        },
+        "admitted_gib": 0.78,
+        "margin": 0.2,
+        "ranking": {
+          "cost_winner": "compressed",
+          "selected": "compressed",
+          "admitted": [
+            "compressed"
+          ],
+          "budget_gib": 0.78,
+          "margin_fraction": 0.2,
+          "margin_applied": true,
+          "excluded": {
+            "dense": "outside_memory_margin"
+          },
+          "dense_preference_applied": false,
+          "dense_preference_enabled": false,
+          "preference_changed_winner": false,
+          "policy": "memory_and_size_v1",
+          "unknowns": 3320,
+          "dense_limit": 10000,
+          "preferred": "dense"
+        }
+      }
+    ],
+    "elapsed_s": 6.367571099999623,
+    "history": [
+      {
+        "at": 6.276255499999024,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.3125529999997525,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 56013.68366284696
+      },
+      {
+        "at": 6.321920700000192,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.356520299999829,
+        "event": "inject",
+        "reason": "cancel",
+        "after": 1
+      }
+    ],
+    "scope_cleared": true,
+    "discarded_factor_released": true,
+    "error": {
+      "kind": "InterruptedError",
+      "message": "deliberate failure after first accepted batch",
+      "cause": null,
+      "origin": null
+    },
+    "notices": []
+  }
+}

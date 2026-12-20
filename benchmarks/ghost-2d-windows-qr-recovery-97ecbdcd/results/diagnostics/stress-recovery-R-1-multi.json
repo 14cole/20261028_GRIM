@@ -1,0 +1,766 @@
+{
+  "signature": {
+    "name": "stress_recovery",
+    "arm": "R",
+    "threads": 1,
+    "args": [
+      "multi"
+    ],
+    "script": "b09b4da04303e3009d21770265bedcd3a8be64a15acb6d10cc675176912a3ca5"
+  },
+  "start": "2026-12-20T01:21:45.211213+00:00",
+  "wall_s": 49.37258540000039,
+  "result_sha256": "4a8a50a5cf4d629cecb77e41a4afc5cf2de0f7d7d16094bca9ca23be7c37106c",
+  "leftovers": [],
+  "results": {
+    "variant": "multi",
+    "case": "n5_100",
+    "degree": 1,
+    "threads": 1,
+    "angles": [
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ],
+    "frequencies": [
+      1.0,
+      1.01
+    ],
+    "actual_price": {
+      "budget": 0.78,
+      "selected": "compressed",
+      "retry": [],
+      "peaks": {
+        "dense": 0.6261413469910622,
+        "compressed": 0.36739109456539154
+      },
+      "admitted_gib": 0.78,
+      "margin": 0.2,
+      "ranking": {
+        "cost_winner": "compressed",
+        "selected": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "budget_gib": 0.78,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {
+          "dense": "outside_memory_margin"
+        },
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 3320,
+        "dense_limit": 10000,
+        "preferred": "dense"
+      }
+    },
+    "pricing": [
+      {
+        "budget": 0.78,
+        "selected": "compressed",
+        "retry": [],
+        "peaks": {
+          "dense": 0.6261413469910622,
+          "compressed": 0.36739109456539154
+        },
+        "admitted_gib": 0.78,
+        "margin": 0.2,
+        "ranking": {
+          "cost_winner": "compressed",
+          "selected": "compressed",
+          "admitted": [
+            "compressed"
+          ],
+          "budget_gib": 0.78,
+          "margin_fraction": 0.2,
+          "margin_applied": true,
+          "excluded": {
+            "dense": "outside_memory_margin"
+          },
+          "dense_preference_applied": false,
+          "dense_preference_enabled": false,
+          "preference_changed_winner": false,
+          "policy": "memory_and_size_v1",
+          "unknowns": 3320,
+          "dense_limit": 10000,
+          "preferred": "dense"
+        }
+      }
+    ],
+    "elapsed_s": 38.21222530000159,
+    "history": [
+      {
+        "at": 6.423584699999992,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.460253600000215,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 56013.68366284696
+      },
+      {
+        "at": 6.469677100001718,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.5127891000011005,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 62638.05257119499
+      },
+      {
+        "at": 7.23716930000046,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 7.266497400001754,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 8200.261948168369
+      },
+      {
+        "at": 7.272467900000265,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 7.3023739000000205,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 8122.524105192175
+      },
+      {
+        "at": 13.193857900001603,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 13.231540100001439,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 58907.03058423886
+      },
+      {
+        "at": 13.237483700000666,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 13.264877100000376,
+        "event": "inject",
+        "reason": "multi",
+        "after": 5
+      },
+      {
+        "at": 23.705201900000247,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 23.750050600001487,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 23.753981400001067,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 56013.683679892856
+      },
+      {
+        "at": 23.75980840000011,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 23.80418540000028,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 23.805377399999998,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 62638.05258462966
+      },
+      {
+        "at": 25.558955500000593,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 25.606517500000336,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 25.60756720000063,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 8200.261948631638
+      },
+      {
+        "at": 25.613666700000977,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 25.661431000000448,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 25.66199570000026,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 8122.524105030813
+      },
+      {
+        "at": 36.21300990000054,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 36.25798180000129,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 36.261825800000224,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 58907.03059808934
+      },
+      {
+        "at": 36.26798080000117,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 36.313085600000704,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 36.31438460000027,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 65585.24920427181
+      },
+      {
+        "at": 38.05583150000166,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 38.10287700000117,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 38.10404700000072,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 8310.173012753245
+      },
+      {
+        "at": 38.11080480000055,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 38.15826510000079,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      },
+      {
+        "at": 38.158819800000856,
+        "event": "accepted",
+        "factor": "CompressedFactor",
+        "count": 2,
+        "peak": 8265.134759770777
+      }
+    ],
+    "scope_cleared": true,
+    "discarded_factor_released": true,
+    "error": null,
+    "notices": [
+      "RuntimeWarning",
+      "RuntimeWarning"
+    ],
+    "selection": {
+      "selected": "compressed",
+      "retry_order": [],
+      "initial_selection": "compressed",
+      "failed_attempts": [
+        {
+          "backend": "compressed",
+          "error": "CorrectionRejected",
+          "message": "deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+          "wall_seconds": 12.918817199999467
+        }
+      ],
+      "correction_tile_retry": {
+        "reason": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+        "assembly_threads": 1
+      }
+    },
+    "budget_checks": 3507,
+    "backend": "cpu_compressed",
+    "field_hash": "303e2ceb541d0fde3d832219c596baff6b919504fa382c23878c75cef2c157bc",
+    "dense_hash": "a9740b544b606a9a51332f3bf9bbcd86fdddae5c578dad356551f2a9c16f0de6",
+    "solution_checks": [
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          2.896433613640314e-17,
+          3.529728388305677e-17
+        ],
+        "dense_equilibrated": [
+          9.402804040116219e-17,
+          1.527776117219664e-16
+        ],
+        "physical": [
+          1.638371461075732e-16,
+          1.6964642170867362e-16
+        ],
+        "equilibrated": [
+          2.629507138667567e-13,
+          2.759048219029372e-13
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          4.919445725138595e-12,
+          4.746121196179089e-12
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          4.286954674083731e-17,
+          3.513535484817514e-17
+        ],
+        "dense_equilibrated": [
+          1.4451976123547608e-16,
+          1.3936313151552426e-16
+        ],
+        "physical": [
+          1.7483871717813541e-16,
+          1.795188928724768e-16
+        ],
+        "equilibrated": [
+          2.875559075494897e-13,
+          2.950135078884748e-13
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          4.597121851436971e-12,
+          4.484252582004036e-12
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          3.8130615674132787e-17,
+          6.747903344319373e-17
+        ],
+        "dense_equilibrated": [
+          1.1265557401847436e-16,
+          1.2914733996488822e-16
+        ],
+        "physical": [
+          1.123584875427966e-16,
+          1.0573734481430667e-16
+        ],
+        "equilibrated": [
+          8.167828865371017e-15,
+          7.759978716509974e-15
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          7.900780747240771e-13,
+          7.867442568787473e-13
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          6.012181031696339e-17,
+          6.8854562235123e-17
+        ],
+        "dense_equilibrated": [
+          1.1972187269032227e-16,
+          1.1516070370724828e-16
+        ],
+        "physical": [
+          1.0711722797456668e-16,
+          1.0720229156271692e-16
+        ],
+        "equilibrated": [
+          7.323410184015766e-15,
+          6.83380714408863e-15
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          7.548479408144664e-13,
+          7.388045246040957e-13
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          4.9118636125891425e-17,
+          3.5026534418677935e-17
+        ],
+        "dense_equilibrated": [
+          1.3494480146951332e-16,
+          2.515962379639505e-16
+        ],
+        "physical": [
+          1.6829234983917368e-16,
+          1.7347106578391785e-16
+        ],
+        "equilibrated": [
+          3.031889159334297e-13,
+          3.199330821590479e-13
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          5.234394120173813e-12,
+          5.106504001879899e-12
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          4.061583795288114e-17,
+          2.9175335854531686e-17
+        ],
+        "dense_equilibrated": [
+          1.6905430819263976e-16,
+          1.231446429609186e-16
+        ],
+        "physical": [
+          1.778968401197687e-16,
+          1.8162693254925225e-16
+        ],
+        "equilibrated": [
+          3.3555655236070164e-13,
+          3.4746081415191596e-13
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          4.9939379436290966e-12,
+          4.904035350065957e-12
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          6.633232062994872e-17,
+          1.368726140697925e-16
+        ],
+        "dense_equilibrated": [
+          1.15477311596165e-16,
+          1.21664900359799e-16
+        ],
+        "physical": [
+          1.1725306586000928e-16,
+          1.1793135071719026e-16
+        ],
+        "equilibrated": [
+          1.7633308246579776e-14,
+          1.7135216375349488e-14
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          8.91821707589637e-13,
+          8.180463647359988e-13
+        ]
+      },
+      {
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "width": 2,
+        "backend": "CompressedFactor",
+        "dense_physical": [
+          1.149617176257977e-16,
+          7.966699653075643e-17
+        ],
+        "dense_equilibrated": [
+          1.3134507511165101e-16,
+          1.331888501287864e-16
+        ],
+        "physical": [
+          1.177774123375589e-16,
+          1.188361605814279e-16
+        ],
+        "equilibrated": [
+          1.649540467062082e-14,
+          1.5688743243067832e-14
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          7.866943197480148e-13,
+          7.339009005442488e-13
+        ]
+      }
+    ],
+    "field_rows": [
+      {
+        "f": 1.0,
+        "angle": 10.0,
+        "pol": "VV",
+        "real": -2.85133243042671,
+        "imag": -1.7411741150089883,
+        "dense_real": -2.8513324304226275,
+        "dense_imag": -1.7411741150157332,
+        "dense_peak": 3.7063064369158756,
+        "difference": 2.1272217514773556e-12
+      },
+      {
+        "f": 1.0,
+        "angle": 10.0,
+        "pol": "HH",
+        "real": 5.11750742306282,
+        "imag": -1.6882717341089954,
+        "dense_real": 5.117507423062249,
+        "dense_imag": -1.688271734112461,
+        "dense_peak": 5.388797980375616,
+        "difference": 6.517581183474413e-13
+      },
+      {
+        "f": 1.0,
+        "angle": 15.0,
+        "pol": "VV",
+        "real": -2.920807986987572,
+        "imag": -1.8529068420317012,
+        "dense_real": -2.9208079869837857,
+        "dense_imag": -1.8529068420379202,
+        "dense_peak": 3.7063064369158756,
+        "difference": 1.9644786796283205e-12
+      },
+      {
+        "f": 1.0,
+        "angle": 15.0,
+        "pol": "HH",
+        "real": 4.809485502569808,
+        "imag": -1.8386362994708194,
+        "dense_real": 4.809485502569355,
+        "dense_imag": -1.8386362994741783,
+        "dense_peak": 5.388797980375616,
+        "difference": 6.289481541088469e-13
+      },
+      {
+        "f": 1.0,
+        "angle": 20.0,
+        "pol": "VV",
+        "real": -2.962689261879814,
+        "imag": -2.0210100662750414,
+        "dense_real": -2.962689261875617,
+        "dense_imag": -2.021010066279242,
+        "dense_peak": 3.7063064369158756,
+        "difference": 1.6021584591568825e-12
+      },
+      {
+        "f": 1.0,
+        "angle": 20.0,
+        "pol": "HH",
+        "real": 4.3523260874430765,
+        "imag": -2.0000421554415246,
+        "dense_real": 4.352326087442771,
+        "dense_imag": -2.0000421554448073,
+        "dense_peak": 5.388797980375616,
+        "difference": 6.118053294485347e-13
+      },
+      {
+        "f": 1.0,
+        "angle": 25.0,
+        "pol": "VV",
+        "real": -2.9489858351003213,
+        "imag": -2.2450367366060733,
+        "dense_real": -2.9489858350958236,
+        "dense_imag": -2.245036736609947,
+        "dense_peak": 3.7063064369158756,
+        "difference": 1.60158947895641e-12
+      },
+      {
+        "f": 1.0,
+        "angle": 25.0,
+        "pol": "HH",
+        "real": 3.745238625834733,
+        "imag": -2.13570225998584,
+        "dense_real": 3.7452386258344728,
+        "dense_imag": -2.1357022599888893,
+        "dense_peak": 5.388797980375616,
+        "difference": 5.678820602517432e-13
+      },
+      {
+        "f": 1.01,
+        "angle": 10.0,
+        "pol": "VV",
+        "real": -3.1766890424190466,
+        "imag": -1.7844671643470442,
+        "dense_real": -3.176689042422215,
+        "dense_imag": -1.784467164353543,
+        "dense_peak": 4.027944377940999,
+        "difference": 1.7949842406462753e-12
+      },
+      {
+        "f": 1.01,
+        "angle": 10.0,
+        "pol": "HH",
+        "real": 4.801044255102834,
+        "imag": -2.089527645973069,
+        "dense_real": 4.801044255105141,
+        "dense_imag": -2.089527645975137,
+        "dense_peak": 5.23604351803654,
+        "difference": 5.916093786533256e-13
+      },
+      {
+        "f": 1.01,
+        "angle": 15.0,
+        "pol": "VV",
+        "real": -3.2628164929985433,
+        "imag": -1.8856872846907582,
+        "dense_real": -3.2628164930017545,
+        "dense_imag": -1.885687284695511,
+        "dense_peak": 4.027944377940999,
+        "difference": 1.424049088383561e-12
+      },
+      {
+        "f": 1.01,
+        "angle": 15.0,
+        "pol": "HH",
+        "real": 4.482918513218922,
+        "imag": -2.1891778543463705,
+        "dense_real": 4.482918513221637,
+        "dense_imag": -2.1891778543484333,
+        "dense_peak": 5.23604351803654,
+        "difference": 6.512305105632978e-13
+      },
+      {
+        "f": 1.01,
+        "angle": 20.0,
+        "pol": "VV",
+        "real": -3.32577576227063,
+        "imag": -2.0430488197391163,
+        "dense_real": -3.3257757622719955,
+        "dense_imag": -2.043048819744811,
+        "dense_peak": 4.027944377940999,
+        "difference": 1.4538438337352179e-12
+      },
+      {
+        "f": 1.01,
+        "angle": 20.0,
+        "pol": "HH",
+        "real": 4.016241043528788,
+        "imag": -2.282078575034519,
+        "dense_real": 4.016241043531719,
+        "dense_imag": -2.2820785750364445,
+        "dense_peak": 5.23604351803654,
+        "difference": 6.697660766844216e-13
+      },
+      {
+        "f": 1.01,
+        "angle": 25.0,
+        "pol": "VV",
+        "real": -3.3358759000506595,
+        "imag": -2.257491504128829,
+        "dense_real": -3.3358759000523244,
+        "dense_imag": -2.2574915041338683,
+        "dense_peak": 4.027944377940999,
+        "difference": 1.3176488118533914e-12
+      },
+      {
+        "f": 1.01,
+        "angle": 25.0,
+        "pol": "HH",
+        "real": 3.403464842326817,
+        "imag": -2.334236320237597,
+        "dense_real": 3.403464842329683,
+        "dense_imag": -2.3342363202396648,
+        "dense_peak": 5.23604351803654,
+        "difference": 6.749632465349299e-13
+      }
+    ],
+    "field_max": 2.1272217514773556e-12,
+    "field_miss": 0,
+    "backward_miss": 0
+  }
+}

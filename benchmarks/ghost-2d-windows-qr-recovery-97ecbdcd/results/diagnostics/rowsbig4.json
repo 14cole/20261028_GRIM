@@ -1,0 +1,2071 @@
+{
+  "signature": {
+    "name": "row_diagnostics",
+    "arm": "R",
+    "threads": 4,
+    "args": [
+      "full019-Rw",
+      "full020-Rw",
+      "full020-Rt"
+    ],
+    "script": "e85c83d5b8534739d43b709c01b991a08bccce5837c057335deead72c1962b47"
+  },
+  "start": "2026-12-20T01:28:48.629114+00:00",
+  "wall_s": 213.5228017999998,
+  "result_sha256": "a0ca53369356736f30ff215b625eea36b9d286d36778ed09019769aab957413a",
+  "leftovers": [],
+  "results": [
+    {
+      "run": "full019-Rw",
+      "pol": "VV",
+      "position": 82,
+      "angle": 82,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 2.624306466145774e-13
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.624306466145774e-13,
+      "equilibrated": 4.1683723877513626e-13,
+      "relative_l2": 1.3718459678839626e-11,
+      "dense": {
+        "physical": 2.624306466145774e-13,
+        "equilibrated": 4.1683723877513687e-13,
+        "max_physical_row": 2771,
+        "max_equilibrated_row": 8810,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.232357575390656e-13,
+        "sample_e_contribution": 2.0659818556863936e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          8810,
+          7842,
+          9265,
+          11201,
+          11200,
+          9266,
+          9249,
+          7792
+        ],
+        "top_e_contributions": [
+          1.532706620991011e-15,
+          1.3157379349874685e-15,
+          1.1882203995604788e-15,
+          1.1534659477635321e-15,
+          1.1167269441288568e-15,
+          1.0885591597234317e-15,
+          1.0281816189513364e-15,
+          1.026041427220496e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.0267945892692978e-16,
+        "equilibrated": 5.4039914509219403e-17,
+        "max_physical_row": 7124,
+        "max_equilibrated_row": 11087,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 3.241686099032858e-17,
+        "sample_e_contribution": 2.8534807632924437e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11087,
+          8997,
+          9014,
+          9003,
+          10947,
+          8547,
+          8994,
+          8704
+        ],
+        "top_e_contributions": [
+          6.129626080140122e-20,
+          5.562188420164025e-20,
+          5.0697354444091077e-20,
+          4.6891560659482124e-20,
+          4.3697001794788087e-20,
+          4.295335751246386e-20,
+          4.225311687346734e-20,
+          4.1901367845422286e-20
+        ]
+      },
+      "operator": {
+        "physical": 2.624295324271701e-13,
+        "equilibrated": 4.1683729455062397e-13,
+        "max_physical_row": 2771,
+        "max_equilibrated_row": 8810,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.232340005700585e-13,
+        "sample_e_contribution": 2.0660038831980872e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          8810,
+          7842,
+          9265,
+          11201,
+          11200,
+          9266,
+          9249,
+          7792
+        ],
+        "top_e_contributions": [
+          1.5326857344766253e-15,
+          1.3157422936430827e-15,
+          1.188237118546868e-15,
+          1.1534629570386496e-15,
+          1.116727658301834e-15,
+          1.0885522071056176e-15,
+          1.028188303584572e-15,
+          1.0260340203456655e-15
+        ]
+      }
+    },
+    {
+      "run": "full019-Rw",
+      "pol": "VV",
+      "position": 124,
+      "angle": 124,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 4.2205795750893396e-13
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.4982676325680696e-13,
+      "equilibrated": 4.2205795750893396e-13,
+      "relative_l2": 1.4087965874523033e-11,
+      "dense": {
+        "physical": 2.4982676325680696e-13,
+        "equilibrated": 4.220579575089342e-13,
+        "max_physical_row": 2771,
+        "max_equilibrated_row": 8810,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.1738290930671697e-13,
+        "sample_e_contribution": 2.07313100638749e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          8810,
+          9265,
+          11201,
+          11200,
+          9266,
+          9657,
+          9264,
+          9249
+        ],
+        "top_e_contributions": [
+          1.5467130003811434e-15,
+          1.3936123806588485e-15,
+          1.3500823542761292e-15,
+          1.3118975761011342e-15,
+          1.271051640274857e-15,
+          1.2433835094385547e-15,
+          1.1961759100396085e-15,
+          1.151067739858824e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.0472738758166946e-16,
+        "equilibrated": 4.729172661464421e-17,
+        "max_physical_row": 5312,
+        "max_equilibrated_row": 11087,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 2.6498987376846e-17,
+        "sample_e_contribution": 2.55648195659091e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11087,
+          9357,
+          9001,
+          8982,
+          11022,
+          8850,
+          11010,
+          11181
+        ],
+        "top_e_contributions": [
+          6.314422278218516e-20,
+          5.069594042017738e-20,
+          5.029007988244765e-20,
+          4.5835646271107693e-20,
+          4.555934689158768e-20,
+          4.3253916946413397e-20,
+          4.1029498066847784e-20,
+          4.035283992761659e-20
+        ]
+      },
+      "operator": {
+        "physical": 2.498243372553027e-13,
+        "equilibrated": 4.2205779486388574e-13,
+        "max_physical_row": 2771,
+        "max_equilibrated_row": 8810,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.1737913130832924e-13,
+        "sample_e_contribution": 2.0731064847023826e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          8810,
+          9265,
+          11201,
+          11200,
+          9266,
+          9657,
+          9264,
+          9249
+        ],
+        "top_e_contributions": [
+          1.5467073151445291e-15,
+          1.39360686855986e-15,
+          1.3500728470749065e-15,
+          1.3119105809046928e-15,
+          1.2710543978215287e-15,
+          1.243387923978394e-15,
+          1.1961830428351498e-15,
+          1.1510665472316775e-15
+        ]
+      }
+    },
+    {
+      "run": "full019-Rw",
+      "pol": "VV",
+      "position": 356,
+      "angle": 356,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 2.1960708258561815e-11
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.0477311671124228e-13,
+      "equilibrated": 3.9148556616270036e-13,
+      "relative_l2": 1.2493417850340255e-11,
+      "dense": {
+        "physical": 2.0477311671124228e-13,
+        "equilibrated": 3.9148556616269976e-13,
+        "max_physical_row": 3384,
+        "max_equilibrated_row": 7842,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.223315043400981e-14,
+        "sample_e_contribution": 2.0348911831183352e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          7842,
+          9777,
+          7792,
+          7841,
+          11663,
+          9727,
+          9728,
+          11662
+        ],
+        "top_e_contributions": [
+          1.6407092122471529e-15,
+          1.2847875409788468e-15,
+          1.0646710738895984e-15,
+          9.291282875897508e-16,
+          8.62981246938217e-16,
+          8.219766475546479e-16,
+          8.214904620453226e-16,
+          7.847118313899263e-16
+        ]
+      },
+      "retained": {
+        "physical": 9.130471156985131e-17,
+        "equilibrated": 4.6907791709098956e-17,
+        "max_physical_row": 6487,
+        "max_equilibrated_row": 8446,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 3.778984511166415e-17,
+        "sample_e_contribution": 2.531442119312709e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          8446,
+          8522,
+          8933,
+          8790,
+          8002,
+          8329,
+          8557,
+          10912
+        ],
+        "top_e_contributions": [
+          5.444519694088979e-20,
+          4.762433716227369e-20,
+          4.498520435536022e-20,
+          4.254881863597852e-20,
+          4.1330575927567604e-20,
+          4.1187916347695953e-20,
+          3.9489474750734347e-20,
+          3.871260699145716e-20
+        ]
+      },
+      "operator": {
+        "physical": 2.0477424830178255e-13,
+        "equilibrated": 3.9148542659660587e-13,
+        "max_physical_row": 3384,
+        "max_equilibrated_row": 7842,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.222667847080206e-14,
+        "sample_e_contribution": 2.034939083256069e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          7842,
+          9777,
+          7792,
+          7841,
+          11663,
+          9727,
+          9728,
+          11662
+        ],
+        "top_e_contributions": [
+          1.64070610890115e-15,
+          1.2847837202797382e-15,
+          1.064663935144543e-15,
+          9.291309203614912e-16,
+          8.629795313140401e-16,
+          8.219732820040675e-16,
+          8.214858544080239e-16,
+          7.84716083288014e-16
+        ]
+      }
+    },
+    {
+      "run": "full019-Rw",
+      "pol": "HH",
+      "position": 27,
+      "angle": 27,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 1.5025314286449014e-12
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.543184223436323e-13,
+      "equilibrated": 1.5025314286449014e-12,
+      "relative_l2": 2.3108003539708533e-11,
+      "dense": {
+        "physical": 2.543184223436323e-13,
+        "equilibrated": 1.502531428644903e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.897399896073247e-14,
+        "sample_e_contribution": 1.0682991271314903e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          588,
+          2939,
+          979,
+          2938,
+          978
+        ],
+        "top_e_contributions": [
+          3.0797793564623294e-15,
+          3.0434399040209033e-15,
+          2.5518269495166196e-15,
+          2.3872200845624995e-15,
+          2.373250675752874e-15,
+          2.2974322816904385e-15,
+          2.2031483085940817e-15,
+          2.2025289318368134e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.6721675526071407e-16,
+        "equilibrated": 4.073635566824907e-16,
+        "max_physical_row": 6927,
+        "max_equilibrated_row": 978,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.0901674636595518e-16,
+        "sample_e_contribution": 1.5549314176405599e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          978,
+          981,
+          1958,
+          1,
+          977,
+          2938,
+          982,
+          2
+        ],
+        "top_e_contributions": [
+          5.803292343207515e-17,
+          2.6580784284069306e-17,
+          2.5940147715352196e-17,
+          2.2760069687633994e-17,
+          1.9458919001147628e-17,
+          1.620795499965103e-17,
+          1.2754673774361139e-17,
+          1.1577538268344833e-17
+        ]
+      },
+      "operator": {
+        "physical": 2.5431484765140783e-13,
+        "equilibrated": 1.5025153450346645e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.8968548036404746e-14,
+        "sample_e_contribution": 1.0682378592839615e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          588,
+          2939,
+          979,
+          2938,
+          978
+        ],
+        "top_e_contributions": [
+          3.0797846085674153e-15,
+          3.0434394699446016e-15,
+          2.551826580854547e-15,
+          2.3872144567180633e-15,
+          2.3719702177902075e-15,
+          2.2942544989156083e-15,
+          2.2193452139421254e-15,
+          2.1445269464478776e-15
+        ]
+      }
+    },
+    {
+      "run": "full019-Rw",
+      "pol": "HH",
+      "position": 336,
+      "angle": 336,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 5.2274838335500054e-12
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.671556568875556e-13,
+      "equilibrated": 1.4893698920014035e-12,
+      "relative_l2": 2.416105774459424e-11,
+      "dense": {
+        "physical": 2.671556568875556e-13,
+        "equilibrated": 1.4893698920014083e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.7868706983192064e-14,
+        "sample_e_contribution": 9.73024382611382e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          490,
+          588,
+          246,
+          2547,
+          1125
+        ],
+        "top_e_contributions": [
+          3.1383402365454333e-15,
+          2.956456385069388e-15,
+          2.6075627699847245e-15,
+          2.563220216796115e-15,
+          2.447807714896755e-15,
+          2.1011787569002154e-15,
+          2.036680194993547e-15,
+          1.950049712565991e-15
+        ]
+      },
+      "retained": {
+        "physical": 2.7457116924840166e-16,
+        "equilibrated": 3.9451453187903423e-16,
+        "max_physical_row": 6509,
+        "max_equilibrated_row": 1958,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 5.824404678048257e-17,
+        "sample_e_contribution": 1.7774533686485417e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          1958,
+          978,
+          1,
+          1957,
+          3918,
+          2,
+          981,
+          977
+        ],
+        "top_e_contributions": [
+          5.625048909973373e-17,
+          3.097729745274409e-17,
+          3.044858129512311e-17,
+          1.970119644235249e-17,
+          1.613658320546959e-17,
+          1.54824727601122e-17,
+          1.3211563330134762e-17,
+          1.0414545522591748e-17
+        ]
+      },
+      "operator": {
+        "physical": 2.671441636277499e-13,
+        "equilibrated": 1.489332722157443e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.7847529701478785e-14,
+        "sample_e_contribution": 9.730101189706436e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          490,
+          588,
+          246,
+          2547,
+          1125
+        ],
+        "top_e_contributions": [
+          3.1383434586745462e-15,
+          2.956455929218874e-15,
+          2.6075686708245483e-15,
+          2.563217164571715e-15,
+          2.4478003176660607e-15,
+          2.1011671179304505e-15,
+          2.0366798679308437e-15,
+          1.950048192988829e-15
+        ]
+      }
+    },
+    {
+      "run": "full019-Rw",
+      "pol": "HH",
+      "position": 354,
+      "angle": 354,
+      "n": 11664,
+      "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 2.707774222047761e-13
+        }
+      ],
+      "sample_count": 64,
+      "physical": 2.707774222047761e-13,
+      "equilibrated": 1.492693829382321e-12,
+      "relative_l2": 2.4472196045545283e-11,
+      "dense": {
+        "physical": 2.707774222047761e-13,
+        "equilibrated": 1.4926938293823283e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 5.007062796742865e-14,
+        "sample_e_contribution": 1.018279728445072e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          588,
+          490,
+          246,
+          2547,
+          495
+        ],
+        "top_e_contributions": [
+          3.2498423567174894e-15,
+          3.0822814452513072e-15,
+          2.682069107061828e-15,
+          2.5207840531828277e-15,
+          2.4428572475444998e-15,
+          2.1415202869158537e-15,
+          2.0908872773352658e-15,
+          1.9000281512456076e-15
+        ]
+      },
+      "retained": {
+        "physical": 2.1165716190418669e-16,
+        "equilibrated": 3.9864128717689186e-16,
+        "max_physical_row": 6565,
+        "max_equilibrated_row": 1958,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 6.08045040718161e-17,
+        "sample_e_contribution": 1.8889240068946187e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          1958,
+          978,
+          1,
+          981,
+          2,
+          1957,
+          977,
+          3918
+        ],
+        "top_e_contributions": [
+          4.3955582758770207e-17,
+          4.0736344104504405e-17,
+          3.03679936914728e-17,
+          1.6065101957459817e-17,
+          1.5448903033837872e-17,
+          1.5390896272622726e-17,
+          1.3686429895545868e-17,
+          1.2609803955002222e-17
+        ]
+      },
+      "operator": {
+        "physical": 2.707645254792176e-13,
+        "equilibrated": 1.492662527488628e-12,
+        "max_physical_row": 6527,
+        "max_equilibrated_row": 245,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 5.0064581358950486e-14,
+        "sample_e_contribution": 1.0182338142958576e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          245,
+          2548,
+          2205,
+          588,
+          490,
+          246,
+          2547,
+          495
+        ],
+        "top_e_contributions": [
+          3.249848535366571e-15,
+          3.082280262983225e-15,
+          2.6820733955053577e-15,
+          2.520785613559773e-15,
+          2.4428688874372217e-15,
+          2.1415164553131304e-15,
+          2.0908943710624634e-15,
+          1.900030435904254e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "VV",
+      "position": 197,
+      "angle": 197,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 1.0226346636803633e-10
+        }
+      ],
+      "sample_count": 128,
+      "physical": 2.0258211780200752e-13,
+      "equilibrated": 1.021261447830679e-12,
+      "relative_l2": 3.743757840231613e-11,
+      "dense": {
+        "physical": 2.0258211780200752e-13,
+        "equilibrated": 1.0212614478306783e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 13379,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.248666226143969e-14,
+        "sample_e_contribution": 7.413362030711716e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          13379,
+          11688,
+          13380,
+          13140,
+          13378,
+          12656,
+          12655,
+          12415
+        ],
+        "top_e_contributions": [
+          2.0538967643675677e-15,
+          1.9949619826397424e-15,
+          1.9420307598740998e-15,
+          1.8741431354596514e-15,
+          1.7724166365880933e-15,
+          1.7513401736315363e-15,
+          1.4494819669333272e-15,
+          1.4276129794093929e-15
+        ]
+      },
+      "retained": {
+        "physical": 9.329708461094829e-17,
+        "equilibrated": 6.438791549790888e-17,
+        "max_physical_row": 11654,
+        "max_equilibrated_row": 12899,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.650854572951823e-17,
+        "sample_e_contribution": 4.502594177359308e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          12899,
+          11952,
+          11931,
+          14106,
+          11930,
+          11875,
+          14107,
+          11893
+        ],
+        "top_e_contributions": [
+          8.210261981548788e-20,
+          7.544045241232707e-20,
+          7.252574382990774e-20,
+          6.065577309331241e-20,
+          5.1185106840396124e-20,
+          5.029741928834873e-20,
+          4.956786263892454e-20,
+          4.859994120107128e-20
+        ]
+      },
+      "operator": {
+        "physical": 2.025736841663182e-13,
+        "equilibrated": 1.021261033807396e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 13379,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.24865908234791e-14,
+        "sample_e_contribution": 7.413469684304243e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          13379,
+          11688,
+          13380,
+          13140,
+          13378,
+          12656,
+          12655,
+          12415
+        ],
+        "top_e_contributions": [
+          2.0539016192462827e-15,
+          1.9949777169910127e-15,
+          1.9420457577071604e-15,
+          1.87414908123617e-15,
+          1.7724028931538965e-15,
+          1.7513603935439135e-15,
+          1.4494926902849373e-15,
+          1.4276230669744374e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "VV",
+      "position": 208,
+      "angle": 208,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 2.0494461367454555e-13
+        }
+      ],
+      "sample_count": 128,
+      "physical": 2.0494461367454555e-13,
+      "equilibrated": 1.0417955285343563e-12,
+      "relative_l2": 3.782700377376213e-11,
+      "dense": {
+        "physical": 2.0494461367454555e-13,
+        "equilibrated": 1.0417955285343593e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 13379,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.932244932058714e-14,
+        "sample_e_contribution": 7.521621295623295e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          13379,
+          13380,
+          11688,
+          13378,
+          13140,
+          12656,
+          11930,
+          12415
+        ],
+        "top_e_contributions": [
+          2.129797020419974e-15,
+          2.0145571969184185e-15,
+          1.975824396697085e-15,
+          1.841458580393313e-15,
+          1.8135025448300576e-15,
+          1.806517854538898e-15,
+          1.7966526008456128e-15,
+          1.5171399172092153e-15
+        ]
+      },
+      "retained": {
+        "physical": 9.870689804437014e-17,
+        "equilibrated": 6.461319171065487e-17,
+        "max_physical_row": 11216,
+        "max_equilibrated_row": 11952,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.0212395689625166e-17,
+        "sample_e_contribution": 4.535411359000173e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11952,
+          12899,
+          11931,
+          14106,
+          11893,
+          11920,
+          14045,
+          11876
+        ],
+        "top_e_contributions": [
+          8.193877276315304e-20,
+          8.090309820026133e-20,
+          7.714486409925244e-20,
+          6.541888615171944e-20,
+          6.255163833120511e-20,
+          6.048040701786204e-20,
+          6.037338536474441e-20,
+          6.01239897916235e-20
+        ]
+      },
+      "operator": {
+        "physical": 2.0493541658092747e-13,
+        "equilibrated": 1.041795907676427e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 13379,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.932277845151219e-14,
+        "sample_e_contribution": 7.521672325844327e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          13379,
+          13380,
+          11688,
+          13378,
+          13140,
+          12656,
+          11930,
+          12415
+        ],
+        "top_e_contributions": [
+          2.1298130050198427e-15,
+          2.014564072863066e-15,
+          1.9758356135097974e-15,
+          1.8414605587852824e-15,
+          1.8135108335693436e-15,
+          1.8065223966569112e-15,
+          1.796658304330069e-15,
+          1.5171456229641565e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "VV",
+      "position": 234,
+      "angle": 234,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 1.074844362081241e-12
+        }
+      ],
+      "sample_count": 128,
+      "physical": 1.8952151427358744e-13,
+      "equilibrated": 1.074844362081241e-12,
+      "relative_l2": 3.669963078765365e-11,
+      "dense": {
+        "physical": 1.8952151427358744e-13,
+        "equilibrated": 1.0748443620812386e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 11930,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.295081462441766e-14,
+        "sample_e_contribution": 7.602169344929823e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11930,
+          13379,
+          13380,
+          11688,
+          13378,
+          12656,
+          11738,
+          12415
+        ],
+        "top_e_contributions": [
+          2.831898009076121e-15,
+          2.136453831560851e-15,
+          2.015624117988112e-15,
+          1.899200324255325e-15,
+          1.8659310568821954e-15,
+          1.80591366124346e-15,
+          1.7048811904775677e-15,
+          1.6172914080820439e-15
+        ]
+      },
+      "retained": {
+        "physical": 8.398978269212324e-17,
+        "equilibrated": 6.249184332374462e-17,
+        "max_physical_row": 8337,
+        "max_equilibrated_row": 11931,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.680102336248718e-17,
+        "sample_e_contribution": 3.9340438952142323e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11931,
+          11896,
+          11875,
+          11921,
+          11910,
+          11893,
+          11952,
+          14106
+        ],
+        "top_e_contributions": [
+          1.1540984186900928e-19,
+          8.68151448727744e-20,
+          8.550275859083555e-20,
+          7.26090018670255e-20,
+          7.133247636495774e-20,
+          7.12216617728085e-20,
+          7.030521158129509e-20,
+          6.593082694856065e-20
+        ]
+      },
+      "operator": {
+        "physical": 1.895093921970063e-13,
+        "equilibrated": 1.0748446619069904e-12,
+        "max_physical_row": 4409,
+        "max_equilibrated_row": 11930,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.295030925778718e-14,
+        "sample_e_contribution": 7.602160261749871e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11930,
+          13379,
+          13380,
+          11688,
+          13378,
+          12656,
+          11738,
+          12415
+        ],
+        "top_e_contributions": [
+          2.8319100229697816e-15,
+          2.136453497438153e-15,
+          2.0156253924009802e-15,
+          1.899178743383778e-15,
+          1.865935348567067e-15,
+          1.805910740708818e-15,
+          1.704881480758287e-15,
+          1.617299464485354e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "VV",
+      "position": 10,
+      "angle": 10,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 3.6187566622383806e-14
+        }
+      ],
+      "sample_count": 128,
+      "physical": 3.6187566622383806e-14,
+      "equilibrated": 1.642757545070241e-13,
+      "relative_l2": 3.6361135319617414e-12,
+      "dense": {
+        "physical": 3.6187566622383806e-14,
+        "equilibrated": 1.6427575450702572e-13,
+        "max_physical_row": 4369,
+        "max_equilibrated_row": 12661,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 6.0670081254589075e-15,
+        "sample_e_contribution": 1.1826527078037642e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          12661,
+          12662,
+          15571,
+          15572,
+          12085,
+          11829,
+          12664,
+          11695
+        ],
+        "top_e_contributions": [
+          1.9807023475363957e-15,
+          8.551355977520066e-16,
+          7.269014826177443e-16,
+          4.522730760825789e-16,
+          4.141783509462444e-16,
+          3.637075580862156e-16,
+          3.2285531412261163e-16,
+          3.0752946674127293e-16
+        ]
+      },
+      "retained": {
+        "physical": 1.1493477447286717e-16,
+        "equilibrated": 6.364627092348119e-17,
+        "max_physical_row": 8988,
+        "max_equilibrated_row": 11931,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 6.249641034350539e-17,
+        "sample_e_contribution": 4.2270817796758973e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11931,
+          12899,
+          11921,
+          12897,
+          12268,
+          11896,
+          14040,
+          16042
+        ],
+        "top_e_contributions": [
+          8.926699558835978e-20,
+          7.515025226391943e-20,
+          5.918286801001084e-20,
+          5.669025000794082e-20,
+          5.358756733611647e-20,
+          4.885464253869033e-20,
+          4.514762054117673e-20,
+          4.4711842966506775e-20
+        ]
+      },
+      "operator": {
+        "physical": 3.6187662835998234e-14,
+        "equilibrated": 1.6427624781272692e-13,
+        "max_physical_row": 4369,
+        "max_equilibrated_row": 12661,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 6.06705510972856e-15,
+        "sample_e_contribution": 1.182642943499034e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          12661,
+          12662,
+          15571,
+          15572,
+          12085,
+          11829,
+          12664,
+          11695
+        ],
+        "top_e_contributions": [
+          1.980682598674502e-15,
+          8.551654674610202e-16,
+          7.269240569962823e-16,
+          4.522846705653286e-16,
+          4.1418936860317755e-16,
+          3.6370784019395604e-16,
+          3.228579498999163e-16,
+          3.0752989541795277e-16
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "VV",
+      "position": 208,
+      "angle": 208,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 2.1929378715122795e-12
+        }
+      ],
+      "sample_count": 128,
+      "physical": 3.470707814187792e-14,
+      "equilibrated": 1.6492982920910916e-13,
+      "relative_l2": 3.5700663493447444e-12,
+      "dense": {
+        "physical": 3.470707814187792e-14,
+        "equilibrated": 1.6492982920910977e-13,
+        "max_physical_row": 2408,
+        "max_equilibrated_row": 11698,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.626603038874237e-15,
+        "sample_e_contribution": 9.427501488638616e-16,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11698,
+          11695,
+          11697,
+          13634,
+          13643,
+          13635,
+          12661,
+          13642
+        ],
+        "top_e_contributions": [
+          1.042234290044662e-15,
+          9.717695339218783e-16,
+          9.271384054225251e-16,
+          9.005337377961977e-16,
+          7.025800463791647e-16,
+          6.957296021058702e-16,
+          6.826277188445928e-16,
+          6.668371045274519e-16
+        ]
+      },
+      "retained": {
+        "physical": 1.0538271641872779e-16,
+        "equilibrated": 7.222885633263155e-17,
+        "max_physical_row": 11147,
+        "max_equilibrated_row": 11952,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.305496804377174e-17,
+        "sample_e_contribution": 4.724580848210617e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11952,
+          11920,
+          11931,
+          12899,
+          11921,
+          14106,
+          14045,
+          11929
+        ],
+        "top_e_contributions": [
+          9.427793335014066e-20,
+          8.999307327107897e-20,
+          8.359499680918177e-20,
+          8.210427034751143e-20,
+          7.649830322676817e-20,
+          7.05621468566272e-20,
+          6.614485252653355e-20,
+          6.490120295445647e-20
+        ]
+      },
+      "operator": {
+        "physical": 3.470488359451493e-14,
+        "equilibrated": 1.6493036660938125e-13,
+        "max_physical_row": 2408,
+        "max_equilibrated_row": 11698,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.632292807984903e-15,
+        "sample_e_contribution": 9.427394344180957e-16,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11698,
+          11695,
+          11697,
+          13634,
+          13643,
+          13635,
+          12661,
+          13642
+        ],
+        "top_e_contributions": [
+          1.042226911918324e-15,
+          9.717629540293308e-16,
+          9.27145852818501e-16,
+          9.005452125841017e-16,
+          7.025669827710884e-16,
+          6.957299099057222e-16,
+          6.826279024132018e-16,
+          6.668483708220936e-16
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "VV",
+      "position": 213,
+      "angle": 213,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 1.6504392135026733e-13
+        }
+      ],
+      "sample_count": 128,
+      "physical": 3.448961205598389e-14,
+      "equilibrated": 1.6504392135026733e-13,
+      "relative_l2": 3.5767549303613733e-12,
+      "dense": {
+        "physical": 3.448961205598389e-14,
+        "equilibrated": 1.6504392135026736e-13,
+        "max_physical_row": 2408,
+        "max_equilibrated_row": 11698,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.58345237199194e-15,
+        "sample_e_contribution": 9.476220421460604e-16,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11698,
+          11695,
+          11697,
+          13634,
+          13643,
+          13635,
+          12661,
+          13642
+        ],
+        "top_e_contributions": [
+          1.051190063609364e-15,
+          9.87243326873416e-16,
+          9.347990882358912e-16,
+          9.083598717859813e-16,
+          7.088511825242758e-16,
+          7.002607631313921e-16,
+          6.937912658832222e-16,
+          6.727161035177605e-16
+        ]
+      },
+      "retained": {
+        "physical": 1.1261647513580333e-16,
+        "equilibrated": 6.965250878862532e-17,
+        "max_physical_row": 11264,
+        "max_equilibrated_row": 11920,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 5.009746252235917e-17,
+        "sample_e_contribution": 4.924379617579819e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11920,
+          11931,
+          12899,
+          11952,
+          11875,
+          14106,
+          11902,
+          11921
+        ],
+        "top_e_contributions": [
+          9.772468294953142e-20,
+          9.468088523193232e-20,
+          9.355282032634435e-20,
+          8.915465990280123e-20,
+          7.962900402916453e-20,
+          7.344415766281868e-20,
+          6.375339384643053e-20,
+          6.369650381573227e-20
+        ]
+      },
+      "operator": {
+        "physical": 3.448854811260305e-14,
+        "equilibrated": 1.6504416103658552e-13,
+        "max_physical_row": 2408,
+        "max_equilibrated_row": 11698,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.584920837461734e-15,
+        "sample_e_contribution": 9.475258488521165e-16,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          11698,
+          11695,
+          11697,
+          13634,
+          13643,
+          13635,
+          12661,
+          13642
+        ],
+        "top_e_contributions": [
+          1.0511968962624405e-15,
+          9.872466151747173e-16,
+          9.34815889239278e-16,
+          9.083609724713977e-16,
+          7.088475905563518e-16,
+          7.002633493762923e-16,
+          6.93791789479651e-16,
+          6.727104815104023e-16
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "HH",
+      "position": 160,
+      "angle": 160,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 2.0729154696670927e-11
+        }
+      ],
+      "sample_count": 128,
+      "physical": 3.9210681093981944e-13,
+      "equilibrated": 3.69704971324406e-12,
+      "relative_l2": 7.99491549743792e-11,
+      "dense": {
+        "physical": 3.9210681093981944e-13,
+        "equilibrated": 3.697049713244035e-12,
+        "max_physical_row": 10863,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.576824026482104e-14,
+        "sample_e_contribution": 2.3112370621215857e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          1959,
+          1958,
+          490,
+          1957,
+          979,
+          5879
+        ],
+        "top_e_contributions": [
+          3.591725046260687e-14,
+          2.8730698059251016e-14,
+          8.052947252223228e-15,
+          7.494019415750634e-15,
+          6.868951981628209e-15,
+          6.509099538679141e-15,
+          5.190433986500399e-15,
+          5.003419237152348e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.9156138009628235e-16,
+        "equilibrated": 4.3222637890630424e-16,
+        "max_physical_row": 10460,
+        "max_equilibrated_row": 5877,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.84247649229878e-17,
+        "sample_e_contribution": 1.0859849050230736e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          5877,
+          1959,
+          981,
+          1958,
+          3917,
+          1,
+          5876,
+          979
+        ],
+        "top_e_contributions": [
+          2.7050884089050927e-17,
+          2.1144367105732724e-17,
+          1.7538836073642306e-17,
+          1.5243934563699155e-17,
+          1.4572349874603713e-17,
+          1.4403088981335043e-17,
+          1.2536315424090659e-17,
+          1.1464714312315288e-17
+        ]
+      },
+      "operator": {
+        "physical": 3.9213259792376626e-13,
+        "equilibrated": 3.697046807365004e-12,
+        "max_physical_row": 10863,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 7.579086548640304e-14,
+        "sample_e_contribution": 2.311243054339535e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          1959,
+          1958,
+          490,
+          1957,
+          979,
+          5879
+        ],
+        "top_e_contributions": [
+          3.5918805812972805e-14,
+          2.872875983321189e-14,
+          8.035093244530666e-15,
+          7.48097555026308e-15,
+          6.868966011531546e-15,
+          6.5152924253556995e-15,
+          5.1955533266371065e-15,
+          5.003579157801754e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "HH",
+      "position": 217,
+      "angle": 217,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 4.4328809096184354e-13
+        }
+      ],
+      "sample_count": 128,
+      "physical": 4.4328809096184354e-13,
+      "equilibrated": 3.6957960767711e-12,
+      "relative_l2": 9.67285794965502e-11,
+      "dense": {
+        "physical": 4.4328809096184354e-13,
+        "equilibrated": 3.695796076771123e-12,
+        "max_physical_row": 10863,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.729956233623061e-14,
+        "sample_e_contribution": 2.1679281100310586e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          1959,
+          1958,
+          1957,
+          1470,
+          1715,
+          5879
+        ],
+        "top_e_contributions": [
+          6.640478683254436e-14,
+          1.452446380822322e-14,
+          9.205216316126012e-15,
+          8.4920288086901e-15,
+          7.235537047714531e-15,
+          5.981980386757977e-15,
+          5.7810490361302386e-15,
+          5.74809288772672e-15
+        ]
+      },
+      "retained": {
+        "physical": 2.0674412243488646e-16,
+        "equilibrated": 5.006071097759989e-16,
+        "max_physical_row": 11490,
+        "max_equilibrated_row": 5877,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 9.128972810531405e-17,
+        "sample_e_contribution": 1.0533822484727132e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          5877,
+          1959,
+          1,
+          1958,
+          5876,
+          5874,
+          1962,
+          2
+        ],
+        "top_e_contributions": [
+          4.335363880746321e-17,
+          3.393306791578107e-17,
+          3.2383245718844455e-17,
+          2.441607038164734e-17,
+          2.0002052524232422e-17,
+          1.3658182195741506e-17,
+          1.2525484775158692e-17,
+          1.1467259493639842e-17
+        ]
+      },
+      "operator": {
+        "physical": 4.432146302308732e-13,
+        "equilibrated": 3.695772432066422e-12,
+        "max_physical_row": 10863,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 8.729712510020452e-14,
+        "sample_e_contribution": 2.1679138494118704e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          1959,
+          1958,
+          1957,
+          1470,
+          1715,
+          5879
+        ],
+        "top_e_contributions": [
+          6.640648730294537e-14,
+          1.45236363033251e-14,
+          9.177967118792265e-15,
+          8.472048334503193e-15,
+          7.245103998833559e-15,
+          5.981981558712685e-15,
+          5.7809995928868696e-15,
+          5.748329831360031e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "HH",
+      "position": 46,
+      "angle": 46,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "physical",
+          "peak": 3.143030006877819e-14
+        }
+      ],
+      "sample_count": 128,
+      "physical": 3.143030006877819e-14,
+      "equilibrated": 1.4624267740807039e-12,
+      "relative_l2": 3.970195222721238e-11,
+      "dense": {
+        "physical": 3.143030006877819e-14,
+        "equilibrated": 1.4624267740807085e-12,
+        "max_physical_row": 10220,
+        "max_equilibrated_row": 980,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.487326744888906e-15,
+        "sample_e_contribution": 7.812874230909454e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          980,
+          0,
+          490,
+          1470,
+          979,
+          978,
+          735,
+          1959
+        ],
+        "top_e_contributions": [
+          2.9741540761642984e-14,
+          8.251592267343375e-15,
+          4.761664233961339e-15,
+          3.648587765160136e-15,
+          3.1710611023790977e-15,
+          2.9418727570759045e-15,
+          2.6803085220086302e-15,
+          2.679123370662265e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.8450077525935654e-16,
+        "equilibrated": 4.914715990338532e-16,
+        "max_physical_row": 9629,
+        "max_equilibrated_row": 981,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.104888722304244e-16,
+        "sample_e_contribution": 1.1121429778957246e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          981,
+          3917,
+          979,
+          978,
+          3922,
+          982,
+          3916,
+          3921
+        ],
+        "top_e_contributions": [
+          4.866522727984192e-17,
+          3.498030164989944e-17,
+          2.7439384178907325e-17,
+          1.9631455831121864e-17,
+          1.8225338706947688e-17,
+          1.6919199898151646e-17,
+          1.5768968511041406e-17,
+          1.1823666171886853e-17
+        ]
+      },
+      "operator": {
+        "physical": 3.1404133540525294e-14,
+        "equilibrated": 1.4623727190534873e-12,
+        "max_physical_row": 10220,
+        "max_equilibrated_row": 980,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 4.49739737138385e-15,
+        "sample_e_contribution": 7.812756933542487e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          980,
+          0,
+          490,
+          1470,
+          979,
+          978,
+          1959,
+          735
+        ],
+        "top_e_contributions": [
+          2.9744893518596355e-14,
+          8.251352332026895e-15,
+          4.7616638364336224e-15,
+          3.648580239781534e-15,
+          3.143979023585929e-15,
+          2.922608657825261e-15,
+          2.682936484192076e-15,
+          2.6802499396382155e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "HH",
+      "position": 133,
+      "angle": 133,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 1.5329069686095092e-12
+        }
+      ],
+      "sample_count": 128,
+      "physical": 1.7592224600801575e-14,
+      "equilibrated": 1.5329069686095092e-12,
+      "relative_l2": 4.2819705732053425e-11,
+      "dense": {
+        "physical": 1.7592224600801575e-14,
+        "equilibrated": 1.5329069686094945e-12,
+        "max_physical_row": 10223,
+        "max_equilibrated_row": 980,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 2.6167623079930605e-15,
+        "sample_e_contribution": 8.631271181588296e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          980,
+          0,
+          490,
+          491,
+          492,
+          493,
+          489,
+          488
+        ],
+        "top_e_contributions": [
+          1.8286556393513744e-14,
+          1.5926740825495717e-14,
+          1.0287618506416687e-14,
+          5.572844993819625e-15,
+          5.478691028342742e-15,
+          5.245567924194936e-15,
+          5.2339889234206925e-15,
+          4.797674420154586e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.7962280286441758e-16,
+        "equilibrated": 4.022201220107659e-16,
+        "max_physical_row": 10404,
+        "max_equilibrated_row": 981,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.3042708881845465e-16,
+        "sample_e_contribution": 9.853765111035626e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          981,
+          5877,
+          3917,
+          1959,
+          979,
+          1958,
+          978,
+          5876
+        ],
+        "top_e_contributions": [
+          2.1415644228153037e-17,
+          1.9696830144432746e-17,
+          1.78800681553231e-17,
+          1.5393283137821334e-17,
+          1.4051841961045527e-17,
+          1.1079029889238707e-17,
+          1.0053820416398709e-17,
+          9.103453908927214e-18
+        ]
+      },
+      "operator": {
+        "physical": 1.765541703452917e-14,
+        "equilibrated": 1.532888830946971e-12,
+        "max_physical_row": 10223,
+        "max_equilibrated_row": 980,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 2.6095904090586584e-15,
+        "sample_e_contribution": 8.631409797102956e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          980,
+          0,
+          490,
+          491,
+          492,
+          493,
+          489,
+          488
+        ],
+        "top_e_contributions": [
+          1.8284056920245043e-14,
+          1.5927639175290337e-14,
+          1.0287616444549182e-14,
+          5.572845881050628e-15,
+          5.478698464522239e-15,
+          5.245572750059849e-15,
+          5.2339927918941055e-15,
+          4.7976790680172e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rt",
+      "pol": "HH",
+      "position": 149,
+      "angle": 149,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "field",
+          "peak": 5.849194965148389e-12
+        }
+      ],
+      "sample_count": 128,
+      "physical": 1.513112719974805e-14,
+      "equilibrated": 1.5206142972922085e-12,
+      "relative_l2": 4.407373142844646e-11,
+      "dense": {
+        "physical": 1.513112719974805e-14,
+        "equilibrated": 1.5206142972922079e-12,
+        "max_physical_row": 10223,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 3.025064788679608e-15,
+        "sample_e_contribution": 8.340442243410875e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          490,
+          491,
+          492,
+          493,
+          489,
+          488
+        ],
+        "top_e_contributions": [
+          2.022607839139557e-14,
+          1.494760310069975e-14,
+          1.0731839513586165e-14,
+          5.815200737721322e-15,
+          5.7185283549143334e-15,
+          5.477623353563773e-15,
+          5.456063016006483e-15,
+          4.996486882685061e-15
+        ]
+      },
+      "retained": {
+        "physical": 2.0080672499802467e-16,
+        "equilibrated": 4.113816977459453e-16,
+        "max_physical_row": 10911,
+        "max_equilibrated_row": 5877,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.3159786110110144e-16,
+        "sample_e_contribution": 1.0380750963443346e-18,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          5877,
+          981,
+          1959,
+          3917,
+          1958,
+          979,
+          1,
+          5876
+        ],
+        "top_e_contributions": [
+          2.389910374807408e-17,
+          1.90131968553132e-17,
+          1.8692623947739037e-17,
+          1.5711215320161538e-17,
+          1.3465574787839862e-17,
+          1.2346863226990322e-17,
+          1.1107031757507135e-17,
+          1.1081225267100618e-17
+        ]
+      },
+      "operator": {
+        "physical": 1.513814925186571e-14,
+        "equilibrated": 1.520597090692703e-12,
+        "max_physical_row": 10223,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 3.02636226774342e-15,
+        "sample_e_contribution": 8.340571765674718e-15,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          490,
+          491,
+          492,
+          493,
+          489,
+          488
+        ],
+        "top_e_contributions": [
+          2.0227180940338824e-14,
+          1.4945131222981432e-14,
+          1.0731839176251662e-14,
+          5.815207406938946e-15,
+          5.718536373825303e-15,
+          5.4776227265108875e-15,
+          5.456069307376752e-15,
+          4.9964874406537485e-15
+        ]
+      }
+    },
+    {
+      "run": "full020-Rw",
+      "pol": "HH",
+      "position": 318,
+      "angle": 318,
+      "n": 17496,
+      "mesh": "835cfea7a8ba03fb14c5b70e969cb70b88e78ca92cbdf1e99ecd7bd86a8900bd",
+      "peak_of": [
+        {
+          "measure": "equilibrated",
+          "peak": 3.775472957538816e-12
+        }
+      ],
+      "sample_count": 128,
+      "physical": 2.2779869898352317e-13,
+      "equilibrated": 3.775472957538816e-12,
+      "relative_l2": 7.374153602177614e-11,
+      "dense": {
+        "physical": 2.2779869898352317e-13,
+        "equilibrated": 3.775472957538826e-12,
+        "max_physical_row": 8288,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.0536696541666903e-13,
+        "sample_e_contribution": 2.1546533719847636e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          979,
+          1959,
+          978,
+          1958,
+          977,
+          1957
+        ],
+        "top_e_contributions": [
+          4.169579708043972e-14,
+          2.0199345292900775e-14,
+          7.678641627001179e-15,
+          7.411534898157558e-15,
+          7.209792530577177e-15,
+          7.018546913306541e-15,
+          6.384580081945856e-15,
+          6.330434002719883e-15
+        ]
+      },
+      "retained": {
+        "physical": 1.7809976765626232e-16,
+        "equilibrated": 4.0526313819106516e-16,
+        "max_physical_row": 8505,
+        "max_equilibrated_row": 981,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 6.938764967063669e-17,
+        "sample_e_contribution": 9.588757082479934e-19,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          981,
+          5877,
+          3917,
+          1959,
+          1,
+          979,
+          1958,
+          978
+        ],
+        "top_e_contributions": [
+          1.9865451696202872e-17,
+          1.9387835424488356e-17,
+          1.578278225819124e-17,
+          1.520389860486335e-17,
+          1.3424564819222523e-17,
+          1.239728629669844e-17,
+          1.0947336201039282e-17,
+          8.836368173349186e-18
+        ]
+      },
+      "operator": {
+        "physical": 2.278015863066639e-13,
+        "equilibrated": 3.775474522844258e-12,
+        "max_physical_row": 8288,
+        "max_equilibrated_row": 0,
+        "max_p_sampled": false,
+        "max_e_sampled": false,
+        "sample_p_contribution": 1.0535228258763389e-13,
+        "sample_e_contribution": 2.1546622221055723e-14,
+        "rows_over_physical": 0,
+        "sampled_over_physical": 0,
+        "top_e_rows": [
+          0,
+          980,
+          979,
+          1959,
+          978,
+          1958,
+          977,
+          1957
+        ],
+        "top_e_contributions": [
+          4.1693947113709755e-14,
+          2.020185041986632e-14,
+          7.667677143108845e-15,
+          7.411388922096997e-15,
+          7.201921466475172e-15,
+          7.018478040752642e-15,
+          6.388373051047297e-15,
+          6.330283044355242e-15
+        ]
+      }
+    }
+  ]
+}

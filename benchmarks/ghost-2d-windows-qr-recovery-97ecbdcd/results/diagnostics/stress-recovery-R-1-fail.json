@@ -1,0 +1,150 @@
+{
+  "signature": {
+    "name": "stress_recovery",
+    "arm": "R",
+    "threads": 1,
+    "args": [
+      "fail"
+    ],
+    "script": "b09b4da04303e3009d21770265bedcd3a8be64a15acb6d10cc675176912a3ca5"
+  },
+  "start": "2026-12-20T01:18:20.033984+00:00",
+  "wall_s": 19.516670399999384,
+  "result_sha256": "dd22d313cc26fce33a3ec6f92dbc8c78474f0f8e9a0f48ff6b9b76a778111e6a",
+  "leftovers": [],
+  "results": {
+    "variant": "fail",
+    "case": "n5_100",
+    "degree": 1,
+    "threads": 1,
+    "angles": [
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ],
+    "frequencies": [
+      1.0
+    ],
+    "actual_price": {
+      "budget": 0.78,
+      "selected": "compressed",
+      "retry": [],
+      "peaks": {
+        "dense": 0.6261413469910622,
+        "compressed": 0.36739109456539154
+      },
+      "admitted_gib": 0.78,
+      "margin": 0.2,
+      "ranking": {
+        "cost_winner": "compressed",
+        "selected": "compressed",
+        "admitted": [
+          "compressed"
+        ],
+        "budget_gib": 0.78,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {
+          "dense": "outside_memory_margin"
+        },
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 3320,
+        "dense_limit": 10000,
+        "preferred": "dense"
+      }
+    },
+    "pricing": [
+      {
+        "budget": 0.78,
+        "selected": "compressed",
+        "retry": [],
+        "peaks": {
+          "dense": 0.6261413469910622,
+          "compressed": 0.36739109456539154
+        },
+        "admitted_gib": 0.78,
+        "margin": 0.2,
+        "ranking": {
+          "cost_winner": "compressed",
+          "selected": "compressed",
+          "admitted": [
+            "compressed"
+          ],
+          "budget_gib": 0.78,
+          "margin_fraction": 0.2,
+          "margin_applied": true,
+          "excluded": {
+            "dense": "outside_memory_margin"
+          },
+          "dense_preference_applied": false,
+          "dense_preference_enabled": false,
+          "preference_changed_winner": false,
+          "policy": "memory_and_size_v1",
+          "unknowns": 3320,
+          "dense_limit": 10000,
+          "preferred": "dense"
+        }
+      }
+    ],
+    "elapsed_s": 17.25452039999982,
+    "history": [
+      {
+        "at": 6.23346489999949,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.269981599999483,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 56013.68366284696
+      },
+      {
+        "at": 6.2792091000001165,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.315224899999521,
+        "event": "inject",
+        "reason": "fail",
+        "after": 1
+      },
+      {
+        "at": 17.180044900000212,
+        "event": "before",
+        "factor": "CompressedFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": true
+      },
+      {
+        "at": 17.224897399999463,
+        "event": "tile",
+        "scope": "HMatrixRejected: deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+      }
+    ],
+    "scope_cleared": true,
+    "discarded_factor_released": true,
+    "error": {
+      "kind": "HierarchicalRejected",
+      "message": "deliberate replay rejection Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "cause": "CorrectionRejected",
+      "origin": "deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 0.78 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."
+    },
+    "notices": [
+      "RuntimeWarning"
+    ]
+  }
+}

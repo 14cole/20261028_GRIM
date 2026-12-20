@@ -1,0 +1,410 @@
+{
+  "signature": {
+    "name": "stress_recovery",
+    "arm": "R",
+    "threads": 4,
+    "args": [
+      "dense"
+    ],
+    "script": "b09b4da04303e3009d21770265bedcd3a8be64a15acb6d10cc675176912a3ca5"
+  },
+  "start": "2026-12-20T01:16:34.685078+00:00",
+  "wall_s": 101.32937180000044,
+  "result_sha256": "b6998ed3345064b05fd093304602468b5819888a12f2e048d11764494ea9e8ea",
+  "leftovers": [],
+  "results": {
+    "variant": "dense",
+    "case": "coatLarge",
+    "degree": 2,
+    "threads": 4,
+    "angles": [
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ],
+    "frequencies": [
+      1.0
+    ],
+    "actual_price": {
+      "budget": null,
+      "selected": "compressed",
+      "retry": [
+        "dense"
+      ],
+      "peaks": {
+        "dense": 4.597822189331055,
+        "compressed": 1.1722909957170486
+      },
+      "admitted_gib": 17.50433807373047,
+      "margin": 0.2,
+      "ranking": {
+        "cost_winner": "compressed",
+        "selected": "compressed",
+        "admitted": [
+          "dense",
+          "compressed"
+        ],
+        "budget_gib": 17.50433807373047,
+        "margin_fraction": 0.2,
+        "margin_applied": true,
+        "excluded": {},
+        "dense_preference_applied": false,
+        "dense_preference_enabled": false,
+        "preference_changed_winner": false,
+        "policy": "memory_and_size_v1",
+        "unknowns": 11664,
+        "dense_limit": 10000,
+        "preferred": "compressed"
+      }
+    },
+    "pricing": [
+      {
+        "budget": null,
+        "selected": "compressed",
+        "retry": [
+          "dense"
+        ],
+        "peaks": {
+          "dense": 4.597822189331055,
+          "compressed": 1.1722909957170486
+        },
+        "admitted_gib": 17.50433807373047,
+        "margin": 0.2,
+        "ranking": {
+          "cost_winner": "compressed",
+          "selected": "compressed",
+          "admitted": [
+            "dense",
+            "compressed"
+          ],
+          "budget_gib": 17.50433807373047,
+          "margin_fraction": 0.2,
+          "margin_applied": true,
+          "excluded": {},
+          "dense_preference_applied": false,
+          "dense_preference_enabled": false,
+          "preference_changed_winner": false,
+          "policy": "memory_and_size_v1",
+          "unknowns": 11664,
+          "dense_limit": 10000,
+          "preferred": "compressed"
+        }
+      }
+    ],
+    "elapsed_s": 58.8532510999994,
+    "history": [
+      {
+        "at": 20.86612839999998,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": null
+      },
+      {
+        "at": 20.995038000000022,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 272.1681397679772
+      },
+      {
+        "at": 21.01296319999983,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": null
+      },
+      {
+        "at": 21.140943099999276,
+        "event": "inject",
+        "reason": "dense",
+        "after": 1
+      },
+      {
+        "at": 43.402288499999486,
+        "event": "before",
+        "factor": "DenseFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": true
+      },
+      {
+        "at": 43.58543229999941,
+        "event": "accepted",
+        "factor": "DenseFactor",
+        "count": 2,
+        "peak": 272.16813977202065
+      },
+      {
+        "at": 43.60146739999982,
+        "event": "before",
+        "factor": "DenseFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": true
+      },
+      {
+        "at": 43.785116999999445,
+        "event": "accepted",
+        "factor": "DenseFactor",
+        "count": 2,
+        "peak": 271.61875849204586
+      },
+      {
+        "at": 58.19302219999918,
+        "event": "before",
+        "factor": "DenseFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": true
+      },
+      {
+        "at": 58.37897819999944,
+        "event": "accepted",
+        "factor": "DenseFactor",
+        "count": 2,
+        "peak": 174.9584029149581
+      },
+      {
+        "at": 58.40173419999974,
+        "event": "before",
+        "factor": "DenseFactor",
+        "width": 2,
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "previous_released": true
+      },
+      {
+        "at": 58.590028299999176,
+        "event": "accepted",
+        "factor": "DenseFactor",
+        "count": 2,
+        "peak": 173.56536216910254
+      }
+    ],
+    "scope_cleared": true,
+    "discarded_factor_released": true,
+    "error": null,
+    "notices": [],
+    "selection": {
+      "selected": "dense",
+      "retry_order": [
+        "dense"
+      ],
+      "initial_selection": "compressed",
+      "failed_attempts": [
+        {
+          "backend": "compressed",
+          "error": "CorrectionRejected",
+          "message": "deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 4.60 GiB; fits the currently estimated 16.28 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+          "wall_seconds": 20.82521480000014
+        }
+      ]
+    },
+    "budget_checks": 1985,
+    "backend": "cpu",
+    "field_hash": "9aff4b01dbdf8226eca3de4c9e89f407db5410c0abf398c2a41a07e2fe701c7c",
+    "dense_hash": "9aff4b01dbdf8226eca3de4c9e89f407db5410c0abf398c2a41a07e2fe701c7c",
+    "solution_checks": [
+      {
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "width": 2,
+        "backend": "DenseFactor",
+        "dense_physical": [
+          6.432151388598839e-16,
+          5.593651735144573e-16
+        ],
+        "dense_equilibrated": [
+          1.2514276154128908e-16,
+          1.3069884797195149e-16
+        ],
+        "physical": [
+          6.432151388598839e-16,
+          5.593651735144573e-16
+        ],
+        "equilibrated": [
+          1.2514276154128967e-16,
+          1.3069884797195127e-16
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "width": 2,
+        "backend": "DenseFactor",
+        "dense_physical": [
+          5.771754065294494e-16,
+          5.834431439258503e-16
+        ],
+        "dense_equilibrated": [
+          1.2334132540807963e-16,
+          1.3463593462215204e-16
+        ],
+        "physical": [
+          5.771754065294494e-16,
+          5.834431439258503e-16
+        ],
+        "equilibrated": [
+          1.2334132540807987e-16,
+          1.3463593462215187e-16
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "width": 2,
+        "backend": "DenseFactor",
+        "dense_physical": [
+          6.635709527339096e-16,
+          8.232888853878872e-16
+        ],
+        "dense_equilibrated": [
+          1.5408122052456773e-16,
+          1.643943791859442e-16
+        ],
+        "physical": [
+          6.635709527339096e-16,
+          8.232888853878872e-16
+        ],
+        "equilibrated": [
+          1.540812205245682e-16,
+          1.6439437918594475e-16
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "mesh": "320fee4a4c57b689f74ecb25b51f129366df82190bcee7df85e19b65daac9c49",
+        "width": 2,
+        "backend": "DenseFactor",
+        "dense_physical": [
+          6.442046962487952e-16,
+          6.660429854005433e-16
+        ],
+        "dense_equilibrated": [
+          1.496786047562033e-16,
+          1.4761642271612291e-16
+        ],
+        "physical": [
+          6.442046962487952e-16,
+          6.660429854005433e-16
+        ],
+        "equilibrated": [
+          1.4967860475620326e-16,
+          1.4761642271612254e-16
+        ],
+        "residual_misses": 0,
+        "relative_l2": [
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "field_rows": [
+      {
+        "f": 1.0,
+        "angle": 10.0,
+        "pol": "VV",
+        "real": 3.033872403824554,
+        "imag": -0.553622167941328,
+        "dense_real": 3.033872403824554,
+        "dense_imag": -0.553622167941328,
+        "dense_peak": 3.991368267571895,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 10.0,
+        "pol": "HH",
+        "real": -3.4373515534823946,
+        "imag": 2.0900535676273613,
+        "dense_real": -3.4373515534823946,
+        "dense_imag": 2.0900535676273613,
+        "dense_peak": 4.022898161497467,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 15.0,
+        "pol": "VV",
+        "real": 3.2737969728735843,
+        "imag": -0.658075661343899,
+        "dense_real": 3.2737969728735843,
+        "dense_imag": -0.658075661343899,
+        "dense_peak": 3.991368267571895,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 15.0,
+        "pol": "HH",
+        "real": -3.3653679449179807,
+        "imag": 2.121944433602442,
+        "dense_real": -3.3653679449179807,
+        "dense_imag": 2.121944433602442,
+        "dense_peak": 4.022898161497467,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 20.0,
+        "pol": "VV",
+        "real": 3.5686815325280037,
+        "imag": -0.786334518080154,
+        "dense_real": 3.5686815325280037,
+        "dense_imag": -0.786334518080154,
+        "dense_peak": 3.991368267571895,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 20.0,
+        "pol": "HH",
+        "real": -3.276908217408482,
+        "imag": 2.1610943721584777,
+        "dense_real": -3.276908217408482,
+        "dense_imag": 2.1610943721584777,
+        "dense_peak": 4.022898161497467,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 25.0,
+        "pol": "VV",
+        "real": 3.883185526759246,
+        "imag": -0.9229793129574396,
+        "dense_real": 3.883185526759246,
+        "dense_imag": -0.9229793129574396,
+        "dense_peak": 3.991368267571895,
+        "difference": 0.0
+      },
+      {
+        "f": 1.0,
+        "angle": 25.0,
+        "pol": "HH",
+        "real": -3.182579162639352,
+        "imag": 2.202793178056183,
+        "dense_real": -3.182579162639352,
+        "dense_imag": 2.202793178056183,
+        "dense_peak": 4.022898161497467,
+        "difference": 0.0
+      }
+    ],
+    "field_max": 0.0,
+    "field_miss": 0,
+    "backward_miss": 0
+  }
+}

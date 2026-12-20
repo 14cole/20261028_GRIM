@@ -1,0 +1,31 @@
+{
+  "signature": {
+    "name": "field_split",
+    "arm": "B",
+    "threads": 1,
+    "args": [
+      "full079-Bw",
+      "full079-Rw",
+      "full079-Bt",
+      "full079-Rt",
+      "full103-Bw",
+      "full103-Rw",
+      "full107-Bt",
+      "full107-Rt",
+      "full115-Bw",
+      "full115-Rw"
+    ],
+    "script": "d7f2869d65c8361539150427fd233eb88ba1a95b99c9bd5753567ca27e329042"
+  },
+  "start": "2026-12-20T18:06:54.906722+00:00",
+  "wall_s": 26.82477600000857,
+  "result_sha256": "98483923d545d1773f678eb22e39a4db5b9342de031057b68d703dfea024242a",
+  "leftovers": [],
+  "results": {
+    "columns": 7220,
+    "file": "field_split.csv.gz",
+    "digest": "5da09c752c4b9c41b5b6e1990dceb12a8645af8c13cd22102fe2fd8d924e8e1a",
+    "max_closure": 1.2249479760567602e-13,
+    "max_projection_roundoff": 5.002607900613419e-15
+  }
+}

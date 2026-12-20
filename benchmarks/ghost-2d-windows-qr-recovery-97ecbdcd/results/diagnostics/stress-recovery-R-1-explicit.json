@@ -1,0 +1,77 @@
+{
+  "signature": {
+    "name": "stress_recovery",
+    "arm": "R",
+    "threads": 1,
+    "args": [
+      "explicit"
+    ],
+    "script": "b09b4da04303e3009d21770265bedcd3a8be64a15acb6d10cc675176912a3ca5"
+  },
+  "start": "2026-12-20T01:21:00.982493+00:00",
+  "wall_s": 8.253548300001057,
+  "result_sha256": "5cb35cdb085e692acf5622a14dc58b93e72e6454430d9bc7be63daff6dc95a59",
+  "leftovers": [],
+  "results": {
+    "variant": "explicit",
+    "case": "n5_100",
+    "degree": 1,
+    "threads": 1,
+    "angles": [
+      10.0,
+      15.0,
+      20.0,
+      25.0
+    ],
+    "frequencies": [
+      1.0
+    ],
+    "actual_price": {
+      "selected": "compressed",
+      "retry": [],
+      "budget": null
+    },
+    "pricing": [],
+    "elapsed_s": 6.546653599998535,
+    "history": [
+      {
+        "at": 6.450945200000206,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.487430299999687,
+        "event": "accepted",
+        "factor": "HMatrixFactor",
+        "count": 2,
+        "peak": 56013.68366284696
+      },
+      {
+        "at": 6.496740200000204,
+        "event": "before",
+        "factor": "HMatrixFactor",
+        "width": 2,
+        "mesh": "32a29deec835849022523d42541bbd96b2821737b1f3c8e5a2f5b63900d40162",
+        "previous_released": null
+      },
+      {
+        "at": 6.530905699999494,
+        "event": "inject",
+        "reason": "explicit",
+        "after": 1
+      }
+    ],
+    "scope_cleared": true,
+    "discarded_factor_released": true,
+    "error": {
+      "kind": "CorrectionRejected",
+      "message": "deliberate failure after first accepted batch Dense override for this mesh at angle batch size 2 is estimated at 0.63 GiB; fits the currently estimated 16.65 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.",
+      "cause": null,
+      "origin": null
+    },
+    "notices": []
+  }
+}

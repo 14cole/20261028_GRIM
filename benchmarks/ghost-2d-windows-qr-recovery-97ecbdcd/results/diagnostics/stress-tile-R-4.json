@@ -1,0 +1,362 @@
+{
+  "signature": {
+    "name": "stress_tile",
+    "arm": "R",
+    "threads": 4,
+    "args": [],
+    "script": "b60336e25ceb4c0760513ab1239df1ca76d692b3f974045f70bd54dd4ee55291"
+  },
+  "start": "2026-12-19T23:40:22.362097+00:00",
+  "wall_s": 2.2779920000002676,
+  "result_sha256": "2938d054905f5e3aedd5832e5db2fb729d1e0d0a3cf525b2e1b0db0833240ba8",
+  "leftovers": [],
+  "results": [
+    {
+      "test": "resident",
+      "n": 512,
+      "rows": 16,
+      "row_sha": "19df54d9136d398dea1a0feeef61ca0208667813552ea1921f7dc98a57b16f50",
+      "retained": 1073920,
+      "sample_bytes": 131328,
+      "projected": false,
+      "exact_row_peak": 0.0,
+      "sample_check_delta": 0.0,
+      "detected_columns": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "metadata": {
+        "unknowns": 512,
+        "tiles": 64,
+        "compressed_tiles": 56,
+        "validation_rows": 16,
+        "retained_bytes": 1073920,
+        "max_query_bytes": 98304,
+        "geometry_queries": 72,
+        "geometry_coefficients": 270336,
+        "dropped_routes": 0,
+        "row_error_bound": 8.026115012957765e-19,
+        "storage_budget": 536870912,
+        "compression": "qr",
+        "compression_scaling": "identity",
+        "reused_admission_tiles": 0,
+        "tile_integrity": "crc32_worker_factorization_release"
+      }
+    },
+    {
+      "test": "resident-integrity-0",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "resident-integrity-1",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "resident-integrity-2",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "sample-scope",
+      "sampled_row": 0,
+      "unsampled_row": 1,
+      "excited": 511,
+      "physical": [
+        7.243939664388318e-13,
+        4.995820458316404e-10
+      ],
+      "equilibrated": [
+        7.243079951026046e-13,
+        4.995224617557073e-10
+      ],
+      "sampled": [
+        1.4499080255526313e-12,
+        0.0
+      ],
+      "combined": [
+        1.4499080255526313e-12,
+        4.995820459728574e-10
+      ]
+    },
+    {
+      "test": "cap-1",
+      "exception": "MemoryError",
+      "message": "Tiled validation rows exceed the operator storage cap."
+    },
+    {
+      "test": "cap-equal",
+      "bytes": 1073920
+    },
+    {
+      "test": "projected-memory",
+      "n": 256,
+      "rows": 8,
+      "row_sha": "760dff7fb698345e93e0a8d9d3730be464b17ad3752124db83aee64f758879e6",
+      "retained": 373376,
+      "sample_bytes": 32896,
+      "projected": true,
+      "exact_row_peak": 1.110223024627176e-16,
+      "sample_check_delta": 3.3488452123992455e-22,
+      "detected_columns": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "metadata": {
+        "unknowns": 256,
+        "tiles": 64,
+        "compressed_tiles": 56,
+        "validation_rows": 8,
+        "retained_bytes": 373376,
+        "max_query_bytes": 24576,
+        "geometry_queries": 0,
+        "geometry_coefficients": 0,
+        "dropped_routes": 0,
+        "row_error_bound": 8.713886806115625e-19,
+        "storage_budget": 134217728,
+        "compression": "qr",
+        "compression_scaling": "identity",
+        "reused_admission_tiles": 0,
+        "tile_integrity": "crc32_worker_factorization_release",
+        "projection_workers": 4,
+        "projection_workspace_bytes": 234881024,
+        "projected_coefficient_queries": 72,
+        "projected_coefficients": 67584,
+        "projected_from_unknowns": 512,
+        "incoming_error_amplification": 0.8,
+        "incoming_row_error_bound": 7.465726687642753e-19,
+        "incoming_column_error_bound": 4.469060694429626e-19,
+        "construction": "qualified_fine_galerkin_projection"
+      }
+    },
+    {
+      "test": "projected-memory-integrity-0",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "projected-memory-integrity-1",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "projected-memory-integrity-2",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "projected-disk",
+      "n": 256,
+      "rows": 8,
+      "row_sha": "760dff7fb698345e93e0a8d9d3730be464b17ad3752124db83aee64f758879e6",
+      "retained": 373376,
+      "sample_bytes": 32896,
+      "projected": true,
+      "exact_row_peak": 1.110223024627176e-16,
+      "sample_check_delta": 0.0,
+      "detected_columns": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "metadata": {
+        "unknowns": 256,
+        "tiles": 64,
+        "compressed_tiles": 56,
+        "validation_rows": 8,
+        "retained_bytes": 373376,
+        "max_query_bytes": 24576,
+        "geometry_queries": 0,
+        "geometry_coefficients": 0,
+        "dropped_routes": 0,
+        "row_error_bound": 8.713886806115625e-19,
+        "storage_budget": 134217728,
+        "compression": "qr",
+        "compression_scaling": "identity",
+        "reused_admission_tiles": 0,
+        "tile_integrity": "crc32_worker_factorization_release",
+        "projection_workers": 4,
+        "projection_workspace_bytes": 234881024,
+        "projected_coefficient_queries": 72,
+        "projected_coefficients": 67584,
+        "projected_from_unknowns": 512,
+        "incoming_error_amplification": 0.8,
+        "incoming_row_error_bound": 7.465726687642753e-19,
+        "incoming_column_error_bound": 4.469060694429626e-19,
+        "construction": "qualified_fine_galerkin_projection",
+        "spooled_bytes": 303104
+      }
+    },
+    {
+      "test": "projected-disk-integrity-0",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "projected-disk-integrity-1",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "projected-disk-integrity-2",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "spooled",
+      "n": 512,
+      "rows": 16,
+      "row_sha": "19df54d9136d398dea1a0feeef61ca0208667813552ea1921f7dc98a57b16f50",
+      "retained": 1073920,
+      "sample_bytes": 131328,
+      "projected": false,
+      "exact_row_peak": 0.0,
+      "sample_check_delta": 0.0,
+      "detected_columns": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11
+      ],
+      "metadata": {
+        "unknowns": 512,
+        "tiles": 64,
+        "compressed_tiles": 56,
+        "validation_rows": 16,
+        "retained_bytes": 1073920,
+        "max_query_bytes": 98304,
+        "geometry_queries": 72,
+        "geometry_coefficients": 270336,
+        "dropped_routes": 0,
+        "row_error_bound": 8.026115012957765e-19,
+        "storage_budget": 536870912,
+        "compression": "qr",
+        "compression_scaling": "identity",
+        "reused_admission_tiles": 0,
+        "tile_integrity": "crc32_worker_factorization_release",
+        "spooled_bytes": 868352
+      }
+    },
+    {
+      "test": "spooled-integrity-0",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "spooled-integrity-1",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "spooled-integrity-2",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed test."
+    },
+    {
+      "test": "spool-payload",
+      "exception": "OSError",
+      "message": "Compressed spool checksum mismatch."
+    },
+    {
+      "test": "spool-sample",
+      "exception": "OperatorIntegrityError",
+      "message": "Tiled validation rows changed after partner reload."
+    },
+    {
+      "test": "spool-budget",
+      "exception": "MemoryError",
+      "message": "Compressed spool reload exceeds retained-storage cap: 1073920 bytes required, 1073919 bytes allowed."
+    },
+    {
+      "test": "full-rank-tiles",
+      "rows": 0,
+      "compressed": 0
+    },
+    {
+      "test": "formula",
+      "n": 1,
+      "capacity": 1,
+      "bytes": 32
+    },
+    {
+      "test": "formula",
+      "n": 7,
+      "capacity": 1,
+      "bytes": 128
+    },
+    {
+      "test": "formula",
+      "n": 8,
+      "capacity": 1,
+      "bytes": 144
+    },
+    {
+      "test": "formula",
+      "n": 9,
+      "capacity": 2,
+      "bytes": 320
+    },
+    {
+      "test": "formula",
+      "n": 511,
+      "capacity": 64,
+      "bytes": 524288
+    },
+    {
+      "test": "formula",
+      "n": 512,
+      "capacity": 64,
+      "bytes": 525312
+    },
+    {
+      "test": "formula",
+      "n": 1024,
+      "capacity": 128,
+      "bytes": 2099200
+    },
+    {
+      "test": "formula",
+      "n": 2048,
+      "capacity": 256,
+      "bytes": 8392704
+    },
+    {
+      "test": "formula",
+      "n": 5832,
+      "capacity": 256,
+      "bytes": 23891968
+    },
+    {
+      "test": "formula",
+      "n": 12288,
+      "capacity": 170,
+      "bytes": 33426080
+    },
+    {
+      "test": "formula",
+      "n": 131072,
+      "capacity": 15,
+      "bytes": 31457520
+    },
+    {
+      "test": "formula",
+      "n": 2097152,
+      "capacity": 0,
+      "bytes": 0
+    }
+  ]
+}

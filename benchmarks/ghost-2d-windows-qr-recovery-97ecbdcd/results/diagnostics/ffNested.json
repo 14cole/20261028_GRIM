@@ -1,0 +1,28 @@
+{
+  "signature": {
+    "name": "field_split",
+    "arm": "B",
+    "threads": 4,
+    "args": [
+      "nested100t4-Bs",
+      "nested100t4-Qs",
+      "nested100t4-Rs",
+      "nested100t4-Bw",
+      "nested100t4-Rw",
+      "nested200t4-Bw",
+      "nested200t4-Rw"
+    ],
+    "script": "d7f2869d65c8361539150427fd233eb88ba1a95b99c9bd5753567ca27e329042"
+  },
+  "start": "2026-12-20T01:22:56.150976+00:00",
+  "wall_s": 20.861709200000405,
+  "result_sha256": "d1dd2df61ceb16df515a0d8b6554a36d571ab50cfb315cd1b5f72d4e9d8ad2be",
+  "leftovers": [],
+  "results": {
+    "columns": 5054,
+    "file": "field_split.csv.gz",
+    "digest": "6a53382bb528c4f0a24a11b7ca038c7ef48d333eaba30590e9126890a2bdbe42",
+    "max_closure": 2.3607416667335915e-14,
+    "max_projection_roundoff": 4.75514405065598e-15
+  }
+}
