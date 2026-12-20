@@ -333,6 +333,20 @@ and existing ownership rules. Spools close on completion or failure. BoR
 retains its existing policy; its shared residual spool uses the same bounded
 read buffer.
 
+### Scheduling dense frequency sweeps
+
+Fresh desktop sweeps already solve each frequency separately. With
+automatic worker sizing, an in-memory dense frequency may require so
+much RAM that even the smallest other job cannot run alongside it.
+The scheduler sums the forecast costs of these isolated jobs. It
+uses the normal sequential driver only when the whole dense sweep
+on the parent CPU team is priced below that subtotal and fits the
+existing budget without changing the angle batches. Incomplete plans,
+disk traffic, mixed backends and explicit worker counts bypass this
+optimization. These costs are estimates. A larger thread team may
+increase measured peak RAM within the same cap. Live admission,
+scratch reservations and cancellation still apply.
+
 ## Hierarchical 2-D operator
 
 For supported systems, Compressed uses a hierarchical operator from 1,024 unknowns. Smaller and excluded systems use tiled storage. `GHOST_HMATRIX_MIN_UNKNOWNS` overrides the threshold, with zero disabling the hierarchical operator. Automatic chooses between Compressed and Dense using the mesh, available resources and expected work. See [run profiles](RUN_PROFILES.md#what-is-automatic) for the selection and fallback rules.

@@ -214,6 +214,42 @@ def _plan(arguments, options, certified, frequencies, workers, budget, cores, *,
     return sorted(records, key=lambda r: (-r['cost'], r['frequency']))
 
 
+def _prefer_serial_dense(records, available, cores, arguments, options, budget):
+    """Choose the full CPU team only when isolated dense work dominates.
+
+    An expensive frequency that cannot fit beside even the smallest other
+    reservation must run alone. Its worker would still get only a fraction
+    of the cores. Compare the *sum* of these unavoidable serial costs with
+    the price of the *entire* sweep on the parent team. Never extrapolate
+    dense scaling to hierarchical jobs, disk traffic or missing forecasts.
+    """
+    if len(records) != len(arguments['frequencies_ghz']) or len(records) < 2:
+        return False
+
+    def in_memory_dense(job):
+        return (job['selection']['selected'] == 'dense'
+                and not job['temporary_disk_bytes'])
+
+    if not all(map(in_memory_dense, records)):
+        return False
+    smallest = min(r['memory_gib'] for r in records)
+    isolated = sum(r['cost'] for r in records if r['memory_gib'] + smallest > available)
+    team = min(cores, max(cores if options[k] == 'auto' else options[k]
+                          for k in ('assembly_threads', 'blas_threads')))
+    # Even ideal linear scaling cannot repay the change in this case.
+    if isolated * team <= sum(r['cost'] for r in records) * records[0]['cpus']:
+        return False
+    proposal = _plan(arguments, options, False, arguments['frequencies_ghz'], 1, budget, cores)
+    if len(proposal) != len(records) or not all(map(in_memory_dense, proposal)):
+        return False
+    batches = {r['frequency']: r['angle_batch_size'] for r in records}
+    if any(max(r['memory_gib'], r.get('paired_memory_gib', 0)) > budget
+           or r['angle_batch_size'] != batches[r['frequency']]
+           for r in proposal):
+        return False
+    return sum(r['cost'] for r in proposal) < isolated
+
+
 def _fund_dense_partners(records, workers, available):
     """Fund optional paired assembly only if every possible wave still fits."""
     if not any('paired_memory_gib' in r for r in records):
@@ -398,6 +434,13 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     if funded is None:
         return None
     workers, available, records = funded
+    if (requested_workers == 'auto' and fresh_2d and not certified
+            and name == 'solve_monostatic_rcs_2d' and precision == 'double'
+            and options['factorization'] == 'automatic'
+            and _prefer_serial_dense(records, available, team_cores, arguments, options, budget)):
+        # Reuse normal sequential dispatch, including live admission, callbacks,
+        # cancellation, retained-result accounting and checkpoint handling.
+        return None
     can_fund_partners = fresh_2d and precision == 'double'
     if can_fund_partners and recovery_directory is not None:
         # Completed recovery fields live on disk, so later waves keep this allowance.
