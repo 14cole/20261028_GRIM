@@ -135,7 +135,7 @@ def compare(actual, ref):
                   vv=float(delta[:, :, 0].max()), hh=float(delta[:, :, 1].max()),
                   db=float(abs(20*np.log10(abs(ratio))).max()),
                   degrees=float(abs(np.angle(ratio, deg=True)).max()),
-                  nulls=int((~visible).sum()), below=float(delta[~visible].max(initial=0)),
+                  under60=int((level < 1e-3).sum()), nulls=int((~visible).sum()), below=float(delta[~visible].max(initial=0)),
                   weakest=float(level.min()))
     require(all(math.isfinite(v) for v in result.values()), 'nonfinite comparison')
     return result
@@ -147,4 +147,4 @@ def limits(errors, checks):
         require(all(0 <= item[k] <= 1e-12 for k in ('physical', 'equilibrated')),
                 'all-row backward error limit exceeded')
     # These are exploratory indicators, never a product gate.
-    return errors['db'] <= 1e-5 and errors['degrees'] <= 1e-5 and errors['below'] <= 1.75e-11
+    return errors['db'] <= 1e-5 and errors['degrees'] <= 1e-5 and errors['below'] <= 1e-4*math.sin(math.radians(1e-5))

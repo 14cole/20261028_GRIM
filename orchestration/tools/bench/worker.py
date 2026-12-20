@@ -13,7 +13,7 @@ if __name__ in ('__main__', 'worker'):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import numpy as np
     from catalog import digest, encode, file_hash, require
-    ROOT = Path.cwd()
+    ROOT = Path.cwd().resolve()  # Windows temporary folders can use an 8.3 alias
     JOB = json.loads((ROOT.parent / 'job.json').read_bytes())
     REFERENCE = JOB['reference']
     CAPTURE = ROOT.parent / 'batches'
@@ -102,8 +102,9 @@ def execute():
     filename = 'NATIVE_LIBRARIES' + ('' if os.name == 'nt' else '_LINUX') + '.json'
     manifest = json.loads((ROOT / filename).read_bytes())
     match = next(x for x in manifest['libraries'] if (ROOT / x['path']).resolve() == path)
-    require(path.is_relative_to(ROOT) and match['sha256'] == file_hash(path)
-            and far.library() is not None, 'native library verification failed')
+    require(path.is_relative_to(ROOT), 'native library outside export')
+    require(match['sha256'] == file_hash(path), 'native hash mismatch')
+    require(far.library() is not None, 'native library failed to load')
     if JOB['name'] == 'airfoil':
         scene, directory = load_geometry_snapshot(str(ROOT/'ghost_backend'/'airfoil.geo'), {})
         units = 'inches'
