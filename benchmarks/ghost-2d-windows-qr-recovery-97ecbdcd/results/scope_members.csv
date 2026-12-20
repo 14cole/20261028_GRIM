@@ -1,0 +1,199 @@
+scope,key,fit,threads,run
+airfoil,app10t1,s,1,app10t1-Rs
+airfoil,app10t1,w,1,app10t1-Rw
+airfoil,app10t4,s,4,app10t4-Rs
+airfoil,app10t4,w,4,app10t4-Rw
+airfoil,app1t1,s,1,app1t1-Rs
+airfoil,app1t1,w,1,app1t1-Rw
+airfoil,app1t4,s,4,app1t4-Rs
+airfoil,app1t4,w,4,app1t4-Rw
+airfoil,app2t1,s,1,app2t1-Rs
+airfoil,app2t1,w,1,app2t1-Rw
+airfoil,app2t4,s,4,app2t4-Rs
+airfoil,app2t4,w,4,app2t4-Rw
+airfoil,app3t1,s,1,app3t1-Rs
+airfoil,app3t1,w,1,app3t1-Rw
+airfoil,app3t4,s,4,app3t4-Rs
+airfoil,app3t4,w,4,app3t4-Rw
+airfoil,app4t1,s,1,app4t1-Rs
+airfoil,app4t1,w,1,app4t1-Rw
+airfoil,app4t4,s,4,app4t4-Rs
+airfoil,app4t4,w,4,app4t4-Rw
+airfoil,app5t1,s,1,app5t1-Rs
+airfoil,app5t1,w,1,app5t1-Rw
+airfoil,app5t4,s,4,app5t4-Rs
+airfoil,app5t4,w,4,app5t4-Rw
+airfoil,app6t1,s,1,app6t1-Rs
+airfoil,app6t1,w,1,app6t1-Rw
+airfoil,app6t4,s,4,app6t4-Rs
+airfoil,app6t4,w,4,app6t4-Rw
+airfoil,app7t1,s,1,app7t1-Rs
+airfoil,app7t1,w,1,app7t1-Rw
+airfoil,app7t4,s,4,app7t4-Rs
+airfoil,app7t4,w,4,app7t4-Rw
+airfoil,app8t1,s,1,app8t1-Rs
+airfoil,app8t1,w,1,app8t1-Rw
+airfoil,app8t4,s,4,app8t4-Rs
+airfoil,app8t4,w,4,app8t4-Rw
+airfoil,app9t1,s,1,app9t1-Rs
+airfoil,app9t1,w,1,app9t1-Rw
+airfoil,app9t4,s,4,app9t4-Rs
+airfoil,app9t4,w,4,app9t4-Rw
+anchors including diagnostic,half1,w,1,half1-Rw
+anchors including diagnostic,half4,w,4,half4-Rw
+anchors including diagnostic,nested100t1,w,1,nested100t1-Rw
+anchors including diagnostic,nested100t4,w,4,nested100t4-Rw
+anchors including diagnostic,nested200t1,w,1,nested200t1-Rw
+anchors including diagnostic,nested200t4,w,4,nested200t4-Rw
+anchors including diagnostic,nested400t1,w,1,nested400t1-Rw
+anchors including diagnostic,nested400t4,w,4,nested400t4-Rw
+anchors including diagnostic,tiled1,s,1,tiled1-Rs
+anchors including diagnostic,tiled4,s,4,tiled4-Rs
+archive,full001,s,4,full001-Rs
+archive,full002,s,1,full002-Rs
+archive,full003,s,4,full003-Rs
+archive,full004,s,4,full004-Rs
+archive,full005,w,4,full005-Rw
+archive,full006,s,4,full006-Rs
+archive,full007,t,4,full007-Rt
+archive,full007,w,4,full007-Rw
+archive,full013,w,4,full013-Rw
+archive,full014,w,4,full014-Rw
+archive,full015,w,4,full015-Rw
+archive,full016,w,4,full016-Rw
+archive,full017,w,4,full017-Rw
+archive,full018,w,4,full018-Rw
+archive,full019,w,4,full019-Rw
+archive,full020,t,4,full020-Rt
+archive,full020,w,4,full020-Rw
+archive,full024,w,1,full024-Rw
+archive,full025,t,1,full025-Rt
+archive,full025,w,1,full025-Rw
+archive,full032,t,4,full032-Rt
+archive,full032,w,4,full032-Rw
+archive,full034,t,4,full034-Rt
+archive,full034,w,4,full034-Rw
+archive,full037,t,4,full037-Rt
+archive,full037,w,4,full037-Rw
+archive,full040,t,4,full040-Rt
+archive,full040,w,4,full040-Rw
+archive,full046,t,4,full046-Rt
+archive,full046,w,4,full046-Rw
+archive,full053,t,4,full053-Rt
+archive,full053,w,4,full053-Rw
+archive,full056,t,4,full056-Rt
+archive,full056,w,4,full056-Rw
+archive,full061,t,4,full061-Rt
+archive,full061,w,4,full061-Rw
+archive,full067,t,4,full067-Rt
+archive,full067,w,4,full067-Rw
+archive,full070,t,4,full070-Rt
+archive,full070,w,4,full070-Rw
+archive,full074,w,4,full074-Rw
+archive,full075,w,1,full075-Rw
+archive,full076,w,1,full076-Rw
+archive,full077,w,4,full077-Rw
+archive,full078,w,4,full078-Rw
+archive,full079,t,1,full079-Rt
+archive,full079,w,1,full079-Rw
+archive,full087,t,4,full087-Rt
+archive,full087,w,4,full087-Rw
+archive,full089,w,4,full089-Rw
+archive,full091,t,4,full091-Rt
+archive,full092,t,4,full092-Rt
+archive,full093,s,4,full093-Rs
+archive,full093,t,4,full093-Rt
+archive,full093,w,4,full093-Rw
+archive,full099,t,1,full099-Rt
+archive,full099,w,1,full099-Rw
+archive,full103,w,1,full103-Rw
+archive,full107,t,1,full107-Rt
+archive,full111,t,1,full111-Rt
+archive,full115,s,1,full115-Rs
+archive,full115,t,1,full115-Rt
+archive,full115,w,1,full115-Rw
+controls,bodies100mmt1,s,1,bodies100mmt1-Rs
+controls,bodies100mmt1,w,1,bodies100mmt1-Rw
+controls,bodies100mmt4,s,4,bodies100mmt4-Rs
+controls,bodies100mmt4,w,4,bodies100mmt4-Rw
+controls,bodies600t1,s,1,bodies600t1-Rs
+controls,bodies600t1,w,1,bodies600t1-Rw
+controls,bodies600t4,s,4,bodies600t4-Rs
+controls,bodies600t4,w,4,bodies600t4-Rw
+controls,coatIBCt1,s,1,coatIBCt1-Rs
+controls,coatIBCt1,w,1,coatIBCt1-Rw
+controls,coatIBCt4,s,4,coatIBCt4-Rs
+controls,coatIBCt4,w,4,coatIBCt4-Rw
+controls,coatMagt1,s,1,coatMagt1-Rs
+controls,coatMagt1,w,1,coatMagt1-Rw
+controls,coatMagt4,s,4,coatMagt4-Rs
+controls,coatMagt4,w,4,coatMagt4-Rw
+controls,coatSkewt1,s,1,coatSkewt1-Rs
+controls,coatSkewt1,w,1,coatSkewt1-Rw
+controls,coatSkewt4,s,4,coatSkewt4-Rs
+controls,coatSkewt4,w,4,coatSkewt4-Rw
+controls,coatt1,s,1,coatt1-Rs
+controls,coatt1,w,1,coatt1-Rw
+controls,coatt4,s,4,coatt4-Rs
+controls,coatt4,w,4,coatt4-Rw
+controls,small36t1,s,1,small36t1-Rs
+controls,small36t1,w,1,small36t1-Rw
+controls,small36t4,s,4,small36t4-Rs
+controls,small36t4,w,4,small36t4-Rw
+controls,small64t1,s,1,small64t1-Rs
+controls,small64t1,w,1,small64t1-Rw
+controls,small64t4,s,4,small64t4-Rs
+controls,small64t4,w,4,small64t4-Rw
+controls,small96t1,s,1,small96t1-Rs
+controls,small96t1,w,1,small96t1-Rw
+controls,small96t4,s,4,small96t4-Rs
+controls,small96t4,w,4,small96t4-Rw
+controls,tilescoatHighN55t1,s,1,tilescoatHighN55t1-Rs
+controls,tilescoatHighN55t1,w,1,tilescoatHighN55t1-Rw
+controls,tilescoatHighN55t4,s,4,tilescoatHighN55t4-Rs
+controls,tilescoatHighN55t4,w,4,tilescoatHighN55t4-Rw
+controls,tilescoatMixedt1,s,1,tilescoatMixedt1-Rs
+controls,tilescoatMixedt1,w,1,tilescoatMixedt1-Rw
+controls,tilescoatMixedt4,s,4,tilescoatMixedt4-Rs
+controls,tilescoatMixedt4,w,4,tilescoatMixedt4-Rw
+controls,tilescoatSkewt1,s,1,tilescoatSkewt1-Rs
+controls,tilescoatSkewt1,w,1,tilescoatSkewt1-Rw
+controls,tilescoatSkewt4,s,4,tilescoatSkewt4-Rs
+controls,tilescoatSkewt4,w,4,tilescoatSkewt4-Rw
+controls,tilted60t1,s,1,tilted60t1-Rs
+controls,tilted60t1,w,1,tilted60t1-Rw
+controls,tilted60t4,s,4,tilted60t4-Rs
+controls,tilted60t4,w,4,tilted60t4-Rw
+eligible anchors,half1,w,1,half1-Rw
+eligible anchors,half4,w,4,half4-Rw
+eligible anchors,nested100t1,w,1,nested100t1-Rw
+eligible anchors,nested100t4,w,4,nested100t4-Rw
+eligible anchors,nested200t1,w,1,nested200t1-Rw
+eligible anchors,nested200t4,w,4,nested200t4-Rw
+eligible anchors,tiled1,s,1,tiled1-Rs
+eligible anchors,tiled4,s,4,tiled4-Rs
+large tiles,wideasymP3,s,4,wideasymP3-Rs
+large tiles,widebig640,s,4,widebig640-Rs
+large tiles,wideinner100,s,4,wideinner100-Rs
+other standard H anchors,half1,s,1,half1-Rs
+other standard H anchors,half4,s,4,half4-Rs
+other standard H anchors,nested100t1,s,1,nested100t1-Rs
+other standard H anchors,nested100t4,s,4,nested100t4-Rs
+other standard H anchors,nested200t1,s,1,nested200t1-Rs
+other standard H anchors,nested200t4,s,4,nested200t4-Rs
+primary,primary1,s,1,primary1-Rs
+primary,primary1,t,1,primary1-Rt
+primary,primary1,w,1,primary1-Rw
+primary,primary4,s,4,primary4-Rs
+primary,primary4,t,4,primary4-Rt
+primary,primary4,w,4,primary4-Rw
+priority,full005,w,4,full005-Rw
+priority,full013,w,4,full013-Rw
+priority,full019,w,4,full019-Rw
+priority,full020,t,4,full020-Rt
+priority,full020,w,4,full020-Rw
+priority,full032,w,4,full032-Rw
+priority,full053,t,4,full053-Rt
+priority,full053,w,4,full053-Rw
+priority,full093,t,4,full093-Rt
+priority,full093,w,4,full093-Rw

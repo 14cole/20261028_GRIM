@@ -1,0 +1,13 @@
+request,category,labels,requests,fits,Q_hash_equal,Q_mask_equal,Q_any,Q_equal_count,Q_absent,Q_changed,R_any,R_equal_count,R_absent,R_changed,R_mask_equal_Q
+full,all,136,43,63,131,135,136,136,[],[],136,136,[],[],136
+full,priority,17,7,10,16,17,17,17,[],[],17,17,[],[],17
+full,over limit,102,38,56,98,101,102,102,[],[],102,102,[],[],102
+full,new vs ordinary,34,20,24,33,34,34,34,[],[],34,34,[],[],34
+shortest,all,136,76,86,126,136,136,136,[],[],136,136,[],[],136
+shortest,priority,17,9,12,14,17,17,17,[],[],17,17,[],[],17
+shortest,over limit,102,50,60,93,102,102,102,[],[],102,102,[],[],102
+shortest,new vs ordinary,34,26,26,33,34,34,34,[],[],34,34,[],[],34
+active,all,136,75,85,126,136,136,136,[],[],136,136,[],[],136
+active,priority,17,9,11,14,17,17,17,[],[],17,17,[],[],17
+active,over limit,102,58,68,93,102,102,102,[],[],102,102,[],[],102
+active,new vs ordinary,34,26,26,33,34,34,34,[],[],34,34,[],[],34

@@ -1,0 +1,9 @@
+run,n,buffer_bytes,original_spool_bytes,admission_bytes,assembly_forecast_bytes,residual_storage,matrix_charged_in_full,handler,released,pol
+app10t4-lu,28402,12906777664,12906777664,14672817216,13540379896,disk,True,ghost_reference_file,True,VV
+app10t4-lu,28402,12906777664,12906777664,14672817216,13540379896,disk,True,ghost_reference_file,True,HH
+app7t4-lu,19946,6365486656,6365486656,7698579008,6988486632,disk,True,ghost_reference_file,True,VV
+app7t4-lu,19946,6365486656,6365486656,7698579008,6988486632,disk,True,ghost_reference_file,True,HH
+app8t4-lu,22730,8266446400,8266446400,9742079552,8893056424,disk,True,ghost_reference_file,True,VV
+app8t4-lu,22730,8266446400,8266446400,9742079552,8893056424,disk,True,ghost_reference_file,True,HH
+app9t4-lu,25612,10495592704,10495592704,12118784256,11125799064,disk,True,ghost_reference_file,True,VV
+app9t4-lu,25612,10495592704,10495592704,12118784256,11125799064,disk,True,ghost_reference_file,True,HH
