@@ -1,0 +1,26 @@
+[
+  {
+    "arm": "B",
+    "tests": 188,
+    "elapsed": 96.748,
+    "exit": "OK",
+    "raw_sha256": "cb9e28e84b7a1e7e33cd7bcfd83acd8b5bb08f4fd7f54b807ae7fc6fe8440730",
+    "named": 188
+  },
+  {
+    "arm": "Q",
+    "tests": 193,
+    "elapsed": 96.682,
+    "exit": "OK",
+    "raw_sha256": "d04c456e2d06349a45fd1e50717286c8a7435e9b274013eb8dbb74d033d0544e",
+    "named": 193
+  },
+  {
+    "arm": "R",
+    "tests": 204,
+    "elapsed": 104.795,
+    "exit": "OK",
+    "raw_sha256": "1fddaaf0b9b57c0bfc6e9d91ea176866a20a878ff57b5cf5634be55398be6ea6",
+    "named": 204
+  }
+]

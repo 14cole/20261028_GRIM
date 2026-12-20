@@ -1,0 +1,106 @@
+{
+  "base": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "previous_evidence": "8124e8c999a16dcb70fcfab50e171e84a5d6abce",
+  "inputs": "62c42d35bae5956856ecae67f4eb566c18cd4758",
+  "review_commit": "97ecbdcd7ed5645ebf5cfc1ac2c1e7b9e7678c12",
+  "patch": "adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c",
+  "phase4_patch": "cad0915fae5e2c64e47d3956f7b854ab5f154d2ae42d805d9bb441fa8dccf27e",
+  "outer": {
+    "README.md": "01f0e42fe526441ca3e14182842ea9ca6b330a92dc8098889f5acde04ec63040",
+    "HANDOFF.md": "3b692b0807d679a8cce9630d65d7b37204f079a44cd5d03b1609ee33561a72fd",
+    "REPRODUCE.md": "537bb77ed980985162c426a7494be26ed5834ca3c1aafbf7351397b703f7ee56",
+    "01-qr-correction-recovery.patch": "adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c",
+    "comparisons.csv": "76ceed4488cbe6f355cae0b4c11b8d82cc0e03274733a44d634a3b4aedf5b7be",
+    "accepted-timings.csv": "a9c4ac59b37bd89b1fcdea6f181891e08d6b27b359e5524fd2615cf119a3d91e",
+    "GHOST-2D-QR-review-34a31872.zip": "fdf8c6978e3587c6f7fa001900707722b8a45f44d9a5e4f2ff04a79ccfcf88f5"
+  },
+  "inner_manifest_hash": "da12fa58a2a28f31b56d359f501be074f265e487ed124e8c250e7bf8e2dbe8e7",
+  "outer_count": 7,
+  "inner_count": 248,
+  "files": {
+    "tools/GHOST/NUMERICAL_METHODS.md": {
+      "original": "0748e594af4c580152d9fe97abda834b2de14f70fff8e1fa3490e3a18feb001e",
+      "patched": "d6ac687273227d92bf328edfd60038ae4631f0f9dfa92405af519d5d3f06e746"
+    },
+    "tools/GHOST/ghost_backend/compressed/factor.py": {
+      "original": "451ac78fe7167dd9dbe709f41c84a7f97e7055f54f076ba86caa283d940157ff",
+      "patched": "3e690bdb03471da8841560b71730b42ef2cd51ded3f2183282534ccb9f0bdf83"
+    },
+    "tools/GHOST/ghost_backend/compressed/hmatrix.py": {
+      "original": "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b",
+      "patched": "f819f812315b3c1269674dd9537dd428e25c4b9d928e9209dc36d2b20ea8bf13"
+    },
+    "tools/GHOST/ghost_backend/compressed/hmatrix_factor.py": {
+      "original": "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e",
+      "patched": "1a9011477d9d874e1ff5adaebedba6fe6ebb21dd84ddc1c085c5cfa3428e6d2f"
+    },
+    "tools/GHOST/ghost_backend/compressed/memory.py": {
+      "original": "78dcc5db12fe4f8e3e868170dde77bcd82acb9c9614508693574b3f39f74625e",
+      "patched": "80bd59a650428f52867ffad9339229e1787414cd6c39332ae1f0f494d595e569"
+    },
+    "tools/GHOST/ghost_backend/compressed/operator.py": {
+      "original": "89cec1b65b43a76f170687a7092ec253a76326d0184c53ca1d6ba36c2f3effc4",
+      "patched": "e057344c019bf40c9b03703eecd8d8ba6061f57b41be2d5cb51807a8b6d2b203"
+    },
+    "tools/GHOST/ghost_backend/compressed/polarization_cache.py": {
+      "original": "fa8760ed437c39a3503cb3a3d5a345af0c03c5c988e9e337a32cd7295d95ed23",
+      "patched": "68a4219a93272f83f40df7a6ec3c40afd090140d8ac6fc03e46aea8516680140"
+    },
+    "tools/GHOST/ghost_backend/compressed/runtime.py": {
+      "original": "6878305b24ec9ccc182a973a7ba02186d9d660075572bca34d75999b132df435",
+      "patched": "ee54a06f646935104a9fcbcd61987578c808ef515e48082e228d3827bac0658f"
+    },
+    "tools/GHOST/ghost_backend/execution/options.py": {
+      "original": "0a1442bbd4da93c62d3f7ea5f41a64955e03f1670faeb16e94ba31cd3e961eb0",
+      "patched": "ead0631947b7a0159410cfeae165a1ae73ef1c25cce9d0c1ccc44272fcee5354"
+    },
+    "tools/GHOST/ghost_backend/linalg/dense.py": {
+      "original": "7d24a7cd900611f09ffcfd7bb7a9c46e90be10446af3e8508cc4f6e632bcb6a1",
+      "patched": "8471691f8c330aa60b9d81fb796db2b14c40ce3b35d535dae526bf874bd70b4d"
+    },
+    "tools/GHOST/ghost_backend/linalg/sweep.py": {
+      "original": "6fe4ff7c41edbd6b75ed54f8145ba37c3b0cc06befeb4d0a9dde391a0b813ee3",
+      "patched": "44812ba2fde4a9a8f28d26769dc1616dc9bc5c5bea72af262c928cea508c3b41"
+    },
+    "tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py": {
+      "original": "4f2e0c939cc9219a1e29fa03385796b3c5087cb45087c8c117475538f9327d8a",
+      "patched": "3d50f4859f5560a58c47e2423476c77a3ab5e0306dfbac6b1b0f5368feecb3b5"
+    },
+    "tools/GHOST/tests/test_twod_checked_sweeps.py": {
+      "original": null,
+      "patched": "ca69973b641b0156a5016b6084b0cf910f3f9634afb82cd213f38d1a4301ab8a"
+    },
+    "tools/GHOST/tests/test_twod_sheet_refinement.py": {
+      "original": "503b182433fb6f234f230026549aa062af394ff1acdf52e3b3a5c40b53b38294",
+      "patched": "ac52e353baee6dfe6318a5403b892cffebd42843f2fc4a1cc728b988fffb5ff0"
+    },
+    "tools/GHOST/tests/test_twod_support_qr.py": {
+      "original": null,
+      "patched": "652d7084afc294cab2d6ad460e723511f41c8a2a77378533f6e3e3af2bcf106b"
+    }
+  },
+  "worker": {
+    "scripts/config.py": "07c35b514c5e58171e5638e155c8ab2b1170910f5a3b4dd65afce3bc637df269",
+    "scripts/runner.py": "bbde2537cbb09092bad1260b6e5e2a9ad52cc709c1739d22eb93dba7d9dfacb8",
+    "scripts/worker.py": "da303147a4eab935dc639401aa684914807960ca49e45742baef32b543603260",
+    "scripts/cases.py": "706fc9ecdbd258bb8af5956d3415d0270a08d7257a595ad2f6b801c482ed0fba",
+    "scripts/metrics.py": "707e7594e903f00d99284f60beccd78531788c114bfec0fd3c28e550e401e452",
+    "scripts/observer.py": "0313351f8418e3429da9e3c517835aeb1853009d8e19eb18092b26d914975237",
+    "phase4-patch.json": "f95c4dc46907e6f1340fa67caab4c36a6b83fe97000b286844bb250a47713eab",
+    "source-manifest.json": "d44aa2d2e7ea759d75259a85b3831829ff9c793ae5be8e81373ce97db039dd80",
+    "01-qr-correction-recovery.patch": "adc9357c1b5b7fb8abdc1903a0c15d20c5bae1977afca9c24756feb42fc9ba7c",
+    "n5.geo": "13881c440ca118a34ffcfa8dff5234d92084ffc51af77fae662197c51864ee42",
+    "inputs.json": "81a9cbf58daed0ba64eb1c8f9c477b54bf41374ccaee24d53b1a6c7334431e07"
+  },
+  "library": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "dense_allocator": {
+    "numpy": "2.4.6",
+    "python": "3.13.18",
+    "msvc": "14.44.35207",
+    "source_lf_sha256": "01d7bf7c5eb3343e837342d7601e2d636871c0017aee3114e4a43d04d45d35d3",
+    "binary_sha256": "aaab828848924944f67901fc6191eb98b5e89696284b4b1f8af234ee260dec04",
+    "invalid_sizes_rejected": 5,
+    "owned_allocations_released": 3,
+    "restored_handler": true
+  }
+}

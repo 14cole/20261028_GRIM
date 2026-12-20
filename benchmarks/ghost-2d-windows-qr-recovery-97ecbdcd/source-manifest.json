@@ -1,0 +1,65 @@
+{
+  "revision": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "hashes": {
+    "tools/GHOST/NUMERICAL_METHODS.md": [
+      "0748e594af4c580152d9fe97abda834b2de14f70fff8e1fa3490e3a18feb001e",
+      "d6ac687273227d92bf328edfd60038ae4631f0f9dfa92405af519d5d3f06e746"
+    ],
+    "tools/GHOST/ghost_backend/compressed/factor.py": [
+      "451ac78fe7167dd9dbe709f41c84a7f97e7055f54f076ba86caa283d940157ff",
+      "3e690bdb03471da8841560b71730b42ef2cd51ded3f2183282534ccb9f0bdf83"
+    ],
+    "tools/GHOST/ghost_backend/compressed/hmatrix.py": [
+      "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b",
+      "f819f812315b3c1269674dd9537dd428e25c4b9d928e9209dc36d2b20ea8bf13"
+    ],
+    "tools/GHOST/ghost_backend/compressed/hmatrix_factor.py": [
+      "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e",
+      "1a9011477d9d874e1ff5adaebedba6fe6ebb21dd84ddc1c085c5cfa3428e6d2f"
+    ],
+    "tools/GHOST/ghost_backend/compressed/memory.py": [
+      "78dcc5db12fe4f8e3e868170dde77bcd82acb9c9614508693574b3f39f74625e",
+      "80bd59a650428f52867ffad9339229e1787414cd6c39332ae1f0f494d595e569"
+    ],
+    "tools/GHOST/ghost_backend/compressed/operator.py": [
+      "89cec1b65b43a76f170687a7092ec253a76326d0184c53ca1d6ba36c2f3effc4",
+      "e057344c019bf40c9b03703eecd8d8ba6061f57b41be2d5cb51807a8b6d2b203"
+    ],
+    "tools/GHOST/ghost_backend/compressed/polarization_cache.py": [
+      "fa8760ed437c39a3503cb3a3d5a345af0c03c5c988e9e337a32cd7295d95ed23",
+      "68a4219a93272f83f40df7a6ec3c40afd090140d8ac6fc03e46aea8516680140"
+    ],
+    "tools/GHOST/ghost_backend/compressed/runtime.py": [
+      "6878305b24ec9ccc182a973a7ba02186d9d660075572bca34d75999b132df435",
+      "ee54a06f646935104a9fcbcd61987578c808ef515e48082e228d3827bac0658f"
+    ],
+    "tools/GHOST/ghost_backend/execution/options.py": [
+      "0a1442bbd4da93c62d3f7ea5f41a64955e03f1670faeb16e94ba31cd3e961eb0",
+      "ead0631947b7a0159410cfeae165a1ae73ef1c25cce9d0c1ccc44272fcee5354"
+    ],
+    "tools/GHOST/ghost_backend/linalg/dense.py": [
+      "7d24a7cd900611f09ffcfd7bb7a9c46e90be10446af3e8508cc4f6e632bcb6a1",
+      "8471691f8c330aa60b9d81fb796db2b14c40ce3b35d535dae526bf874bd70b4d"
+    ],
+    "tools/GHOST/ghost_backend/linalg/sweep.py": [
+      "6fe4ff7c41edbd6b75ed54f8145ba37c3b0cc06befeb4d0a9dde391a0b813ee3",
+      "44812ba2fde4a9a8f28d26769dc1616dc9bc5c5bea72af262c928cea508c3b41"
+    ],
+    "tools/GHOST/ghost_backend/twod/formulations/sheet_dielectric.py": [
+      "4f2e0c939cc9219a1e29fa03385796b3c5087cb45087c8c117475538f9327d8a",
+      "3d50f4859f5560a58c47e2423476c77a3ab5e0306dfbac6b1b0f5368feecb3b5"
+    ],
+    "tools/GHOST/tests/test_twod_checked_sweeps.py": [
+      null,
+      "ca69973b641b0156a5016b6084b0cf910f3f9634afb82cd213f38d1a4301ab8a"
+    ],
+    "tools/GHOST/tests/test_twod_sheet_refinement.py": [
+      "503b182433fb6f234f230026549aa062af394ff1acdf52e3b3a5c40b53b38294",
+      "ac52e353baee6dfe6318a5403b892cffebd42843f2fc4a1cc728b988fffb5ff0"
+    ],
+    "tools/GHOST/tests/test_twod_support_qr.py": [
+      null,
+      "652d7084afc294cab2d6ad460e723511f41c8a2a77378533f6e3e3af2bcf106b"
+    ]
+  }
+}

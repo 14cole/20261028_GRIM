@@ -1,0 +1,56 @@
+{
+  "utc": "2026-12-19T23:27:24.772152+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "windows_build": 26300,
+  "update": 10251,
+  "edition": "Core",
+  "chip": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "physical": 8,
+  "logical": 16,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "ram": 33396543488,
+  "available": 19379789824,
+  "scratch_free": 837570220032,
+  "power_overlay": "00000000-0000-0000-0000-000000000000",
+  "python": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "psutil": "7.2.2"
+  },
+  "blas": [
+    {
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.31.188.0",
+      "architecture": "SkylakeX",
+      "threading_layer": "pthreads"
+    },
+    {
+      "internal_api": "openblas",
+      "prefix": "libscipy_openblas",
+      "version": "0.3.30",
+      "architecture": "SkylakeX",
+      "threading_layer": "pthreads"
+    }
+  ],
+  "native_build": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "vendored_threadpoolctl": "a6da2760677499f1349ff38edd99f75a40d72e9952271b4f2b4c7e1ef3f13367"
+}

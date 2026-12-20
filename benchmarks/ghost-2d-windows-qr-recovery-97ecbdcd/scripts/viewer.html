@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GHOST 2D · Windows column review</title>
+<style>
+:root{--ink:#142c38;--line:#cbd8dc;--pale:#f3f7f8;--soft:#47636e;font:16px/1.5 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--pale)}
+body{max-width:1140px;margin:auto;padding:2rem}h1,h2,p{margin:.25em 0 .55em}h1{font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.035em;line-height:1.15}h2{font-size:1.22rem}small,aside{color:var(--soft)}main{background:white;padding:1.15rem 1.45rem 1.6rem;border:1px solid var(--line);border-radius:.7rem;margin-top:1rem}
+nav,.controls,.range,.bar{display:flex;gap:.8em;align-items:center;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:1rem;font-size:.88rem;letter-spacing:.04em}a{color:#08578d}select,button{font:inherit;color:inherit;border:1px solid #a0b7be;border-radius:.3em;background:white;padding:.42em .8em}button{cursor:pointer;background:#eff6f8}button:hover{background:#deedf4}select{flex:1;min-width:12em;max-width:100%}svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}svg text{font:13px system-ui, sans-serif;fill:#49636f}.bar{gap:1.5em;background:#eff6f7;padding:.8em 1em;border-radius:.3em}.range{margin:.6rem 0 1rem}input{flex:1;min-width:7em;accent-color:#07587d}output{min-width:4.2em;font-weight:bold;font-variant-numeric:tabular-nums}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.48em .72em;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{color:var(--soft);font-size:.85rem}.cross{color:#993619;font-weight:700;background:#fff0ec}.legend{display:inline-block;width:1.45em;height:3px;margin-right:.48em;vertical-align:middle}.scroller{overflow:auto}article{display:grid;grid-template-columns:1fr 1fr;gap:1.3em;margin:1.4em 0 .4em}footer{font-size:.85em;color:var(--soft);margin:1.4em 0}#changed{overflow-wrap:anywhere}#masks{font-variant-numeric:tabular-nums}#details{color:var(--soft)}#foot{margin-top:1em}#index{color:#117273;font-weight:700;letter-spacing:.11em}.hide{display:none}
+@media(max-width:700px){body{padding:.7rem}main{padding:.85em}article{grid-template-columns:1fr}svg text{font-size:20px}.bar{gap:.6em}table{font-size:.82em}select{width:100%;flex-basis:100%}}
+</style>
+<nav><b id="index">GHOST 2D · WINDOWS</b><a href="README.md">Engineering report</a><a href="results/failure_groups.csv">All request records</a></nav>
+<h1>Which angles still fail?</h1>
+<p id="intro">Compare the same 361 incidences against a fresh dense LU reference. Each selection uses the archived geometry, fit, mesh order and thread budget.</p>
+<div class="controls"><label for="choose">Failure group</label><select id="choose"></select><button id="prev" aria-label="Previous group">Previous</button><button id="next" aria-label="Next group">Next</button></div>
+<main>
+<h2 id="title"></h2><p id="details"></p>
+<div class="bar"><b id="verdict"></b><span id="threshold"></span><a id="source">Per-column CSV.gz</a></div>
+<p id="foot"><small>Log scale · Values above the dashed line fail. Select the chart or move the slider to inspect an angle.</small></p>
+<svg id="chart" viewBox="0 0 1024 348" role="img" aria-label="Errors across the full azimuth sweep"></svg>
+<div class="range"><label for="angle">Azimuth</label><input type="range" id="angle" min="0" max="360" step="1" value="0"><output id="position" for="angle"></output><button id="peak">R peak</button><button id="change">Next crossing</button></div>
+<div class="scroller"><table><thead><tr><th>Path or component</th><th>Selected error</th><th>Peak</th><th>Peak angle</th><th>Over limit</th></tr></thead><tbody id="stat"></tbody></table></div>
+<article><section><h2>New patch vs baseline</h2><div id="changed"></div></section><section><h2>Historical overlap</h2><p id="masks"></p></section></article>
+<aside id="components"></aside>
+</main>
+<footer>Each label names an archived failure group. Labels can share numerical work. “Earlier QR” uses the Phase 4 patch. “New patch” includes the revised QR, correction and recovery. “Direct” uses the new patch with angular compression off. Field errors use each polarization’s dense full-sweep peak. Component maxima are separate norms. This view does not combine different limits or certify physical convergence.</footer>
+<script id="evidence" type="application/json">JSON_DATA</script>
+<script>
+"use strict";
+const $=k=>document.getElementById(k);
+const {catalogue,trace}=JSON.parse($("evidence").textContent);
+const names={B:"B · Baseline",Q:"Q · Earlier QR",R:"R · New patch",D:"R · Direct",retained:"R · Retained residual",operator:"R · Operator difference"};
+const color={B:"#365285",Q:"#c26407",R:"#00776d",D:"#884193",retained:"#7a7166",operator:"#7d5da8"};
+const metrics={physical:"Physical backward error",equilibrated:"Equilibrated backward error",field:"Peak-normalized complex field error"};
+const fit={s:"standard",w:"weighted",t:"tight"};
+const ab=x=>Number(x).toExponential(5);
+const ids=a=>a.map((x,i)=>x?i:-1).filter(i=>i>=0);
+const span=a=>{let s=[];for(let k=0;k<a.length;){let j=k;while(j+1<a.length&&a[j+1]===a[j]+1)j++;s.push(j===k?a[k]+"°":a[k]+"–"+a[j]+"°");k=j+1}return s.join(", ")||"none"};
+const choose=$("choose"),slider=$("angle");
+let current,arrays,limit,series,crossings;
+const left=91,topY=17,right=997,bottom=310;
+const px=i=>left+(right-left)*i/360;
+const show=(key,value)=>{$(key).textContent=value};
+for(const c of catalogue){const option=document.createElement("option");option.value=c.id;option.textContent=c.id+"  ·  "+c.case+" P"+c.degree+"  ·  "+fit[c.fit]+" "+c.pol+"  ·  "+metrics[c.metric]+(c.priority==="True"?"  · priority":"");choose.appendChild(option)}
+function graph(){
+ let all=Object.values(arrays).flat().filter(x=>x>0).map(x=>Math.log10(x/limit));
+ let lo=Math.max(-10,Math.min(-1,Math.floor(Math.min(...all)))),hi=Math.max(1,Math.ceil(Math.max(...all)));
+ let py=v=>topY+(bottom-topY)*(hi-Math.max(lo,Math.log10(Math.max(1e-30,v/limit))))/(hi-lo);
+ let lines=['<rect x="'+left+'" y="'+topY+'" width="'+(right-left)+'" height="'+(py(limit)-topY)+'" fill="#fff2ed"/>'];
+ for(let j=lo;j<=hi;j++){
+  let v=limit*Math.pow(10,j),y=py(v);
+  if(j!==0&&(hi-lo)>8&&j%2!==0)continue;
+  lines.push('<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="'+(j?"#e1eaed":"#a34529")+'" stroke-dasharray="'+(j?"0":"7 5")+'"/>');
+  lines.push('<text x="'+(left-12)+'" y="'+(y+5)+'" text-anchor="end">'+v.toExponential(0)+'</text>');
+ }
+ for(let i=0;i<=360;i+=45)lines.push('<text x="'+px(i)+'" y="335" text-anchor="middle">'+i+'°</text>');
+ for(let key of ["retained","operator","D","B","Q","R"]){
+  if(!(key in arrays))continue;
+  const thick={R:2.3,Q:3.5,B:1.7,D:1.7}, dash={Q:"4 2",D:"6 5",operator:"2 3",retained:"4 3"};
+  lines.push('<polyline fill="none" stroke="'+color[key]+'" stroke-width="'+(thick[key]||1.3)+'" stroke-dasharray="'+(dash[key]||"0")+'" points="'+arrays[key].map((v,i)=>px(i).toFixed(2)+","+py(v).toFixed(2)).join(" ")+'"/>');
+ }
+ lines.push('<line id="mark" y1="'+topY+'" y2="'+bottom+'" stroke="#253d42" stroke-width="1.1"/>');
+ $("chart").innerHTML=lines.join("");
+}
+function at(x){
+ x=Math.max(0,Math.min(360,Math.round(x)));slider.value=x;show("position",x+"°");
+ $("mark").setAttribute("x1",px(x));$("mark").setAttribute("x2",px(x));
+ $("stat").innerHTML=series.map(s=>'<tr><td><span class="legend" style="background:'+color[s.k]+'"></span>'+names[s.k]+'</td><td class="'+(arrays[s.k][x]>limit?"cross":"")+'">'+ab(arrays[s.k][x])+'</td><td>'+ab(s.peak)+'</td><td>'+s.angle+'°</td><td>'+s.n+'</td></tr>').join("");
+}
+function display(){
+ current=catalogue[choose.selectedIndex];if(!current)return;
+ const v=trace[current.label];arrays=v.columns;limit=v.gate;
+ series=Object.entries(arrays).map(([k,a])=>{let peak=Math.max(...a);return{k,peak,angle:a.indexOf(peak),n:a.filter(x=>x>limit).length}});
+ const added=ids(arrays.R.map((v,i)=>v>limit&&arrays.B[i]<=limit)),fixed=ids(arrays.R.map((v,i)=>v<=limit&&arrays.B[i]>limit));
+ crossings=[...added,...fixed].sort((a,b)=>a-b);
+ if(!crossings.length)crossings=ids(arrays.R.map(v=>v>limit));
+ $("change").disabled=!crossings.length;
+ show("change",added.length||fixed.length?"Next crossing":"Next miss");
+ show("title",current.id+" · "+metrics[current.metric]);
+ show("details",[current.case,"P"+current.degree,Number(current.freq)+" GHz",current.threads+" thread"+(current.threads==="1"?"":"s"),fit[current.fit],current.pol].join("  /  "));
+ show("threshold","Limit "+limit.toExponential(0));
+ show("verdict","R exceeds the limit at "+series.find(v=>v.k==="R").n+" of 361 angles");
+ $("source").href="results/columns/"+current.key+"-lu.csv.gz";
+ $("changed").innerHTML="<p>Added "+added.length+" · "+span(added)+"</p><p>Resolved "+fixed.length+" · "+span(fixed)+"</p>";
+ show("masks",current.R_reproduced+" original group angles still meet the historical classification ("+current.classification+"). "+(current.R_reproduced_mask||"No overlap")+".");
+ show("components",current.metric==="field"?"Coincident curves can conceal other paths. Use the numerical rows above to distinguish them.":"Both component curves use the original dense denominators. Vector cancellation can make the total smaller than a component.");
+ graph();at(Number(current.R_at));
+}
+function jump(d){choose.selectedIndex=(choose.selectedIndex+d+catalogue.length)%catalogue.length;choose.onchange()}
+choose.onchange=()=>{display();location.hash=choose.value};
+$("prev").onclick=()=>jump(-1);$("next").onclick=()=>jump(1);slider.oninput=()=>at(Number(slider.value));
+$("change").onclick=()=>at(crossings.find(x=>x>Number(slider.value))??crossings[0]);
+$("peak").onclick=()=>at(current.R_at);
+$("chart").addEventListener("pointerdown",e=>{const b=$("chart").getBoundingClientRect();at(360*((e.clientX-b.left)*1024/b.width-left)/(right-left))});
+function route(){const k=catalogue.findIndex(x=>x.id===location.hash.slice(1));if(k!==-1)choose.selectedIndex=k;display()}
+window.onhashchange=route;route();
+</script>
+</html>
