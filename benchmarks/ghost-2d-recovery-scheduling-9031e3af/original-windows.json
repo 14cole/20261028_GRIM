@@ -1,0 +1,89 @@
+[
+  {
+    "case": "control",
+    "mesh": "adaptive",
+    "columns": 3610,
+    "issues": [],
+    "baseline": {
+      "median_s": 10.41279750000001,
+      "max_rss_mib": 459.4375,
+      "max_private_mib": 584.29296875,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 1.3122581622317955e-14
+    },
+    "candidate": {
+      "median_s": 9.901816699999983,
+      "max_rss_mib": 459.86328125,
+      "max_private_mib": 586.5703125,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 1.3122581622317955e-14
+    },
+    "wall_change_pct": -4.907238424640703
+  },
+  {
+    "case": "pair",
+    "mesh": "global",
+    "columns": 4332,
+    "issues": [],
+    "baseline": {
+      "median_s": 35.1938007,
+      "max_rss_mib": 831.828125,
+      "max_private_mib": 956.0703125,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 2.3503276780939966e-13
+    },
+    "candidate": {
+      "median_s": 34.956518500000016,
+      "max_rss_mib": 826.83203125,
+      "max_private_mib": 944.515625,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 2.3503276780939966e-13
+    },
+    "wall_change_pct": -0.6742158996200232
+  },
+  {
+    "case": "trap",
+    "mesh": "global",
+    "columns": 4332,
+    "issues": [],
+    "baseline": {
+      "median_s": 40.244556699999976,
+      "max_rss_mib": 887.08203125,
+      "max_private_mib": 981.1015625,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 4.231539741971041e-15
+    },
+    "candidate": {
+      "median_s": 40.41741959999999,
+      "max_rss_mib": 888.12109375,
+      "max_private_mib": 987.35546875,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 4.231539741971041e-15
+    },
+    "wall_change_pct": 0.42953113209471816
+  }
+]

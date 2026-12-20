@@ -1,0 +1,2320 @@
+[
+  {
+    "case": "blob-tail",
+    "columns": 2888,
+    "cpus": [
+      4,
+      2
+    ],
+    "sha256": "sha256:c0e07c38e9fa982db64c0ee5bec48fc1f146f282fa944af22c30cd548cd7d490",
+    "frequencies": [
+      1.2,
+      1.8,
+      2.4,
+      6.6
+    ],
+    "mesh": "global",
+    "deep": 0,
+    "baseline": {
+      "wall": 52.497520699999995,
+      "peak": 1003.3359375,
+      "private": 1084.359375,
+      "error": 1.6024786881689657e-15,
+      "phase": 2.2868658030118053e-12,
+      "db": 2.1022338770861403e-13,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 3.42
+    },
+    "candidate": {
+      "wall": 30.365953999999988,
+      "peak": 1260.1328125,
+      "private": 1384.33203125,
+      "error": 1.255385474724648e-15,
+      "phase": 2.655950841900624e-12,
+      "db": 3.741590570226673e-13,
+      "mode": [
+        "sequential",
+        "sequential",
+        "sequential"
+      ],
+      "cap": 3.42
+    },
+    "wall_pct": -42.15735601395746,
+    "private_pct": 27.6635830487471,
+    "artifact_id": 17338177054,
+    "runs": [
+      {
+        "seconds": 52.497520699999995,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.42,
+          "peak_reserved_gib": 3.3712504021823406,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1003.3359375,
+        "private_mib": 1084.359375,
+        "samples": 512,
+        "incomplete": 0,
+        "error": 1.6024786881689657e-15,
+        "db": 2.1022338770861403e-13,
+        "phase": 2.2868658030118053e-12,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 30.365953999999988,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1260.1328125,
+        "private_mib": 1384.33203125,
+        "samples": 300,
+        "incomplete": 0,
+        "error": 1.255385474724648e-15,
+        "db": 3.741590570226673e-13,
+        "phase": 2.655950841900624e-12,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 52.67974149999998,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.42,
+          "peak_reserved_gib": 3.3712504021823406,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1002.75390625,
+        "private_mib": 1081.6953125,
+        "samples": 515,
+        "incomplete": 0,
+        "error": 1.6024786881689657e-15,
+        "db": 2.1022338770861403e-13,
+        "phase": 2.2868658030118053e-12,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 30.71015840000001,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1258.2421875,
+        "private_mib": 1380.69140625,
+        "samples": 301,
+        "incomplete": 0,
+        "error": 1.255385474724648e-15,
+        "db": 3.741590570226673e-13,
+        "phase": 2.655950841900624e-12,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 52.41274770000001,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.42,
+          "peak_reserved_gib": 3.3712504021823406,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1002.51953125,
+        "private_mib": 1082.609375,
+        "samples": 512,
+        "incomplete": 0,
+        "error": 1.6024786881689657e-15,
+        "db": 2.1022338770861403e-13,
+        "phase": 2.2868658030118053e-12,
+        "below": 0.0,
+        "pair": 2
+      },
+      {
+        "seconds": 29.383824000000004,
+        "frequencies": [
+          1.2,
+          1.8,
+          2.4,
+          6.6
+        ],
+        "units": [
+          [
+            1151,
+            "global",
+            "cpu"
+          ],
+          [
+            1522,
+            "global",
+            "cpu"
+          ],
+          [
+            1956,
+            "global",
+            "cpu"
+          ],
+          [
+            4622,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.42,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 1254.30859375,
+        "private_mib": 1376.0703125,
+        "samples": 289,
+        "incomplete": 0,
+        "error": 1.255385474724648e-15,
+        "db": 3.741590570226673e-13,
+        "phase": 2.655950841900624e-12,
+        "below": 0.0,
+        "pair": 2
+      }
+    ],
+    "reference": {
+      "seconds": 45.383194,
+      "frequencies": [
+        1.2,
+        1.8,
+        2.4,
+        6.6
+      ],
+      "units": [
+        [
+          1151,
+          "global",
+          "cpu"
+        ],
+        [
+          1522,
+          "global",
+          "cpu"
+        ],
+        [
+          1956,
+          "global",
+          "cpu"
+        ],
+        [
+          4622,
+          "global",
+          "cpu"
+        ]
+      ],
+      "method": "reference",
+      "mesh": "global",
+      "cpus": [
+        4,
+        2
+      ],
+      "cap_gib": 6.0,
+      "mode": "sequential",
+      "plan": {
+        "mode": "sequential",
+        "computed_frequencies": 4,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "changes_pct": [
+      -42.15735601395746,
+      -41.70404499801879,
+      -43.93763866724355
+    ]
+  },
+  {
+    "case": "control",
+    "columns": 3610,
+    "cpus": [
+      4,
+      2
+    ],
+    "sha256": "sha256:2cf10921c9b47bf73cc22c52432cb68e7fead66ba369b0dab750e09df4371c05",
+    "frequencies": [
+      0.7,
+      1.0,
+      1.25,
+      1.45,
+      1.65
+    ],
+    "mesh": "adaptive",
+    "deep": 0,
+    "baseline": {
+      "wall": 15.764428299999963,
+      "peak": 474.0703125,
+      "private": 618.7890625,
+      "error": 1.642014920608511e-14,
+      "phase": 5.0984378728360166e-12,
+      "db": 5.294157791377707e-13,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 3.2
+    },
+    "candidate": {
+      "wall": 15.89472109999997,
+      "peak": 471.62890625,
+      "private": 616.8828125,
+      "error": 1.642014920608511e-14,
+      "phase": 5.0984378728360166e-12,
+      "db": 5.294157791377707e-13,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 3.2
+    },
+    "wall_pct": 0.8264987319585027,
+    "private_pct": -0.3080613597626458,
+    "artifact_id": 17338511080,
+    "runs": [
+      {
+        "seconds": 15.926472099999955,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.242697838693857,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 474.0703125,
+        "private_mib": 618.7890625,
+        "samples": 159,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 15.89472109999997,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.2426978442817926,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 471.62890625,
+        "private_mib": 616.8203125,
+        "samples": 161,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 15.764428299999963,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.242697838693857,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 468.84765625,
+        "private_mib": 613.828125,
+        "samples": 158,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 15.896664900000019,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.2426978442817926,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 470.94921875,
+        "private_mib": 616.8828125,
+        "samples": 160,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 15.732775899999979,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.242697838693857,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 467.88671875,
+        "private_mib": 611.4921875,
+        "samples": 158,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 2
+      },
+      {
+        "seconds": 15.762646099999984,
+        "frequencies": [
+          0.7,
+          1.0,
+          1.25,
+          1.45,
+          1.65
+        ],
+        "units": [
+          [
+            1554,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ],
+          [
+            1550,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "adaptive",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 2.2426978442817926,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 5,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 471.11328125,
+        "private_mib": 616.2890625,
+        "samples": 158,
+        "incomplete": 0,
+        "error": 1.642014920608511e-14,
+        "db": 5.294157791377707e-13,
+        "phase": 5.0984378728360166e-12,
+        "below": 0.0,
+        "pair": 2
+      }
+    ],
+    "reference": {
+      "seconds": 21.83559939999998,
+      "frequencies": [
+        0.7,
+        1.0,
+        1.25,
+        1.45,
+        1.65
+      ],
+      "units": [
+        [
+          1554,
+          "global",
+          "cpu"
+        ],
+        [
+          1550,
+          "global",
+          "cpu"
+        ],
+        [
+          1550,
+          "global",
+          "cpu"
+        ],
+        [
+          1550,
+          "global",
+          "cpu"
+        ],
+        [
+          1550,
+          "global",
+          "cpu"
+        ]
+      ],
+      "method": "reference",
+      "mesh": "adaptive",
+      "cpus": [
+        4,
+        2
+      ],
+      "cap_gib": 6.0,
+      "mode": "sequential",
+      "plan": {
+        "mode": "sequential",
+        "computed_frequencies": 5,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "changes_pct": [
+      -0.19935990720748586,
+      0.838829023695431,
+      0.18985969284672777
+    ]
+  },
+  {
+    "case": "foil-tail",
+    "columns": 2166,
+    "cpus": [
+      4,
+      2
+    ],
+    "sha256": "sha256:842fe7868d00551242607720316036a01f208049394595dc5b7402a8e683f730",
+    "frequencies": [
+      0.7,
+      1.05,
+      2.45
+    ],
+    "mesh": "global",
+    "deep": 0,
+    "baseline": {
+      "wall": 83.36348399999997,
+      "peak": 2018.4296875,
+      "private": 2097.71875,
+      "error": 2.5828937488307688e-12,
+      "phase": 3.1103844694526353e-10,
+      "db": 7.560905934224796e-11,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 4.3
+    },
+    "candidate": {
+      "wall": 50.462326400000165,
+      "peak": 2641.2421875,
+      "private": 2914.26171875,
+      "error": 2.5769767109815096e-12,
+      "phase": 3.1089995931286547e-10,
+      "db": 7.546441022226621e-11,
+      "mode": [
+        "sequential",
+        "sequential",
+        "sequential"
+      ],
+      "cap": 4.3
+    },
+    "wall_pct": -39.46710960400818,
+    "private_pct": 38.92528341799873,
+    "artifact_id": 17339070543,
+    "runs": [
+      {
+        "seconds": 83.52016660000027,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 4.3,
+          "peak_reserved_gib": 3.8203679621219635,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2017.7421875,
+        "private_mib": 2095.51953125,
+        "samples": 816,
+        "incomplete": 0,
+        "error": 2.5828937488307688e-12,
+        "db": 7.560905934224796e-11,
+        "phase": 3.1103844694526353e-10,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 51.13146439999991,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2641.2421875,
+        "private_mib": 2914.26171875,
+        "samples": 501,
+        "incomplete": 0,
+        "error": 2.5769767109815096e-12,
+        "db": 7.546441022226621e-11,
+        "phase": 3.1089995931286547e-10,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 83.120363,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 4.3,
+          "peak_reserved_gib": 3.8203679621219635,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2018.4296875,
+        "private_mib": 2097.71875,
+        "samples": 811,
+        "incomplete": 0,
+        "error": 2.5828937488307688e-12,
+        "db": 7.560905934224796e-11,
+        "phase": 3.1103844694526353e-10,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 50.21315790000017,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2628.2421875,
+        "private_mib": 2891.92578125,
+        "samples": 491,
+        "incomplete": 0,
+        "error": 2.5769767109815096e-12,
+        "db": 7.546441022226621e-11,
+        "phase": 3.1089995931286547e-10,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 83.36348399999997,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 2,
+          "maximum_active_workers": 2,
+          "cpu_budget": 4,
+          "memory_budget_gib": 4.3,
+          "peak_reserved_gib": 3.8203679621219635,
+          "interpreter_reservation_gib": 1.0,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2016.64453125,
+        "private_mib": 2096.98046875,
+        "samples": 814,
+        "incomplete": 0,
+        "error": 2.5828937488307688e-12,
+        "db": 7.560905934224796e-11,
+        "phase": 3.1103844694526353e-10,
+        "below": 0.0,
+        "pair": 2
+      },
+      {
+        "seconds": 50.462326400000165,
+        "frequencies": [
+          0.7,
+          1.05,
+          2.45
+        ],
+        "units": [
+          [
+            2170,
+            "global",
+            "cpu"
+          ],
+          [
+            3256,
+            "global",
+            "cpu"
+          ],
+          [
+            7390,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 4.3,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 3,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 2629.375,
+        "private_mib": 2890.43359375,
+        "samples": 493,
+        "incomplete": 0,
+        "error": 2.5769767109815096e-12,
+        "db": 7.546441022226621e-11,
+        "phase": 3.1089995931286547e-10,
+        "below": 0.0,
+        "pair": 2
+      }
+    ],
+    "reference": {
+      "seconds": 78.20572230000016,
+      "frequencies": [
+        0.7,
+        1.05,
+        2.45
+      ],
+      "units": [
+        [
+          2170,
+          "global",
+          "cpu"
+        ],
+        [
+          3256,
+          "global",
+          "cpu"
+        ],
+        [
+          7390,
+          "global",
+          "cpu"
+        ]
+      ],
+      "method": "reference",
+      "mesh": "global",
+      "cpus": [
+        4,
+        2
+      ],
+      "cap_gib": 6.0,
+      "mode": "sequential",
+      "plan": {
+        "mode": "sequential",
+        "computed_frequencies": 3,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "changes_pct": [
+      -38.77949903418924,
+      -39.58982361518299,
+      -39.46710960400818
+    ]
+  },
+  {
+    "case": "pair-tail",
+    "columns": 2888,
+    "cpus": [
+      4,
+      2
+    ],
+    "sha256": "sha256:779058f4e2ed372acc4c71c9b7fd82f03d7bcf1b659188cd13eaedcaa19e792e",
+    "frequencies": [
+      6,
+      8,
+      11,
+      32
+    ],
+    "mesh": "global",
+    "deep": 0,
+    "baseline": {
+      "wall": 28.070850000000064,
+      "peak": 795.52734375,
+      "private": 876.7109375,
+      "error": 7.135943956504495e-14,
+      "phase": 4.2467984009943974e-11,
+      "db": 6.098406898480847e-12,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 3.27
+    },
+    "candidate": {
+      "wall": 21.70156769999994,
+      "peak": 736.97265625,
+      "private": 864.234375,
+      "error": 3.274886518483745e-11,
+      "phase": 1.280192901447637e-07,
+      "db": 4.808118798436017e-08,
+      "mode": [
+        "sequential",
+        "sequential",
+        "sequential"
+      ],
+      "cap": 3.27
+    },
+    "wall_pct": -22.690022924136986,
+    "private_pct": -1.423110168509789,
+    "artifact_id": 17338645988,
+    "runs": [
+      {
+        "seconds": 28.002426600000035,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.27,
+          "peak_reserved_gib": 3.259339328855276,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 793.0703125,
+        "private_mib": 875.3671875,
+        "samples": 276,
+        "incomplete": 0,
+        "error": 7.135943956504495e-14,
+        "db": 6.098406898480847e-12,
+        "phase": 4.2467984009943974e-11,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 21.74163920000001,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 736.97265625,
+        "private_mib": 864.234375,
+        "samples": 216,
+        "incomplete": 0,
+        "error": 3.274886518483745e-11,
+        "db": 4.808118798436017e-08,
+        "phase": 1.280192901447637e-07,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 28.41537419999986,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.27,
+          "peak_reserved_gib": 3.259339328855276,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 789.96875,
+        "private_mib": 871.84765625,
+        "samples": 278,
+        "incomplete": 0,
+        "error": 7.135943956504495e-14,
+        "db": 6.098406898480847e-12,
+        "phase": 4.2467984009943974e-11,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 21.70156769999994,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 722.234375,
+        "private_mib": 846.7578125,
+        "samples": 214,
+        "incomplete": 0,
+        "error": 3.274886518483745e-11,
+        "db": 4.808118798436017e-08,
+        "phase": 1.280192901447637e-07,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 28.070850000000064,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.27,
+          "peak_reserved_gib": 3.259339328855276,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 795.52734375,
+        "private_mib": 876.7109375,
+        "samples": 275,
+        "incomplete": 0,
+        "error": 7.135943956504495e-14,
+        "db": 6.098406898480847e-12,
+        "phase": 4.2467984009943974e-11,
+        "below": 0.0,
+        "pair": 2
+      },
+      {
+        "seconds": 21.433592499999804,
+        "frequencies": [
+          6,
+          8,
+          11,
+          32
+        ],
+        "units": [
+          [
+            818,
+            "global",
+            "cpu"
+          ],
+          [
+            1082,
+            "global",
+            "cpu"
+          ],
+          [
+            1468,
+            "global",
+            "cpu"
+          ],
+          [
+            4192,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.27,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 725.94921875,
+        "private_mib": 849.890625,
+        "samples": 211,
+        "incomplete": 0,
+        "error": 3.274886518483745e-11,
+        "db": 4.808118798436017e-08,
+        "phase": 1.280192901447637e-07,
+        "below": 0.0,
+        "pair": 2
+      }
+    ],
+    "reference": {
+      "seconds": 31.9240499,
+      "frequencies": [
+        6,
+        8,
+        11,
+        32
+      ],
+      "units": [
+        [
+          818,
+          "global",
+          "cpu"
+        ],
+        [
+          1082,
+          "global",
+          "cpu"
+        ],
+        [
+          1468,
+          "global",
+          "cpu"
+        ],
+        [
+          4192,
+          "global",
+          "cpu"
+        ]
+      ],
+      "method": "reference",
+      "mesh": "global",
+      "cpus": [
+        4,
+        2
+      ],
+      "cap_gib": 6.0,
+      "mode": "sequential",
+      "plan": {
+        "mode": "sequential",
+        "computed_frequencies": 4,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "changes_pct": [
+      -22.35801735839571,
+      -23.627373170401366,
+      -23.644661632976003
+    ]
+  },
+  {
+    "case": "trap-tail",
+    "columns": 2888,
+    "cpus": [
+      4,
+      2
+    ],
+    "sha256": "sha256:02759035cb6ee475debe7f6e386ff87a90a2fa8bae51b6224c52f05c285baa1b",
+    "frequencies": [
+      8,
+      11,
+      16,
+      46
+    ],
+    "mesh": "global",
+    "deep": 0,
+    "baseline": {
+      "wall": 35.04038270000001,
+      "peak": 903.86328125,
+      "private": 999.3359375,
+      "error": 5.131088647354076e-15,
+      "phase": 1.7103172374031104e-12,
+      "db": 4.657701663452502e-13,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "cap": 3.2
+    },
+    "candidate": {
+      "wall": 23.023052200000166,
+      "peak": 830.953125,
+      "private": 944.6796875,
+      "error": 5.9316771105066916e-15,
+      "phase": 7.077837153576364e-11,
+      "db": 6.5632127373641516e-12,
+      "mode": [
+        "sequential",
+        "sequential",
+        "sequential"
+      ],
+      "cap": 3.2
+    },
+    "wall_pct": -34.29565996149877,
+    "private_pct": -5.469256928429034,
+    "artifact_id": 17338052817,
+    "runs": [
+      {
+        "seconds": 35.04038270000001,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 3.1222970820963383,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 903.86328125,
+        "private_mib": 999.3125,
+        "samples": 347,
+        "incomplete": 0,
+        "error": 5.131088647354076e-15,
+        "db": 4.657701663452502e-13,
+        "phase": 1.7103172374031104e-12,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 23.368920300000127,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 830.953125,
+        "private_mib": 944.6796875,
+        "samples": 235,
+        "incomplete": 0,
+        "error": 5.9316771105066916e-15,
+        "db": 6.5632127373641516e-12,
+        "phase": 7.077837153576364e-11,
+        "below": 0.0,
+        "pair": 0
+      },
+      {
+        "seconds": 35.0573360999997,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 3.1222970820963383,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 902.953125,
+        "private_mib": 999.3359375,
+        "samples": 347,
+        "incomplete": 0,
+        "error": 5.131088647354076e-15,
+        "db": 4.657701663452502e-13,
+        "phase": 1.7103172374031104e-12,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 23.023052200000166,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 825.796875,
+        "private_mib": 939.53125,
+        "samples": 229,
+        "incomplete": 0,
+        "error": 5.9316771105066916e-15,
+        "db": 6.5632127373641516e-12,
+        "phase": 7.077837153576364e-11,
+        "below": 0.0,
+        "pair": 1
+      },
+      {
+        "seconds": 34.72285510000029,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "baseline",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "parallel",
+        "plan": {
+          "mode": "parallel",
+          "workers": 3,
+          "maximum_active_workers": 3,
+          "cpu_budget": 4,
+          "memory_budget_gib": 3.2,
+          "peak_reserved_gib": 3.1222970820963383,
+          "interpreter_reservation_gib": 1.5,
+          "peak_reserved_scratch_bytes": 0,
+          "units_deferred_for_scratch": 0,
+          "units_lost_to_worker_failure": 0,
+          "units_deferred_for_memory": 0,
+          "memory_deferrals": [],
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 902.37109375,
+        "private_mib": 998.32421875,
+        "samples": 344,
+        "incomplete": 0,
+        "error": 5.131088647354076e-15,
+        "db": 4.657701663452502e-13,
+        "phase": 1.7103172374031104e-12,
+        "below": 0.0,
+        "pair": 2
+      },
+      {
+        "seconds": 22.628746399999727,
+        "frequencies": [
+          8,
+          11,
+          16,
+          46
+        ],
+        "units": [
+          [
+            784,
+            "global",
+            "cpu"
+          ],
+          [
+            1068,
+            "global",
+            "cpu"
+          ],
+          [
+            1546,
+            "global",
+            "cpu"
+          ],
+          [
+            4404,
+            "global",
+            "cpu"
+          ]
+        ],
+        "method": "candidate",
+        "mesh": "global",
+        "cpus": [
+          4,
+          2
+        ],
+        "cap_gib": 3.2,
+        "mode": "sequential",
+        "plan": {
+          "mode": "sequential",
+          "computed_frequencies": 4,
+          "reused_frequencies": 0,
+          "persistent_solve_cache": false
+        },
+        "rss_mib": 825.609375,
+        "private_mib": 939.39453125,
+        "samples": 225,
+        "incomplete": 0,
+        "error": 5.9316771105066916e-15,
+        "db": 6.5632127373641516e-12,
+        "phase": 7.077837153576364e-11,
+        "below": 0.0,
+        "pair": 2
+      }
+    ],
+    "reference": {
+      "seconds": 36.84701489999998,
+      "frequencies": [
+        8,
+        11,
+        16,
+        46
+      ],
+      "units": [
+        [
+          784,
+          "global",
+          "cpu"
+        ],
+        [
+          1068,
+          "global",
+          "cpu"
+        ],
+        [
+          1546,
+          "global",
+          "cpu"
+        ],
+        [
+          4404,
+          "global",
+          "cpu"
+        ]
+      ],
+      "method": "reference",
+      "mesh": "global",
+      "cpus": [
+        4,
+        2
+      ],
+      "cap_gib": 6.0,
+      "mode": "sequential",
+      "plan": {
+        "mode": "sequential",
+        "computed_frequencies": 4,
+        "reused_frequencies": 0,
+        "persistent_solve_cache": false
+      }
+    },
+    "changes_pct": [
+      -33.3086042464938,
+      -34.32743396609544,
+      -34.83039820651287
+    ]
+  }
+]
