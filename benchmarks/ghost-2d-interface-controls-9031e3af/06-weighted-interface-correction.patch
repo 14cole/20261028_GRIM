@@ -1,0 +1,198 @@
+diff --git a/tools/GHOST/NUMERICAL_METHODS.md b/tools/GHOST/NUMERICAL_METHODS.md
+--- a/tools/GHOST/NUMERICAL_METHODS.md
++++ b/tools/GHOST/NUMERICAL_METHODS.md
+@@ -523,6 +523,17 @@
+ sample rows. If a reconstructed column fails, GHOST discards the angular
+ basis and solves that batch directly. The direct solve can rebuild the
+ operator once as described above.
++
++*Weighted multi-interface experiment.* For the hierarchical weighted fit
++with two or more transmitting interfaces and no conductor boundary, the
++direct batch solve tries one correction earlier. If the retained, scaled
++backward error exceeds `1e-14`, it reuses the inverse on the residual for
++the entire batch. The event records `retained_correction_trigger`. The
++`1e-12` acceptance limits and the exact sample-row checks still apply.
++This step can reduce error in the solution of the compressed system.
++It cannot repair errors introduced when approximating the operator.
++The standard fit, combined contact and weighted mode, sheet correction,
++and tiled solves retain their existing rules.
+ 
+ *Factorization.* The compressed backend's inverse tree (Woodbury HODLR at
+ `1e-8`, refinement and GMRES) uses the retained operator without any
+diff --git a/tools/GHOST/ghost_backend/compressed/factor.py b/tools/GHOST/ghost_backend/compressed/factor.py
+--- a/tools/GHOST/ghost_backend/compressed/factor.py
++++ b/tools/GHOST/ghost_backend/compressed/factor.py
+@@ -386,7 +386,7 @@
+     def _sheet_refine(self, x, b, residual):
+         return self._checked_refine(x, b, residual, sheet=True)
+ 
+-    def _checked_refine(self, x, b, residual, *, sheet):
++    def _checked_refine(self, x, b, residual, *, sheet, trigger=SOLVE_BACKWARD_ERROR_LIMIT):
+         """Correct one whole incident batch in place, preserving the accepted operator."""
+         key = 'sheet_' if sheet else 'retained_'
+         reject = self._sheet_correction_rejection if sheet else self._correction_rejection
+@@ -395,7 +395,10 @@
+             raise self._sheet_rejection('Nonfinite equilibrated solve residual.')
+         self.event[key + 'before'] = max(self.event.get(key + 'before', 0.), before)
+         after = before
+-        if before > SOLVE_BACKWARD_ERROR_LIMIT:
++        # An earlier correction may improve a sensitive field without
++        # changing any release check. Never defer a required correction.
++        correct = before > min(SOLVE_BACKWARD_ERROR_LIMIT, trigger)
++        if correct:
+             # The retained and exact operators can straddle the limit for
+             # adjacent incident angles. Correct the complete batch once.
+             # inverse() returns A x - b, so subtract the approximate solve.
+@@ -415,7 +418,7 @@
+             self.event[key + 'corrected_batches'] = self.event.get(key + 'corrected_batches', 0) + 1
+         self.event[key + 'checked_error'] = max(self.event.get(key + 'checked_error', 0.), after)
+         self.event['max_backward_error'] = max(self.event['max_backward_error'], after)
+-        return before > SOLVE_BACKWARD_ERROR_LIMIT
++        return correct
+ 
+     def _tile_sampled_errors(self, x, b):
+         """Equilibrated 1-norm check of the original sampled equations.
+diff --git a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+--- a/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
++++ b/tools/GHOST/ghost_backend/compressed/hmatrix_factor.py
+@@ -22,6 +22,7 @@
+                                              CONDITION_PROBE_BACKWARD_ERROR_LIMIT)
+ from ghost_backend.compressed.hmatrix import (
+     HMatrixRejected, CorrectionRejected, SheetCorrectionRejected, DENSE_FALLBACK_LIMIT as HMATRIX_DENSE_FALLBACK_LIMIT,
++    _multiple_transmitting_interfaces,
+ )
+ from ghost_backend.execution.metrics import timed_stage
+ from ghost_backend.linalg.workspace import equilibrated_backward_errors
+@@ -200,6 +201,16 @@
+         return u, v, error
+ 
+ 
++def _retained_trigger(operator):
++    """Optional extra refinement only for the weighted multi-interface experiment."""
++    if (operator.tree.experiment == 'weighted'
++            and _multiple_transmitting_interfaces(getattr(operator.oracle, 'layout', None))):
++        # On nested interfaces a weakly excited row can retain a coherent
++        # field error even after the normwise refinement has converged.
++        return 1e-14
++    return SOLVE_BACKWARD_ERROR_LIMIT
++
++
+ class HMatrixFactor(CompressedFactor):
+     """CompressedFactor for ``HMatrixOperator`` with the exact sample-row gate."""
+ 
+@@ -369,7 +380,10 @@
+         if getattr(self.a.oracle, 'kind', None) == 'sheet_dielectric':
+             self._sheet_refine(x, b, residual)
+         else:
+-            self._checked_refine(x, b, residual, sheet=False)
++            trigger = _retained_trigger(self.a)
++            if trigger < SOLVE_BACKWARD_ERROR_LIMIT:
++                self.event['retained_correction_trigger'] = trigger
++            self._checked_refine(x, b, residual, sheet=False, trigger=trigger)
+         from ghost_backend.compressed.preconditioner_hints import remember
+         remember(self)
+         self.relative_residual = self.relative_errors(x, b, residual)
+diff --git a/tools/GHOST/tests/test_twod_retained_trigger.py b/tools/GHOST/tests/test_twod_retained_trigger.py
+new file mode 100644
+--- /dev/null
++++ b/tools/GHOST/tests/test_twod_retained_trigger.py
+@@ -0,0 +1,99 @@
++"""Weighted multi-interface field refinement without relying on a sampled fault."""
++import unittest
++from types import SimpleNamespace
++from unittest.mock import patch
++
++import numpy as np
++
++from ghost_backend.compressed.factor import SOLVE_BACKWARD_ERROR_LIMIT
++from ghost_backend.compressed.hmatrix import HMatrixOperator, CorrectionRejected
++from ghost_backend.compressed.hmatrix_factor import HMatrixFactor, _retained_trigger
++from ghost_backend.execution.errors import OperatorIntegrityError
++
++
++class Identity:
++    n = 96
++    kind = 'multi_region'
++
++    def get_with_error(self, rows, cols):
++        value = rows[:, None] == cols
++        return value.astype(complex), np.zeros(value.shape)
++
++
++class RetainedTrigger(unittest.TestCase):
++    def setUp(self):
++        n = Identity.n
++        xy = np.column_stack((np.arange(n), np.zeros(n)))
++        self.a = HMatrixOperator(Identity(), xy, leaf=32)
++        self.f = HMatrixFactor(self.a, storage_budget_bytes=8 << 20)
++        self.a.tree.experiment = 'weighted'
++        self.a.oracle.layout = dict(ifaces=[dict(r_m=1, r_p=0), dict(r_m=2, r_p=1)])
++        self.b = np.ones((n, 3), complex)
++
++    def test_scope(self):
++        for mode in ['standard', 'contact', 'both']:
++            op = SimpleNamespace(tree=SimpleNamespace(experiment=mode), oracle=self.a.oracle)
++            self.assertEqual(_retained_trigger(op), SOLVE_BACKWARD_ERROR_LIMIT)
++        self.assertEqual(_retained_trigger(self.a), 1e-14)
++        for layout in [None, {}, dict(ifaces=[dict(r_m=1, r_p=0)]),
++                       dict(ifaces=[dict(r_m=1, r_p=0), dict(r_m=-1, r_p=1)])]:
++            self.a.oracle.layout = layout
++            self.assertEqual(_retained_trigger(self.a), SOLVE_BACKWARD_ERROR_LIMIT)
++
++    def initial(self, offset=4e-13):
++        x = self.b.copy()
++        x[:, 1] += offset
++        return x, x - self.b
++
++    def test_actual_solve_and_event(self):
++        with patch.object(self.f, 'inverse', return_value=self.initial()):
++            y = self.f.solve(self.b)
++        np.testing.assert_array_equal(y, self.b)
++        self.assertEqual(self.f.event['retained_corrected_columns'], 3)
++        self.assertEqual(self.f.event['retained_corrected_batches'], 1)
++        self.assertEqual(self.f.event['retained_correction_trigger'], 1e-14)
++        self.assertLess(self.f.event['retained_before'], 1e-12)
++        self.assertLess(self.f.event['retained_checked_error'], 1e-14)
++
++    def test_standard_retains_solution(self):
++        self.a.tree.experiment = 'standard'
++        x, residual = self.initial()
++        expected = x.copy()
++        with patch.object(self.f, 'inverse', return_value=(x, residual)):
++            np.testing.assert_array_equal(self.f.solve(self.b), expected)
++        self.assertNotIn('retained_correction_trigger', self.f.event)
++        self.assertNotIn('retained_corrected_batches', self.f.event)
++
++    def test_at_trigger_skips_work(self):
++        x, r = self.initial(0.)
++        with patch.object(self.f, '_sheet_errors', return_value=np.array([1e-14])), \
++                patch.object(self.f.factor, 'apply', side_effect=AssertionError('unexpected solve')):
++            self.assertFalse(self.f._checked_refine(x, self.b, r, sheet=False, trigger=1e-14))
++
++    def test_immutable_acceptance_limit(self):
++        x, r = self.initial(.01)
++        with patch.object(self.f.factor, 'apply', return_value=np.zeros_like(r)):
++            with self.assertRaises(CorrectionRejected):
++                self.f._checked_refine(x, self.b, r, sheet=False, trigger=.9)
++
++    def test_failed_optional_step_is_rejected(self):
++        x, r = self.initial()
++        with patch.object(self.f.factor, 'apply', return_value=np.ones_like(r)):
++            with self.assertRaises(CorrectionRejected):
++                self.f._checked_refine(x, self.b, r, sheet=False, trigger=1e-14)
++
++    def test_trigger_is_not_a_new_rejection_limit(self):
++        x, r = self.initial()
++        with patch.object(self.f.factor, 'apply', return_value=r/2):
++            self.assertTrue(self.f._checked_refine(x, self.b, r, sheet=False, trigger=1e-14))
++        self.assertGreater(self.f.event['retained_checked_error'], 1e-14)
++        self.assertLess(self.f.event['retained_checked_error'], 1e-12)
++
++    def test_propagate_interrupt_memory_and_integrity(self):
++        for error in [MemoryError, KeyboardInterrupt, OperatorIntegrityError]:
++            x, r = self.initial()
++            backup = x.copy()
++            with patch.object(self.f.factor, 'apply', side_effect=error('stop')):
++                with self.assertRaises(error):
++                    self.f._checked_refine(x, self.b, r, sheet=False, trigger=1e-14)
++            np.testing.assert_array_equal(x, backup)
