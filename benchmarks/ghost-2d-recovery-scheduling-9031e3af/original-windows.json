@@ -85,5 +85,34 @@
       "max_error": 4.231539741971041e-15
     },
     "wall_change_pct": 0.42953113209471816
+  },
+  {
+    "case": "foil",
+    "mesh": "global",
+    "columns": 4332,
+    "issues": [],
+    "baseline": {
+      "median_s": 180.18701620000002,
+      "max_rss_mib": 2014.97265625,
+      "max_private_mib": 2091.828125,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 2.5828937488307688e-12
+    },
+    "candidate": {
+      "median_s": 179.48083640000004,
+      "max_rss_mib": 2020.7890625,
+      "max_private_mib": 2110.1015625,
+      "mode": [
+        "parallel",
+        "parallel",
+        "parallel"
+      ],
+      "max_error": 2.5828937488307688e-12
+    },
+    "wall_change_pct": -0.39191491978319837
   }
 ]

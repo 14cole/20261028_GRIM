@@ -40,13 +40,14 @@ Worst candidate error was 3.27e-11 of the channel peak. The largest magnitude an
 
 ### Original Windows workloads
 
-The [first measurements](https://github.com/14cole/20261028_GRIM/actions/runs/50558347507) at e1d92cf5 used the original Linux frequency lists. Three completed results are from job logs. The original six-frequency airfoil job was still running at the evidence cutoff. Its timing is excluded. They remain separate because the shorter fixtures above deliberately exercise the new decision. The original control uses the adaptive mesh profile. The other cases use global sizing with a separate mesh per frequency.
+The [first measurements](https://github.com/14cole/20261028_GRIM/actions/runs/50558347507) at e1d92cf5 used the original Linux frequency lists. All four results are from completed job logs. The original six-frequency airfoil schedule kept the pool on this runner. They remain separate because the shorter fixtures above deliberately exercise the new decision. The original control uses the adaptive mesh profile. The other cases use global sizing with a separate mesh per frequency.
 
 | Case | Main mode | Candidate mode | Median seconds, main → candidate | Time change | Max private MiB, main → candidate |
 |---|---|---|---:|---:|---:|
 | Rotated control | parallel | parallel | 10.41 → 9.90 | -4.9% | 584 → 587 |
 | Dielectric pair | parallel | parallel | 35.19 → 34.96 | -0.7% | 956 → 945 |
 | Magnetic trapezoid | parallel | parallel | 40.24 → 40.42 | +0.4% | 981 → 987 |
+| Airfoil | parallel | parallel | 180.19 → 179.48 | -0.4% | 2,092 → 2,110 |
 
 ### Full airfoil sweep
 
