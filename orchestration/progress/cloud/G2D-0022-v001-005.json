@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0022",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "2c5b3bd869e7d89da8483c0489753986450ab8e99429293eab6d8c5dbcffb6a6",
+  "state": "completed",
+  "at": "2026-12-21T00:11:37Z",
+  "summary": "Independent review accepted the research record. Worker width explained most of the sweep gain. The interface boost left field misses below the condition ceiling. No product adoption.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md",
+  "next": "Compare width and copy headroom separately. Follow up the 1.90 GHz and permittivity-900 exceptions using solve correction and independent dense references."
+}

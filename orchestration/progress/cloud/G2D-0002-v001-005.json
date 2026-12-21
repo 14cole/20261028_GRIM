@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0002",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "f7ddad2fd79f4865d049711f2aa5e95d9d8379db97d70aa00cf24be213c158c1",
+  "state": "completed",
+  "at": "2026-12-21T00:11:37Z",
+  "summary": "Windows enrollment and coverage report verified by independent review. The desktop study covered angular recovery, not the frequency worker scheduler.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md",
+  "next": "Keep PR 79 native scheduler validation open. Use G2D-0005 for inventory only. Include unmodified main with two workers in a future approved short comparison. No benchmark launch."
+}

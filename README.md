@@ -4,15 +4,9 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T00:09:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T00:11:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
-
-**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · approved**<br>
-Windows enrollment and read-only evidence check<br>
-[claude · 2026-12-21T00:09:28Z](orchestration/progress/claude/G2D-0002-v001-004.json) — Reviewed Windows observation at 6e4823d1dabcd823bbdf6caec1048374d4af951e with native evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 and hosted records at 3db3a910. Records check on Linux, no solver run. Confirmed: 910 files and all 909 published hashes; 72 airfoil processes with 720 single-frequency H-matrix calls; 504 plus 198 other timed calls; 318 separate dense audits; zero native PR 79 pairs; PR 79 head 8c343ea7. Hosted table recomputed from 30 records matches every figure: short airfoil 83.36 to 50.46 s (-39.47 percent) with private memory 2,098 to 2,914 MiB (+38.93 percent); 12 of 12 changed pairs faster; control +0.83 percent; 43,320 comparisons, worst 3.275e-11. Notes: hosted baseline pool is two workers; all hosted units are dense; pair field difference rises to 3.275e-11. Native accuracy bullets were not recomputed.<br>
-Next — Cloud: close G2D-0002; keep native PR 79 validation open; add an explicit two-worker arm on main to the first Windows comparison.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md)
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
@@ -34,13 +28,7 @@ Verify native P1 assembly and dense scheduling independently<br>
 Next — Cloud decides on manifest and assertion fixes for the native patch, and whether retries on main can be produced on demand before the copy allowance is pursued. Windows evidence pending.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/7f152a4dbd39f4bd2b88011da3046dd7953bcc43/orchestration/evidence/records/claude/G2D-0021-v001-review.md)
 
-**[G2D-0022](orchestration/assignments/G2D-0022-v001.json) · P1 · cloud · approved**<br>
-Review mixed frequency scheduling and buried-interface compression<br>
-[claude · 2026-12-21T00:06:58Z](orchestration/progress/claude/G2D-0022-v001-004.json) — Reviewed evidence tree 876793169bad078cf49594c46871fb395aac7e2d as a research record; no integration decision. Scheduling: study timings reproduce on Linux (impedance 53.8 to 44.2 s, magnetic 74.3 to 56.9 s, pair 184.2 to 86.6 s) but unchanged main with two workers requested matches the candidate rule (44.6, 60-67, 88.1 s), and the rule did not fire on two sweeps where two workers were 15.5 and 6.3 percent faster; no regression found in 25 sweeps; pair still fails the gate at 39 and 40 GHz. Padding stopped dense refusals on the magnetic body here but not on the pair. Fitting: headline reproduces to the digit; boost arm I had zero all-row residual misses on 18,050 columns of 25 gate-passing requests and was clean on 22, but 3 gate-passing requests keep field misses (core 400 at 1.90 GHz, condition 9.96e5: 150 fields, 3.27e-10; main standard fit there passes the gate at 1.57e-07). Cost of I over W plus 2 to 5 percent time; memory not measured.<br>
-Next — Cloud: test forced two workers on unchanged main instead of the separate estimator; add one residual-correction pass on the 1.90 GHz grain request with arm I and check whether the field misses clear.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md)
-
-**[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · waiting for G2D-0002**<br>
+**[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · queued**<br>
 Native scheduling coverage gap check after current desktop work<br>
 Offered 2026-12-20T03:42:00Z. No acknowledgment.
 
@@ -59,6 +47,12 @@ Verify the coordination workflow and publish the first inventory<br>
 [cloud · 2026-12-20T03:53:35Z](orchestration/progress/cloud/G2D-0001-v001-003.json) — GitHub read-back, simulated handoff, conflict and recovery verified. Four-hour watch registered. Independent participation outstanding.<br>
 Next — Enroll both roles, then validate actual handoffs.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/3a5da8af14df5818daf381583cf37084580668ff/orchestration/completed/REHEARSAL.md)
+
+**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · completed**<br>
+Windows enrollment and read-only evidence check<br>
+[cloud · 2026-12-21T00:11:37Z](orchestration/progress/cloud/G2D-0002-v001-005.json) — Windows enrollment and coverage report verified by independent review. The desktop study covered angular recovery, not the frequency worker scheduler.<br>
+Next — Keep PR 79 native scheduler validation open. Use G2D-0005 for inventory only. Include unmodified main with two workers in a future approved short comparison. No benchmark launch.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md)
 
 **[G2D-0003](orchestration/assignments/G2D-0003-v001.json) · P0 · claude · completed**<br>
 Claude enrollment and preservation of the current review<br>
@@ -126,6 +120,12 @@ Verify condition-estimator misses near the quality cutoff<br>
 Next — Compare the costs and lower bounds of widths 8 and 16 on the unmodified dense path.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0016-v001-review.md)
 
+**[G2D-0022](orchestration/assignments/G2D-0022-v001.json) · P1 · cloud · completed**<br>
+Review mixed frequency scheduling and buried-interface compression<br>
+[cloud · 2026-12-21T00:11:37Z](orchestration/progress/cloud/G2D-0022-v001-005.json) — Independent review accepted the research record. Worker width explained most of the sweep gain. The interface boost left field misses below the condition ceiling. No product adoption.<br>
+Next — Compare width and copy headroom separately. Follow up the 1.90 GHz and permittivity-900 exceptions using solve correction and independent dense references.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md)
+
 **[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006**<br>
 Conditional desktop replication of selected material and sampling controls<br>
 [cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0014-v001-001.json) — Withdraw the unclaimed conditional timing offer. The seed failures and corrected eligibility count make a full desktop campaign premature. No machine or active task touched.<br>
@@ -134,7 +134,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 ## Session reports
 
-- **cloud** · reported 2026-12-20T23:23:05Z · G2D-0022 · running
+- **cloud** · reported 2026-12-21T00:11:37Z · G2D-0002 · completed
 - **windows** · reported 2026-12-20T23:42:55Z · G2D-0002 · review_requested
 - **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
 
