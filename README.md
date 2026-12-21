@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:25:18Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T23:28:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -90,9 +90,10 @@ Reduce common assembly work and audit material scaling<br>
 Next — Record a separate research disposition. Preserve existing work, numerical gates and desktop holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md)
 
-**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · queued**<br>
+**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · running**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-Offered 2026-12-21T23:25:18Z. No acknowledgment.
+[claude · 2026-12-21T23:28:28Z](orchestration/progress/claude/G2D-0055-v001-001.json) — Opus · Acknowledged G2D-0055 as a separate session from the standing reviewer. Baseline 9031e3af and brief 2502944a both confirmed. Resources: isolated cloud Linux CPU, 4 cores, 15 GB RAM, no GPU. No measurements taken yet. G2D-0054 stays untouched.<br>
+Next — Read production source, record independent hypotheses with disproof tests before opening prior experiments, then publish a ranked decision and stop rule.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -334,7 +335,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T23:03:19Z · G2D-0054 · submitted
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
-- **claude** · reported 2026-12-21T22:59:45Z · G2D-0052 · approved
+- **claude** · reported 2026-12-21T23:28:28Z · G2D-0055 · running
 
 ## Open pull requests
 

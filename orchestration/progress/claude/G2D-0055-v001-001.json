@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0055",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "ab7b9b7fcdd82baf82513a3e41c13039f711b47ed63eedd014c5abe75f90de29",
+  "state": "running",
+  "at": "2026-12-21T23:28:28Z",
+  "summary": "Opus · Acknowledged G2D-0055 as a separate session from the standing reviewer. Baseline 9031e3af and brief 2502944a both confirmed. Resources: isolated cloud Linux CPU, 4 cores, 15 GB RAM, no GPU. No measurements taken yet. G2D-0054 stays untouched.",
+  "evidence": "-",
+  "next": "Read production source, record independent hypotheses with disproof tests before opening prior experiments, then publish a ranked decision and stop rule."
+}
