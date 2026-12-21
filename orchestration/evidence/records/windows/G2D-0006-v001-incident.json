@@ -1,0 +1,966 @@
+{
+  "bytecode": {
+    "call_sites": {
+      "exiting_worker": [
+        {
+          "fn": "join",
+          "instruction": "CALL",
+          "line": 1095,
+          "module": "threading.py",
+          "offset": 264
+        },
+        {
+          "fn": "_finalize_join",
+          "instruction": "CALL",
+          "line": 217,
+          "module": "multiprocessing/queues.py",
+          "offset": 66
+        },
+        {
+          "fn": "__call__",
+          "instruction": "CALL_FUNCTION_EX",
+          "line": 295,
+          "module": "multiprocessing/util.py",
+          "offset": 246
+        },
+        {
+          "fn": "_run_finalizers",
+          "instruction": "CALL",
+          "line": 371,
+          "module": "multiprocessing/util.py",
+          "offset": 258
+        },
+        {
+          "fn": "_exit_function",
+          "instruction": "CALL",
+          "line": 431,
+          "module": "multiprocessing/util.py",
+          "offset": 366
+        }
+      ],
+      "feeder": [
+        {
+          "fn": "_send_bytes",
+          "instruction": "CALL",
+          "line": 298,
+          "module": "multiprocessing/connection.py",
+          "offset": 240
+        },
+        {
+          "fn": "send_bytes",
+          "instruction": "CALL",
+          "line": 205,
+          "module": "multiprocessing/connection.py",
+          "offset": 364
+        },
+        {
+          "fn": "_feed",
+          "instruction": "CALL",
+          "line": 264,
+          "module": "multiprocessing/queues.py",
+          "offset": 422
+        },
+        {
+          "fn": "run",
+          "instruction": "CALL_FUNCTION_EX",
+          "line": 995,
+          "module": "threading.py",
+          "offset": 102
+        },
+        {
+          "fn": "_bootstrap_inner",
+          "instruction": "CALL",
+          "line": 1044,
+          "module": "threading.py",
+          "offset": 396
+        },
+        {
+          "fn": "_bootstrap",
+          "instruction": "CALL",
+          "line": 1015,
+          "module": "threading.py",
+          "offset": 26
+        }
+      ],
+      "manager": [
+        {
+          "fn": "wait",
+          "instruction": "CALL",
+          "line": 114,
+          "module": "multiprocessing/popen_spawn_win32.py",
+          "offset": 220
+        },
+        {
+          "fn": "join",
+          "instruction": "CALL",
+          "line": 149,
+          "module": "multiprocessing/process.py",
+          "offset": 202
+        },
+        {
+          "fn": "_join_executor_internals",
+          "instruction": "CALL",
+          "line": 572,
+          "module": "concurrent/futures/process.py",
+          "offset": 330
+        },
+        {
+          "fn": "join_executor_internals",
+          "instruction": "CALL",
+          "line": 555,
+          "module": "concurrent/futures/process.py",
+          "offset": 50
+        },
+        {
+          "fn": "run",
+          "instruction": "CALL",
+          "line": 380,
+          "module": "concurrent/futures/process.py",
+          "offset": 668
+        },
+        {
+          "fn": "_bootstrap_inner",
+          "instruction": "CALL",
+          "line": 1044,
+          "module": "threading.py",
+          "offset": 396
+        },
+        {
+          "fn": "_bootstrap",
+          "instruction": "CALL",
+          "line": 1015,
+          "module": "threading.py",
+          "offset": 26
+        }
+      ],
+      "solver": [
+        {
+          "fn": "join",
+          "instruction": "CALL",
+          "line": 1095,
+          "module": "threading.py",
+          "offset": 264
+        },
+        {
+          "fn": "shutdown",
+          "instruction": "CALL",
+          "line": 882,
+          "module": "concurrent/futures/process.py",
+          "offset": 230
+        },
+        {
+          "fn": "_close",
+          "instruction": "CALL_KW",
+          "line": 324,
+          "module": "frequency_sweep.py",
+          "offset": 472
+        },
+        {
+          "fn": "compute_parallel",
+          "instruction": "CALL",
+          "line": 602,
+          "module": "frequency_sweep.py",
+          "offset": 5018
+        },
+        {
+          "fn": "_run",
+          "instruction": "CALL_FUNCTION_EX",
+          "line": 110,
+          "module": "fresh_sweep.py",
+          "offset": 776
+        },
+        {
+          "fn": "run_fresh",
+          "instruction": "CALL",
+          "line": 49,
+          "module": "fresh_sweep.py",
+          "offset": 924
+        },
+        {
+          "fn": "execute",
+          "instruction": "CALL_KW",
+          "line": 143,
+          "module": "worker.py",
+          "offset": 1244
+        },
+        {
+          "fn": "<module>",
+          "instruction": "CALL",
+          "line": 180,
+          "module": "worker.py",
+          "offset": 820
+        }
+      ]
+    },
+    "exception_shutdown": 6584,
+    "normal_shutdown": 5018,
+    "shared_sections": [
+      {
+        "first_a": 38,
+        "first_b": 38,
+        "lines": 69,
+        "name": "worker",
+        "sha256": "2ea33ac5e998aedae522edb6ec1852e4dd22e9031f408c12f087df25232419aa"
+      },
+      {
+        "first_a": 273,
+        "first_b": 309,
+        "lines": 18,
+        "name": "close",
+        "sha256": "88220db99db1a2764df0a39c2717368bad5670bba8df46eaaa58999ed8a13676"
+      },
+      {
+        "first_a": 405,
+        "first_b": 448,
+        "lines": 170,
+        "name": "loop",
+        "sha256": "04f2f324b56818b1325422225113e29b2df78ebbbace97e3ed5b5ba8375bf277"
+      }
+    ],
+    "source_hashes": {
+      "concurrent/futures/process.py": "5713a14c1f478945cf0d3b4f8185f8d6232983093b2cebb1fda340c1cfff0b51",
+      "frequency_sweep.py": "ea85de5f80dc06435e64b71ee47dc86893a733d96d2b94da9c23e4167d611cd0",
+      "fresh_sweep.py": "3b6800485f52436aed7a96d12902e10935713606b7a6b874d2a28cec9d1ee051",
+      "multiprocessing/connection.py": "aca73caa532de1213deecc87f72b574c4473df3f1dc31fc5a3cb3986db14730e",
+      "multiprocessing/popen_spawn_win32.py": "c3be536c83f59c5c6b83bb78af06366307000be2a63b093767bd2cc732f82d24",
+      "multiprocessing/process.py": "d3ea72a38a60590dbcd94772aa20cd257fdbdde8120d0198cbc2df3397255b3d",
+      "multiprocessing/queues.py": "d4c5b4199b4cd6f4b9726c84c7df92b05ff24408d85228e7557108684a431351",
+      "multiprocessing/util.py": "da2518dcfe99306a49bc6eca3d639aa5ac6ccfe22cbb86c8796a72b80cd18aa0",
+      "threading.py": "a979d5ab97993d7fbfd7601e928476c8dc90e1807df7c8c7d9f324e620331caa",
+      "worker.py": "379cd11ea069c57ef65e1fbbeebfa5356d210602a411529c34b2110f67808521"
+    }
+  },
+  "chains": {
+    "exiting_worker": [
+      {
+        "file": "threading.py",
+        "first": 1059,
+        "fn": "join",
+        "line": 1095,
+        "offset": 264
+      },
+      {
+        "file": "queues.py",
+        "first": 212,
+        "fn": "_finalize_join",
+        "line": 217,
+        "offset": 66
+      },
+      {
+        "file": "util.py",
+        "first": 276,
+        "fn": "__call__",
+        "line": 295,
+        "offset": 246
+      },
+      {
+        "file": "util.py",
+        "first": 339,
+        "fn": "_run_finalizers",
+        "line": 371,
+        "offset": 258
+      },
+      {
+        "file": "util.py",
+        "first": 391,
+        "fn": "_exit_function",
+        "line": 431,
+        "offset": 366
+      }
+    ],
+    "feeder": [
+      {
+        "file": "connection.py",
+        "first": 289,
+        "fn": "_send_bytes",
+        "line": 298,
+        "offset": 240
+      },
+      {
+        "file": "connection.py",
+        "first": 187,
+        "fn": "send_bytes",
+        "line": 205,
+        "offset": 364
+      },
+      {
+        "file": "queues.py",
+        "first": 229,
+        "fn": "_feed",
+        "line": 264,
+        "offset": 422
+      },
+      {
+        "file": "threading.py",
+        "first": 984,
+        "fn": "run",
+        "line": 995,
+        "offset": 102
+      },
+      {
+        "file": "threading.py",
+        "first": 1028,
+        "fn": "_bootstrap_inner",
+        "line": 1044,
+        "offset": 396
+      },
+      {
+        "file": "threading.py",
+        "first": 1001,
+        "fn": "_bootstrap",
+        "line": 1015,
+        "offset": 26
+      }
+    ],
+    "manager": [
+      {
+        "file": "popen_spawn_win32.py",
+        "first": 105,
+        "fn": "wait",
+        "line": 114,
+        "offset": 220
+      },
+      {
+        "file": "process.py",
+        "first": 142,
+        "fn": "join",
+        "line": 149,
+        "offset": 202
+      },
+      {
+        "file": "process.py",
+        "first": 557,
+        "fn": "_join_executor_internals",
+        "line": 572,
+        "offset": 330
+      },
+      {
+        "file": "process.py",
+        "first": 553,
+        "fn": "join_executor_internals",
+        "line": 555,
+        "offset": 50
+      },
+      {
+        "file": "process.py",
+        "first": 331,
+        "fn": "run",
+        "line": 380,
+        "offset": 668
+      },
+      {
+        "file": "threading.py",
+        "first": 1028,
+        "fn": "_bootstrap_inner",
+        "line": 1044,
+        "offset": 396
+      },
+      {
+        "file": "threading.py",
+        "first": 1001,
+        "fn": "_bootstrap",
+        "line": 1015,
+        "offset": 26
+      }
+    ],
+    "solver": [
+      {
+        "file": "threading.py",
+        "first": 1059,
+        "fn": "join",
+        "line": 1095,
+        "offset": 264
+      },
+      {
+        "file": "process.py",
+        "first": 873,
+        "fn": "shutdown",
+        "line": 882,
+        "offset": 230
+      },
+      {
+        "file": "frequency_sweep.py",
+        "first": 309,
+        "fn": "_close",
+        "line": 324,
+        "offset": 472
+      },
+      {
+        "file": "frequency_sweep.py",
+        "first": 329,
+        "fn": "compute_parallel",
+        "line": 602,
+        "offset": 5018
+      },
+      {
+        "file": "fresh_sweep.py",
+        "first": 78,
+        "fn": "_run",
+        "line": 110,
+        "offset": 776
+      },
+      {
+        "file": "fresh_sweep.py",
+        "first": 6,
+        "fn": "run_fresh",
+        "line": 49,
+        "offset": 924
+      },
+      {
+        "file": "worker.py",
+        "first": 100,
+        "fn": "execute",
+        "line": 143,
+        "offset": 1244
+      },
+      {
+        "file": "worker.py",
+        "first": 1,
+        "fn": "<module>",
+        "line": 180,
+        "offset": 820
+      }
+    ]
+  },
+  "error": "TimeoutError",
+  "growth": {
+    "pool": {
+      "cpu": 0.0,
+      "faults": 15,
+      "readbytes": 0,
+      "reads": 0,
+      "writebytes": 0,
+      "writes": 0
+    },
+    "solver": {
+      "cpu": 0.0,
+      "faults": 15,
+      "readbytes": 0,
+      "reads": 0,
+      "writebytes": 0,
+      "writes": 0
+    }
+  },
+  "inventory": {
+    "checkpoint": "c23323057ff22e1ef4c94ea42e3c2a1983e9d2fcf21c4cb5e3ed0886b82d638a",
+    "created_utc": "2026-12-21T08:47:12.855036+00:00",
+    "launch_digest": "f85b1770afe3964ec99aeef3e869aeaf52dda93b00336a4bcde6ae44bbf4c12b",
+    "log_bytes": 0,
+    "mesh": "273fb12555096f300b014a628f0dc63bbe9ff1b56989f4ba67e85fb71f04a8cb",
+    "observed_utc": "2026-12-21T08:57:48.599686+00:00",
+    "production": "ea85de5f80dc06435e64b71ee47dc86893a733d96d2b94da9c23e4167d611cd0"
+  },
+  "invocation_end": "2026-12-21T09:47:12.988+00:00",
+  "job_digest": "6ca2ad9887310f7e8eafd027a7de5ef739607aaf6b0e40f0c40571475dba1281",
+  "observations": [
+    {
+      "digest": "b0fca45603a2dce511dda1a35df49500ed247de845e6cbc863145c706d9a3f95",
+      "utc": "2026-12-21T08:53:30.588+00:00"
+    },
+    {
+      "digest": "487a3fa87c6be931fb40697daff41a5c8ebdd4f08108583bb961c080717ec2b6",
+      "utc": "2026-12-21T08:54:00.757+00:00"
+    },
+    {
+      "digest": "5be3b2cae141c79221ba135f205e005db94755cb4e7c8ed98310adba2cab9104",
+      "utc": "2026-12-21T08:55:29.706+00:00"
+    },
+    {
+      "digest": "740f2e442c645a0b2fa42c18754210badfc87ee03218c00bf192a936f43f6203",
+      "utc": "2026-12-21T09:07:04.552+00:00"
+    },
+    {
+      "digest": "3fa0d45c929e161e674c7cd6785ac7a76cf6926ecbfad3e377363074d25173a9",
+      "utc": "2026-12-21T09:44:41.817+00:00"
+    }
+  ],
+  "polls": [
+    {
+      "digest": "f0704af49c77d8e76f59ea356b25fc7c96e07e92c13641fad9551dc9b6d99f27",
+      "free_mib": 17927,
+      "pool": {
+        "cpu": 10.4375,
+        "exiting_worker": {
+          "cpu": 3.5625,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 7987,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "faults": 2110626,
+        "feeder": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 391,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "handles": 235,
+        "peak": 222400512,
+        "private": 403861504,
+        "readbytes": 16133085,
+        "reads": 1479,
+        "rss": 104472576,
+        "writebytes": 277896,
+        "writes": 771
+      },
+      "solver": {
+        "cpu": 1.96875,
+        "faults": 111238,
+        "handles": 233,
+        "manager": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 32,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            },
+            {
+              "kind": "ProcessWait",
+              "status": "Owned"
+            },
+            {
+              "cs": 0,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "PidOnly"
+            }
+          ]
+        },
+        "peak": 94793728,
+        "private": 136196096,
+        "readbytes": 17285868,
+        "reads": 2328,
+        "rss": 94715904,
+        "solver": {
+          "cpu": 1.9375,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 778,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "writebytes": 43921,
+        "writes": 40
+      },
+      "utc": "2026-12-21T08:52:38.866+00:00"
+    },
+    {
+      "digest": "7d86b6deb5fb9cb09144dd3d561dac2338a9f49f68e2df04960792d2973b33ed",
+      "free_mib": 17937,
+      "pool": {
+        "cpu": 10.4375,
+        "exiting_worker": {
+          "cpu": 3.5625,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 7987,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "faults": 2110626,
+        "feeder": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 391,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "handles": 235,
+        "peak": 222400512,
+        "private": 403791872,
+        "readbytes": 16133085,
+        "reads": 1479,
+        "rss": 104435712,
+        "writebytes": 277896,
+        "writes": 771
+      },
+      "solver": {
+        "cpu": 1.96875,
+        "faults": 111238,
+        "handles": 233,
+        "manager": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 32,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            },
+            {
+              "kind": "ProcessWait",
+              "status": "Owned"
+            },
+            {
+              "cs": 0,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "PidOnly"
+            }
+          ]
+        },
+        "peak": 94793728,
+        "private": 136126464,
+        "readbytes": 17285868,
+        "reads": 2328,
+        "rss": 94679040,
+        "solver": {
+          "cpu": 1.9375,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 778,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "writebytes": 43921,
+        "writes": 40
+      },
+      "utc": "2026-12-21T08:54:00.516+00:00"
+    },
+    {
+      "digest": "3fa5adbe4a22cd35e97bb4983ca8d9b447388733d3ebb4a6c1c2f2f63e712983",
+      "free_mib": 17912,
+      "pool": {
+        "cpu": 10.4375,
+        "exiting_worker": {
+          "cpu": 3.5625,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 7987,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "faults": 2110626,
+        "feeder": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 391,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "handles": 235,
+        "peak": 222400512,
+        "private": 403791872,
+        "readbytes": 16133085,
+        "reads": 1479,
+        "rss": 104435712,
+        "writebytes": 277896,
+        "writes": 771
+      },
+      "solver": {
+        "cpu": 1.96875,
+        "faults": 111238,
+        "handles": 233,
+        "manager": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 32,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            },
+            {
+              "kind": "ProcessWait",
+              "status": "Owned"
+            },
+            {
+              "cs": 0,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "PidOnly"
+            }
+          ]
+        },
+        "peak": 94793728,
+        "private": 136126464,
+        "readbytes": 17285868,
+        "reads": 2328,
+        "rss": 94679040,
+        "solver": {
+          "cpu": 1.9375,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 778,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "writebytes": 43921,
+        "writes": 40
+      },
+      "utc": "2026-12-21T08:55:29.479+00:00"
+    },
+    {
+      "digest": "4f84c4585aeb9d23e167a4510678e50bec23d51aa44f8ab7c2bf93664b12c402",
+      "free_mib": 17923,
+      "pool": {
+        "cpu": 10.4375,
+        "exiting_worker": {
+          "cpu": 3.5625,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 7987,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "faults": 2110641,
+        "feeder": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 391,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "handles": 235,
+        "peak": 222400512,
+        "private": 403791872,
+        "readbytes": 16133085,
+        "reads": 1479,
+        "rss": 104435712,
+        "writebytes": 277896,
+        "writes": 771
+      },
+      "solver": {
+        "cpu": 1.96875,
+        "faults": 111253,
+        "handles": 233,
+        "manager": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 32,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            },
+            {
+              "kind": "ProcessWait",
+              "status": "Owned"
+            },
+            {
+              "cs": 0,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "PidOnly"
+            }
+          ]
+        },
+        "peak": 94793728,
+        "private": 136126464,
+        "readbytes": 17285868,
+        "reads": 2328,
+        "rss": 94679040,
+        "solver": {
+          "cpu": 1.9375,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 778,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "writebytes": 43921,
+        "writes": 40
+      },
+      "utc": "2026-12-21T09:07:04.327+00:00"
+    },
+    {
+      "digest": "bf4ac08fa882429dc068ce3ad9742e1e1d7731587f27e908150da7fcacbe036a",
+      "free_mib": 17919,
+      "pool": {
+        "cpu": 10.4375,
+        "exiting_worker": {
+          "cpu": 3.5625,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 7987,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "faults": 2110641,
+        "feeder": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 391,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "handles": 235,
+        "peak": 222400512,
+        "private": 403791872,
+        "readbytes": 16133085,
+        "reads": 1479,
+        "rss": 104435712,
+        "writebytes": 277896,
+        "writes": 771
+      },
+      "solver": {
+        "cpu": 1.96875,
+        "faults": 111253,
+        "handles": 233,
+        "manager": {
+          "cpu": 0.0,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 32,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            },
+            {
+              "kind": "ProcessWait",
+              "status": "Owned"
+            },
+            {
+              "cs": 0,
+              "kind": "Thread",
+              "role": "pool",
+              "status": "PidOnly"
+            }
+          ]
+        },
+        "peak": 94793728,
+        "private": 136126464,
+        "readbytes": 17285868,
+        "reads": 2328,
+        "rss": 94679040,
+        "solver": {
+          "cpu": 1.9375,
+          "cycle": false,
+          "nodes": [
+            {
+              "cs": 778,
+              "kind": "Thread",
+              "role": "solver",
+              "status": "Blocked"
+            }
+          ]
+        },
+        "writebytes": 43921,
+        "writes": 40
+      },
+      "utc": "2026-12-21T09:44:41.590+00:00"
+    }
+  ],
+  "timeout_observation": {
+    "cap": 3.2,
+    "commit": 17083,
+    "elapsed_until_unwind_s": 3600.116628699994,
+    "free": 18268,
+    "incomplete": 0,
+    "log": "solve.log",
+    "low_commit": 15982,
+    "low_ram": 17853,
+    "private": 1156976640,
+    "rss": 522178560,
+    "sampled_cpu_s": 19.75,
+    "samples": 34553
+  },
+  "timeout_seconds": 3600,
+  "uncommitted_job": {
+    "arm": "B",
+    "backend": "automatic",
+    "cap": 3.2,
+    "case": "control",
+    "frequencies": [
+      0.7,
+      1.0,
+      1.25,
+      1.45,
+      1.65
+    ],
+    "mesh": "adaptive",
+    "name": "rotated80",
+    "pair": 3,
+    "ref_cap": 6.0,
+    "size": 94,
+    "threads": "auto",
+    "workers": "auto"
+  },
+  "verified": {
+    "cap": 3.2,
+    "case": "control",
+    "completed": 7,
+    "frequencies": "0.7/1.0/1.25/1.45/1.65",
+    "geometry": "6803ce9052c8df581ace01e5389817f051a7b62ff88b1e585d3970a271d2d273",
+    "head": "c23323057ff22e1ef4c94ea42e3c2a1983e9d2fcf21c4cb5e3ed0886b82d638a",
+    "manifest": "0f94d39e573885886dda46c5dce6dcbf1069b6e0ec0bd98aa4fe7bde4731b0d4",
+    "mesh": "273fb12555096f300b014a628f0dc63bbe9ff1b56989f4ba67e85fb71f04a8cb",
+    "pairs": 2,
+    "ref": "edd0ff0b10e7a24b5f4773b581a782a71bbaf226ed0ea6b312454314665cd1b1",
+    "sizes": "1554/1550/1550/1550/1550",
+    "study": "control-ta-wa",
+    "threads": "auto",
+    "workers": "auto"
+  },
+  "witness_digest": "a0fdf31f9e6fa9561e58fc854eff7b2a5f4d0ec4d62177bc9d764fdd82c85fa0"
+}

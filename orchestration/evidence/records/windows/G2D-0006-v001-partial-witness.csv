@@ -1,0 +1,2 @@
+study,first,after,success,start,end,jobs,invocation_s,separate_worker_wall_s,tree_cpu_s,unfinished_cpu_s,monitor_cpu_s,host_busy_s,host_total_s,pre_busy_pct,other_estimate_pct,scratch_start_entries,scratch_end_entries,disk_start_mib,disk_end_mib,ram_before_mib,ram_after_mib,digest
+control-ta-wa,0,7,0,2026-12-21T08:45:50.328+00:00,2026-12-21T09:47:12.988+00:00,9,3682.6423256,79.2844177,165.0625,19.75,141.125,1171.125,58922.234375,1.6,1.43441182936,0,0,600823,600597,18292,18133,a0fdf31f9e6fa9561e58fc854eff7b2a5f4d0ec4d62177bc9d764fdd82c85fa0
