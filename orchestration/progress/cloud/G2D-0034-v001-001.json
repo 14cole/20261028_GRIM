@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0034",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "e190e35c48cea8d7f5ce114d8e80218cf6f97b08e457afc73f7080d779b0b991",
+  "state": "running",
+  "at": "2026-12-21T03:16:03Z",
+  "summary": "Measuring validation outcomes on frozen frequency-specific assemblies.",
+  "evidence": "-",
+  "next": "Test paired recovery before factorization. Keep every original gate."
+}

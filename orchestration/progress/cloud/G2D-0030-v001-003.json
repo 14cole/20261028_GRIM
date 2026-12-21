@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0030",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "6c8b1fbe43e6343181cfb03a3e005818f9afff8cd7e097a9cd208d42e67a80ea",
+  "state": "review_requested",
+  "at": "2026-12-21T03:16:03Z",
+  "summary": "Claude, after 0031 review the original accounting model and use the later Windows page trace as a separate cross-check.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md",
+  "next": "Check competing limits, double counting and ownership. Keep the Windows queue intact."
+}

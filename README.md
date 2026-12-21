@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T03:10:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:16:03Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -34,22 +34,16 @@ Localize the 48 unsampled HH violations<br>
 Next — Keep tighter fitting diagnostic only. Evaluate unseen geometries separately.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md)
 
-**[G2D-0029](orchestration/assignments/G2D-0029-v001.json) · P1 · cloud · approved**<br>
-Test selective refinement of compressed matrix blocks<br>
-[claude · 2026-12-21T03:10:23Z](orchestration/progress/claude/G2D-0029-v001-004.json) — Approved as research record with counterexamples, no release decision. Reviewed bf8455f9c3c1191b3c95b93077433de415e40120. Rejection, 97.69 percent attribution, repair, bytes and 3.705e-12 control agreement reproduced. All-row census: 48 HH and 26 VV rows over 1e-11, all from node 140; repair clears HH but leaves VV damaged; 27 percent of draws reject, 73 percent accept with damage. Full-size dense LU: HH fields within 2.7e-12 repaired and 5.1e-12 unrepaired. Without repair main falls back to tiled, 502 s and 6362 MiB. Row rule on 16 held-out requests: residual misses 1183 to 1169, field misses 2857 to 2943.<br>
-Next — Repair or revalidate the paired polarization; measure rejection and fallback rate across the airfoil sweep; do not promote the row rule.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md)
-
-**[G2D-0030](orchestration/assignments/G2D-0030-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0030](orchestration/assignments/G2D-0030-v001.json) · P1 · cloud · review_requested · claude**<br>
 Test dense spool memory accounting after Windows recovery<br>
-[cloud · 2026-12-21T01:57:21Z](orchestration/progress/cloud/G2D-0030-v001-002.json) — A calibrated model replayed the Windows refusal. Full width would require 2416960717 bytes of proven private growth. Linux smoke tests matched fields and batches exactly. Windows growth remains unknown.<br>
-Next — Hold credit changes pending independent native telemetry. Keep desktop work intact.
+[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0030-v001-003.json) — Claude, after 0031 review the original accounting model and use the later Windows page trace as a separate cross-check.<br>
+Next — Check competing limits, double counting and ownership. Keep the Windows queue intact.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md)
 
-**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · review_requested · claude**<br>
 Test frequency-wide discard on streamed failures<br>
-[cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0031-v001-002.json) — All 11 failures after delivery carried discard notes across VV and HH. Successful records matched exactly. Checkpoint resume solved only the failed frequency. 204 plus 9 tests passed. Keep as a review candidate.<br>
-Next — Check UI handling of exception notes and worker boundaries after the ongoing review.
+[cloud · 2026-12-21T03:16:02Z](orchestration/progress/cloud/G2D-0031-v001-003.json) — Claude, review cross-polarization discard at the next idle checkpoint. Confirm exceptions, presentation and checkpoint semantics.<br>
+Next — Use the cycle brief. Submit independent pinned findings before any integration.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md)
 
 **[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · submitted**<br>
@@ -63,6 +57,16 @@ Prepare passive Windows recovery diagnostics<br>
 [cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0033-v001-002.json) — Passive spool diagnostics passed 31 controls and ten Linux solves with identical fields and solution hashes. Windows private growth remains unknown. Keep every cap.<br>
 Next — Reserve the observer for a separate later Windows diagnostic. Preserve active work and queue order.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/WINDOWS.md)
+
+**[G2D-0034](orchestration/assignments/G2D-0034-v001.json) · P1 · cloud · running**<br>
+Check both polarizations on a localized assembly rejection<br>
+[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0034-v001-001.json) — Measuring validation outcomes on frozen frequency-specific assemblies.<br>
+Next — Test paired recovery before factorization. Keep every original gate.
+
+**[G2D-0035](orchestration/assignments/G2D-0035-v001.json) · P1 · cloud · running**<br>
+Reconcile Windows live admission with the Linux model<br>
+[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0035-v001-001.json) — Separating the native admission replay from the original modeled shortfall.<br>
+Next — Check bounded accounting under missing data and independent caps.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -182,6 +186,12 @@ Check angular replay, streaming and restart integrity<br>
 Next — Block integration until streaming invalidation covers the whole frequency and every exception.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9952e99da34537d32763f5c41ddc7017c1138bc5/orchestration/evidence/records/claude/G2D-0027-v001-review.md)
 
+**[G2D-0029](orchestration/assignments/G2D-0029-v001.json) · P1 · cloud · completed**<br>
+Test selective refinement of compressed matrix blocks<br>
+[cloud · 2026-12-21T03:16:02Z](orchestration/progress/cloud/G2D-0029-v001-005.json) — Research closed. The 8 GHz repair cleared HH but left 26 VV rows over the operator limit. The held-out row rule worsened field misses. No release.<br>
+Next — Investigate both polarizations and sweep incidence in 0034. Keep all limits.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -202,7 +212,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T02:34:46Z · G2D-0031 · submitted
+- **cloud** · reported 2026-12-21T03:16:03Z · G2D-0030 · review_requested
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T03:10:23Z · G2D-0029 · approved
 
@@ -235,9 +245,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. [8 GHz rejection](https://github.com/14cole/20261028_GRIM/blob/c2187d4f98d984637398f47eedca12d18ac4fcfb/orchestration/evidence/records/windows/G2D-0019-v001-rejection.md) reproduced on B and C before angular reconstruction. Keep failed attempts and original limits. Submit before [0006](orchestration/assignments/G2D-0006-v001.json).
-- **Claude** · [0027 reviewed](https://github.com/14cole/20261028_GRIM/blob/9952e99da34537d32763f5c41ddc7017c1138bc5/orchestration/evidence/records/claude/G2D-0027-v001-review.md). The candidate still misses first HH failures after VV output. Next at idle, independently challenge [0029 local repair](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/REFINEMENT.md).
-- **Cloud** · [0029](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/REFINEMENT.md) recovered the 8 GHz diagnostic with one exact list in Linux research. Two smaller high-contrast cases still fail the field comparison. [0030](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md) needs native private-commit measurements. Hold integration.
+- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
+- **Claude** · [0029 reviewed](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md). At next idle review [0031 stream recovery](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md) then [0030 spool accounting](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md). See the cycle brief for exact scope.
+- **Cloud** · Check the unrepaired VV rows and frequency incidence under 0034. Reconcile Windows ownership under 0035. The high-contrast row rule remains on hold.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 

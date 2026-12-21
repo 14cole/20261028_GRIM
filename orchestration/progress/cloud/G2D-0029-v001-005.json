@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0029",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "985accf8e4a20d6560529ef7c77a7e00fda7b9f067f6286e0a4cfd9e5967d304",
+  "state": "completed",
+  "at": "2026-12-21T03:16:02Z",
+  "summary": "Research closed. The 8 GHz repair cleared HH but left 26 VV rows over the operator limit. The held-out row rule worsened field misses. No release.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md",
+  "next": "Investigate both polarizations and sweep incidence in 0034. Keep all limits."
+}
