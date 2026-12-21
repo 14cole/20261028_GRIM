@@ -1,0 +1,107 @@
+{
+ "case": "foil",
+ "arm": "trace",
+ "events": [
+  {
+   "event": "admit",
+   "n": 2996,
+   "bytes": 143616256,
+   "owned": true,
+   "before": [
+    95436800,
+    null
+   ],
+   "built": [
+    246886400,
+    null
+   ],
+   "overlap_bytes": null,
+   "observed_only": false,
+   "rss": 254152704,
+   "private": null,
+   "baseline": null,
+   "workspace": 93857152,
+   "width_before": 32,
+   "net": 4040814592.0,
+   "shortfall": 0,
+   "binding": "stable_reservation",
+   "available_commit_gib": null,
+   "available_gib": 14.79092025756836,
+   "credited_commit_gib": 0.0,
+   "registered_gib": 0.0,
+   "ceilings_gib": {
+    "stable_reservation": 4.0,
+    "explicit_ram_budget": 4.0,
+    "live_physical_ram": 13.533201217651367
+   },
+   "workers": 0,
+   "complete": true,
+   "pending": 0,
+   "shared": false,
+   "buffers_exclusive": false,
+   "outcome": "returned",
+   "width_after": 32
+  },
+  {
+   "event": "restore",
+   "n": 2996,
+   "returned": true,
+   "outcome": "returned"
+  },
+  {
+   "event": "admit",
+   "n": 2996,
+   "bytes": 143616256,
+   "owned": true,
+   "before": [
+    95436800,
+    null
+   ],
+   "built": [
+    246886400,
+    null
+   ],
+   "overlap_bytes": null,
+   "observed_only": false,
+   "rss": 263770112,
+   "private": null,
+   "baseline": null,
+   "workspace": 93857152,
+   "width_before": 32,
+   "net": 4031197184.0,
+   "shortfall": 0,
+   "binding": "stable_reservation",
+   "available_commit_gib": null,
+   "available_gib": 14.782711029052734,
+   "credited_commit_gib": 0.0,
+   "registered_gib": 0.0,
+   "ceilings_gib": {
+    "stable_reservation": 4.0,
+    "explicit_ram_budget": 4.0,
+    "live_physical_ram": 13.53394889831543
+   },
+   "workers": 0,
+   "complete": true,
+   "pending": 0,
+   "shared": false,
+   "buffers_exclusive": false,
+   "outcome": "returned",
+   "width_after": 32
+  }
+ ],
+ "hash": "c772ef8414f483f86e393f75912356ec50e6f0835de63897f537ba875d02905e",
+ "solutions": [
+  "9d6764964992cbeb3323b891bbc32f250a21ee2e017f807289ed3ee08044bbef",
+  "d5b765aa7bc57c91fb864e0d018e2b3d23bcdc71b0453ef82fc2251d25c59c10",
+  "29181fa47aa9bdb02cda2137e9eb82598f3d807bd8328a2dce09ae1c3c2028ca",
+  "6491209191739a95012f8470d819b03c52b595929b7eb7cadbebebae6312e366"
+ ],
+ "n": 2996,
+ "condition": 20684.891857764538,
+ "wall": 11.037610758998198,
+ "peak_mib": 282.98046875,
+ "sizes": [
+  143616256,
+  143616256
+ ]
+}

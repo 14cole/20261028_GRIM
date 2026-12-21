@@ -1,0 +1,457 @@
+{
+ "cold": {
+  "bi": true,
+  "cause": "none",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 160,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    3,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    3,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    3,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    3,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "error": null,
+  "count": 480,
+  "fields": "1a6ce527e35bb7d1e0fcdafc002e60c9dd258f854b569062ddf05740a5ac3031",
+  "order": "a9f07075c5454fdf5e9850a8cd67a8965aab1fd7af8d3abd9460007fb54487c7",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 11.01885804199992,
+  "peak": 142.1484375,
+  "seen": [
+   0,
+   1
+  ],
+  "saved": [
+   1.0,
+   1.1
+  ],
+  "checkpoint": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   },
+   {
+    "count": 240,
+    "fields": "413437cd268bf8d32e3aee9247f1c0dac80bc23b547e0eaf57d5c08e73188a90",
+    "order": "acd7b7cfe391b177f4522ad6a7840db4a620e2863ce2ef37f0c9d021119faeff"
+   }
+  ],
+  "replay_records": [
+   [
+    {},
+    {}
+   ],
+   [
+    {},
+    {}
+   ]
+  ]
+ },
+ "failed": {
+  "bi": true,
+  "cause": "memory",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 120,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "error": "batch",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1.1 GHz."
+  ],
+  "discard": 1.1,
+  "same": true,
+  "error_class": "MemoryError",
+  "wall": 10.277005407995603,
+  "peak": 142.1484375,
+  "seen": [
+   0,
+   1
+  ],
+  "saved": [
+   1.0
+  ],
+  "checkpoint": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   }
+  ],
+  "replay_records": [
+   [
+    {},
+    {}
+   ]
+  ]
+ },
+ "resume": {
+  "bi": true,
+  "cause": "none",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 80,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": null,
+  "count": 480,
+  "fields": "1a6ce527e35bb7d1e0fcdafc002e60c9dd258f854b569062ddf05740a5ac3031",
+  "order": "a9f07075c5454fdf5e9850a8cd67a8965aab1fd7af8d3abd9460007fb54487c7",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 5.220591883000452,
+  "peak": 142.1484375,
+  "seen": [
+   1
+  ],
+  "saved": [
+   1.0,
+   1.1
+  ],
+  "checkpoint": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   },
+   {
+    "count": 240,
+    "fields": "413437cd268bf8d32e3aee9247f1c0dac80bc23b547e0eaf57d5c08e73188a90",
+    "order": "acd7b7cfe391b177f4522ad6a7840db4a620e2863ce2ef37f0c9d021119faeff"
+   }
+  ],
+  "replay_records": [
+   [
+    {},
+    {}
+   ],
+   [
+    {},
+    {}
+   ]
+  ]
+ },
+ "hot": {
+  "bi": true,
+  "cause": "none",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 0,
+  "calls": [],
+  "inj": [],
+  "events": [],
+  "error": null,
+  "count": 480,
+  "fields": "1a6ce527e35bb7d1e0fcdafc002e60c9dd258f854b569062ddf05740a5ac3031",
+  "order": "a9f07075c5454fdf5e9850a8cd67a8965aab1fd7af8d3abd9460007fb54487c7",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 0.022194627999851946,
+  "peak": 142.1484375,
+  "seen": [],
+  "saved": [
+   1.0,
+   1.1
+  ],
+  "checkpoint": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   },
+   {
+    "count": 240,
+    "fields": "413437cd268bf8d32e3aee9247f1c0dac80bc23b547e0eaf57d5c08e73188a90",
+    "order": "acd7b7cfe391b177f4522ad6a7840db4a620e2863ce2ef37f0c9d021119faeff"
+   }
+  ],
+  "replay_records": [
+   [
+    {},
+    {}
+   ],
+   [
+    {},
+    {}
+   ]
+  ]
+ }
+}

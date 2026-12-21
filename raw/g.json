@@ -1,0 +1,1202 @@
+{
+ "none": {
+  "bi": true,
+  "cause": "none",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 80,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": null,
+  "count": 240,
+  "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+  "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 6.158402098000806,
+  "peak": 140.0078125,
+  "seen": [
+   0
+  ],
+  "saved": [
+   1.0
+  ],
+  "committed": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   }
+  ],
+  "published": 40,
+  "partial": false,
+  "snapshot": {
+   "count": 240,
+   "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+   "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+  }
+ },
+ "skip": {
+  "bi": true,
+  "cause": "skip",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [
+   [
+    1,
+    1,
+    13,
+    0,
+    2
+   ]
+  ],
+  "delivered": 40,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    2
+   ]
+  ],
+  "inj": [
+   [
+    1,
+    1,
+    0
+   ]
+  ],
+  "events": [
+   {},
+   {}
+  ],
+  "error": "Unstable compressed operator during angular sweep.",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "RuntimeError",
+  "wall": 4.565591536003922,
+  "peak": 141.04296875,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "twice": {
+  "bi": true,
+  "cause": "twice",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 40,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [
+   [
+    1,
+    1,
+    0
+   ],
+   [
+    1,
+    1,
+    1
+   ]
+  ],
+  "events": [
+   {},
+   {
+    "tightened_operator_tolerance": 1e-13
+   }
+  ],
+  "error": "Hierarchical solve failed its exact sample-row backward error (2e-12 > 1e-12). Select Dense to retry this specified bistatic mesh. GHOST will check its RAM requirement before solvi",
+  "notes": [
+   "Solver diagnostics: {\"dense_override\": {\"status\": \"unavailable\", \"scope\": \"fixed_bistatic_mesh\", \"automatic_retry\": false, \"reason\": \"A full bistatic Dense request requires separate admission.\", \"message\": \"Select Dense to retry this specified bistatic mesh. GHOST will check its RAM requirement before solving.\"}}",
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "HMatrixRejected",
+  "wall": 6.575669140001992,
+  "peak": 141.9375,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "memory": {
+  "bi": true,
+  "cause": "memory",
+  "target": 3,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 66,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": "batch",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": true,
+  "error_class": "MemoryError",
+  "wall": 4.546157507000316,
+  "peak": 141.9375,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "consumer": {
+  "bi": true,
+  "cause": "consumer",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 60,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": "('callback', 19)",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": true,
+  "error_class": "ConsumerError",
+  "wall": 4.762702857005934,
+  "peak": 142.26171875,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "interrupt": {
+  "bi": true,
+  "cause": "interrupt",
+  "target": 3,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 66,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": "batch",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": true,
+  "error_class": "KeyboardInterrupt",
+  "wall": 5.522438971995143,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "cancel": {
+  "bi": true,
+  "cause": "cancel",
+  "target": 3,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 66,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": "batch",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": true,
+  "error_class": "InterruptedError",
+  "wall": 5.50992731799488,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "before": {
+  "bi": true,
+  "cause": "memory",
+  "target": 1,
+  "channel": 0,
+  "width": 13,
+  "changes": [],
+  "delivered": 0,
+  "calls": [],
+  "inj": [],
+  "events": [
+   {}
+  ],
+  "error": "batch",
+  "notes": [],
+  "discard": null,
+  "same": true,
+  "error_class": "MemoryError",
+  "wall": 2.4519707069994183,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "vvlate": {
+  "bi": true,
+  "cause": "skip",
+  "target": 2,
+  "channel": 0,
+  "width": 13,
+  "changes": [
+   [
+    0,
+    2,
+    13,
+    0,
+    2
+   ]
+  ],
+  "delivered": 13,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    2
+   ]
+  ],
+  "inj": [
+   [
+    0,
+    2,
+    0
+   ]
+  ],
+  "events": [
+   {}
+  ],
+  "error": "Unstable compressed operator during angular sweep.",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "RuntimeError",
+  "wall": 2.6635498169998755,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "vv_twice": {
+  "bi": true,
+  "cause": "twice",
+  "target": 2,
+  "channel": 0,
+  "width": 13,
+  "changes": [],
+  "delivered": 13,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ]
+  ],
+  "inj": [
+   [
+    0,
+    2,
+    0
+   ],
+   [
+    0,
+    2,
+    1
+   ]
+  ],
+  "events": [
+   {
+    "tightened_operator_tolerance": 1e-13
+   }
+  ],
+  "error": "Hierarchical solve failed its exact sample-row backward error (2e-12 > 1e-12). Select Dense to retry this specified bistatic mesh. GHOST will check its RAM requirement before solvi",
+  "notes": [
+   "Solver diagnostics: {\"dense_override\": {\"status\": \"unavailable\", \"scope\": \"fixed_bistatic_mesh\", \"automatic_retry\": false, \"reason\": \"A full bistatic Dense request requires separate admission.\", \"message\": \"Select Dense to retry this specified bistatic mesh. GHOST will check its RAM requirement before solving.\"}}",
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "HMatrixRejected",
+  "wall": 4.433509760994639,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "hh_late": {
+  "bi": true,
+  "cause": "rebuild",
+  "target": 3,
+  "channel": 1,
+  "width": 13,
+  "changes": [
+   [
+    1,
+    3,
+    13,
+    0,
+    1
+   ]
+  ],
+  "delivered": 66,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    1
+   ]
+  ],
+  "inj": [
+   [
+    1,
+    3,
+    0
+   ]
+  ],
+  "events": [
+   {},
+   {
+    "tightened_operator_tolerance": 1e-13,
+    "final_generation": 1
+   }
+  ],
+  "error": "Operator changed after streaming began. Discard this cut.",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "RuntimeError",
+  "wall": 6.824975265997637,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ },
+ "second": {
+  "bi": true,
+  "cause": "memory",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 120,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    2,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    2,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {},
+   {},
+   {}
+  ],
+  "error": "batch",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1.1 GHz."
+  ],
+  "discard": 1.1,
+  "same": true,
+  "error_class": "MemoryError",
+  "wall": 10.026540979997662,
+  "peak": 142.84765625,
+  "seen": [
+   0,
+   1
+  ],
+  "saved": [
+   1.0
+  ],
+  "committed": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   }
+  ],
+  "published": 40,
+  "partial": true,
+  "snapshot": {
+   "count": 240,
+   "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+   "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+  }
+ },
+ "hhclean": {
+  "bi": true,
+  "cause": "rebuild",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [
+   [
+    1,
+    1,
+    13,
+    0,
+    1
+   ]
+  ],
+  "delivered": 80,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    1
+   ],
+   [
+    1,
+    2,
+    13,
+    1,
+    1
+   ],
+   [
+    1,
+    3,
+    13,
+    1,
+    1
+   ],
+   [
+    1,
+    4,
+    1,
+    1,
+    1
+   ]
+  ],
+  "inj": [
+   [
+    1,
+    1,
+    0
+   ]
+  ],
+  "events": [
+   {},
+   {
+    "tightened_operator_tolerance": 1e-13,
+    "final_generation": 1
+   }
+  ],
+  "error": null,
+  "count": 240,
+  "fields": "e20868f3d7ddefb3ed927315ea8736ac9033649eef449b20d6b3fed025e6f511",
+  "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 7.380638933995215,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [
+   1.0
+  ],
+  "committed": [
+   {
+    "count": 240,
+    "fields": "e20868f3d7ddefb3ed927315ea8736ac9033649eef449b20d6b3fed025e6f511",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   }
+  ],
+  "published": 40,
+  "partial": false,
+  "snapshot": {
+   "count": 240,
+   "fields": "e20868f3d7ddefb3ed927315ea8736ac9033649eef449b20d6b3fed025e6f511",
+   "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+  }
+ },
+ "restart": {
+  "bi": true,
+  "cause": "none",
+  "target": 1,
+  "channel": 1,
+  "width": 13,
+  "changes": [],
+  "delivered": 80,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    0,
+    4,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    1,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    3,
+    13,
+    0,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0,
+    0
+   ]
+  ],
+  "inj": [],
+  "events": [
+   {},
+   {}
+  ],
+  "error": null,
+  "count": 240,
+  "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+  "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be",
+  "gate": true,
+  "backend": "cpu_hmatrix",
+  "wall": 5.189561967999907,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [
+   1.0
+  ],
+  "committed": [
+   {
+    "count": 240,
+    "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+    "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+   }
+  ],
+  "published": 40,
+  "partial": false,
+  "snapshot": {
+   "count": 240,
+   "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+   "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+  }
+ },
+ "firstdouble": {
+  "bi": true,
+  "cause": "guard",
+  "target": 1,
+  "channel": 0,
+  "width": 13,
+  "changes": [
+   [
+    0,
+    1,
+    13,
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    13,
+    1,
+    2
+   ]
+  ],
+  "delivered": 13,
+  "calls": [
+   [
+    0,
+    1,
+    13,
+    0,
+    1
+   ],
+   [
+    0,
+    2,
+    13,
+    1,
+    2
+   ]
+  ],
+  "inj": [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    2,
+    1
+   ]
+  ],
+  "events": [
+   {
+    "tightened_operator_tolerance": 1e-13,
+    "final_generation": 1
+   }
+  ],
+  "error": "Unstable compressed operator during angular sweep.",
+  "notes": [
+   "Discard all uncommitted bistatic cuts in this call, including both channels at 1 GHz."
+  ],
+  "discard": 1.0,
+  "same": null,
+  "error_class": "RuntimeError",
+  "wall": 4.254706230996817,
+  "peak": 142.84765625,
+  "seen": [
+   0
+  ],
+  "saved": [],
+  "committed": [],
+  "published": 0
+ }
+}

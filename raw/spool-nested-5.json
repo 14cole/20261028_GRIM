@@ -1,0 +1,20 @@
+{
+ "case": "nested",
+ "arm": "disk",
+ "events": [],
+ "hash": "342daffec275c6be91268f2e6355df62ec6a37692e4166aefff5651b4769cf59",
+ "solutions": [
+  "544c7cf02f7c0285846838b4a817d79e4d927061b6ad7bbc55a5d1de52ca9fc7",
+  "5dbdf991766a2ea2777d051304f595309fe8ad24d321671f2024a2a629fdf6ea",
+  "ce4ed86a2c871d4322833c82cb93887eb615dda70d84fd98bf6def36dbb4e74e",
+  "32e1f2d9171bfba1b0f05e32561ac502a23c3305c6db32ed3541d1e72c0f4d68"
+ ],
+ "n": 1120,
+ "condition": 20940.481269344054,
+ "wall": 1.7547218530016835,
+ "peak_mib": 138.4765625,
+ "sizes": [
+  20070400,
+  20070400
+ ]
+}

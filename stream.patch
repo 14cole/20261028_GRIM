@@ -1,0 +1,86 @@
+--- a/tools/GHOST/ghost_backend/twod/fields.py
++++ b/tools/GHOST/ghost_backend/twod/fields.py
+@@ -99,7 +99,7 @@
+         indicators = _INDICATORS.get() if generation is not None else None
+         scores = indicators.scores.copy() if indicators is not None else None
+         start = progress = 0
+-        replayed = False
++        operator_changed = False
+         while start < len(angles):
+             if checkpoint is not None:
+                 checkpoint()
+@@ -114,14 +114,14 @@
+                     hint=session.compression_hint if session is not None else None)
+                 relative = factor.relative_residual
+                 if generation is not None and matrix.assembly_generation != generation:
+-                    if replayed or matrix.assembly_generation != generation + 1:
++                    if operator_changed or matrix.assembly_generation != generation + 1:
+                         raise RuntimeError('Unstable compressed operator during angular sweep.')
++                    operator_changed = True
+                     generation = matrix.assembly_generation
+                     factor.event['final_generation'] = generation
+                     if start:
+                         if receive_cut is not None:
+                             raise RuntimeError('Operator changed after streaming began. Discard this cut.')
+-                        replayed = True
+                         factor.event['generation_replayed_columns'] = stop
+                         if scores is not None:
+                             indicators.scores.clear()
+--- a/tools/GHOST/ghost_backend/twod/solver.py
++++ b/tools/GHOST/ghost_backend/twod/solver.py
+@@ -3610,6 +3610,39 @@
+     return _merge_co_polarized_2d_results(channel_results, _take_ownership=True)
+ 
+ 
++from contextvars import ContextVar as _StreamContext
++from functools import wraps as _stream_wraps
++
++_bistatic_delivery = _StreamContext("bistatic_delivery", default=None)
++
++
++def _guard_delivery(solve):
++    """The two co-polarized channels share one provisional set of cuts."""
++    @_stream_wraps(solve)
++    def guarded(*args, **kwargs):
++        if (kwargs.get('_shared_discretization_cache') is not None
++                and _bistatic_delivery.get() is not None):
++            return solve(*args, **kwargs)
++        state = [None]
++        token = _bistatic_delivery.set(state)
++        try:
++            return solve(*args, **kwargs)
++        except BaseException as exc:
++            if state[0] is not None:
++                # Keep the original exception, args, diagnostics and cancellation semantics.
++                try:
++                    exc.ghost_discard_frequency_ghz = state[0]
++                    exc.add_note(f"Discard all uncommitted bistatic cuts in this call, "
++                                 f"including both channels at {state[0]:g} GHz.")
++                except Exception:
++                    pass  # reporting must never mask the original failure
++            raise
++        finally:
++            _bistatic_delivery.reset(token)
++    return guarded
++
++
++@_guard_delivery
+ @prepared_execution
+ @configured_execution
+ @profiled_solve
+@@ -3869,6 +3902,7 @@
+         def receive_cut(index, amplitude, residual):
+             nonlocal done_steps
+             check_abort()
++            _bistatic_delivery.get()[0] = float(freq_ghz)
+             inc_deg = inc_angles[index]
+             widths = _rcs_sigma_from_amp(amplitude, k0)
+             residual_values.append(float(residual))
+@@ -3999,6 +4033,7 @@
+     }
+ 
+ 
++@_guard_delivery
+ @prepared_execution
+ @configured_execution
+ @profiled_solve

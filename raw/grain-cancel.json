@@ -1,0 +1,1 @@
+{"pol": "TE", "repaired": false, "damaged": [3, 4], "initial": [8.572109559204946e-08, 8.622513139889702e-08], "entries": 135000, "coverage": 0.9999999984969615, "selected": [3, 4], "rollback": true, "stop": "InterruptedError", "why": "cancel during draft"}

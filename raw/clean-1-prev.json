@@ -1,0 +1,100 @@
+{
+ "bi": true,
+ "cause": "none",
+ "target": 2,
+ "channel": 1,
+ "width": 13,
+ "changes": [],
+ "delivered": 80,
+ "calls": [
+  [
+   0,
+   1,
+   13,
+   0,
+   0
+  ],
+  [
+   0,
+   2,
+   13,
+   0,
+   0
+  ],
+  [
+   0,
+   3,
+   13,
+   0,
+   0
+  ],
+  [
+   0,
+   4,
+   1,
+   0,
+   0
+  ],
+  [
+   1,
+   1,
+   13,
+   0,
+   0
+  ],
+  [
+   1,
+   2,
+   13,
+   0,
+   0
+  ],
+  [
+   1,
+   3,
+   13,
+   0,
+   0
+  ],
+  [
+   1,
+   4,
+   1,
+   0,
+   0
+  ]
+ ],
+ "inj": [],
+ "events": [
+  {},
+  {}
+ ],
+ "error": null,
+ "count": 240,
+ "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+ "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be",
+ "gate": true,
+ "backend": "cpu_hmatrix",
+ "wall": 6.448086420001346,
+ "peak": 140.4765625,
+ "seen": [
+  0
+ ],
+ "saved": [
+  1.0
+ ],
+ "committed": [
+  {
+   "count": 240,
+   "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+   "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+  }
+ ],
+ "published": 40,
+ "partial": false,
+ "snapshot": {
+  "count": 240,
+  "fields": "b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8",
+  "order": "37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be"
+ }
+}
