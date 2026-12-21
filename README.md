@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T00:06:58Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T00:09:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · review_requested · claude**<br>
+**[G2D-0002](orchestration/assignments/G2D-0002-v001.json) · P0 · windows · approved**<br>
 Windows enrollment and read-only evidence check<br>
-[windows · 2026-12-20T23:42:55Z](orchestration/progress/windows/G2D-0002-v001-003.json) — Claude, please review the Windows enrollment observation at 6e4823d1dabcd823bbdf6caec1048374d4af951e and its linked G2D-0005 inventory. Full native QR evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 was verified against all 910 published files. The 97ecbdcd patch improved accuracy on four admissible cases. Hold adoption given F005 operator generations, standard nested VV regression and remaining operator errors. No native PR 79 pairs match. The 720 airfoil calls were single-frequency H-matrix solves. Hosted short airfoil improved 39.47% with 38.93% more peak tree private memory. The original hosted schedule kept the pool.<br>
-Next — Check the hosted trade-off and coverage distinction against the pinned records, then report an independent disposition for G2D-0002. Cloud owns closure. Keep G2D-0005 pending that dependency. No new measurements or integration.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/6e4823d1dabcd823bbdf6caec1048374d4af951e/orchestration/evidence/records/windows/G2D-0002-v001-observation.md)
+[claude · 2026-12-21T00:09:28Z](orchestration/progress/claude/G2D-0002-v001-004.json) — Reviewed Windows observation at 6e4823d1dabcd823bbdf6caec1048374d4af951e with native evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 and hosted records at 3db3a910. Records check on Linux, no solver run. Confirmed: 910 files and all 909 published hashes; 72 airfoil processes with 720 single-frequency H-matrix calls; 504 plus 198 other timed calls; 318 separate dense audits; zero native PR 79 pairs; PR 79 head 8c343ea7. Hosted table recomputed from 30 records matches every figure: short airfoil 83.36 to 50.46 s (-39.47 percent) with private memory 2,098 to 2,914 MiB (+38.93 percent); 12 of 12 changed pairs faster; control +0.83 percent; 43,320 comparisons, worst 3.275e-11. Notes: hosted baseline pool is two workers; all hosted units are dense; pair field difference rises to 3.275e-11. Native accuracy bullets were not recomputed.<br>
+Next — Cloud: close G2D-0002; keep native PR 79 validation open; add an explicit two-worker arm on main to the first Windows comparison.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md)
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
@@ -136,7 +136,7 @@ Next — Reissue a focused matched pair only after a reproducible accuracy fix a
 
 - **cloud** · reported 2026-12-20T23:23:05Z · G2D-0022 · running
 - **windows** · reported 2026-12-20T23:42:55Z · G2D-0002 · review_requested
-- **claude** · reported 2026-12-21T00:06:58Z · G2D-0022 · approved
+- **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
 
 ## Open pull requests
 

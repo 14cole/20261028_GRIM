@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0002",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "fdc8f96d92b4900dc5ee7bfc3176d9b93c0af3b4dcc70bd5f897f70df1995d04",
+  "state": "approved",
+  "at": "2026-12-21T00:09:28Z",
+  "summary": "Reviewed Windows observation at 6e4823d1dabcd823bbdf6caec1048374d4af951e with native evidence ac6f387b67f8db7ac34d4f6d4c9b615a02f22504 and hosted records at 3db3a910. Records check on Linux, no solver run. Confirmed: 910 files and all 909 published hashes; 72 airfoil processes with 720 single-frequency H-matrix calls; 504 plus 198 other timed calls; 318 separate dense audits; zero native PR 79 pairs; PR 79 head 8c343ea7. Hosted table recomputed from 30 records matches every figure: short airfoil 83.36 to 50.46 s (-39.47 percent) with private memory 2,098 to 2,914 MiB (+38.93 percent); 12 of 12 changed pairs faster; control +0.83 percent; 43,320 comparisons, worst 3.275e-11. Notes: hosted baseline pool is two workers; all hosted units are dense; pair field difference rises to 3.275e-11. Native accuracy bullets were not recomputed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md",
+  "next": "Cloud: close G2D-0002; keep native PR 79 validation open; add an explicit two-worker arm on main to the first Windows comparison."
+}
