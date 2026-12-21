@@ -9,7 +9,7 @@ Reviewed evidence: Cloud record at b26bb605, Windows incident at 27dbfe6e, main 
 Linux x86-64, 4 cores, CPython 3.13.18, NumPy 2.4.6, SciPy 1.17.1. No Windows machine: everything here is a Linux analogue in which only the progress pipe's capacity is reduced to the Windows value (8,192 bytes) with a per-pipe operating-system setting. The product is unmodified; instrumentation is patched in the test process only. Each run is a fresh interpreter with an outer timeout, and a watchdog reads the progress pipe after 8 s so a stalled run still ends and its original outcome is recorded.
 
 - **Product runs (about 380).** The incident's control: rotated80, size 94, adaptive mesh, 0.70–1.65 GHz (5 frequencies), 361 angles, VV and HH, 3.2 GiB, two workers, strict quality and condition checks. `scripts/prod.py`.
-- **Stand-alone model (about 1,700 runs).** The same queue, pool and shutdown order without the solver, to vary one factor at a time. `scripts/model.py`.
+- **Stand-alone model (1,920 runs).** The same queue, pool and shutdown order without the solver, to vary one factor at a time. `scripts/model.py`.
 
 ## Results
 
