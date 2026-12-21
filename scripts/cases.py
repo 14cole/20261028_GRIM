@@ -14,6 +14,12 @@ for j in range(18):
 for n in (288,416,576):
     cases['ring'+str(n)]=f'{n},17,circle,0.87,1637,1,1,auto'
 
+extra={}
+for j,(n,c,f,d) in enumerate([(368,16,1.3,1),(340,220,.68,1),(292,12,1.05,1),
+        (360,18,1.15,1),(156,15,1.12,2),(352,6,.69,1),(378,300,1.07,1),(184,55,.95,2)],18):
+    extra['test'+str(j)]=f'{n},{c},g{j},{f},{1791+39*j},{d},1,auto'
+cases.update(extra)
+
 def shape(n,core,kind):
     if kind=='circle': return previous(n,core,kind)
     j=int(kind[1:])
@@ -34,7 +40,7 @@ def shape(n,core,kind):
         tag='3 1 0 2 0'
     elif family==3:
         out=ring(.123,.082,0,3,0,0,0)
-        inside=ring(.052,.027,0,5,0,.071-[.0006,.00021,.000077][j//6],0)
+        inside=ring(.052,.027,0,5,0,.071-[.0006,.00021,.000077,.000132][j//6],0)
     else:
         out=ring(.137,.098,0,4+family,[.123,.053,0,0,.062,.018][family],0,0)
         inside=ring(.049,.016+.004*(j%5),.71+phase,3+j%4,.12,.019,-.012)
@@ -44,8 +50,8 @@ def shape(n,core,kind):
         text+=[' '.join('%.16g'%z for z in (*a,*b)) for a,b in zip(xy,np.roll(xy,-1,axis=0))]
     shell='1 3.07 -0.063 1 0'
     fill=f'2 {core} 0 1 0'
-    if j in (0,4,8,14,15):fill=f'2 {core} -1.2 1.36 -0.08'
-    if j in (2,5,7,11,12):shell='1 1.55 -0.025 2.37 -0.35'
+    if j in (0,4,8,14,15,18,20,22,24):fill=f'2 {core} -1.2 1.36 -0.08'
+    if j in (2,5,7,11,12,19,23):shell='1 1.55 -0.025 2.37 -0.35'
     if j==17:fill=f'2 1.5 -0.12 {core} -0.3'
     text+=['','IBCS_Resistances:','','Dielectrics:',shell,fill,'']
     return build_geometry_snapshot(*parse_geometry('\n'.join(text)))
