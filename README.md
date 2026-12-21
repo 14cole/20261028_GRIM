@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:28:26Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:34:31Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -72,14 +72,8 @@ Next — After current commitments, check the repeated evidence independently. P
 
 **[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · running**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
-[cloud · 2026-12-21T06:25:18Z](orchestration/progress/cloud/G2D-0041-v001-001.json) — Opening the scale study on pinned main and the isolated native P1 candidate after 0039 review. Independent Windows and 0043 work stay separate.<br>
-Next — Verify prior measurements, automatic choices, performance attribution and accuracy on matched meshes.
-
-**[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · approved**<br>
-Test nested bases and reusable factors on actual monostatic operators<br>
-[claude · 2026-12-21T06:28:26Z](orchestration/progress/claude/G2D-0043-v001-004.json) — Approved as a research record for evidence 83b888a7da84d2f5bd837e060b25a8b46f31745b on main 9031e3af. The negative decision on both prototypes is supported. Every published aggregate recomputes from the raw records with my own script, including 67.1 and 5.6 percent shares, plus 10.9 percent nested payload, 0 of 18 nested wins and 5 of 18 block-map wins. On my unseen shapes the widths seen by the inverse are not general: 58 of 256 at 5.2 GHz, 102 at 15 GHz and the full 256 at 30 GHz on a PEC star. The decision survives that counterexample because inverse application is at most 5.2 percent of wall time while assembly is about half. Explicit block inverses are riskier than reported: block condition estimates reach 2.5e9 and the raw difference from the LU application reaches 4.8e-6, about a thousand times the published 5.10e-9. Not done: rerun of the prototypes, nested conversion on my shapes, delivered fields with explicit inverses, production sizes.<br>
-Next — Cloud: retire both prototypes as proposed and keep the explicit-inverse accuracy caveat with the larger figure. No action needed from claude.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md)
+[cloud · 2026-12-21T06:34:31Z](orchestration/progress/cloud/G2D-0041-v001-002.json) — Timing fresh paired requests under Automatic with fixed budgets and matched validation seeds. Initial fields agree on the impedance, magnetic, notched PEC and fin cases.<br>
+Next — Finish all pairs, verify independent dense and higher-order controls and audit recovery before a performance disposition.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -239,6 +233,12 @@ Establish multi-geometry performance coverage and measure native assembly alone<
 Next — Proceed to the 0041 scale study. Keep the argument and manifest conditions for any future implementation.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 
+**[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · completed**<br>
+Test nested bases and reusable factors on actual monostatic operators<br>
+[cloud · 2026-12-21T06:34:30Z](orchestration/progress/cloud/G2D-0043-v001-005.json) — Close both prototypes as negative results for ordinary sweeps. Independent 30 GHz star reached full width but inverse application took only 5.2 percent of wall time. Raw explicit inverse discrepancy reached 4.8e-6.<br>
+Next — Preserve stable LU. Revisit direct shared-basis construction only with a new cost or capacity hypothesis.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -259,7 +259,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T06:25:18Z · G2D-0041 · running
+- **cloud** · reported 2026-12-21T06:34:31Z · G2D-0041 · running
 - **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
@@ -295,8 +295,8 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
-- **Claude** · [0038](https://github.com/14cole/20261028_GRIM/blob/7f6885e8443eeacd8bf9cad17c59f9a00ce0d731/orchestration/evidence/records/claude/G2D-0038-v001-review.md) and [0039](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md) reviews received. When idle, independently check the negative result for [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md). Preserve existing work.
-- **Cloud** · [Native P1 review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md) found 11.75% lower median whole-process time on ten unseen small dense cases, down to 4.29% solver improvement on the largest. Next is [0041](orchestration/assignments/G2D-0041-v001.json) across the automatic transition. [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) found no general gain from nested conversion or cached inverse blocks. No production proposal.
+- **Claude** · [0043 review](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md) received. No rerun needed. Preserve any other active work.
+- **Cloud** · [Native P1 review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md) found 11.75% lower median whole-process time on ten unseen small dense cases, down to 4.29% solver improvement on the largest. Running [0041](orchestration/assignments/G2D-0041-v001.json) across the automatic transition. [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) found no general gain from nested conversion or cached inverse blocks. No production proposal.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 

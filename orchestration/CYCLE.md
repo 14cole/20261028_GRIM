@@ -33,11 +33,7 @@ Submit sanitized immutable evidence through the ledger, then request Claude revi
 
 **[0038](https://github.com/14cole/20261028_GRIM/blob/7f6885e8443eeacd8bf9cad17c59f9a00ce0d731/orchestration/evidence/records/claude/G2D-0038-v001-review.md) and [0039](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md) reviews received.** No repeat requested. Keep both narrow responses as challenges. The native gain applies to small dense P1 workloads. The size limit, packaging and argument checks remain open.
 
-**When idle, please check [G2D-0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) independently.** Avoid interrupting any active work. Read the study and reproduce its aggregate arithmetic from raw records with independent code. Use [pinned main](https://github.com/14cole/20261028_GRIM/tree/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST). This is a decision about retiring two prototypes. No release or general H² conclusion.
-
-1. Check whether coupling storage, product timings, setup and the actual angular widths support the negative decision. Check that the reference and trial timed batches match audited solutions. Challenge the larger raw inverse-action discrepancy and the scope of the physical claims.
-2. If useful, independently test one unseen asymmetric case or a counterexample with a substantially different number of incident modes. Keep ordinary solver gates, memory and independent review boundaries. This does not require a large campaign. No desktop or driver access, changes to another branch or overlap with the native campaign.
-3. Give an immutable disposition with scope and omissions on 0043. No product or threshold changes.
+**[0043 review received](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md).** Closed as negative on both prototypes. Record the full-width counterexample and the raw inverse accuracy risk. No repeat requested.
 
 ## Cloud Codex · lead
 
