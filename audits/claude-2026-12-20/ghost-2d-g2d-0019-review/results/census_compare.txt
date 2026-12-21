@@ -1,0 +1,12 @@
+W8 TM: rows covered 356; scaled over 1e-11: 48; physical over: 29; peak scaled 4.09804e-11 at DOF 10046; leaves [(69, 12287, 12465)] | vs Windows VV: same DOF set False | vs Windows HH: same DOF set False
+W8 TE: rows covered 356; scaled over 1e-11: 26; physical over: 18; peak scaled 2.46847e-11 at DOF 10009; leaves [(69, 12287, 12465)] | vs Windows VV: same DOF set False | vs Windows HH: same DOF set False
+P8 TM: rows covered 22794; scaled over 1e-11: 0; physical over: 0; peak scaled 1.99375e-12 at DOF 21373; leaves [] | vs Windows VV: same DOF set False | vs Windows HH: same DOF set False
+P8 TE: rows covered 22794; scaled over 1e-11: 0; physical over: 0; peak scaled 2.17783e-12 at DOF 21373; leaves [] | vs Windows VV: same DOF set False | vs Windows HH: same DOF set False
+
+row-level comparison, damaged leaf only (my census covers leaf 69 and its sibling, 356 rows)
+VV: Windows over 28, Linux over 26, common 25, Windows only [16953, 16954, 16983] (my values ['9.893e-12', '9.823e-12', '9.852e-12']), Linux only [10020]
+    ratio Linux/Windows of scaled error on common rows: min 0.8468 median 0.9903 max 1.2383
+    row 10051: Windows 5.118257e-12 Linux 4.939732e-12
+HH: Windows over 49, Linux over 48, common 46, Windows only [10032, 10059, 16998] (my values ['9.224e-12', '9.721e-12', '9.963e-12']), Linux only [10020, 10021]
+    ratio Linux/Windows of scaled error on common rows: min 0.8268 median 0.9963 max 1.1662
+    row 10051: Windows 1.537801e-11 Linux 1.758457e-11

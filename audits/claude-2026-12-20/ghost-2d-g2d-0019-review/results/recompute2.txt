@@ -1,0 +1,48 @@
+== inclusive sweep cost (attempt-cost)
+  4 1 A attempts 10 completed 10 all_wall 531.740 wasted 0.000 complete True
+  4 1 B attempts 11 completed 9 all_wall 629.187 wasted 188.098 complete False
+  4 1 C attempts 10 completed 10 all_wall 497.927 wasted 0.000 complete True
+  4 2 A attempts 10 completed 10 all_wall 534.295 wasted 0.000 complete True
+  4 2 B attempts 10 completed 10 all_wall 519.884 wasted 0.000 complete True
+  4 2 C attempts 10 completed 10 all_wall 500.752 wasted 0.000 complete True
+  4 3 A attempts 10 completed 10 all_wall 539.104 wasted 0.000 complete True
+  4 3 B attempts 10 completed 10 all_wall 528.604 wasted 0.000 complete True
+  4 3 C attempts 11 completed 10 all_wall 598.981 wasted 91.452 complete True
+  1 1 A attempts 10 completed 10 all_wall 758.588 wasted 0.000 complete True
+  1 1 B attempts 10 completed 10 all_wall 715.349 wasted 0.000 complete True
+  1 1 C attempts 11 completed 10 all_wall 847.903 wasted 165.292 complete True
+  1 2 A attempts 10 completed 10 all_wall 756.792 wasted 0.000 complete True
+  1 2 B attempts 11 completed 10 all_wall 886.707 wasted 173.240 complete True
+  1 2 C attempts 11 completed 10 all_wall 844.481 wasted 164.457 complete True
+  1 3 A attempts 10 completed 10 all_wall 752.705 wasted 0.000 complete True
+  1 3 B attempts 10 completed 10 all_wall 709.582 wasted 0.000 complete True
+  1 3 C attempts 10 completed 10 all_wall 675.486 wasted 0.000 complete True
+  t=4 inclusive C minus A by rotation: [('1', -33.81, 'True', 'True'), ('2', -33.54, 'True', 'True'), ('3', 59.88, 'True', 'True')]
+  t=4 inclusive C minus B by rotation: [('1', -131.26, 'False', 'True'), ('2', -19.13, 'True', 'True'), ('3', 70.38, 'True', 'True')]
+  t=1 inclusive C minus A by rotation: [('1', 89.31, 'True', 'True'), ('2', 87.69, 'True', 'True'), ('3', -77.22, 'True', 'True')]
+  t=1 inclusive C minus B by rotation: [('1', 132.55, 'True', 'True'), ('2', -42.23, 'True', 'True'), ('3', -34.1, 'True', 'True')]
+== recoveries
+  {('whole_batch_retry', 'HH'): 18, ('proposal_declined', 'VV'): 18}
+  whole-batch retries 18 flagged columns 140 by tag [('air10-A1', '22-27', '[84]'), ('air10-A4', '22-27', '[84]'), ('air10-B1', '22-27', '[84]'), ('air10-B4', '22-27', '[84]'), ('air10-C1', '22-27', '[84]'), ('air10-C4', '22-27', '[84]'), ('air8-A1', '3 7-8 13-14', '[73]'), ('air8-A4', '3 7-8 13-14', '[73]'), ('air8-B1', '3 7-8 13-14', '[73]'), ('air8-B4', '3 7-8 13-14', '[73]'), ('air8-C1', '3 7-8 13-14', '[73]'), ('air8-C4', '3 7-8 13-14', '[73]'), ('air9-A1', '290 294 307-314 316', '[25]'), ('air9-A4', '290 294 307-314 316', '[25]'), ('air9-B1', '290 294-295 298 307-312 314-316', '[25]'), ('air9-B4', '290 294-295 298 307-312 314-316', '[25]'), ('air9-C1', '290 294-295 298 307-312 314-316', '[25]'), ('air9-C4', '290 294-295 298 307-312 314-316', '[25]')]
+== residual tables
+  t=4 kind=lu: rows 90 columns 32490 phys max 7.49102e-13 equil max 6.21381e-13 field max 1.72328e-11 over 0 miss 0
+  t=4 kind=rows: rows 18 columns 6498 phys max 9.93528e-13 equil max 5.58946e-13 field max nan over 0 miss 0
+   nearest physical: [('air9-A4', 'VV', '9.93528038e-13', '347'), ('air7-A4', 'HH', '7.49101716e-13', '304'), ('air8-B4', 'HH', '5.08091013e-13', '12')]
+   largest field: [('air7-A4', 'HH', '1.72328263e-11', '86'), ('air6-A4', 'HH', '1.56658714e-11', '271'), ('air7-B4', 'HH', '1.5532359e-11', '95')]
+   tags with high-frequency product-only checks: ['air10-A4', 'air10-B4', 'air10-C4', 'air8-A4', 'air8-B4', 'air8-C4', 'air9-A4', 'air9-B4', 'air9-C4']
+  t=1 kind=lu: rows 90 columns 32490 phys max 7.49102e-13 equil max 6.21381e-13 field max 1.72328e-11 over 0 miss 0
+  t=1 kind=rows: rows 18 columns 6498 phys max 9.93528e-13 equil max 5.58946e-13 field max nan over 0 miss 0
+   nearest physical: [('air9-A1', 'VV', '9.93528038e-13', '347'), ('air7-A1', 'HH', '7.49101716e-13', '304'), ('air8-B1', 'HH', '5.08091013e-13', '12')]
+   largest field: [('air7-A1', 'HH', '1.72328263e-11', '86'), ('air6-A1', 'HH', '1.56658714e-11', '271'), ('air7-B1', 'HH', '1.5532359e-11', '95')]
+   tags with high-frequency product-only checks: ['air10-A1', 'air10-B1', 'air10-C1', 'air8-A1', 'air8-B1', 'air8-C1', 'air9-A1', 'air9-B1', 'air9-C1']
+== direct references
+   ['air1-LU41', 'air2-LU41', 'air3-LU41', 'air4-LU41', 'air5-LU41', 'air6-LU41', 'air7-LU41', 'coat-LU41', 'dielectric-LU41', 'gap-LU41', 'grain-LU41', 'magnet-LU41', 'metal-LU41', 'pair-LU41', 'sheet-LU41'] storage Counter({'memory': 27, 'disk': 3})
+== family sensitivity (4 threads, solver)
+   1 A exclude none change -11.11 family wins 6 worst coat -6.39
+   1 A exclude air1 change -10.82 family wins 6 worst coat -6.39
+   1 B exclude none change -1.36 family wins 4 worst coat 12.58
+   1 B exclude air1 change -1.36 family wins 4 worst coat 12.58
+   4 A exclude none change -2.92 family wins 6 worst pair 2.82
+   4 A exclude air1 change -2.92 family wins 6 worst pair 2.82
+   4 B exclude none change -1.18 family wins 3 worst pair 4.15
+   4 B exclude air1 change 0.64 family wins 2 worst pair 4.15

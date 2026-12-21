@@ -1,0 +1,42 @@
+failed attempts 6 [('1', 'air8', 'B', '2', '1', 'True'), ('1', 'air8', 'C', '1', '1', 'True'), ('1', 'air8', 'C', '2', '1', 'True'), ('4', 'air8', 'B', '1', '1', 'False'), ('4', 'air8', 'B', '1', '2', 'False'), ('4', 'air8', 'C', '3', '1', 'True')]
+lost process seconds 782.54
+
+== 4 thread(s): 161 delivered rows; attempts>1: 1; gate all 1: True; max cond 113011.43
+backends Counter({('cpu', False): 99, ('cpu_hmatrix', True): 62})
+complete sweeps [('A', '1'), ('A', '2'), ('A', '3'), ('B', '2'), ('B', '3'), ('C', '1'), ('C', '2'), ('C', '3')] | incomplete {('B', '1'): ['air8']}
+A->C pairs 3: solver 522.370 -> 488.530 saved 6.48% ; per-pair % [6.49, 6.48, 5.98] ; first-attempt pairs 2: 520.867 -> 487.098 | assembly_s 313.44->275.06 | factor_s 55.10->53.25 | condition_s 41.68->47.60 | angular_s 77.49->75.21 | cpu_s 1059.17->953.09 | peak 3527.57->3529.07 commit 4081.84->4080.72
+B->C pairs 2: solver 511.991 -> 491.874 saved 3.93% ; per-pair % [3.79, 4.07] ; first-attempt pairs 1: 507.750 -> 488.530 | assembly_s 298.44->276.68 | factor_s 54.38->53.62 | condition_s 47.97->48.24 | angular_s 75.77->75.39 | cpu_s 1003.66->960.59 | peak 3519.37->3530.13 commit 4069.80->4081.78
+nine-frequency subset medians {'A': 446.579, 'B': 433.344, 'C': 416.738}
+controls median {'A': 15.114, 'B': 14.787, 'C': 14.263}
+  metal      C vs B per round % [2.05, -11.36, -11.5] ratio of medians -11.50
+  magnet     C vs B per round % [1.92, 0.58, 4.19] ratio of medians +1.92
+  pair       C vs B per round % [4.15, 13.88, 3.43] ratio of medians +11.57
+  coat       C vs B per round % [1.27, 2.5, 0.02] ratio of medians +2.50
+  grain      C vs B per round % [-1.16, -9.16, -12.97] ratio of medians -11.66
+  sheet      C vs B per round % [-12.93, 0.02, 0.08] ratio of medians -10.99
+  gap        C vs B per round % [1.27, 11.05, 3.54] ratio of medians +9.40
+  dielectric C vs B per round % [-0.98, 1.22, 1.3] ratio of medians +0.21
+  air1       C vs B per round % [-3.38, -6.01, -10.05] ratio of medians -9.19
+one field digest per case/arm: True | B==C digest: 18 of 18 | A==C: 11
+air8 rows [('A', '1', '1', '75.6681', '76.9234'), ('C', '1', '1', '71.4175', '72.6201'), ('B', '2', '1', '74.4062', '75.5884'), ('C', '2', '1', '71.7920', '73.0030'), ('A', '2', '1', '75.7914', '76.9749'), ('C', '3', '2', '73.5538', '74.7116'), ('A', '3', '1', '77.5926', '78.8391'), ('B', '3', '1', '76.3286', '77.5629')]
+
+== 1 thread(s): 162 delivered rows; attempts>1: 3; gate all 1: True; max cond 113011.43
+backends Counter({('cpu', False): 99, ('cpu_hmatrix', True): 63})
+complete sweeps [('A', '1'), ('A', '2'), ('A', '3'), ('B', '1'), ('B', '2'), ('B', '3'), ('C', '1'), ('C', '2'), ('C', '3')] | incomplete {}
+A->C pairs 3: solver 744.313 -> 667.530 saved 10.32% ; per-pair % [10.19, 10.32, 10.4] ; first-attempt pairs 1: 740.319 -> 663.323 | assembly_s 453.44->369.89 | factor_s 73.67->71.97 | condition_s 72.66->82.04 | angular_s 109.24->105.48 | cpu_s 743.38->667.48 | peak 3498.73->3498.65 commit 3780.11->3779.98
+B->C pairs 3: solver 701.102 -> 667.530 saved 4.79% ; per-pair % [4.66, 4.79, 4.82] ; first-attempt pairs 1: 696.951 -> 663.323 | assembly_s 405.27->369.89 | factor_s 72.89->71.97 | condition_s 81.92->82.04 | angular_s 105.30->105.48 | cpu_s 700.52->667.48 | peak 3506.42->3498.65 commit 3790.30->3779.98
+nine-frequency subset medians {'A': 634.849, 'B': 598.121, 'C': 568.643}
+controls median {'A': 24.094, 'B': 21.323, 'C': 20.9}
+  metal      C vs B per round % [-8.19, -9.73, -1.98] ratio of medians -8.19
+  magnet     C vs B per round % [-1.55, -2.02, -14.69] ratio of medians -14.53
+  pair       C vs B per round % [-1.62, -2.44, 0.66] ratio of medians -0.71
+  coat       C vs B per round % [1.4, 12.58, 13.46] ratio of medians +13.46
+  grain      C vs B per round % [-11.56, 0.28, -1.85] ratio of medians -11.02
+  sheet      C vs B per round % [-0.93, 1.43, -9.6] ratio of medians -9.08
+  gap        C vs B per round % [0.66, -3.13, -1.96] ratio of medians -1.96
+  dielectric C vs B per round % [2.35, -4.43, 13.02] ratio of medians +0.48
+  air1       C vs B per round % [-0.91, -2.18, -8.31] ratio of medians -3.10
+one field digest per case/arm: True | B==C digest: 18 of 18 | A==C: 11
+air8 rows [('A', '1', '1', '110.905', '112.145'), ('B', '1', '1', '104.267', '105.513'), ('C', '1', '2', '99.7955', '101.117'), ('B', '2', '2', '102.981', '104.238'), ('C', '2', '2', '98.8875', '100.123'), ('A', '2', '1', '109.464', '110.701'), ('C', '3', '1', '97.8639', '99.0691'), ('A', '3', '1', '108.784', '110.048'), ('B', '3', '1', '101.799', '103.069')]
+
+total delivered 323 field values 233206 attempts 329
