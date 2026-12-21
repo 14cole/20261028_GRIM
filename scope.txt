@@ -1,0 +1,5 @@
+Original solver 9031e3af37857db4cd78c330b57722d0f03885a4, kit 70192d4c196c2fefe194e7c378101eab000f526c.
+Use the stock Automatic method with 3.5 GiB, one thread per case, P1, global, 0 through 360, VV+HH and the unchanged acceptance gates.
+Larger geometry scale transfer screen. Capture a complete fresh-process pair on each ~15k case.
+Identify real route, activation, accuracy against unchanged solve, stage times and storage.
+Use exact independent checks where possible. Preserve any failures. Distinguish a pair from repeated evidence.
