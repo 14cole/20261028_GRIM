@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0051",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "9facf963f3aa6b142144ce1510663fafc80eca03293d749627cb9bd400caec90",
+  "state": "completed",
+  "at": "2026-12-21T23:03:18Z",
+  "summary": "Reconciled independent Linux evidence for 1600 directed pairs, 1007 eligible and 21 of 21 faster small trials. One nearly straight pair tripped the relative regression screen below 1e-12. Approved for research only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/7589d91907f8aa5d393ccb889855f4d4e83770d1/orchestration/evidence/records/claude/G2D-0051-v001-review.md",
+  "next": "Keep the fallback. Require pinned builds, deliberate reference updates and platform tests before any integration."
+}

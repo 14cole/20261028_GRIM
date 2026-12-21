@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0054",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "885ce8336d314dd6b1a6b2a8887c0590078d69c46b41513be511eeac1df0a715",
+  "state": "submitted",
+  "at": "2026-12-21T23:03:19Z",
+  "summary": "Measured 210 timed solves across eight families and scale controls. Sampling variants were weak. Combined P1 sheet assembly won 15 of 15 pairs with higher peak RAM. Stock and radial both fail all 722 equilibrated columns on the 15k offset body.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md",
+  "next": "Independent research review of sheet sharing, peak memory and numerical limits. Do not integrate."
+}

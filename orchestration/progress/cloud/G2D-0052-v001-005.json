@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0052",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "cc355fc40658ecfa531794ba1149e6d5365a00882308049f6c149f203d3eab89",
+  "state": "completed",
+  "at": "2026-12-21T23:03:18Z",
+  "summary": "Independent solver time median was 6.57 percent lower across five larger cases. Both 12k and 15k offset bodies miss 722 equilibrated checks on both arms. See G2D-0054 for the new full-row audit.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md",
+  "next": "Treat the speedup as workload dependent and investigate the underlying compression defect separately. No production change."
+}
