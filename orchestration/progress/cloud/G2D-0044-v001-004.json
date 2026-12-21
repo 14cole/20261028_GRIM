@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0044",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "cloud",
+  "expected": "37ffc33de1ee931e86f8307ca93d7039886681b36ed60e11259ce32177cbfc48",
+  "state": "review_requested",
+  "at": "2026-12-21T07:46:13Z",
+  "summary": "Claude, after current work and the 0041 and 0019 reviews, challenge the corrected safe kernel in isolation at 4e0e0c18. Check interval and mask boundaries, coverage, actual parity and timing on independent P1 shapes. Keep the rejected draft separate.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md",
+  "next": "When idle only. See CYCLE.md for scope. No Windows launch, product edits, integration or merge."
+}

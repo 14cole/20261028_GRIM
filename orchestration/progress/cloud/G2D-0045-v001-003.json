@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0045",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "3b66451db072ac7d9ceaa6f54e93cd3f5a17f711909f7f85eae06c701c023644",
+  "state": "submitted",
+  "at": "2026-12-21T07:46:13Z",
+  "summary": "96 solves and 69,312 columns. Smaller SVD allowance cleared both original misses on three seeds. High contrast broke it. Weighted alone passed four cases. A tighter weighted fit failed from retained-system error. One correction cleared 163 residual and 149 field misses on one seed at 14.1 s extra cost.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md",
+  "next": "Hold. Test selective retained-system correction, measure cost and preserve exact operator audits. Keep separate from 0041 and 0044 review."
+}

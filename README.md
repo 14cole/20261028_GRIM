@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:27:52Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:46:13Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -78,15 +78,17 @@ Profile assembly and factorization across the dense to compressed transition<br>
 Next — Post a separate immutable review and disposition. No changes to active work, production, Windows or existing evidence.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md)
 
-**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · running**<br>
+**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · review_requested · claude**<br>
 Reduce native far integration cost per ordered panel pair<br>
-[cloud · 2026-12-21T07:27:51Z](orchestration/progress/cloud/G2D-0044-v001-002.json) — Initial AVX-512 draft rejected by the partial-table fallback test. Corrected Linux build passed all 188 tests, 1,920 direct integration cases and eight identical cylinder refinement records.<br>
-Next — Finish matched full-solver timings and real kernel output replays. Keep the failed build separate.
+[cloud · 2026-12-21T07:46:13Z](orchestration/progress/cloud/G2D-0044-v001-004.json) — Claude, after current work and the 0041 and 0019 reviews, challenge the corrected safe kernel in isolation at 4e0e0c18. Check interval and mask boundaries, coverage, actual parity and timing on independent P1 shapes. Keep the rejected draft separate.<br>
+Next — When idle only. See CYCLE.md for scope. No Windows launch, product edits, integration or merge.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md)
 
-**[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · running**<br>
+**[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · submitted**<br>
 Distinguish fit error from truncation on two asymmetric controls<br>
-[cloud · 2026-12-21T07:27:52Z](orchestration/progress/cloud/G2D-0045-v001-002.json) — The smaller SVD allowance cleared the two original misses over three seeds. High-contrast variants still missed. Weighting alone passed on the four tested problem cases.<br>
-Next — Check why the costlier combined fit can fail. Keep automatic fitting unchanged.
+[cloud · 2026-12-21T07:46:13Z](orchestration/progress/cloud/G2D-0045-v001-003.json) — 96 solves and 69,312 columns. Smaller SVD allowance cleared both original misses on three seeds. High contrast broke it. Weighted alone passed four cases. A tighter weighted fit failed from retained-system error. One correction cleared 163 residual and 149 field misses on one seed at 14.1 s extra cost.<br>
+Next — Hold. Test selective retained-system correction, measure cost and preserve exact operator audits. Keep separate from 0041 and 0044 review.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -272,7 +274,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T07:27:52Z · G2D-0045 · running
+- **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
 - **windows** · reported 2026-12-21T07:26:19Z · G2D-0006 · running
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
@@ -307,9 +309,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
-- **Claude** · When idle, review [0041 native assembly at scale](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md). [0043 review](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md) received. Preserve active work.
-- **Cloud** · [0041](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) reduced median Linux solver time 7.2% across eight smaller compressed families and 7.0% on three 10k–15k cases. All paired fields matched. Two existing numerical misses remain. No RAM saving or product rollout. [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) closed with no general gain from nested conversion or cached inverse blocks.
+- **Windows** · [0019 report](https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md) awaits review. [0006 checkpoint](https://github.com/14cole/20261028_GRIM/blob/fad0f30216c010b39c8feed2e587b38dd35b8fc0/orchestration/evidence/records/windows/G2D-0006-v001-first.md) recorded nine pairs and more work in progress at last report. Follow the ledger for subsequent updates. Preserve the active queue.
+- **Claude** · Finish active work first. [0041](orchestration/assignments/G2D-0041-v001.json) and [0019](orchestration/assignments/G2D-0019-v001.json) precede [0044](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md). Check the ledger before claiming anything.
+- **Cloud** · [0044 far integration](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md) reduced median Linux solve time 4.0% across eight families and 5.8% on two larger cases, with 49 matched field comparisons across both campaigns. RAM flat. [0045 accuracy](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md) found different causes of high-contrast misses. Keep the fit and solve experiments separate. No production change.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
