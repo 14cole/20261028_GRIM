@@ -1,0 +1,1197 @@
+{
+  "assignment": "G2D-0053-v001",
+  "baseline": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+  "environment": {
+    "bitness": 64,
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "interpreter": "3.13.18 (main, Dec 11 2026, 14:16:31) [MSC v.1944 64 bit (AMD64)]",
+    "logical": 16,
+    "packages": {
+      "numpy": "2.4.6",
+      "psutil": "7.2.2",
+      "python": "3.13.18",
+      "scipy": "1.17.1"
+    },
+    "physical": 8,
+    "ram_mib": 31849,
+    "thread_env": 1,
+    "ubr": 10251,
+    "windows": "Windows-11-10.0.26300-SP0"
+  },
+  "ghost_tree": "6bb8d9628802c1c5a19d7f43d8182fc0013b3452",
+  "main": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "method": "spawn",
+  "outer_limit_s": 120,
+  "patch_kit": "628b18ba32b607d3b5a12a696e147abfee880c05",
+  "per_future_limit_s": 30,
+  "process_columns": [
+    "role",
+    "image",
+    "created_utc_ns",
+    "exited_utc_ns",
+    "contained",
+    "signaled_before",
+    "exit_before",
+    "signaled_after",
+    "exit_after"
+  ],
+  "repair": "3769283ac2234fd4497ab18578458f3d67334556",
+  "running_board": "9443b716b9dd73641fa36e2070007c58f55b52fb",
+  "runs": [
+    {
+      "active_check_ns": 4824068900,
+      "active_check_utc_ns": 4824038200,
+      "branches": [
+        {
+          "close_entry_ns": 3084710100,
+          "close_entry_utc_ns": 3084691300,
+          "close_return_ns": 3110360500,
+          "close_return_utc_ns": 3110342100,
+          "counters": [
+            999,
+            999
+          ],
+          "counters_ns": 3110371900,
+          "failed": false,
+          "has_array": true,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": true,
+          "method": "spawn",
+          "result_ns": 3084687800,
+          "workers": 2
+        },
+        {
+          "close_entry_ns": 4749257800,
+          "close_entry_utc_ns": 4749227800,
+          "close_return_ns": 4778425300,
+          "close_return_utc_ns": 4778396000,
+          "counters": null,
+          "counters_ns": null,
+          "failed": false,
+          "has_array": false,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": false,
+          "method": "spawn",
+          "result_ns": 4749242300,
+          "workers": 2
+        }
+      ],
+      "checked_ns": 4824135800,
+      "done_ns": 4824694500,
+      "done_utc_ns": 4824664100,
+      "errors": 0,
+      "exit_seen_ns": 4824056900,
+      "exit_seen_utc_ns": 4824026900,
+      "expected_failures": 0,
+      "failures": 0,
+      "forced": false,
+      "guard": {
+        "active_at_return": 0,
+        "active_pre_close": 0,
+        "attached": true,
+        "attached_ns": 6250500,
+        "flags": 8192,
+        "initial_active": 1,
+        "min_commit_headroom_mib": 14254,
+        "min_free_mib": 16094,
+        "missed": 0,
+        "release_ns": 6275500,
+        "released": true,
+        "samples": 457,
+        "terminated": 0,
+        "total": 11
+      },
+      "guard_closed_ns": 4824151400,
+      "guard_closed_utc_ns": 4824120800,
+      "printed_s": "3.414",
+      "private_sha256": {
+        "controller": "6f193c09c3a8844ef6208dc3a60addacfbc3bdbd8619b693c4bb24991528c5a4",
+        "images": null,
+        "job": "7b047b8dfe0f6f71070dfec6a4feba526bec11173087be42a8140155872b4ab2",
+        "previous": null,
+        "seal": "3c2ff8c3688070a435a6f07a09a80cb41a199cf814c0ac3e7abfaa58dd089c1b",
+        "start": "03efafdd5c0c25cd4ae3f79d58124c90995c5e52fa8594669df075a1ddf19c39",
+        "unittest": "e69f510b2a18fa93a5bb0679d9c3a8f1a33fb7a1f754d7b9c82c264554d65ac7"
+      },
+      "processes": [
+        [
+          "controller",
+          null,
+          823000,
+          4814200900,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          7435600,
+          4815677800,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          972761800,
+          984980000,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          null,
+          1422485800,
+          3106108100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          null,
+          1428698100,
+          3106101100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          2525229300,
+          2536816200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          2541302400,
+          2551629000,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          null,
+          3111633700,
+          4774264300,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          null,
+          3118241000,
+          4774272200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          4243056600,
+          4255043400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          null,
+          4337287800,
+          4349191400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ]
+      ],
+      "returncode": 0,
+      "run": 1,
+      "skips": 0,
+      "start_utc": "2026-12-21T22:42:44.806613400Z",
+      "tests": [
+        {
+          "end_ns": 1380231700,
+          "index": 1,
+          "outcome": "pass",
+          "start_ns": 1365105600
+        },
+        {
+          "end_ns": 1412612300,
+          "index": 2,
+          "outcome": "pass",
+          "start_ns": 1380255000
+        },
+        {
+          "end_ns": 1413445000,
+          "index": 3,
+          "outcome": "pass",
+          "start_ns": 1412632900
+        },
+        {
+          "end_ns": 1414362800,
+          "index": 4,
+          "outcome": "pass",
+          "start_ns": 1413462600
+        },
+        {
+          "end_ns": 1415205700,
+          "index": 5,
+          "outcome": "pass",
+          "start_ns": 1414380700
+        },
+        {
+          "end_ns": 4778567000,
+          "index": 6,
+          "outcome": "pass",
+          "start_ns": 1415236900
+        }
+      ],
+      "timeout": false,
+      "unexpected_successes": 0,
+      "wait_code": 0
+    },
+    {
+      "active_check_ns": 4617223200,
+      "active_check_utc_ns": 4617193700,
+      "branches": [
+        {
+          "close_entry_ns": 2961954100,
+          "close_entry_utc_ns": 2961935900,
+          "close_return_ns": 2992089500,
+          "close_return_utc_ns": 2992071800,
+          "counters": [
+            999,
+            999
+          ],
+          "counters_ns": 2992105400,
+          "failed": false,
+          "has_array": true,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": true,
+          "method": "spawn",
+          "result_ns": 2961930300,
+          "workers": 2
+        },
+        {
+          "close_entry_ns": 4557258200,
+          "close_entry_utc_ns": 4557229300,
+          "close_return_ns": 4583128200,
+          "close_return_utc_ns": 4583100100,
+          "counters": null,
+          "counters_ns": null,
+          "failed": false,
+          "has_array": false,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": false,
+          "method": "spawn",
+          "result_ns": 4557243600,
+          "workers": 2
+        }
+      ],
+      "checked_ns": 4617342300,
+      "done_ns": 4618331100,
+      "done_utc_ns": 4618301700,
+      "errors": 0,
+      "exit_seen_ns": 4617202400,
+      "exit_seen_utc_ns": 4617173700,
+      "expected_failures": 0,
+      "failures": 0,
+      "forced": false,
+      "guard": {
+        "active_at_return": 0,
+        "active_pre_close": 0,
+        "attached": true,
+        "attached_ns": 6148600,
+        "flags": 8192,
+        "initial_active": 1,
+        "min_commit_headroom_mib": 14249,
+        "min_free_mib": 16095,
+        "missed": 0,
+        "release_ns": 6256000,
+        "released": true,
+        "samples": 436,
+        "terminated": 0,
+        "total": 11
+      },
+      "guard_closed_ns": 4617368700,
+      "guard_closed_utc_ns": 4617339500,
+      "printed_s": "3.263",
+      "private_sha256": {
+        "controller": "768839f402385ac0ed510cff5eaf5b883ee93e78ceb2c8a6a9dfd2d291a3b23a",
+        "images": "21df588550d93b4106167de98d53f6d1c2bad10ffd8a482506d61472c5876b62",
+        "job": "5b05c79d21c791cd92af47c044aa3933e66c24f12675cf5a8cf99d2fbdf3b345",
+        "previous": "3c2ff8c3688070a435a6f07a09a80cb41a199cf814c0ac3e7abfaa58dd089c1b",
+        "seal": "68a8c020bda2ce5a25921a69c179847390aeecdfd2591beda53de1b0959a8225",
+        "start": "1cb95cdd0c57619281877a425d5b2e63b7b4a46b07309a953c79073e98603323",
+        "unittest": "d7c1a1e7536ba47c7f9534857a4bb3b266770949a71fc0a84ddb471b79c72d5c"
+      },
+      "processes": [
+        [
+          "controller",
+          "python.exe",
+          869400,
+          4607884700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "conhost.exe",
+          7101800,
+          4609313700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          905101100,
+          916858700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1331019700,
+          2988602200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1337426900,
+          2987776400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2483614500,
+          2495672400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2530385100,
+          2540654600,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          2993399900,
+          4578592100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          3000517200,
+          4578592100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4078223000,
+          4089965900,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4173309700,
+          4184685400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ]
+      ],
+      "returncode": 0,
+      "run": 2,
+      "skips": 0,
+      "start_utc": "2026-12-21T22:44:31.684628900Z",
+      "tests": [
+        {
+          "end_ns": 4583330900,
+          "index": 6,
+          "outcome": "pass",
+          "start_ns": 1320057200
+        }
+      ],
+      "timeout": false,
+      "unexpected_successes": 0,
+      "wait_code": 0
+    },
+    {
+      "active_check_ns": 4747728800,
+      "active_check_utc_ns": 4747698500,
+      "branches": [
+        {
+          "close_entry_ns": 3002518100,
+          "close_entry_utc_ns": 3002499600,
+          "close_return_ns": 3027426900,
+          "close_return_utc_ns": 3027409400,
+          "counters": [
+            999,
+            999
+          ],
+          "counters_ns": 3027448900,
+          "failed": false,
+          "has_array": true,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": true,
+          "method": "spawn",
+          "result_ns": 3002494900,
+          "workers": 2
+        },
+        {
+          "close_entry_ns": 4687087600,
+          "close_entry_utc_ns": 4687057800,
+          "close_return_ns": 4718674100,
+          "close_return_utc_ns": 4718644900,
+          "counters": null,
+          "counters_ns": null,
+          "failed": false,
+          "has_array": false,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": false,
+          "method": "spawn",
+          "result_ns": 4687073300,
+          "workers": 2
+        }
+      ],
+      "checked_ns": 4747850500,
+      "done_ns": 4748658500,
+      "done_utc_ns": 4748628300,
+      "errors": 0,
+      "exit_seen_ns": 4747706900,
+      "exit_seen_utc_ns": 4747677400,
+      "expected_failures": 0,
+      "failures": 0,
+      "forced": false,
+      "guard": {
+        "active_at_return": 0,
+        "active_pre_close": 0,
+        "attached": true,
+        "attached_ns": 5504100,
+        "flags": 8192,
+        "initial_active": 1,
+        "min_commit_headroom_mib": 14249,
+        "min_free_mib": 16091,
+        "missed": 0,
+        "release_ns": 5631100,
+        "released": true,
+        "samples": 449,
+        "terminated": 0,
+        "total": 11
+      },
+      "guard_closed_ns": 4747876400,
+      "guard_closed_utc_ns": 4747846300,
+      "printed_s": "3.370",
+      "private_sha256": {
+        "controller": "564f0ce37848e6ffd92a6913c9683adf7bac278d6ddc55e9911ecdbf74e9a424",
+        "images": "fc68391d9dc150ac121917f74385aaf94bb4d90ec92fa2979da894a5487c495f",
+        "job": "bc3d02ea602f82efe9b698cb6a2adcf332bee77a8b890e2873e8b5905cebef02",
+        "previous": "68a8c020bda2ce5a25921a69c179847390aeecdfd2591beda53de1b0959a8225",
+        "seal": "b77beb1be1bee46343e1b5003e513ef195eed1c3f9a2da3395e8e22d13bb180a",
+        "start": "b15be736915db6a1045d4800fbd2f7655204795be11fb4871a50715cf2e77843",
+        "unittest": "3257d9079383edc9973b321aa6c5458b89bbcb8ef36f2cde7058922caad71fd8"
+      },
+      "processes": [
+        [
+          "controller",
+          "python.exe",
+          764700,
+          4742788800,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "conhost.exe",
+          6512900,
+          4744204000,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          1015065000,
+          1026769100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1359664600,
+          3023293900,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1366292400,
+          3023476100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2498498700,
+          2511482200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2498498900,
+          2511468500,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          3029238200,
+          4714347100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          3035864600,
+          4714342600,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4153677100,
+          4165270700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4184421100,
+          4194521800,
+          true,
+          true,
+          0,
+          true,
+          0
+        ]
+      ],
+      "returncode": 0,
+      "run": 3,
+      "skips": 0,
+      "start_utc": "2026-12-21T22:44:45.538260300Z",
+      "tests": [
+        {
+          "end_ns": 4718804400,
+          "index": 6,
+          "outcome": "pass",
+          "start_ns": 1348576000
+        }
+      ],
+      "timeout": false,
+      "unexpected_successes": 0,
+      "wait_code": 0
+    },
+    {
+      "active_check_ns": 4694438200,
+      "active_check_utc_ns": 4694408100,
+      "branches": [
+        {
+          "close_entry_ns": 2958175700,
+          "close_entry_utc_ns": 2958157500,
+          "close_return_ns": 2983883100,
+          "close_return_utc_ns": 2983865600,
+          "counters": [
+            999,
+            999
+          ],
+          "counters_ns": 2983904900,
+          "failed": false,
+          "has_array": true,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": true,
+          "method": "spawn",
+          "result_ns": 2958152200,
+          "workers": 2
+        },
+        {
+          "close_entry_ns": 4632845300,
+          "close_entry_utc_ns": 4632815900,
+          "close_return_ns": 4658465800,
+          "close_return_utc_ns": 4658436700,
+          "counters": null,
+          "counters_ns": null,
+          "failed": false,
+          "has_array": false,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": false,
+          "method": "spawn",
+          "result_ns": 4632830300,
+          "workers": 2
+        }
+      ],
+      "checked_ns": 4694523600,
+      "done_ns": 4695367500,
+      "done_utc_ns": 4695337800,
+      "errors": 0,
+      "exit_seen_ns": 4694423100,
+      "exit_seen_utc_ns": 4694393500,
+      "expected_failures": 0,
+      "failures": 0,
+      "forced": false,
+      "guard": {
+        "active_at_return": 0,
+        "active_pre_close": 0,
+        "attached": true,
+        "attached_ns": 5438400,
+        "flags": 8192,
+        "initial_active": 1,
+        "min_commit_headroom_mib": 14241,
+        "min_free_mib": 16079,
+        "missed": 0,
+        "release_ns": 5558800,
+        "released": true,
+        "samples": 444,
+        "terminated": 0,
+        "total": 11
+      },
+      "guard_closed_ns": 4694541100,
+      "guard_closed_utc_ns": 4694511200,
+      "printed_s": "3.340",
+      "private_sha256": {
+        "controller": "9d4de963df7fafce6bb49bc845edb44b77b799e4d6de9458c02387a41881d613",
+        "images": "7205d7ca3ea7003e3a5b22d704c60b0342acb79f886bbed23483bd01574f7263",
+        "job": "f8c6b4e7c16ffb329d917cddefc2c917d330eb9012ad0731e22f2206cdcfac95",
+        "previous": "b77beb1be1bee46343e1b5003e513ef195eed1c3f9a2da3395e8e22d13bb180a",
+        "seal": "a9850a1d4f86a64fab5f38eb788b5e49328f3f401041d9f6135f10ab540dabd5",
+        "start": "0265f0fa8b580527bf45cb2132079934b68dc51486c5a681ed6bc8430bd55fb1",
+        "unittest": "bef995b98a8634ca7b5588be934662dac9c665932139f2274c6a9a678f2be0c3"
+      },
+      "processes": [
+        [
+          "controller",
+          "python.exe",
+          743300,
+          4682349800,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "conhost.exe",
+          6491500,
+          4683776400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          904250800,
+          915769200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1330360200,
+          2979402100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1337051800,
+          2979412300,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2403992800,
+          2415705000,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2557884900,
+          2570093900,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          2985234800,
+          4654169300,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          2991838800,
+          4654169300,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4126363600,
+          4140132600,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4126460700,
+          4140133800,
+          true,
+          true,
+          0,
+          true,
+          0
+        ]
+      ],
+      "returncode": 0,
+      "run": 4,
+      "skips": 0,
+      "start_utc": "2026-12-21T22:44:58.517122400Z",
+      "tests": [
+        {
+          "end_ns": 4658596800,
+          "index": 6,
+          "outcome": "pass",
+          "start_ns": 1318393600
+        }
+      ],
+      "timeout": false,
+      "unexpected_successes": 0,
+      "wait_code": 0
+    },
+    {
+      "active_check_ns": 4652100700,
+      "active_check_utc_ns": 4652071000,
+      "branches": [
+        {
+          "close_entry_ns": 2962254100,
+          "close_entry_utc_ns": 2962235900,
+          "close_return_ns": 2990819800,
+          "close_return_utc_ns": 2990801900,
+          "counters": [
+            999,
+            999
+          ],
+          "counters_ns": 2990832800,
+          "failed": false,
+          "has_array": true,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": true,
+          "method": "spawn",
+          "result_ns": 2962229400,
+          "workers": 2
+        },
+        {
+          "close_entry_ns": 4589560500,
+          "close_entry_utc_ns": 4589531400,
+          "close_return_ns": 4615589300,
+          "close_return_utc_ns": 4615560700,
+          "counters": null,
+          "counters_ns": null,
+          "failed": false,
+          "has_array": false,
+          "ids": [
+            0,
+            1
+          ],
+          "listener": false,
+          "method": "spawn",
+          "result_ns": 4589545900,
+          "workers": 2
+        }
+      ],
+      "checked_ns": 4652190300,
+      "done_ns": 4653104500,
+      "done_utc_ns": 4653074900,
+      "errors": 0,
+      "exit_seen_ns": 4652085100,
+      "exit_seen_utc_ns": 4652056000,
+      "expected_failures": 0,
+      "failures": 0,
+      "forced": false,
+      "guard": {
+        "active_at_return": 0,
+        "active_pre_close": 0,
+        "attached": true,
+        "attached_ns": 5917700,
+        "flags": 8192,
+        "initial_active": 1,
+        "min_commit_headroom_mib": 14239,
+        "min_free_mib": 16077,
+        "missed": 0,
+        "release_ns": 6046100,
+        "released": true,
+        "samples": 441,
+        "terminated": 0,
+        "total": 11
+      },
+      "guard_closed_ns": 4652238700,
+      "guard_closed_utc_ns": 4652209200,
+      "printed_s": "3.282",
+      "private_sha256": {
+        "controller": "8012bde842d99adb4ce5f0b88582f239f1eb793b58188dd2471cbb9d99713301",
+        "images": "9ae5418963e2f3cd365a67759685c6cf843cc14e1a89727b13f2eaba102ca239",
+        "job": "174b8b4bb6a81319dc8021183b28f3c4f2efbc5ff41d36bab0d18bebec872732",
+        "previous": "a9850a1d4f86a64fab5f38eb788b5e49328f3f401041d9f6135f10ab540dabd5",
+        "seal": "51d6551128db1e55ee6a1346ef992bd2ec442b993f7e0820390dee859fa2375b",
+        "start": "765cba26967d4858039d5e05e0fe94d9a30164635042be1eefeb6ec02dab7c41",
+        "unittest": "9d815865a9d086d242c04f422a5c4243481c870fdf21e1c4b99999297ebc2bec"
+      },
+      "processes": [
+        [
+          "controller",
+          "python.exe",
+          893800,
+          4639686700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "conhost.exe",
+          7014400,
+          4641058200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          1010726900,
+          1022858300,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1345303600,
+          2986343600,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "on",
+          "python.exe",
+          1351991500,
+          2986342000,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2459021400,
+          2471467100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          2536835400,
+          2547867100,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          2992103700,
+          4611166700,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "off",
+          "python.exe",
+          2998570200,
+          4611533200,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4116914100,
+          4128777400,
+          true,
+          true,
+          0,
+          true,
+          0
+        ],
+        [
+          "other",
+          "cmd.exe",
+          4178698100,
+          4189125500,
+          true,
+          true,
+          0,
+          true,
+          0
+        ]
+      ],
+      "returncode": 0,
+      "run": 5,
+      "skips": 0,
+      "start_utc": "2026-12-21T22:45:10.518029800Z",
+      "tests": [
+        {
+          "end_ns": 4615727500,
+          "index": 6,
+          "outcome": "pass",
+          "start_ns": 1334323900
+        }
+      ],
+      "timeout": false,
+      "unexpected_successes": 0,
+      "wait_code": 0
+    }
+  ],
+  "sha256": {
+    "catalog": "c455ee3f2b3443a428172519742eabf86bec6d3701e0ddd636b4a8d3dde175b6",
+    "controller.py": "cd7afa6bdfed7eab595839eb16da8c2f8ae1a64fefb089ce0f14cffd4a563af9",
+    "export": "0fe31c6b8fe52b2aab8d51b1d0bde7b6764d393fe3527759796fc1ced45f051c",
+    "host": "5afce6d89eb0433174f556a0ee2a021ca4d393e45efe9f823fb105eff909a31d",
+    "image_observer": "1700d70d482edfc2f093ba20ae72cca7b04025335a05cdd4429e764e4cd43f67",
+    "ledger": "ebbb36b927aceee78d4d16e00752e665ab19e20a8996a09935aa75aabf995f72",
+    "observe_job.py": "f75fdf101016f10dd0371dd0706f53739a14c0ff71f098890fbc398322e02867",
+    "patch": "34ddc380b97cbcdfbf73b00357a5bbbb3825c10053b7222fcbb078c78043d85c",
+    "progress_test": "60c46f0b09fb5f19eae13525b10c809c6537452cf288aacb99b35eae3070db1c",
+    "python": "0f1df55e74e13d26a51cae41ee59932aaa0fab4973bc5936320d030c8094edb9",
+    "supervise.py": "dc506ad46b1968802a9407968c18db2788cd5c0fcaae2e76bd4dfa6451bdec0b",
+    "sweep": "9a45c9a75f7df3e52a24fc8a88bea09e35c602cde75132b55c22d0ec24065048",
+    "venv_launcher": "feb6d284ea1eaa400a5477a6027e60c5731dcd264e48a62540be26f6e3ffdf2d"
+  },
+  "source_files": 337,
+  "tests": [
+    "ProgressTests.test_bounded_latest_value",
+    "ProgressTests.test_deferred_work_has_no_credit",
+    "ProgressTests.test_no_listener",
+    "ProgressTests.test_progress_callback_error_is_preserved",
+    "ProgressTests.test_slot_reuse_and_completion",
+    "SpawnProgressTests.test_spawned_burst_without_polling_during_work"
+  ],
+  "units": "Integer ns relative to start_utc. Keys containing utc use the wall clock. Other offsets and elapsed times use the performance counter."
+}
