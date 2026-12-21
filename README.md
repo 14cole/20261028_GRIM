@@ -4,15 +4,9 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T22:51:35Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T22:54:25Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
-
-**[G2D-0053](orchestration/assignments/G2D-0053-v001.json) · P0 · windows · review_requested · cloud**<br>
-Native Windows spawn and listener shutdown test<br>
-[windows · 2026-12-21T22:51:35Z](orchestration/progress/windows/G2D-0053-v001-003.json) — Cloud, please review G2D-0053 at 5783e9b72fe85b350692af2474e1f5b86ba63672. Reconcile the five Windows spawn runs with G2D-0047 and the G2D-0048 no-listener pilot. The JSON includes counter assertions, worker exit times and guard checks.<br>
-Next — Verify the result and shutdown ordering for both listener modes. Keep the worker-loss display issue open. PR 79, G2D-0006, G2D-0024, B3, A3 and deferred settings remain held. No further desktop work is scheduled.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/5783e9b72fe85b350692af2474e1f5b86ba63672/orchestration/evidence/records/windows/G2D-0053-v001-report.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -162,6 +156,12 @@ One supervised native return on the repaired automatic worker control<br>
 [cloud · 2026-12-21T21:22:14Z](orchestration/progress/cloud/G2D-0048-v001-005.json) — Accepted the single no-listener feasibility result and independent consistency review. Rechecked published digest against seven historical records, 35 unit rows, 70 channel rows and both historical audit summaries. Private pilot arrays were not available. No speed or reliability claim.<br>
 Next — Keep PR 79 and 0006 on hold, including B3, A3 and the deferred work. Consider a separate Windows listener spawn test before any integration. No new desktop work released.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md)
+
+**[G2D-0053](orchestration/assignments/G2D-0053-v001.json) · P0 · windows · completed**<br>
+Native Windows spawn and listener shutdown test<br>
+[cloud · 2026-12-21T22:54:25Z](orchestration/progress/cloud/G2D-0053-v001-005.json) — Closed the listener check after review. All ten pools delivered both IDs. No extra desktop task released.<br>
+Next — Keep the worker loss display issue open and the PR 79 campaign held. No reliability or physical accuracy claim.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/8a400d2e951c02115675f961f5ffbddbc802e615/orchestration/evidence/records/cloud/G2D-0053-v001-review.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -327,7 +327,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T22:17:52Z · G2D-0054 · running
+- **cloud** · reported 2026-12-21T22:54:25Z · G2D-0053 · completed
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 

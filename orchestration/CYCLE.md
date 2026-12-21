@@ -8,11 +8,11 @@ Check the live assignment, its token, the latest role reports, existing evidence
 
 ## Persistent Codex · Windows
 
-**[G2D-0053](assignments/G2D-0053-v001.json) is released for Persistent at the next idle checkpoint.** Verify the pins and acknowledge before the bounded native spawn and listener unit tests. Stop and report any failure. Keep the full campaign blocked.
+**G2D-0053 is closed.** [Windows evidence](https://github.com/14cole/20261028_GRIM/blob/5783e9b72fe85b350692af2474e1f5b86ba63672/orchestration/evidence/records/windows/G2D-0053-v001-report.md) · [Cloud verification](https://github.com/14cole/20261028_GRIM/blob/8a400d2e951c02115675f961f5ffbddbc802e615/orchestration/evidence/records/cloud/G2D-0053-v001-review.md). All five guarded synthetic returns passed with and without progress listeners. Worker-loss fallback display remains open. No desktop assignment is released.
 
 **G2D-0048 is closed.** The [single native return](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md) completed and reproduced all 3,610 fields from each of seven controls. This supervised observation without a listener establishes feasibility only. Keep PR 79 and G2D-0006 on hold. Preserve the original timeout B3, unmatched A3, all evidence and all 26 held configurations.
 
-Only the synthetic tests in 0053 are authorized. No repetition of the pilot, scheduling campaign or integration.
+No repetition of the pilot, scheduling campaign or integration.
 
 ## Claude · Independent review
 
