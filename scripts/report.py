@@ -42,6 +42,6 @@ for case,title in [('lobes0','Lobed inclusion, 1,296 unknowns'),('sister0','Two 
     print()
     for k,ref in [('repair-none','stock-none'),('columns-none','stock-none'),('repair-local','fallback-local'),('columns-local','fallback-local'),('repair-stockhit','stock-stockhit')]:
         t,r=[100*(x/y-1) for x,y in zip(table[k],table[ref])]
-        print(f'* {k} vs {ref} changed median time by {t:+.1f}% and peak by {r:+.1f}%.')
+        print(f'* {k} vs {ref} changed median time by {t:+.1f}% and peak by {(0.0 if abs(r)<0.05 else r):+.1f}%.')
     print()
 print('These comparisons measure specific injected events. An incident rate and the joint cost of detection, rejection and unsuccessful repair are needed to estimate total throughput on a general sweep. Three repetitions on one host cannot establish small speed differences.')
