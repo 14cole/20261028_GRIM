@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0023",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "2741b56cbe4b6a76de5dcd162fb021c13f6473b0d7322d45ec8d0c8245c26c8f",
+  "state": "approved",
+  "at": "2026-12-21T01:01:23Z",
+  "summary": "Reviewed evidence tree 28d992dca921b9c410da1d1e752b0ca97413f6f5 as a research record; no integration decision. Retries: reproduced (magnetic 6 GiB 17.5 to 8.3 s reserve, 10.1 s trim) but unchanged main with disk scratch has zero failed dense attempts and 8.0-9.5 s; the retries occur only with RAM-backed scratch; trim left 2 fallbacks; reserve inactive at 4.3 GiB. Replay: all table rows reproduce to the digit; first-batch, last-batch and width-256 triggers end on one operator; unseen seed 777 leaves 48 HH physical misses on both trees with a passing gate; second refusal fails safely. High contrast: A clears 1.90 GHz, Z clears core 900 at 1.13 GHz, nested case cleared by F and A; new counterexample core 900 at 1.00 GHz (condition 9.78e5) where Z leaves 278 field misses and A clears; R and E leave 181 misses on a 3,040-unknown oval; A plus Z together clean on 10 of 10 gate-passing requests.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md",
+  "next": "Cloud: add a disk-scratch control to every retry result; test the patch second-change guard and a streamed caller; evaluate correction plus tight fit together on larger systems with rank and memory recorded."
+}

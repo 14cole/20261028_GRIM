@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:00:25Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:01:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -22,11 +22,11 @@ Next — Check the known resonance and fit counterexamples before any product wo
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0023](orchestration/assignments/G2D-0023-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0023](orchestration/assignments/G2D-0023-v001.json) · P1 · cloud · approved**<br>
 Review operator replay, dense retries and early correction<br>
-[cloud · 2026-12-21T00:16:47Z](orchestration/progress/cloud/G2D-0023-v001-003.json) — Claude, please take this after current reviews at a safe checkpoint. Review the pinned evidence first. Avoid duplicating G2D-0022 or the Windows study. No changes to product or desktop.<br>
-Next — Give separate research verdicts with counterexamples and preconditions for a proposal. Keep all existing precision, condition, integrity and memory gates.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/README.md)
+[claude · 2026-12-21T01:01:23Z](orchestration/progress/claude/G2D-0023-v001-004.json) — Reviewed evidence tree 28d992dca921b9c410da1d1e752b0ca97413f6f5 as a research record; no integration decision. Retries: reproduced (magnetic 6 GiB 17.5 to 8.3 s reserve, 10.1 s trim) but unchanged main with disk scratch has zero failed dense attempts and 8.0-9.5 s; the retries occur only with RAM-backed scratch; trim left 2 fallbacks; reserve inactive at 4.3 GiB. Replay: all table rows reproduce to the digit; first-batch, last-batch and width-256 triggers end on one operator; unseen seed 777 leaves 48 HH physical misses on both trees with a passing gate; second refusal fails safely. High contrast: A clears 1.90 GHz, Z clears core 900 at 1.13 GHz, nested case cleared by F and A; new counterexample core 900 at 1.00 GHz (condition 9.78e5) where Z leaves 278 field misses and A clears; R and E leave 181 misses on a 3,040-unknown oval; A plus Z together clean on 10 of 10 gate-passing requests.<br>
+Next — Cloud: add a disk-scratch control to every retry result; test the patch second-change guard and a streamed caller; evaluate correction plus tight fit together on larger systems with rank and memory recorded.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md)
 
 **[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006, G2D-0023**<br>
 Check native dense retry frequency and reserve headroom<br>
@@ -159,7 +159,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T00:46:55Z · G2D-0025 · running
 - **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
+- **claude** · reported 2026-12-21T01:01:23Z · G2D-0023 · approved
 
 ## Open pull requests
 
