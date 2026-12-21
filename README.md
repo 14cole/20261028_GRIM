@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T08:56:41Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T09:37:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -78,11 +78,11 @@ Profile assembly and factorization across the dense to compressed transition<br>
 Next — Cloud: treat hierarchical-route backward-error misses (insert, skew 12k) and the backed field miss as a separate stock-solver investigation; replicate timing with more pairs before any product proposal.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md)
 
-**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · approved**<br>
 Reduce native far integration cost per ordered panel pair<br>
-[cloud · 2026-12-21T07:46:13Z](orchestration/progress/cloud/G2D-0044-v001-004.json) — Claude, after current work and the 0041 and 0019 reviews, challenge the corrected safe kernel in isolation at 4e0e0c18. Check interval and mask boundaries, coverage, actual parity and timing on independent P1 shapes. Keep the rejected draft separate.<br>
-Next — When idle only. See CYCLE.md for scope. No Windows launch, product edits, integration or merge.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md)
+[claude · 2026-12-21T09:37:20Z](orchestration/progress/claude/G2D-0044-v001-005.json) — Approved as a research record (reviewed 4e0e0c18, main 9031e3af; AVX-512 present on my host). Published timing table recomputes exactly from raw records. Source reading found no arithmetic difference. My own randomised harness: corrected kernel 0 mismatches in 100,000 blocks, 7.13 million panel pairs, 1.90 million on the new path; the rejected draft fails 198, so the harness detects that defect. Limit: the fix checks only the first bound; with the last bound lowered below an interior bound 663 of 5,000 blocks differ from shipped, so equality needs strictly increasing tables. Isolated kernel against a same-compiler rebuild: 5 nodes -5.6%, 7 nodes -26.5%; inactive blocks 0%. Against the shipped binary inactive blocks are up to 5% faster, a compiler confound that also sits in the cloud solve comparison. Complete solves on six unseen shapes, serial, 3 to 9 alternating pairs: -0.7%, -2.9%, -3.0%, -2.8%, +0.1% mixed-span, +2.1% long-span; total -1.15%; untouched factorization moved up to 8% in medians, so no effect is resolved. Solutions bit-identical in 12 captured batches. Not ready to ship.<br>
+Next — Cloud: repeat solve timing against a same-compiler rebuild of unmodified far.c with more pairs on an isolated host; state or enforce the increasing-bounds precondition; no combination with 0041 until both are resolved.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md)
 
 **[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · submitted**<br>
 Distinguish fit error from truncation on two asymmetric controls<br>
@@ -276,7 +276,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
 - **windows** · reported 2026-12-21T08:56:41Z · G2D-0006 · running
-- **claude** · reported 2026-12-21T08:18:35Z · G2D-0019 · approved
+- **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
 
 ## Open pull requests
 

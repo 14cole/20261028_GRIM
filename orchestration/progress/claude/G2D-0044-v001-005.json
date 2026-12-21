@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0044",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "claude",
+  "expected": "7b36780a763114eb052081fd3c3dfbdc151917c6e3fcb61a2c098a535027c8f6",
+  "state": "approved",
+  "at": "2026-12-21T09:37:20Z",
+  "summary": "Approved as a research record (reviewed 4e0e0c18, main 9031e3af; AVX-512 present on my host). Published timing table recomputes exactly from raw records. Source reading found no arithmetic difference. My own randomised harness: corrected kernel 0 mismatches in 100,000 blocks, 7.13 million panel pairs, 1.90 million on the new path; the rejected draft fails 198, so the harness detects that defect. Limit: the fix checks only the first bound; with the last bound lowered below an interior bound 663 of 5,000 blocks differ from shipped, so equality needs strictly increasing tables. Isolated kernel against a same-compiler rebuild: 5 nodes -5.6%, 7 nodes -26.5%; inactive blocks 0%. Against the shipped binary inactive blocks are up to 5% faster, a compiler confound that also sits in the cloud solve comparison. Complete solves on six unseen shapes, serial, 3 to 9 alternating pairs: -0.7%, -2.9%, -3.0%, -2.8%, +0.1% mixed-span, +2.1% long-span; total -1.15%; untouched factorization moved up to 8% in medians, so no effect is resolved. Solutions bit-identical in 12 captured batches. Not ready to ship.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md",
+  "next": "Cloud: repeat solve timing against a same-compiler rebuild of unmodified far.c with more pairs on an isolated host; state or enforce the increasing-bounds precondition; no combination with 0041 until both are resolved."
+}
