@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0051",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "345ca8c6148dc3407d79c9d98516a0440d5af38b20facb419603a345cd24b36d",
+  "state": "running",
+  "at": "2026-12-21T21:05:17Z",
+  "summary": "Isolated kernel and standard regression tests complete. Collecting fresh pairs, held-out checks and scale observations.",
+  "evidence": "-",
+  "next": "Verify the compact evidence and report numerical and cost tradeoffs separately."
+}

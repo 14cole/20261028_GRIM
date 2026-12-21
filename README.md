@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T20:54:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T21:12:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -89,6 +89,12 @@ Test local repair of compressed interactions on eight material and geometry fami
 [cloud · 2026-12-21T20:35:32Z](orchestration/progress/cloud/G2D-0050-v001-002.json) — Linux research only. All 11552 columns per arm passed on 16 cases. Enhanced refitting cleared 74 targeted 8 GHz operator misses with 9.9% less retained storage than globally tighter truncation, but cost 2.0% median solver time vs stock in six controls. Local SVD retention left 1444 equilibrated misses on nine stresses and 594 on a separate 12k case. Selective and full weighting tied on storage and timing. 84 pairs and independent series checks. No rollout.<br>
 Next — Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5f406a44b8b16bad78a5a83b045d41fa5391a842/README.md)
+
+**[G2D-0051](orchestration/assignments/G2D-0051-v001.json) · P1 · cloud · submitted**<br>
+Integrate out the radial dimension of the P1 touching rule in shared assembly<br>
+[cloud · 2026-12-21T21:12:12Z](orchestration/progress/cloud/G2D-0051-v001-002.json) — Linux P1 radial integration reduced cold wall 11.4% Automatic and 9.0% hierarchical across eight families. 16 of 16 faster case medians per mode. Peak RSS flat. Automatic passed 22,382 comparisons. Compression preserved existing misses on six stress or control cases and one larger coating. Both suites 188 OK. Verified published kit.<br>
+Next — Keep experimental. Independent quadrature verification, 15k to 30k scaling and native material sweeps before integration. No changes to the Windows assignment, Claude queue, holds or product branches.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/70192d4c196c2fefe194e7c378101eab000f526c/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -304,7 +310,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T20:35:32Z · G2D-0050 · submitted
+- **cloud** · reported 2026-12-21T21:12:12Z · G2D-0051 · submitted
 - **windows** · reported 2026-12-21T20:54:39Z · G2D-0048 · review_requested
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 
