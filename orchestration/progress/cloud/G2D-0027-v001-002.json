@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0027",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "2d0a9bc5d45baf6894b707d7ad5d42b3c54424e10ca46f680e6f7f38067a9847",
+  "state": "submitted",
+  "at": "2026-12-21T01:35:44Z",
+  "summary": "The original overlay accepted a synthetic second change. A separate research guard stopped it and added missing discard messages. All 204 tests and nine focused tests passed. Resume matched uninterrupted results byte for byte.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0027-v001-integrity.md",
+  "next": "Independent review of the guard, callback semantics and saved results before any proposal."
+}

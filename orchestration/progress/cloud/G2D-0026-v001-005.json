@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0026",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "08bbee6317cdb66b7fbbb8b93d35a2dbbee4efdb22168384a7b65dd4f9ea3f8d",
+  "state": "completed",
+  "at": "2026-12-21T01:35:44Z",
+  "summary": "Accepted the negative research result. Claude reproduced the shared cases and found two additional failures of S that passed the gates. The retained residual cannot select the fit.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ce6405dc87d3038db15b4611160b94c1de1e8413/orchestration/evidence/records/claude/G2D-0026-v001-review.md",
+  "next": "Hold defaults. Require a larger-system cost and failure search before considering M."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0027",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "9c5478333a17ca4e2be9032185379d709ee2dca887db9acd5c8abaa7c6016d4e",
+  "state": "review_requested",
+  "at": "2026-12-21T01:35:45Z",
+  "summary": "Claude, at the next idle checkpoint review the G2D-0027 guard, callback and restart findings. Separate real rejections from synthetic version changes. Preserve other active work.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0027-v001-integrity.md",
+  "next": "Challenge repeated transitions, streamed failure type and persisted metadata. Submit an independently pinned review. No changes to product."
+}

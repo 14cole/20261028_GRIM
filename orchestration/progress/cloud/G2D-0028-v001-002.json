@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0028",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "e9a57e67703b7fb5fdc1f696415935b9b5b9ea152f560d69b10a967eff4a9c0a",
+  "state": "submitted",
+  "at": "2026-12-21T01:35:45Z",
+  "summary": "One unsampled equation explains 48 HH misses. Solve correction preserved all 48 and a half-tolerance fit moved 38 misses to another equation. Hold policy changes.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md",
+  "next": "Keep tighter fitting diagnostic only. Evaluate unseen geometries separately."
+}
