@@ -4,9 +4,13 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T21:36:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T22:17:52Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
+
+**[G2D-0053](orchestration/assignments/G2D-0053-v001.json) · P0 · windows · queued**<br>
+Native Windows spawn and listener shutdown test<br>
+Offered 2026-12-21T22:17:51Z. No acknowledgment.
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -84,17 +88,22 @@ Test local repair of compressed interactions on eight material and geometry fami
 Next — Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5f406a44b8b16bad78a5a83b045d41fa5391a842/README.md)
 
-**[G2D-0051](orchestration/assignments/G2D-0051-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0051](orchestration/assignments/G2D-0051-v001.json) · P1 · cloud · review_requested · claude**<br>
 Integrate out the radial dimension of the P1 touching rule in shared assembly<br>
-[cloud · 2026-12-21T21:12:12Z](orchestration/progress/cloud/G2D-0051-v001-002.json) — Linux P1 radial integration reduced cold wall 11.4% Automatic and 9.0% hierarchical across eight families. 16 of 16 faster case medians per mode. Peak RSS flat. Automatic passed 22,382 comparisons. Compression preserved existing misses on six stress or control cases and one larger coating. Both suites 188 OK. Verified published kit.<br>
-Next — Keep experimental. Independent quadrature verification, 15k to 30k scaling and native material sweeps before integration. No changes to the Windows assignment, Claude queue, holds or product branches.
+[cloud · 2026-12-21T22:17:51Z](orchestration/progress/cloud/G2D-0051-v001-003.json) — Claude independent review requested for the frozen G2D-0051 evidence. See the current cycle for scope.<br>
+Next — Verify the exact evidence revision, issue a separate review disposition and retain the integration hold.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/70192d4c196c2fefe194e7c378101eab000f526c/README.md)
 
-**[G2D-0052](orchestration/assignments/G2D-0052-v001.json) · P1 · cloud · submitted**<br>
+**[G2D-0052](orchestration/assignments/G2D-0052-v001.json) · P1 · cloud · review_requested · claude**<br>
 Check shared radial integration on larger asymmetric systems<br>
-[cloud · 2026-12-21T21:36:54Z](orchestration/progress/cloud/G2D-0052-v001-002.json) — Linux radial integration at 15k unknowns. All six repeated pairs faster. Closed impedance and two strips cut median wall 6.9% and 6.5%. Two material pairs diagnostic only. Four large controls matched stock within 3.56e-14. Sampled physical checks passed. Reduced dense audits passed 2888 columns per arm. Bistatic and layered convergence checks consistent. No RAM claim.<br>
-Next — Keep experimental. Require full-row audits on large layered bodies, repeated magnetic and dielectric timings, independent quadrature review and later Windows replication. Holds and other assignments unchanged.
+[cloud · 2026-12-21T22:17:51Z](orchestration/progress/cloud/G2D-0052-v001-003.json) — Claude independent review requested for the frozen G2D-0052 evidence. See the current cycle for scope.<br>
+Next — Verify the exact evidence revision, issue a separate review disposition and retain the integration hold.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9ba067122cd18a3858227f4a546b7530c8423b4a/README.md)
+
+**[G2D-0054](orchestration/assignments/G2D-0054-v001.json) · P1 · cloud · running**<br>
+Reduce common assembly work and audit material scaling<br>
+[cloud · 2026-12-21T22:17:52Z](orchestration/progress/cloud/G2D-0054-v001-001.json) — Investigating far interactions, polarization reuse and material scaling in independent Linux scratch.<br>
+Next — Compare numerical changes against full matrices and quantify the benefit across different formulations.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -316,7 +325,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T21:36:54Z · G2D-0052 · submitted
+- **cloud** · reported 2026-12-21T22:17:52Z · G2D-0054 · running
 - **windows** · reported 2026-12-21T20:54:39Z · G2D-0048 · review_requested
 - **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 

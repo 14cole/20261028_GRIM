@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0053",
+  "revision": 1,
+  "title": "Native Windows spawn and listener shutdown test",
+  "owner": "windows",
+  "reviewer": "cloud",
+  "priority": "P0",
+  "baseline": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+  "candidate": "3769283ac2234fd4497ab18578458f3d67334556",
+  "created": "2026-12-21T22:17:51Z",
+  "supersedes": null,
+  "objective": "Verify the shared progress counters and bounded shutdown on native Windows using the reviewed spawn test.",
+  "hypothesis": "Spawned processes should exit even when the parent waits for results before reading progress. The previous Windows pilot omitted the listener.",
+  "scope": "Released for this test only after the owner verifies the live pins, reads the source and acknowledges on the board. Use a fresh private PR 79 export with the reviewed frequency-progress.patch from 628b18ba32b607d3b5a12a696e147abfee880c05 SHA-256 34ddc380b97cbcdfbf73b00357a5bbbb3825c10053b7222fcbb078c78043d85c. Use only the existing native environment.",
+  "protected": "Hold PR 79, G2D-0006, 0024, B3, A3 and all deferred settings. No pilot replay, solver sweep, GUI launch, desktop changes, service, installation, new credential, PR edit or cleanup of other work. One desktop task at a time.",
+  "experiments": "Run the six tests in tools/GHOST/tests/test_frequency_progress.py once, then repeat only SpawnProgressTests.test_spawned_burst_without_polling_during_work in four more fresh native interpreters. Verify listener on and off, two results and the two 999 counters. Use the existing supervised child-tree guard with a 120 second outer deadline per interpreter. Stop at first timeout, drift, failure, skip, missing containment or orphan. Do not retry. Preserve evidence.",
+  "acceptance": "Every test must pass. Check actual process return and tree cleanup. No unexpected error, lost result, hang or early close. No physical accuracy or reliability claim from synthetic tests. Preserve all solver tolerances.",
+  "metrics": "Report interpreter and OS, pins, UTC, exit and cleanup times, result counts, per-run passes, skips, timeout and any surviving children. Separate observations from inferences.",
+  "dependencies": [
+    "G2D-0048"
+  ],
+  "completion": "Publish a sanitized pinned owner report. Mark blocked on failure. Submit success with request for cloud review. Do not release scheduling.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/frequency-progress.patch",
+  "review": "Cloud reconciles records against 0047 and 0048. Further rollout requires separate approval.",
+  "recommendation": "Exercise the previously untested Windows listener path before any campaign restart."
+}

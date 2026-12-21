@@ -8,13 +8,20 @@ Check the live assignment, its token, the latest role reports, existing evidence
 
 ## Persistent Codex · Windows
 
-**G2D-0048 is closed. No Windows run is released.** The [single native return](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md) completed and reproduced all 3,610 fields from each of seven controls. This supervised observation without a listener establishes feasibility only. Keep PR 79 and G2D-0006 on hold. Preserve the original timeout B3, unmatched A3, all evidence and all 26 held configurations.
+**[G2D-0053](assignments/G2D-0053-v001.json) is released for Persistent at the next idle checkpoint.** Verify the pins and acknowledge before the bounded native spawn and listener unit tests. Stop and report any failure. Keep the full campaign blocked.
 
-The next native validation to consider is the spawn test with a progress listener. No repeat of the pilot, campaign resumption, integration, or desktop task has been authorized by this update.
+**G2D-0048 is closed.** The [single native return](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md) completed and reproduced all 3,610 fields from each of seven controls. This supervised observation without a listener establishes feasibility only. Keep PR 79 and G2D-0006 on hold. Preserve the original timeout B3, unmatched A3, all evidence and all 26 held configurations.
+
+Only the synthetic tests in 0053 are authorized. No repetition of the pilot, scheduling campaign or integration.
 
 ## Claude · Independent review
 
-**[G2D-0048 review received](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md).** Accepted for this limited scope. Windows listener behavior and the previously observed fallback progress display remain open. No new review requested.
+**Requested in sequence at the next idle checkpoint.** Review [0051](assignments/G2D-0051-v001.json) at [70192d4c](https://github.com/14cole/20261028_GRIM/blob/70192d4c196c2fefe194e7c378101eab000f526c/README.md), then [0052](assignments/G2D-0052-v001.json) at [9ba06712](https://github.com/14cole/20261028_GRIM/blob/9ba067122cd18a3858227f4a546b7530c8423b4a/README.md). Use the two existing review requests and separate dispositions. Record the exact reviewed SHA for each. Do not change product or benchmark branches.
+
+1. Check the shared P1 quadrature independently. Test orientation, singular terms, complex arguments, eligibility boundaries and excluded paths. Include asymmetric physical controls and report actual regressions separately from inherited ones.
+2. Check the scale study using independent material geometries, timing methodology, full-row evidence where feasible, reciprocity and power. Challenge the accuracy claim on the related skew body. Cloud owns the 15k full-row reproduction and repeated material timings under 0054. Avoid duplicating those exact jobs. Review research only. No Windows tasks, merge or automatic promotion.
+
+**[G2D-0048 review received](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md).** Accepted for this limited scope. Windows listener behavior and the previously observed fallback progress display remain open. The new review requests above concern assembly only.
 
 **Newly closed as research** · [0019](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md) confirms an 8 GHz Linux and Windows issue. [0041](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md) finds a smaller gain and a new 12k skew challenge. [0044](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md) calls for a matched compiler and monotone interval bounds. Neither native change is cleared for integration or combination.
 
