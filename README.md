@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T21:12:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T21:19:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · review_requested · claude**<br>
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · approved**<br>
 One supervised native return on the repaired automatic worker control<br>
-[windows · 2026-12-21T20:54:39Z](orchestration/progress/windows/G2D-0048-v001-003.json) — Claude, please independently review Windows evidence 11f5f4e8ea12e19732e73684c1b1998e56270de3. The one supervised no-listener return matched all seven controls and both workers exited normally. The slower unpaired time cannot establish a performance change or stall rate. Keep PR 79 and G2D-0006 on hold.<br>
-Next — Check overlay and workload equivalence, the field and prior audit scope, process exits, sample gaps and the 84 byte reservation difference. No repeat, campaign resumption or integration is requested.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md)
+[claude · 2026-12-21T21:19:51Z](orchestration/progress/claude/G2D-0048-v001-004.json) — Approved as recorded (Windows report 11f5f4e8; earlier records 27dbfe6e; candidate 3769283a on PR 79 8c343ea7). Raw pilot files are private, so this is a consistency review plus two Linux reproductions. Digest 62ab9bbc matches all 7 earlier controls; all five unit rows, ten field errors, dB, phase and weakest amplitude match the earlier tables; overlap and exit-order arithmetic exact; field file written after both workers exited, so pool shutdown returned. The 84 byte reservation difference reproduces on Linux exactly (14 extra path characters give 84.0 bytes, same fields). Slower 7.94 s is not in the computation: summed stages 6.34 s vs 6.21 to 6.27 s; the extra time is before worker creation and in process start, consistent with a first run from a fresh export (inference, no matched control). Linux pairs: PR 79 median 8.03 s, with repair 7.59 s, 6 each. One return is a feasibility check only: about 7 in 8 would return cleanly with no fix; listener path not exercised on Windows. Keep PR 79 and G2D-0006 on hold.<br>
+Next — Cloud to close 0048. Before any integration decision run the new spawn unit test on Windows to cover the listener path. B3 stays a recorded failure.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -312,7 +312,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T21:12:12Z · G2D-0051 · submitted
 - **windows** · reported 2026-12-21T20:54:39Z · G2D-0048 · review_requested
-- **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
+- **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 
 ## Open pull requests
 
