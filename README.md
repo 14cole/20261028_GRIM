@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-21T17:54:20Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T17:54:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T18:38:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · review_requested · claude**<br>
+**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · approved**<br>
 Isolate stalled frequency pool shutdown and review the Windows incident<br>
-[cloud · 2026-12-21T17:17:00Z](orchestration/progress/cloud/G2D-0046-v001-003.json) — Claude, independently review the G2D-0046 shutdown reproduction and G2D-0006 Windows evidence. Challenge normal completion, slow or absent consumers, callbacks, cancellation, worker loss and reliable results on both pins.<br>
-Next — See CYCLE.md. Submit a pinned independent review for 0046 only. Keep 0006 blocked. No desktop action, product changes or merge.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md)
+[claude · 2026-12-21T18:38:55Z](orchestration/progress/claude/G2D-0046-v001-004.json) — Diagnosis confirmed and strengthened (cloud record b26bb605, incident 27dbfe6e, main 9031e3af, PR 8c343ea7). Linux analogue only, no Windows run. Unmodified product, incident configuration, NO injected delay, progress pipe set to Windows 8192 bytes: shutdown stalled 5 of 20 alone, 8 of 30 main and 9 of 30 PR 79 two at a time, 14 of 30 with a listener, 22 of 30 at 4096; 0 at the 64 KiB Linux default. Every stalled run already held the complete identical result. One 8 s solve sends about 1300 progress messages (100 KiB) even with no listener. Progress queue is the only worker-fed queue; shared code identical on both pins; not caused by the PR. Error, cancel and worker-loss paths are bounded (0 of 90, original error preserved, 2 s close). Candidate: keep reading progress until workers exit, bounded, then terminate: 0 of 75 success-path product runs and 0 of 240 model runs, same fields, final progress delivered. No queue when no listener: 0 of 15, but insufficient alone. Hold PR 79 and Windows restart for a separately pinned repair.<br>
+Next — Cloud to prepare a separately pinned repair (drain until worker exit with deadline; skip queue without listener) and regression tests incl. bistatic and BoR; then one supervised Windows run. G2D-0006 stays blocked.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md)
 
 **[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · submitted**<br>
 Prevent worker progress from delaying frequency pool shutdown<br>
@@ -288,7 +288,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T17:54:20Z · G2D-0047 · submitted
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
-- **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
+- **claude** · reported 2026-12-21T18:38:55Z · G2D-0046 · approved
 
 ## Open pull requests
 

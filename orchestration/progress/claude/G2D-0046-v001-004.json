@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0046",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "1ed660481caac25118ae1b3243c3289727b866269f71790905cfea630b605041",
+  "state": "approved",
+  "at": "2026-12-21T18:38:55Z",
+  "summary": "Diagnosis confirmed and strengthened (cloud record b26bb605, incident 27dbfe6e, main 9031e3af, PR 8c343ea7). Linux analogue only, no Windows run. Unmodified product, incident configuration, NO injected delay, progress pipe set to Windows 8192 bytes: shutdown stalled 5 of 20 alone, 8 of 30 main and 9 of 30 PR 79 two at a time, 14 of 30 with a listener, 22 of 30 at 4096; 0 at the 64 KiB Linux default. Every stalled run already held the complete identical result. One 8 s solve sends about 1300 progress messages (100 KiB) even with no listener. Progress queue is the only worker-fed queue; shared code identical on both pins; not caused by the PR. Error, cancel and worker-loss paths are bounded (0 of 90, original error preserved, 2 s close). Candidate: keep reading progress until workers exit, bounded, then terminate: 0 of 75 success-path product runs and 0 of 240 model runs, same fields, final progress delivered. No queue when no listener: 0 of 15, but insufficient alone. Hold PR 79 and Windows restart for a separately pinned repair.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md",
+  "next": "Cloud to prepare a separately pinned repair (drain until worker exit with deadline; skip queue without listener) and regression tests incl. bistatic and BoR; then one supervised Windows run. G2D-0006 stays blocked."
+}
