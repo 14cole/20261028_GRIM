@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T02:41:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T02:50:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T02:41:11Z](orchestration/progress/windows/G2D-0019-v001-005.json) — Four threads delivered 161/162 cells with all returned gates true. Completed sweep solver medians A to C 522.37 to 488.53 s (-6.48%, 3 pairs), B to C 511.99 to 491.87 s (-3.93%, 2). B8 round 1 stayed missing. C8 round 3 also failed before a fresh restart succeeded. Its 91.45 s loss made that sweep 59.88 s slower than A in process time. Peak field delta 1.7143e-11.<br>
-Next — Continue serial one-thread checks, independent dense and all-row audits. Preserve first-attempt denominators. Capture private memory at the unmodified spool decision.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/c2187d4f98d984637398f47eedca12d18ac4fcfb/orchestration/evidence/records/windows/G2D-0019-v001-rejection.md)
+[windows · 2026-12-21T02:50:40Z](orchestration/progress/windows/G2D-0019-v001-006.json) — C8 controlled Windows admission replay measured 8713850880 bytes private growth and 8313057280 committed private bytes wholly within the owned dense operand. No shared request or retained workers. Original live commit refusal at width 256 was short by 2260538983 bytes. This informs G2D-0030 without testing any policy change. All 81 one-thread controls returned, fields identical.<br>
+Next — Continue matched measurements and independent reference audits. Keep all failed jobs and the original admission guards.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -203,7 +203,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T02:34:46Z · G2D-0031 · submitted
-- **windows** · reported 2026-12-21T02:41:11Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:43:21Z · G2D-0027 · approved
 
 ## Open pull requests
