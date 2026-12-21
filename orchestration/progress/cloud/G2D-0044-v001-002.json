@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0044",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "4bcb22bdbf00b46cc694f96eb3b2c82bf477aa5d607dacb7b4c97471d78a0704",
+  "state": "running",
+  "at": "2026-12-21T07:27:51Z",
+  "summary": "Initial AVX-512 draft rejected by the partial-table fallback test. Corrected Linux build passed all 188 tests, 1,920 direct integration cases and eight identical cylinder refinement records.",
+  "evidence": "-",
+  "next": "Finish matched full-solver timings and real kernel output replays. Keep the failed build separate."
+}

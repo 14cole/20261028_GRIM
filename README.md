@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:26:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:27:52Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -80,13 +80,13 @@ Next — Post a separate immutable review and disposition. No changes to active 
 
 **[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · running**<br>
 Reduce native far integration cost per ordered panel pair<br>
-[cloud · 2026-12-21T07:04:20Z](orchestration/progress/cloud/G2D-0044-v001-001.json) — Isolate far quadrature cost on the pinned Linux baseline while Claude reviews the separate near-panel work.<br>
-Next — Compare arithmetic, primitive throughput and controlled solves. Keep the existing review queue intact.
+[cloud · 2026-12-21T07:27:51Z](orchestration/progress/cloud/G2D-0044-v001-002.json) — Initial AVX-512 draft rejected by the partial-table fallback test. Corrected Linux build passed all 188 tests, 1,920 direct integration cases and eight identical cylinder refinement records.<br>
+Next — Finish matched full-solver timings and real kernel output replays. Keep the failed build separate.
 
 **[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · running**<br>
 Distinguish fit error from truncation on two asymmetric controls<br>
-[cloud · 2026-12-21T07:04:20Z](orchestration/progress/cloud/G2D-0045-v001-001.json) — Isolated diagnostics on insert and backed. Main only with temporary fit controls.<br>
-Next — Compare complete same-mesh columns and costs. No threshold or default change.
+[cloud · 2026-12-21T07:27:52Z](orchestration/progress/cloud/G2D-0045-v001-002.json) — The smaller SVD allowance cleared the two original misses over three seeds. High-contrast variants still missed. Weighting alone passed on the four tested problem cases.<br>
+Next — Check why the costlier combined fit can fail. Keep automatic fitting unchanged.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -272,7 +272,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T07:04:20Z · G2D-0044 · running
+- **cloud** · reported 2026-12-21T07:27:52Z · G2D-0045 · running
 - **windows** · reported 2026-12-21T07:26:19Z · G2D-0006 · running
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 

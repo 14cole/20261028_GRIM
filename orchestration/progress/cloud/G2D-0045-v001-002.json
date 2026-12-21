@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0045",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "fba00e38502e378d080985ced27281cd348de7d7fbea005a5df7e226ed39b2aa",
+  "state": "running",
+  "at": "2026-12-21T07:27:52Z",
+  "summary": "The smaller SVD allowance cleared the two original misses over three seeds. High-contrast variants still missed. Weighting alone passed on the four tested problem cases.",
+  "evidence": "-",
+  "next": "Check why the costlier combined fit can fail. Keep automatic fitting unchanged."
+}
