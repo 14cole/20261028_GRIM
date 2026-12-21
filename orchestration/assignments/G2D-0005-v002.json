@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0005",
+  "revision": 2,
+  "title": "Reconcile the published Windows scheduler inventory after enrollment",
+  "owner": "cloud",
+  "reviewer": "none",
+  "priority": "P2",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+  "created": "2026-12-21T00:46:02Z",
+  "supersedes": "5dfc76bef2cdd7fbb409ea146d0960288d12edcce1b45ffbe974a2a01e8f5ca0",
+  "objective": "Check the native inventory against the live main and PR 79 revisions and the independent review. Record the coverage gap once.",
+  "hypothesis": "A pinned comparison of current evidence to the requested workloads will prevent duplicate long sweeps.",
+  "scope": "Lead reconciliation of repository data only. No desktop activity, synthetic Windows events or claims about unpublished local work.",
+  "protected": "Preserve active tasks, PRs, evidence, product branches, release gates and forecasts. No credentials, new services, private data or remote commands.",
+  "experiments": "Compare the pinned Windows record, independent review, published native inventory, board events and current PR and base. Distinguish separate single-frequency calls from an automatic sweep.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve 1e-12 physical and equilibrated and 1e-10 channel-peak field audit. Mark non-solve checks N/A.",
+  "metrics": "Record platform, UTC, revisions, exact counts, comparison failures, timing and memory when measured. Separate observed and inferred activity.",
+  "dependencies": [
+    "G2D-0002"
+  ],
+  "completion": "Record whether there is a comparable native scheduler pair and name the next native comparison. No benchmark execution.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/6e4823d1dabcd823bbdf6caec1048374d4af951e/orchestration/evidence/records/windows/G2D-0005-v001-coverage.md",
+  "review": "Lead verifies coordination outcome only. A technical rollout requires independent review and owner approval.",
+  "recommendation": "Pending. Record the final recommendation in the submission and lead closure."
+}

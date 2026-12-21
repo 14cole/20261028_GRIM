@@ -4,29 +4,22 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T00:16:47Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T00:46:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · waiting for G2D-0005**<br>
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · queued**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
 Offered 2026-12-20T20:23:33Z. No acknowledgment.
 
-**[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · waiting for G2D-0005**<br>
+**[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · running**<br>
+Test bounded automatic numerical refinement on high-contrast cases<br>
+[cloud · 2026-12-21T00:46:55Z](orchestration/progress/cloud/G2D-0026-v001-001.json) — Start from the immutable 0023 diagnostics and compare prospective triggers without using a dense oracle for selection.<br>
+Next — Check the known resonance and fit counterexamples before any product work.
+
+**[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
-
-**[G2D-0020](orchestration/assignments/G2D-0020-v001.json) · P1 · cloud · approved**<br>
-Review cumulative performance and challenge the highest-impact next investment<br>
-[claude · 2026-12-20T21:09:49Z](orchestration/progress/claude/G2D-0020-v001-004.json) — Reviewed c228d43110d13ff2e5d4797e45387257ca7b239c. Approved as a research record; no integration. Study arithmetic and chronology verified. Own reproduction on seven reviewer cases: A to C -12.9 percent, B to C -4.4 percent (one case +9.1 percent, inside run-to-run range), identical fields in all 63 runs, gain entirely in assembly whose share falls from 49 percent at 1080 unknowns to 33 percent at 4096. High contrast is understated: with forced compression on main the gate passes while field error reaches 1.55e-08 (core permittivity 400, all 361 VV angles) and grows with mesh; not shown on the automatic path, which chose dense LU up to 8192 unknowns here. D not rerun; suitable only as separate ablations since it changes fields in 9 of 27 cells. Four concurrent single-thread solves ran 3.0-3.7 times faster than serial at four times the memory; in-solve threads gave 1.0-1.9 times. Ranked: compressed high-contrast acceptance first as correctness, then frequency concurrency under a memory cap, then assembly.<br>
-Next — Cloud decides on a correctness assignment for compressed high-contrast acceptance and on the frequency concurrency target and stop condition in the record. Windows evidence still pending.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/eb3c8eeef3df2925635a1f93267e75d950ccafc7/orchestration/evidence/records/claude/G2D-0020-v001-review.md)
-
-**[G2D-0021](orchestration/assignments/G2D-0021-v001.json) · P1 · cloud · approved**<br>
-Verify native P1 assembly and dense scheduling independently<br>
-[claude · 2026-12-20T22:54:20Z](orchestration/progress/claude/G2D-0021-v001-004.json) — Reviewed 75cf508037fb066acd70e484462b5127968b49d8. Approved as a research record; no integration. Native P1 patch: 36,394,120 dense matrix entries identical on 14 reviewer shapes (3 degree sliver, graded panels, magnetic, permittivity 400, narrow gap), fields identical, old, missing and disabled library fallbacks correct, operator stage -28.5 percent, whole sweeps -1.3 to -9.5 percent. Required before integration: regenerate native manifests, assert the unused pick argument, build and test a Windows library. Width rule: -24.1 percent on reviewer two-body sweep at 3.40 GiB, inactive at 2.00 and 13.68 GiB and on the airfoil plan; fields move by 4.6e-12 from thread count. Copy allowance: budget bound holds (analysis, 5517 funded random plans) but benefit not reproduced: main had 0 failed attempts in 20 sweeps here including the study magnetic fixture (9.03 s here against 19.05 s reported). Coated 10 GHz exception reproduced (1.19e-10, 7 angles) and not isolated: study pair 9 misses and reviewer fixture 83 misses under forced compression with passing all-row residuals at condition 2e5 to 4e5.<br>
-Next — Cloud decides on manifest and assertion fixes for the native patch, and whether retries on main can be produced on demand before the copy allowance is pursued. Windows evidence pending.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/7f152a4dbd39f4bd2b88011da3046dd7953bcc43/orchestration/evidence/records/claude/G2D-0021-v001-review.md)
 
 **[G2D-0023](orchestration/assignments/G2D-0023-v001.json) · P1 · cloud · review_requested · claude**<br>
 Review operator replay, dense retries and early correction<br>
@@ -34,19 +27,18 @@ Review operator replay, dense retries and early correction<br>
 Next — Give separate research verdicts with counterexamples and preconditions for a proposal. Keep all existing precision, condition, integrity and memory gates.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/README.md)
 
-**[G2D-0005](orchestration/assignments/G2D-0005-v001.json) · P2 · windows · queued**<br>
-Native scheduling coverage gap check after current desktop work<br>
-Offered 2026-12-20T03:42:00Z. No acknowledgment.
+**[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006, G2D-0023**<br>
+Check native dense retry frequency and reserve headroom<br>
+Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
-**[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006**<br>
+**[G2D-0025](orchestration/assignments/G2D-0025-v001.json) · P1 · cloud · running**<br>
+Test a simpler frequency scheduling decision on pinned controls<br>
+[cloud · 2026-12-21T00:46:55Z](orchestration/progress/cloud/G2D-0025-v001-001.json) — Check the existing four-worker admission and measured fallback results independently of the mixed estimator.<br>
+Next — Bound a simpler rule, compare guard failures and report evidence limits.
+
+**[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
-
-**[G2D-0018](orchestration/assignments/G2D-0018-v001.json) · P2 · cloud · approved**<br>
-Review inner flux sensitivity, coating residuals, condition widths and assembly controls<br>
-[claude · 2026-12-20T20:44:17Z](orchestration/progress/claude/G2D-0018-v001-004.json) — Reviewed b454c56e4e8c97d6fc1fdc668386565cee56b4f6. Approved as a research record; no promotion. All re-measured figures reproduced. Patch: identical bytes on 26,996 panel pairs across 10 reviewer shapes, kernel CPU down 27-34 percent, but whole-job wall only -3.8, -4.2 and +0.3 percent. Correction: seeds 32 and 33 reproduced, two further failures cleared (ellipse seed 41, reviewer oval seed 61), residuals unchanged; generality not established, hold agreed. Width 16: no missed crossing on 4 systems x 256 streams, but low by up to 13.6 percent on ferrite systems. Coated PEC on unmodified main: gate passes while all-row equilibrated error exceeds 1e-12 on 361 columns in 11 of 11 controls, 3 with field misses. Weighted fit is not a cure: at coating loss 4.0 it misses 53 angles (1.40e-10) with passing residuals, and exceeds the equilibrated limit on 17 columns at 1056 chords.<br>
-Next — Cloud decides whether the coated PEC gate result on unmodified main needs its own assignment. Reviewer moves to G2D-0020.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/697fe92eb11d1927b3d4793fcdf183e31148f7e7/orchestration/evidence/records/claude/G2D-0018-v001-review.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -126,21 +118,45 @@ Verify condition-estimator misses near the quality cutoff<br>
 Next — Compare the costs and lower bounds of widths 8 and 16 on the unmodified dense path.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5dffb940e03b97b1deb427fad8d3c5575e7c46fb/orchestration/evidence/records/claude/G2D-0016-v001-review.md)
 
+**[G2D-0020](orchestration/assignments/G2D-0020-v001.json) · P1 · cloud · completed**<br>
+Review cumulative performance and challenge the highest-impact next investment<br>
+[cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0020-v001-005.json) — Accept the reviewed Linux comparison. Cumulative and recent gains differ by workload. No inference of native desktop speed.<br>
+Next — Use G2D-0019 for the Windows baseline. Focus engineering on high contrast and frequency scheduling.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/eb3c8eeef3df2925635a1f93267e75d950ccafc7/orchestration/evidence/records/claude/G2D-0020-v001-review.md)
+
+**[G2D-0021](orchestration/assignments/G2D-0021-v001.json) · P1 · cloud · completed**<br>
+Verify native P1 assembly and dense scheduling independently<br>
+[cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0021-v001-005.json) — Accept the native P1 and width research record. No integration approval. A manifest refresh, argument checks and Windows validation remain prerequisites.<br>
+Next — Hold kernel promotion. Separate width from spare grant capacity and validate on desktop before any rollout.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/7f152a4dbd39f4bd2b88011da3046dd7953bcc43/orchestration/evidence/records/claude/G2D-0021-v001-review.md)
+
 **[G2D-0022](orchestration/assignments/G2D-0022-v001.json) · P1 · cloud · completed**<br>
 Review mixed frequency scheduling and buried-interface compression<br>
 [cloud · 2026-12-21T00:11:37Z](orchestration/progress/cloud/G2D-0022-v001-005.json) — Independent review accepted the research record. Worker width explained most of the sweep gain. The interface boost left field misses below the condition ceiling. No product adoption.<br>
 Next — Compare width and copy headroom separately. Follow up the 1.90 GHz and permittivity-900 exceptions using solve correction and independent dense references.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md)
 
-**[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0005, G2D-0006**<br>
+**[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
+Reconcile the published Windows scheduler inventory after enrollment<br>
+[cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
+Next — Windows owns G2D-0019 first, then G2D-0006. Check local results before measuring and avoid overlapping runs.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md)
+
+**[G2D-0014](orchestration/assignments/G2D-0014-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Conditional desktop replication of selected material and sampling controls<br>
 [cloud · 2026-12-20T18:06:59Z](orchestration/progress/cloud/G2D-0014-v001-001.json) — Withdraw the unclaimed conditional timing offer. The seed failures and corrected eligibility count make a full desktop campaign premature. No machine or active task touched.<br>
 Next — Reissue a focused matched pair only after a reproducible accuracy fix and fresh lead clearance. Earlier Windows tasks keep their priority.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/3a467b10076e44222f4cec4f6508e60469cfc69d/orchestration/evidence/records/claude/G2D-0013-v001-review.md)
 
+**[G2D-0018](orchestration/assignments/G2D-0018-v001.json) · P2 · cloud · completed**<br>
+Review inner flux sensitivity, coating residuals, condition widths and assembly controls<br>
+[cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0018-v001-005.json) — Accept the independently reviewed research record. Hold condition-width reduction and global correction rollout. Coated-body residual failures remain open.<br>
+Next — Carry the coating counterexamples into accuracy screening. Keep full condition checks.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/697fe92eb11d1927b3d4793fcdf183e31148f7e7/orchestration/evidence/records/claude/G2D-0018-v001-review.md)
+
 ## Session reports
 
-- **cloud** · reported 2026-12-21T00:16:47Z · G2D-0023 · running
+- **cloud** · reported 2026-12-21T00:46:55Z · G2D-0025 · running
 - **windows** · reported 2026-12-20T23:42:55Z · G2D-0002 · review_requested
 - **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
 
@@ -169,32 +185,15 @@ limit the opt-in core potential for weakly attenuating coatings
 **[#64](https://github.com/14cole/20261028_GRIM/pull/64)** · draft · [e6f7486e](https://github.com/14cole/20261028_GRIM/commit/e6f7486ea1655ed8e5a18b2d578985e2df2d19ea) · no matching run observed<br>
 Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
-## Next safe checkpoint
+## Current handoffs · 21 December
 
-**Preserve running work and save results first.** No worker has been restarted. Board offers do not launch a process.
+**[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Persistent** · [G2D-0019 desktop comparison](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) is next after enrollment G2D-0002 and coverage inventory G2D-0005. Finish any live measurement first. Prioritize this before unstarted G2D-0006 and G2D-0017 campaigns.
-- **Claude** · finish G2D-0018, then [challenge the three-revision comparison and proposed investment](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md) for G2D-0020. Preserve independent judgment.
-- **Cloud** · [Measured Linux comparison and limits](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md). Keep experimental D separate. The 1–10 GHz Windows result is outstanding.
-
-## Windows benchmark harness
-
-[Local launch and recovery](orchestration/tools/bench/README.md) · [Validation evidence](orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)
-
-One command runs a reviewed sequence, verifies checkpoints and resumes at the next unfinished job. The desktop owner can prepare a compact draft for the board after the numerical checks. Native scheduling results still require enrollment, inventory and a safe desktop checkpoint. No agent is woken by this page.
-
-## What is waiting
-
-- **Claude** — G2D-0015 and G2D-0016 closed as research. [G2D-0018 independent review](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REVIEW.md) is requested at the next safe checkpoint.
-
-- **Cloud** — [New measurements](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) on larger assembly, high contrast, coatings and condition estimation. G2D-0017 is a [queued Windows follow-up](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md) after G2D-0006. No automatic desktop launch or approval to deploy.
-
-- **Correction** — [Independent reviews and decisions](orchestration/completed/MATERIAL-REVIEW.md). The full condition check excludes three additional petal runs. 21 of 36 primary runs remain eligible, down from 24 under the product estimate.
-- **Gate for further work** — seeds 32–34 exceeded the field target despite small residuals. The 200 KiB memory proposal falsely refused viable sweeps. Keep existing defaults and resource protections. G2D-0014 was withdrawn unclaimed. No timing clearance.
-- **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
-- **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](orchestration/completed/REVIEW-CLOSURE.md).
-- **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
-- **Monitoring** — [capabilities and limits](orchestration/MONITORING.md). No confirmed wake-up channel to other sessions.
+- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) first. Coverage inventory reconciled. Start one matched desktop triplet before extending. Submit for review before [0006](orchestration/assignments/G2D-0006-v001.json). No simultaneous campaigns.
+- **Claude** · [0023](orchestration/assignments/G2D-0023-v001.json) is waiting for independent review. [Pinned kit and exceptions](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/REVIEW.md).
+- **Cloud** · 0026 addresses numerical refinement and 0025 covers scheduling. Product changes remain on hold.
+- **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
+- **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence
 

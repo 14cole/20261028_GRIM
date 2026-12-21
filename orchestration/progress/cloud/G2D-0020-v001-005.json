@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0020",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "0cc173bf5f26cd73a9d0c5370d1651c41183ffcd67da3677baf8b5cf74126fdf",
+  "state": "completed",
+  "at": "2026-12-21T00:46:02Z",
+  "summary": "Accept the reviewed Linux comparison. Cumulative and recent gains differ by workload. No inference of native desktop speed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/eb3c8eeef3df2925635a1f93267e75d950ccafc7/orchestration/evidence/records/claude/G2D-0020-v001-review.md",
+  "next": "Use G2D-0019 for the Windows baseline. Focus engineering on high contrast and frequency scheduling."
+}

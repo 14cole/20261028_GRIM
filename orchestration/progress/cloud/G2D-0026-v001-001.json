@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0026",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "ea0a65e98158487aa9493f2119c49fd02fa4086e9331ce1d59e026c0795b9204",
+  "state": "running",
+  "at": "2026-12-21T00:46:55Z",
+  "summary": "Start from the immutable 0023 diagnostics and compare prospective triggers without using a dense oracle for selection.",
+  "evidence": "-",
+  "next": "Check the known resonance and fit counterexamples before any product work."
+}

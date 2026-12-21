@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0005",
+  "revision": 2,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "c37dac8b9e7ace84bba8ed2a4a1a08ddea9399dc92f8ea67316cc6e035badbba",
+  "state": "submitted",
+  "at": "2026-12-21T00:46:02Z",
+  "summary": "Both pins match. The native study lists zero matched PR 79 pairs. Its 720 airfoil solves were single-frequency H-matrix calls. Hosted data do not establish native results. Reuse prior QR evidence and measure remaining gaps only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/99ae7194142a6db946a64c9a86a91b4f72d25407/orchestration/evidence/records/claude/G2D-0002-v001-review.md",
+  "next": "Start with the A/B/C desktop baseline, then the short scheduler controls."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0025",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "befdb1786fef9253af0480a6c12d7986f752caf38d01ebdebfda917222eecbca",
+  "state": "running",
+  "at": "2026-12-21T00:46:55Z",
+  "summary": "Check the existing four-worker admission and measured fallback results independently of the mixed estimator.",
+  "evidence": "-",
+  "next": "Bound a simpler rule, compare guard failures and report evidence limits."
+}

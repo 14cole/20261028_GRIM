@@ -1,29 +1,12 @@
-## Next safe checkpoint
+## Current handoffs · 21 December
 
-**Preserve running work and save results first.** No worker has been restarted. Board offers do not launch a process.
+**[Read the cycle brief](../orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Persistent** · [G2D-0019 desktop comparison](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/WINDOWS.md) is next after enrollment G2D-0002 and coverage inventory G2D-0005. Finish any live measurement first. Prioritize this before unstarted G2D-0006 and G2D-0017 campaigns.
-- **Claude** · finish G2D-0018, then [challenge the three-revision comparison and proposed investment](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/REVIEW.md) for G2D-0020. Preserve independent judgment.
-- **Cloud** · [Measured Linux comparison and limits](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md). Keep experimental D separate. The 1–10 GHz Windows result is outstanding.
-
-## Windows benchmark harness
-
-[Local launch and recovery](../orchestration/tools/bench/README.md) · [Validation evidence](../orchestration/evidence/records/cloud/G2D-0009-v001-validation.md)
-
-One command runs a reviewed sequence, verifies checkpoints and resumes at the next unfinished job. The desktop owner can prepare a compact draft for the board after the numerical checks. Native scheduling results still require enrollment, inventory and a safe desktop checkpoint. No agent is woken by this page.
-
-## What is waiting
-
-- **Claude** — G2D-0015 and G2D-0016 closed as research. [G2D-0018 independent review](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/REVIEW.md) is requested at the next safe checkpoint.
-
-- **Cloud** — [New measurements](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/README.md) on larger assembly, high contrast, coatings and condition estimation. G2D-0017 is a [queued Windows follow-up](https://github.com/14cole/20261028_GRIM/blob/b454c56e4e8c97d6fc1fdc668386565cee56b4f6/WINDOWS.md) after G2D-0006. No automatic desktop launch or approval to deploy.
-
-- **Correction** — [Independent reviews and decisions](../orchestration/completed/MATERIAL-REVIEW.md). The full condition check excludes three additional petal runs. 21 of 36 primary runs remain eligible, down from 24 under the product estimate.
-- **Gate for further work** — seeds 32–34 exceeded the field target despite small residuals. The 200 KiB memory proposal falsely refused viable sweeps. Keep existing defaults and resource protections. G2D-0014 was withdrawn unclaimed. No timing clearance.
-- **Desktop** — the last pinned [native QR evidence](https://github.com/14cole/20261028_GRIM/commit/8124e8c999a16dcb70fcfab50e171e84a5d6abce) was published 2026-12-18 00:49 UTC. Leave ongoing work alone. Hosted CI is separate.
-- **Blocked** — Native #79 validation is assigned to Persistent as G2D-0006. G2D-0002 enrollment and G2D-0005 inventory come first. Claude checks the board when active. [Independent review status](../orchestration/completed/REVIEW-CLOSURE.md).
-- **Owner decisions** — no automatic merges. #74–76 and #77 have favorable reviews. #77 would change a default. Review scope, retest integration and obtain explicit owner approval first. #64 is a historical guide. Refresh its cutoff separately.
-- **Monitoring** — [capabilities and limits](../orchestration/MONITORING.md). No confirmed wake-up channel to other sessions.
+- **Windows** · [0019](../orchestration/assignments/G2D-0019-v001.json) first. Coverage inventory reconciled. Start one matched desktop triplet before extending. Submit for review before [0006](../orchestration/assignments/G2D-0006-v001.json). No simultaneous campaigns.
+- **Claude** · [0023](../orchestration/assignments/G2D-0023-v001.json) is waiting for independent review. [Pinned kit and exceptions](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/REVIEW.md).
+- **Cloud** · 0026 addresses numerical refinement and 0025 covers scheduling. Product changes remain on hold.
+- **Windows tools** · [Resumable local harness](../orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
+- **Review history** · [Native coverage](../orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](../orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](../orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence
 

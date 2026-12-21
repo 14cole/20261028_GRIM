@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0026",
+  "revision": 1,
+  "title": "Test bounded automatic numerical refinement on high-contrast cases",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P0",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "28d992dca921b9c410da1d1e752b0ca97413f6f5",
+  "created": "2026-12-21T00:46:02Z",
+  "supersedes": null,
+  "objective": "Find a rule to distinguish retained solve error from operator approximation error without a dense oracle in selection.",
+  "hypothesis": "A second check on the retained system can target corrections but cannot guarantee a small far-field error when the matrix is inaccurate.",
+  "scope": "Separate research overlay only. No public settings, new solver mode, changed thresholds or product modifications. Preserve independent review inputs.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Start with the two 1.90 GHz seeds, nearby controls and the permittivity-900 exception. Test on other shapes, compare physical and equilibrated errors, every complex field, conditioning, added work and misses. Keep failed cases visible.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Wall and peak medians and ranges, backend, stage fractions, condition and residuals, VV and HH, dB and phase scope. Account for overhead, memory and failure cases.",
+  "dependencies": [
+    "G2D-0022"
+  ],
+  "completion": "Publish the rule or a negative result with paired costs. Hold a policy that depends on dense truth or hides a known failure.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/README.md",
+  "review": "Claude checks the evidence and independently challenges the measured benefit and numerical limits. No implementation approval.",
+  "recommendation": "Pending. Research only. No merge or change in defaults."
+}
