@@ -1,0 +1,563 @@
+{
+ "spool_rows": 64,
+ "matrix_bytes": 8313062976,
+ "workspace": 1234161664,
+ "trace1": {
+  "old": -1182833992.6999998,
+  "new": -1182833992.6999998,
+  "old_width": 0,
+  "new_width": 0,
+  "binding": "live_commit_headroom",
+  "limits": {
+   "stable_reservation": 12.0,
+   "explicit_ram_budget": 12.0,
+   "live_physical_ram": 17.758999999798835,
+   "live_commit_headroom": 6.857400000374764
+  },
+  "credited_commit": 0.125,
+  "credited_resident": 7.958999999798834,
+  "numeric": 0.0,
+  "reserve": 1.6599000000394881,
+  "resident": 8545911177,
+  "true_commit_headroom": 7228859456.3,
+  "reported_available": -1182799053,
+  "reported_limit": 6.8574,
+  "implied_reserve_gib": 1.6599000000000004
+ },
+ "trace2": {
+  "8534/main/256413696": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8534/main/657201600": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8534/bounded/256413696": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8534/bounded/657201600": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8534/growth_only/256413696": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8534/growth_only/657201600": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.481225374992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.4812253750000002
+  },
+  "8717/main/256413696": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8717/main/657201600": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8717/bounded/256413696": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8717/bounded/657201600": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8717/growth_only/256413696": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8717/growth_only/657201600": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.659936312492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.6599363125000002
+  },
+  "8779/main/256413696": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "8779/main/657201600": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "8779/bounded/256413696": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "8779/bounded/657201600": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "8779/growth_only/256413696": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "8779/growth_only/657201600": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.720483187492937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.7204831875000002
+  },
+  "9000/main/256413696": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  },
+  "9000/main/657201600": {
+   "old": -1026377091.8999996,
+   "new": -1026377091.8999996,
+   "old_width": 0,
+   "new_width": 0,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  },
+  "9000/bounded/256413696": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  },
+  "9000/bounded/657201600": {
+   "old": -1026377091.8999996,
+   "new": 4366213119.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  },
+  "9000/growth_only/256413696": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  },
+  "9000/growth_only/657201600": {
+   "old": -1026377091.8999996,
+   "new": 7687473788.1,
+   "old_width": 0,
+   "new_width": 256,
+   "binding": "live_commit_headroom",
+   "limits": {
+    "stable_reservation": 12.0,
+    "explicit_ram_budget": 12.0,
+    "live_physical_ram": 16.100194155761717,
+    "live_commit_headroom": 6.9777590000070635
+   },
+   "credited_commit": 0.125,
+   "credited_resident": 7.933647155761719,
+   "numeric": 0.0,
+   "reserve": 1.936303499992937,
+   "resident": 8518688768,
+   "true_commit_headroom": 7358093948.1,
+   "implied_reserve_gib": 1.9363035000000002
+  }
+ },
+ "trace2_reported": {
+  "available": -1026377318.4,
+  "needed": 1234161664,
+  "limits": [
+   12,
+   16.100194,
+   6.977759
+  ],
+  "resident": 7.933647,
+  "credit": 0.125
+ },
+ "challenge": {
+  "cases": 20000,
+  "raised": 0,
+  "wider": 77,
+  "full": 52,
+  "violations": [],
+  "excluded_changed": 0,
+  "growth_only_over": 1204,
+  "violation_count": 0,
+  "raised_headroom": 186
+ },
+ "narrowing": {
+  "256": {
+   "available": 1234161664,
+   "admitted_exact": 256,
+   "admitted_one_byte_less": 255
+  },
+  "255": {
+   "available": 1229785216,
+   "admitted_exact": 255,
+   "admitted_one_byte_less": 254
+  },
+  "194": {
+   "available": 962821888,
+   "admitted_exact": 194,
+   "admitted_one_byte_less": 193
+  },
+  "2": {
+   "available": 122543872,
+   "admitted_exact": 2,
+   "admitted_one_byte_less": 1
+  },
+  "1": {
+   "available": 118167424,
+   "admitted_exact": 1,
+   "admitted_one_byte_less": 0
+  },
+  "0": {
+   "available": 113790976,
+   "admitted_exact": 0,
+   "admitted_one_byte_less": 0
+  }
+ }
+}
