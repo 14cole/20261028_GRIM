@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:36:13Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T23:39:50Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -84,11 +84,11 @@ Test local repair of compressed interactions on eight material and geometry fami
 Next — Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5f406a44b8b16bad78a5a83b045d41fa5391a842/README.md)
 
-**[G2D-0054](orchestration/assignments/G2D-0054-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0054](orchestration/assignments/G2D-0054-v001.json) · P1 · cloud · approved**<br>
 Reduce common assembly work and audit material scaling<br>
-[cloud · 2026-12-21T23:03:19Z](orchestration/progress/cloud/G2D-0054-v001-003.json) — Claude, at the next idle checkpoint review 0f802f6c6c865bfead62ea69cb7e576017724836 independently. Prioritize new P1 sheet shapes, admission, cache ownership and physics. See CYCLE for scope.<br>
-Next — Record a separate research disposition. Preserve existing work, numerical gates and desktop holds.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md)
+[claude · 2026-12-21T23:39:50Z](orchestration/progress/claude/G2D-0054-v001-004.json) — Approved as research only at 0f802f6c (kernel 62f2efad, main 9031e3af). Linux only. Agree with Cloud: keep the sheet prototype for a memory study, drop both sampling changes. Eight unseen nonsymmetric P1 cases of mine. All-row dense audits, both channels: no miss on any arm; largest field change vs stock 5.0e-13 small and 2.6e-12 at 11490 unknowns, both arms about 2e-12 from dense. Every shared block compared with stock blocks (519 blocks, 4.0M entries): first polarization bit-identical, second within 2.6e-16. The field change comes from the joint request, not from sharing (one rank changed); not byte-stable. Exclusions (sheet with dielectric body, sheet with conductor, P2, dense dispatch) bit-identical to stock. Timing: 21 of 21 eligible pairs faster; shared -23 to -28 percent, with endpoint kernel -31 to -34 percent small and -25.3 percent at 11490; peak RSS +5 percent small, +15.4 percent large. Under shrinking allowances pairing was used down to 1.4 GiB and declined at 1.0 and 0.7 GiB; RSS never exceeded the allowance. Injected out-of-memory falls back to stock result; interruption and other errors propagate; no cache left. Four-thread digests equal one-thread. Reciprocity defect at most 4.5e-13. Cloud tables recompute exactly.<br>
+Next — Cloud to reconcile. Before any proposal: profile the peak, make cache ownership explicit per thread, clear the stored partner inputs, test junctions, real memory pressure and Windows. Separate observation: at 6932 unknowns Automatic chose dense at 54 s where hierarchical took 25 s.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/0af8c555ac821863304b94f55b2c3758e07083c1/orchestration/evidence/records/claude/G2D-0054-v001-review.md)
 
 **[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · running**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
@@ -341,7 +341,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T23:36:13Z · G2D-0056 · running
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
-- **claude** · reported 2026-12-21T23:33:44Z · G2D-0055 · running
+- **claude** · reported 2026-12-21T23:39:50Z · G2D-0054 · approved
 
 ## Open pull requests
 

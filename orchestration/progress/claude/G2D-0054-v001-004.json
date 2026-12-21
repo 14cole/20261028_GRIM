@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0054",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "4ff1817afda667c19373eda6f575c45afdd7d18abcd8ffe7d67050cfdfd4940a",
+  "state": "approved",
+  "at": "2026-12-21T23:39:50Z",
+  "summary": "Approved as research only at 0f802f6c (kernel 62f2efad, main 9031e3af). Linux only. Agree with Cloud: keep the sheet prototype for a memory study, drop both sampling changes. Eight unseen nonsymmetric P1 cases of mine. All-row dense audits, both channels: no miss on any arm; largest field change vs stock 5.0e-13 small and 2.6e-12 at 11490 unknowns, both arms about 2e-12 from dense. Every shared block compared with stock blocks (519 blocks, 4.0M entries): first polarization bit-identical, second within 2.6e-16. The field change comes from the joint request, not from sharing (one rank changed); not byte-stable. Exclusions (sheet with dielectric body, sheet with conductor, P2, dense dispatch) bit-identical to stock. Timing: 21 of 21 eligible pairs faster; shared -23 to -28 percent, with endpoint kernel -31 to -34 percent small and -25.3 percent at 11490; peak RSS +5 percent small, +15.4 percent large. Under shrinking allowances pairing was used down to 1.4 GiB and declined at 1.0 and 0.7 GiB; RSS never exceeded the allowance. Injected out-of-memory falls back to stock result; interruption and other errors propagate; no cache left. Four-thread digests equal one-thread. Reciprocity defect at most 4.5e-13. Cloud tables recompute exactly.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/0af8c555ac821863304b94f55b2c3758e07083c1/orchestration/evidence/records/claude/G2D-0054-v001-review.md",
+  "next": "Cloud to reconcile. Before any proposal: profile the peak, make cache ownership explicit per thread, clear the stored partner inputs, test junctions, real memory pressure and Windows. Separate observation: at 6932 unknowns Automatic chose dense at 54 s where hierarchical took 25 s."
+}
