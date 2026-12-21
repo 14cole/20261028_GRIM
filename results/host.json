@@ -1,0 +1,15 @@
+{
+  "python": "3.13.5",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "arch": "x86_64",
+  "kernel": "6.18.64",
+  "gcc": "14.2.0",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "sha256": {
+    "libghost_far.so": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+    "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+    "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3",
+    "libmoments.so": "953313b6beefee9a24312f03355cf7d026b1ab1f1ff19020dafcf9357aed2c6c"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "base": {
+    "passed": 188,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    }
+  },
+  "adj": {
+    "passed": 188,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 261,
+      "initial": 10689,
+      "stock_initial": 10689
+    }
+  },
+  "lean": {
+    "passed": 188,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 261,
+      "initial": 8207,
+      "stock_initial": 10689
+    }
+  },
+  "together": {
+    "passed": 188,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "events": {
+      "chunks": 3,
+      "shared": 1587,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    }
+  },
+  "unit": {
+    "passed": 3,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    }
+  }
+}

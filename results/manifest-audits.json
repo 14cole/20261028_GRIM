@@ -1,0 +1,2440 @@
+[
+  {
+    "key": "notch",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 26,
+      "initial": 1334,
+      "stock_initial": 1334
+    },
+    "rhs": [
+      "cbfa20b41d6d3ea8ef4b63a1e2d487f88d726c8b3985ae99291d309cbe58183f",
+      "b986615c2f806877c36d982ecf92d0e994c57dc4623cf79115388748332cb9d8",
+      "2af80562c235f1b6de671da5386fb2e7959c328c71fe78e3c27f69acdc3fba07",
+      "67189df869e6c73c912a1bbc83493ca083417da3f2c41521e5b4136010ec2fcd"
+    ],
+    "solution": [
+      "7376eb2185dccb51f6bfea27e422225bb94e4a04501ef5f6bb5b4aad0b443646",
+      "e56d7c0cb850506d48ef6c2041837f81bd5c8d81dabfecdfed2ed05b871e89fb",
+      "ff7172ba1a43cce5ef8aa51518996b7ce19549f94ba57d3f7270e605cf8ec837",
+      "b01faad2dd533f57b1f4561cdedfa1e8a615e26d1c1f410bd04e79a7c01278d8"
+    ]
+  },
+  {
+    "key": "notch",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "cbfa20b41d6d3ea8ef4b63a1e2d487f88d726c8b3985ae99291d309cbe58183f",
+      "b986615c2f806877c36d982ecf92d0e994c57dc4623cf79115388748332cb9d8",
+      "2af80562c235f1b6de671da5386fb2e7959c328c71fe78e3c27f69acdc3fba07",
+      "67189df869e6c73c912a1bbc83493ca083417da3f2c41521e5b4136010ec2fcd"
+    ],
+    "solution": [
+      "adb6047970e6e26526ef6c09ab8dd7d4cb0d315fceea808cf28253820a29bb7d",
+      "4ac733c4e18f9aee8ac37d67cda4f4e5870e0e4652497d2741ae1ee9f24d0122",
+      "50d738ad227f51d6a910e6e43234c0d6a146ddf5b025256eef705b27ba8d6d08",
+      "b433444d129c4ec686397ebc4ebb537784ebe1d72b6d173bb87d7ec9204278bf"
+    ]
+  },
+  {
+    "key": "notch",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 26,
+      "initial": 1064,
+      "stock_initial": 1334
+    },
+    "rhs": [
+      "cbfa20b41d6d3ea8ef4b63a1e2d487f88d726c8b3985ae99291d309cbe58183f",
+      "b986615c2f806877c36d982ecf92d0e994c57dc4623cf79115388748332cb9d8",
+      "2af80562c235f1b6de671da5386fb2e7959c328c71fe78e3c27f69acdc3fba07",
+      "67189df869e6c73c912a1bbc83493ca083417da3f2c41521e5b4136010ec2fcd"
+    ],
+    "solution": [
+      "56c331f6852b2196ccb629d3a4d65392a4d055188b849df8616f1182991f091a",
+      "79c701d962b60b7b618de1c46c3b4cdcd8f337a80662d887ec4fb54855fbe102",
+      "a6d24e094fe6a301a239f3cc6099eab1d86ed140e6d5b6124db374100a4da2a9",
+      "a7ef4df594c92f205e2ca619bc11f051e24c516f2ba9b9da47ad9aa7471a1976"
+    ]
+  },
+  {
+    "key": "fin",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 27,
+      "initial": 1494,
+      "stock_initial": 1494
+    },
+    "rhs": [
+      "9bb8de4bc9094083ed1bf35cba66fed50201a9bd86e241303cf9d81b8be0f8fb",
+      "3ccccd669478ad2e1f4c6b0e9edd2b0e9ee646313f726e99c2e4e665306b0125",
+      "44368441afba0573a118f8307e987dc612c8843d34ec9e37179bb1cbae34e206",
+      "7ea1cb5370bc0d920e6a1d4b13166789053b0fe77e2658027eca382273b66d34"
+    ],
+    "solution": [
+      "21d3658e0868e968d8a5af8435ae5c720dd91c5644ab16d012e77ccaff0d7873",
+      "fb4231ddc3b3c3fc2ba3cb10b11d0bd99b29ef84506414dd0f52552a56f1eef5",
+      "0f8b8466c681304d908f7183e6a536011eb55e44ef61c08c89754b621c1c648f",
+      "b2d4734ae6b4572871fdaa6c38b879915847dd94c84191e2967b6b33de2107ac"
+    ]
+  },
+  {
+    "key": "fin",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "9bb8de4bc9094083ed1bf35cba66fed50201a9bd86e241303cf9d81b8be0f8fb",
+      "3ccccd669478ad2e1f4c6b0e9edd2b0e9ee646313f726e99c2e4e665306b0125",
+      "44368441afba0573a118f8307e987dc612c8843d34ec9e37179bb1cbae34e206",
+      "7ea1cb5370bc0d920e6a1d4b13166789053b0fe77e2658027eca382273b66d34"
+    ],
+    "solution": [
+      "8abba6e78bf74024d66a659e0250298c946ea7465c4c08d054669c2fbbf581a7",
+      "5f0e2c6c9491a19b2a986a83c5ca3692ccaa4face3446a9e1988bda6f946bc37",
+      "e19df0282cafe6d0088af7e514ab92feb64437316b1e6b2116645b1e879096ea",
+      "df6df0d2213dd3d6c247d3e4e599428fadedd05de18376abd0c33635494df6f9"
+    ]
+  },
+  {
+    "key": "fin",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 27,
+      "initial": 1197,
+      "stock_initial": 1494
+    },
+    "rhs": [
+      "9bb8de4bc9094083ed1bf35cba66fed50201a9bd86e241303cf9d81b8be0f8fb",
+      "3ccccd669478ad2e1f4c6b0e9edd2b0e9ee646313f726e99c2e4e665306b0125",
+      "44368441afba0573a118f8307e987dc612c8843d34ec9e37179bb1cbae34e206",
+      "7ea1cb5370bc0d920e6a1d4b13166789053b0fe77e2658027eca382273b66d34"
+    ],
+    "solution": [
+      "5188cca8f5b80fb2e15e566c0e1fccecaf1926a0b8595e33fe78109d1e056f7d",
+      "aa2137482fe385ceedce17ec27b17e93b86946dcd59847db238edf451c13924a",
+      "698d21b2fa1823769e181c60a53cfb8e6927a7a99ef93a2658f50e308fde778e",
+      "a152d22a79c1aaa7f12735fd2e38d2ad014cb41f903403b0831f9b1220924cd5"
+    ]
+  },
+  {
+    "key": "shield",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 24,
+      "initial": 1056,
+      "stock_initial": 1056
+    },
+    "rhs": [
+      "87e47b47ea0623279464108641833b5150cdc893ecc9be588962b1a946414096",
+      "78a4ae397e984dc9dcbba650c453cc8c2d20aabac4917a54f76fb251c296f3d0",
+      "e5a848e67caaaec808c9e6ad4cc1b1667e226dc854ccedb6b0c593cf8c4f481c",
+      "83493e467771fe7e51e3999155dbcd18993bb67d40c99698f560c022d4c84829"
+    ],
+    "solution": [
+      "238701f98cf1aa867c46dbf353f4b10e51f831c0ad586e8b0af7d97e347668a0",
+      "9dcbc828a0a07a902219435d62f2127766ce7a8ac6951f706aad7316a4fa5609",
+      "b7e23a1233bfdf595529c2508d0b290d77952a4e55a5885e5f4dc4b80f9c92d0",
+      "f96f83b21489bbbb33bba41a40bc6619b1124624cef3a693cfceb21a6d725646"
+    ]
+  },
+  {
+    "key": "shield",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "87e47b47ea0623279464108641833b5150cdc893ecc9be588962b1a946414096",
+      "78a4ae397e984dc9dcbba650c453cc8c2d20aabac4917a54f76fb251c296f3d0",
+      "e5a848e67caaaec808c9e6ad4cc1b1667e226dc854ccedb6b0c593cf8c4f481c",
+      "83493e467771fe7e51e3999155dbcd18993bb67d40c99698f560c022d4c84829"
+    ],
+    "solution": [
+      "dc8978408d74fa97ff4ad1af686d222749789e7dfcbfb55c639f2723ada591e8",
+      "73975bf9dd59582a106181ba1deb6c9de7b2cdb7bd9a25eefbb3e0821e98adb5",
+      "5bc301f309334c88717f302083b41c139190da11920a9ff61cffe52daf6f5932",
+      "51249f390340cc82f542d9e652aef1751923092f08f7534a80f3674510df3b91"
+    ]
+  },
+  {
+    "key": "shield",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 24,
+      "initial": 824,
+      "stock_initial": 1056
+    },
+    "rhs": [
+      "87e47b47ea0623279464108641833b5150cdc893ecc9be588962b1a946414096",
+      "78a4ae397e984dc9dcbba650c453cc8c2d20aabac4917a54f76fb251c296f3d0",
+      "e5a848e67caaaec808c9e6ad4cc1b1667e226dc854ccedb6b0c593cf8c4f481c",
+      "83493e467771fe7e51e3999155dbcd18993bb67d40c99698f560c022d4c84829"
+    ],
+    "solution": [
+      "ecdbac4c00eed02e1e84ea578291bbae5b5c069690102fc3ba96080592e6386e",
+      "80d95357d9d8917b4516875b57e73b3392b2414dd3e36654e8393978a2150e82",
+      "87252cb784e1ad19f4508999f2f6eb7dafb01bb8994323eb6147275b28681ea2",
+      "d07de96bbc78e1fae8de449cfd1bce3150f912a7fdc1fc08335d4c5199c2d47b"
+    ]
+  },
+  {
+    "key": "lip",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 26,
+      "initial": 1374,
+      "stock_initial": 1374
+    },
+    "rhs": [
+      "fc6d0eaeff275bc04dc47d9717d6c4a0053c149c71b5a32a15a3663033fcfd17",
+      "95ebcc980309d5d9d31662d796e85a2ad978e28f0f6d3b8115768235f884fa5c",
+      "b4d369a7c97d61bc1b56d84d7a9b473e6b9c5c941b692624698c7966a145d187",
+      "bc8a3f47f8fabc2b1fc07b1ef5a3097990de376c857063a04a71d292350d65be"
+    ],
+    "solution": [
+      "0d67237a3800545fa7587ffcaae96396989e2740e14b3968fcfb615cd40b983d",
+      "6caa76e369090f8f97236aa0a52f114c82a00c9aa0c7fc4dd5c560a96bd97637",
+      "90f90bbd596aca2b23e399a4a0a8093a7af34df8033d626637e01f1936ccae61",
+      "de133d52f9cbb046f0bedcb7579981477ee8636aba0336ebb67fbc0488a77a61"
+    ]
+  },
+  {
+    "key": "lip",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "fc6d0eaeff275bc04dc47d9717d6c4a0053c149c71b5a32a15a3663033fcfd17",
+      "95ebcc980309d5d9d31662d796e85a2ad978e28f0f6d3b8115768235f884fa5c",
+      "b4d369a7c97d61bc1b56d84d7a9b473e6b9c5c941b692624698c7966a145d187",
+      "bc8a3f47f8fabc2b1fc07b1ef5a3097990de376c857063a04a71d292350d65be"
+    ],
+    "solution": [
+      "d6aefd4078664206d065a888f832377b7686208dfc1050224d76795374a6a8b3",
+      "beeb1fc2f52f1f18019df576a035b27f0b02dce69c3bc811bc146a59ba52114a",
+      "4abf9e0a05a58ee5a915afcb81f550ed6993d8cf4b83b42153360e1c9460cbb6",
+      "44b831eff4ea67c51c65e5ca4e525900ef951b4bf09fac8dd400b3c8cf7dedb2"
+    ]
+  },
+  {
+    "key": "lip",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 26,
+      "initial": 1096,
+      "stock_initial": 1374
+    },
+    "rhs": [
+      "fc6d0eaeff275bc04dc47d9717d6c4a0053c149c71b5a32a15a3663033fcfd17",
+      "95ebcc980309d5d9d31662d796e85a2ad978e28f0f6d3b8115768235f884fa5c",
+      "b4d369a7c97d61bc1b56d84d7a9b473e6b9c5c941b692624698c7966a145d187",
+      "bc8a3f47f8fabc2b1fc07b1ef5a3097990de376c857063a04a71d292350d65be"
+    ],
+    "solution": [
+      "05890cfdc0a09facafac2a6f809b8dac05f3164716327657896453fd00e4ecc1",
+      "adff8f83c0eb241648c7936496c01f6c279398ed2b6e920bc589874610014233",
+      "de0075f3f20c3ba77a0d552c57556cbc3fdf11daec6fa786947294c118b13cdd",
+      "074c7d0f737ffd70f12489a7ee7a4a5e7def8199cfa71a45f68001d669b97d81"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 56,
+      "initial": 2328,
+      "stock_initial": 2328
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "f2e2e6fc44e3d57c98455224ae434d6beaed30831640f0c5eda2aa05767afe83",
+      "bc4f35e7581ce2514934fa3a72252e4a30ab0cd8fe5d6b37ccfefad957f22f7d",
+      "cef0d29d4240fc588c92b2ed9a76378a12eee1c746647873dc2507181b2ccb5a",
+      "350f2385f72c912b5e36779aae67e3acc6eebad91af941021033e2a1160a73c5"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "fe676b9d852f9e7488c5350f22a9def3a75159e909fe189d67fd090a3ba950ab",
+      "1cedc0882ea0c00782dfe2bca3b20f027b83ce95575f1f9b3d91f3aba6499f01",
+      "77d463645a0197015bc27ff40ff8e8885e51089577485dc1ec1cccf71a5bc282",
+      "1ca0c7fea537b012f2086f9fb11463813c3a0c016313456c234d89989a5dd053"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "combo",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "5ce0227af24098e040f54b4a46fbd6f3d55edf1202af63076a8f28bcca12aef1",
+      "6b1e093d190e849b6b9c15e3ef2f16f1a0cbbefb5716eb8302912f5a28bb5b94",
+      "f653897d62ae6cc63663dc8df97cbda8fd5146402290bdcaf4c169e2ef2301b4",
+      "fe749720e7044b20299bfebf8f0bd287599deb9317d5e7ca05e75058345f96e9"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "dual",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 105,
+      "shared": 914548,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "7126e20fe37624efe31b8aeaf03570e30b300d633b5734e2b7583783a560c9ac",
+      "aa80358661ff0ce6dabbe87e731620d0471bedec451852f5f33ea4ea4952e6b5",
+      "021b4a020db487bac75ad5d62a0f34d7313f2d7c81d90d5d4e3573caee744178",
+      "df0ac92b9099419f2a2daa51c10710d67c98c65625865636a65a933844fce8e0"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "fuse",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "fe676b9d852f9e7488c5350f22a9def3a75159e909fe189d67fd090a3ba950ab",
+      "1cedc0882ea0c00782dfe2bca3b20f027b83ce95575f1f9b3d91f3aba6499f01",
+      "77d463645a0197015bc27ff40ff8e8885e51089577485dc1ec1cccf71a5bc282",
+      "1ca0c7fea537b012f2086f9fb11463813c3a0c016313456c234d89989a5dd053"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "joint",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "7126e20fe37624efe31b8aeaf03570e30b300d633b5734e2b7583783a560c9ac",
+      "aa80358661ff0ce6dabbe87e731620d0471bedec451852f5f33ea4ea4952e6b5",
+      "d25c40635b9847b7ccbc0ac404e4d7157694c27f1efb5d2ba603b86c9e77b082",
+      "fbb818361f8c421c07ccb6d315591c6555b3cb248e5cc0d5848ad2822a0ba906"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 56,
+      "initial": 1808,
+      "stock_initial": 2328
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "c7ec6aa99606d4abe975ff85da61ee336d18de7fca9e2c4082b176390743c173",
+      "f4654d64730ca6c495ca74309749b89a61792c4c7db59c686be28db7f3786692",
+      "c5760b94c279277e11d0a89d335e6ec6ca2dc5c71aec3fb452d9e537622e88f4",
+      "b4bccb0458e921379104afd32fb9a412d980c19442c73b4de32bbcb3bedb629a"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "radial",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "5ce0227af24098e040f54b4a46fbd6f3d55edf1202af63076a8f28bcca12aef1",
+      "6b1e093d190e849b6b9c15e3ef2f16f1a0cbbefb5716eb8302912f5a28bb5b94",
+      "f653897d62ae6cc63663dc8df97cbda8fd5146402290bdcaf4c169e2ef2301b4",
+      "fe749720e7044b20299bfebf8f0bd287599deb9317d5e7ca05e75058345f96e9"
+    ]
+  },
+  {
+    "key": "ramp",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 105,
+      "shared": 914548,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "67d5d0e447d333bf2ecb6d8bbc1d9b9889972aad2ba316df68b022ebf7998fcd",
+      "264a101ba3e7cc167d0a3b656ad8d7d2e67af30e3cfcadd23f4de1763959105a",
+      "a145279d8c1da7cf3d648985e48d12ce277d0a2f65cfb00d4baf09c42d27c4c9",
+      "6a6b51c87c82197be939caa1801a7b6f6835c08512a848c7d3a44d463990f81a"
+    ],
+    "solution": [
+      "d40e89896153acda83c5ae0258f6be782f60f4734cd90ac9dfc7610759831c23",
+      "c2e8236b8bbbbd4d4ef4a08c0da16ba6463d901360e959a728e81fa86299c1cb",
+      "191197d993f383040fcd108d5ae478ea65eaf2e02f0dd5fb7e7e63a5cdb7e5f0",
+      "5b30a5f743e63b1bfc53e528b326e563cd4d7be80e9760546acae52012b434bb"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 46,
+      "initial": 1992,
+      "stock_initial": 1992
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "195c26829919df7c621d3819f201694299de2dffa0bb0a3e7859ce6af846095a",
+      "a325758e5546dfdf19db30f9bc0e7079f7517ba4786dc5306d0c7f451fa1b08a",
+      "edca47de7df0acde70a724777c5543a9c0cc137f9822edcba80b74f7f9726a04",
+      "4b0fe22b5d6ec2825cea195895856b7964c8e727b89bc27dd8f056915359c6f4"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "06f2be2fecfd90ca937edd5bfede432228ef146221321c584fa171dfc0b49903",
+      "3494f9ac36835a86612bf49c49f5593f2d8ac7a0ed824651a8011baaf086b1e1",
+      "254a7e2532fe0fe991fdbed24a71a8e65c7ada4ed21907dc35d9c44c3ad97894",
+      "8e12962d9111f98e0dad9f6fb7a8438ac8d1f704eea71fe862bb22a16f1bb62c"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "combo",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "672aabc7345e88668acc3b24c96a86611023057e5c37ef779c84ea370c2f0a35",
+      "fe3f94a1b92f718f893facfc1b0516fd1c1df8a762a938235516c0aa6d067c9f",
+      "e21b899a1ca8e389864f99a8b8118de2a9ee3b3b279478b6c24a2df42164d7f7",
+      "c8d0ad254424527eca940f847e04152605f4610ca57da358e7e2d2ec4a33eaf4"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "dual",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 117,
+      "shared": 1112449,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "c54c52a56ecbbc8de0fa898ee3713796dcf961f61f8419559251151a211cfeab",
+      "ceab388638be0c05a4a0e6b53987f262741ca034e04cbaa77a072dad1861715d",
+      "acf6e4a262d4532c2cd7fece7216da4726d7a85d4f895ae7586c712cbef35820",
+      "c13d469b6e33a0d976b372adaf32b83d482a2f4d63db0ace36654d7b8d200023"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "fuse",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "06f2be2fecfd90ca937edd5bfede432228ef146221321c584fa171dfc0b49903",
+      "3494f9ac36835a86612bf49c49f5593f2d8ac7a0ed824651a8011baaf086b1e1",
+      "254a7e2532fe0fe991fdbed24a71a8e65c7ada4ed21907dc35d9c44c3ad97894",
+      "8e12962d9111f98e0dad9f6fb7a8438ac8d1f704eea71fe862bb22a16f1bb62c"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "joint",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "c54c52a56ecbbc8de0fa898ee3713796dcf961f61f8419559251151a211cfeab",
+      "ceab388638be0c05a4a0e6b53987f262741ca034e04cbaa77a072dad1861715d",
+      "5a4ab6e8bed75a3bf61c0304fe185483d21becf9c9240a4027cf137d2c7dd08f",
+      "cae8cfb08570f867e3560ba81ce1dc94e257f301077826f900e82be05fb9a0c3"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 46,
+      "initial": 1550,
+      "stock_initial": 1992
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "de22232482015c2e8c858abf7800ce0836a9a9de0944859bc1241caf88d8eb13",
+      "0fc3c3464991e4eabb170990436bf2d8baa56d9c6e13a8fbe5efa81f012a7e91",
+      "49e4bdbe0d8715c01d91994bf83a91dae517a7eab541a43421d625a8cc9bb848",
+      "e463a51fd8bd3901a55b8c144f709731fd69d7502dc161bc8f51c17ec5d31576"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "radial",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "672aabc7345e88668acc3b24c96a86611023057e5c37ef779c84ea370c2f0a35",
+      "fe3f94a1b92f718f893facfc1b0516fd1c1df8a762a938235516c0aa6d067c9f",
+      "e21b899a1ca8e389864f99a8b8118de2a9ee3b3b279478b6c24a2df42164d7f7",
+      "c8d0ad254424527eca940f847e04152605f4610ca57da358e7e2d2ec4a33eaf4"
+    ]
+  },
+  {
+    "key": "strips",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 117,
+      "shared": 1112449,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "99ff394a4c6af9709600e18add96f3a9c8e16dd58767539009efcd156788770d",
+      "ba44887de2813ce7a75daf468f7d6bda39015edba55c9f9f08ab1e63a02f9821",
+      "8696ce7ae2ff7323f4ecfb3af5609a3025c80eea012df21abaf20a4ed487a03b",
+      "b582dfa3bce635dbe1f798c8a29881fab683b87e6eceb33b7c084ca3ae20678b"
+    ],
+    "solution": [
+      "e6142f941cc1a6438fbc85fc431d8f9d6991dc4c6a4b49e3bffea434d5553222",
+      "e141a8eade0d1426a417b6e9050d83f9918d9bc8b66bf2828ed6ba72cc722a02",
+      "cebf7a337dc9c0fcb4d74a8f57c358606c43744bf4211c9f768cabd560102d9e",
+      "89275a8e161e85f2194beb9f8415a33020582d4325dfee986807bbdf68505eb1"
+    ]
+  },
+  {
+    "key": "prism",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 448,
+      "stock_initial": 448
+    },
+    "rhs": [
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5",
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5"
+    ],
+    "solution": [
+      "5c3f14853d07d87645d32a81a2a6525ee2fc7574825ee121cb041bd6c03399a8",
+      "60d15fd826e3e645b75408e74142c28ee8b16d541955fe801804d67cb6aeab8e",
+      "fb3c678fcaf48cc356dd657c534ed01989a09a86202f1e62e6d1ac45c63cf09b",
+      "f15bd548b4e5c7a51ab71a60b8c84f854b555a382b35461e4d8f75e8be2a37da"
+    ]
+  },
+  {
+    "key": "prism",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5",
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5"
+    ],
+    "solution": [
+      "119cb48d93a41b5c707d8140eaec140fdcaa8434dd08a45980521c7bf96e44f0",
+      "0dd7f92b12ffd627880d33d43ddb5044f79149f8b380dc71a74d1927f9919d53",
+      "f9e7a5a08d693d6da647c1ed04861c008db42d107278893ebb60861498ecbffc",
+      "cc4eeba92e5160088660570bffd679066428b817a31a0c18ab2708eeba5d1df5"
+    ]
+  },
+  {
+    "key": "prism",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 360,
+      "stock_initial": 448
+    },
+    "rhs": [
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5",
+      "67eac30a972aea5e823d38e195c41f7bc635badb679702176e17b5c028a1d938",
+      "90798c8b1a0b118f3d7dde7392c28275146cf6b1972d69103f8560283aa021d5"
+    ],
+    "solution": [
+      "049e50569274090ac64986c17c4b3ae1168ca4ec39826dd78989e96a0840d09d",
+      "e4ffcdbe17548c881e94c34d4624e33483b50ff327a77053ba7ff3592693921c",
+      "1a9bea812bca78f70015946d600141fff181306bd405c7a0bb34408a6d64323b",
+      "495ace327f0250d079701b65e7249530872d096112f41df3c2968bd026947480"
+    ]
+  },
+  {
+    "key": "magnet",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 630,
+      "stock_initial": 630
+    },
+    "rhs": [
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78",
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78"
+    ],
+    "solution": [
+      "6b1ae4233cf63bf363f57beebf325f8325ebb7e71717b83ab6c5a8cf48e28c50",
+      "a803adf24123bc6df9a3354cd415aee2638057355c95505e1c587bf52683c437",
+      "9c05616f7a0bc32a087b07eef5c3de50c3422d607714c7341d3664173de5bb4b",
+      "b329a98aa5906096b0d77c03ce91d362113aed5cf8841608765af1d16ea48f31"
+    ]
+  },
+  {
+    "key": "magnet",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78",
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78"
+    ],
+    "solution": [
+      "8853e259e626d8b4352f52afa9a5768ed3be408310f430dfad61b904b27c0f1d",
+      "8691a06ce59b10317cdd801aa699df8608d41bdb3b1d6863c1e1bab7a70c6a25",
+      "cff06935279c4db07fe7f41fbffbe724d3632328715e482437fd8b51c1ef1c6d",
+      "b003cb492e153a3ab14d09decb0d8be850e46ddba649db1f58d08693bba15889"
+    ]
+  },
+  {
+    "key": "magnet",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 512,
+      "stock_initial": 630
+    },
+    "rhs": [
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78",
+      "d4980e8eb02d06bab995f428037e6b9e0754c01717100f0e198cbf927d043802",
+      "e36fa38c3ea530e9477f9ada76dc9b4d4815be263aa9305297d9027efeee1d78"
+    ],
+    "solution": [
+      "b641ccd5cdc188b95041ca77fe2c87ab24a1e4b8757293bf658610313c98616c",
+      "45af6c763d9751159a2f3b85015499bc5903a7d11f30ade8af02d89a6ec4fd9a",
+      "b9cf02a01e4e4fe1de1833e0cf5f281a312b21fa26f1276abc90c796dbd5d00c",
+      "2e7dd1b70592e5d07f2f71ae71e4acd807d42234f62532adad66afc67fd3f996"
+    ]
+  },
+  {
+    "key": "foil",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 616,
+      "stock_initial": 616
+    },
+    "rhs": [
+      "0926e298cbdeeaebd8bd7e9e9992a908a19f855857108067a2a4fef568812231",
+      "3616eed6aad0c9fbe9b09a13b89d2ce2388557c5fa3b37bf07d33817730afec0",
+      "ba9d3bb9001c713983635e054e0af470919e087cef6c35c2e61890737b31adca",
+      "656b445f5e83c805008620a06f0be4acac4d89703d0de96fcdca387c5688862d"
+    ],
+    "solution": [
+      "69e170b2704f6a7a8453ba06218620bee4bf811a2f4288abf1a2c4028eb6ba6d",
+      "3f7e2941dc1a6a1a03f7ed08b1472a84c3e0716f562c4d1f80f09fc6e6878d49",
+      "314dd4850a9035a75f46c23b2ade1897f2271408154f87557d927653d7796d62",
+      "c89609046be83700964ff42d8062b674181636f03c047d8cc828e56de8ede72a"
+    ]
+  },
+  {
+    "key": "foil",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "0926e298cbdeeaebd8bd7e9e9992a908a19f855857108067a2a4fef568812231",
+      "3616eed6aad0c9fbe9b09a13b89d2ce2388557c5fa3b37bf07d33817730afec0",
+      "ba9d3bb9001c713983635e054e0af470919e087cef6c35c2e61890737b31adca",
+      "656b445f5e83c805008620a06f0be4acac4d89703d0de96fcdca387c5688862d"
+    ],
+    "solution": [
+      "229400f420eca4617fdb50258f8f91585dfc57fbc1b68ac2571e27e123677550",
+      "441e72af6e461c50a44c4ecbecf5b8e3b2cc6bef4ee412692cb1dc4b387f61ea",
+      "26038f480a29410bbf64deaaff4864fe636ca672a1c5020bd07685a94340653a",
+      "d528619b01b07e692476da4ba3cebddf1a4226ab9c9e7c241a909ada92e11387"
+    ]
+  },
+  {
+    "key": "foil",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 496,
+      "stock_initial": 614
+    },
+    "rhs": [
+      "0926e298cbdeeaebd8bd7e9e9992a908a19f855857108067a2a4fef568812231",
+      "3616eed6aad0c9fbe9b09a13b89d2ce2388557c5fa3b37bf07d33817730afec0",
+      "ba9d3bb9001c713983635e054e0af470919e087cef6c35c2e61890737b31adca",
+      "656b445f5e83c805008620a06f0be4acac4d89703d0de96fcdca387c5688862d"
+    ],
+    "solution": [
+      "2e0876d89e4d00e7a09702ded8d3df2978103d31454e10dc1fbe882eae39d80e",
+      "5360e8e56f85b9965ad3f5b458045380859d34cc32d5c9fb36dcc73917113000",
+      "d40df51b2c0891a3ceb9c26acfdccbad77a29086dfe0b0baa2339c6cd19343c8",
+      "fdaf703ae33c6411fb4805146e98f0788089082b0229b00545eed370780f371a"
+    ]
+  },
+  {
+    "key": "backed",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 15,
+      "initial": 1019,
+      "stock_initial": 1019
+    },
+    "rhs": [
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2",
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2"
+    ],
+    "solution": [
+      "e68afecbadf7faf38eeda9d7db0c9134ae84df12cc27b63480aadfa87c54e3e6",
+      "8da68dfa79c4d69a6dd994c3d5015faa92370b6f1b715c42859b99856de30324",
+      "80d205558c9197edb0f25aefa6128244f4b6c1cd8da1c8fbf78a4ebdf7759815",
+      "69350bbca847c535e90221209fb1bcff71f07a0aacf573b7ea608acdb911ec56"
+    ]
+  },
+  {
+    "key": "backed",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2",
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2"
+    ],
+    "solution": [
+      "aec13e689546d709825f94f5b9fc936df4c9e33c938ea5c187c91dcb9998873e",
+      "6f520525da3ec7fc4d176a7b210c42df30f10df41f6c5b7f957c1dd155e87f24",
+      "4d7a2ab94a8c02e7bab185358e1c51a1813e13e19f4168f65dc06914dfb9fdf8",
+      "3921a41eb517697c9bee05fa52c539667747aae6169ab08bcc1ed8d737e68eeb"
+    ]
+  },
+  {
+    "key": "backed",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 15,
+      "initial": 834,
+      "stock_initial": 1019
+    },
+    "rhs": [
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2",
+      "6814caf720231effd6ce6dc55b693d4ea6cf2e5f543c5165fae8a7f33efc96b6",
+      "91c51bf3cdb84a843061e35e1b46194d1274b9762864c836873f0ed715e8d7c2"
+    ],
+    "solution": [
+      "bcac2d8799d70fdae9351a57d025fa311b931c442730326d56487494404c64be",
+      "0474edef90e423e45166fc37a17bb365f7e6a1be8fbd4dd0676963596b9bec6d",
+      "28f6d38ecdfed8860d1143602a70385096844b6e8c0a3670a06e0547c04702aa",
+      "8da255f3e1752aa78f5c092c6ddb376dd0b20fe90ef0c06587741685a36eb728"
+    ]
+  },
+  {
+    "key": "offset",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 7,
+      "initial": 392,
+      "stock_initial": 392
+    },
+    "rhs": [
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62",
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62"
+    ],
+    "solution": [
+      "7580909e3e58f5c16591eb3b6b04a5646343196acfaa73337b3c8d4ed3d4274b",
+      "71014c01a75f077e27a085272337371894ef92759c26e1e540bc3afc283f3fd9",
+      "0b6486b36d2f8a12514281b5b84dcf10849152db8c5b178f37a6f3a62b793ee1",
+      "d20761507c99b2851e281df970ae3add13d726d637c0be2358624920956928e9"
+    ]
+  },
+  {
+    "key": "offset",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62",
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62"
+    ],
+    "solution": [
+      "88f054b7c8a10fd9dc9a05438c6fef672c038ebbff14ab7e4f9d3627871bc60d",
+      "c4ee7d00d3b3f3c908835d5d6ed98e2e973de7adf427021141d46a07630f9eb7",
+      "8ce6bcfde37323cd35dca666a2e1881883c8fe68b20d6c716f0c32949bef8f30",
+      "599857f53e0968740add8a82eb2226c9e604eac590b57ab962d02a74c52eab78"
+    ]
+  },
+  {
+    "key": "offset",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 7,
+      "initial": 315,
+      "stock_initial": 392
+    },
+    "rhs": [
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62",
+      "d555df26b3dfff609d70937c6ca2e0afcf4e85d91ee0414ca482c9182f14ed6e",
+      "6b00fbae464015695bdf53e8d40bef62f0866f888a1af0832c535845b5cd2c62"
+    ],
+    "solution": [
+      "2a26fb60ad4b141cacffed1eb88af2d05ba04f2f6cfd422bdc6254bc91a56620",
+      "995a19d9584b7beeb89d1d7f9f4f8429968e1ae86e6c526fa31d3aa6cda08625",
+      "c7b20c5f0b0e55a835f3ba58d59a1eeda420e448883be1680906fcdd96a594b0",
+      "6caf8741f20f84da1fbf8a45a026c14782f224eac44e79a4a1d8e674351f8316"
+    ]
+  },
+  {
+    "key": "insert",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 619,
+      "stock_initial": 619
+    },
+    "rhs": [
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93",
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93"
+    ],
+    "solution": [
+      "a01021d9b27acb72fb3ec5d82346be9bbc7ffe00306ccc8c327b4bab755797c4",
+      "00e608f6f9fe744f2c06612355a21495bede4d7ef1ffb00cd3a567fc13bec0cc",
+      "afb0d55094467a1264db4f8d86d42662c384ec44b2cfea0b1419eee0434502f4",
+      "6ed3facdfd5f7bc8f97df6eb0f301d5dcb5370e74ef974bab0e977ddc5fdd19c"
+    ]
+  },
+  {
+    "key": "insert",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93",
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93"
+    ],
+    "solution": [
+      "52f83b2b7faa8c43eb3ebcb27181d142ceeddcca9e70651fd97b5cd21282e839",
+      "9be1a84874730455234f06b1785e99721a1aa9ae1e1cbaa906b8e6fddac10d4d",
+      "2181f4a666844a08bd05916747c1109e6c1173bb3f5b35e860c90e089a737bb2",
+      "99860ac77d7c0d2dcce0a4f86455b1b1e4058a6cca8d12a81b9cd7b8d6dc6fe3"
+    ]
+  },
+  {
+    "key": "insert",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 510,
+      "stock_initial": 619
+    },
+    "rhs": [
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93",
+      "fb83d05a38a295b52cf440c0f45b876bf7faf7be3b8f15e1e8b3a1894e049410",
+      "0498b83a50c843c373513672a9938c28cf4e29df9a899a4167b2fa075354fc93"
+    ],
+    "solution": [
+      "25b44a26241a4db916aabd3673aa6d7fe809a658246ec40d23169f1b44ca90c6",
+      "ff51d4c766b508b5631074366132ff636876c48ca67d7ee840fe14db21c1cee0",
+      "11a3dc3760fbcf860eaf2c1bc4a1bcaaa62eec04d3304377f8151fca70c610f4",
+      "86cf708b4e3fdeaea0b479969217820d9d6532122dbef345461cb35d44a8f0be"
+    ]
+  },
+  {
+    "key": "gap",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 4,
+      "initial": 224,
+      "stock_initial": 224
+    },
+    "rhs": [
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3",
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3"
+    ],
+    "solution": [
+      "e718df15ac3c4e27a6cb0137310f61aed0dcda02b66c240c89a75812f74df085",
+      "f2f82c931be6d671d2aad002e88d016ba8792291ee5557dd3f6408910c32b1a3",
+      "fa29778917a2c69d033be180dcb36f39836a4fb625c4cee0072fbab0aa1bcab9",
+      "ff46bc8a1346f533cacabd9e1142581734c8aa0d689d6b8e8cf488a059e62c09"
+    ]
+  },
+  {
+    "key": "gap",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3",
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3"
+    ],
+    "solution": [
+      "56b37b75942dfafa01dc8f1b64c005fb24f7e2adcea902f9596d351f868a773c",
+      "276be97d6a3f545773e6348f533908b026d89fcb2b3a832bce7f583c5dd4dd6e",
+      "b785fc92ed28a8e4122c4676eedcde72612d3b1e04f3deb29d071af6a828bcd0",
+      "9f3f54dbae0a28453f3e77e1344194aada647b35986b871597260c45810eedc2"
+    ]
+  },
+  {
+    "key": "gap",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 4,
+      "initial": 180,
+      "stock_initial": 224
+    },
+    "rhs": [
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3",
+      "169d4740ab47116349aafee0fa9a1dea79dedd58def9f0e05a63e21e0e253c2b",
+      "c732180a0680b07f4b32fd1a147090d023194488a7ff06be1fa64c13ad31f1d3"
+    ],
+    "solution": [
+      "5273722d72d03d38ee4eb87d34c09bbe691e239ce51c981b90cbd48f50ba3dad",
+      "3508262a3a6109db8d7c36a3cdc2e19a002d09bd013821d4edbee40fa88bb7e5",
+      "c37d6fe050005cb25b6e69db3d25966c6c6787229d8f0ae6d3a4760962c82e8b",
+      "ef642c678417d1a4db33a7e38c3173f875e5fd99f803c1ecf351575f83a4c65a"
+    ]
+  },
+  {
+    "key": "islands",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 684,
+      "stock_initial": 684
+    },
+    "rhs": [
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2",
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2"
+    ],
+    "solution": [
+      "899112eebba261e0d449db8bb20275fb07fc1a82009dad59569186c480b961c2",
+      "31f4267f0e56edd0d50f71241871cfb5c6a5841ee3a05fd137d8ea5bfda95e27",
+      "83e6a9f5675544f366765925e085c0edbaa1a91b5bcca98aeba91a2435430adb",
+      "4f9adca49b1476bbfbbf4672abab51443e35270392654b37f94017d7c20dd1ba"
+    ]
+  },
+  {
+    "key": "islands",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2",
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2"
+    ],
+    "solution": [
+      "30a7f93e619ec4cee76cac015a0dfb6b356a241505e8011ba751652ffd06076f",
+      "2183608b03857a38e9eaae9df12e991c4e4b63c23e83347b0219d9d68a992cdf",
+      "37ed04f7078ccd021592115814f3a79fe97bc6f108f92fb89e09cf6eaa6e5db1",
+      "a816b8ecac764ec3136831ead4ac7fda953f69ce5cd2f77f5be9294e919a865b"
+    ]
+  },
+  {
+    "key": "islands",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 10,
+      "initial": 558,
+      "stock_initial": 684
+    },
+    "rhs": [
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2",
+      "cca66e1a3980a31f686be711c7b2f180d01017ada691e840a310a30569a945bb",
+      "c0d414fcc4b8f1f2ba3e6d2d80206b660e928827d0903c5626644d4df59913a2"
+    ],
+    "solution": [
+      "5fd33528c109c2d56cd3be607aed1c8ce93f7331608415a5f2d660754c8f973e",
+      "c0e2eb7364c3d84d16010324b7779c80ec79ce4a14b615ec05849dc27b32a178",
+      "03df948c3bfc9120b5410ee90f0531ddfdd2a5ff7f78fdd579e0175dea7a4b60",
+      "11d8c05b27a7f891c76aee5b231ec5a5c73d44032e962976e044dd5274963aeb"
+    ]
+  },
+  {
+    "key": "bridge",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 42,
+      "initial": 2779,
+      "stock_initial": 2779
+    },
+    "rhs": [
+      "c2e07316690963016e55d91ff39d9cb481fe9f28d71bf64ef7a228346c596c61",
+      "2e8b206fe4480e576b4655ccc1230825c3ead76bbab3664b83ee6eba1a3eb7ca",
+      "9b23d20065ae914ac1a3794aab642d16b60d18e627d4d7cda828599d47c85be7",
+      "cb56e5877be50837734589249988b5e2a8da8756d9f1f91a9a1de9b80ba4001c"
+    ],
+    "solution": [
+      "f07ba348242ef56af2ddc6d750d7ec063a749778b574eaeadd7566df710e7f07",
+      "ef015a5536ba0339289c8255df4fd57da92f6d802a2fd2d294c03506cbde8739",
+      "b677681d5f8cbf270978cd5fd4aa8cb93214679a09e84668dac6bd4a24e74a57",
+      "2afdff02709592eb2d621f6e59b1b493c41777bab83e1ae855ddfb9e76c55afc"
+    ]
+  },
+  {
+    "key": "bridge",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "c2e07316690963016e55d91ff39d9cb481fe9f28d71bf64ef7a228346c596c61",
+      "2e8b206fe4480e576b4655ccc1230825c3ead76bbab3664b83ee6eba1a3eb7ca",
+      "9b23d20065ae914ac1a3794aab642d16b60d18e627d4d7cda828599d47c85be7",
+      "cb56e5877be50837734589249988b5e2a8da8756d9f1f91a9a1de9b80ba4001c"
+    ],
+    "solution": [
+      "203f17f4c9435f07306a3249e95ae24fd04b0ea14f7ec8e7032ecdcc5e788259",
+      "2aa0e748ddb147ef7ed7a26fe2e9db842d1e8a9d34da380638fc2543bd689240",
+      "c18c84b272be38d717c5d1d1232509a9a95c055e2ba062826fe684a9cf9105b6",
+      "ea05aefdca439322e1ab8b6dbad0440f9e08c70ebcdd8c95fea1b061badb2d8c"
+    ]
+  },
+  {
+    "key": "bridge",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 42,
+      "initial": 2261,
+      "stock_initial": 2779
+    },
+    "rhs": [
+      "c2e07316690963016e55d91ff39d9cb481fe9f28d71bf64ef7a228346c596c61",
+      "2e8b206fe4480e576b4655ccc1230825c3ead76bbab3664b83ee6eba1a3eb7ca",
+      "9b23d20065ae914ac1a3794aab642d16b60d18e627d4d7cda828599d47c85be7",
+      "cb56e5877be50837734589249988b5e2a8da8756d9f1f91a9a1de9b80ba4001c"
+    ],
+    "solution": [
+      "c45cb92b95a1ab3d7df1e2cf4a1c475b3fcc62523bb0d401f0fff635b2a6b8fd",
+      "f71c10ae239f1fb767de770c91a5f336ab50419029f468ff1ef3d6e70b5901b5",
+      "22986b37cdefe9325d2aab0a6aae280f4be38b5b4f96bb10f6a1eb4e63e70227",
+      "2bf4f95be17d3d78ffbe2dc49c749d5972d3a59c40a7da3c28b11fe138abe9a0"
+    ]
+  },
+  {
+    "key": "loose",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 47,
+      "initial": 3067,
+      "stock_initial": 3067
+    },
+    "rhs": [
+      "e2e631f5ae8253a5dda713f782ba002fdbabfe31dedbaedd69369dec6ed3a5d5",
+      "e198ee23cade57a323bbb445748009904fd394941fc8084463f5354d597a2fe5",
+      "2f8e1642de3fb03d2725f1815b4bf8ff5880eb27c298ef091965de859f944d75",
+      "51c9dbe744cfa67a37154cfbd3ddd75a95476dcd57369a25ccb4de6abbe3e40c"
+    ],
+    "solution": [
+      "abf9b1de3b20a4f7402fb3014b2a64edac8e02ea3c93a8ef8f91909a3ea476dc",
+      "a24e87f05d0fa0db571db582b4f70f4a11373fca5a88428af1a03273313b38ef",
+      "35297f61294d66a3fcec81c0f74908d0b0395300feb0b45eefea79725abfb1b3",
+      "57ad17c151a25f592a4114f1c52df034339838f5e16658a05a1d3c7a253b556b"
+    ]
+  },
+  {
+    "key": "loose",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "e2e631f5ae8253a5dda713f782ba002fdbabfe31dedbaedd69369dec6ed3a5d5",
+      "e198ee23cade57a323bbb445748009904fd394941fc8084463f5354d597a2fe5",
+      "2f8e1642de3fb03d2725f1815b4bf8ff5880eb27c298ef091965de859f944d75",
+      "51c9dbe744cfa67a37154cfbd3ddd75a95476dcd57369a25ccb4de6abbe3e40c"
+    ],
+    "solution": [
+      "202df05c2363c6a931a9498b2a4bf534108c157b819fa56a796062fda9053fbc",
+      "72a711b7cbaf8ac6e6e4fd3c0a7f15089ff1388134010a41b5178417a7ddd736",
+      "56c9e761f691090edd41d3253fe329a15ead1a865e6fbecdc15c9faf186f7922",
+      "d9ff6f59b798024320dbe2895aaccf9c40101bf36eec0f0e3cdf93c12155f0ac"
+    ]
+  },
+  {
+    "key": "loose",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 47,
+      "initial": 2511,
+      "stock_initial": 3067
+    },
+    "rhs": [
+      "e2e631f5ae8253a5dda713f782ba002fdbabfe31dedbaedd69369dec6ed3a5d5",
+      "e198ee23cade57a323bbb445748009904fd394941fc8084463f5354d597a2fe5",
+      "2f8e1642de3fb03d2725f1815b4bf8ff5880eb27c298ef091965de859f944d75",
+      "51c9dbe744cfa67a37154cfbd3ddd75a95476dcd57369a25ccb4de6abbe3e40c"
+    ],
+    "solution": [
+      "4b9a68910f70d482df0db4e9d79896a531325d87c42d6aed007b07b32febddb7",
+      "1d046e83ebc17cc55cd76fda197d1aa81f60cdea8abfb03147d4e1265a9ba9ce",
+      "d08481d8dd22219fd6e281bce2b51fe7b7ad178f22c33cd3a473b230fdfdd956",
+      "48e030fef1139d1d89c7683d4d9254e559441825a390da86d8caaa786edce19f"
+    ]
+  },
+  {
+    "key": "freshstrips",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "b8003d27e091982b32033aaa62a560b80cac8fdda07580c1b4850b50c7ddc1df",
+      "37b43432420b72e470f056b79a15423959b57aee389e4600106608fa7f500410",
+      "8b51dae4a245ffacc20a4dbd0d966023d9a011ddc037ecd4ecfeb3c67f3f6827",
+      "98ae86098ee90fffed712cbbea5bc0f25ebcb611234525937ae4ded124f1cae4"
+    ],
+    "solution": [
+      "26662d3ae2fe042d8c00e21d10c61bef1fbe9411e1cca98a1e77acc8acf07e0b",
+      "0008d85c47887941c3b38cb910e29a2cc6c72d5702088e3548b71e0cca6efef5",
+      "1d385ffee28caa0ff88a50c09f2b5bf97d6c5c52aef3cbe81fe8c6ab055f272a",
+      "52b5e23ab4b8ca6d0ba8fc60b198cd940a47452c0d99e8a75910cf58518a3dfe"
+    ]
+  },
+  {
+    "key": "freshstrips",
+    "arm": "dual",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 120,
+      "shared": 1492228,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "b8003d27e091982b32033aaa62a560b80cac8fdda07580c1b4850b50c7ddc1df",
+      "37b43432420b72e470f056b79a15423959b57aee389e4600106608fa7f500410",
+      "8b51dae4a245ffacc20a4dbd0d966023d9a011ddc037ecd4ecfeb3c67f3f6827",
+      "98ae86098ee90fffed712cbbea5bc0f25ebcb611234525937ae4ded124f1cae4"
+    ],
+    "solution": [
+      "c753469a58af27eeeee472a215acd93458f1a3b056ceaaee62982a65d4da808e",
+      "f8f53f3846f383b67282acf5e5dffb75a59bd33a0f038f4ff9774693826e33ad",
+      "69bc042b4a13e740301f94249064eba8f47ec1f45e780fbf9490d5c25bc0745c",
+      "8b21952d171bfe011dbf7311d68e8476198868ce88dfc611b1b68f887386aeb6"
+    ]
+  },
+  {
+    "key": "freshstrips",
+    "arm": "joint",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "b8003d27e091982b32033aaa62a560b80cac8fdda07580c1b4850b50c7ddc1df",
+      "37b43432420b72e470f056b79a15423959b57aee389e4600106608fa7f500410",
+      "8b51dae4a245ffacc20a4dbd0d966023d9a011ddc037ecd4ecfeb3c67f3f6827",
+      "98ae86098ee90fffed712cbbea5bc0f25ebcb611234525937ae4ded124f1cae4"
+    ],
+    "solution": [
+      "c753469a58af27eeeee472a215acd93458f1a3b056ceaaee62982a65d4da808e",
+      "f8f53f3846f383b67282acf5e5dffb75a59bd33a0f038f4ff9774693826e33ad",
+      "3c3870edf652bd32c988dcaa50d91950ba683047eb810fd77761ab6a8c5bbac6",
+      "58da6f4d65715b7ec31897fbbac9d02c2790627b5a807f5a87af6c186dd65613"
+    ]
+  },
+  {
+    "key": "freshstrips",
+    "arm": "radial",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "b8003d27e091982b32033aaa62a560b80cac8fdda07580c1b4850b50c7ddc1df",
+      "37b43432420b72e470f056b79a15423959b57aee389e4600106608fa7f500410",
+      "8b51dae4a245ffacc20a4dbd0d966023d9a011ddc037ecd4ecfeb3c67f3f6827",
+      "98ae86098ee90fffed712cbbea5bc0f25ebcb611234525937ae4ded124f1cae4"
+    ],
+    "solution": [
+      "6bec0de331d2af22ff077c6a7f16ad350d4c4bd0941eb805ff81db2a77cb6509",
+      "9a9657efd4f040d067d23cac09443f6cdfde3215b7418da0967a29cc1a6352ae",
+      "aa68f2727986f0bc5e7a8b8e0f12a2138468ba8c8a87a731903a6a05ebfcbd47",
+      "a320d7c28058ba5f84f5d5c4ba8b0bdc264edf6049308c1d8dd47246c97ff991"
+    ]
+  },
+  {
+    "key": "freshstrips",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 120,
+      "shared": 1492228,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "b8003d27e091982b32033aaa62a560b80cac8fdda07580c1b4850b50c7ddc1df",
+      "37b43432420b72e470f056b79a15423959b57aee389e4600106608fa7f500410",
+      "8b51dae4a245ffacc20a4dbd0d966023d9a011ddc037ecd4ecfeb3c67f3f6827",
+      "98ae86098ee90fffed712cbbea5bc0f25ebcb611234525937ae4ded124f1cae4"
+    ],
+    "solution": [
+      "15caa38f7ddaab7195601563fe41f957715ae5cd605b36efa33676944c4d3949",
+      "cbb69cf1a7b1092d3d5fcd4d1f0973bfd2107b47c70954287cb8902cbe2f7f89",
+      "37053115212bfd97dd8bab8551e4ff856e6e8db2e93b8955d4b3ae68ce2dc2fa",
+      "75aa92bb94a64858c9cca295052813cea25ffca74c5e11df1d975a886b86ba59"
+    ]
+  },
+  {
+    "key": "smallcards",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "8e2749e82fc626e7c1a9f5ad494722e5b1e80b733b2968318171b287f58bd87d",
+      "4d7bde99523decc5f56c32b1044a69ab16a5c718cc725319740c196aa0e79e95",
+      "5ac92ac498345552bcac37cafc4a7aafa8ec3e8c9d6d91e64675c97948175596",
+      "5951fbf0063b659e0d717c45d40186783eabf9b4ee37fea9c425ccd94f493ee6"
+    ],
+    "solution": [
+      "f14b3b9ae74cd196bc91da896a61284ab8366455a7fcde1d7e7c74bb48369423",
+      "48fc4da7550d485400d20ea8edeea6178b6eeb5198d5fc134a212d1d4ec247a8",
+      "f34086962c36ae5c4f430ec912b4585313818cf4961fa1d7cbd43565e9f896d0",
+      "a54b3fe3757c7fb7f6caec382a8c7ff457044ab5ab929afa029a47fac9b4eeb5"
+    ]
+  },
+  {
+    "key": "smallcards",
+    "arm": "dual",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 261,
+      "shared": 1944300,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "8e2749e82fc626e7c1a9f5ad494722e5b1e80b733b2968318171b287f58bd87d",
+      "4d7bde99523decc5f56c32b1044a69ab16a5c718cc725319740c196aa0e79e95",
+      "5ac92ac498345552bcac37cafc4a7aafa8ec3e8c9d6d91e64675c97948175596",
+      "5951fbf0063b659e0d717c45d40186783eabf9b4ee37fea9c425ccd94f493ee6"
+    ],
+    "solution": [
+      "825cb91bb578440578c9823fb3fc9364c6a73ff6c4e59fa9176edcc7ac6c7c6c",
+      "02d83533979214a8ba4c7bcc5868b8e6684897f5565422f2e3f2efeb3ccb6855",
+      "df56d41b2a208741e52ecf60a137defdd6d680b7fcdba6c41052678bcfc25bac",
+      "062f95358d07665152ec71581fd4dee8217d7d73f66d7f7e2d4baf3ec2a454c0"
+    ]
+  },
+  {
+    "key": "smallcards",
+    "arm": "joint",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "8e2749e82fc626e7c1a9f5ad494722e5b1e80b733b2968318171b287f58bd87d",
+      "4d7bde99523decc5f56c32b1044a69ab16a5c718cc725319740c196aa0e79e95",
+      "5ac92ac498345552bcac37cafc4a7aafa8ec3e8c9d6d91e64675c97948175596",
+      "5951fbf0063b659e0d717c45d40186783eabf9b4ee37fea9c425ccd94f493ee6"
+    ],
+    "solution": [
+      "825cb91bb578440578c9823fb3fc9364c6a73ff6c4e59fa9176edcc7ac6c7c6c",
+      "02d83533979214a8ba4c7bcc5868b8e6684897f5565422f2e3f2efeb3ccb6855",
+      "2bc2f6e1c87b7a8c25800b9072be37ea23151e864f5cbf567ee5ebe042347c9f",
+      "42b38a19fb747a81780e7bc1d1d803e22ffe35e959bf0b7740094c2fe146ff9d"
+    ]
+  },
+  {
+    "key": "smallcards",
+    "arm": "radial",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "8e2749e82fc626e7c1a9f5ad494722e5b1e80b733b2968318171b287f58bd87d",
+      "4d7bde99523decc5f56c32b1044a69ab16a5c718cc725319740c196aa0e79e95",
+      "5ac92ac498345552bcac37cafc4a7aafa8ec3e8c9d6d91e64675c97948175596",
+      "5951fbf0063b659e0d717c45d40186783eabf9b4ee37fea9c425ccd94f493ee6"
+    ],
+    "solution": [
+      "625bbf095d9b65628575f87714f3c2a11ac297b948a613f6a47a052f6f547eb2",
+      "d5cfc7d1ef6485b8cc310faa69d569b1940c5b86cce81b454957896c9733ffdf",
+      "6f9bd750b5ff1a4d31d60b5a17292068a14f0f8403ee697052da93e3bab2aa3d",
+      "5b670bc5b7528aa913bf5b759767445b8349127ecee9329b7b59591e51d8aa06"
+    ]
+  },
+  {
+    "key": "smallcards",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 261,
+      "shared": 1944300,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "8e2749e82fc626e7c1a9f5ad494722e5b1e80b733b2968318171b287f58bd87d",
+      "4d7bde99523decc5f56c32b1044a69ab16a5c718cc725319740c196aa0e79e95",
+      "5ac92ac498345552bcac37cafc4a7aafa8ec3e8c9d6d91e64675c97948175596",
+      "5951fbf0063b659e0d717c45d40186783eabf9b4ee37fea9c425ccd94f493ee6"
+    ],
+    "solution": [
+      "407706c32082e2685ffbf013756d33feff1cc75655cffdf23ff00fd43e614853",
+      "668203cbac0a9f7184d1234b937c1bc259c75b35721e6c1a29d569b8e3af20c9",
+      "0657cba0b96a5691b78670f521605820233b952a61786895cc8afb9131cc8c92",
+      "e77bf537f32902ae452e393a1ba8a46a178b6501c1a8ae84e41d211d4819cda0"
+    ]
+  },
+  {
+    "key": "fansmall",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "70eb97d085f3a5abcb52d7d88018d5d8cd7a571b85f7a807e5e339622a483139",
+      "760baf3e29433a9a23f7ff2eda0e80bf7fb17cf9ded0599a017530c4873ee528",
+      "7068617667a8e5778c7adbfd6f6816d886017d7cc1d781f5f74c9cb276b17143",
+      "b8b443926673728fd183209605fd633e3b7682356fff62e54708d1871c1f81e9"
+    ],
+    "solution": [
+      "a4d870aa46343f30fac6160e7dcd9f0cd483b732a2cb63f95fd447654d52786e",
+      "3c0af92024238f58f4019b5494ee61e7b1fc27e6f92ddd64ffaa1a69ad8a7102",
+      "4d00078ad0eee509383645e4ada2cd67f68bd24f0211249e40b9f1a077fe432f",
+      "728026c9cc529d8cdaf213a473e711079daa1fea7ac72258cd33fd93abadc45d"
+    ]
+  },
+  {
+    "key": "fansmall",
+    "arm": "dual",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 147,
+      "shared": 1807713,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "70eb97d085f3a5abcb52d7d88018d5d8cd7a571b85f7a807e5e339622a483139",
+      "760baf3e29433a9a23f7ff2eda0e80bf7fb17cf9ded0599a017530c4873ee528",
+      "7068617667a8e5778c7adbfd6f6816d886017d7cc1d781f5f74c9cb276b17143",
+      "b8b443926673728fd183209605fd633e3b7682356fff62e54708d1871c1f81e9"
+    ],
+    "solution": [
+      "9d2a1743b6b2ffc03bc214a77e45626b913e4aa9c381a9674c2a16cbb2d63db6",
+      "3b02fa5efd711bcc24a0b8bc2fa951b4c6636926dbae766d69e7e0747f9d5658",
+      "a5a2434d452a1002f03eb375c24012dcef952485643b1b37ef7d5052253fd024",
+      "d91795d16447b885c538513fc981869c529f5e68ee9e7c3776326457d694168a"
+    ]
+  },
+  {
+    "key": "fansmall",
+    "arm": "joint",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "70eb97d085f3a5abcb52d7d88018d5d8cd7a571b85f7a807e5e339622a483139",
+      "760baf3e29433a9a23f7ff2eda0e80bf7fb17cf9ded0599a017530c4873ee528",
+      "7068617667a8e5778c7adbfd6f6816d886017d7cc1d781f5f74c9cb276b17143",
+      "b8b443926673728fd183209605fd633e3b7682356fff62e54708d1871c1f81e9"
+    ],
+    "solution": [
+      "9d2a1743b6b2ffc03bc214a77e45626b913e4aa9c381a9674c2a16cbb2d63db6",
+      "3b02fa5efd711bcc24a0b8bc2fa951b4c6636926dbae766d69e7e0747f9d5658",
+      "b55d88d2ecc7d9227075769078460a0a62f12a91a410848b8ea484e43790b6e0",
+      "8bc7c491e05682ce90efa2e47fd803dc293dfabb39902f949e0e56b3b91b5f14"
+    ]
+  },
+  {
+    "key": "fansmall",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 147,
+      "shared": 1807713,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "70eb97d085f3a5abcb52d7d88018d5d8cd7a571b85f7a807e5e339622a483139",
+      "760baf3e29433a9a23f7ff2eda0e80bf7fb17cf9ded0599a017530c4873ee528",
+      "7068617667a8e5778c7adbfd6f6816d886017d7cc1d781f5f74c9cb276b17143",
+      "b8b443926673728fd183209605fd633e3b7682356fff62e54708d1871c1f81e9"
+    ],
+    "solution": [
+      "70169e60eac15881b3837ec4b2c19caa452d3554ae59a9761e36068b85fcd91d",
+      "33565f07cb9a800ef6c1ef89ea16b1363ad25397e209472b9b872a47790e6b89",
+      "a3e237bf5ec288e05fe193ec73fa2d064a8eac22b51427152f142e17ca259f8f",
+      "73b53e4070d5cdefc0d2a2c2bddb3d71eecb904b98b0394465e989a2c8d04d44"
+    ]
+  },
+  {
+    "key": "cyl384",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 448,
+      "stock_initial": 448
+    },
+    "rhs": [
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233",
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233"
+    ],
+    "solution": [
+      "f88d2365632f631de51b28def717ba39207d70c4c645d8f3ab93fca1eccaf436",
+      "d1af1fed85d1ed04dc1df5d269c4d5853bb6e736d9cfd6bd74fb1e42d3f46812",
+      "b85fa9c0c77238391360730b4f51b6ae01c17dedb527878757818d2aad6dbb87",
+      "84c1870c078468fa7083303086dd85d4b7ee2eeeaf8b72be867a9f0783a81d34"
+    ]
+  },
+  {
+    "key": "cyl384",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233",
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233"
+    ],
+    "solution": [
+      "cb38561b8b921be6cdfaa5ea85e7668a148659fea794719b1b2690cf14ce63c7",
+      "e3fda6cf0b89d56a00d93e5b51c4ab3519de4ab5b30d35da418e5ae3b96d10b9",
+      "de2df0da1f8a290be15572d79cdfd080b382a9d6990feaab24c0deabbccd1c53",
+      "a2784ebc79f9bdc358db36365e09df8a9140e280ab75d8e7649231841861e939"
+    ]
+  },
+  {
+    "key": "cyl384",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 8,
+      "initial": 360,
+      "stock_initial": 448
+    },
+    "rhs": [
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233",
+      "f47a34f20c9d54e627581b77fb5a5ef99bafb5436d51871dde360d278f4c5920",
+      "aad4ec8f19cf88bedd553b2d87c5002cb78b77c6ee2480c5cec1cf9d05a7c233"
+    ],
+    "solution": [
+      "903363476a04bb1ed346ba754c3a3e1190cb6b45521dd2f53dc9587c6d7816ba",
+      "b3aab43bdc03ec025ed47d9a3f2080b784e6c57ee8b94c6e96bdeac6c18af622",
+      "8897f8798faaa42377664d3f508d61c5375c767b5d046a9a31c998896c8e6ac1",
+      "77042f1bfee123ff862939aa566095cf2dfcf62e8febe6e300d880f9c12ff1af"
+    ]
+  },
+  {
+    "key": "cyl768",
+    "arm": "adj",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 24,
+      "initial": 1808,
+      "stock_initial": 1808
+    },
+    "rhs": [
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900",
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900"
+    ],
+    "solution": [
+      "6988cb099dd13af27aa60570a017129e4cb6c1cd6f20e2307ff754bd4f8fef5c",
+      "f2bc7d8318f335807f4bc5eb98fe819c8a322fcbc17d3ff82a97a83aefe14cc9",
+      "3ce50d317eab6ce6709f4abd61c987df254aca50e330fccbf44dc8788fadbbae",
+      "d11b4bd3af39f1bf5fc8edb69562e236470e6f09698a1d3f4e318fe6b0fff6de"
+    ]
+  },
+  {
+    "key": "cyl768",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900",
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900"
+    ],
+    "solution": [
+      "fb0a872ff7fc09692fe6b1c08916401c3a94c6cde310d999510be9879dc763c7",
+      "9ceebd1503c32808de23c97dd1853f6c71293a947e078df0fdedf333c1f0c189",
+      "fa6d356214cebca29829379eea9e194eb247b038ae6f9b0129bbd4fa88d7aac7",
+      "72d230d343f1ee27ad2dc6313ce7d87d41c0640c70a47b9ef13dd5bbcafe6710"
+    ]
+  },
+  {
+    "key": "cyl768",
+    "arm": "lean",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 24,
+      "initial": 1488,
+      "stock_initial": 1808
+    },
+    "rhs": [
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900",
+      "a52debfceb5574a4238122c127805f81c425a1e065812ea6851c263811e79803",
+      "6c11396330e63bb58c848612d91abbcdc2f20c7e42497379566aac66580f3900"
+    ],
+    "solution": [
+      "4e2708a2b0fe7a25c343ca87b8c7ac9c4c4f09ff5cb69c3d61fefb84b20d9982",
+      "5c4df8a6b15dffef8a602c3da086370ca5ab3c49c4595d8d5027e74672c27d15",
+      "7ad1e2b89d6f5a1b64674333eeebe267ef6ebdf3c6b2864eede7ec3431b2c9b5",
+      "ba06700484639cf59f65bd16ddb98c19ec285b1f40124f46088073a3db8bfae1"
+    ]
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "TE": {
+    "rows": 320,
+    "ids": "0bea3dd69b255ee05c739eb69c7ef5389ff4af1697271781e1a0658abbf7fa8b",
+    "matrix": "4eb0b61a34e4c47772848cd10d905800b7237db25aed1cb4b37531779dce2fa1",
+    "norm": 0.9136229952819088,
+    "batches": [
+      {
+        "columns": 256,
+        "rhs": "fd6fb3870de4fa08ce7065dfa5c8f5e35372c7a3c590135fc5848e4f694c0023",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 4.68402316961983e-13,
+            "above": 0
+          },
+          {
+            "method": "together",
+            "physical_max": 4.812551521259414e-13,
+            "above": 0
+          }
+        ]
+      },
+      {
+        "columns": 105,
+        "rhs": "bac7aaf4a6d8fa0263fdcc27494377333b18ce4e2c5353444d5bc62bf4c8a63f",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 5.058841946096547e-13,
+            "above": 0
+          },
+          {
+            "method": "together",
+            "physical_max": 5.01718847291125e-13,
+            "above": 0
+          }
+        ]
+      }
+    ]
+  },
+  "TM": {
+    "rows": 320,
+    "ids": "be049aa7df1303041c55a753fa8ef72c021e90a7c8077d85895f1ac2d6536ebb",
+    "matrix": "58209ef5d3f875dc32f80863820fe3b92916c63ee7f0dd808b7b1f7d2fb80e2c",
+    "norm": 5.50912275139618e-07,
+    "batches": [
+      {
+        "columns": 256,
+        "rhs": "b2c90aecaf1d4a7fa4c90dc26068be2bf9a0dc1647da723a53a3f8e8aec13fc4",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 1.3165188330857875e-13,
+            "above": 0
+          },
+          {
+            "method": "together",
+            "physical_max": 1.3208861737629305e-13,
+            "above": 0
+          }
+        ]
+      },
+      {
+        "columns": 105,
+        "rhs": "261264cb3bd16b72c170ddc6f150380bf06081252a30a3e8fe866502072b8544",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 5.42750693041025e-14,
+            "above": 0
+          },
+          {
+            "method": "together",
+            "physical_max": 5.300200082060376e-14,
+            "above": 0
+          }
+        ]
+      }
+    ]
+  }
+}

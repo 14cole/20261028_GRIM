@@ -1,0 +1,186 @@
+[
+  {
+    "key": "cards",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "769084cbfa865f62c3eb009b766f58d3482cb68e8a8f91dce00033374cccc571",
+      "c8bfe079a4e3b8d224510e523124446b89016d817253ad04e2f958a0a66fad2d",
+      "ad8c6c664d585b2620c446746b53595a68cc7090179cfae4754ee4334a3e99cb",
+      "5d154d70f36b23e5d29c85d36f3c02019e95ccc6e7e9597b2897ed5ddaf098a0"
+    ],
+    "solution": [
+      "bbc4f346470fda7820d0a7103fee5a9426c834dc5023fd92066566977ce06872",
+      "062123b1b3242bebf22522af060a561fd45c4bcf418a1a9fe0f681588533427d",
+      "ed939f01209a59eabd46c2f787c3049ab6b33d56dd815c4e2fc7231226b34d52",
+      "77641915bbf8dd1c04b003f24f3dc323ae2c4b43a2c5b629fe618075e9ea919c"
+    ]
+  },
+  {
+    "key": "cards",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 1094,
+      "shared": 25071663,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "769084cbfa865f62c3eb009b766f58d3482cb68e8a8f91dce00033374cccc571",
+      "c8bfe079a4e3b8d224510e523124446b89016d817253ad04e2f958a0a66fad2d",
+      "ad8c6c664d585b2620c446746b53595a68cc7090179cfae4754ee4334a3e99cb",
+      "5d154d70f36b23e5d29c85d36f3c02019e95ccc6e7e9597b2897ed5ddaf098a0"
+    ],
+    "solution": [
+      "2b4dc0741c7f3559691c883c4561840d8c6347a025209e5637350301bba7721a",
+      "6f14e2e98b10fbaa02a8dd4c373a161a5ec517c43097867a12ab1ade813b79f5",
+      "360b840059117c3f17a502d01b3265dee9778198766743e29d70146921964cc2",
+      "a188766544d2937a5eab78d22ab7ba1880d1296d54c7c408f63555d9da302ef7"
+    ]
+  },
+  {
+    "key": "fan",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500,
+      4100501
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "fd6fb3870de4fa08ce7065dfa5c8f5e35372c7a3c590135fc5848e4f694c0023",
+      "bac7aaf4a6d8fa0263fdcc27494377333b18ce4e2c5353444d5bc62bf4c8a63f",
+      "b2c90aecaf1d4a7fa4c90dc26068be2bf9a0dc1647da723a53a3f8e8aec13fc4",
+      "261264cb3bd16b72c170ddc6f150380bf06081252a30a3e8fe866502072b8544"
+    ],
+    "solution": [
+      "ee0f783d4f94984f74e977c8cd0d377edb071ee58bbcaebe4f22f7774679d9c9",
+      "17b761d733f3bce085f2eb7e7de91d59a4ffd4f85545b1150a7f5fd3bd714420",
+      "cdc8e3ae021722b5aebadb179ef162ec562bfd290d764fee0131f388da8478ed",
+      "5909e29e5e49aebedf1585ffc31077d27ca2c973ccf95b100eea4d16c77f7b65"
+    ]
+  },
+  {
+    "key": "fan",
+    "arm": "together",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 2254,
+      "shared": 78482940,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0,
+      "attempts": 1
+    },
+    "rhs": [
+      "fd6fb3870de4fa08ce7065dfa5c8f5e35372c7a3c590135fc5848e4f694c0023",
+      "bac7aaf4a6d8fa0263fdcc27494377333b18ce4e2c5353444d5bc62bf4c8a63f",
+      "b2c90aecaf1d4a7fa4c90dc26068be2bf9a0dc1647da723a53a3f8e8aec13fc4",
+      "261264cb3bd16b72c170ddc6f150380bf06081252a30a3e8fe866502072b8544"
+    ],
+    "solution": [
+      "a8ad64655cbe839b4313133862d58d1a6a2e141bd89cf4bc2db33f9fcc9330dc",
+      "b8c30b58592f9a19adf555bcbb4a4403abf94e4e7d97c7a7a0d9380cfc83b83e",
+      "59768e41beb6475e4ab177e2650079469ae1024e859fa5bc74d08e194de5d9f7",
+      "0f1ebbf5c3d5e0df6d1583aac805317106524452e20c84ff570f382d9b40b762"
+    ]
+  },
+  {
+    "key": "shell",
+    "arm": "base",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "5a4ead38703058d9c76c18fd8ffd5287319ec0ed4882ac592b3ec36a02860919",
+      "ab3d3599604cd57ba6cb0e5bb3e0c648baa7c6afc71fbe64f486564b6112b989",
+      "5a4ead38703058d9c76c18fd8ffd5287319ec0ed4882ac592b3ec36a02860919",
+      "ab3d3599604cd57ba6cb0e5bb3e0c648baa7c6afc71fbe64f486564b6112b989"
+    ],
+    "solution": [
+      "e363e360bb22dcef06fdd9fe7d117386a246ccf53e4111548a4feae4c3cfc38f",
+      "1ce736038b14cc409327b5ba2b6c8e32bbe189f8a394103382ce11693bfbc597",
+      "427ea32e2d4c0468d53d2a8c29f53fee7875c98726639176c618936135ba6326",
+      "42a4288dde53d0b99a9a926cca5cd9d6a882a225767b0841b78ef1e93d9d3111"
+    ]
+  },
+  {
+    "key": "shell",
+    "arm": "radial",
+    "rep": 0,
+    "threads": 1,
+    "backend": "cpu_hmatrix",
+    "quality": true,
+    "seeds": [
+      4100500
+    ],
+    "events": {
+      "chunks": 0,
+      "shared": 0,
+      "lists": 0,
+      "initial": 0,
+      "stock_initial": 0
+    },
+    "rhs": [
+      "5a4ead38703058d9c76c18fd8ffd5287319ec0ed4882ac592b3ec36a02860919",
+      "ab3d3599604cd57ba6cb0e5bb3e0c648baa7c6afc71fbe64f486564b6112b989",
+      "5a4ead38703058d9c76c18fd8ffd5287319ec0ed4882ac592b3ec36a02860919",
+      "ab3d3599604cd57ba6cb0e5bb3e0c648baa7c6afc71fbe64f486564b6112b989"
+    ],
+    "solution": [
+      "0cfda869d6bf8e7502463a57ebf1fd9d9632fc81056bd4b67cc04a681f590916",
+      "b70bbd9ab491c8d8d6301e129927d91113f6ada2e2514570417e5af98ea457cd",
+      "3fc41e00e269feff345a6c957eb32bf1185e849d5719e1dccf51c56e5c1a87e9",
+      "48b9030f18e9faf2c2d2d126fc05cc0eaac2cbad16e7f456d242ede34ae8e596"
+    ]
+  }
+]
