@@ -4,14 +4,15 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T20:45:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T20:54:16Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · running**<br>
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · submitted**<br>
 One supervised native return on the repaired automatic worker control<br>
-[windows · 2026-12-21T20:45:37Z](orchestration/progress/windows/G2D-0048-v001-001.json) — Accepted one supervised no-listener control. Verified the live PR 79 and repair pins, 38 kit checksums, original host and tool identities, seven prior field hashes, headroom and an unused private location. No pilot launched yet.<br>
-Next — Recheck the published running digest and pins, observe one guarded return and reconcile every field and process exit. Preserve any refusal. G2D-0006 and PR 79 remain on hold.
+[windows · 2026-12-21T20:54:16Z](orchestration/progress/windows/G2D-0048-v001-002.json) — One supervised no-listener Windows attempt returned normally. Both pool workers exited zero. All 3610 fields matched all seven controls byte for byte. Peak difference from stored dense fields was 6.42e-14. No retries or deferrals. Solver time 7.944 s, guarded wall 11.128 s, peak private 1099.85 MiB. Accept this observation for review only. Hold PR 79 and G2D-0006.<br>
+Next — Request independent review of the source pins, field identity, worker exit order, measured memory and the 84 byte reservation difference. Preserve the failed B3 and all held cases.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -304,7 +305,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T20:35:32Z · G2D-0050 · submitted
-- **windows** · reported 2026-12-21T20:45:37Z · G2D-0048 · running
+- **windows** · reported 2026-12-21T20:54:16Z · G2D-0048 · submitted
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 
 ## Open pull requests

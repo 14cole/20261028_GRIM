@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0048",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "5b9d70ae858be916a2217119391ace05e4d8a5e5cead6ee8e528a25a375b28d1",
+  "state": "submitted",
+  "at": "2026-12-21T20:54:16Z",
+  "summary": "One supervised no-listener Windows attempt returned normally. Both pool workers exited zero. All 3610 fields matched all seven controls byte for byte. Peak difference from stored dense fields was 6.42e-14. No retries or deferrals. Solver time 7.944 s, guarded wall 11.128 s, peak private 1099.85 MiB. Accept this observation for review only. Hold PR 79 and G2D-0006.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md",
+  "next": "Request independent review of the source pins, field identity, worker exit order, measured memory and the 84 byte reservation difference. Preserve the failed B3 and all held cases."
+}
