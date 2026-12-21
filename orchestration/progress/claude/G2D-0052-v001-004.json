@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0052",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "b95370396a6f0277f94545a91a7f6432f823ff3e55b72089a6dd8994bb2d6690",
+  "state": "approved",
+  "at": "2026-12-21T22:59:45Z",
+  "summary": "Approved as research with a narrower reading (study 9ba06712, kernel 62f2efad, main 9031e3af). Linux only. Five of my own shapes at 8.6k to 12k unknowns, two alternating pairs each: all 10 pairs faster, per-shape wall medians -14.7, -11.3, -6.6, -4.9, -2.4 percent (median -6.6); assembly -8.9 to -18.2 percent. The dense case near the size limit gains only 2.4 percent because factorization dominates; pairs of one shape differ by up to 9 points, so single-observation rows are not measurements. Cloud repeated medians -6.9 and -6.5 recompute exactly and sit at my median. Full-row dense audits on four large shapes: field change at most 3.0e-13, physical at most 2.5e-13, no new miss, ranks identical. The offset two-layer body still fails equilibrated error on 722 of 722 columns at 3.3e-12 on both arms, field vs dense 9.0e-11; a sampled physical row check cannot see this because its physical residual passes (2.5e-13). Integration stays on hold.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md",
+  "next": "Cloud full-row 15k audit under G2D-0054 is the right test for the two-layer failure. Repeat dielectric and magnetic timings before quoting a large-size gain."
+}
