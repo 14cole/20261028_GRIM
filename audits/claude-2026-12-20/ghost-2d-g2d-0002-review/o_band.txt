@@ -1,0 +1,3 @@
+band calls 720 processes 72 backends {'cpu_hmatrix': 720} calls per process {10} freqs per process {10} arms {'B': 240, 'Q': 240, 'R': 240} threads {'4': 360, '1': 360}
+plain 1422 non-band 702 {'cpu_hmatrix': 504, 'cpu_compressed': 198}
+plain+capture processes 2202 plain processes 774
