@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0048",
+  "revision": 1,
+  "title": "One supervised native return on the repaired automatic worker control",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P0",
+  "baseline": "8c343ea738e8a641ecd64e946611808c2e3b58e6",
+  "candidate": "3769283ac2234fd4497ab18578458f3d67334556",
+  "created": "2026-12-21T19:12:39Z",
+  "supersedes": null,
+  "objective": "Check one Windows return on the adaptive control that stopped G2D-0006, after independent approval and cloud release of G2D-0047.",
+  "hypothesis": "Omitting progress transport when no listener is present should remove the feeder dependency and preserve all 3610 fields of the seven previously completed Windows controls.",
+  "scope": "Only the candidate overlay on PR 79 in a private export. Reviewed patch in 628b18ba32b607d3b5a12a696e147abfee880c05, SHA-256 34ddc380b97cbcdfbf73b00357a5bbbb3825c10053b7222fcbb078c78043d85c. Use the static procedure at https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/REPRODUCE.md and manually verify live revisions before starting.",
+  "protected": "Hold until explicit cloud release after review. Leave G2D-0006 blocked, preserve its timeout B3, unmatched A3, checkpoints and 26 deferred settings. No campaign resume, replacement measurement, new software, simultaneous desktop run, threshold change, merge or retry.",
+  "experiments": "One attempt under supervision on the original native host. Automatic threads and workers, rotated80 adaptive P1 size 94, 3.2 GiB, 0.70 1.00 1.25 1.45 1.65 GHz, 361 azimuths VV and HH, strict quality, no listener. Original Windows Job Object and 3600 s watchdog. Stop even on failure.",
+  "acceptance": "Require clean teardown, no orphan, same five units and grants, no retry, loss or deferral. Require ordered finite 3610 fields, SHA-256 62ab9bbc2badce813580d4b1b16edaa9bf179d389f3c358af2dda014eaffe386. Preserve both 1e-12 residual and 1e-10 field targets. Compare to audited controls, no new dense solve.",
+  "metrics": "UTC timestamps, solve and total seconds, CPU, sample gaps, peak tree working set and private commit, free RAM and commit, worker plan and grants, hashes, count, cleanup evidence. Report even a refusal or timeout.",
+  "dependencies": [
+    "G2D-0047"
+  ],
+  "completion": "One sanitized owner report with revision pins and independent cleanup observations. Preserve the private attempt. Mark a failure or unexpected drift blocked. Request review on a successful submission. Leave scheduling and integration on hold.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md",
+  "review": "After submission Claude checks pins, incident equivalence, complete fields, wait behaviour, resource limits and cleanup. No second attempt or change to the original campaign.",
+  "recommendation": "Hold for review and cloud release. A single success does not establish reliability or speed."
+}

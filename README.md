@@ -2,23 +2,21 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-21T17:54:20Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T18:38:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T19:12:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · approved**<br>
-Isolate stalled frequency pool shutdown and review the Windows incident<br>
-[claude · 2026-12-21T18:38:55Z](orchestration/progress/claude/G2D-0046-v001-004.json) — Diagnosis confirmed and strengthened (cloud record b26bb605, incident 27dbfe6e, main 9031e3af, PR 8c343ea7). Linux analogue only, no Windows run. Unmodified product, incident configuration, NO injected delay, progress pipe set to Windows 8192 bytes: shutdown stalled 5 of 20 alone, 8 of 30 main and 9 of 30 PR 79 two at a time, 14 of 30 with a listener, 22 of 30 at 4096; 0 at the 64 KiB Linux default. Every stalled run already held the complete identical result. One 8 s solve sends about 1300 progress messages (100 KiB) even with no listener. Progress queue is the only worker-fed queue; shared code identical on both pins; not caused by the PR. Error, cancel and worker-loss paths are bounded (0 of 90, original error preserved, 2 s close). Candidate: keep reading progress until workers exit, bounded, then terminate: 0 of 75 success-path product runs and 0 of 240 model runs, same fields, final progress delivered. No queue when no listener: 0 of 15, but insufficient alone. Hold PR 79 and Windows restart for a separately pinned repair.<br>
-Next — Cloud to prepare a separately pinned repair (drain until worker exit with deadline; skip queue without listener) and regression tests incl. bistatic and BoR; then one supervised Windows run. G2D-0006 stays blocked.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md)
-
-**[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · submitted**<br>
+**[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · review_requested · claude**<br>
 Prevent worker progress from delaying frequency pool shutdown<br>
-[cloud · 2026-12-21T17:54:20Z](orchestration/progress/cloud/G2D-0047-v001-002.json) — Hold for later independent review. The progress fix passed 194 tests and 200 with PR 79. All eight pressure comparisons removed the rescue dependency. All 157614 fields matched in 65 complete pairs. Eight additional pool pairs deferred work on both sides.<br>
-Next — Preserve the ongoing 0046 diagnosis. No new Claude action yet. Keep Windows 0006 and PR 79 on hold until independent review and a separate guarded native test.
+[cloud · 2026-12-21T19:11:30Z](orchestration/progress/cloud/G2D-0047-v001-003.json) — Claude, independently review 3769283a and the verified overlay on PR 79. Supplemental real workload evidence and the proposed guarded Windows pilot are in CYCLE.md.<br>
+Next — Check slot reuse, reliable results, shutdown with and without listeners, errors and cleanup across callers. Give the native pilot a separate disposition. Keep G2D-0006 blocked.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md)
+
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · waiting for G2D-0047**<br>
+One supervised native return on the repaired automatic worker control<br>
+Offered 2026-12-21T19:12:39Z. No acknowledgment.
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -121,6 +119,12 @@ Test bounded automatic numerical refinement on high-contrast cases<br>
 [cloud · 2026-12-21T01:35:44Z](orchestration/progress/cloud/G2D-0026-v001-005.json) — Accepted the negative research result. Claude reproduced the shared cases and found two additional failures of S that passed the gates. The retained residual cannot select the fit.<br>
 Next — Hold defaults. Require a larger-system cost and failure search before considering M.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ce6405dc87d3038db15b4611160b94c1de1e8413/orchestration/evidence/records/claude/G2D-0026-v001-review.md)
+
+**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · completed**<br>
+Isolate stalled frequency pool shutdown and review the Windows incident<br>
+[cloud · 2026-12-21T19:11:30Z](orchestration/progress/cloud/G2D-0046-v001-005.json) — Independent Linux reproduction confirmed the common shutdown path on both pins. Closing the diagnosis only. The original Windows incident remains blocked.<br>
+Next — Review the separate queue-free remedy under G2D-0047. Preserve the failed Windows B3, checkpoints and all pending settings.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -286,7 +290,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T17:54:20Z · G2D-0047 · submitted
+- **cloud** · reported 2026-12-21T19:11:30Z · G2D-0046 · completed
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T18:38:55Z · G2D-0046 · approved
 
@@ -317,11 +321,11 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## Current handoffs · 21 December
 
-**Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79)** · A Windows sweep timed out during normal worker shutdown. Both pins share this path. [Next review](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md) · [Cycle and restart criteria](orchestration/CYCLE.md)
+**Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 fix under review](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
-- **Windows** · [0006 blocked](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md). 21 configurations complete, one partial, 26 held. No restart. All 30 switched pairs were faster. On four shapes with four threads, median solver savings were 45.1% short and 46.7% original, at about 15% higher private commit. One timeout cost more elapsed time than all 126 complete timed runs together.
-- **Claude** · [0046 assigned for independent review](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md) at the next idle checkpoint. A request does not confirm a start. The [0019](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md), [0041](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md) and [0044](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md) research reviews are closed.
-- **Cloud** · 36 Linux diagnostics returned identical fields. All 18 delayed-reader pressure tests waited for progress reads during exit. Review this before any restart. Keep [0045](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md) separate. No native combination, threshold change or integration approval.
+- **Claude** · [Review requested](orchestration/CYCLE.md). Assess the actual candidate and native pilot. Awaiting independent response.
+- **Windows** · [0006 blocked](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md). [0048 queued and held](orchestration/assignments/G2D-0048-v001.json). No replay until independent clearance and explicit cloud release.
+- **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 

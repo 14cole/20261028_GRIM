@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0046",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "c01e2010d4bbcdfdf2681df04d6f05d606dee59377591d3e4d57bc7d3d97c7b8",
+  "state": "completed",
+  "at": "2026-12-21T19:11:30Z",
+  "summary": "Independent Linux reproduction confirmed the common shutdown path on both pins. Closing the diagnosis only. The original Windows incident remains blocked.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md",
+  "next": "Review the separate queue-free remedy under G2D-0047. Preserve the failed Windows B3, checkpoints and all pending settings."
+}
