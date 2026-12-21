@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0037",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "ee07a09fc273bd44bfdbe0f0f7faba58650eb308225080975b06096a303ca471",
+  "state": "submitted",
+  "at": "2026-12-21T04:28:43Z",
+  "summary": "Weighted fit plus selective correction cleared all 20,938 original columns versus 17 of 29 clean stock cases. Extra seed missed 16 fields. Refined skew2 failed conditioning even in dense LU. Median wall cost rose 1.9 to 3.8 percent across three small Linux cases.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md",
+  "next": "Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments."
+}
