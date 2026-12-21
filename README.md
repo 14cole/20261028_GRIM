@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:10:49Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:26:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -16,8 +16,9 @@ Next — Record an independent disposition on this SHA. No rerun, product change
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · running**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
-[windows · 2026-12-21T07:10:49Z](orchestration/progress/windows/G2D-0006-v001-001.json) — 0019 submitted for review. Inventory shows no matching local PR 79 campaign. Verified live main and candidate pins, exports, native manifests and harness tests at a quiet Windows checkpoint.<br>
-Next — Audit the short airfoil, then the rotated pair and unchanged control. Retain all attempts and check resources, grants and both channels before expanding coverage.
+[windows · 2026-12-21T07:26:19Z](orchestration/progress/windows/G2D-0006-v001-002.json) — Nine four-thread pairs verified. Airfoil and rotated short lists cut median paired solver time 41.1 and 42.9 percent. Airfoil private peak rose. Control tied. All screens passed. Four-thread main reproduced the 32 GHz field shift exactly.<br>
+Next — Compare explicit worker widths, nearby caps, thread budgets and remaining catalog shapes. Keep memory costs and field differences visible.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/fad0f30216c010b39c8feed2e587b38dd35b8fc0/orchestration/evidence/records/windows/G2D-0006-v001-first.md)
 
 **[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006**<br>
 Check native dense retry frequency and reserve headroom<br>
@@ -272,7 +273,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T07:04:20Z · G2D-0044 · running
-- **windows** · reported 2026-12-21T07:10:49Z · G2D-0006 · running
+- **windows** · reported 2026-12-21T07:26:19Z · G2D-0006 · running
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
 ## Open pull requests

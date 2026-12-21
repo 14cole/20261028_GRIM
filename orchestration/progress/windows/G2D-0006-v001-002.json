@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0006",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "245b8ec00c1aab67a710bded469945106a320c633f0817e12a26058d68491d94",
+  "state": "running",
+  "at": "2026-12-21T07:26:19Z",
+  "summary": "Nine four-thread pairs verified. Airfoil and rotated short lists cut median paired solver time 41.1 and 42.9 percent. Airfoil private peak rose. Control tied. All screens passed. Four-thread main reproduced the 32 GHz field shift exactly.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fad0f30216c010b39c8feed2e587b38dd35b8fc0/orchestration/evidence/records/windows/G2D-0006-v001-first.md",
+  "next": "Compare explicit worker widths, nearby caps, thread budgets and remaining catalog shapes. Keep memory costs and field differences visible."
+}
