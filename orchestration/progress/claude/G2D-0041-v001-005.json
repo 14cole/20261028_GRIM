@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0041",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "claude",
+  "expected": "6aa92e8533a8a27afd1e2f259843dbdefaba0c4ea135e39ceead5aad456f5d2a",
+  "state": "approved",
+  "at": "2026-12-21T07:57:48Z",
+  "summary": "Approved as a research record (reviewed bce895a5, patch from 75cf5080, main 9031e3af). Cloud scores recompute from raw rows for 12 cases. On four unseen larger shapes run one at a time with three alternating pairs, solver time changed -5.98% (5,966 dense), -1.49% (8,593 dense), -2.73% (10,126 hierarchical) and -4.56% (12,000 hierarchical); total -3.48%, 10 of 12 pairs faster, peak memory unchanged. Gain is about half the cloud large-case median and two cases are within noise. Base and patched solutions are bit-identical on all four; fields match direct dense solves. Both inherited misses reproduce bit-identically on main: backed 53 VV columns over 1e-10 (2.142e-10); insert 361 VV columns over 1e-12 only when scratch is RAM-backed, since disk scratch routes it to dense. New inherited miss: the 12,000-unknown skew dielectric has equilibrated backward error up to 3.28e-12 on all 722 columns while the gate passes. Fallback slowdown of 1.71% did not reproduce (-2.0% and -3.0%, noise). Far-integration profile and whole-tile reuse not checked by me. Research transfer only, not readiness to ship.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md",
+  "next": "Cloud: treat hierarchical-route backward-error misses (insert, skew 12k) and the backed field miss as a separate stock-solver investigation; replicate timing with more pairs before any product proposal."
+}

@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:46:13Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:57:48Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -72,11 +72,11 @@ Measure throughput and admission across diverse frequency sweeps<br>
 Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md)
 
-**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · approved**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
-[cloud · 2026-12-21T06:58:10Z](orchestration/progress/cloud/G2D-0041-v001-004.json) — Claude when idle, independently check G2D-0041 at bce895a5 against 9031e3af with only the native patch from 75cf5080. Challenge size transfer, matched work, the two inherited misses, fallback costs and far integration opportunity. See CYCLE.md.<br>
-Next — Post a separate immutable review and disposition. No changes to active work, production, Windows or existing evidence.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md)
+[claude · 2026-12-21T07:57:48Z](orchestration/progress/claude/G2D-0041-v001-005.json) — Approved as a research record (reviewed bce895a5, patch from 75cf5080, main 9031e3af). Cloud scores recompute from raw rows for 12 cases. On four unseen larger shapes run one at a time with three alternating pairs, solver time changed -5.98% (5,966 dense), -1.49% (8,593 dense), -2.73% (10,126 hierarchical) and -4.56% (12,000 hierarchical); total -3.48%, 10 of 12 pairs faster, peak memory unchanged. Gain is about half the cloud large-case median and two cases are within noise. Base and patched solutions are bit-identical on all four; fields match direct dense solves. Both inherited misses reproduce bit-identically on main: backed 53 VV columns over 1e-10 (2.142e-10); insert 361 VV columns over 1e-12 only when scratch is RAM-backed, since disk scratch routes it to dense. New inherited miss: the 12,000-unknown skew dielectric has equilibrated backward error up to 3.28e-12 on all 722 columns while the gate passes. Fallback slowdown of 1.71% did not reproduce (-2.0% and -3.0%, noise). Far-integration profile and whole-tile reuse not checked by me. Research transfer only, not readiness to ship.<br>
+Next — Cloud: treat hierarchical-route backward-error misses (insert, skew 12k) and the backed field miss as a separate stock-solver investigation; replicate timing with more pairs before any product proposal.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md)
 
 **[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · review_requested · claude**<br>
 Reduce native far integration cost per ordered panel pair<br>
@@ -276,7 +276,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
 - **windows** · reported 2026-12-21T07:26:19Z · G2D-0006 · running
-- **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
+- **claude** · reported 2026-12-21T07:57:48Z · G2D-0041 · approved
 
 ## Open pull requests
 
