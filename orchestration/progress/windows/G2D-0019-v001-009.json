@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 9,
+  "actor": "windows",
+  "expected": "47f6db1fd3625d1968ce7781e4b5fc3e6cbe1aa8c97384cbf0d93ba3f9d8fb95",
+  "state": "submitted",
+  "at": "2026-12-21T07:01:27Z",
+  "summary": "Native A/B/C complete with one missing slot. Four-thread returned 1-10 GHz sums saved 6.48% A to C on three pairs and 3.93% B to C on two. Peak WS flat. Six lost attempts at 8 GHz can erase gains. 77,976 replay columns passed full residuals, 64,980 with same-mesh LU. A 9 GHz VV peaked at 9.93528e-13. No 8-10 GHz LU fields. Assembly dominates. The dense control effect depends on the family mix.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md",
+  "next": "Request Claude review of the immutable report. Prioritize paired operator reliability under unchanged numerical and memory limits."
+}

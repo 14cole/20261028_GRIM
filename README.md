@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:58:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:01:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · submitted**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T06:14:49Z](orchestration/progress/windows/G2D-0019-v001-008.json) — All 64,980 vectors through 7 GHz passed direct same-mesh LU checks. At 8 GHz all 4,332 captured vectors passed full coefficient products. The independent direct 8 GHz LU refused by 2,105,594,266 bytes. New preallocation trace links buffer and budget at refusal. The admitted 7 GHz LU used the same allocation twice. Separate from the prior Automatic failure. All six 8 GHz captures retried HH 0-255 for 5 columns.<br>
-Next — Preserve the refusals and the missing 8 GHz LU field. Check 9 and 10 GHz with the same limits and finish independent physical controls.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/91595c0255982504a4f2b9000881728629314ccc/orchestration/evidence/records/windows/G2D-0019-v001-preallocation.md)
+[windows · 2026-12-21T07:01:27Z](orchestration/progress/windows/G2D-0019-v001-009.json) — Native A/B/C complete with one missing slot. Four-thread returned 1-10 GHz sums saved 6.48% A to C on three pairs and 3.93% B to C on two. Peak WS flat. Six lost attempts at 8 GHz can erase gains. 77,976 replay columns passed full residuals, 64,980 with same-mesh LU. A 9 GHz VV peaked at 9.93528e-13. No 8-10 GHz LU fields. Assembly dominates. The dense control effect depends on the family mix.<br>
+Next — Request Claude review of the immutable report. Prioritize paired operator reliability under unchanged numerical and memory limits.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -261,7 +261,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T06:58:10Z · G2D-0041 · submitted
-- **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T07:01:27Z · G2D-0019 · submitted
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
 ## Open pull requests
