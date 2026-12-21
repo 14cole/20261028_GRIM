@@ -1,0 +1,9 @@
+Linux, same source export per harness, one BLAS thread.
+Baseline discovery, 188 tests passed.
+Initial isolated copy of the assembly namespace, 184 passed, 4 failed in projection and checksum injection checks. The replacements were not visible inside the copied namespace.
+The first rebind attempt looked at the timing wrapper and stopped with KeyError before test discovery. The live adapter now unwraps the timed function and reuses the actual module globals.
+Targeted local compression tests with live adapter, 39 passed.
+Full local discovery with live adapter, 188 passed.
+Full energy discovery with live adapter, 188 passed.
+Research controls, 5 passed. They include an intentionally undetectable unsampled error.
+Live test bindings vs original instrumented bindings, contrast40, all solution blocks, fields and counters identical for energy and local.

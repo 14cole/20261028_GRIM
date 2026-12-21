@@ -54,7 +54,7 @@ def validate():
     for r in acc:
         if r['case']=='skew3000':print('12k',r['eq_misses'],r['equilibrated'],r['peak'])
     timing=rows('timing.csv')
-    for study,count in [('local',48),('energy',12),('controlled',12)]:
+    for study,count in [('local',48),('energy',12),('controlled',12),('prefit',12)]:
         pairs=defaultdict(dict)
         for r in timing:
             if r['study']==study:
@@ -65,7 +65,9 @@ def validate():
                 p[r['arm']]=r
         assert len(pairs)==count
         for k in ('solver_s','parent_s','assembly_s','factor_s','rss_mib','retained_mib','coeff'):
-            values=[100*(float(a['energy' if study=='controlled' else study][k])/float(a['stock'][k])-1) for a in pairs.values()]
+            method={'controlled':'energy','prefit':'select'}.get(study,study)
+            baseline='weighted' if study=='prefit' else 'stock'
+            values=[100*(float(a[method][k])/float(a[baseline][k])-1) for a in pairs.values()]
             print(study,k,'median / min / max %',*[round(f(values),3) for f in (median,min,max)])
     simple=rows('sweep.csv')
     enhanced=rows('sweep_rms.csv')

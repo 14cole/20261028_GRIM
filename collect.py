@@ -77,10 +77,11 @@ def report(key):
     return case,trial
 def timings():
     rows=[]
-    for arm,names in [('local',['lane0','lane1']),('energy',['ab0','ab1']),('controlled',['q0','q1'])]:
+    for arm,names in [('local',['lane0','lane1']),('energy',['ab0','ab1']),('controlled',['q0','q1']),('prefit',['fit0','fit1','fit2'])]:
         for f in names:
             for key,rep,label,cpu,wall,solver,peak in (line.split() for line in P(f+'.log').read_text().splitlines()):
-                if arm=='local':path=P('data')/key/('time'+rep+label+'.json')
+                if arm=='prefit':path=P('local/fitbench')/key/('timeW'+rep+label+'.json')
+                elif arm=='local':path=P('data')/key/('time'+rep+label+'.json')
                 else:path=(P('enhanced') if label=='energy' else P('.'))/'local'/('controlled' if arm=='controlled' else 'checks')/key/('timeC'+rep+label+'.json')
                 z=read(path)
                 for k in ('fields','scene','parts','seeds','rhs','quality','correction'):assert z[k]==allruns[key][label+'0'][k]
