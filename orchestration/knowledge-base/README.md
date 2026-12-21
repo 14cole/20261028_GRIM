@@ -2,6 +2,8 @@
 
 **Start from main [9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4).** Verify the current head before planning. Read [numerical methods](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/NUMERICAL_METHODS.md), [run profiles](https://github.com/14cole/20261028_GRIM/blob/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/RUN_PROFILES.md) and the [backend tree](https://github.com/14cole/20261028_GRIM/tree/9031e3af37857db4cd78c330b57722d0f03885a4/tools/GHOST/ghost_backend). Use [integration history](../INTEGRATION.md) to distinguish shipped code from drafts. The [review index](../evidence/README.md) includes mathematical counterexamples and the earlier guide through #60.
 
+Read [alternative architectures](ARCHITECTURES.md) before proposing GPU or fast multipole work. Any NVIDIA path must work with zero additional installation on the user's system.
+
 ## Follow a solve
 
 1. Parse geometry, material table, units, orientation, gaps and frequency-dependent quantities. Build support and graded panels, with polynomial order P1–P3. Match the actual mesh and resolved materials for every numerical comparison. Input chords and junction resolution are separate error sources.

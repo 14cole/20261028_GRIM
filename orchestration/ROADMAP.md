@@ -26,6 +26,12 @@ These are planning shares for new effort. They do not assign CPU time, preempt e
 
 [0039 evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) · Native assembly cut median family solver time by 11.4% with or without the airfoil, across 16 small Linux cases. The assembly median fell 23.7%. Peak RSS was flat. This satisfies the initial screening scope only. Independent review is pending. [0041](assignments/G2D-0041-v001.json) covers transfer at scale. The conditional Windows offer [0042](assignments/G2D-0042-v001.json) follows existing assignments and a favorable scale review. No launch is implied.
 
+### Alternative solver architectures
+
+**NVIDIA acceleration requires zero additional installation on the user's machine.** Keep CPU execution self-contained. No package, toolkit, driver, runtime or service installation, including automated setup. Skip GPU research on an incompatible host. [Deployment constraints and historical benchmarks](knowledge-base/ARCHITECTURES.md) apply to future offers.
+
+Keep fundamentally different methods in scope. Favor approaches that reuse the expensive work over a full monostatic sweep. After [0041](assignments/G2D-0041-v001.json), use the measured cost distribution to decide whether to prototype shared nested bases with a reusable factorization. Revisit the fast multipole method for a demonstrated capacity gap or a new way to reduce repeated solve work. Preserve the current queue. These are research directions, with no new assignment, backend choice or desktop action.
+
 ## Prior research backlog
 
 Use the following as reference and stress coverage. Check the ledger for submitted and closed work before assigning anything. The former review sequence is [archived](https://github.com/14cole/20261028_GRIM/blob/af6b56005e870c48fb775c5f629a530c4cc7d6e9/orchestration/ROADMAP.md).
