@@ -1,0 +1,290 @@
+[
+  {
+    "tree": "main",
+    "pair": 18,
+    "version": 1,
+    "job": "shield on 2 mono 24 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 18,
+    "version": 0,
+    "job": "shield on 2 mono 24 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 19,
+    "version": 0,
+    "job": "shield on 2 mono 24 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 19,
+    "version": 1,
+    "job": "shield on 2 mono 24 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 24,
+    "version": 1,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 24,
+    "version": 0,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 25,
+    "version": 0,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 25,
+    "version": 1,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 30,
+    "version": 1,
+    "job": "gap off 2 adaptive 14 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.28,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 30,
+    "version": 0,
+    "job": "gap off 2 adaptive 14 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.28,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 31,
+    "version": 0,
+    "job": "gap off 2 adaptive 14 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.28,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "main",
+    "pair": 31,
+    "version": 1,
+    "job": "gap off 2 adaptive 14 3",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.28,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "pr79",
+    "pair": 13,
+    "version": 0,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "pr79",
+    "pair": 13,
+    "version": 1,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "pr79",
+    "pair": 14,
+    "version": 1,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  },
+  {
+    "tree": "pr79",
+    "pair": 14,
+    "version": 0,
+    "job": "notch on 2 bi 15 2",
+    "memory_deferrals": [
+      {
+        "frequency_ghz": 0.35,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      },
+      {
+        "frequency_ghz": 0.53,
+        "error": "MemoryError",
+        "message": "Dense LU and its original-matrix residual copy do not fit the remaining solve RAM budget. Use an owned matrix with automatic or disk residual storage, or increase the RAM reservation."
+      }
+    ]
+  }
+]
