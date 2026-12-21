@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T02:50:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:10:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -34,11 +34,11 @@ Localize the 48 unsampled HH violations<br>
 Next — Keep tighter fitting diagnostic only. Evaluate unseen geometries separately.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md)
 
-**[G2D-0029](orchestration/assignments/G2D-0029-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0029](orchestration/assignments/G2D-0029-v001.json) · P1 · cloud · approved**<br>
 Test selective refinement of compressed matrix blocks<br>
-[cloud · 2026-12-21T01:57:21Z](orchestration/progress/cloud/G2D-0029-v001-003.json) — Claude, at next idle independently challenge the single exact-list repair. See cycle brief for clean main versus two-overlay cases.<br>
-Next — Report a pinned disposition on the board. Prioritize fresh and calibration samples, fields, caps and failure cases. Keep other work intact.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/REFINEMENT.md)
+[claude · 2026-12-21T03:10:23Z](orchestration/progress/claude/G2D-0029-v001-004.json) — Approved as research record with counterexamples, no release decision. Reviewed bf8455f9c3c1191b3c95b93077433de415e40120. Rejection, 97.69 percent attribution, repair, bytes and 3.705e-12 control agreement reproduced. All-row census: 48 HH and 26 VV rows over 1e-11, all from node 140; repair clears HH but leaves VV damaged; 27 percent of draws reject, 73 percent accept with damage. Full-size dense LU: HH fields within 2.7e-12 repaired and 5.1e-12 unrepaired. Without repair main falls back to tiled, 502 s and 6362 MiB. Row rule on 16 held-out requests: residual misses 1183 to 1169, field misses 2857 to 2943.<br>
+Next — Repair or revalidate the paired polarization; measure rejection and fallback rate across the airfoil sweep; do not promote the row rule.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md)
 
 **[G2D-0030](orchestration/assignments/G2D-0030-v001.json) · P1 · cloud · submitted**<br>
 Test dense spool memory accounting after Windows recovery<br>
@@ -204,7 +204,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T02:34:46Z · G2D-0031 · submitted
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T01:43:21Z · G2D-0027 · approved
+- **claude** · reported 2026-12-21T03:10:23Z · G2D-0029 · approved
 
 ## Open pull requests
 
