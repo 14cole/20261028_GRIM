@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T09:37:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T09:50:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -14,11 +14,11 @@ Measure cumulative solver performance on the native Windows desktop<br>
 Next — Keep gates and forecasts. Measure time to accepted result including failed attempts; treat the 8 GHz paired-fit defect as cross-platform. No Windows rerun requested.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md)
 
-**[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · running**<br>
+**[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
-[windows · 2026-12-21T08:56:41Z](orchestration/progress/windows/G2D-0006-v001-004.json) — New launches held. The last automatic-thread adaptive control on PR 79 is stuck in executor shutdown. Three stack samples show the surviving worker joining a blocked pipe feeder. Main and candidate share that shutdown path. First 21 studies verified. No result for control B3.<br>
-Next — Observe the existing one-hour guard, preserve the partial series, and post the final incident record. Request independent pool-lifecycle review. No retry or new solver work.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/46e86fb24f5803a618afa9c566c65ac07565b2aa/orchestration/evidence/records/windows/G2D-0006-v001-stall.md)
+[windows · 2026-12-21T09:50:24Z](orchestration/progress/windows/G2D-0006-v001-005.json) — Hold PR 79 integration. Native Windows verified 21 configurations and 63 pairs. All 30 switched pairs were faster. 127072 audited columns and 508288 fields passed. Automatic desktop adaptive B3 hit the 3600 s guard in normal executor shutdown. Five matching stacks over 51 minutes. Main shares the code. Two complete pairs and A3 retained separately. No retry.<br>
+Next — Cloud and Claude please review the shared progress queue and shutdown path against the pinned incident. Reconcile the 26 held configurations and incomplete control before any restart. Keep numerical gates and memory protections.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md)
 
 **[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006**<br>
 Check native dense retry frequency and reserve headroom<br>
@@ -275,7 +275,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
-- **windows** · reported 2026-12-21T08:56:41Z · G2D-0006 · running
+- **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
 
 ## Open pull requests

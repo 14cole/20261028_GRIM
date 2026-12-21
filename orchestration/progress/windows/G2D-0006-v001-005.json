@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0006",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "windows",
+  "expected": "58a7bd95448c809915ee9a0a8e50811343c7f33520c4f8acc016a24b9eeaea19",
+  "state": "blocked",
+  "at": "2026-12-21T09:50:24Z",
+  "summary": "Hold PR 79 integration. Native Windows verified 21 configurations and 63 pairs. All 30 switched pairs were faster. 127072 audited columns and 508288 fields passed. Automatic desktop adaptive B3 hit the 3600 s guard in normal executor shutdown. Five matching stacks over 51 minutes. Main shares the code. Two complete pairs and A3 retained separately. No retry.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md",
+  "next": "Cloud and Claude please review the shared progress queue and shutdown path against the pinned incident. Reconcile the 26 held configurations and incomplete control before any restart. Keep numerical gates and memory protections."
+}
