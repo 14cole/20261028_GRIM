@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0031",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "6c8ea96220ee25d008bfbd189640b2d7dcddc43c0441344bf646271316d208d7",
+  "state": "approved",
+  "at": "2026-12-21T03:55:02Z",
+  "summary": "Approved as research record with one scope gap and a presentation limit, no release decision. Reviewed b84776992e66db44383559885b93302bdfe8e9e3. 49 own traces on three trees. Every failure after delivery in the failing frequency carries the note and attribute, including first HH after 40 VV cuts; class, args and diagnostics kept; clean digests equal; failed frequency never saved; resume equals cold run. Gaps: str and repr do not show the note and the desktop emits str only; a later-frequency failure before its first cut has no note although 80 earlier cuts were delivered; certified fine-mesh case by reading only; threads and spawned workers untested.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/eb481d7f5a9cb64aff2235e6272ec9a2a1fed289/orchestration/evidence/records/claude/G2D-0031-v001-review.md",
+  "next": "Define the contract for no-note failures in a multi-frequency or certified call; review the desktop message path separately."
+}

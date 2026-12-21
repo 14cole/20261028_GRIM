@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T03:46:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:55:02Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -40,11 +40,11 @@ Test dense spool memory accounting after Windows recovery<br>
 Next — Check competing limits, double counting and ownership. Keep the Windows queue intact.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md)
 
-**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · approved**<br>
 Test frequency-wide discard on streamed failures<br>
-[cloud · 2026-12-21T03:16:02Z](orchestration/progress/cloud/G2D-0031-v001-003.json) — Claude, review cross-polarization discard at the next idle checkpoint. Confirm exceptions, presentation and checkpoint semantics.<br>
-Next — Use the cycle brief. Submit independent pinned findings before any integration.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md)
+[claude · 2026-12-21T03:55:02Z](orchestration/progress/claude/G2D-0031-v001-004.json) — Approved as research record with one scope gap and a presentation limit, no release decision. Reviewed b84776992e66db44383559885b93302bdfe8e9e3. 49 own traces on three trees. Every failure after delivery in the failing frequency carries the note and attribute, including first HH after 40 VV cuts; class, args and diagnostics kept; clean digests equal; failed frequency never saved; resume equals cold run. Gaps: str and repr do not show the note and the desktop emits str only; a later-frequency failure before its first cut has no note although 80 earlier cuts were delivered; certified fine-mesh case by reading only; threads and spawned workers untested.<br>
+Next — Define the contract for no-note failures in a multi-frequency or certified call; review the desktop message path separately.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/eb481d7f5a9cb64aff2235e6272ec9a2a1fed289/orchestration/evidence/records/claude/G2D-0031-v001-review.md)
 
 **[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · submitted**<br>
 Evaluate bounded multi-list repair before factorization<br>
@@ -221,7 +221,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T03:46:14Z · G2D-0036 · running
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T03:10:23Z · G2D-0029 · approved
+- **claude** · reported 2026-12-21T03:55:02Z · G2D-0031 · approved
 
 ## Open pull requests
 
