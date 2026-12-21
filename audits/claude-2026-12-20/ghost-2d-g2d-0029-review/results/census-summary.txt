@@ -1,0 +1,122 @@
+o/A-TE.npz n 22794 far lists 246 leaves 128
+ all-row max phys 2.443e-11 scaled 2.468e-11 ; rows over limit: phys 18 scaled 26 either 26
+ sampled-draw max in file 4.889e-12 ; census at sampled rows 4.888e-12
+ P(reject per 128-row draw, this polarization) = 0.1482
+ lists whose own contribution exceeds the limit on some row: 1
+   node 140 rows 356 cols 1069 rank 18  max own row error 2.408e-11  rows over 25
+   node 239 rows 179 cols 712 rank 56  max own row error 1.680e-12  rows over 0
+   node 3 rows 2849 cols 11397 rank 22  max own row error 7.568e-13  rows over 0
+   node 139 rows 712 cols 2849 rank 21  max own row error 7.202e-13  rows over 0
+   node 114 rows 712 cols 2850 rank 21  max own row error 6.533e-13  rows over 0
+   node 35 rows 1424 cols 5699 rank 25  max own row error 6.031e-13  rows over 0
+   node 2 rows 5698 cols 5699 rank 14  max own row error 5.502e-13  rows over 0
+   node 65 rows 5699 cols 5699 rank 15  max own row error 5.472e-13  rows over 0
+   after replacing top 1 list(s) [380564 entries]: rows over 0, max 2.178e-12, P(reject) 0.0000
+ bad rows: min/median top-list share 0.944 / 0.971 ; rows with share below 0.8: 0
+ histogram of scaled row error (decades): {'1e-14': 6118, '1e-13': 14577, '1e-12': 230, '1e-11': 26, '1e-10': 0}
+o/A-TM.npz n 22794 far lists 246 leaves 128
+ all-row max phys 4.059e-11 scaled 4.098e-11 ; rows over limit: phys 29 scaled 48 either 48
+ sampled-draw max in file 1.742e-11 ; census at sampled rows 1.742e-11
+ P(reject per 128-row draw, this polarization) = 0.2747
+ lists whose own contribution exceeds the limit on some row: 1
+   node 140 rows 356 cols 1069 rank 16  max own row error 4.054e-11  rows over 47
+   node 239 rows 179 cols 712 rank 53  max own row error 1.713e-12  rows over 0
+   node 3 rows 2849 cols 11397 rank 20  max own row error 7.282e-13  rows over 0
+   node 139 rows 712 cols 2849 rank 21  max own row error 7.141e-13  rows over 0
+   node 114 rows 712 cols 2850 rank 21  max own row error 6.478e-13  rows over 0
+   node 35 rows 1424 cols 5699 rank 25  max own row error 5.980e-13  rows over 0
+   node 65 rows 5699 cols 5699 rank 15  max own row error 5.426e-13  rows over 0
+   node 243 rows 178 cols 713 rank 43  max own row error 4.498e-13  rows over 0
+   after replacing top 1 list(s) [380564 entries]: rows over 0, max 1.994e-12, P(reject) 0.0000
+ bad rows: min/median top-list share 0.948 / 0.985 ; rows with share below 0.8: 0
+ histogram of scaled row error (decades): {'1e-14': 4441, '1e-13': 14247, '1e-12': 160, '1e-11': 48, '1e-10': 0}
+o/F6-TE.npz n 17120 far lists 241 leaves 128
+ all-row max phys 1.099e-12 scaled 1.106e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 6.012e-13 ; census at sampled rows 6.031e-13
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 232 rows 134 cols 401 rank 54  max own row error 7.459e-13  rows over 0
+   node 66 rows 2140 cols 4280 rank 24  max own row error 5.899e-13  rows over 0
+   node 157 rows 134 cols 1606 rank 30  max own row error 5.116e-13  rows over 0
+   node 34 rows 2140 cols 4280 rank 13  max own row error 4.625e-13  rows over 0
+   node 139 rows 535 cols 3210 rank 25  max own row error 3.768e-13  rows over 0
+   node 202 rows 535 cols 2140 rank 21  max own row error 3.722e-13  rows over 0
+   node 175 rows 134 cols 534 rank 32  max own row error 3.698e-13  rows over 0
+   node 162 rows 1070 cols 3210 rank 25  max own row error 3.543e-13  rows over 0
+   after replacing top 1 list(s) [53734 entries]: rows over 0, max 9.723e-13, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 5530, '1e-13': 10925, '1e-12': 1, '1e-11': 0, '1e-10': 0}
+o/F6-TM.npz n 17120 far lists 241 leaves 128
+ all-row max phys 1.113e-12 scaled 1.117e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 5.968e-13 ; census at sampled rows 5.988e-13
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 232 rows 134 cols 401 rank 51  max own row error 7.626e-13  rows over 0
+   node 157 rows 134 cols 1606 rank 28  max own row error 6.750e-13  rows over 0
+   node 66 rows 2140 cols 4280 rank 24  max own row error 5.841e-13  rows over 0
+   node 34 rows 2140 cols 4280 rank 13  max own row error 4.580e-13  rows over 0
+   node 139 rows 535 cols 3210 rank 25  max own row error 3.732e-13  rows over 0
+   node 202 rows 535 cols 2140 rank 21  max own row error 3.685e-13  rows over 0
+   node 162 rows 1070 cols 3210 rank 25  max own row error 3.508e-13  rows over 0
+   node 227 rows 267 cols 1337 rank 33  max own row error 3.479e-13  rows over 0
+   after replacing top 1 list(s) [53734 entries]: rows over 0, max 9.794e-13, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 5635, '1e-13': 10500, '1e-12': 1, '1e-11': 0, '1e-10': 0}
+o/F10-TE.npz n 28466 far lists 492 leaves 256
+ all-row max phys 3.095e-12 scaled 3.141e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 2.116e-12 ; census at sampled rows 2.118e-12
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 504 rows 445 cols 1779 rank 46  max own row error 2.408e-12  rows over 0
+   node 275 rows 890 cols 6226 rank 27  max own row error 1.151e-12  rows over 0
+   node 48 rows 223 cols 666 rank 51  max own row error 9.573e-13  rows over 0
+   node 56 rows 223 cols 666 rank 42  max own row error 7.448e-13  rows over 0
+   node 259 rows 1779 cols 8895 rank 28  max own row error 6.759e-13  rows over 0
+   node 392 rows 222 cols 1113 rank 29  max own row error 6.064e-13  rows over 0
+   node 331 rows 445 cols 2669 rank 23  max own row error 5.596e-13  rows over 0
+   node 384 rows 7117 cols 14233 rank 60  max own row error 5.302e-13  rows over 0
+   after replacing top 1 list(s) [791655 entries]: rows over 0, max 1.776e-12, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 7896, '1e-13': 18604, '1e-12': 270, '1e-11': 0, '1e-10': 0}
+o/F10-TM.npz n 28466 far lists 492 leaves 256
+ all-row max phys 2.420e-12 scaled 2.459e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 1.527e-12 ; census at sampled rows 1.529e-12
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 504 rows 445 cols 1779 rank 44  max own row error 1.672e-12  rows over 0
+   node 48 rows 223 cols 666 rank 48  max own row error 1.154e-12  rows over 0
+   node 275 rows 890 cols 6226 rank 27  max own row error 1.142e-12  rows over 0
+   node 259 rows 1779 cols 8895 rank 28  max own row error 6.708e-13  rows over 0
+   node 331 rows 445 cols 2669 rank 23  max own row error 5.506e-13  rows over 0
+   node 384 rows 7117 cols 14233 rank 60  max own row error 5.261e-13  rows over 0
+   node 3 rows 3558 cols 14233 rank 21  max own row error 5.020e-13  rows over 0
+   node 321 rows 3558 cols 14233 rank 32  max own row error 4.898e-13  rows over 0
+   after replacing top 1 list(s) [791655 entries]: rows over 0, max 1.757e-12, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 8860, '1e-13': 17982, '1e-12': 253, '1e-11': 0, '1e-10': 0}
+o/K8-TE.npz n 5390 far lists 120 leaves 64
+ all-row max phys 2.085e-12 scaled 2.419e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 1.476e-12 ; census at sampled rows 1.479e-12
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 81 rows 674 cols 3369 rank 52  max own row error 1.288e-12  rows over 0
+   node 3 rows 673 cols 3369 rank 52  max own row error 1.260e-12  rows over 0
+   node 74 rows 337 cols 1685 rank 53  max own row error 1.128e-12  rows over 0
+   node 112 rows 674 cols 3368 rank 72  max own row error 1.094e-12  rows over 0
+   node 49 rows 674 cols 3368 rank 72  max own row error 1.042e-12  rows over 0
+   node 42 rows 337 cols 1684 rank 44  max own row error 9.984e-13  rows over 0
+   node 66 rows 673 cols 2695 rank 67  max own row error 9.963e-13  rows over 0
+   node 82 rows 337 cols 1010 rank 30  max own row error 9.138e-13  rows over 0
+   after replacing top 1 list(s) [2270706 entries]: rows over 0, max 2.419e-12, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 0, '1e-13': 4628, '1e-12': 762, '1e-11': 0, '1e-10': 0}
+o/K8-TM.npz n 5390 far lists 120 leaves 64
+ all-row max phys 3.106e-12 scaled 3.131e-12 ; rows over limit: phys 0 scaled 0 either 0
+ sampled-draw max in file 1.720e-12 ; census at sampled rows 1.720e-12
+ P(reject per 128-row draw, this polarization) = 0.0000
+ lists whose own contribution exceeds the limit on some row: 0
+   node 34 rows 674 cols 2695 rank 59  max own row error 1.477e-12  rows over 0
+   node 97 rows 674 cols 2695 rank 59  max own row error 1.418e-12  rows over 0
+   node 105 rows 337 cols 1684 rank 43  max own row error 1.290e-12  rows over 0
+   node 42 rows 337 cols 1684 rank 43  max own row error 1.156e-12  rows over 0
+   node 74 rows 337 cols 1685 rank 52  max own row error 1.030e-12  rows over 0
+   node 35 rows 337 cols 1684 rank 49  max own row error 1.012e-12  rows over 0
+   node 75 rows 168 cols 505 rank 21  max own row error 9.195e-13  rows over 0
+   node 15 rows 169 cols 505 rank 27  max own row error 9.107e-13  rows over 0
+   after replacing top 1 list(s) [1816430 entries]: rows over 0, max 3.131e-12, P(reject) 0.0000
+ histogram of scaled row error (decades): {'1e-14': 0, '1e-13': 4784, '1e-12': 606, '1e-11': 0, '1e-10': 0}
