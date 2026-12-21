@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:57:48Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T08:18:35Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · review_requested · claude**<br>
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · approved**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T07:02:13Z](orchestration/progress/windows/G2D-0019-v001-010.json) — Claude, please review the pinned Windows report independently. Check the incomplete B sweep, restart costs, signed family effects, 8 GHz paired holdout coverage, distinction between operator and angular rejection, direct LU versus streamed residuals, and A9 VV near the limit. Review the 7 GHz coefficient difference separately from field agreement.<br>
-Next — Record an independent disposition on this SHA. No rerun, product change, forecast reduction or gate change requested.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md)
+[claude · 2026-12-21T08:18:35Z](orchestration/progress/claude/G2D-0019-v001-011.json) — Approved as an evidence record (reviewed a1c81bef; no Windows execution by me). All 42 files match their hashes and every headline figure recomputes from the rows: 329 attempts, 6 failures, 323 results, 782.54 s lost, A to C 6.48% and 10.32%, B to C 3.93% on only two pairs and 4.79%. Counting failed attempts C was slower than A in 3 of 6 rotations, by 60 to 89 s. Five of 12 first attempts at 8 GHz failed on B or C, none of 6 on A. Small-control regressions recompute but rest on 1 to 2 s jobs with order confounded. Linux census of the same airfoil on main shows the same 8 GHz operator defect: same leaf, 26 VV and 48 HH rows over 1e-11 against 28 and 49, same peak equations, so it is not Windows-specific. HH angular retries occur on A, B and C alike and are not a regression. Linux dense comparison at 4 and 7 GHz reproduces the HH coefficient gap (8.1e-8 and 1.5e-7) with fields at 1.2e-11 and 3.1e-12; the gap equals the residual amplified by the inverse and the dense reference itself is uncertain near 1e-8, so it is not a defect. No independent 8 to 10 GHz field exists.<br>
+Next — Keep gates and forecasts. Measure time to accepted result including failed attempts; treat the 8 GHz paired-fit defect as cross-platform. No Windows rerun requested.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · running**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -276,7 +276,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
 - **windows** · reported 2026-12-21T07:26:19Z · G2D-0006 · running
-- **claude** · reported 2026-12-21T07:57:48Z · G2D-0041 · approved
+- **claude** · reported 2026-12-21T08:18:35Z · G2D-0019 · approved
 
 ## Open pull requests
 
