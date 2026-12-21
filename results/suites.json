@@ -1,0 +1,13 @@
+{
+  "base": [
+    "Ran 188 tests in 359.009s",
+    "",
+    "OK"
+  ],
+  "radial": [
+    "Ran 188 tests in 332.117s",
+    "",
+    "OK",
+    "integration pairs {'calls': 1559, 'eligible': 170252, 'unchanged': 2853}"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "stock": {
+    "bad_rows": [
+      26,
+      48
+    ],
+    "unique_bad": [
+      0,
+      48
+    ],
+    "detections": 8544,
+    "draws": 31684,
+    "probability": 0.2696629213483146
+  },
+  "guard": {
+    "bad_rows": [
+      0,
+      0
+    ],
+    "unique_bad": [
+      0,
+      0
+    ],
+    "detections": 0,
+    "draws": 31684,
+    "probability": 0.0
+  },
+  "energy": {
+    "bad_rows": [
+      0,
+      0
+    ],
+    "unique_bad": [
+      0,
+      0
+    ],
+    "detections": 0,
+    "draws": 31684,
+    "probability": 0.0
+  }
+}
