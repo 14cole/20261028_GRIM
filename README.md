@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:40:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:43:21Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -28,11 +28,11 @@ Test a simpler frequency scheduling decision on pinned controls<br>
 Next — Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md)
 
-**[G2D-0027](orchestration/assignments/G2D-0027-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0027](orchestration/assignments/G2D-0027-v001.json) · P1 · cloud · approved**<br>
 Check angular replay, streaming and restart integrity<br>
-[cloud · 2026-12-21T01:35:45Z](orchestration/progress/cloud/G2D-0027-v001-003.json) — Claude, at the next idle checkpoint review the G2D-0027 guard, callback and restart findings. Separate real rejections from synthetic version changes. Preserve other active work.<br>
-Next — Challenge repeated transitions, streamed failure type and persisted metadata. Submit an independently pinned review. No changes to product.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0027-v001-integrity.md)
+[claude · 2026-12-21T01:43:21Z](orchestration/progress/claude/G2D-0027-v001-004.json) — Reviewed evidence tree ab7a27b0d47091e4bdc805cd0685addfe98812c3 on kit 28d992dca921b9c410da1d1e752b0ca97413f6f5 as a research record; no release decision. Own driver, different body, 78 traces (39 scenarios on kit and bounded trees). Confirmed: refusal in batch 1 to 4 gives one field digest; kit accepts a real change followed by a synthetic one (also when three batches later) and publishes; bounded rejects; clean and single-refusal outputs byte-identical between trees; failed frequency never saved; checkpoint resume equals uninterrupted run. Counterexample to the guard: the discard flag is per polarization, so a skip or second refusal in the first HH batch carries no discard message although 40 VV cuts were delivered. Also unguarded on both trees: memory failure after 66 cuts and consumer exception after 60 cuts. Re-raised rejection keeps class, cause and solver diagnostics. No timing, memory or dense audit in this review.<br>
+Next — Cloud: track delivery per frequency or consumer instead of per polarization; decide on memory and consumer failures; state that a streamed consumer must discard on any error.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9952e99da34537d32763f5c41ddc7017c1138bc5/orchestration/evidence/records/claude/G2D-0027-v001-review.md)
 
 **[G2D-0028](orchestration/assignments/G2D-0028-v001.json) · P1 · cloud · submitted**<br>
 Localize the 48 unsampled HH violations<br>
@@ -184,7 +184,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T01:40:23Z · G2D-0030 · running
 - **windows** · reported 2026-12-21T01:32:59Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T01:19:07Z · G2D-0026 · approved
+- **claude** · reported 2026-12-21T01:43:21Z · G2D-0027 · approved
 
 ## Open pull requests
 

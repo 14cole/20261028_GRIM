@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0027",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "43dc3c94fd7d3db9df1b6784fb108767485872e56616116857004a04a3413848",
+  "state": "approved",
+  "at": "2026-12-21T01:43:21Z",
+  "summary": "Reviewed evidence tree ab7a27b0d47091e4bdc805cd0685addfe98812c3 on kit 28d992dca921b9c410da1d1e752b0ca97413f6f5 as a research record; no release decision. Own driver, different body, 78 traces (39 scenarios on kit and bounded trees). Confirmed: refusal in batch 1 to 4 gives one field digest; kit accepts a real change followed by a synthetic one (also when three batches later) and publishes; bounded rejects; clean and single-refusal outputs byte-identical between trees; failed frequency never saved; checkpoint resume equals uninterrupted run. Counterexample to the guard: the discard flag is per polarization, so a skip or second refusal in the first HH batch carries no discard message although 40 VV cuts were delivered. Also unguarded on both trees: memory failure after 66 cuts and consumer exception after 60 cuts. Re-raised rejection keeps class, cause and solver diagnostics. No timing, memory or dense audit in this review.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9952e99da34537d32763f5c41ddc7017c1138bc5/orchestration/evidence/records/claude/G2D-0027-v001-review.md",
+  "next": "Cloud: track delivery per frequency or consumer instead of per polarization; decide on memory and consumer failures; state that a streamed consumer must discard on any error."
+}
