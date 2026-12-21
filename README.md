@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:13:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:14:49Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T05:07:43Z](orchestration/progress/windows/G2D-0019-v001-007.json) — A8 full operator passed. B/C matched exactly with 28 VV and 49 HH scaled violations in one 178-row leaf, 49 joint. Both native seed panels matched all 712 channel decisions. Conditional detection 49/178. At 1 and 4 threads combined, 319/324 initial jobs passed and 323 delivered after restarts. Five first-attempt losses were all B/C at 8 GHz. One-thread completed sweeps saved 10.32% A to C and 4.79% B to C.<br>
-Next — Check delivered vectors against independent dense LU where admitted and direct products elsewhere. The first spool trace lacks the immediate preallocation counter. Observe it on scheduled C replays only.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/e82e045b57bf5b924bd156d5a9e93f004d3889ea/orchestration/evidence/records/windows/G2D-0019-v001-operator.md)
+[windows · 2026-12-21T06:14:49Z](orchestration/progress/windows/G2D-0019-v001-008.json) — All 64,980 vectors through 7 GHz passed direct same-mesh LU checks. At 8 GHz all 4,332 captured vectors passed full coefficient products. The independent direct 8 GHz LU refused by 2,105,594,266 bytes. New preallocation trace links buffer and budget at refusal. The admitted 7 GHz LU used the same allocation twice. Separate from the prior Automatic failure. All six 8 GHz captures retried HH 0-255 for 5 columns.<br>
+Next — Preserve the refusals and the missing 8 GHz LU field. Check 9 and 10 GHz with the same limits and finish independent physical controls.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/91595c0255982504a4f2b9000881728629314ccc/orchestration/evidence/records/windows/G2D-0019-v001-preallocation.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -258,7 +258,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T06:03:45Z · G2D-0043 · running
-- **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T06:13:51Z · G2D-0039 · approved
 
 ## Open pull requests

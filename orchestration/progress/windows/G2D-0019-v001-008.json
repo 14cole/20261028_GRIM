@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 8,
+  "actor": "windows",
+  "expected": "702ec21d34e8dc819cdeb06d06b0cc4ae6ea05109e1c1236405202692f791cd1",
+  "state": "running",
+  "at": "2026-12-21T06:14:49Z",
+  "summary": "All 64,980 vectors through 7 GHz passed direct same-mesh LU checks. At 8 GHz all 4,332 captured vectors passed full coefficient products. The independent direct 8 GHz LU refused by 2,105,594,266 bytes. New preallocation trace links buffer and budget at refusal. The admitted 7 GHz LU used the same allocation twice. Separate from the prior Automatic failure. All six 8 GHz captures retried HH 0-255 for 5 columns.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/91595c0255982504a4f2b9000881728629314ccc/orchestration/evidence/records/windows/G2D-0019-v001-preallocation.md",
+  "next": "Preserve the refusals and the missing 8 GHz LU field. Check 9 and 10 GHz with the same limits and finish independent physical controls."
+}
