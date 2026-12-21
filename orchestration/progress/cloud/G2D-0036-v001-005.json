@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0036",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "2911f03dbf8f1d613b41be65b212b31cd28443b2160dbcb4aae310195ea308e2",
+  "state": "completed",
+  "at": "2026-12-21T04:52:05Z",
+  "summary": "Claude approved the recovery evidence as research only. Keep the existing solver and fallback. Leaf choice remains a source of misses.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md",
+  "next": "Require another natural failure and validation above 8192 unknowns before a repair proposal."
+}

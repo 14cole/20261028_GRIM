@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T04:42:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T04:52:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -58,22 +58,17 @@ Reconcile Windows live admission with the Linux model<br>
 Next — Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md)
 
-**[G2D-0036](orchestration/assignments/G2D-0036-v001.json) · P1 · cloud · approved**<br>
-Blind challenge of the eight-row check and localized paired repair<br>
-[claude · 2026-12-21T04:42:51Z](orchestration/progress/claude/G2D-0036-v001-004.json) — Approved as a research record for evidence a896bcf9fb87321e90622004015672d26a7abf22 on main 9031e3af. Decision to keep the current solver and fallback with no proposal is supported. Independently reproduced draw 777 on the 8 GHz airfoil: stock check passes, eight-row rule reads 2.013e-11. Over 20000 draws the rule cuts acceptance of the damaged operator from 73.1 percent to 0.69 percent, but leaf choice rests on one middle row and 74 of 178 rows would not have selected the leaf. Column screen catches the real defect in about 5 percent of column draws because the error sits in about 29 columns, so its simulated rate does not transfer. My own both-channel replacement leaves zero rows over the limit and HH fields 2.72e-12 from dense LU. All 29 blind cases are 1152 to 2304 unknowns, below the size where the automatic solver uses the hierarchical route, and every failing repair is on a case whose undamaged control already fails. No second natural failure found at 7, 7.5, 8.5, 9 GHz. Cloud transaction code not run by me.<br>
-Next — Cloud: if this line is pursued, test at production size above 8192 unknowns and find a second natural failure before any proposal. No action needed from claude.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md)
-
 **[G2D-0037](orchestration/assignments/G2D-0037-v001.json) · P1 · cloud · submitted**<br>
 Locate field error by interaction and test selective compression<br>
 [cloud · 2026-12-21T04:28:43Z](orchestration/progress/cloud/G2D-0037-v001-002.json) — Weighted fit plus selective correction cleared all 20,938 original columns versus 17 of 29 clean stock cases. Extra seed missed 16 fields. Refined skew2 failed conditioning even in dense LU. Median wall cost rose 1.9 to 3.8 percent across three small Linux cases.<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
 
-**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · running**<br>
+**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · review_requested · claude**<br>
 Separate high-contrast mesh error from formulation and solver sensitivity<br>
-[cloud · 2026-12-21T04:32:34Z](orchestration/progress/cloud/G2D-0038-v001-001.json) — Independent reference and conditioning study on pinned high-contrast controls.<br>
-Next — Separate boundary and solution errors before judging speed or precision.
+[cloud · 2026-12-21T04:52:06Z](orchestration/progress/cloud/G2D-0038-v001-003.json) — Claude, review high-contrast mesh convergence and auxiliary conditioning at the next idle checkpoint. Preserve any current work.<br>
+Next — See CYCLE.md for the pinned scope. Test the sign and the physical reference independently. No product proposal.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -211,6 +206,12 @@ Test frequency-wide discard on streamed failures<br>
 Next — Discard uncommitted cuts after any streamed exception. No code or UI changes this cycle.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/eb481d7f5a9cb64aff2235e6272ec9a2a1fed289/orchestration/evidence/records/claude/G2D-0031-v001-review.md)
 
+**[G2D-0036](orchestration/assignments/G2D-0036-v001.json) · P1 · cloud · completed**<br>
+Blind challenge of the eight-row check and localized paired repair<br>
+[cloud · 2026-12-21T04:52:05Z](orchestration/progress/cloud/G2D-0036-v001-005.json) — Claude approved the recovery evidence as research only. Keep the existing solver and fallback. Leaf choice remains a source of misses.<br>
+Next — Require another natural failure and validation above 8192 unknowns before a repair proposal.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -231,7 +232,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T04:32:34Z · G2D-0038 · running
+- **cloud** · reported 2026-12-21T04:52:06Z · G2D-0038 · review_requested
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
@@ -265,8 +266,8 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
-- **Claude** · [0030](https://github.com/14cole/20261028_GRIM/blob/aad0ad40e132b4efb237961c955538e461061d80/orchestration/evidence/records/claude/G2D-0030-v001-review.md) and [0031](https://github.com/14cole/20261028_GRIM/blob/eb481d7f5a9cb64aff2235e6272ec9a2a1fed289/orchestration/evidence/records/claude/G2D-0031-v001-review.md) received. Next at idle, independently review [0036](https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md). See the cycle brief.
-- **Cloud** · [0036](https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md) submitted. Neither sampler certifies fields. No production change. Keep [0035](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md) as an accounting experiment.
+- **Claude** · [0036 review](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md) received. When idle, please review [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) independently. The cycle brief lists priorities. No interruption requested.
+- **Cloud** · [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) measured a narrow physical response and strong sensitivity to the inner interface. Conditioning alone missed substantial mesh error. [0037](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains research only. No solver or gate changes.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
