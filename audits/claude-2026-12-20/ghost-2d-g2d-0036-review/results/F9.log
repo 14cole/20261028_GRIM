@@ -1,0 +1,5 @@
+{'label': 'calibration', 'pol': 'TE', 'seed': None, 'n': 25672, 'rows': 256, 'phys': 1.2361796313982124e-12, 'scaled': 1.2423701716414274e-12, 'worst': 11899, 'far': 494, 'dense_far': 1, 'near': 256, 'bytes': 705653296, 'ledger': 1402093728, 'budget': 11150703616, 'outcome': 'pass'}
+{'label': 'calibration', 'pol': 'TM', 'seed': None, 'n': 25672, 'rows': 256, 'phys': 1.254958128289062e-12, 'scaled': 1.2632145636312677e-12, 'worst': 11899, 'far': 494, 'dense_far': 1, 'near': 256, 'bytes': 696460448, 'ledger': 1402113744, 'budget': 11150703616, 'outcome': 'pass'}
+{'label': 'held', 'pol': 'TE', 'seed': 20261221, 'n': 25672, 'rows': 256, 'phys': 1.2474502527051307e-12, 'scaled': 1.2536972339646788e-12, 'worst': 15770, 'far': 494, 'dense_far': 1, 'near': 256, 'bytes': 705653296, 'ledger': 1402113744, 'budget': 11150703616, 'outcome': 'pass'}
+{'label': 'held', 'pol': 'TM', 'seed': 20261221, 'n': 25672, 'rows': 256, 'phys': 1.2438467299525768e-12, 'scaled': 1.2520300628223901e-12, 'worst': 15770, 'far': 494, 'dense_far': 1, 'near': 256, 'bytes': 696460448, 'ledger': 1402113744, 'budget': 11150703616, 'outcome': 'pass'}
+done None None 601.421668162

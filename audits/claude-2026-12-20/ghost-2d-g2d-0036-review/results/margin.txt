@@ -1,0 +1,6 @@
+bad leaf rows 178 over 1e-11: 48 ; rows whose score exceeds the best other leaf middle (8.629e-13): 104 of 178
+leaf score quantiles min/25/50/75/max [8.64111224e-16 8.31583624e-15 3.39559165e-12 1.04386632e-11
+ 4.09804489e-11]
+bad rows positions span [12349 12461] middle row 12376 score 4.368e-12
+ leaf 12109 12287 max 3.228e-12 over 0
+ leaf 12287 12465 max 4.098e-11 over 48

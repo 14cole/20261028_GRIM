@@ -1,0 +1,8 @@
+cd $S/r46; export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+R="python3 -B s/census.py $S/r38/t/base $S/r40/kit/src $S/r46/o"
+SEED=777 FREQ=8 CENSUS=1 STOP=1 ROWS=12282:12638 SAVEROWS=1 timeout 900 $R W8 > o/W8.log 2>&1
+SEED=20261221 FREQ=9 CENSUS=1 STOP=1 timeout 1500 $R F9 > o/F9.log 2>&1
+SEED=20261221 FREQ=7 CENSUS=1 STOP=1 timeout 1500 $R F7 > o/F7.log 2>&1
+SEED=20261221 FREQ=8.5 CENSUS=1 STOP=1 timeout 1500 $R F85 > o/F85.log 2>&1
+SEED=20261221 FREQ=7.5 CENSUS=1 STOP=1 timeout 1500 $R F75 > o/F75.log 2>&1
+echo ok > o/chain.done

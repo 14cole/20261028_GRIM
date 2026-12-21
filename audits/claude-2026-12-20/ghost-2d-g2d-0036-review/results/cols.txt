@@ -1,0 +1,7 @@
+screen columns [194, 4144, 6602, 11296, 11479, 15607, 19410, 22249]
+TE rows in window over limit (no tail) 26 max 2.468e-11 ; screen estimate max over window 6.858e-13, over bad rows 4.708e-13
+  90% of bad-row error lies in 29 columns spanning 10954..11038 ; screen columns inside that set: 0
+  over 20000 random stratified column draws the screen nominates a truly bad row in 0.0520
+TM rows in window over limit (no tail) 48 max 4.098e-11 ; screen estimate max over window 5.791e-13, over bad rows 4.668e-13
+  90% of bad-row error lies in 28 columns spanning 10957..11038 ; screen columns inside that set: 0
+  over 20000 random stratified column draws the screen nominates a truly bad row in 0.0570

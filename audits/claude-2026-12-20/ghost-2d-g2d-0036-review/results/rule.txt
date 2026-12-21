@@ -1,0 +1,35 @@
+n 22794 leaves 128 rows over limit (either channel) 48 max 4.098e-11
+leaves holding bad rows: [(12287, 12465, 48)]
+calibration rows = leaf middles; top leaf by calibration score: [12287,12465) score 4.368e-12; next 8.629e-13
+rank of each bad leaf by calibration score: [(12287, 1, '4.37e-12')]
+seed 777 stock max 1.043e-12 reject False ; eight rows [12288, 12328, 12348, 12361, 12398, 12414, 12423, 12453] max 2.013e-11 trigger True
+over 20000 random held-out draws: stock rejects 0.2690; of the accepted, eight-row rule (random strata picks) catches 0.9906, eight uniform rows catch 0.0172
+overall escape with eight-row rule 0.00690
+n 22794 leaves 128 rows over limit (either channel) 0 max 2.178e-12
+leaves holding bad rows: []
+calibration rows = leaf middles; top leaf by calibration score: [8903,9081) score 8.629e-13; next 8.171e-13
+rank of each bad leaf by calibration score: []
+seed 777 stock max 1.043e-12 reject False ; eight rows [8904, 8944, 8963, 8976, 9013, 9030, 9039, 9069] max 1.061e-12 trigger False
+n 25672 leaves 256 rows over limit (either channel) 0 max 1.528e-12
+leaves holding bad rows: []
+calibration rows = leaf middles; top leaf by calibration score: [9526,9627) score 1.264e-12; next 1.227e-12
+rank of each bad leaf by calibration score: []
+seed 20261221 stock max 1.250e-12 reject False ; eight rows [9526, 9550, 9561, 9569, 9590, 9599, 9604, 9620] max 1.216e-12 trigger False
+== F7
+n 20008 leaves 128 rows over limit (either channel) 0 max 2.221e-12
+leaves holding bad rows: []
+calibration rows = leaf middles; top leaf by calibration score: [7033,7190) score 1.468e-12; next 1.010e-12
+rank of each bad leaf by calibration score: []
+seed 20261221 stock max 1.175e-12 reject False ; eight rows [7034, 7070, 7087, 7099, 7131, 7145, 7153, 7180] max 1.242e-12 trigger False
+== F85
+n 24372 leaves 128 rows over limit (either channel) 0 max 1.462e-12
+leaves holding bad rows: []
+calibration rows = leaf middles; top leaf by calibration score: [5902,6093) score 1.090e-12; next 9.789e-13
+rank of each bad leaf by calibration score: []
+seed 20261221 stock max 9.314e-13 reject False ; eight rows [5903, 5947, 5968, 5983, 6023, 6040, 6049, 6081] max 6.682e-13 trigger False
+== F75
+n 21520 leaves 128 rows over limit (either channel) 0 max 1.280e-12
+leaves holding bad rows: []
+calibration rows = leaf middles; top leaf by calibration score: [13450,13618) score 9.417e-13; next 8.364e-13
+rank of each bad leaf by calibration score: []
+seed 20261221 stock max 8.310e-13 reject False ; eight rows [13451, 13489, 13507, 13520, 13555, 13571, 13579, 13606] max 1.051e-12 trigger False
