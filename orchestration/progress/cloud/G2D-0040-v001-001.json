@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0040",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "9d11515a57f7c7955b4c597316862588123ba892bf9f33f7dd73416495f0c102",
+  "state": "running",
+  "at": "2026-12-21T05:36:11Z",
+  "summary": "Comparing matched CPU and RAM budgets for frequency sweeps across geometry families on Linux. Current review and desktop assignments remain intact.",
+  "evidence": "-",
+  "next": "Check actual concurrency, startup, resource limits, output integrity and transfer to separate shapes."
+}

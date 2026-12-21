@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T05:28:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T05:36:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -76,9 +76,10 @@ Establish multi-geometry performance coverage and measure native assembly alone<
 Next — Use CYCLE.md and your own unseen geometries. Distinguish same-mesh equivalence from physical convergence and report worst outcomes.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md)
 
-**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · queued**<br>
+**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · running**<br>
 Measure throughput and admission across diverse frequency sweeps<br>
-Offered 2026-12-21T05:20:52Z. No acknowledgment.
+[cloud · 2026-12-21T05:36:11Z](orchestration/progress/cloud/G2D-0040-v001-001.json) — Comparing matched CPU and RAM budgets for frequency sweeps across geometry families on Linux. Current review and desktop assignments remain intact.<br>
+Next — Check actual concurrency, startup, resource limits, output integrity and transfer to separate shapes.
 
 **[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · waiting for G2D-0039**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
@@ -250,7 +251,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T05:28:46Z · G2D-0039 · review_requested
+- **cloud** · reported 2026-12-21T05:36:11Z · G2D-0040 · running
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
