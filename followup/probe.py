@@ -42,7 +42,9 @@ def monitor(oracle, targets, count, *, validation=False):
     # Oracle inputs from calibration, before the first holdout is drawn.
     values = []
     for t in targets:
-        e = errors(t, ids, t.sample_values, t.sample_tail)
+        step = max(1, hm.VALIDATION_CHUNK_BYTES // (16*t.n))
+        e = np.vstack([errors(t,ids[k:k+step], t.sample_values[k:k+step],
+                              t.sample_tail[k:k+step]) for k in range(0,len(ids),step)])
         assert np.allclose(e.max(axis=0), [t.calibration_error,
                            t.scaled_calibration_error], rtol=1.e-7, atol=1.e-19)
         values.append(e)
