@@ -20,6 +20,9 @@ def main():
     if key.startswith('cyl'):
         from circle import concentric
         trial.specimen=concentric
+    if key.startswith('fresh'):
+        from transfer import heldout
+        trial.specimen=heldout
     if key.startswith('warp'):
         from transfer import shape
         trial.specimen=shape
