@@ -1,0 +1,23 @@
+groups {'trial': 2, 'first': 14, 'second': 24, 'large': 9} modes {'nested': 19, 'standard': 19, 'maps': 11}
+panel standard rows 16 unknowns 1928..2318
+assembly share median 67.1% ; factor share median 5.6%
+nested payload: median +10.9% (n=16), without foil +11.6%, decreased 3, range -16.5..+77.0 ; near fraction 51..92%
+notch list/source rank 21 133
+nested cases 16 product ratio medians by width: ['+8.9%', '+3.1%', '-1.4%', '-2.5%']
+maps cases 8 product ratio medians by width: ['-26.8%', '-37.9%', '-38.2%', '-37.9%']
+standard rows 19 worst physical 5.82e-13 equilibrated 8.99e-13 field 1.04e-11 ; misses 0 over 0 ; max condition 50542 ; max dB 2.4e-09 deg 7.35e-09
+nested rows 19 worst physical 5.82e-13 equilibrated 8.99e-13 field 1.04e-11 ; misses 0 over 0 ; max condition 50542 ; max dB 2.47e-09 deg 7.29e-09
+maps rows 11 worst physical 3.06e-13 equilibrated 8.99e-13 field 9.85e-12 ; misses 0 over 0 ; max condition 50542 ; max dB 2.4e-09 deg 2.38e-09
+maps product_error max 5.1e-09 (foil) ; nested product_error max 1.37e-12 ; nested random_error max 7.46e-15 ; vs_current max nested 2.16e-12 maps 3.87e-15
+bridge.json n=3407 repeats 6: main 1.091 s | nested 1.438 s, +35.5% [+24.5,+43.2], wins 0/6, setup 370 ms | maps 1.179 s, +9.3% [+2.7,+15.2], wins 0/6, setup 64 ms
+   preconditioner forward widths seen (maps arm, first repeat, per channel): [[33, 33, 7, 7], [33, 33, 7, 7]]  matched [18, 18]
+   distinct solution-hash tuples per arm: {'standard': 2, 'nested': 2, 'maps': 2} ; equal to exemplars: True
+   main spread over repeats: 8.4%
+notch.json n=3509 repeats 6: main 0.918 s | nested 1.545 s, +67.5% [+58.8,+84.6], wins 0/6, setup 576 ms | maps 0.923 s, +0.3% [-4.7,+3.2], wins 2/6, setup 23 ms
+   preconditioner forward widths seen (maps arm, first repeat, per channel): [[39, 39, 9, 9], [38, 38, 9, 9]]  matched [18, 18]
+   distinct solution-hash tuples per arm: {'standard': 2, 'nested': 2, 'maps': 2} ; equal to exemplars: True
+   main spread over repeats: 5.7%
+prism.json n=3216 repeats 6: main 0.991 s | nested 1.633 s, +60.0% [+54.9,+69.4], wins 0/6, setup 585 ms | maps 1.005 s, +0.3% [-2.4,+8.1], wins 3/6, setup 46 ms
+   preconditioner forward widths seen (maps arm, first repeat, per channel): [[35, 35, 31, 8, 8, 4], [35, 35, 31, 8, 8, 2]]  matched [18, 18]
+   distinct solution-hash tuples per arm: {'standard': 2, 'nested': 2, 'maps': 2} ; equal to exemplars: True
+   main spread over repeats: 12.8%

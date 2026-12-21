@@ -1,0 +1,35 @@
+skewbig 1.1 GHz n=3600 cpu_hmatrix gate=True cond=41358 wall=16.6s assembly(operators)=7.0s | solve calls total 2.75s of which inverse application 0.26s (1.6% of wall)
+    TE rhs [3600, 256] forward widths [39, 39, 36] adjoint calls 0
+    TE rhs [3600, 105] forward widths [16, 16, 1] adjoint calls 0
+    TM rhs [3600, 256] forward widths [39, 39, 22] adjoint calls 0
+    TM rhs [3600, 105] forward widths [16, 16] adjoint calls 0
+    explicit block inverses TE: blocks 31 (largest 225), block condition median 1.4e+05 max 7.9e+07, raw difference from LU application 5.78e-14 (worst column 3.13e-13)
+    explicit block inverses TM: blocks 31 (largest 225), block condition median 6.9e+04 max 1.7e+07, raw difference from LU application 1.16e-13 (worst column 4.23e-13)
+skewbig 4.0 GHz n=3600 cpu_hmatrix gate=True cond=118241 wall=20.1s assembly(operators)=7.8s | solve calls total 4.43s of which inverse application 0.74s (3.7% of wall)
+    TE rhs [3600, 256] forward widths [125, 125, 125] adjoint calls 0
+    TE rhs [3600, 105] forward widths [44, 44, 44] adjoint calls 0
+    TM rhs [3600, 256] forward widths [125, 125, 125] adjoint calls 0
+    TM rhs [3600, 105] forward widths [44, 44, 44] adjoint calls 0
+    explicit block inverses TE: blocks 31 (largest 225), block condition median 5.5e+05 max 9.9e+07, raw difference from LU application 1.01e-11 (worst column 3.84e-11)
+    explicit block inverses TM: blocks 31 (largest 225), block condition median 2.5e+05 max 9.9e+07, raw difference from LU application 1.48e-11 (worst column 4.92e-11)
+starbig 15.0 GHz n=3237 cpu_hmatrix gate=True cond=288 wall=12.2s assembly(operators)=6.3s | solve calls total 2.14s of which inverse application 0.26s (2.2% of wall)
+    TE rhs [3237, 256] forward widths [102, 102] adjoint calls 0
+    TE rhs [3237, 105] forward widths [33, 33] adjoint calls 0
+    TM rhs [3237, 256] forward widths [106, 106] adjoint calls 0
+    TM rhs [3237, 105] forward widths [33, 33] adjoint calls 0
+    explicit block inverses TE: blocks 63 (largest 102), block condition median 1.9e+02 max 1.7e+08, raw difference from LU application 2.11e-07 (worst column 6.29e-07)
+    explicit block inverses TM: blocks 63 (largest 102), block condition median 4.0e+01 max 8.4e+07, raw difference from LU application 2.23e-08 (worst column 2.22e-07)
+starbig 30.0 GHz n=3231 cpu_hmatrix gate=True cond=246 wall=14.8s assembly(operators)=7.8s | solve calls total 2.63s of which inverse application 0.77s (5.2% of wall)
+    TE rhs [3231, 256] forward widths [256, 256] adjoint calls 0
+    TE rhs [3231, 105] forward widths [105, 105] adjoint calls 0
+    TM rhs [3231, 256] forward widths [256, 256] adjoint calls 0
+    TM rhs [3231, 105] forward widths [105, 105] adjoint calls 0
+    explicit block inverses TE: blocks 63 (largest 116), block condition median 4.7e+02 max 1.9e+09, raw difference from LU application 2.47e-06 (worst column 7.63e-06)
+    explicit block inverses TM: blocks 63 (largest 110), block condition median 1.8e+02 max 2.5e+09, raw difference from LU application 4.75e-06 (worst column 2.45e-05)
+starbig 5.2 GHz n=3246 cpu_hmatrix gate=True cond=410 wall=12.2s assembly(operators)=6.5s | solve calls total 1.88s of which inverse application 0.17s (1.4% of wall)
+    TE rhs [3246, 256] forward widths [58, 58] adjoint calls 0
+    TE rhs [3246, 105] forward widths [16, 16] adjoint calls 0
+    TM rhs [3246, 256] forward widths [56, 56] adjoint calls 0
+    TM rhs [3246, 105] forward widths [16, 16] adjoint calls 0
+    explicit block inverses TE: blocks 63 (largest 102), block condition median 1.0e+02 max 6.0e+03, raw difference from LU application 3.09e-13 (worst column 7.56e-13)
+    explicit block inverses TM: blocks 63 (largest 102), block condition median 1.1e+01 max 4.3e+03, raw difference from LU application 2.86e-13 (worst column 1.64e-12)
