@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "56aea2a3d7ff70625d4e7e0ac9959e044550166f6fc9521ffe6b26c978d87f1a",
+  "state": "running",
+  "at": "2026-12-21T01:00:25Z",
+  "summary": "First four-thread ABC triplet at 12 GiB passed. Asymmetric PEC 2.15 GHz, 1080 unknowns, all 722 complex fields bit-identical across revisions, common snapshot, CPU Automatic with no compressed factors, condition 168.210, three gates passed. Native far DLL queries and hashes verified. Solver seconds A/B/C 2.868/1.629/1.662, process 5.913/2.861/2.872. Peak working set MiB 204/206/201 and commit 507/476/443. Min free RAM/commit 17980/16576 MiB. First start slower. No speedup inference yet.",
+  "evidence": "-",
+  "next": "Rotate the remaining controls and 1–10 GHz sweep. Keep the first start, run independent residual and dense checks separately, and add one-thread data where practical. Pause for drift, gate failure or pressure."
+}

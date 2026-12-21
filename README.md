@@ -4,14 +4,14 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T00:59:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:00:25Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T00:59:10Z](orchestration/progress/windows/G2D-0019-v001-001.json) — Windows G2D-0019 v1 acknowledged after enrollment and inventory closed. No matching three-revision desktop results or conflicting Python jobs found. Verified main, A/B/C object and solver tree pins, all 39 files in the c228d431 checksum list, NTFS support and five harness tests. The restricted environment denied hard links. Ordinary isolated NTFS passed the unmodified tests. The separate QR and scheduler studies remain excluded.<br>
-Next — Measure one four-thread Automatic A/B/C triplet at 12 GiB on asymmetric PEC, then check identical inputs, DLLs, numerical parity, condition and resource gates. Report that checkpoint before the rotating rounds. No concurrent campaign.
+[windows · 2026-12-21T01:00:25Z](orchestration/progress/windows/G2D-0019-v001-002.json) — First four-thread ABC triplet at 12 GiB passed. Asymmetric PEC 2.15 GHz, 1080 unknowns, all 722 complex fields bit-identical across revisions, common snapshot, CPU Automatic with no compressed factors, condition 168.210, three gates passed. Native far DLL queries and hashes verified. Solver seconds A/B/C 2.868/1.629/1.662, process 5.913/2.861/2.872. Peak working set MiB 204/206/201 and commit 507/476/443. Min free RAM/commit 17980/16576 MiB. First start slower. No speedup inference yet.<br>
+Next — Rotate the remaining controls and 1–10 GHz sweep. Keep the first start, run independent residual and dense checks separately, and add one-thread data where practical. Pause for drift, gate failure or pressure.
 
 **[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · running**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
@@ -158,7 +158,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T00:46:55Z · G2D-0025 · running
-- **windows** · reported 2026-12-21T00:59:10Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
 
 ## Open pull requests
