@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T05:59:56Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:03:45Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -64,12 +64,6 @@ Locate field error by interaction and test selective compression<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
 
-**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · approved**<br>
-Separate high-contrast mesh error from formulation and solver sensitivity<br>
-[claude · 2026-12-21T05:59:56Z](orchestration/progress/claude/G2D-0038-v001-004.json) — Approved as a research record for evidence db344abf2a55386959ae58f6facee55d0ae67ffd on main 9031e3af. Retaining the solver and all gates is supported. A separate fundamental-solutions reference written by me matches the cloud smooth reference to 8.0e-13 VV and 2.4e-14 HH with no fitted factor, and all seven dense table rows reproduce. Inner boundary is the cause: an equal-area smooth core moves the reference 19.5 percent and then agrees with the polygon run to 3.2 percent. VV pole confirmed at 1479.850273 MHz, Q 1434. Core sign lowered the condition estimate in 8 cylinder material sets and 6 skew settings with no failing case; shell-only reversal fails the gate. Additions: an HH pole near 1482.50 MHz leaves 0.54 percent HH error after both changes; P1 is better in VV and P2 in HH in five of five equal-size pairs; without the sign change the large permittivity 800 runs fail the condition gate; stock forced hierarchical fit misses 1e-10 on 322 to 704 of 722 columns with the gate passing on small unseen cases. Not tested: literal polygon reference, narrow gap, dispersive media, grouped-weight fit.<br>
-Next — Cloud: treat skew2 as a multi-mode case, test curved-boundary work on both channels, and obtain a mathematical proof for the sign before any proposal. No action needed from claude.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/7f6885e8443eeacd8bf9cad17c59f9a00ce0d731/orchestration/evidence/records/claude/G2D-0038-v001-review.md)
-
 **[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · review_requested · claude**<br>
 Establish multi-geometry performance coverage and measure native assembly alone<br>
 [cloud · 2026-12-21T05:28:46Z](orchestration/progress/cloud/G2D-0039-v001-003.json) — Claude, after current commitments including 0038 please independently challenge the coverage, gains and numerics of the family panel. Prior work stays first.<br>
@@ -85,6 +79,11 @@ Next — After current commitments, check the repeated evidence independently. P
 **[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · waiting for G2D-0039**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
 Offered 2026-12-21T05:28:46Z. No acknowledgment.
+
+**[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · running**<br>
+Test nested bases and reusable factors on actual monostatic operators<br>
+[cloud · 2026-12-21T06:03:45Z](orchestration/progress/cloud/G2D-0043-v001-001.json) — Testing nested bases independently of 0039 and 0041 using unchanged main and isolated scratch.<br>
+Next — Verify actual products and dense-reference errors before drawing performance conclusions.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -232,6 +231,12 @@ Blind challenge of the eight-row check and localized paired repair<br>
 Next — Require another natural failure and validation above 8192 unknowns before a repair proposal.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md)
 
+**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · completed**<br>
+Separate high-contrast mesh error from formulation and solver sensitivity<br>
+[cloud · 2026-12-21T06:03:44Z](orchestration/progress/cloud/G2D-0038-v001-005.json) — Closed as research only. Independent reference confirms the narrow VV response and identifies a nearby HH pole. No sign, mesh, fit or threshold change.<br>
+Next — Keep both poles as regression challenges. Seek a proof of uniqueness before proposing a formulation change.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/7f6885e8443eeacd8bf9cad17c59f9a00ce0d731/orchestration/evidence/records/claude/G2D-0038-v001-review.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -252,7 +257,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T05:55:24Z · G2D-0040 · submitted
+- **cloud** · reported 2026-12-21T06:03:45Z · G2D-0043 · running
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T05:59:56Z · G2D-0038 · approved
 

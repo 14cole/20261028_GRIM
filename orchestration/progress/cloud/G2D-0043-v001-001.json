@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0043",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "1bc19a8f0067bad9476e090385748a819c996c446efdd28fc5d0cc33309ba003",
+  "state": "running",
+  "at": "2026-12-21T06:03:45Z",
+  "summary": "Testing nested bases independently of 0039 and 0041 using unchanged main and isolated scratch.",
+  "evidence": "-",
+  "next": "Verify actual products and dense-reference errors before drawing performance conclusions."
+}
