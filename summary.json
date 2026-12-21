@@ -1,0 +1,479 @@
+{
+  "standard_all": {
+    "cases": 19,
+    "columns": 13718,
+    "condition": 50541.79365270473,
+    "physical": 5.819388839951817e-13,
+    "equilibrated": 8.991655589915846e-13,
+    "field": 1.0409031926367204e-11,
+    "dB": 2.3981753693003056e-09,
+    "deg": 7.352443101985415e-09,
+    "null": 0.0,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "assembly_fraction": {
+      "median": 0.671025823453188,
+      "minimum": 0.606358467826727,
+      "maximum": 0.7953022882522329,
+      "family_median": 0.6681553308197479,
+      "below_one": 19,
+      "without_airfoil": 0.6709694204882816
+    },
+    "factor_fraction": {
+      "median": 0.05583010040899137,
+      "minimum": 0.03894396328041383,
+      "maximum": 0.12271620174584517,
+      "family_median": 0.05773716754579836,
+      "below_one": 19,
+      "without_airfoil": 0.05802813629891141
+    }
+  },
+  "standard_panel": {
+    "cases": 16,
+    "columns": 11552,
+    "condition": 50541.79365270473,
+    "physical": 5.819388839951817e-13,
+    "equilibrated": 8.991655589915846e-13,
+    "field": 1.0409031926367204e-11,
+    "dB": 2.3981753693003056e-09,
+    "deg": 7.352443101985415e-09,
+    "null": 0.0,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "assembly_fraction": {
+      "median": 0.6709694204882816,
+      "minimum": 0.6203077114968804,
+      "maximum": 0.7953022882522329,
+      "family_median": 0.6672011625671683,
+      "below_one": 16,
+      "without_airfoil": 0.6709130175233752
+    },
+    "factor_fraction": {
+      "median": 0.05564397008499987,
+      "minimum": 0.03894396328041383,
+      "maximum": 0.10189885556952105,
+      "family_median": 0.05652469049352355,
+      "below_one": 16,
+      "without_airfoil": 0.05583010040899137
+    }
+  },
+  "standard_large": {
+    "cases": 3,
+    "columns": 2166,
+    "condition": 38524.72893141121,
+    "physical": 1.3251713944680672e-13,
+    "equilibrated": 1.3100163761945594e-13,
+    "field": 5.015493530147601e-12,
+    "dB": 2.5412343129970586e-10,
+    "deg": 1.6561865104171987e-09,
+    "null": 0.0,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "assembly_fraction": {
+      "median": 0.6872454727137824,
+      "minimum": 0.606358467826727,
+      "maximum": 0.7835439988011551,
+      "family_median": 0.6872454727137824,
+      "below_one": 3,
+      "without_airfoil": 0.6872454727137824
+    },
+    "factor_fraction": {
+      "median": 0.061192069698602386,
+      "minimum": 0.049443531715156024,
+      "maximum": 0.12271620174584517,
+      "family_median": 0.061192069698602386,
+      "below_one": 3,
+      "without_airfoil": 0.061192069698602386
+    }
+  },
+  "nested_all": {
+    "cases": 19,
+    "columns": 13718,
+    "condition": 50541.79365270473,
+    "physical": 5.819123420580367e-13,
+    "equilibrated": 8.991267046377559e-13,
+    "field": 1.0389658709488614e-11,
+    "dB": 2.472744883654847e-09,
+    "deg": 7.292701416064319e-09,
+    "null": 0.0,
+    "product_error": 1.3736611192508424e-12,
+    "random_error": 7.460951759330364e-15,
+    "vs_current": 2.1613096870606565e-12,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.101168025535664,
+      "minimum": 0.8349468825611528,
+      "maximum": 1.7701274753369323,
+      "family_median": 1.101497181205354,
+      "below_one": 4,
+      "without_airfoil": 1.1087300938980995
+    },
+    "setup": {
+      "median": 0.36842196899669943,
+      "minimum": 0.04644851699413266,
+      "maximum": 0.5869386430058512,
+      "family_median": 0.36342965549920336,
+      "below_one": 19,
+      "without_airfoil": 0.348420211001212
+    },
+    "width2": {
+      "median": 1.0881166228730934,
+      "minimum": 0.8378085730216853,
+      "maximum": 1.341546085144782,
+      "family_median": 1.0466329722260856,
+      "below_one": 7,
+      "without_airfoil": 1.0892446185473443
+    },
+    "width24": {
+      "median": 1.0263683059110962,
+      "minimum": 0.773030214103891,
+      "maximum": 1.4235010550783809,
+      "family_median": 1.0450636678394116,
+      "below_one": 8,
+      "without_airfoil": 1.0278593239689184
+    },
+    "width180": {
+      "median": 0.9644739861177494,
+      "minimum": 0.7466207282908537,
+      "maximum": 1.2395621589424226,
+      "family_median": 1.0007848336368033,
+      "below_one": 11,
+      "without_airfoil": 0.9654131085558572
+    },
+    "width256": {
+      "median": 0.9579336701525596,
+      "minimum": 0.7646198306687366,
+      "maximum": 1.2408863290872127,
+      "family_median": 0.9897759264092595,
+      "below_one": 12,
+      "without_airfoil": 0.9654252116740771
+    }
+  },
+  "nested_panel": {
+    "cases": 16,
+    "columns": 11552,
+    "condition": 50541.79365270473,
+    "physical": 5.819123420580367e-13,
+    "equilibrated": 8.991267046377559e-13,
+    "field": 1.0389658709488614e-11,
+    "dB": 2.472744883654847e-09,
+    "deg": 7.292701416064319e-09,
+    "null": 0.0,
+    "product_error": 1.3736611192508424e-12,
+    "random_error": 7.460951759330364e-15,
+    "vs_current": 2.1613096870606565e-12,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.1087300938980995,
+      "minimum": 0.8349468825611528,
+      "maximum": 1.7701274753369323,
+      "family_median": 1.101497181205354,
+      "below_one": 3,
+      "without_airfoil": 1.116292162260535
+    },
+    "setup": {
+      "median": 0.348420211001212,
+      "minimum": 0.04644851699413266,
+      "maximum": 0.5869386430058512,
+      "family_median": 0.3605055215066386,
+      "below_one": 16,
+      "without_airfoil": 0.3284184530057246
+    },
+    "width2": {
+      "median": 1.0892446185473443,
+      "minimum": 0.8378085730216853,
+      "maximum": 1.341546085144782,
+      "family_median": 1.0511910611006412,
+      "below_one": 6,
+      "without_airfoil": 1.0903726142215953
+    },
+    "width24": {
+      "median": 1.0309311692602858,
+      "minimum": 0.773030214103891,
+      "maximum": 1.4235010550783809,
+      "family_median": 1.0450636678394116,
+      "below_one": 6,
+      "without_airfoil": 1.0354940326094755
+    },
+    "width180": {
+      "median": 0.9855517737165111,
+      "minimum": 0.7466207282908537,
+      "maximum": 1.2395621589424226,
+      "family_median": 1.0061330956752097,
+      "below_one": 8,
+      "without_airfoil": 1.0047513164390574
+    },
+    "width256": {
+      "median": 0.9745407668612871,
+      "minimum": 0.7646198306687366,
+      "maximum": 1.2408863290872127,
+      "family_median": 1.0007546954846487,
+      "below_one": 9,
+      "without_airfoil": 0.9761647805269795
+    }
+  },
+  "nested_large": {
+    "cases": 3,
+    "columns": 2166,
+    "condition": 38524.72893141121,
+    "physical": 1.3254135677951808e-13,
+    "equilibrated": 1.8196061648306447e-13,
+    "field": 5.022723856661531e-12,
+    "dB": 2.550424353753581e-10,
+    "deg": 1.6692959121372995e-09,
+    "null": 0.0,
+    "product_error": 1.2228590067315675e-12,
+    "random_error": 4.128015540899471e-15,
+    "vs_current": 9.424591893146187e-13,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.0547817719727468,
+      "minimum": 0.925298855788603,
+      "maximum": 1.2191584713778048,
+      "family_median": 1.0547817719727468,
+      "below_one": 1,
+      "without_airfoil": 1.0547817719727468
+    },
+    "setup": {
+      "median": 0.5106845499976771,
+      "minimum": 0.2934316020109691,
+      "maximum": 0.5292529499856755,
+      "family_median": 0.5106845499976771,
+      "below_one": 3,
+      "without_airfoil": 0.5106845499976771
+    },
+    "width2": {
+      "median": 1.015428095422997,
+      "minimum": 0.8764294715674836,
+      "maximum": 1.0925431150331668,
+      "family_median": 1.015428095422997,
+      "below_one": 1,
+      "without_airfoil": 1.015428095422997
+    },
+    "width24": {
+      "median": 0.9760349146662615,
+      "minimum": 0.8811024695078825,
+      "maximum": 1.0293503420267407,
+      "family_median": 0.9760349146662615,
+      "below_one": 2,
+      "without_airfoil": 0.9760349146662615
+    },
+    "width180": {
+      "median": 0.9578780452455395,
+      "minimum": 0.8374060604342675,
+      "maximum": 0.9644739861177494,
+      "family_median": 0.9578780452455395,
+      "below_one": 3,
+      "without_airfoil": 0.9578780452455395
+    },
+    "width256": {
+      "median": 0.9394071664902739,
+      "minimum": 0.8683507495844736,
+      "maximum": 0.9465177536271117,
+      "family_median": 0.9394071664902739,
+      "below_one": 3,
+      "without_airfoil": 0.9394071664902739
+    }
+  },
+  "maps_all": {
+    "cases": 11,
+    "columns": 7942,
+    "condition": 50541.79365270473,
+    "physical": 3.059519452136686e-13,
+    "equilibrated": 8.991669022203974e-13,
+    "field": 9.846936923975647e-12,
+    "dB": 2.399408744130368e-09,
+    "deg": 2.3832870692947726e-09,
+    "null": 0.0,
+    "product_error": 5.0960006673414925e-09,
+    "vs_current": 3.874824676378471e-15,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.3444269613156636,
+      "minimum": 1.2633500327992775,
+      "maximum": 1.500589099050151,
+      "family_median": 1.3595384847715404,
+      "below_one": 0,
+      "without_airfoil": 1.3429337190267236
+    },
+    "setup": {
+      "median": 0.02331577701261267,
+      "minimum": 0.007174985003075562,
+      "maximum": 0.0595042400091188,
+      "family_median": 0.029545150755438954,
+      "below_one": 11,
+      "without_airfoil": 0.0236245210035122
+    },
+    "width2": {
+      "median": 0.7509252391303258,
+      "minimum": 0.6751921676287873,
+      "maximum": 0.7990977815214069,
+      "family_median": 0.7473922092564548,
+      "below_one": 11,
+      "without_airfoil": 0.75329253690461
+    },
+    "width24": {
+      "median": 0.6353964294933441,
+      "minimum": 0.5861945646417737,
+      "maximum": 0.6727710200732064,
+      "family_median": 0.6264155554969614,
+      "below_one": 11,
+      "without_airfoil": 0.6381845564189499
+    },
+    "width180": {
+      "median": 0.618668704067803,
+      "minimum": 0.5774944270101101,
+      "maximum": 0.6760288970437731,
+      "family_median": 0.6314040012483138,
+      "below_one": 11,
+      "without_airfoil": 0.6256363708953028
+    },
+    "width256": {
+      "median": 0.6281945657898165,
+      "minimum": 0.6064905415614117,
+      "maximum": 0.6965730539912665,
+      "family_median": 0.6278109315503434,
+      "below_one": 11,
+      "without_airfoil": 0.6351495252153848
+    }
+  },
+  "maps_panel": {
+    "cases": 8,
+    "columns": 5776,
+    "condition": 50541.79365270473,
+    "physical": 3.059519452136686e-13,
+    "equilibrated": 8.991669022203974e-13,
+    "field": 9.846936923975647e-12,
+    "dB": 2.399408744130368e-09,
+    "deg": 2.3832870692947726e-09,
+    "null": 0.0,
+    "product_error": 5.0960006673414925e-09,
+    "vs_current": 3.874824676378471e-15,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.3347188015489342,
+      "minimum": 1.2633500327992775,
+      "maximum": 1.500589099050151,
+      "family_median": 1.3347188015489342,
+      "below_one": 0,
+      "without_airfoil": 1.3250106417822047
+    },
+    "setup": {
+      "median": 0.020897318514471408,
+      "minimum": 0.007174985003075562,
+      "maximum": 0.03826644898799714,
+      "family_median": 0.020897318514471408,
+      "below_one": 8,
+      "without_airfoil": 0.018478860016330145
+    },
+    "width2": {
+      "median": 0.7318166676936451,
+      "minimum": 0.6751921676287873,
+      "maximum": 0.7791190710289899,
+      "family_median": 0.7318166676936451,
+      "below_one": 8,
+      "without_airfoil": 0.7197741560047064
+    },
+    "width24": {
+      "median": 0.6213592959265106,
+      "minimum": 0.5861945646417737,
+      "maximum": 0.6727710200732064,
+      "family_median": 0.6213592959265106,
+      "below_one": 8,
+      "without_airfoil": 0.6073221623596772
+    },
+    "width180": {
+      "median": 0.6180909318689165,
+      "minimum": 0.5774944270101101,
+      "maximum": 0.6550947743654822,
+      "family_median": 0.6180909318689165,
+      "below_one": 8,
+      "without_airfoil": 0.61751315967003
+    },
+    "width256": {
+      "median": 0.6211040976782819,
+      "minimum": 0.6064905415614117,
+      "maximum": 0.6598094243141339,
+      "family_median": 0.6211040976782819,
+      "below_one": 8,
+      "without_airfoil": 0.6180130778599813
+    }
+  },
+  "maps_large": {
+    "cases": 3,
+    "columns": 2166,
+    "condition": 38524.72893141121,
+    "physical": 1.3258218647476262e-13,
+    "equilibrated": 1.310018430306824e-13,
+    "field": 5.015575747653995e-12,
+    "dB": 2.5414175352157097e-10,
+    "deg": 1.656382920372453e-09,
+    "null": 0.0,
+    "product_error": 1.4836736766223326e-10,
+    "vs_current": 3.115491204608093e-15,
+    "over": 0,
+    "misses": 0,
+    "below80": 0,
+    "payload_ratio": {
+      "median": 1.4242893746726297,
+      "minimum": 1.3374167407659288,
+      "maximum": 1.4322278446042955,
+      "family_median": 1.4242893746726297,
+      "below_one": 0,
+      "without_airfoil": 1.4242893746726297
+    },
+    "setup": {
+      "median": 0.04652670299401507,
+      "minimum": 0.022226696004508995,
+      "maximum": 0.0595042400091188,
+      "family_median": 0.04652670299401507,
+      "below_one": 3,
+      "without_airfoil": 0.04652670299401507
+    },
+    "width2": {
+      "median": 0.798137198325128,
+      "minimum": 0.7973431325065075,
+      "maximum": 0.7990977815214069,
+      "family_median": 0.798137198325128,
+      "below_one": 3,
+      "without_airfoil": 0.798137198325128
+    },
+    "width24": {
+      "median": 0.647745443849262,
+      "minimum": 0.6347070007089082,
+      "maximum": 0.6583592112309464,
+      "family_median": 0.647745443849262,
+      "below_one": 3,
+      "without_airfoil": 0.647745443849262
+    },
+    "width180": {
+      "median": 0.6616250594135822,
+      "minimum": 0.607871253279435,
+      "maximum": 0.6760288970437731,
+      "family_median": 0.6616250594135822,
+      "below_one": 3,
+      "without_airfoil": 0.6616250594135822
+    },
+    "width256": {
+      "median": 0.6912972788459395,
+      "minimum": 0.648364053060329,
+      "maximum": 0.6965730539912665,
+      "family_median": 0.6912972788459395,
+      "below_one": 3,
+      "without_airfoil": 0.6912972788459395
+    }
+  }
+}
