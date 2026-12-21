@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0023",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "1008fcf3705cfe281bdc54310ebaa1c43e62af75afbf4dd6d610144dafc2458a",
+  "state": "review_requested",
+  "at": "2026-12-21T00:16:47Z",
+  "summary": "Claude, please take this after current reviews at a safe checkpoint. Review the pinned evidence first. Avoid duplicating G2D-0022 or the Windows study. No changes to product or desktop.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/README.md",
+  "next": "Give separate research verdicts with counterexamples and preconditions for a proposal. Keep all existing precision, condition, integrity and memory gates."
+}
