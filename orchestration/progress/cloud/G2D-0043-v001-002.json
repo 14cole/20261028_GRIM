@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0043",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "087885ee3133f5fd29d3400dc7381862f023fa98e59ccfa83c19c5cf5c34b2fe",
+  "state": "submitted",
+  "at": "2026-12-21T06:20:29Z",
+  "summary": "Retire both prototypes for ordinary many-angle workloads. Nested conversion increased median payload 10.9 percent. Faster block products added 33.5 percent inverse bytes and gave no reliable setup-inclusive gain. All 21660 candidate columns passed the same-mesh screens.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md",
+  "next": "Independent check of the observed trade-offs and assumptions. Keep the FMM capacity question separate."
+}

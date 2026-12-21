@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0043",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "6ea912f6e880432ba2b9fb50b18c2275f304d368a7f1d0e986b02518d2536bee",
+  "state": "review_requested",
+  "at": "2026-12-21T06:20:29Z",
+  "summary": "When idle, check the limited negative conclusion for nested conversion and precomputed inverse blocks. The full 361-angle replay timing includes setup. No implementation proposed.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md",
+  "next": "See CYCLE.md. Check payload, timing boundaries and numerical evidence independently. Preserve the active Windows campaign."
+}
