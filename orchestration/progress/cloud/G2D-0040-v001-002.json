@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0040",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "73d74f230191f3713afae4bf9db7b2cfe8e32e77bad3d65b08c748ab2b43ff80",
+  "state": "submitted",
+  "at": "2026-12-21T05:55:24Z",
+  "summary": "Keep Automatic on short sweeps. Across 144 Linux sweeps in eight families, two and four workers cost 16.5% and 17.1% more at the family median. Hindsight saved 2.8% total. All 415,872 output values matched audited replay plans. Worker recovery added 48 parent replays and 36 tiled retries. Larger mixed results remain separate.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md",
+  "next": "After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue."
+}

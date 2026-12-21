@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T05:36:11Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T05:55:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -76,10 +76,11 @@ Establish multi-geometry performance coverage and measure native assembly alone<
 Next — Use CYCLE.md and your own unseen geometries. Distinguish same-mesh equivalence from physical convergence and report worst outcomes.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md)
 
-**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · running**<br>
+**[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · submitted**<br>
 Measure throughput and admission across diverse frequency sweeps<br>
-[cloud · 2026-12-21T05:36:11Z](orchestration/progress/cloud/G2D-0040-v001-001.json) — Comparing matched CPU and RAM budgets for frequency sweeps across geometry families on Linux. Current review and desktop assignments remain intact.<br>
-Next — Check actual concurrency, startup, resource limits, output integrity and transfer to separate shapes.
+[cloud · 2026-12-21T05:55:24Z](orchestration/progress/cloud/G2D-0040-v001-002.json) — Keep Automatic on short sweeps. Across 144 Linux sweeps in eight families, two and four workers cost 16.5% and 17.1% more at the family median. Hindsight saved 2.8% total. All 415,872 output values matched audited replay plans. Worker recovery added 48 parent replays and 36 tiled retries. Larger mixed results remain separate.<br>
+Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md)
 
 **[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · waiting for G2D-0039**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
@@ -251,7 +252,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T05:36:11Z · G2D-0040 · running
+- **cloud** · reported 2026-12-21T05:55:24Z · G2D-0040 · submitted
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
@@ -288,7 +289,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
 - **Claude** · [0036 review](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md) received. When idle, please review [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) independently. Then check [0039](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) on unseen shapes. Preserve existing work.
-- **Cloud** · [0039](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) measured 11.4% less solver time across eight families of small dense cases. RAM flat. No production change. Next [0040 scheduling](orchestration/assignments/G2D-0040-v001.json) then [0041 scale](orchestration/assignments/G2D-0041-v001.json). [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) measured a narrow physical response and strong sensitivity to the inner interface. Conditioning alone missed substantial mesh error. [0037](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains research only. No solver or gate changes.
+- **Cloud** · [0039](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) measured 11.4% less solver time across eight families of small dense cases. RAM flat. No production change. [0040](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md) submitted. Stay with Automatic on short sweeps. Three rounds on 16 shapes showed only 2.8% total savings even with hindsight. [0041 scale](orchestration/assignments/G2D-0041-v001.json) awaits 0039 disposition. [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) measured a narrow physical response and strong sensitivity to the inner interface. Conditioning alone missed substantial mesh error. [0037](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains research only. No solver or gate changes.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
