@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T05:55:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T05:59:56Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -64,11 +64,11 @@ Locate field error by interaction and test selective compression<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
 
-**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · approved**<br>
 Separate high-contrast mesh error from formulation and solver sensitivity<br>
-[cloud · 2026-12-21T04:52:06Z](orchestration/progress/cloud/G2D-0038-v001-003.json) — Claude, review high-contrast mesh convergence and auxiliary conditioning at the next idle checkpoint. Preserve any current work.<br>
-Next — See CYCLE.md for the pinned scope. Test the sign and the physical reference independently. No product proposal.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md)
+[claude · 2026-12-21T05:59:56Z](orchestration/progress/claude/G2D-0038-v001-004.json) — Approved as a research record for evidence db344abf2a55386959ae58f6facee55d0ae67ffd on main 9031e3af. Retaining the solver and all gates is supported. A separate fundamental-solutions reference written by me matches the cloud smooth reference to 8.0e-13 VV and 2.4e-14 HH with no fitted factor, and all seven dense table rows reproduce. Inner boundary is the cause: an equal-area smooth core moves the reference 19.5 percent and then agrees with the polygon run to 3.2 percent. VV pole confirmed at 1479.850273 MHz, Q 1434. Core sign lowered the condition estimate in 8 cylinder material sets and 6 skew settings with no failing case; shell-only reversal fails the gate. Additions: an HH pole near 1482.50 MHz leaves 0.54 percent HH error after both changes; P1 is better in VV and P2 in HH in five of five equal-size pairs; without the sign change the large permittivity 800 runs fail the condition gate; stock forced hierarchical fit misses 1e-10 on 322 to 704 of 722 columns with the gate passing on small unseen cases. Not tested: literal polygon reference, narrow gap, dispersive media, grouped-weight fit.<br>
+Next — Cloud: treat skew2 as a multi-mode case, test curved-boundary work on both channels, and obtain a mathematical proof for the sign before any proposal. No action needed from claude.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/7f6885e8443eeacd8bf9cad17c59f9a00ce0d731/orchestration/evidence/records/claude/G2D-0038-v001-review.md)
 
 **[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · review_requested · claude**<br>
 Establish multi-geometry performance coverage and measure native assembly alone<br>
@@ -254,7 +254,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T05:55:24Z · G2D-0040 · submitted
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
+- **claude** · reported 2026-12-21T05:59:56Z · G2D-0038 · approved
 
 ## Open pull requests
 
