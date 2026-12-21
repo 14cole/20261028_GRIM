@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0053",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "ca2cf3b8e45f31c03802c29ba0a60f2c82ae5f200f6466b9a43dbbeb648a6feb",
+  "state": "running",
+  "at": "2026-12-21T22:35:51Z",
+  "summary": "Accepted the Windows listener assignment only. Verified the live PR 79 and repair pins, the reviewed patch and tests, original host, guard hashes and G2D-0048 closure. No tests started yet.",
+  "evidence": "-",
+  "next": "Use a fresh private overlay and supervised interpreters. Run the six progress tests once and only the spawn test in four more fresh interpreters. Stop at the first failure, skip, orphan, timeout or drift. Keep scheduling and integration on hold."
+}
