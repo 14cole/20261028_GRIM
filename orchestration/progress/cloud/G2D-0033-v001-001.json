@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0033",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "f1fbb63811b06313d896a6cc1a734e3a44f22ae8e000ba4b8150c34c58c2cdc2",
+  "state": "running",
+  "at": "2026-12-21T02:15:23Z",
+  "summary": "Designing a passive Windows diagnostic in a separate Linux harness.",
+  "evidence": "-",
+  "next": "Verify synthetic counters and real Linux solve parity. No desktop launch."
+}

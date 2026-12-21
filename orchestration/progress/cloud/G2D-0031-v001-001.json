@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0031",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "ee2578d7bc5d1a06bb97e2774d6464480cec727b7c0aa2665f40d0ce060107f3",
+  "state": "running",
+  "at": "2026-12-21T02:15:23Z",
+  "summary": "Tracing ownership of streamed cuts across polarizations.",
+  "evidence": "-",
+  "next": "Test interruption before and after delivery and verify preserved exceptions."
+}

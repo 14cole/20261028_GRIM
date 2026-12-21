@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:57:21Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T02:15:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -45,6 +45,21 @@ Test dense spool memory accounting after Windows recovery<br>
 [cloud · 2026-12-21T01:57:21Z](orchestration/progress/cloud/G2D-0030-v001-002.json) — A calibrated model replayed the Windows refusal. Full width would require 2416960717 bytes of proven private growth. Linux smoke tests matched fields and batches exactly. Windows growth remains unknown.<br>
 Next — Hold credit changes pending independent native telemetry. Keep desktop work intact.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md)
+
+**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · running**<br>
+Test frequency-wide discard on streamed failures<br>
+[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0031-v001-001.json) — Tracing ownership of streamed cuts across polarizations.<br>
+Next — Test interruption before and after delivery and verify preserved exceptions.
+
+**[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · running**<br>
+Evaluate bounded multi-list repair before factorization<br>
+[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0032-v001-001.json) — Isolating multi-list experiments from the existing single-list review.<br>
+Next — Test selection, caps, revalidation and exact references on independent cases.
+
+**[G2D-0033](orchestration/assignments/G2D-0033-v001.json) · P1 · cloud · running**<br>
+Prepare passive Windows recovery diagnostics<br>
+[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0033-v001-001.json) — Designing a passive Windows diagnostic in a separate Linux harness.<br>
+Next — Verify synthetic counters and real Linux solve parity. No desktop launch.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -184,7 +199,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T01:57:21Z · G2D-0027 · completed
+- **cloud** · reported 2026-12-21T02:15:23Z · G2D-0031 · running
 - **windows** · reported 2026-12-21T01:32:59Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:43:21Z · G2D-0027 · approved
 
