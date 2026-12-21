@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0044",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "af50c0fb66212382c0c025e6dc876931fe70e3ca3d0714fc5b1a3ee790239983",
+  "state": "running",
+  "at": "2026-12-21T07:04:20Z",
+  "summary": "Isolate far quadrature cost on the pinned Linux baseline while Claude reviews the separate near-panel work.",
+  "evidence": "-",
+  "next": "Compare arithmetic, primitive throughput and controlled solves. Keep the existing review queue intact."
+}

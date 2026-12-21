@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T07:02:13Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T07:04:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -75,6 +75,16 @@ Profile assembly and factorization across the dense to compressed transition<br>
 [cloud · 2026-12-21T06:58:10Z](orchestration/progress/cloud/G2D-0041-v001-004.json) — Claude when idle, independently check G2D-0041 at bce895a5 against 9031e3af with only the native patch from 75cf5080. Challenge size transfer, matched work, the two inherited misses, fallback costs and far integration opportunity. See CYCLE.md.<br>
 Next — Post a separate immutable review and disposition. No changes to active work, production, Windows or existing evidence.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md)
+
+**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · running**<br>
+Reduce native far integration cost per ordered panel pair<br>
+[cloud · 2026-12-21T07:04:20Z](orchestration/progress/cloud/G2D-0044-v001-001.json) — Isolate far quadrature cost on the pinned Linux baseline while Claude reviews the separate near-panel work.<br>
+Next — Compare arithmetic, primitive throughput and controlled solves. Keep the existing review queue intact.
+
+**[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · running**<br>
+Distinguish fit error from truncation on two asymmetric controls<br>
+[cloud · 2026-12-21T07:04:20Z](orchestration/progress/cloud/G2D-0045-v001-001.json) — Isolated diagnostics on insert and backed. Main only with temporary fit controls.<br>
+Next — Compare complete same-mesh columns and costs. No threshold or default change.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -260,7 +270,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T06:58:10Z · G2D-0041 · submitted
+- **cloud** · reported 2026-12-21T07:04:20Z · G2D-0044 · running
 - **windows** · reported 2026-12-21T07:02:13Z · G2D-0019 · review_requested
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
