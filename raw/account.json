@@ -1,0 +1,406 @@
+{
+ "workspace": 1234161664,
+ "full_shortfall": 2260538983,
+ "one_shortfall": 1144544743,
+ "largest_prior_for_full": 6052518297,
+ "prior_original_shortfall": 2416960717,
+ "grid": {
+  "cases": 1750,
+  "same": 1558,
+  "narrow": 144,
+  "full": 48
+ },
+ "guards": 19,
+ "cases": [
+  {
+   "name": "reported, strict missing allocation counter",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "conditional entry-only bound",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 8056643584,
+   "added": 5392590438.4,
+   "revised_net": 4366213120,
+   "width": 256,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "one GiB at allocation",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 7239315456,
+   "added": 5392590438.4,
+   "revised_net": 4366213120,
+   "width": 256,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "five GiB at allocation",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 2944348160,
+   "added": 2944348160.0,
+   "revised_net": 1917970841.6,
+   "width": 256,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "six GiB at allocation",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1870606336,
+   "added": 1870606336.0,
+   "revised_net": 844229017.6,
+   "width": 166,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "eight GiB at allocation",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "narrowed scheduler",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 8056643584,
+   "added": 3245106790.4,
+   "revised_net": 2218729472,
+   "width": 256,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "independent physical ceiling",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 8056643584,
+   "added": 1326377318.4,
+   "revised_net": 300000000,
+   "width": 42,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "1 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1144544742,
+   "added": 1144544742.0,
+   "revised_net": 118167423.60000002,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "1 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1144544743,
+   "added": 1144544743.0,
+   "revised_net": 118167424.60000002,
+   "width": 1,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "2 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1148921190,
+   "added": 1148921190.0,
+   "revised_net": 122543871.60000002,
+   "width": 1,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "2 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1148921191,
+   "added": 1148921191.0,
+   "revised_net": 122543872.60000002,
+   "width": 2,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "64 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1420260966,
+   "added": 1420260966.0,
+   "revised_net": 393883647.6,
+   "width": 63,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "64 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1420260967,
+   "added": 1420260967.0,
+   "revised_net": 393883648.6,
+   "width": 64,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "128 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1700353638,
+   "added": 1700353638.0,
+   "revised_net": 673976319.6,
+   "width": 127,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "128 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 1700353639,
+   "added": 1700353639.0,
+   "revised_net": 673976320.6,
+   "width": 128,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "255 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 2256162534,
+   "added": 2256162534.0,
+   "revised_net": 1229785215.6,
+   "width": 254,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "255 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 2256162535,
+   "added": 2256162535.0,
+   "revised_net": 1229785216.6,
+   "width": 255,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "256 columns edge -1",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 2260538982,
+   "added": 2260538982.0,
+   "revised_net": 1234161663.6,
+   "width": 255,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "256 columns edge +0",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 2260538983,
+   "added": 2260538983.0,
+   "revised_net": 1234161664.6,
+   "width": 256,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "registered",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "peers",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "workers",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "pending",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "aliased",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "gaps",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "mismatch",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "ram_only",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "private_probe",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "unknown_entry",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "unknown_live",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "no_pages",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": null
+  },
+  {
+   "name": "incomplete",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 0
+  },
+  {
+   "name": "unphysical",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313062977
+  },
+  {
+   "name": "smaller_private",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "cap",
+   "net": -2076237824,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0,
+   "revised_net": -2076237824,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "scheduler",
+   "net": -2076237824,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0,
+   "revised_net": -2076237824,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "other_limit",
+   "net": -2076237824,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0,
+   "revised_net": -2076237824,
+   "width": 0,
+   "page_bytes": 8313057280
+  },
+  {
+   "name": "baseline",
+   "net": -1026377318.4,
+   "pre": 0,
+   "overlap_bound": 0,
+   "added": 0.0,
+   "revised_net": -1026377318.4,
+   "width": 0,
+   "page_bytes": 8313057280
+  }
+ ]
+}

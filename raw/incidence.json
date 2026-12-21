@@ -1,0 +1,18 @@
+{
+ "leaf": [
+  12287,
+  12465
+ ],
+ "probability": {
+  "TE": 0.14606741573033707,
+  "TM": 0.2696629213483146
+ },
+ "simulation": [
+  0.14675,
+  0.2685
+ ],
+ "draw_comparisons": 18,
+ "model_seeds": 4000,
+ "chance_at_least_8_of_16": 0.04174481303618788,
+ "draws_for_95pct": 10
+}
