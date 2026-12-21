@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0027",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "6444514bb70fc9102f65ef8805496902582694512b02760de6b0ccd52d62b264",
+  "state": "running",
+  "at": "2026-12-21T01:19:46Z",
+  "summary": "Verified the candidate against an isolated export of pinned main and the two research patches.",
+  "evidence": "-",
+  "next": "Check real delivery and interruption paths, including a second generation transition."
+}

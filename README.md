@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:19:07Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:19:47Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -32,6 +32,16 @@ Test a simpler frequency scheduling decision on pinned controls<br>
 [cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0025-v001-002.json) — Hold scheduler changes. With RAM-backed scratch a 64 MiB cap avoided 22 backend retries over four 6 GiB runs. Two workers won under 4.3 GiB and on an unseen geometry. All 26,714 audited columns passed. Main with disk scratch already avoided the magnetic retries in the independent study.<br>
 Next — Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md)
+
+**[G2D-0027](orchestration/assignments/G2D-0027-v001.json) · P1 · cloud · running**<br>
+Check angular replay, streaming and restart integrity<br>
+[cloud · 2026-12-21T01:19:46Z](orchestration/progress/cloud/G2D-0027-v001-001.json) — Verified the candidate against an isolated export of pinned main and the two research patches.<br>
+Next — Check real delivery and interruption paths, including a second generation transition.
+
+**[G2D-0028](orchestration/assignments/G2D-0028-v001.json) · P1 · cloud · running**<br>
+Localize the 48 unsampled HH violations<br>
+[cloud · 2026-12-21T01:19:47Z](orchestration/progress/cloud/G2D-0028-v001-001.json) — Started the dense-reference audit of the P3 coating using fixed validation draws.<br>
+Next — Separate solve, fit and sampling effects. Keep current numerical limits.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -159,7 +169,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T01:03:17Z · G2D-0023 · completed
+- **cloud** · reported 2026-12-21T01:19:47Z · G2D-0028 · running
 - **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:19:07Z · G2D-0026 · approved
 
