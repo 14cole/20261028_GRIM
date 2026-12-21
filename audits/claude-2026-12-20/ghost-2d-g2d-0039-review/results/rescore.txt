@@ -1,0 +1,15 @@
+rows 96 pairs 48 sizes 609 1368 backends {'cpu'} all passed True
+cases with a single field digest across all runs: 16 of 16
+wall family medians {'pec': -10.6, 'impedance': -8.2, 'sheet': -13.04, 'dielectric': -14.8, 'coating': -11.78, 'nested': -11.46, 'multiple': -11.35, 'sheet_body': -10.41}
+   across families -11.40 ; no airfoil -11.40 ; second members -11.19 ; leave-one-family-out -11.46..-11.35
+   case medians -18.12..-6.72 ; wins 46/48 ; worst pair +17.23 (fin)
+operators family medians {'pec': -22.09, 'impedance': -17.65, 'sheet': -33.27, 'dielectric': -29.75, 'coating': -21.7, 'nested': -25.49, 'multiple': -25.34, 'sheet_body': -18.45}
+   across families -23.72 ; no airfoil -25.42 ; second members -25.43 ; leave-one-family-out -25.34..-22.09
+   case medians -35.20..-14.36 ; wins 47/48 ; worst pair +8.83 (fin)
+peak family medians {'pec': 0.06, 'impedance': -0.04, 'sheet': -1.13, 'dielectric': 0.02, 'coating': 0.08, 'nested': 0.47, 'multiple': -1.07, 'sheet_body': 1.44}
+   across families 0.04 ; no airfoil -0.01 ; second members -0.11 ; leave-one-family-out 0.02..0.06
+   case medians -1.70..2.55 ; wins 24/48 ; worst pair +3.30 (bridge)
+totals wall 92.50 -> 82.87 ; assembly 43.23 -> 33.95 ; factorization 2.65 -> 2.68
+base-arm spread within a case (max-min over median): median 4.1% max 13.9%
+stage keys ['condition_estimation', 'condition_scaling', 'excitation', 'factorization', 'far_field', 'linear_solve', 'operators', 'rhs_compression', 'rhs_solve']
+assembly share of solver time, base arm: median 0.45 min 0.21 max 0.61
