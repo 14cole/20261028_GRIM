@@ -1,0 +1,13 @@
+records 66 all match prior digests True gates True libraries [('base', '10f6f02dee62'), ('trial', 'ecba72d0f090')]
+magnet10  n= 10250 cpu_hmatrix solver  -2.59 [ -6.10, -2.24] cold  -2.43 assembly  -5.70 rss -0.01 wins 3/3 one field digest True | max difference from published 0.0e+00
+lip       n=  3574 cpu_hmatrix solver  -5.05 [ -6.20, -3.73] cold  -4.84 assembly  -6.52 rss -0.04 wins 3/3 one field digest True | max difference from published 0.0e+00
+notch10   n= 10268 cpu_hmatrix solver  -9.04 [-10.50, -7.00] cold  -8.75 assembly -11.63 rss +0.04 wins 3/3 one field digest True | max difference from published 0.0e+00
+backed    n=  3468 cpu_hmatrix solver  -2.99 [-16.51, -1.92] cold  -2.97 assembly  -5.06 rss -0.34 wins 3/3 one field digest True | max difference from published 0.0e+00
+ramp      n=  3574 cpu_hmatrix solver  +2.12 [ -1.37,+49.72] cold  +1.68 assembly  -0.04 rss -0.00 wins 1/3 one field digest True | max difference from published 0.0e+00
+insert    n=  3502 cpu_hmatrix solver  -0.10 [ -0.70, +4.03] cold  +0.06 assembly  +1.53 rss +0.02 wins 2/3 one field digest True | max difference from published 0.0e+00
+p2        n=  1926 cpu         solver  +0.45 [-11.58, +2.26] cold  +1.73 assembly  -1.76 rss -0.64 wins 1/3 one field digest True | max difference from published 0.0e+00
+islands   n=  3530 cpu_hmatrix solver  -1.35 [ -2.44, +1.80] cold  -0.60 assembly  -1.54 rss +0.18 wins 2/3 one field digest True | max difference from published 0.0e+00
+loose     n=  3529 cpu_hmatrix solver  -7.94 [ -8.46, -5.04] cold  -7.25 assembly  -9.67 rss -0.03 wins 3/3 one field digest True | max difference from published 0.0e+00
+notch     n=  3501 cpu_hmatrix solver  -5.32 [ -7.86, -3.53] cold  -5.74 assembly  -8.11 rss -0.16 wins 3/3 one field digest True | max difference from published 0.0e+00
+prism     n=  3532 cpu_hmatrix solver  -7.52 [-10.33, -4.35] cold  -7.26 assembly -11.55 rss +0.21 wins 3/3 one field digest True | max difference from published 0.0e+00
+small family median -4.02% ; leave-one-out -5.05..-2.99 ; summed small 380.35 -> 371.32 ; summed large 353.72 -> 329.73 ; worst difference from published 0.0e+00

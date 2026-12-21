@@ -1,0 +1,1 @@
+{"nan_trials": 0, "trials": 5000, "mismatches": {"original": 0, "safe": 0}, "status": {"0": 5000}, "kinds": {"truncate": {"n": 5000, "pairs": 359276, "attempted": 236597, "accelerated": 74515}}, "pairs": 359276, "points": 14899489, "attempted": 236597, "accelerated": 74515, "accelerated_points": 2703619, "first": []}
