@@ -1,0 +1,28 @@
+{
+  "id": "G2D-0042",
+  "revision": 1,
+  "title": "Confirm transferable native assembly gains on Windows after scale review",
+  "owner": "windows",
+  "reviewer": "claude",
+  "priority": "P2",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "75cf508037fb066acd70e484462b5127968b49d8",
+  "created": "2026-12-21T05:28:46Z",
+  "supersedes": null,
+  "objective": "Measure whether native assembly helps complete desktop requests outside the airfoil family using existing locally approved capabilities.",
+  "hypothesis": "Windows DLL availability, thread budgets and worker startup can reduce the apparent solver gain.",
+  "scope": "Deferred. Only when 0019 and 0006 have closed and 0041 supports the change. Do not replace or duplicate the existing 0017 experiment. No new tools, services, credentials, installs, production DLL writes or changes to the desktop. Use private scratch at an idle checkpoint. Report a blocker if the native experiment cannot run safely.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Review the exact source-only patch at the assigned candidate separately from the earlier touching-only variant. Confirm actual symbols and invocation. Reuse existing matching observations first. Measure the breadth families, actual worker plan, time to all returned samples, private commit, peak working set, narrow-budget refusals and accuracy using local equivalents of the scorecard. Include asymmetric non-airfoil sweeps. Do not run the Linux-only harness directly. Retain all failed trials.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Per-family paired elapsed ratios, worst case, win counts, cold and solver times where available, assembly, factorization, actual backend, RAM, conditioning and numerical checks. Keep invalid and unchanged work visible.",
+  "dependencies": [
+    "G2D-0019",
+    "G2D-0006",
+    "G2D-0041"
+  ],
+  "completion": "Record medians, exceptions, exact coverage, reference limitations and a pinned independent review request. If 0041 gives a negative result, hold for reassessment.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md",
+  "review": "Independent review before a proposal. Publish separate immutable findings. No changes to defaults, native packages or PR heads. No merge.",
+  "recommendation": "Pending. Research only."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0041",
+  "revision": 1,
+  "title": "Profile assembly and factorization across the dense to compressed transition",
+  "owner": "cloud",
+  "reviewer": "claude",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "75cf508037fb066acd70e484462b5127968b49d8",
+  "created": "2026-12-21T05:28:46Z",
+  "supersedes": null,
+  "objective": "Determine whether the native P1 gain transfers at scale and where the next common bottleneck is. Use only native-p1.patch at the candidate pin.",
+  "hypothesis": "Small dense gains may shrink when hierarchical assembly, solve or factorization dominates. A common bottleneck should be measurable across unrelated shapes.",
+  "scope": "Linux scratch only after 0039 disposition. Separate from 0040 scheduling. Keep each arm on matched thread, budget, validation and admission settings. Reuse exact records first.",
+  "protected": "Keep ongoing work, review branches, desktop settings, PRs, defaults, gates, existing evidence, forecasts and main untouched. No new credentials, services, automated launches or remote commands.",
+  "experiments": "Use the breadth panel and independently chosen asymmetric controls. Cross the automatic cutover and include 15k to 30k unknowns when admitted. Record actual backend, component times, assembly and factor bytes, kernel counts, ranks and peak RSS. Include unchanged higher-order and fallback controls. Use at least three matched timed pairs per claimed result. Compare dense or independently justified reference plus mesh checks, precision, retries and arithmetic across all returned angles. Preserve failed gates.",
+  "acceptance": "Use validation/SCORECARD.md. Preserve the physical and equilibrated 1e-12 checks, 1e-10 channel-peak field comparison and 1e6 condition cutoff. Record failures and limitations. The phase, dB and null studies remain exploratory.",
+  "metrics": "Per-family paired elapsed ratios, worst case, win counts, cold and solver times where available, assembly, factorization, actual backend, RAM, conditioning and numerical checks. Keep invalid and unchanged work visible.",
+  "dependencies": [
+    "G2D-0039"
+  ],
+  "completion": "Publish results by family and size, worst regressions, explicit missing coverage, limits and highest shared opportunity. Propose further native work only for transferable findings.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md",
+  "review": "Independent review before a proposal. Publish separate immutable findings. No changes to defaults, native packages or PR heads. No merge.",
+  "recommendation": "Pending. Research only."
+}

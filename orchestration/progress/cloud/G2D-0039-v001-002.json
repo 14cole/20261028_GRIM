@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0039",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "fd7371d1e8979bbcd84ec23fef6777b5933848cd7fe9ba2182783974b4a30d9c",
+  "state": "submitted",
+  "at": "2026-12-21T05:28:45Z",
+  "summary": "Native P1 assembly reduced Linux solver time 11.40 percent by family median across 16 cases and eight families, unchanged excluding airfoil. Peak RSS flat. All fields and all 64 batch pairs identical. Small dense panel only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md",
+  "next": "Check new shapes and size transfer. Keep product, releases and numerical protections unchanged."
+}

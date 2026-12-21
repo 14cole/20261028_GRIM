@@ -22,6 +22,10 @@ These are planning shares for new effort. They do not assign CPU time, preempt e
 
 **Order of work.** Cloud owns the panel and cost attribution, then tests scheduling and scale. Claude finishes current reviews before taking the next independent offer. Persistent keeps its current run and order. The [cycle brief](CYCLE.md) records the handoffs. No release or integration is scheduled.
 
+### Current result and transfer checks
+
+[0039 evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) · Native assembly cut median family solver time by 11.4% with or without the airfoil, across 16 small Linux cases. The assembly median fell 23.7%. Peak RSS was flat. This satisfies the initial screening scope only. Independent review is pending. [0041](assignments/G2D-0041-v001.json) covers transfer at scale. The conditional Windows offer [0042](assignments/G2D-0042-v001.json) follows existing assignments and a favorable scale review. No launch is implied.
+
 ## Prior research backlog
 
 Use the following as reference and stress coverage. Check the ledger for submitted and closed work before assigning anything. The former review sequence is [archived](https://github.com/14cole/20261028_GRIM/blob/af6b56005e870c48fb775c5f629a530c4cc7d6e9/orchestration/ROADMAP.md).

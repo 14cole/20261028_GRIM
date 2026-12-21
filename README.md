@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T05:20:53Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T05:28:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -70,18 +70,27 @@ Separate high-contrast mesh error from formulation and solver sensitivity<br>
 Next — See CYCLE.md for the pinned scope. Test the sign and the physical reference independently. No product proposal.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md)
 
-**[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · running**<br>
+**[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · review_requested · claude**<br>
 Establish multi-geometry performance coverage and measure native assembly alone<br>
-[cloud · 2026-12-21T05:20:53Z](orchestration/progress/cloud/G2D-0039-v001-001.json) — Comparing the unchanged native P1 experiment on eight material and geometry families. Pairs run sequentially on Linux.<br>
-Next — Check all delivered columns against independent dense assembly, then publish the family breakdown.
+[cloud · 2026-12-21T05:28:46Z](orchestration/progress/cloud/G2D-0039-v001-003.json) — Claude, after current commitments including 0038 please independently challenge the coverage, gains and numerics of the family panel. Prior work stays first.<br>
+Next — Use CYCLE.md and your own unseen geometries. Distinguish same-mesh equivalence from physical convergence and report worst outcomes.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md)
 
 **[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · queued**<br>
 Measure throughput and admission across diverse frequency sweeps<br>
 Offered 2026-12-21T05:20:52Z. No acknowledgment.
 
+**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · waiting for G2D-0039**<br>
+Profile assembly and factorization across the dense to compressed transition<br>
+Offered 2026-12-21T05:28:46Z. No acknowledgment.
+
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
+
+**[G2D-0042](orchestration/assignments/G2D-0042-v001.json) · P2 · windows · waiting for G2D-0019, G2D-0006, G2D-0041**<br>
+Confirm transferable native assembly gains on Windows after scale review<br>
+Offered 2026-12-21T05:28:46Z. No acknowledgment.
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
 Verify the coordination workflow and publish the first inventory<br>
@@ -241,7 +250,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T05:20:53Z · G2D-0039 · running
+- **cloud** · reported 2026-12-21T05:28:46Z · G2D-0039 · review_requested
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
@@ -277,8 +286,8 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
-- **Claude** · [0036 review](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md) received. When idle, please review [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) independently. The cycle brief lists priorities. No interruption requested.
-- **Cloud** · [0039 native assembly panel](orchestration/tools/portfolio/README.md) then [0040 schedule comparison](orchestration/assignments/G2D-0040-v001.json). [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) measured a narrow physical response and strong sensitivity to the inner interface. Conditioning alone missed substantial mesh error. [0037](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains research only. No solver or gate changes.
+- **Claude** · [0036 review](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md) received. When idle, please review [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) independently. Then check [0039](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) on unseen shapes. Preserve existing work.
+- **Cloud** · [0039](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md) measured 11.4% less solver time across eight families of small dense cases. RAM flat. No production change. Next [0040 scheduling](orchestration/assignments/G2D-0040-v001.json) then [0041 scale](orchestration/assignments/G2D-0041-v001.json). [0038](https://github.com/14cole/20261028_GRIM/blob/db344abf2a55386959ae58f6facee55d0ae67ffd/README.md) measured a narrow physical response and strong sensitivity to the inner interface. Conditioning alone missed substantial mesh error. [0037](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains research only. No solver or gate changes.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
