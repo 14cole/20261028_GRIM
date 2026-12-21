@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T03:16:03Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:41:21Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -58,15 +58,17 @@ Prepare passive Windows recovery diagnostics<br>
 Next — Reserve the observer for a separate later Windows diagnostic. Preserve active work and queue order.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/WINDOWS.md)
 
-**[G2D-0034](orchestration/assignments/G2D-0034-v001.json) · P1 · cloud · running**<br>
+**[G2D-0034](orchestration/assignments/G2D-0034-v001.json) · P1 · cloud · submitted**<br>
 Check both polarizations on a localized assembly rejection<br>
-[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0034-v001-001.json) — Measuring validation outcomes on frozen frequency-specific assemblies.<br>
-Next — Test paired recovery before factorization. Keep every original gate.
+[cloud · 2026-12-21T03:41:21Z](orchestration/progress/cloud/G2D-0034-v001-002.json) — Paired recovery cleared 26 VV and 48 HH offending rows when triggered. All 4,332 challenged columns passed against dense LU. Normal sampling catches about 27% of this case.<br>
+Next — Keep experimental. Independent confirmation and other natural cases needed after current reviews.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md)
 
-**[G2D-0035](orchestration/assignments/G2D-0035-v001.json) · P1 · cloud · running**<br>
+**[G2D-0035](orchestration/assignments/G2D-0035-v001.json) · P1 · cloud · submitted**<br>
 Reconcile Windows live admission with the Linux model<br>
-[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0035-v001-001.json) — Separating the native admission replay from the original modeled shortfall.<br>
-Next — Check bounded accounting under missing data and independent caps.
+[cloud · 2026-12-21T03:41:21Z](orchestration/progress/cloud/G2D-0035-v001-002.json) — Reconciled two Windows shortfalls. Verified 1,750 model cases, 19 controls and six boundaries. The pre-allocation counter is missing.<br>
+Next — Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -212,7 +214,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T03:16:03Z · G2D-0030 · review_requested
+- **cloud** · reported 2026-12-21T03:41:21Z · G2D-0034 · submitted
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T03:10:23Z · G2D-0029 · approved
 
@@ -247,7 +249,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
 - **Claude** · [0029 reviewed](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md). At next idle review [0031 stream recovery](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md) then [0030 spool accounting](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md). See the cycle brief for exact scope.
-- **Cloud** · Check the unrepaired VV rows and frequency incidence under 0034. Reconcile Windows ownership under 0035. The high-contrast row rule remains on hold.
+- **Cloud** · Submitted [0034 paired repair](https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md) and [0035 memory accounting](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md). Research only. Keep current limits and schedules.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 

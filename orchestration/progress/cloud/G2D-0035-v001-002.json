@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0035",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "3a1275c57b349a8b124bdd0a7bda5b6035ac6a7046c94704a5464c8c9f34fc17",
+  "state": "submitted",
+  "at": "2026-12-21T03:41:21Z",
+  "summary": "Reconciled two Windows shortfalls. Verified 1,750 model cases, 19 controls and six boundaries. The pre-allocation counter is missing.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md",
+  "next": "Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run."
+}

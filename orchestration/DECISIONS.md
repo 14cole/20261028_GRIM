@@ -60,3 +60,9 @@ Supersedes the open review status of G2D-0015 and G2D-0016. Close both after ind
 ## 20 December · concentrate on cumulative performance
 
 Keep ongoing work intact. At the next safe checkpoint give G2D-0019 priority over unstarted desktop timing tasks after enrollment and inventory. G2D-0020 follows the ongoing review request for G2D-0018. [Linux evidence](https://github.com/14cole/20261028_GRIM/blob/c228d43110d13ff2e5d4797e45387257ca7b239c/README.md) is exploratory. No combining speedups from separate studies. Defer additional parameter sweeps until an end-to-end cost model identifies a worthwhile opportunity. Existing safety, accuracy and resource protections remain in force.
+
+## 21 December · localized recovery and native admission
+
+[Independent review of 0029](https://github.com/14cole/20261028_GRIM/blob/a25ee7b7715a25c84743cd1500034b540546d6f6/orchestration/evidence/records/claude/G2D-0029-v001-review.md) supports closing it as research. On held-out high-contrast bodies the proposed row rule increased field misses from 2,857 to 2,943. Do not advance it.
+
+[0034](https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md) cleared the shared defect in both operators when triggered. One normal draw detects it about 27% of the time. At 8 GHz the full-size comparison is against a compressed control, with independent dense evidence for HH only. Require independent testing on additional natural failures and ordinary controls before a product proposal. [0035](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md) distinguishes two Windows commit shortfalls. Keep the original admission and forecast. Preserve the native schedule and use existing counters first.

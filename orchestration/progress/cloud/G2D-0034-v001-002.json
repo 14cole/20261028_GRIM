@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0034",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "5b838b4ba40bf9299ea6b02593b239244ff446d4b75f4944f44007da3003085a",
+  "state": "submitted",
+  "at": "2026-12-21T03:41:21Z",
+  "summary": "Paired recovery cleared 26 VV and 48 HH offending rows when triggered. All 4,332 challenged columns passed against dense LU. Normal sampling catches about 27% of this case.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md",
+  "next": "Keep experimental. Independent confirmation and other natural cases needed after current reviews."
+}
