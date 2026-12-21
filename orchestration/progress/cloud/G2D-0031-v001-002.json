@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0031",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "2787e736cb659a0d4e0c118b748b92885680aea77c459cacec11c2dca2ab19d0",
+  "state": "submitted",
+  "at": "2026-12-21T02:34:46Z",
+  "summary": "All 11 failures after delivery carried discard notes across VV and HH. Successful records matched exactly. Checkpoint resume solved only the failed frequency. 204 plus 9 tests passed. Keep as a review candidate.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md",
+  "next": "Check UI handling of exception notes and worker boundaries after the ongoing review."
+}

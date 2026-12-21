@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T02:15:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T02:34:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -46,20 +46,23 @@ Test dense spool memory accounting after Windows recovery<br>
 Next — Hold credit changes pending independent native telemetry. Keep desktop work intact.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md)
 
-**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · running**<br>
+**[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · submitted**<br>
 Test frequency-wide discard on streamed failures<br>
-[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0031-v001-001.json) — Tracing ownership of streamed cuts across polarizations.<br>
-Next — Test interruption before and after delivery and verify preserved exceptions.
+[cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0031-v001-002.json) — All 11 failures after delivery carried discard notes across VV and HH. Successful records matched exactly. Checkpoint resume solved only the failed frequency. 204 plus 9 tests passed. Keep as a review candidate.<br>
+Next — Check UI handling of exception notes and worker boundaries after the ongoing review.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/STREAM.md)
 
-**[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · running**<br>
+**[G2D-0032](orchestration/assignments/G2D-0032-v001.json) · P1 · cloud · submitted**<br>
 Evaluate bounded multi-list repair before factorization<br>
-[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0032-v001-001.json) — Isolating multi-list experiments from the existing single-list review.<br>
-Next — Test selection, caps, revalidation and exact references on independent cases.
+[cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0032-v001-002.json) — 11 induced repairs passed all 7942 columns. Median 11.75 vs 15.53 s for tiled recovery at 2000 unknowns, with peak RSS 287 vs 245 MiB. Hold automatic use.<br>
+Next — Require a natural multi-list failure and independent checks of memory, attribution and gates. No change to 0029.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/REPAIR.md)
 
-**[G2D-0033](orchestration/assignments/G2D-0033-v001.json) · P1 · cloud · running**<br>
+**[G2D-0033](orchestration/assignments/G2D-0033-v001.json) · P1 · cloud · submitted**<br>
 Prepare passive Windows recovery diagnostics<br>
-[cloud · 2026-12-21T02:15:23Z](orchestration/progress/cloud/G2D-0033-v001-001.json) — Designing a passive Windows diagnostic in a separate Linux harness.<br>
-Next — Verify synthetic counters and real Linux solve parity. No desktop launch.
+[cloud · 2026-12-21T02:34:46Z](orchestration/progress/cloud/G2D-0033-v001-002.json) — Passive spool diagnostics passed 31 controls and ten Linux solves with identical fields and solution hashes. Windows private growth remains unknown. Keep every cap.<br>
+Next — Reserve the observer for a separate later Windows diagnostic. Preserve active work and queue order.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/WINDOWS.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -199,7 +202,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T02:15:23Z · G2D-0031 · running
+- **cloud** · reported 2026-12-21T02:34:46Z · G2D-0031 · submitted
 - **windows** · reported 2026-12-21T01:32:59Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:43:21Z · G2D-0027 · approved
 

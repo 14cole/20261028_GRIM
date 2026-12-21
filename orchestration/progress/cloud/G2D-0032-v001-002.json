@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0032",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "673c01ec854a37a7f5e227f40b64642f3b276924bfd290ca776cf82523a0baa5",
+  "state": "submitted",
+  "at": "2026-12-21T02:34:46Z",
+  "summary": "11 induced repairs passed all 7942 columns. Median 11.75 vs 15.53 s for tiled recovery at 2000 unknowns, with peak RSS 287 vs 245 MiB. Hold automatic use.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/REPAIR.md",
+  "next": "Require a natural multi-list failure and independent checks of memory, attribution and gates. No change to 0029."
+}
