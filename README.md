@@ -4,15 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T04:52:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T05:07:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T02:50:40Z](orchestration/progress/windows/G2D-0019-v001-006.json) — C8 controlled Windows admission replay measured 8713850880 bytes private growth and 8313057280 committed private bytes wholly within the owned dense operand. No shared request or retained workers. Original live commit refusal at width 256 was short by 2260538983 bytes. This informs G2D-0030 without testing any policy change. All 81 one-thread controls returned, fields identical.<br>
-Next — Continue matched measurements and independent reference audits. Keep all failed jobs and the original admission guards.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md)
+[windows · 2026-12-21T05:07:43Z](orchestration/progress/windows/G2D-0019-v001-007.json) — A8 full operator passed. B/C matched exactly with 28 VV and 49 HH scaled violations in one 178-row leaf, 49 joint. Both native seed panels matched all 712 channel decisions. Conditional detection 49/178. At 1 and 4 threads combined, 319/324 initial jobs passed and 323 delivered after restarts. Five first-attempt losses were all B/C at 8 GHz. One-thread completed sweeps saved 10.32% A to C and 4.79% B to C.<br>
+Next — Check delivered vectors against independent dense LU where admitted and direct products elsewhere. The first spool trace lacks the immediate preallocation counter. Observe it on scheduled C replays only.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/e82e045b57bf5b924bd156d5a9e93f004d3889ea/orchestration/evidence/records/windows/G2D-0019-v001-operator.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -233,7 +233,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T04:52:06Z · G2D-0038 · review_requested
-- **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
 ## Open pull requests

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 7,
+  "actor": "windows",
+  "expected": "681b28d942ba65a1f1c02abe31b18522b1a399c75f93cfadc488aa36896cd5cb",
+  "state": "running",
+  "at": "2026-12-21T05:07:43Z",
+  "summary": "A8 full operator passed. B/C matched exactly with 28 VV and 49 HH scaled violations in one 178-row leaf, 49 joint. Both native seed panels matched all 712 channel decisions. Conditional detection 49/178. At 1 and 4 threads combined, 319/324 initial jobs passed and 323 delivered after restarts. Five first-attempt losses were all B/C at 8 GHz. One-thread completed sweeps saved 10.32% A to C and 4.79% B to C.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/e82e045b57bf5b924bd156d5a9e93f004d3889ea/orchestration/evidence/records/windows/G2D-0019-v001-operator.md",
+  "next": "Check delivered vectors against independent dense LU where admitted and direct products elsewhere. The first spool trace lacks the immediate preallocation counter. Observe it on scheduled C replays only."
+}
