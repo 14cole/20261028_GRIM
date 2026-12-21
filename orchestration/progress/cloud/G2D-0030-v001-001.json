@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0030",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "36c530d2efa1b3551fe96e9874454edacd51c3a96646e39228537bb907b519ce",
+  "state": "running",
+  "at": "2026-12-21T01:40:23Z",
+  "summary": "Read the pinned Windows failure and traced dense recovery through the live resource ledger.",
+  "evidence": "-",
+  "next": "Replay reported limits and test private matrix ownership against negative controls."
+}

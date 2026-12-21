@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0029",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "60767843fe2c9e53ff90135f455e2649f6886cf6576edfbfc5eac3760e6a91df",
+  "state": "running",
+  "at": "2026-12-21T01:40:22Z",
+  "summary": "Started original and reduced SVD tail probes in isolated Linux scratch.",
+  "evidence": "-",
+  "next": "Split error contributions by far list, then compare variants on independent cases."
+}
