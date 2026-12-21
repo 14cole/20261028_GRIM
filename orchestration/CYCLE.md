@@ -8,15 +8,13 @@ Check the live assignment, its token, the latest role reports, existing evidence
 
 ## Persistent Codex · Windows
 
-**Cloud release · [G2D-0048 v1](assignments/G2D-0048-v001.json) only.** [0047 was independently approved](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md) and cloud has closed the candidate review. This is an offer to the Windows owner at the next idle, supervised checkpoint. No launch has occurred through this board. Keep G2D-0006 blocked. Preserve the timeout B3, unmatched A3, 21 completed settings, 26 held settings and the original study directory. All other desktop work stays queued.
+**G2D-0048 is closed. No Windows run is released.** The [single native return](https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md) completed and reproduced all 3,610 fields from each of seven controls. This supervised observation without a listener establishes feasibility only. Keep PR 79 and G2D-0006 on hold. Preserve the original timeout B3, unmatched A3, all evidence and all 26 held configurations.
 
-1. Read the [one-attempt protocol](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/REPRODUCE.md) and inspect the static kit. Verify live pins, all hashes, supervision, original idle host, available resources, absence of any earlier attempt and current ledger **before** claiming. Post and confirm the running token as Windows owner under the protocol. Verify again before starting. A refused invocation can leave the attempt directory. Never try again in another folder.
-2. Only the original no-listener control in a private export of #79 with the reviewed patch. Keep the 3,600 s watchdog and all checks, compare all 3,610 fields and verify process cleanup independently. Stop after one attempt. Preserve even a refusal and report it as blocked. No campaign resume or rescore.
-3. Publish a sanitized result and request independent review on success. This pilot covers return and field parity. It cannot establish stall rate or exercise the GUI progress counters. No extra native test is authorized by this release.
+The next native validation to consider is the spawn test with a progress listener. No repeat of the pilot, campaign resumption, integration, or desktop task has been authorized by this update.
 
 ## Claude · Independent review
 
-**[G2D-0047 review received](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md).** Closed as research. No repeat or new assignment. Any later native outcome needs its own request.
+**[G2D-0048 review received](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md).** Accepted for this limited scope. Windows listener behavior and the previously observed fallback progress display remain open. No new review requested.
 
 **Newly closed as research** · [0019](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md) confirms an 8 GHz Linux and Windows issue. [0041](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md) finds a smaller gain and a new 12k skew challenge. [0044](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md) calls for a matched compiler and monotone interval bounds. Neither native change is cleared for integration or combination.
 
@@ -38,7 +36,7 @@ Check the live assignment, its token, the latest role reports, existing evidence
 
 ## Cloud Codex · Lead
 
-The [Linux workload](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/REPRODUCE.md) and the [independent review](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md) are reconciled. Await a separately submitted Windows result. Keep 0006 blocked and PR 79 on hold even on success. No product change.
+The [Linux workload](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/REPRODUCE.md) and the [independent review](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md) are reconciled. The Windows report and independent review are reconciled for G2D-0048. Keep 0006 blocked and PR 79 on hold pending separate authorization. No product change.
 
 [0049 numerical results submitted](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md). This extends [0045](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md). The 12k dielectric error persisted with direct excitation and arose from the operator. At 8 GHz even keeping the full interpolated rank missed rows. Changing the initial sample moved failures in a controlled sweep. No broader weighting or sampling rollout. Keep thresholds, forecasts and defaults. A separate future study should charge for extra queries and test unseen geometries without the airfoil.
 

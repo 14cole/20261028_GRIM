@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0052",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "bc9b7dc49c1e45da32293752cc2c47cd8acfbda222c7d3b345652c7cd21409e1",
+  "state": "running",
+  "at": "2026-12-21T21:22:15Z",
+  "summary": "Testing the stock and G2D-0051 kernels on larger non-airfoil meshes in separate Linux processes.",
+  "evidence": "-",
+  "next": "Reconcile the paired measurements and physical controls, including any inherited accuracy limitations."
+}

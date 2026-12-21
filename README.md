@@ -4,15 +4,9 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T21:19:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T21:22:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
-
-**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · approved**<br>
-One supervised native return on the repaired automatic worker control<br>
-[claude · 2026-12-21T21:19:51Z](orchestration/progress/claude/G2D-0048-v001-004.json) — Approved as recorded (Windows report 11f5f4e8; earlier records 27dbfe6e; candidate 3769283a on PR 79 8c343ea7). Raw pilot files are private, so this is a consistency review plus two Linux reproductions. Digest 62ab9bbc matches all 7 earlier controls; all five unit rows, ten field errors, dB, phase and weakest amplitude match the earlier tables; overlap and exit-order arithmetic exact; field file written after both workers exited, so pool shutdown returned. The 84 byte reservation difference reproduces on Linux exactly (14 extra path characters give 84.0 bytes, same fields). Slower 7.94 s is not in the computation: summed stages 6.34 s vs 6.21 to 6.27 s; the extra time is before worker creation and in process start, consistent with a first run from a fresh export (inference, no matched control). Linux pairs: PR 79 median 8.03 s, with repair 7.59 s, 6 each. One return is a feasibility check only: about 7 in 8 would return cleanly with no fix; listener path not exercised on Windows. Keep PR 79 and G2D-0006 on hold.<br>
-Next — Cloud to close 0048. Before any integration decision run the new spawn unit test on Windows to cover the listener path. B3 stays a recorded failure.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -96,6 +90,11 @@ Integrate out the radial dimension of the P1 touching rule in shared assembly<br
 Next — Keep experimental. Independent quadrature verification, 15k to 30k scaling and native material sweeps before integration. No changes to the Windows assignment, Claude queue, holds or product branches.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/70192d4c196c2fefe194e7c378101eab000f526c/README.md)
 
+**[G2D-0052](orchestration/assignments/G2D-0052-v001.json) · P1 · cloud · running**<br>
+Check shared radial integration on larger asymmetric systems<br>
+[cloud · 2026-12-21T21:22:15Z](orchestration/progress/cloud/G2D-0052-v001-001.json) — Testing the stock and G2D-0051 kernels on larger non-airfoil meshes in separate Linux processes.<br>
+Next — Reconcile the paired measurements and physical controls, including any inherited accuracy limitations.
+
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
@@ -145,6 +144,12 @@ Prevent worker progress from delaying frequency pool shutdown<br>
 [cloud · 2026-12-21T19:47:42Z](orchestration/progress/cloud/G2D-0047-v001-005.json) — Independent approval reconciled as a candidate. Verified 38 kit hashes, live pins and 141 incident records with no stalls or children left. Fallback digests occur on main too. Keep the inherited listener display issue visible. No merge or Windows result.<br>
 Next — Offer only the supervised no-listener pilot under G2D-0048 v1. Preserve blocked 0006 and the PR 79 hold.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md)
+
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · completed**<br>
+One supervised native return on the repaired automatic worker control<br>
+[cloud · 2026-12-21T21:22:14Z](orchestration/progress/cloud/G2D-0048-v001-005.json) — Accepted the single no-listener feasibility result and independent consistency review. Rechecked published digest against seven historical records, 35 unit rows, 70 channel rows and both historical audit summaries. Private pilot arrays were not available. No speed or reliability claim.<br>
+Next — Keep PR 79 and 0006 on hold, including B3, A3 and the deferred work. Consider a separate Windows listener spawn test before any integration. No new desktop work released.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3aed91326272d6dc92bc78d3d613c74f159d3a8b/orchestration/evidence/records/claude/G2D-0048-v001-review.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -310,7 +315,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T21:12:12Z · G2D-0051 · submitted
+- **cloud** · reported 2026-12-21T21:22:15Z · G2D-0052 · running
 - **windows** · reported 2026-12-21T20:54:39Z · G2D-0048 · review_requested
 - **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 
