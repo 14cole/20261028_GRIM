@@ -4,13 +4,14 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T20:35:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T20:45:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · queued**<br>
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · running**<br>
 One supervised native return on the repaired automatic worker control<br>
-Offered 2026-12-21T19:12:39Z. No acknowledgment.
+[windows · 2026-12-21T20:45:37Z](orchestration/progress/windows/G2D-0048-v001-001.json) — Accepted one supervised no-listener control. Verified the live PR 79 and repair pins, 38 kit checksums, original host and tool identities, seven prior field hashes, headroom and an unused private location. No pilot launched yet.<br>
+Next — Recheck the published running digest and pins, observe one guarded return and reconcile every field and process exit. Preserve any refusal. G2D-0006 and PR 79 remain on hold.
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -303,7 +304,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T20:35:32Z · G2D-0050 · submitted
-- **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
+- **windows** · reported 2026-12-21T20:45:37Z · G2D-0048 · running
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 
 ## Open pull requests

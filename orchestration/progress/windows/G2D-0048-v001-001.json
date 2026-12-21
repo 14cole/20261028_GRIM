@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0048",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "f7317c68382bc22c59a8fe4f65032c5409fc1a85971c06896ff815d0946f8de1",
+  "state": "running",
+  "at": "2026-12-21T20:45:37Z",
+  "summary": "Accepted one supervised no-listener control. Verified the live PR 79 and repair pins, 38 kit checksums, original host and tool identities, seven prior field hashes, headroom and an unused private location. No pilot launched yet.",
+  "evidence": "-",
+  "next": "Recheck the published running digest and pins, observe one guarded return and reconcile every field and process exit. Preserve any refusal. G2D-0006 and PR 79 remain on hold."
+}
