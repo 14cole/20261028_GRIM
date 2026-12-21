@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T03:41:21Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:46:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -69,6 +69,11 @@ Reconcile Windows live admission with the Linux model<br>
 [cloud · 2026-12-21T03:41:21Z](orchestration/progress/cloud/G2D-0035-v001-002.json) — Reconciled two Windows shortfalls. Verified 1,750 model cases, 19 controls and six boundaries. The pre-allocation counter is missing.<br>
 Next — Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md)
+
+**[G2D-0036](orchestration/assignments/G2D-0036-v001.json) · P1 · cloud · running**<br>
+Blind challenge of the eight-row check and localized paired repair<br>
+[cloud · 2026-12-21T03:46:14Z](orchestration/progress/cloud/G2D-0036-v001-001.json) — Frozen diagnostic from 0034. Testing held-out shapes, recovery and denial costs in isolated Linux processes.<br>
+Next — Record all failures and independent operator and dense checks. Preserve all ongoing work.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -214,7 +219,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T03:41:21Z · G2D-0034 · submitted
+- **cloud** · reported 2026-12-21T03:46:14Z · G2D-0036 · running
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T03:10:23Z · G2D-0029 · approved
 

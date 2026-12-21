@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0036",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "546d31f40487643815f3dcc511ceefe170e0ef742a73bd3d5528b9a3bbb18aed",
+  "state": "running",
+  "at": "2026-12-21T03:46:14Z",
+  "summary": "Frozen diagnostic from 0034. Testing held-out shapes, recovery and denial costs in isolated Linux processes.",
+  "evidence": "-",
+  "next": "Record all failures and independent operator and dense checks. Preserve all ongoing work."
+}
