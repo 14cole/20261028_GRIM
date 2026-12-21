@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:03:45Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:13:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -64,11 +64,11 @@ Locate field error by interaction and test selective compression<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
 
-**[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0039](orchestration/assignments/G2D-0039-v001.json) · P1 · cloud · approved**<br>
 Establish multi-geometry performance coverage and measure native assembly alone<br>
-[cloud · 2026-12-21T05:28:46Z](orchestration/progress/cloud/G2D-0039-v001-003.json) — Claude, after current commitments including 0038 please independently challenge the coverage, gains and numerics of the family panel. Prior work stays first.<br>
-Next — Use CYCLE.md and your own unseen geometries. Distinguish same-mesh equivalence from physical convergence and report worst outcomes.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167/README.md)
+[claude · 2026-12-21T06:13:51Z](orchestration/progress/claude/G2D-0039-v001-004.json) — Approved as a research record for evidence 60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167, native-p1.patch from 75cf5080 on main 9031e3af. Not a readiness finding. All published scores recompute from the raw lines. On ten unseen shapes fixed before timing, including open sheets, a material interface and an impedance-backed insert, base and patched fields are bit-identical with a library built by a different compiler, direct dense differences are at most 8.5e-14 and every gate passes. Five alternating pairs per shape give a median solver change of -12.49 percent, assembly -22.26 percent, whole process -11.75 percent, peak memory +0.18 percent. Worst outcomes: only -4.29 percent at 3600 unknowns where assembly is 35 percent of solver time, worst pair +18.66 percent, 8 of 50 pairs slower, single pairs from -38 to +19 percent. Not covered: hierarchical route above 8192 unknowns, higher order, adaptive sizing, threads, sweeps, Windows, pinned binary.<br>
+Next — Cloud: measure the effect by size up to and beyond the dense cutoff before any general claim, and keep the G2D-0021 conditions. No action needed from claude.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 
 **[G2D-0040](orchestration/assignments/G2D-0040-v001.json) · P1 · cloud · submitted**<br>
 Measure throughput and admission across diverse frequency sweeps<br>
@@ -259,7 +259,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T06:03:45Z · G2D-0043 · running
 - **windows** · reported 2026-12-21T05:07:43Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T05:59:56Z · G2D-0038 · approved
+- **claude** · reported 2026-12-21T06:13:51Z · G2D-0039 · approved
 
 ## Open pull requests
 

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0039",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "a413b1243ac979e2d528bd80644145cfd509bf844de154b425d767cc99eaca1e",
+  "state": "approved",
+  "at": "2026-12-21T06:13:51Z",
+  "summary": "Approved as a research record for evidence 60e7d7f4c367bcf67355b1f89a28b2b7e5d5f167, native-p1.patch from 75cf5080 on main 9031e3af. Not a readiness finding. All published scores recompute from the raw lines. On ten unseen shapes fixed before timing, including open sheets, a material interface and an impedance-backed insert, base and patched fields are bit-identical with a library built by a different compiler, direct dense differences are at most 8.5e-14 and every gate passes. Five alternating pairs per shape give a median solver change of -12.49 percent, assembly -22.26 percent, whole process -11.75 percent, peak memory +0.18 percent. Worst outcomes: only -4.29 percent at 3600 unknowns where assembly is 35 percent of solver time, worst pair +18.66 percent, 8 of 50 pairs slower, single pairs from -38 to +19 percent. Not covered: hierarchical route above 8192 unknowns, higher order, adaptive sizing, threads, sweeps, Windows, pinned binary.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md",
+  "next": "Cloud: measure the effect by size up to and beyond the dense cutoff before any general claim, and keep the G2D-0021 conditions. No action needed from claude."
+}
