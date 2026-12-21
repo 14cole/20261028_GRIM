@@ -1,0 +1,16 @@
+q I 0 fill_1900_300 REFINE=1
+base stock 0 fill_1900_300
+base stock 0 fill_1130_260 FILL=900_0_1_0
+base stock 0 nest_1500_300 MID=120_-6_1_0
+q I 0 fill_1130_260 FILL=900_0_1_0 REFINE=1
+q I 0 nest_1500_300 MID=120_-6_1_0 REFINE=1
+q I 0 fill_1880_300
+q I 0 fill_1920_300
+q I 0 fill_1900_400
+q I 0 fill_1900_300 B_CAP=12 B_EXP=0.5
+q T 0 fill_1900_300
+q I 0 fill_1500_300
+q I 0 fill_2200_320
+q I 0 oval_1900_320
+q I 0 oval_2500_360
+q W 0 oval_2500_360

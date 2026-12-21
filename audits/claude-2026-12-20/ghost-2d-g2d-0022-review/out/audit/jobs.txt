@@ -1,0 +1,49 @@
+q stock 0 fill_1130_260
+q W 0 fill_1130_260
+q I 0 fill_1130_260
+q W 0 oval_1000_320
+q I 0 oval_1000_320
+q W 0 trio_1000_320
+q I 0 trio_1000_320
+q W 0 knot_1000_320
+q I 0 knot_1000_320
+q W 0 nest_1130_260
+q I 0 nest_1130_260
+q W 0 fill_700_260
+q I 0 fill_700_260
+q W 0 fill_1900_300
+q I 0 fill_1900_300
+q W 0 fill_2600_360
+q I 0 fill_2600_360
+q W 0 fill_1130_520
+q I 0 fill_1130_520
+q W 0 nest_1130_260 MID=40_0_1_0
+q I 0 nest_1130_260 MID=40_0_1_0
+q W 0 nest_1500_300 MID=120_-6_1_0
+q I 0 nest_1500_300 MID=120_-6_1_0
+q W 0 fill_1130_260 FILL=30_0_1_0
+q I 0 fill_1130_260 FILL=30_0_1_0
+q W 0 fill_1130_260 FILL=26_0_1_0
+q I 0 fill_1130_260 FILL=26_0_1_0
+q W 0 fill_1130_260 FILL=900_0_1_0
+q I 0 fill_1130_260 FILL=900_0_1_0
+q W 0 fill_1130_260 FILL=400_-40_1_0
+q I 0 fill_1130_260 FILL=400_-40_1_0
+q W 0 fill_1130_260 FILL=400_0_4_-0.2
+q I 0 fill_1130_260 FILL=400_0_4_-0.2
+q W 0 fill_1130_260 FILL=60_-3_9_-0.5
+q I 0 fill_1130_260 FILL=60_-3_9_-0.5
+q W 0 fill_1130_260 FILL=1_0_400_0
+q I 0 fill_1130_260 FILL=1_0_400_0
+q W 0 fill_1130_260 FILL=1_0_400_0 OUTERMAT=1_0_3.4_-0.08
+q I 0 fill_1130_260 FILL=1_0_400_0 OUTERMAT=1_0_3.4_-0.08
+q W 0 fill_1130_260 OUTERMAT=12_-0.2_1_0 FILL=400_0_1_0
+q I 0 fill_1130_260 OUTERMAT=12_-0.2_1_0 FILL=400_0_1_0
+q W 0 fill_1130_260 OUTERMAT=60_-1_1_0 FILL=400_0_1_0
+q I 0 fill_1130_260 OUTERMAT=60_-1_1_0 FILL=400_0_1_0
+q I 7 oval_1000_320
+q I 7 fill_1900_300
+q I 33 oval_1000_320
+q I 33 fill_1900_300
+q I 61 oval_1000_320
+q I 61 fill_1900_300

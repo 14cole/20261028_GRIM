@@ -1,0 +1,27 @@
+ibc-base-1 wall 53.84 peak 1358 pool [4] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+ibc-mix-1 wall 44.21 peak 1274 pool [2] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+ibc-nopad-1 wall 45.04 peak 1308 pool [2] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+ibc-two-1 wall 44.62 peak 1322 pool [2] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+ibc-mix-2 wall 46.76 peak 1313 pool [2] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+ibc-base-2 wall 57.02 peak 1357 pool [4] n [275, 521, 768, 1014, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-base-1 wall 74.28 peak 2657 pool [4] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-mix-1 wall 56.91 peak 2496 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-nopad-1 wall 60.85 peak 2512 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 3 gates True
+mag-two-1 wall 65.41 peak 2522 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 3 gates True
+long-base-1 wall 61.23 peak 1511 pool [4] n [275, 521, 768, 1014, 1261, 1507, 1754, 1999, 2246, 2492, 2738, 2985, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+long-mix-1 wall 60.68 peak 1440 pool [4] n [275, 521, 768, 1014, 1261, 1507, 1754, 1999, 2246, 2492, 2738, 2985, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+long-two-1 wall 51.69 peak 1338 pool [2] n [275, 521, 768, 1014, 1261, 1507, 1754, 1999, 2246, 2492, 2738, 2985, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+pair-mix-1 wall 86.64 peak 3205 pool [2] n [588, 1124, 1658, 2194, 10472, 10738] backends ['cpu_compressed', 'cpu_hmatrix'] failed attempts 4 gates False
+pair-two-1 wall 88.10 peak 3140 pool [2] n [588, 1124, 1658, 2194, 10472, 10738] backends ['cpu_compressed', 'cpu_hmatrix'] failed attempts 4 gates False
+pair-base-1 wall 184.20 peak 2753 pool [4] n [588, 1124, 1658, 2194, 10472, 10738] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates False
+QA_DONE
+mag-two-2 wall 66.67 peak 2445 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 3 gates True
+mag-mix-2 wall 63.04 peak 2633 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-nopad-2 wall 65.32 peak 2469 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 3 gates True
+mag-base-2 wall 78.86 peak 2663 pool [4] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-mix-3 wall 59.96 peak 2395 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+mag-two-3 wall 60.16 peak 2529 pool [2] n [484, 942, 1400, 1858, 10798, 11024] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 2 gates True
+bigd-base-1 wall 115.91 peak 6005 pool [4] n [6435, 7175, 7913, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+bigd-mix-1 wall 117.12 peak 6020 pool [4] n [6435, 7175, 7913, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+bigd-two-1 wall 108.56 peak 4385 pool [2] n [6435, 7175, 7913, 10377] backends ['cpu', 'cpu_hmatrix'] failed attempts 0 gates True
+QB_DONE
