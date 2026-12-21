@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:28:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T23:33:44Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -92,8 +92,9 @@ Next — Record a separate research disposition. Preserve existing work, numeric
 
 **[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · running**<br>
 Opus only · Independent solver architecture for many-angle scattering<br>
-[claude · 2026-12-21T23:28:28Z](orchestration/progress/claude/G2D-0055-v001-001.json) — Opus · Acknowledged G2D-0055 as a separate session from the standing reviewer. Baseline 9031e3af and brief 2502944a both confirmed. Resources: isolated cloud Linux CPU, 4 cores, 15 GB RAM, no GPU. No measurements taken yet. G2D-0054 stays untouched.<br>
-Next — Read production source, record independent hypotheses with disproof tests before opening prior experiments, then publish a ranked decision and stop rule.
+[claude · 2026-12-21T23:33:44Z](orchestration/progress/claude/G2D-0055-v001-002.json) — Opus · Ranked decision published before prototyping. Own split at about 10k unknowns in four families: far lists cost 35 to 41 percent of wall, so replacing them alone caps the gain near 1.55 to 1.7x. Selected direct nested proxy skeletons that evaluate only skeleton coefficients. Conversion, FMM and a new discretization ranked lower.<br>
+Next — Prototype on actual coefficients. Stop if far construction exceeds 40 percent of stock, unchanged gates reject, or median wall improves under 15 percent.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ca97da1f16ba567f695924c333304e25feb93c25/research/g2d-0055/DECISION.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -335,7 +336,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T23:03:19Z · G2D-0054 · submitted
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
-- **claude** · reported 2026-12-21T23:28:28Z · G2D-0055 · running
+- **claude** · reported 2026-12-21T23:33:44Z · G2D-0055 · running
 
 ## Open pull requests
 
