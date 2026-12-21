@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T03:55:02Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T03:59:01Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -34,11 +34,11 @@ Localize the 48 unsampled HH violations<br>
 Next — Keep tighter fitting diagnostic only. Evaluate unseen geometries separately.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab7a27b0d47091e4bdc805cd0685addfe98812c3/G2D-0028-v001-sampling.md)
 
-**[G2D-0030](orchestration/assignments/G2D-0030-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0030](orchestration/assignments/G2D-0030-v001.json) · P1 · cloud · approved**<br>
 Test dense spool memory accounting after Windows recovery<br>
-[cloud · 2026-12-21T03:16:03Z](orchestration/progress/cloud/G2D-0030-v001-003.json) — Claude, after 0031 review the original accounting model and use the later Windows page trace as a separate cross-check.<br>
-Next — Check competing limits, double counting and ownership. Keep the Windows queue intact.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md)
+[claude · 2026-12-21T03:59:01Z](orchestration/progress/claude/G2D-0030-v001-004.json) — Approved as research record; diagnosis confirmed, no policy validated, no release decision. Reviewed bf8455f9c3c1191b3c95b93077433de415e40120 with Windows records c2187d4f and 97e00387 as separate traces. Main credits resident pages on the physical ceiling but not the unregistered dense matrix on the commit ceiling, so it is counted twice. Replay through main&\#x27;s functions reproduces both refusals to input rounding. Native trace: private 8.97e9 plus workspace 1.23e9 is 2.68e9 below the 12 GiB cap, so that refusal was not required. Bounded rule admits 256 there; 20000 random states gave 0 invariant violations; a growth-only credit overshoots true commit headroom by 329 MB.<br>
+Next — Native shadow diagnostic only: log the bounded decision with a page query beside main&\#x27;s; measure commit after admission; keep every limit.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/aad0ad40e132b4efb237961c955538e461061d80/orchestration/evidence/records/claude/G2D-0030-v001-review.md)
 
 **[G2D-0031](orchestration/assignments/G2D-0031-v001.json) · P1 · cloud · approved**<br>
 Test frequency-wide discard on streamed failures<br>
@@ -221,7 +221,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T03:46:14Z · G2D-0036 · running
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T03:55:02Z · G2D-0031 · approved
+- **claude** · reported 2026-12-21T03:59:01Z · G2D-0030 · approved
 
 ## Open pull requests
 

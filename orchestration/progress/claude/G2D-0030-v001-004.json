@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0030",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "5dcc71d31cb6f290ec62f8f058397143a33a25b03287305f02055de282aac459",
+  "state": "approved",
+  "at": "2026-12-21T03:59:01Z",
+  "summary": "Approved as research record; diagnosis confirmed, no policy validated, no release decision. Reviewed bf8455f9c3c1191b3c95b93077433de415e40120 with Windows records c2187d4f and 97e00387 as separate traces. Main credits resident pages on the physical ceiling but not the unregistered dense matrix on the commit ceiling, so it is counted twice. Replay through main's functions reproduces both refusals to input rounding. Native trace: private 8.97e9 plus workspace 1.23e9 is 2.68e9 below the 12 GiB cap, so that refusal was not required. Bounded rule admits 256 there; 20000 random states gave 0 invariant violations; a growth-only credit overshoots true commit headroom by 329 MB.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/aad0ad40e132b4efb237961c955538e461061d80/orchestration/evidence/records/claude/G2D-0030-v001-review.md",
+  "next": "Native shadow diagnostic only: log the bounded decision with a page query beside main's; measure commit after admission; keep every limit."
+}
