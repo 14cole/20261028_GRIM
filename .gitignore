@@ -1,0 +1,6 @@
+main/
+local/
+data/
+raw/
+*.log
+__pycache__/
