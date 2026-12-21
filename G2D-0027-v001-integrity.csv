@@ -1,0 +1,43 @@
+tree,case,bi,trigger,fault,calls,delivered,transitions,replayed,stop,discard,solved_indices,saved_ghz,exported_files,returned_samples,gate,fields,order_sha256
+kit,mnone,False,0,none,8,0,,0,,False,0,1.0,1,80,True,33bf81e5cc2dd30eb43db9cdb4267bd499638c479f76b10d28452da7df8f90f0,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+kit,mfirst,False,1,rebuild,8,0,0-1,0,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+kit,mlate,False,2,rebuild,10,0,0-1,26,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+kit,mlast,False,4,rebuild,12,0,0-1,40,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+kit,guarded,False,2,guard,7,0,0-1 1-2,26,RuntimeError,False,0,,0,,,,
+kit,guardlast,False,4,guard,9,0,0-1 1-2,40,RuntimeError,False,0,,0,,,,
+kit,firstthen,False,1,guard,10,0,0-1 1-2,26,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+kit,jump,False,2,skip,6,0,0-2,0,RuntimeError,False,0,,0,,,,
+kit,twice,False,2,twice,5,0,,0,HMatrixRejected,False,0,,0,,,,
+kit,biok,True,2,none,8,80,,0,,False,0,1.0,40,240,True,b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8,37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be
+kit,bifirst,True,1,rebuild,8,80,0-1,0,,False,0,1.0,40,240,True,e20868f3d7ddefb3ed927315ea8736ac9033649eef449b20d6b3fed025e6f511,37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be
+kit,bilast,True,4,rebuild,8,79,0-1,0,RuntimeError,True,0,,0,,,,
+kit,biskip,True,2,skip,6,53,0-2,0,RuntimeError,False,0,,0,,,,
+kit,bitwice,True,2,twice,5,53,,0,HMatrixRejected,False,0,,0,,,,
+kit,interrupted,False,2,abort,14,0,0-1,26,InterruptedError,False,0 1,1.01,,,,,
+kit,intact,False,2,rebuild,26,0,0-1,26,,False,0 1 2,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+kit,resumed,False,2,rebuild,18,0,0-1,26,,False,1 2,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+kit,hot,False,2,none,0,0,,0,,False,,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+kit,regenerated,False,2,rebuild,10,0,0-1,26,,False,1,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+kit,partialstream,True,2,rebuild,14,133,0-1,0,RuntimeError,True,0 1,1.01,40,,,,
+kit,deskmono,False,2,rebuild,18,0,0-1,26,,False,0 1,1.01 1.0,2,160,True,cb8c178d04b92ab9b91dc703ab1f7034958153b3a3a1bd97053be8d038e2dabe,6bd8819a5b76991f750e65d3d220fa3b2ff8056d4bb523a86a6b59f9e2abea71
+bounded,mnone,False,0,none,8,0,,0,,False,0,1.0,1,80,True,33bf81e5cc2dd30eb43db9cdb4267bd499638c479f76b10d28452da7df8f90f0,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+bounded,mfirst,False,1,rebuild,8,0,0-1,0,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+bounded,mlate,False,2,rebuild,10,0,0-1,26,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+bounded,mlast,False,4,rebuild,12,0,0-1,40,,False,0,1.0,1,80,True,45405be41829b8421e42d04a472aca92a16906ee91f88577ab45028064b25f81,09ca119326d347214d7bd3c2e8b2ad20c19efadbf15f5f4662b08e569a7c6f6b
+bounded,guarded,False,2,guard,7,0,0-1 1-2,26,RuntimeError,False,0,,0,,,,
+bounded,guardlast,False,4,guard,9,0,0-1 1-2,40,RuntimeError,False,0,,0,,,,
+bounded,firstthen,False,1,guard,6,0,0-1 1-2,0,RuntimeError,False,0,,0,,,,
+bounded,jump,False,2,skip,6,0,0-2,0,RuntimeError,False,0,,0,,,,
+bounded,twice,False,2,twice,5,0,,0,HMatrixRejected,False,0,,0,,,,
+bounded,biok,True,2,none,8,80,,0,,False,0,1.0,40,240,True,b6cc4b3df72d4a8bdeffb8146e95004e8f286a01da66490585298e2c36f86cd8,37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be
+bounded,bifirst,True,1,rebuild,8,80,0-1,0,,False,0,1.0,40,240,True,e20868f3d7ddefb3ed927315ea8736ac9033649eef449b20d6b3fed025e6f511,37b8e2e3d5829e6e5b336c4e252ddb1efbc0fc670e41faee88b881549185e5be
+bounded,bilast,True,4,rebuild,8,79,0-1,0,RuntimeError,True,0,,0,,,,
+bounded,biskip,True,2,skip,6,53,0-2,0,RuntimeError,True,0,,0,,,,
+bounded,bitwice,True,2,twice,5,53,,0,HMatrixRejected,True,0,,0,,,,
+bounded,interrupted,False,2,abort,14,0,0-1,26,InterruptedError,False,0 1,1.01,,,,,
+bounded,intact,False,2,rebuild,26,0,0-1,26,,False,0 1 2,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+bounded,resumed,False,2,rebuild,18,0,0-1,26,,False,1 2,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+bounded,hot,False,2,none,0,0,,0,,False,,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+bounded,regenerated,False,2,rebuild,10,0,0-1,26,,False,1,1.01 1.0 1.025,,240,True,2cfb3f4ab850bdfc9d72c33b4d1b73fad8db2088f9903e6e6d1a28b1c4275dd6,d53193332c02d45b2e9ac88a528663273381b83bd3566bac7fb64a2d54e466e2
+bounded,partialstream,True,2,rebuild,14,133,0-1,0,RuntimeError,True,0 1,1.01,40,,,,
+bounded,deskmono,False,2,rebuild,18,0,0-1,26,,False,0 1,1.01 1.0,2,160,True,cb8c178d04b92ab9b91dc703ab1f7034958153b3a3a1bd97053be8d038e2dabe,6bd8819a5b76991f750e65d3d220fa3b2ff8056d4bb523a86a6b59f9e2abea71

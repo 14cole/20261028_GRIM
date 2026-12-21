@@ -1,0 +1,70 @@
+--- a/tools/GHOST/ghost_backend/twod/fields.py
++++ b/tools/GHOST/ghost_backend/twod/fields.py
+@@ -44,6 +44,8 @@
+         coordinates = np.tile(xy, (len(matrix)//len(mesh.nodes), 1))
+         coordinate_blocks = tuple((start, len(xy)) for start in range(0, len(matrix), len(xy)))
+     from ghost_backend.compressed.factor import CompressedFactor
++    from ghost_backend.compressed.hmatrix import HMatrixRejected
++    from ghost_backend.execution.errors import OperatorIntegrityError
+     factor_class=getattr(matrix,'factor_class',CompressedFactor) if compressed else DenseFactor
+     if checkpoint is not None:
+         checkpoint()
+@@ -64,6 +66,7 @@
+     if verify_release is not None:
+         factor.buffered_fields = True
+     completed = False
++    streaming_started = False
+     # Monostatic batches observe along their incidence directions: the RHS keeps
+     # its polynomial plane-wave loads for the far-field projection of the batch.
+     loads = session.plane_wave_loads if session is not None else None
+@@ -99,7 +102,7 @@
+         indicators = _INDICATORS.get() if generation is not None else None
+         scores = indicators.scores.copy() if indicators is not None else None
+         start = progress = 0
+-        replayed = False
++        operator_changed = False
+         while start < len(angles):
+             if checkpoint is not None:
+                 checkpoint()
+@@ -114,14 +117,18 @@
+                     hint=session.compression_hint if session is not None else None)
+                 relative = factor.relative_residual
+                 if generation is not None and matrix.assembly_generation != generation:
+-                    if replayed or matrix.assembly_generation != generation + 1:
+-                        raise RuntimeError('Unstable compressed operator during angular sweep.')
++                    if operator_changed or matrix.assembly_generation != generation + 1:
++                        message = 'Unstable compressed operator during angular sweep.'
++                        if streaming_started:
++                            message += ' Discard this cut.'
++                        raise RuntimeError(message)
++                    # Count a first-batch change even when no buffered angles need replay.
++                    operator_changed = True
+                     generation = matrix.assembly_generation
+                     factor.event['final_generation'] = generation
+                     if start:
+                         if receive_cut is not None:
+                             raise RuntimeError('Operator changed after streaming began. Discard this cut.')
+-                        replayed = True
+                         factor.event['generation_replayed_columns'] = stop
+                         if scores is not None:
+                             indicators.scores.clear()
+@@ -159,6 +166,7 @@
+                     amplitude[start:stop] = field
+                 else:
+                     for index in range(start, stop):
++                        streaming_started = True
+                         receive_cut(index, field[index-start], residuals[index])
+                 # A second density can be a view pinning the previous solution.
+                 field = second_density = None
+@@ -173,6 +181,11 @@
+         completed = True
+         widths = rcs._rcs_sigma_from_amp(amplitude, k0) if amplitude is not None else None
+         return widths, amplitude, residuals, densities
++    except (HMatrixRejected, OperatorIntegrityError) as error:
++        if streaming_started:
++            # Keep the backend failure type for the outer recovery policy.
++            raise type(error)('Discard this cut. ' + str(error)) from error
++        raise
+     finally:
+         if loads is not None:
+             loads.pop('latest', None)
