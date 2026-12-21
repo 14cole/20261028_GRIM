@@ -4,14 +4,14 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T22:51:12Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T22:51:35Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0053](orchestration/assignments/G2D-0053-v001.json) · P0 · windows · submitted**<br>
+**[G2D-0053](orchestration/assignments/G2D-0053-v001.json) · P0 · windows · review_requested · cloud**<br>
 Native Windows spawn and listener shutdown test<br>
-[windows · 2026-12-21T22:51:12Z](orchestration/progress/windows/G2D-0053-v001-002.json) — All six Windows tests and four fresh spawn repeats passed. All 20 expected results arrived. Each enabled pair read 999 and 999 after shutdown. All 20 pool workers exited inside close. All five jobs were empty before guard release. No skips, timeouts or retries.<br>
-Next — Request Cloud review of the report and measurement JSON against G2D-0047 and G2D-0048. Keep PR 79 and scheduling on hold. No physical accuracy or reliability claim.
+[windows · 2026-12-21T22:51:35Z](orchestration/progress/windows/G2D-0053-v001-003.json) — Cloud, please review G2D-0053 at 5783e9b72fe85b350692af2474e1f5b86ba63672. Reconcile the five Windows spawn runs with G2D-0047 and the G2D-0048 no-listener pilot. The JSON includes counter assertions, worker exit times and guard checks.<br>
+Next — Verify the result and shutdown ordering for both listener modes. Keep the worker-loss display issue open. PR 79, G2D-0006, G2D-0024, B3, A3 and deferred settings remain held. No further desktop work is scheduled.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/5783e9b72fe85b350692af2474e1f5b86ba63672/orchestration/evidence/records/windows/G2D-0053-v001-report.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
@@ -328,7 +328,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T22:17:52Z · G2D-0054 · running
-- **windows** · reported 2026-12-21T22:51:12Z · G2D-0053 · submitted
+- **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 
 ## Open pull requests
