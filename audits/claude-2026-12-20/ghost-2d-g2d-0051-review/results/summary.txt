@@ -1,0 +1,27 @@
+case n backend eligible/unchanged | field radial-vs-base | field vs dense: base radial | physical base radial | equilibrated base radial | columns | eq misses base radial | p misses
+star 919 cpu 1838/0 | 1.32e-14 | 1.34e-14 1.34e-14 | 4.47e-15 4.02e-15 | 7.92e-16 7.84e-16 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+mix 1226 cpu 3214/0 | 6.96e-15 | 4.98e-15 7.92e-15 | 3.69e-16 4.31e-16 | 3.72e-16 3.59e-16 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+skew2k 2000 cpu 4000/0 | 3.89e-13 | 3.08e-13 3.02e-13 | 1.83e-15 1.73e-15 | 3.45e-16 4.00e-16 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+backed2 977 cpu 1954/0 | 6.27e-14 | 4.12e-14 6.02e-14 | 4.86e-16 4.87e-16 | 1.93e-16 2.45e-16 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+jitter2k 4000 cpu 7916/84 | 5.00e-14 | 1.13e-13 1.08e-13 | 1.65e-16 1.50e-16 | 7.50e-16 7.75e-16 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+coarse 160 cpu 320/0 | 6.72e-14 | 7.65e-14 9.64e-14 | 8.27e-15 9.13e-15 | 2.05e-15 2.51e-15 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+coarsediel 300 cpu 414/186 | 2.57e-13 | 1.67e-13 2.22e-13 | 3.44e-16 3.11e-16 | 2.53e-15 2.02e-15 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+saw2k 9754 cpu_hmatrix 20860/0 | 7.89e-15 | 2.19e-12 2.19e-12 | 2.24e-13 2.24e-13 | 5.97e-14 5.97e-14 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+mix9k 8593 cpu 22534/0 | 2.95e-13 | 4.19e-13 3.83e-13 | 3.17e-14 3.64e-14 | 2.59e-15 2.78e-15 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+skew12k 12000 cpu_hmatrix 25464/0 | 3.58e-14 | 9.02e-11 9.01e-11 | 2.49e-13 2.49e-13 | 3.28e-12 3.28e-12 | 722 | 722 722 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+jitter6k 12000 cpu_hmatrix 25164/248 | 4.68e-15 | 1.92e-11 1.92e-11 | 3.82e-15 3.82e-15 | 1.38e-13 1.38e-13 | 722 | 0 0 | 0 0 over1e-10 0 0 same ranks True same coeffs True
+
+case n backend pairs | wall% each | median wall% process% assembly% factor% peak% | base s -> radial s
+backed2 977 cpu 3 | -18.7 -17.0 -21.7 | -18.72 -14.97 -35.69 0.46 -0.03 | 1.60 -> 1.33 digests stable True
+coarse 160 cpu 3 | -15.2 -8.5 -11.8 | -11.79 -5.55 -40.16 4.80 -6.39 | 0.41 -> 0.36 digests stable True
+coarsediel 300 cpu 3 | -11.9 -10.9 -13.0 | -11.91 -6.69 -30.07 -2.25 -6.20 | 0.51 -> 0.45 digests stable True
+jitter2k 4000 cpu 3 | -8.4 -8.9 -7.6 | -8.43 -8.06 -24.19 -0.31 0.09 | 13.81 -> 12.74 digests stable True
+jitter6k 12000 cpu_hmatrix 2 | -14.5 -8.2 | -11.32 -11.24 -16.44 -6.28 0.02 | 55.13 -> 48.90 digests stable True
+mix 1226 cpu 3 | -17.8 -16.7 -15.3 | -16.65 -14.64 -28.77 -0.52 -0.10 | 2.39 -> 2.01 digests stable True
+mix9k 8593 cpu 2 | -0.8 -4.1 | -2.44 -2.45 -9.27 0.93 0.00 | 91.92 -> 89.63 digests stable True
+saw2k 9754 cpu_hmatrix 2 | -8.1 -5.0 | -6.57 -6.52 -8.89 -2.87 0.21 | 47.21 -> 44.09 digests stable True
+skew12k 12000 cpu_hmatrix 2 | -9.6 -0.2 | -4.90 -4.82 -10.88 2.67 -0.02 | 63.29 -> 60.16 digests stable True
+skew2k 2000 cpu 3 | -17.2 -15.7 -14.2 | -15.70 -14.27 -32.92 -3.05 -0.22 | 3.92 -> 3.31 digests stable True
+star 919 cpu 3 | -12.7 -15.5 -15.5 | -15.47 -12.39 -31.44 4.30 -0.13 | 1.69 -> 1.43 digests stable True
+star10k 10126 cpu_hmatrix 2 | -17.4 -12.0 | -14.69 -14.58 -18.16 -9.77 0.01 | 42.13 -> 35.94 digests stable True
+sum of paired solver seconds 672.4 -> 622.0 (-7.50%)
