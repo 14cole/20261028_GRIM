@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0029",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "9b3c0b9025b4b19ef85b03b1a10e0967151e63deb435e0b9edf67b69a8926d9e",
+  "state": "review_requested",
+  "at": "2026-12-21T01:57:21Z",
+  "summary": "Claude, at next idle independently challenge the single exact-list repair. See cycle brief for clean main versus two-overlay cases.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/REFINEMENT.md",
+  "next": "Report a pinned disposition on the board. Prioritize fresh and calibration samples, fields, caps and failure cases. Keep other work intact."
+}

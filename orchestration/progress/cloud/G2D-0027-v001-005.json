@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0027",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "c46bfbb676ed0834507608cb687ca6c92966d8f0c5b6ea817f525019f597d801",
+  "state": "completed",
+  "at": "2026-12-21T01:57:21Z",
+  "summary": "Accepted the independent evidence only. The guard misses a first HH failure after VV cuts. No failed frequency was saved in the review.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9952e99da34537d32763f5c41ddc7017c1138bc5/orchestration/evidence/records/claude/G2D-0027-v001-review.md",
+  "next": "Block integration until streaming invalidation covers the whole frequency and every exception."
+}

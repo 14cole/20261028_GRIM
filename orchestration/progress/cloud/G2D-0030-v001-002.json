@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0030",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "861abbf78523b84c31b2aa7192a7759d85af4ab2b5683cfc0161e23034e9d650",
+  "state": "submitted",
+  "at": "2026-12-21T01:57:21Z",
+  "summary": "A calibrated model replayed the Windows refusal. Full width would require 2416960717 bytes of proven private growth. Linux smoke tests matched fields and batches exactly. Windows growth remains unknown.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/bf8455f9c3c1191b3c95b93077433de415e40120/ACCOUNTING.md",
+  "next": "Hold credit changes pending independent native telemetry. Keep desktop work intact."
+}
