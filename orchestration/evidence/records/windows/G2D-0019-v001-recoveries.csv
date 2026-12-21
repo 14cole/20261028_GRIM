@@ -1,0 +1,37 @@
+tag,pol,index,start,count,factor,action,ranks,declined_direct_s,fallback_batches,fallback_columns,failed_count,rejected,pre_rejection_s,retry_s,accepted_batches,solved_columns
+air10-A1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,6.6530254,10.7523413,0,340
+air10-A4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,4.6544091,7.3851532,0,340
+air10-B1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,5.9948367,9.5042356,0,340
+air10-B4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,4.411515,6.7852115,0,340
+air10-C1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,5.9505323,9.5679472,0,340
+air10-C4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[84],0,1,256,6,22-27,4.5614287,7.0317716,0,340
+air8-A1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,4.6338167,8.2119423,0,329
+air8-A4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,3.1787646,5.6450317,0,329
+air8-B1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,4.267525,7.3775827,0,329
+air8-B4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,2.9814792,4.9678106,0,329
+air8-C1,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,4.234227,7.381826,0,329
+air8-C4,HH,2,0,256,HMatrixFactor,whole_batch_retry,[73],0,1,256,5,3 7-8 13-14,2.984518,4.9887193,0,329
+air9-A1,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,11,290 294 307-314 316,1.782815,3.7286095,0,130
+air9-A4,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,11,290 294 307-314 316,1.3816467,2.6498301,0,130
+air9-B1,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,13,290 294-295 298 307-312 314-316,1.8370174,3.8266049,0,130
+air9-B4,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,13,290 294-295 298 307-312 314-316,1.4013926,2.7703502,0,130
+air9-C1,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,13,290 294-295 298 307-312 314-316,1.8337313,3.7892768,0,130
+air9-C4,HH,3,256,105,HMatrixFactor,whole_batch_retry,[25],0,1,105,13,290 294-295 298 307-312 314-316,1.4164263,2.7776738,0,130
+dielectric-A1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0199539,1,0,0,,,0,0,105
+dielectric-A4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0117177,1,0,0,,,0,0,105
+dielectric-B1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0201852,1,0,0,,,0,0,105
+dielectric-B4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0112177,1,0,0,,,0,0,105
+dielectric-C1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0200015,1,0,0,,,0,0,105
+dielectric-C4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0119526,1,0,0,,,0,0,105
+magnet-A1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0197923,1,0,0,,,0,0,105
+magnet-A4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0112302,1,0,0,,,0,0,105
+magnet-B1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0192669,1,0,0,,,0,0,105
+magnet-B4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0113165,1,0,0,,,0,0,105
+magnet-C1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0205206,1,0,0,,,0,0,105
+magnet-C4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0114879,1,0,0,,,0,0,105
+metal-A1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0240553,1,0,0,,,0,0,105
+metal-A4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0125865,1,0,0,,,0,0,105
+metal-B1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0232277,1,0,0,,,0,0,105
+metal-B4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0132167,1,0,0,,,0,0,105
+metal-C1,VV,1,256,105,DenseFactor,proposal_declined,[null],0.0225116,1,0,0,,,0,0,105
+metal-C4,VV,1,256,105,DenseFactor,proposal_declined,[null],0.011956,1,0,0,,,0,0,105

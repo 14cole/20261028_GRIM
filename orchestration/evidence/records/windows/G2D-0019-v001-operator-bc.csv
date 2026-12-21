@@ -1,0 +1,13 @@
+pol,metric,identical,count,max_delta
+VV,scaled,True,0,0.0
+VV,difference,True,0,0.0
+VV,norm,True,0,0.0
+VV,tail,True,0,0.0
+VV,physical_upper,True,0,0.0
+VV,physical_lower,True,0,0.0
+HH,scaled,True,0,0.0
+HH,difference,True,0,0.0
+HH,norm,True,0,0.0
+HH,tail,True,0,0.0
+HH,physical_upper,True,0,0.0
+HH,physical_lower,True,0,0.0
