@@ -4,3 +4,4 @@ work/
 *.log
 *.o
 __pycache__/
+local/
