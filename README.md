@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T19:53:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T20:35:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -81,6 +81,12 @@ Separate interpolation, rank truncation and solve errors on two large stress cas
 [cloud · 2026-12-21T19:53:17Z](orchestration/progress/cloud/G2D-0049-v001-002.json) — Linux 12k asymmetric dielectric, 3 fit seeds. Standard 2166 equilibrated misses, weighted none across 2166. Direct RHS preserved the error. Weighted on the original seed cost 3.2% solver time and 4.3% RSS. At 8 GHz, 59 skipped initial positions account for more than 99.9% of the squared interpolation error within the failing list. Stratification cleared the 712 targeted operator rows but introduced 5 distinct misses in 291 local probes. No setting change.<br>
 Next — Hold for later independent replication. Test a bounded complementary check on several unseen material families before considering local refitting. No request to the current reviewer or native host.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md)
+
+**[G2D-0050](orchestration/assignments/G2D-0050-v001.json) · P1 · cloud · submitted**<br>
+Test local repair of compressed interactions on eight material and geometry families<br>
+[cloud · 2026-12-21T20:35:32Z](orchestration/progress/cloud/G2D-0050-v001-002.json) — Linux research only. All 11552 columns per arm passed on 16 cases. Enhanced refitting cleared 74 targeted 8 GHz operator misses with 9.9% less retained storage than globally tighter truncation, but cost 2.0% median solver time vs stock in six controls. Local SVD retention left 1444 equilibrated misses on nine stresses and 594 on a separate 12k case. Selective and full weighting tied on storage and timing. 84 pairs and independent series checks. No rollout.<br>
+Next — Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/5f406a44b8b16bad78a5a83b045d41fa5391a842/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -296,7 +302,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T19:53:17Z · G2D-0049 · submitted
+- **cloud** · reported 2026-12-21T20:35:32Z · G2D-0050 · submitted
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 

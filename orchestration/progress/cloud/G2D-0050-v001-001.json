@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0050",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "9e8972a0c87cf9ceb9b798def58ba73f340e7a9a1d987f2cf0d461d398c90a60",
+  "state": "running",
+  "at": "2026-12-21T20:30:18Z",
+  "summary": "Logging the current isolated study. Dense comparisons, analytic checks and the 8 GHz operator experiment are complete. Rechecking noisy timing pairs and verifying the evidence.",
+  "evidence": "-",
+  "next": "Publish the complete comparison including missed cases and timing limitations."
+}

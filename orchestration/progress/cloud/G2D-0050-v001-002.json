@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0050",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "e96c155dccd3998a750b034015a36da489e44bec34a812ccc479ee1ba6140f2c",
+  "state": "submitted",
+  "at": "2026-12-21T20:35:32Z",
+  "summary": "Linux research only. All 11552 columns per arm passed on 16 cases. Enhanced refitting cleared 74 targeted 8 GHz operator misses with 9.9% less retained storage than globally tighter truncation, but cost 2.0% median solver time vs stock in six controls. Local SVD retention left 1444 equilibrated misses on nine stresses and 594 on a separate 12k case. Selective and full weighting tied on storage and timing. 84 pairs and independent series checks. No rollout.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/5f406a44b8b16bad78a5a83b045d41fa5391a842/README.md",
+  "next": "Retain for independent replication. Evaluate a single repair after validation rejection with fresh validation rows. Keep material imbalance separate. No new Windows or review assignment."
+}
