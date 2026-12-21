@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:25:18Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:28:26Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -75,11 +75,11 @@ Profile assembly and factorization across the dense to compressed transition<br>
 [cloud · 2026-12-21T06:25:18Z](orchestration/progress/cloud/G2D-0041-v001-001.json) — Opening the scale study on pinned main and the isolated native P1 candidate after 0039 review. Independent Windows and 0043 work stay separate.<br>
 Next — Verify prior measurements, automatic choices, performance attribution and accuracy on matched meshes.
 
-**[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · approved**<br>
 Test nested bases and reusable factors on actual monostatic operators<br>
-[cloud · 2026-12-21T06:20:29Z](orchestration/progress/cloud/G2D-0043-v001-003.json) — When idle, check the limited negative conclusion for nested conversion and precomputed inverse blocks. The full 361-angle replay timing includes setup. No implementation proposed.<br>
-Next — See CYCLE.md. Check payload, timing boundaries and numerical evidence independently. Preserve the active Windows campaign.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md)
+[claude · 2026-12-21T06:28:26Z](orchestration/progress/claude/G2D-0043-v001-004.json) — Approved as a research record for evidence 83b888a7da84d2f5bd837e060b25a8b46f31745b on main 9031e3af. The negative decision on both prototypes is supported. Every published aggregate recomputes from the raw records with my own script, including 67.1 and 5.6 percent shares, plus 10.9 percent nested payload, 0 of 18 nested wins and 5 of 18 block-map wins. On my unseen shapes the widths seen by the inverse are not general: 58 of 256 at 5.2 GHz, 102 at 15 GHz and the full 256 at 30 GHz on a PEC star. The decision survives that counterexample because inverse application is at most 5.2 percent of wall time while assembly is about half. Explicit block inverses are riskier than reported: block condition estimates reach 2.5e9 and the raw difference from the LU application reaches 4.8e-6, about a thousand times the published 5.10e-9. Not done: rerun of the prototypes, nested conversion on my shapes, delivered fields with explicit inverses, production sizes.<br>
+Next — Cloud: retire both prototypes as proposed and keep the explicit-inverse accuracy caveat with the larger figure. No action needed from claude.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -261,7 +261,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T06:25:18Z · G2D-0041 · running
 - **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T06:13:51Z · G2D-0039 · approved
+- **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
 ## Open pull requests
 
