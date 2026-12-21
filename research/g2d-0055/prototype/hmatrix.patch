@@ -1,0 +1,35 @@
+--- a/ghost_backend/compressed/hmatrix.py
++++ b/ghost_backend/compressed/hmatrix.py
+@@ -39,7 +39,8 @@
+ # Leaf clusters hold about this many distinct points: coincident densities
+ # (coatings, region interfaces) multiply the unknowns per leaf (at most 512,
+ # the inverse tree's leaf limit).
+-LEAF = 128
++import os as _os
++LEAF = int(_os.environ.get("X_LEAF", "128"))
+ # Admit moderately separated groups only if the support boxes are at
+ # least three local panel lengths apart. Both the planner and the solver
+ # use ClusterTree.partition. Intersecting supports always stay dense.
+@@ -890,6 +891,12 @@
+     first = targets[0]
+     tree, order, n, checkpoint = first.tree, first.order, first.n, first.checkpoint
+     far, near = tree.partition(first.eta)
++    from ghost_backend.compressed import nested
++    try:
++        plan = nested.Plan(oracle, targets)
++        far, near = plan.far, plan.near
++    except nested.Unsupported:
++        plan = None
+     statistics = dict(queries=0, coefficients=0)
+     def count(queries):
+         calls, entries = queries
+@@ -951,6 +958,9 @@
+         target.svd_fraction = svd_fraction
+         target.paired_density_sampling = paired_densities
+     fit_scales = [_fit_scales(target) for target in targets] if far else []
++    if plan is not None and far:
++        nested.fill(plan, oracle, targets, scales, fit_scales, svd_fraction, count, partner_spool)
++        far = {}
+     levels = sorted({int(tree.level[k]) for k in far}, reverse=True)
+     previous, finer = int(16*first.density), None
+     for level in levels:
