@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "windows",
+  "expected": "55e45f403ab84e0bb216f11dbda62ebdb37f9610cb96c41f8e87fd8dd81b68a2",
+  "state": "running",
+  "at": "2026-12-21T00:59:10Z",
+  "summary": "Windows G2D-0019 v1 acknowledged after enrollment and inventory closed. No matching three-revision desktop results or conflicting Python jobs found. Verified main, A/B/C object and solver tree pins, all 39 files in the c228d431 checksum list, NTFS support and five harness tests. The restricted environment denied hard links. Ordinary isolated NTFS passed the unmodified tests. The separate QR and scheduler studies remain excluded.",
+  "evidence": "-",
+  "next": "Measure one four-thread Automatic A/B/C triplet at 12 GiB on asymmetric PEC, then check identical inputs, DLLs, numerical parity, condition and resource gates. Report that checkpoint before the rotating rounds. No concurrent campaign."
+}

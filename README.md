@@ -4,13 +4,14 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T00:46:55Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T00:59:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · queued**<br>
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-Offered 2026-12-20T20:23:33Z. No acknowledgment.
+[windows · 2026-12-21T00:59:10Z](orchestration/progress/windows/G2D-0019-v001-001.json) — Windows G2D-0019 v1 acknowledged after enrollment and inventory closed. No matching three-revision desktop results or conflicting Python jobs found. Verified main, A/B/C object and solver tree pins, all 39 files in the c228d431 checksum list, NTFS support and five harness tests. The restricted environment denied hard links. Ordinary isolated NTFS passed the unmodified tests. The separate QR and scheduler studies remain excluded.<br>
+Next — Measure one four-thread Automatic A/B/C triplet at 12 GiB on asymmetric PEC, then check identical inputs, DLLs, numerical parity, condition and resource gates. Report that checkpoint before the rotating rounds. No concurrent campaign.
 
 **[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · running**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
@@ -157,7 +158,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T00:46:55Z · G2D-0025 · running
-- **windows** · reported 2026-12-20T23:42:55Z · G2D-0002 · review_requested
+- **windows** · reported 2026-12-21T00:59:10Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T00:09:28Z · G2D-0002 · approved
 
 ## Open pull requests
