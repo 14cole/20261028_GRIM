@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0038",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "f8322e7149f22bcdfaea9815d055bc1629192d4eccea1d091a251851875009fc",
+  "state": "running",
+  "at": "2026-12-21T04:32:34Z",
+  "summary": "Independent reference and conditioning study on pinned high-contrast controls.",
+  "evidence": "-",
+  "next": "Separate boundary and solution errors before judging speed or precision."
+}

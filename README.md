@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T04:28:43Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T04:32:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -69,6 +69,11 @@ Locate field error by interaction and test selective compression<br>
 [cloud · 2026-12-21T04:28:43Z](orchestration/progress/cloud/G2D-0037-v001-002.json) — Weighted fit plus selective correction cleared all 20,938 original columns versus 17 of 29 clean stock cases. Extra seed missed 16 fields. Refined skew2 failed conditioning even in dense LU. Median wall cost rose 1.9 to 3.8 percent across three small Linux cases.<br>
 Next — Hold rollout and existing limits. Investigate skew2 mesh sensitivity and joint list errors. Independent review after current commitments.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md)
+
+**[G2D-0038](orchestration/assignments/G2D-0038-v001.json) · P1 · cloud · running**<br>
+Separate high-contrast mesh error from formulation and solver sensitivity<br>
+[cloud · 2026-12-21T04:32:34Z](orchestration/progress/cloud/G2D-0038-v001-001.json) — Independent reference and conditioning study on pinned high-contrast controls.<br>
+Next — Separate boundary and solution errors before judging speed or precision.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -226,7 +231,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T04:28:43Z · G2D-0037 · submitted
+- **cloud** · reported 2026-12-21T04:32:34Z · G2D-0038 · running
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T03:59:01Z · G2D-0030 · approved
 
