@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0031",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "d116d220a4612a2f3370520b472cb06c3d36904e27e4f4ff0f9a6bf02b8f596a",
+  "state": "completed",
+  "at": "2026-12-21T04:04:44Z",
+  "summary": "Independent research review confirmed frequency discard and identified call-level and string-only gaps.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/eb481d7f5a9cb64aff2235e6272ec9a2a1fed289/orchestration/evidence/records/claude/G2D-0031-v001-review.md",
+  "next": "Discard uncommitted cuts after any streamed exception. No code or UI changes this cycle."
+}

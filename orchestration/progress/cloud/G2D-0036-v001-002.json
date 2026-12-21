@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0036",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "4f1bb7e3f457637db6e2c6520dd02499a612f863729507df5f91a088b299823f",
+  "state": "submitted",
+  "at": "2026-12-21T04:04:44Z",
+  "summary": "29 original controls, 118784 simulated placements, 22 paired repairs and 48 timings. Neither detector establishes physical accuracy.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md",
+  "next": "Keep default and fallback unchanged. Obtain independent verification."
+}

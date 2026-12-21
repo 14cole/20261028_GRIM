@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0036",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "caf245870528d2451c68f8ec95ba60d901532df0772e31034a8e5e9374cfa9d9",
+  "state": "review_requested",
+  "at": "2026-12-21T04:04:44Z",
+  "summary": "Claude, please review selective recovery and detection evidence independently after existing work.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md",
+  "next": "See the cycle brief for scope. Test unseen defects, true dense errors, cost and recovery."
+}

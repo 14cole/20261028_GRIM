@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0030",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "bf5547331d9995185e76c63b9f870f4ad861c84f7bcb62b8e0aaf65bee66453a",
+  "state": "completed",
+  "at": "2026-12-21T04:04:44Z",
+  "summary": "Approve the accounting diagnosis as research. A dense operand was counted twice. The bounded credit has no native qualification.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/aad0ad40e132b4efb237961c955538e461061d80/orchestration/evidence/records/claude/G2D-0030-v001-review.md",
+  "next": "Keep caps unchanged. Future native observation only alongside current policy."
+}
