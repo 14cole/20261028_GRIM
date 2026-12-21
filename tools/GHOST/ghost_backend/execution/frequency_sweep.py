@@ -10,7 +10,6 @@ share the free space on the requested scratch volume.
 import math
 import multiprocessing as mp
 import os
-import queue
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
@@ -42,6 +41,18 @@ def _initialize(stop, progress):
     os.environ['GHOST_TILE_PROCESSES'] = '0'
 
 
+def _worker_progress(slot):
+    """Publish only the latest fraction. No feeder, pipe or worker-exit flush."""
+    if slot is None:
+        return None
+
+    def report(done, total, message):
+        # One writer per live slot. Only a returned future earns the last tick.
+        _PROGRESS[slot] = min(999, max(0, int(done) * 1000 // max(1, int(total))))
+
+    return report
+
+
 def _compute(payload):
     recovery = None
     if payload.get('recovery_directory'):
@@ -62,18 +73,9 @@ def _compute(payload):
     if payload['solver'] not in _ALLOWED_SOLVERS + _BOR_SOLVERS:
         raise ValueError('Unsupported frequency worker entry point.')
     frequency = payload['frequency']
-    last_report = [0.]
-    def report(done, total, message):
-        now = time.monotonic()
-        if now - last_report[0] >= .15 or done == total:
-            try:
-                _PROGRESS.put_nowait((frequency, int(done), int(total), str(message)))
-            except queue.Full:
-                pass
-            last_report[0] = now
     captured = recovery.arguments(payload['arguments']) if recovery is not None else payload['arguments']
     arguments = dict(captured, frequencies_ghz=[frequency],
-                     abort_event=_STOP, progress_callback=report)
+                     abort_event=_STOP, progress_callback=_worker_progress(payload.get('progress_slot')))
     if is_bor:
         # Each frequency's modal/near workers share this process's CPU grant.
         arguments['workers'] = min(int(arguments.get('workers') or payload['cpus']), payload['cpus'])
@@ -405,11 +407,15 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     progress = arguments.get('progress_callback')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}
     context = mp.get_context('spawn')
-    stop, messages = context.Event(), context.Queue(maxsize=256)
+    stop = context.Event()
+    # A worker can block at exit flushing a progress queue after the parent's
+    # final poll. Share a bounded snapshot instead. Reads are advisory and may
+    # race updates. Neither results nor resource decisions use these counters.
+    ticks = context.RawArray('H', workers) if progress is not None else None
+    free_slots = list(range(workers)) if ticks is not None else []
     pending = list(records)
-    running, fractions = {}, {}
+    running = {}
     scratch_capacity = None
-    deferred = set()
     memory_deferrals = {}
     completed = set(existing)
     unsaved, warnings, profiles = {}, [], []
@@ -418,7 +424,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     lost_workers = 0
     failed = True
     executor = ProcessPoolExecutor(max_workers=workers, mp_context=context,
-                                   initializer=_initialize, initargs=(stop, messages))
+                                   initializer=_initialize, initargs=(stop, ticks))
     try:
         while pending or running:
             if abort is not None and abort.is_set():
@@ -459,6 +465,10 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     payload['compact_samples'] = planning['bistatic_options']['compact_output']
                 if recovery_directory is not None:
                     payload['recovery_directory'] = str(recovery_directory)
+                if ticks is not None:
+                    slot = free_slots.pop()
+                    ticks[slot] = 0
+                    payload['progress_slot'] = slot
                 # Workers import only the backend, never replay a GUI __main__.
                 from ghost_backend.compressed.tile_processes import _without_main_module
                 from ghost_backend.execution.runtime import single_thread_worker_environment
@@ -470,10 +480,11 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     # queued.  Nothing more can be submitted: leave this unit
                     # and every pending one to the parent, and collect what
                     # the units already running report (see below).
-                    deferred.add(record['frequency'])
                     lost_workers += 1
                     pending.clear()
                     break
+                if ticks is not None:
+                    record['progress_slot'] = slot
                 running[future] = record
                 pending.remove(record)
                 used += record['memory_gib']
@@ -491,6 +502,9 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
             done, _ = wait(running, timeout=.05, return_when=FIRST_COMPLETED)
             for future in done:
                 record = running.pop(future)
+                if ticks is not None:
+                    # A completed future has no more writers, even on deferral.
+                    free_slots.append(record['progress_slot'])
                 if record.get('temporary_disk_bytes', 0):
                     used_scratch -= record['temporary_disk_bytes']
                     if not used_scratch:
@@ -510,8 +524,6 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                                                            error=type(exc).__name__, message=str(exc))
                         if getattr(exc, 'dense_mesh_rejections', None):
                             memory_deferrals[frequency]['dense_mesh_rejections'] = exc.dense_mesh_rejections
-                    fractions.pop(record['frequency'], None)
-                    deferred.add(record['frequency'])
                     continue
                 except BrokenProcessPool:
                     # A worker process died (on Linux typically the kernel's
@@ -520,14 +532,11 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     # reports the same error.  Keep the frequencies that
                     # completed and leave the rest to the parent's sequential
                     # path, exactly as a deferred MemoryError does.
-                    fractions.pop(record['frequency'], None)
-                    deferred.add(record['frequency'])
                     lost_workers += 1
                     pending.clear()
                     continue
                 frequency = value['frequency']
                 completed.add(frequency)
-                fractions.pop(frequency, None)
                 if value['profile']:
                     profiles.append(value['profile'])
                 if value['result'] is not None:
@@ -544,21 +553,13 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                 # transferred into the run's output collection.
                 del value
             done.clear()
-            while True:
-                try:
-                    frequency, done_count, total, message = messages.get_nowait()
-                except queue.Empty:
-                    break
-                if frequency not in completed and frequency not in deferred:
-                    fractions[frequency] = min(1., max(0., done_count/max(total, 1)))
             if progress:
-                progress(int(1000*(len(completed)+sum(fractions.values()))), 1000*len(frequencies),
+                partial_ticks = sum(min(999, ticks[r['progress_slot']]) for r in running.values())
+                progress(1000*len(completed) + partial_ticks, 1000*len(frequencies),
                          'Frequency sweep: {} of {} complete; {} workers active.'.format(len(completed), len(frequencies), len(running)))
         failed = False
     finally:
         _close(executor, stop, failed)
-        messages.close()
-        messages.join_thread()
     return dict(completed=[f for f in frequencies if f in completed], unsaved=unsaved,
                 warnings=warnings, profiles=profiles, reused=len(existing),
                 worker_peaks={key: max((p[key] for p in profiles if p.get(key) is not None), default=None)
