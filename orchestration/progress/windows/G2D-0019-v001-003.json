@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "9d8d62f4ae2d8fc577bda00efe62ba406ed46e3352db65fee8e74a5640cd20c2",
+  "state": "running",
+  "at": "2026-12-21T01:22:14Z",
+  "summary": "4T controls passed 81/81 with all fields identical. Median control sums A/B/C 15.114/14.787/14.263 s. First sweep through 7 GHz passed vs C, max field delta 1.714e-11. Paused timing after B 8 GHz round 1 failed. The dimensionless sampled H operator gate rejected, tiled fallback was announced and the last dense attempt refused residual spool RAM. No result returned. Approximate failed log interval 94.66 s. All 100 completed checkpoints verified. No changes to gates or 12 GiB cap.",
+  "evidence": "-",
+  "next": "Diagnose the B 8 GHz failure separately. Preserve the failed attempt and any matched completion as distinct observations. Continue only with verified pins, no orphan worker and ample headroom. Keep unconditional and conditional comparisons separate."
+}

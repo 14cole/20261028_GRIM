@@ -4,14 +4,14 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:19:47Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:22:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T01:00:25Z](orchestration/progress/windows/G2D-0019-v001-002.json) — First four-thread ABC triplet at 12 GiB passed. Asymmetric PEC 2.15 GHz, 1080 unknowns, all 722 complex fields bit-identical across revisions, common snapshot, CPU Automatic with no compressed factors, condition 168.210, three gates passed. Native far DLL queries and hashes verified. Solver seconds A/B/C 2.868/1.629/1.662, process 5.913/2.861/2.872. Peak working set MiB 204/206/201 and commit 507/476/443. Min free RAM/commit 17980/16576 MiB. First start slower. No speedup inference yet.<br>
-Next — Rotate the remaining controls and 1–10 GHz sweep. Keep the first start, run independent residual and dense checks separately, and add one-thread data where practical. Pause for drift, gate failure or pressure.
+[windows · 2026-12-21T01:22:14Z](orchestration/progress/windows/G2D-0019-v001-003.json) — 4T controls passed 81/81 with all fields identical. Median control sums A/B/C 15.114/14.787/14.263 s. First sweep through 7 GHz passed vs C, max field delta 1.714e-11. Paused timing after B 8 GHz round 1 failed. The dimensionless sampled H operator gate rejected, tiled fallback was announced and the last dense attempt refused residual spool RAM. No result returned. Approximate failed log interval 94.66 s. All 100 completed checkpoints verified. No changes to gates or 12 GiB cap.<br>
+Next — Diagnose the B 8 GHz failure separately. Preserve the failed attempt and any matched completion as distinct observations. Continue only with verified pins, no orphan worker and ample headroom. Keep unconditional and conditional comparisons separate.
 
 **[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · approved**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
@@ -170,7 +170,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T01:19:47Z · G2D-0028 · running
-- **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T01:22:14Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:19:07Z · G2D-0026 · approved
 
 ## Open pull requests
