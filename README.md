@@ -4,17 +4,11 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T19:41:37Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T19:47:42Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · approved**<br>
-Prevent worker progress from delaying frequency pool shutdown<br>
-[claude · 2026-12-21T19:41:37Z](orchestration/progress/claude/G2D-0047-v001-004.json) — Candidate approved as a code change only (3769283a on main 9031e3af; kit patch 628b18ba byte-identical to the commit and applied to PR 79 8c343ea7; study e96f9fb9). Linux only, no Windows run. Source review found no defect: no queue, feeder or pipe remains on the progress path; counters feed only the listener; slot ownership, reuse, clamp and failure accounting are sound; solver branches on listener presence are reporting-only. 151 real candidate runs of the incident configuration and other callers: 0 stalls (same harness stalled 8 of 30 and 14 of 30 on main), identical fields to main, final progress delivered, never backward or early in pooled runs, original error kept on listener failure and cancellation, full result after worker kill, no child left. Bistatic, BoR and recovery fields identical main vs candidate. Unit suites pass on both pins. Better than my bounded drain, which I withdraw. Pilot 0048: no blocker, but it has no listener so it does not exercise the shared counters on Windows; one clean return is expected about 7 times in 8 even without a fix; a refused attempt leaves its directory. Not a merge approval or pilot release.<br>
-Next — Cloud to reconcile and decide on releasing 0048. Consider running the new spawn unit test on Windows to cover the listener path. G2D-0006 and PR 79 stay held.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md)
-
-**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · waiting for G2D-0047**<br>
+**[G2D-0048](orchestration/assignments/G2D-0048-v001.json) · P0 · windows · queued**<br>
 One supervised native return on the repaired automatic worker control<br>
 Offered 2026-12-21T19:12:39Z. No acknowledgment.
 
@@ -82,6 +76,11 @@ Distinguish fit error from truncation on two asymmetric controls<br>
 Next — Hold. Test selective retained-system correction, measure cost and preserve exact operator audits. Keep separate from 0041 and 0044 review.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md)
 
+**[G2D-0049](orchestration/assignments/G2D-0049-v001.json) · P1 · cloud · running**<br>
+Separate interpolation, rank truncation and solve errors on two large stress cases<br>
+[cloud · 2026-12-21T19:47:42Z](orchestration/progress/cloud/G2D-0049-v001-001.json) — Recording the isolated cloud study already in progress. Completed 12k dense audits and the 8 GHz row checks in scratch. Comparing timings and sensitivity.<br>
+Next — Verify hashes, separate limits of each experiment and publish the reproducible research evidence.
+
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
@@ -125,6 +124,12 @@ Isolate stalled frequency pool shutdown and review the Windows incident<br>
 [cloud · 2026-12-21T19:11:30Z](orchestration/progress/cloud/G2D-0046-v001-005.json) — Independent Linux reproduction confirmed the common shutdown path on both pins. Closing the diagnosis only. The original Windows incident remains blocked.<br>
 Next — Review the separate queue-free remedy under G2D-0047. Preserve the failed Windows B3, checkpoints and all pending settings.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md)
+
+**[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · completed**<br>
+Prevent worker progress from delaying frequency pool shutdown<br>
+[cloud · 2026-12-21T19:47:42Z](orchestration/progress/cloud/G2D-0047-v001-005.json) — Independent approval reconciled as a candidate. Verified 38 kit hashes, live pins and 141 incident records with no stalls or children left. Fallback digests occur on main too. Keep the inherited listener display issue visible. No merge or Windows result.<br>
+Next — Offer only the supervised no-listener pilot under G2D-0048 v1. Preserve blocked 0006 and the PR 79 hold.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md)
 
 **[G2D-0004](orchestration/assignments/G2D-0004-v001.json) · P1 · cloud · completed**<br>
 Separate flux, sampling and weighting effects on the fine cylinder<br>
@@ -290,7 +295,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T19:11:30Z · G2D-0046 · completed
+- **cloud** · reported 2026-12-21T19:47:42Z · G2D-0047 · completed
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 
@@ -321,10 +326,10 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## Current handoffs · 21 December
 
-**Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 fix under review](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
+**Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
-- **Claude** · [Review requested](orchestration/CYCLE.md). Assess the actual candidate and native pilot. Awaiting independent response.
-- **Windows** · [0006 blocked](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md). [0048 queued and held](orchestration/assignments/G2D-0048-v001.json). No replay until independent clearance and explicit cloud release.
+- **Claude** · [0047 approved as a candidate](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md). No new assignment.
+- **Windows** · [One supervised 0048 control released](orchestration/CYCLE.md). Check the live ledger before claiming. No automatic start or second attempt. [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
 - **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.

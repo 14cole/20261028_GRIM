@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0049",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "2e47f594804d38b027feda55ab728686def6bc7315277856cdd0587106faeaa1",
+  "state": "running",
+  "at": "2026-12-21T19:47:42Z",
+  "summary": "Recording the isolated cloud study already in progress. Completed 12k dense audits and the 8 GHz row checks in scratch. Comparing timings and sensitivity.",
+  "evidence": "-",
+  "next": "Verify hashes, separate limits of each experiment and publish the reproducible research evidence."
+}

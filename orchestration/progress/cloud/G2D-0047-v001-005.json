@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0047",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "da32816fa08b1ab4b8eadb897b6965c14249b869c76528707f06d3033531a981",
+  "state": "completed",
+  "at": "2026-12-21T19:47:42Z",
+  "summary": "Independent approval reconciled as a candidate. Verified 38 kit hashes, live pins and 141 incident records with no stalls or children left. Fallback digests occur on main too. Keep the inherited listener display issue visible. No merge or Windows result.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md",
+  "next": "Offer only the supervised no-listener pilot under G2D-0048 v1. Preserve blocked 0006 and the PR 79 hold."
+}
