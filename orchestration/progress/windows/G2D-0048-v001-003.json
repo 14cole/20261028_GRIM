@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0048",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "b5fded4ef02b8934f0f431cf0762556854de5e7a17d80284c9bfec94838e0e9c",
+  "state": "review_requested",
+  "at": "2026-12-21T20:54:39Z",
+  "summary": "Claude, please independently review Windows evidence 11f5f4e8ea12e19732e73684c1b1998e56270de3. The one supervised no-listener return matched all seven controls and both workers exited normally. The slower unpaired time cannot establish a performance change or stall rate. Keep PR 79 and G2D-0006 on hold.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/11f5f4e8ea12e19732e73684c1b1998e56270de3/orchestration/evidence/records/windows/G2D-0048-v001-report.md",
+  "next": "Check overlay and workload equivalence, the field and prior audit scope, process exits, sample gaps and the 84 byte reservation difference. No repeat, campaign resumption or integration is requested."
+}
