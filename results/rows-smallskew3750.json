@@ -1,0 +1,82 @@
+{
+  "TE": {
+    "rows": 32,
+    "ids": "fdd3ae6808907baa3168c5b6decb6739bac98c80039d0905103978cd808172aa",
+    "matrix": "518d8c1857ba7bafb4ea156e7897b750e1f603afd6e94912befd585c4af2391b",
+    "norm": 0.03217461737638563,
+    "batches": [
+      {
+        "columns": 256,
+        "rhs": "607491e3b2c77b53284c5598e97fdf661e2e11d78a5fb5592562c24da88b715e",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 3.4534695656697225e-14,
+            "above": 0
+          },
+          {
+            "method": "radial",
+            "physical_max": 3.4534600681938134e-14,
+            "above": 0
+          }
+        ]
+      },
+      {
+        "columns": 105,
+        "rhs": "71cef131c322fa0b99ccde3b43b50147911c7f997f9d6fbe6803026a23e0b460",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 2.6060829611467867e-14,
+            "above": 0
+          },
+          {
+            "method": "radial",
+            "physical_max": 2.605950874714909e-14,
+            "above": 0
+          }
+        ]
+      }
+    ]
+  },
+  "TM": {
+    "rows": 32,
+    "ids": "c9319039b0f46e01846d5232a31639ebb9a7ea014e0dc6644ec5dd7154cf27a7",
+    "matrix": "0bccf542f2eaf0ae5d65cdf867473b3c53f5c0e354014efb976da3a2b9c5aa66",
+    "norm": 0.02865727366484916,
+    "batches": [
+      {
+        "columns": 256,
+        "rhs": "607491e3b2c77b53284c5598e97fdf661e2e11d78a5fb5592562c24da88b715e",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 2.774064899035827e-14,
+            "above": 0
+          },
+          {
+            "method": "radial",
+            "physical_max": 2.7744528445960336e-14,
+            "above": 0
+          }
+        ]
+      },
+      {
+        "columns": 105,
+        "rhs": "71cef131c322fa0b99ccde3b43b50147911c7f997f9d6fbe6803026a23e0b460",
+        "measurements": [
+          {
+            "method": "base",
+            "physical_max": 1.565772484758384e-14,
+            "above": 0
+          },
+          {
+            "method": "radial",
+            "physical_max": 1.566246448015125e-14,
+            "above": 0
+          }
+        ]
+      }
+    ]
+  }
+}

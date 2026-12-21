@@ -1,0 +1,330 @@
+{
+  "shield15": {
+    "mesh": "be80677b6b5fd81a24df21c9dbb0b3dd00f5457d15f8f1c2eb52b7b933119efc",
+    "scene": "d22f8c3988c2dbcf75e702031f138bc2f4f44984c8f61ea83e422a188e056cbb",
+    "size": 15263,
+    "base": "b01069bb84b685c551ab2566db2627c0b660e20e037fcc820ea45acc47cbedfa",
+    "radial": "324ef9cfee76bc92449e4b7fa6e93d5642978bad52fad5d20f37a011c0c46772",
+    "batches": [
+      {
+        "columns": 256,
+        "excitation": "f7bd6be8e816b17ac5b8425b76ea8af6e1493a905e8d0e9d0d7f528a416d3743",
+        "base": "a217cf2220b7bf4d4993044aeba5f299e8104c4c1982460e454ffc2a91657458",
+        "radial": "f4a7dfe91f4a11f25bb555b5b0aeeef786f15ec810be75f8b5efb3a054e64b48",
+        "solution_peak": 1.9965598590886517e-14
+      },
+      {
+        "columns": 105,
+        "excitation": "887792c654ddf457e6df1b8a91789bca0ae0945576212af293423c0270b36603",
+        "base": "800f93af02361f447783d3928968bce557c8169e3fdba35f3bed0857ad93701b",
+        "radial": "680a623b17aacb6ce2d63f3229ad025795e947d1943d39068c55d07fccdb67df",
+        "solution_peak": 1.6602579889926552e-14
+      },
+      {
+        "columns": 256,
+        "excitation": "30775ea2a6284babdc6e8e0ad046a23119b3f81a40e32567f6e57b16b6e21cb9",
+        "base": "be35dcfc676078040f516d0eeccc384e13be826e4c8a4d7457cfed1d30c1165e",
+        "radial": "c2f9ed2bf225a1e5f3b5d0e12129ae6badab76b84701c88c059949ac1ef66eba",
+        "solution_peak": 8.846204483314712e-15
+      },
+      {
+        "columns": 105,
+        "excitation": "3d5458adbd725bcac650fcf307788e63d46728b1fb71998aa416641b1510571f",
+        "base": "f3ce85f307871fd4a2027e57054c98e0ea425c6f66e8481c534c274d754ba74e",
+        "radial": "083bb192369b67cc1495fed689691f5a6e9a3c09ef85069cde84d5044a5a50e9",
+        "solution_peak": 7.285708557341712e-15
+      }
+    ],
+    "change": {
+      "peak": 1.1433886168384343e-14,
+      "vv": 1.1433886168384343e-14,
+      "hh": 2.1409835878104555e-15,
+      "misses": 0,
+      "db": 1.0121581088937404e-11,
+      "phase": 1.6664173680768826e-11,
+      "weak": 0.0030767525510523256,
+      "nulls": 0,
+      "below": 0.0
+    },
+    "base_capture": {
+      "wall": 68.61476932100777,
+      "solver": 67.55607179700746,
+      "assembly": 43.76313159900019,
+      "operators": 32.6056486699963,
+      "factor": 3.531739532001666,
+      "peak_MiB": 1139.39453125,
+      "rank": 19,
+      "retained_MiB": 373.18218994140625,
+      "entries": 21146510,
+      "fields": "b01069bb84b685c551ab2566db2627c0b660e20e037fcc820ea45acc47cbedfa",
+      "size": 15263,
+      "rhs": 207,
+      "condition": 975.5948081686222,
+      "sample": 2.8845229340999355e-12,
+      "pair_visits": 0
+    },
+    "radial_capture": {
+      "wall": 62.724631857010536,
+      "solver": 61.76021038500767,
+      "assembly": 38.29544273999636,
+      "operators": 27.33075158203428,
+      "factor": 3.7057464200042887,
+      "peak_MiB": 1140.671875,
+      "rank": 19,
+      "retained_MiB": 373.18218994140625,
+      "entries": 21146510,
+      "fields": "324ef9cfee76bc92449e4b7fa6e93d5642978bad52fad5d20f37a011c0c46772",
+      "size": 15263,
+      "rhs": 207,
+      "condition": 975.5948081686014,
+      "sample": 2.884522934099991e-12,
+      "pair_visits": 31806
+    }
+  },
+  "magnetic": {
+    "mesh": "5281743da2a7c902f2562ac005ca91d53f82d1a771c724d58f827dc82113d80d",
+    "scene": "5b2b39b3fe423cd2f2958832c0f46dc6e5eb3d56cc111e5b6d29575b0c8fe41f",
+    "size": 15486,
+    "base": "e089c89842755c1ef52198bb55838e5e45ec15b1da9b3ad234205f5c4972fcdb",
+    "radial": "860fc9fc6152b80b6a0126db18bde3dcdb882f38642bdfb75d85dc5b6938aa08",
+    "batches": [
+      {
+        "columns": 256,
+        "excitation": "c5e87e34e156039d55bdff58ab002041bbc47f960884c697fe729050740d869d",
+        "base": "163f293ca43508bcfc4ffa971aeaa08c3cbc992ad8b7565f635cdf9303b1baad",
+        "radial": "a46e89ab4607a847a65dbe013a2504cc8898a16c051c32c03f558fbe5de7dc26",
+        "solution_peak": 4.880609678746961e-13
+      },
+      {
+        "columns": 105,
+        "excitation": "2957628ac6ea8b21314664410d24b548f9ca93134a67db59035f05ec3c464ae0",
+        "base": "8f06291c9cfea9fe7e20469b077b9a7130ec68b54611e2037f6f135880da1b7a",
+        "radial": "315527c5120b55b66f987705fa958e5a5ae50cb27cde22b08dd0adecc4578ac4",
+        "solution_peak": 3.344832938330974e-13
+      },
+      {
+        "columns": 256,
+        "excitation": "c5e87e34e156039d55bdff58ab002041bbc47f960884c697fe729050740d869d",
+        "base": "8c19a2ccc13964878a7e07201dd6af4ae8f07d0ab255bce95d12501a26177626",
+        "radial": "c232bc9e380903691fafe80ecff7d022ebc78214c47fd1edbd734c5e3557b47b",
+        "solution_peak": 3.0081311483991224e-13
+      },
+      {
+        "columns": 105,
+        "excitation": "2957628ac6ea8b21314664410d24b548f9ca93134a67db59035f05ec3c464ae0",
+        "base": "cd4ae6ba40b69c14ee780fb15d9e67c47be979e469ec89f9ddfc5e37bbf93e6a",
+        "radial": "20389c4217671e8ff519f22dd691ace79213251d4727699c8a722aa40642204d",
+        "solution_peak": 2.768598575232816e-13
+      }
+    ],
+    "change": {
+      "peak": 5.360174193129264e-15,
+      "vv": 5.360174193129264e-15,
+      "hh": 5.036045370067152e-15,
+      "misses": 0,
+      "db": 1.0241157694795306e-12,
+      "phase": 3.5900253766893193e-12,
+      "weak": 0.019611055753804667,
+      "nulls": 0,
+      "below": 0.0
+    },
+    "base_capture": {
+      "wall": 121.8669168070046,
+      "solver": 120.3670590420079,
+      "assembly": 71.8611563059967,
+      "operators": 51.63443093205569,
+      "factor": 10.493420494996826,
+      "peak_MiB": 1478.34375,
+      "rank": 52,
+      "retained_MiB": 753.9435272216797,
+      "entries": 38919992,
+      "fields": "e089c89842755c1ef52198bb55838e5e45ec15b1da9b3ad234205f5c4972fcdb",
+      "size": 15486,
+      "rhs": 174,
+      "condition": 193857.45931465997,
+      "sample": 7.837647535654607e-13,
+      "pair_visits": 0
+    },
+    "radial_capture": {
+      "wall": 115.52227081499586,
+      "solver": 113.8573821799946,
+      "assembly": 63.99910829900182,
+      "operators": 43.49980167737522,
+      "factor": 10.03137225699902,
+      "peak_MiB": 1478.15625,
+      "rank": 52,
+      "retained_MiB": 753.9435272216797,
+      "entries": 38919992,
+      "fields": "860fc9fc6152b80b6a0126db18bde3dcdb882f38642bdfb75d85dc5b6938aa08",
+      "size": 15486,
+      "rhs": 174,
+      "condition": 193857.4593146557,
+      "sample": 7.837647535654713e-13,
+      "pair_visits": 32396
+    }
+  },
+  "skew3750": {
+    "mesh": "c022d9a06f6ebf738a0e8b38b6f334336c7804f3164a9b7e8f0f7adf1661327e",
+    "scene": "32cc1a219abbc19ca650017476715ce19a90254e5b312c56cc73f873615d1e83",
+    "size": 15000,
+    "base": "e88107720f767742932aad5cdeb7c3da23d639d1b1e11abfafd7d8e4acd535ea",
+    "radial": "2b95e1f617463c2bb9cfbad20b2149fb1d24cf1a821b66d29bd6ad331749d075",
+    "batches": [
+      {
+        "columns": 256,
+        "excitation": "f6cc10ff4f41c95afb2306eb5e4006ed96ff98d66df5bf68e8dcb23a845643ae",
+        "base": "240e65e4d8399e2373e18e785fba7a4785c59a53c03bd29e70a5cb7d5d8c44c2",
+        "radial": "33c8530b1a3c2862ad7f565dece7202304b3b5e15c69070f35c3af949a5c29df",
+        "solution_peak": 2.068111159604224e-14
+      },
+      {
+        "columns": 105,
+        "excitation": "094728f7096f7062fc72b217f334bb9303e317b74fcbed5dd59856b190681297",
+        "base": "c067d82fd05c693ed912422821ba5c3ae510112dbe04577578ddf98b00a1450f",
+        "radial": "042c46d4646441333b7abf2fb255b8f427315f8f062a39f8ce57e5e52f06237d",
+        "solution_peak": 1.5415243857630357e-14
+      },
+      {
+        "columns": 256,
+        "excitation": "f6cc10ff4f41c95afb2306eb5e4006ed96ff98d66df5bf68e8dcb23a845643ae",
+        "base": "d4344b050aa7518a480c2268b00020232370626c0dc72918572da5a46d0438d3",
+        "radial": "8bf51d8ab658788b4335b3c1571cd43a06418670d89f555fba3dc5b22d77cb2c",
+        "solution_peak": 3.587554563253695e-14
+      },
+      {
+        "columns": 105,
+        "excitation": "094728f7096f7062fc72b217f334bb9303e317b74fcbed5dd59856b190681297",
+        "base": "c314d4dda59170b8bb574b8e9a5618d5a9e2deac8bf797edb08116c14258e255",
+        "radial": "0fefa4599325c865a125a32551060c5fae9c269c06dd19f11b64a322e24a91cc",
+        "solution_peak": 2.969741839488162e-14
+      }
+    ],
+    "change": {
+      "peak": 3.553329448203336e-14,
+      "vv": 3.553329448203336e-14,
+      "hh": 3.1752978397288184e-14,
+      "misses": 0,
+      "db": 1.4677064040939791e-12,
+      "phase": 1.0395788201398545e-11,
+      "weak": 0.040419753187454756,
+      "nulls": 0,
+      "below": 0.0
+    },
+    "base_capture": {
+      "wall": 142.03110943098727,
+      "solver": 140.31789368799946,
+      "assembly": 90.88074338999286,
+      "operators": 59.35640782500559,
+      "factor": 11.923318492990802,
+      "peak_MiB": 1555.84375,
+      "rank": 46,
+      "retained_MiB": 843.0347137451172,
+      "entries": 40417767,
+      "fields": "e88107720f767742932aad5cdeb7c3da23d639d1b1e11abfafd7d8e4acd535ea",
+      "size": 15000,
+      "rhs": 140,
+      "condition": 401610.11237417225,
+      "sample": 1.6755934113418141e-12,
+      "pair_visits": 0
+    },
+    "radial_capture": {
+      "wall": 125.91317033200176,
+      "solver": 124.41481282000314,
+      "assembly": 85.50102882500505,
+      "operators": 53.31114475094364,
+      "factor": 9.071758756006602,
+      "peak_MiB": 1558.2890625,
+      "rank": 46,
+      "retained_MiB": 843.0347137451172,
+      "entries": 40417767,
+      "fields": "2b95e1f617463c2bb9cfbad20b2149fb1d24cf1a821b66d29bd6ad331749d075",
+      "size": 15000,
+      "rhs": 140,
+      "condition": 401610.1123741686,
+      "sample": 1.6755934113418442e-12,
+      "pair_visits": 31472
+    }
+  },
+  "cards": {
+    "mesh": "9c136753282b28069b5ebbaff7b5ee1529ad09eee2aa29e5f6e441217a4da6fb",
+    "scene": "8ed9ce424f105d8184111dd4ef743958fb878d396fba2fa23653a4c6aadaf783",
+    "size": 15220,
+    "base": "f74249f920701c650b786e17d93770b38e7afc14794905cae19ec72c51f096a1",
+    "radial": "50a67b7d3a620848749ffe99d23344e8877532b05a84a52e1419e20bb4494ef7",
+    "batches": [
+      {
+        "columns": 256,
+        "excitation": "769084cbfa865f62c3eb009b766f58d3482cb68e8a8f91dce00033374cccc571",
+        "base": "bbc4f346470fda7820d0a7103fee5a9426c834dc5023fd92066566977ce06872",
+        "radial": "93cb7f8e4de5faad58539115a8abd1a5c027c81e1a9aef9a6b53f3a42e9352d3",
+        "solution_peak": 4.927978279854655e-14
+      },
+      {
+        "columns": 105,
+        "excitation": "c8bfe079a4e3b8d224510e523124446b89016d817253ad04e2f958a0a66fad2d",
+        "base": "062123b1b3242bebf22522af060a561fd45c4bcf418a1a9fe0f681588533427d",
+        "radial": "613845aa25728d06953955b08bf8c4ab04d73ee4e21107ad9bb12ed484df6b4f",
+        "solution_peak": 4.739387639665097e-14
+      },
+      {
+        "columns": 256,
+        "excitation": "ad8c6c664d585b2620c446746b53595a68cc7090179cfae4754ee4334a3e99cb",
+        "base": "ed939f01209a59eabd46c2f787c3049ab6b33d56dd815c4e2fc7231226b34d52",
+        "radial": "558d9b014ce8024474f58924b8a5df9ef70e18a6b5f42d253b6486cb0e51c8e5",
+        "solution_peak": 8.858351600265754e-15
+      },
+      {
+        "columns": 105,
+        "excitation": "5d154d70f36b23e5d29c85d36f3c02019e95ccc6e7e9597b2897ed5ddaf098a0",
+        "base": "77641915bbf8dd1c04b003f24f3dc323ae2c4b43a2c5b629fe618075e9ea919c",
+        "radial": "74e8c261927b946573682857e732295c36854c908a8c2f2baccb5ef467bb63cb",
+        "solution_peak": 1.478722695334832e-14
+      }
+    ],
+    "change": {
+      "peak": 1.513332156673104e-14,
+      "vv": 1.513332156673104e-14,
+      "hh": 1.3769893593850433e-15,
+      "misses": 0,
+      "db": 2.70204556128189e-12,
+      "phase": 1.347605030633988e-11,
+      "weak": 0.0014536328901772729,
+      "nulls": 0,
+      "below": 0.0
+    },
+    "base_capture": {
+      "wall": 73.93512656100211,
+      "solver": 72.87056266400032,
+      "assembly": 51.496738211018965,
+      "operators": 19.062369241190027,
+      "factor": 4.294762459991034,
+      "peak_MiB": 917.6640625,
+      "rank": 18,
+      "retained_MiB": 399.6583251953125,
+      "entries": 45971210,
+      "fields": "f74249f920701c650b786e17d93770b38e7afc14794905cae19ec72c51f096a1",
+      "size": 15220,
+      "rhs": 181,
+      "condition": 58572.847279264235,
+      "sample": 1.4054106952084232e-12,
+      "pair_visits": 0
+    },
+    "radial_capture": {
+      "wall": 68.67507243900036,
+      "solver": 67.56251646700548,
+      "assembly": 45.81775100699451,
+      "operators": 16.336520529788686,
+      "factor": 4.321698373998515,
+      "peak_MiB": 920.37109375,
+      "rank": 18,
+      "retained_MiB": 399.6583251953125,
+      "entries": 45971210,
+      "fields": "50a67b7d3a620848749ffe99d23344e8877532b05a84a52e1419e20bb4494ef7",
+      "size": 15220,
+      "rhs": 181,
+      "condition": 58572.84727926407,
+      "sample": 1.4054106952084232e-12,
+      "pair_visits": 63433
+    }
+  }
+}
