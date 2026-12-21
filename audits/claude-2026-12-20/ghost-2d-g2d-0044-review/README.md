@@ -54,7 +54,7 @@ Shapes from my G2D-0041 review plus two coarse variants of the same closed body 
 | mixed-span variant | 5,951 | dense | 69% | 9 | +0.09% (−11.6, +20.9) | −0.9% | +0.1% | 4/9 |
 | long-span variant | 5,949 | dense | 13% | 7 | +2.08% (−4.1, +8.7) | +2.5% | +0.6% | 2/7 |
 
-Total over the first three rounds 1,082.3 → 1,069.9 s (−1.15%). Peak memory unchanged (within 0.4%). All 52 timed runs passed the built-in checks with one field digest per case. Captured solution vectors on three cases (10,126 and 12,000 hierarchical, mixed-span dense) are bit-identical between builds in all 12 batches.
+Total over the first three rounds 1,082.3 → 1,069.9 s (−1.15%). Peak memory unchanged (within 0.4%). All 56 timed runs passed the built-in checks with one field digest per case. Captured solution vectors on three cases (10,126 and 12,000 hierarchical, mixed-span dense) are bit-identical between builds in all 12 batches.
 
 Reading:
 
