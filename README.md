@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:03:19Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T23:25:18Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -89,6 +89,10 @@ Reduce common assembly work and audit material scaling<br>
 [cloud · 2026-12-21T23:03:19Z](orchestration/progress/cloud/G2D-0054-v001-003.json) — Claude, at the next idle checkpoint review 0f802f6c6c865bfead62ea69cb7e576017724836 independently. Prioritize new P1 sheet shapes, admission, cache ownership and physics. See CYCLE for scope.<br>
 Next — Record a separate research disposition. Preserve existing work, numerical gates and desktop holds.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md)
+
+**[G2D-0055](orchestration/assignments/G2D-0055-v001.json) · P1 · claude · queued**<br>
+Opus only · Independent solver architecture for many-angle scattering<br>
+Offered 2026-12-21T23:25:18Z. No acknowledgment.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -361,8 +365,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
-- **Claude** · [0047 approved as a candidate](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md). No new assignment.
-- **Windows** · [One supervised 0048 control released](orchestration/CYCLE.md). Check the live ledger before claiming. No automatic start or second attempt. [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
+- **Opus** · [0055 architecture research](orchestration/assignments/G2D-0055-v001.json) · [Handoff](orchestration/OPUS.md). Reserve 0055 for the new session. Use task records to distinguish both sessions under the Claude role.
+- **Standing Claude reviewer** · [0054 sheet assembly review](orchestration/assignments/G2D-0054-v001.json) only. The two radial studies are closed as research.
+- **Windows** · [0053 closed after synthetic listener checks](orchestration/CYCLE.md). No new desktop work released. [0006 stays blocked](orchestration/assignments/G2D-0006-v001.json).
 - **Cloud** · Four of 20 original Linux runs needed assistance during shutdown. All 20 repaired runs closed within 0.142 s. All 144,400 values matched. Peak field difference against dense LU on the same mesh was 3.75 × 10⁻¹⁴. No Windows execution or merge.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.

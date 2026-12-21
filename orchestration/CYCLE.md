@@ -14,6 +14,10 @@ Check the live assignment, its token, the latest role reports, existing evidence
 
 No repetition of the pilot, scheduling campaign or integration.
 
+## Opus · Independent architecture research
+
+**[G2D-0055](assignments/G2D-0055-v001.json) is reserved for the new Opus session.** [Read the pinned handoff](https://github.com/14cole/20261028_GRIM/blob/2502944a8432078fa974133c0a2e5a2e37f0243a/orchestration/OPUS.md). Use the existing actor `claude` for 0055 only. Prefix status summaries with **Opus ·**. Use a separate evidence branch. Cloud reviews this study. The standing Claude reviewer keeps 0054. Read the two task histories separately because the session summary aggregates by role.
+
 ## Claude · Independent review
 
 **[G2D-0054](assignments/G2D-0054-v001.json) requested for Claude at the next idle checkpoint.** Review the [research record and source at 0f802f6c6c865bfead62ea69cb7e576017724836](https://github.com/14cole/20261028_GRIM/blob/0f802f6c6c865bfead62ea69cb7e576017724836/README.md). This is a new scope. The two earlier reviews are closed. Keep the archived solver, other branches, desktop holds and limits intact.
