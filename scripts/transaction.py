@@ -26,7 +26,17 @@ def injected_map(path,kind):
     def make(block,row,start,stop,ranges,u,v,mode=0,**kw):
         label=kw.get('kind',mode)
         nodes=([src,other] if kind in ('conflict','hidden') else [other] if kind=='away' else [src])
-        if label==1 and v is not None and row in nodes:
+        if label==0 and kind=='needle' and not tally:
+            # Single unobserved near coefficient before establishing its hash.
+            cols=np.concatenate([np.arange(i,j) for i,j in ranges])
+            gen=np.random.default_rng(36091)
+            watched=set(int(gen.choice(s)) for s in np.array_split(np.arange(data['n']),8))
+            rr=next(i for i in range(start,stop) if i not in cal|val|spare)
+            j=next(j for j,col in enumerate(cols) if col not in watched and col!=rr)
+            u=u.copy()
+            u[rr-start,j]+=1e-5*np.max(abs(u))
+            tally.append([int(row),int(rr),int(cols[j])])
+        if label==1 and v is not None and row in nodes and kind!='needle':
             all_rows=np.arange(start,stop)
             skip=cal.copy()
             if kind not in ('stockhit','conflict'):skip.update(val)

@@ -1,0 +1,56 @@
+{
+ "policy": "columns",
+ "events": [
+  {
+   "injected": [],
+   "rank_seconds": 0.0005156929983058944,
+   "initial_rejected": false,
+   "columns": [
+    194,
+    4144,
+    6602,
+    11296,
+    11479,
+    15607,
+    19410,
+    22249
+   ],
+   "screen_entries": 182352,
+   "projected": 3.3063193380819006e-12,
+   "triggered": false,
+   "probe_seconds": 0.24776927399943816,
+   "rows": []
+  }
+ ],
+ "digest": "0111c5125fe18e76d50977a9bf909878936933eabfa2d97aea4e92c94b74305d",
+ "gate": true,
+ "condition": 77771.9732450324,
+ "n": 22794,
+ "backend": "cpu_hmatrix",
+ "wall": 159.22210240200366,
+ "rss": 2391.3125,
+ "comparisons": {
+  "air-control": {
+   "field": [
+    0.0,
+    0.0
+   ],
+   "over": 0,
+   "db": 9.643274665532871e-16,
+   "phase": 4.291502727589946e-15,
+   "low": 0,
+   "low_error": 0.0
+  },
+  "air-repair": {
+   "field": [
+    0.0,
+    3.705040578820322e-12
+   ],
+   "over": 0,
+   "db": 2.3256569794683125e-09,
+   "phase": 1.049603579963992e-08,
+   "low": 0,
+   "low_error": 0.0
+  }
+ }
+}

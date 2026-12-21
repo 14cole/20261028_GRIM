@@ -1,0 +1,1032 @@
+{
+ "lens0": {
+  "eight": {
+   "calibration": 328,
+   "columns": 369,
+   "escaped": 454,
+   "holdout": 242,
+   "outside": 352,
+   "probe": 34,
+   "uniform_expected": 23.958175453958347
+  },
+  "one": {
+   "calibration": 43,
+   "columns": 671,
+   "escaped": 929,
+   "holdout": 52,
+   "outside": 765,
+   "probe": 12,
+   "uniform_expected": 6.255892255892367
+  },
+  "two_eight": {
+   "calibration": 542,
+   "columns": 193,
+   "escaped": 199,
+   "holdout": 283,
+   "outside": 100,
+   "probe": 46,
+   "uniform_expected": 20.514840971958435
+  },
+  "wide": {
+   "calibration": 921,
+   "holdout": 103
+  }
+ },
+ "lens1": {
+  "eight": {
+   "calibration": 415,
+   "columns": 341,
+   "escaped": 341,
+   "holdout": 268,
+   "outside": 282,
+   "probe": 30,
+   "uniform_expected": 20.74871042736291
+  },
+  "one": {
+   "calibration": 49,
+   "columns": 908,
+   "escaped": 908,
+   "holdout": 67,
+   "outside": 684,
+   "probe": 18,
+   "uniform_expected": 7.073028237585127
+  },
+  "two_eight": {
+   "calibration": 624,
+   "columns": 125,
+   "escaped": 125,
+   "holdout": 275,
+   "outside": 78,
+   "probe": 23,
+   "uniform_expected": 14.803602538045089
+  },
+  "wide": {
+   "calibration": 1021,
+   "holdout": 3
+  }
+ },
+ "lens2": {
+  "eight": {
+   "calibration": 362,
+   "columns": 381,
+   "escaped": 394,
+   "holdout": 268,
+   "outside": 357,
+   "probe": 16,
+   "uniform_expected": 21.648499602347833
+  },
+  "one": {
+   "calibration": 48,
+   "columns": 782,
+   "escaped": 929,
+   "holdout": 47,
+   "outside": 772,
+   "probe": 11,
+   "uniform_expected": 6.519298245614055
+  },
+  "two_eight": {
+   "calibration": 588,
+   "columns": 172,
+   "escaped": 172,
+   "holdout": 264,
+   "outside": 122,
+   "probe": 25,
+   "uniform_expected": 18.443710175430564
+  },
+  "wide": {
+   "calibration": 979,
+   "holdout": 45
+  }
+ },
+ "lobes0": {
+  "eight": {
+   "calibration": 332,
+   "columns": 465,
+   "escaped": 465,
+   "holdout": 227,
+   "outside": 400,
+   "probe": 23,
+   "uniform_expected": 24.929117279614506
+  },
+  "one": {
+   "calibration": 52,
+   "columns": 931,
+   "escaped": 931,
+   "holdout": 41,
+   "outside": 752,
+   "probe": 7,
+   "uniform_expected": 6.371257485029819
+  },
+  "two_eight": {
+   "calibration": 579,
+   "columns": 196,
+   "escaped": 196,
+   "holdout": 249,
+   "outside": 140,
+   "probe": 26,
+   "uniform_expected": 20.519256772195618
+  },
+  "wide": {
+   "calibration": 914,
+   "holdout": 110
+  }
+ },
+ "lobes1": {
+  "eight": {
+   "calibration": 289,
+   "columns": 480,
+   "escaped": 480,
+   "holdout": 255,
+   "outside": 435,
+   "probe": 10,
+   "uniform_expected": 22.92960048350038
+  },
+  "one": {
+   "calibration": 36,
+   "columns": 949,
+   "escaped": 949,
+   "holdout": 39,
+   "outside": 817,
+   "probe": 14,
+   "uniform_expected": 5.773384030418088
+  },
+  "two_eight": {
+   "calibration": 480,
+   "columns": 211,
+   "escaped": 211,
+   "holdout": 333,
+   "outside": 157,
+   "probe": 17,
+   "uniform_expected": 19.73508901558123
+  },
+  "wide": {
+   "calibration": 904,
+   "holdout": 120
+  }
+ },
+ "lobes2": {
+  "eight": {
+   "calibration": 307,
+   "columns": 488,
+   "escaped": 488,
+   "holdout": 229,
+   "outside": 374,
+   "probe": 44,
+   "uniform_expected": 24.423558569347097
+  },
+  "one": {
+   "calibration": 46,
+   "columns": 933,
+   "escaped": 933,
+   "holdout": 45,
+   "outside": 692,
+   "probe": 10,
+   "uniform_expected": 5.952153110047946
+  },
+  "two_eight": {
+   "calibration": 547,
+   "columns": 196,
+   "escaped": 196,
+   "holdout": 281,
+   "outside": 84,
+   "probe": 51,
+   "uniform_expected": 19.186628746153325
+  },
+  "wide": {
+   "calibration": 912,
+   "holdout": 112
+  }
+ },
+ "mild0": {
+  "eight": {
+   "calibration": 389,
+   "columns": 405,
+   "escaped": 456,
+   "holdout": 179,
+   "outside": 372,
+   "probe": 31,
+   "uniform_expected": 24.73664294303855
+  },
+  "one": {
+   "calibration": 42,
+   "columns": 599,
+   "escaped": 947,
+   "holdout": 35,
+   "outside": 764,
+   "probe": 9,
+   "uniform_expected": 6.559307359307401
+  },
+  "two_eight": {
+   "calibration": 565,
+   "columns": 235,
+   "escaped": 241,
+   "holdout": 218,
+   "outside": 139,
+   "probe": 39,
+   "uniform_expected": 25.522257252910272
+  },
+  "wide": {
+   "calibration": 972,
+   "holdout": 52
+  }
+ },
+ "mild1": {
+  "eight": {
+   "calibration": 270,
+   "columns": 447,
+   "escaped": 519,
+   "holdout": 235,
+   "outside": 466,
+   "probe": 19,
+   "uniform_expected": 23.713151731435378
+  },
+  "one": {
+   "calibration": 44,
+   "columns": 599,
+   "escaped": 940,
+   "holdout": 40,
+   "outside": 795,
+   "probe": 4,
+   "uniform_expected": 5.465116279069889
+  },
+  "two_eight": {
+   "calibration": 467,
+   "columns": 282,
+   "escaped": 285,
+   "holdout": 272,
+   "outside": 212,
+   "probe": 26,
+   "uniform_expected": 25.5197516482759
+  },
+  "wide": {
+   "calibration": 898,
+   "columns": 27,
+   "escaped": 27,
+   "holdout": 99,
+   "outside": 27,
+   "probe": 0,
+   "uniform_expected": 6.691386102285638
+  }
+ },
+ "mild2": {
+  "eight": {
+   "calibration": 331,
+   "columns": 455,
+   "escaped": 473,
+   "holdout": 220,
+   "outside": 386,
+   "probe": 42,
+   "uniform_expected": 24.029793908219307
+  },
+  "one": {
+   "calibration": 48,
+   "columns": 856,
+   "escaped": 936,
+   "holdout": 40,
+   "outside": 778,
+   "probe": 10,
+   "uniform_expected": 6.063157894736751
+  },
+  "two_eight": {
+   "calibration": 548,
+   "columns": 192,
+   "escaped": 192,
+   "holdout": 284,
+   "outside": 127,
+   "probe": 25,
+   "uniform_expected": 19.07194954773011
+  },
+  "wide": {
+   "calibration": 975,
+   "holdout": 49
+  }
+ },
+ "pinch0": {
+  "eight": {
+   "calibration": 263,
+   "columns": 560,
+   "escaped": 560,
+   "holdout": 201,
+   "outside": 490,
+   "probe": 37,
+   "uniform_expected": 27.766526831273943
+  },
+  "one": {
+   "calibration": 34,
+   "columns": 954,
+   "escaped": 954,
+   "holdout": 36,
+   "outside": 786,
+   "probe": 14,
+   "uniform_expected": 6.028436018957479
+  },
+  "two_eight": {
+   "calibration": 473,
+   "columns": 295,
+   "escaped": 295,
+   "holdout": 256,
+   "outside": 209,
+   "probe": 46,
+   "uniform_expected": 28.61544761338729
+  },
+  "wide": {
+   "calibration": 841,
+   "columns": 20,
+   "escaped": 20,
+   "holdout": 163,
+   "outside": 20,
+   "probe": 0,
+   "uniform_expected": 5.332415690071439
+  }
+ },
+ "pinch1": {
+  "eight": {
+   "calibration": 336,
+   "columns": 457,
+   "escaped": 457,
+   "holdout": 231,
+   "outside": 383,
+   "probe": 30,
+   "uniform_expected": 22.347886680038975
+  },
+  "one": {
+   "calibration": 64,
+   "columns": 750,
+   "escaped": 924,
+   "holdout": 36,
+   "outside": 768,
+   "probe": 10,
+   "uniform_expected": 5.757009345794259
+  },
+  "two_eight": {
+   "calibration": 518,
+   "columns": 234,
+   "escaped": 234,
+   "holdout": 272,
+   "outside": 175,
+   "probe": 22,
+   "uniform_expected": 22.39314976749015
+  },
+  "wide": {
+   "calibration": 904,
+   "columns": 29,
+   "escaped": 29,
+   "holdout": 91,
+   "outside": 29,
+   "probe": 0,
+   "uniform_expected": 7.637291356588671
+  }
+ },
+ "pinch2": {
+  "eight": {
+   "calibration": 347,
+   "columns": 424,
+   "escaped": 424,
+   "holdout": 253,
+   "outside": 374,
+   "probe": 22,
+   "uniform_expected": 24.341465251826413
+  },
+  "one": {
+   "calibration": 55,
+   "columns": 916,
+   "escaped": 916,
+   "holdout": 53,
+   "outside": 807,
+   "probe": 6,
+   "uniform_expected": 6.722935779816371
+  },
+  "two_eight": {
+   "calibration": 528,
+   "columns": 214,
+   "escaped": 214,
+   "holdout": 282,
+   "outside": 163,
+   "probe": 26,
+   "uniform_expected": 23.9494772657642
+  },
+  "wide": {
+   "calibration": 928,
+   "columns": 6,
+   "escaped": 6,
+   "holdout": 90,
+   "outside": 6,
+   "probe": 0,
+   "uniform_expected": 1.8201116497937053
+  }
+ },
+ "ring288": {
+  "eight": {
+   "calibration": 352,
+   "columns": 399,
+   "escaped": 400,
+   "holdout": 272,
+   "outside": 356,
+   "probe": 10,
+   "uniform_expected": 24.33866325790363
+  },
+  "one": {
+   "calibration": 45,
+   "columns": 745,
+   "escaped": 920,
+   "holdout": 59,
+   "outside": 792,
+   "probe": 6,
+   "uniform_expected": 7.166504381694182
+  },
+  "two_eight": {
+   "calibration": 593,
+   "columns": 168,
+   "escaped": 168,
+   "holdout": 263,
+   "outside": 129,
+   "probe": 15,
+   "uniform_expected": 19.89604181113256
+  },
+  "wide": {
+   "calibration": 964,
+   "columns": 6,
+   "escaped": 6,
+   "holdout": 54,
+   "outside": 6,
+   "probe": 0,
+   "uniform_expected": 1.9143064746620575
+  }
+ },
+ "ring416": {
+  "eight": {
+   "calibration": 271,
+   "columns": 532,
+   "escaped": 553,
+   "holdout": 200,
+   "outside": 465,
+   "probe": 37,
+   "uniform_expected": 22.662247505275317
+  },
+  "one": {
+   "calibration": 36,
+   "columns": 737,
+   "escaped": 948,
+   "holdout": 40,
+   "outside": 834,
+   "probe": 2,
+   "uniform_expected": 4.934287573194439
+  },
+  "two_eight": {
+   "calibration": 454,
+   "columns": 296,
+   "escaped": 297,
+   "holdout": 273,
+   "outside": 203,
+   "probe": 39,
+   "uniform_expected": 23.903758907650385
+  },
+  "wide": {
+   "calibration": 834,
+   "holdout": 190
+  }
+ },
+ "ring576": {
+  "eight": {
+   "calibration": 213,
+   "columns": 653,
+   "escaped": 653,
+   "holdout": 158,
+   "outside": 620,
+   "probe": 9,
+   "uniform_expected": 18.97348866111698
+  },
+  "one": {
+   "calibration": 32,
+   "columns": 965,
+   "escaped": 965,
+   "holdout": 27,
+   "outside": 913,
+   "probe": 3,
+   "uniform_expected": 3.544536271809057
+  },
+  "two_eight": {
+   "calibration": 389,
+   "columns": 420,
+   "escaped": 420,
+   "holdout": 215,
+   "outside": 377,
+   "probe": 22,
+   "uniform_expected": 24.063799271054208
+  },
+  "wide": {
+   "calibration": 778,
+   "columns": 25,
+   "escaped": 25,
+   "holdout": 221,
+   "outside": 25,
+   "probe": 0,
+   "uniform_expected": 4.08837795014395
+  }
+ },
+ "sister0": {
+  "eight": {
+   "calibration": 335,
+   "columns": 445,
+   "escaped": 445,
+   "holdout": 244,
+   "outside": 372,
+   "probe": 43,
+   "uniform_expected": 26.64623078084109
+  },
+  "one": {
+   "calibration": 57,
+   "columns": 920,
+   "escaped": 920,
+   "holdout": 47,
+   "outside": 808,
+   "probe": 5,
+   "uniform_expected": 7.049808429118818
+  },
+  "two_eight": {
+   "calibration": 570,
+   "columns": 194,
+   "escaped": 194,
+   "holdout": 260,
+   "outside": 129,
+   "probe": 33,
+   "uniform_expected": 22.619861184372127
+  },
+  "wide": {
+   "calibration": 949,
+   "columns": 10,
+   "escaped": 10,
+   "holdout": 65,
+   "outside": 10,
+   "probe": 0,
+   "uniform_expected": 3.146591599470323
+  }
+ },
+ "sister1": {
+  "eight": {
+   "calibration": 325,
+   "columns": 350,
+   "escaped": 448,
+   "holdout": 251,
+   "outside": 398,
+   "probe": 12,
+   "uniform_expected": 26.046286140464723
+  },
+  "one": {
+   "calibration": 56,
+   "columns": 718,
+   "escaped": 921,
+   "holdout": 47,
+   "outside": 822,
+   "probe": 7,
+   "uniform_expected": 6.847583643122554
+  },
+  "two_eight": {
+   "calibration": 548,
+   "columns": 198,
+   "escaped": 198,
+   "holdout": 278,
+   "outside": 154,
+   "probe": 23,
+   "uniform_expected": 22.433135691072323
+  },
+  "wide": {
+   "calibration": 939,
+   "columns": 1,
+   "escaped": 1,
+   "holdout": 84,
+   "outside": 1,
+   "probe": 0,
+   "uniform_expected": 0.30670744793111204
+  }
+ },
+ "sister2": {
+  "eight": {
+   "calibration": 272,
+   "columns": 378,
+   "escaped": 559,
+   "holdout": 193,
+   "outside": 520,
+   "probe": 16,
+   "uniform_expected": 25.431838219624897
+  },
+  "one": {
+   "calibration": 51,
+   "columns": 663,
+   "escaped": 931,
+   "holdout": 42,
+   "outside": 835,
+   "probe": 2,
+   "uniform_expected": 5.38929088277867
+  },
+  "two_eight": {
+   "calibration": 469,
+   "columns": 268,
+   "escaped": 304,
+   "holdout": 251,
+   "outside": 256,
+   "probe": 14,
+   "uniform_expected": 27.085841326142486
+  },
+  "wide": {
+   "calibration": 827,
+   "columns": 4,
+   "escaped": 16,
+   "holdout": 181,
+   "outside": 16,
+   "probe": 0,
+   "uniform_expected": 3.9500707312102463
+  }
+ },
+ "skew0": {
+  "eight": {
+   "calibration": 337,
+   "columns": 450,
+   "escaped": 450,
+   "holdout": 237,
+   "outside": 372,
+   "probe": 40,
+   "uniform_expected": 23.1926363264508
+  },
+  "one": {
+   "calibration": 45,
+   "columns": 924,
+   "escaped": 924,
+   "holdout": 55,
+   "outside": 772,
+   "probe": 8,
+   "uniform_expected": 6.0739523418242785
+  },
+  "two_eight": {
+   "calibration": 543,
+   "columns": 215,
+   "escaped": 215,
+   "holdout": 266,
+   "outside": 136,
+   "probe": 37,
+   "uniform_expected": 21.658882411918604
+  },
+  "wide": {
+   "calibration": 889,
+   "holdout": 135
+  }
+ },
+ "skew1": {
+  "eight": {
+   "calibration": 285,
+   "columns": 509,
+   "escaped": 509,
+   "holdout": 230,
+   "outside": 411,
+   "probe": 52,
+   "uniform_expected": 28.430864607394657
+  },
+  "one": {
+   "calibration": 54,
+   "columns": 861,
+   "escaped": 918,
+   "holdout": 52,
+   "outside": 725,
+   "probe": 9,
+   "uniform_expected": 6.55129348795723
+  },
+  "two_eight": {
+   "calibration": 541,
+   "columns": 233,
+   "escaped": 233,
+   "holdout": 250,
+   "outside": 141,
+   "probe": 45,
+   "uniform_expected": 25.388472019123654
+  },
+  "wide": {
+   "calibration": 864,
+   "columns": 22,
+   "escaped": 22,
+   "holdout": 138,
+   "outside": 22,
+   "probe": 0,
+   "uniform_expected": 6.515825128900632
+  }
+ },
+ "skew2": {
+  "eight": {
+   "calibration": 348,
+   "columns": 480,
+   "escaped": 480,
+   "holdout": 196,
+   "outside": 412,
+   "probe": 29,
+   "uniform_expected": 25.37206076263815
+  },
+  "one": {
+   "calibration": 56,
+   "columns": 913,
+   "escaped": 913,
+   "holdout": 55,
+   "outside": 725,
+   "probe": 11,
+   "uniform_expected": 6.1585160202359965
+  },
+  "two_eight": {
+   "calibration": 596,
+   "columns": 205,
+   "escaped": 205,
+   "holdout": 223,
+   "outside": 145,
+   "probe": 27,
+   "uniform_expected": 21.16744187877939
+  },
+  "wide": {
+   "calibration": 973,
+   "holdout": 51
+  }
+ },
+ "test18": {
+  "eight": {
+   "calibration": 310,
+   "columns": 472,
+   "escaped": 535,
+   "holdout": 179,
+   "outside": 459,
+   "probe": 31,
+   "uniform_expected": 24.906412545224732
+  },
+  "one": {
+   "calibration": 44,
+   "columns": 801,
+   "escaped": 955,
+   "holdout": 25,
+   "outside": 833,
+   "probe": 7,
+   "uniform_expected": 5.6592592592590885
+  },
+  "two_eight": {
+   "calibration": 478,
+   "columns": 312,
+   "escaped": 315,
+   "holdout": 231,
+   "outside": 227,
+   "probe": 25,
+   "uniform_expected": 28.728178607102393
+  },
+  "wide": {
+   "calibration": 881,
+   "columns": 16,
+   "escaped": 16,
+   "holdout": 127,
+   "outside": 16,
+   "probe": 0,
+   "uniform_expected": 4.032474166770483
+  }
+ },
+ "test19": {
+  "eight": {
+   "calibration": 305,
+   "columns": 493,
+   "escaped": 493,
+   "holdout": 226,
+   "outside": 396,
+   "probe": 48,
+   "uniform_expected": 25.085669902988037
+  },
+  "one": {
+   "calibration": 55,
+   "columns": 920,
+   "escaped": 925,
+   "holdout": 44,
+   "outside": 730,
+   "probe": 11,
+   "uniform_expected": 6.00162206001623
+  },
+  "two_eight": {
+   "calibration": 559,
+   "columns": 222,
+   "escaped": 222,
+   "holdout": 243,
+   "outside": 130,
+   "probe": 47,
+   "uniform_expected": 22.086190490611592
+  },
+  "wide": {
+   "calibration": 883,
+   "columns": 8,
+   "escaped": 8,
+   "holdout": 133,
+   "probe": 8,
+   "uniform_expected": 2.182571824970157
+  }
+ },
+ "test20": {
+  "eight": {
+   "calibration": 349,
+   "columns": 467,
+   "escaped": 467,
+   "holdout": 208,
+   "outside": 397,
+   "probe": 38,
+   "uniform_expected": 27.963572527309633
+  },
+  "one": {
+   "calibration": 50,
+   "columns": 924,
+   "escaped": 924,
+   "holdout": 50,
+   "outside": 818,
+   "probe": 5,
+   "uniform_expected": 7.080459770114987
+  },
+  "two_eight": {
+   "calibration": 571,
+   "columns": 223,
+   "escaped": 223,
+   "holdout": 230,
+   "outside": 166,
+   "probe": 25,
+   "uniform_expected": 26.001180639767988
+  },
+  "wide": {
+   "calibration": 945,
+   "holdout": 79
+  }
+ },
+ "test21": {
+  "eight": {
+   "calibration": 297,
+   "columns": 493,
+   "escaped": 493,
+   "holdout": 234,
+   "outside": 428,
+   "probe": 21,
+   "uniform_expected": 23.58581287193118
+  },
+  "one": {
+   "calibration": 46,
+   "columns": 847,
+   "escaped": 925,
+   "holdout": 53,
+   "outside": 766,
+   "probe": 10,
+   "uniform_expected": 5.635948210205461
+  },
+  "two_eight": {
+   "calibration": 505,
+   "columns": 233,
+   "escaped": 233,
+   "holdout": 286,
+   "outside": 177,
+   "probe": 9,
+   "uniform_expected": 21.82464595664668
+  },
+  "wide": {
+   "calibration": 885,
+   "columns": 12,
+   "escaped": 12,
+   "holdout": 127,
+   "outside": 12,
+   "probe": 0,
+   "uniform_expected": 3.099080970310064
+  }
+ },
+ "test22": {
+  "eight": {
+   "calibration": 327,
+   "columns": 512,
+   "escaped": 512,
+   "holdout": 185,
+   "outside": 332,
+   "probe": 88,
+   "uniform_expected": 28.449496446468792
+  },
+  "one": {
+   "calibration": 56,
+   "columns": 928,
+   "escaped": 928,
+   "holdout": 40,
+   "outside": 595,
+   "probe": 16,
+   "uniform_expected": 6.5874001774624045
+  },
+  "two_eight": {
+   "calibration": 548,
+   "columns": 231,
+   "escaped": 231,
+   "holdout": 245,
+   "outside": 70,
+   "probe": 72,
+   "uniform_expected": 25.042773538922376
+  },
+  "wide": {
+   "calibration": 929,
+   "columns": 8,
+   "escaped": 8,
+   "holdout": 87,
+   "probe": 8,
+   "uniform_expected": 2.358585227940988
+  }
+ },
+ "test23": {
+  "eight": {
+   "calibration": 336,
+   "columns": 429,
+   "escaped": 445,
+   "holdout": 243,
+   "outside": 402,
+   "probe": 10,
+   "uniform_expected": 21.77770786172801
+  },
+  "one": {
+   "calibration": 35,
+   "columns": 903,
+   "escaped": 936,
+   "holdout": 53,
+   "outside": 788,
+   "probe": 7,
+   "uniform_expected": 5.83632112236927
+  },
+  "two_eight": {
+   "calibration": 548,
+   "columns": 188,
+   "escaped": 188,
+   "holdout": 288,
+   "outside": 155,
+   "probe": 9,
+   "uniform_expected": 18.004527264929074
+  },
+  "wide": {
+   "calibration": 977,
+   "holdout": 47
+  }
+ },
+ "test24": {
+  "eight": {
+   "calibration": 287,
+   "columns": 552,
+   "escaped": 552,
+   "holdout": 185,
+   "outside": 479,
+   "probe": 43,
+   "uniform_expected": 25.02444230200699
+  },
+  "one": {
+   "calibration": 37,
+   "columns": 952,
+   "escaped": 952,
+   "holdout": 35,
+   "outside": 817,
+   "probe": 4,
+   "uniform_expected": 5.490987743330816
+  },
+  "two_eight": {
+   "calibration": 497,
+   "columns": 280,
+   "escaped": 280,
+   "holdout": 247,
+   "outside": 199,
+   "probe": 52,
+   "uniform_expected": 24.8807136249059
+  },
+  "wide": {
+   "calibration": 870,
+   "columns": 26,
+   "escaped": 26,
+   "holdout": 128,
+   "outside": 26,
+   "probe": 0,
+   "uniform_expected": 6.398431240732609
+  }
+ },
+ "test25": {
+  "eight": {
+   "calibration": 308,
+   "columns": 539,
+   "escaped": 539,
+   "holdout": 177,
+   "outside": 391,
+   "probe": 48,
+   "uniform_expected": 25.110891195303896
+  },
+  "one": {
+   "calibration": 54,
+   "columns": 936,
+   "escaped": 936,
+   "holdout": 34,
+   "outside": 731,
+   "probe": 9,
+   "uniform_expected": 5.550778354336469
+  },
+  "two_eight": {
+   "calibration": 577,
+   "columns": 232,
+   "escaped": 232,
+   "holdout": 215,
+   "outside": 118,
+   "probe": 39,
+   "uniform_expected": 21.17360655720188
+  },
+  "wide": {
+   "calibration": 981,
+   "holdout": 43
+  }
+ }
+}
