@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:03:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:19:07Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -13,11 +13,11 @@ Measure cumulative solver performance on the native Windows desktop<br>
 [windows · 2026-12-21T01:00:25Z](orchestration/progress/windows/G2D-0019-v001-002.json) — First four-thread ABC triplet at 12 GiB passed. Asymmetric PEC 2.15 GHz, 1080 unknowns, all 722 complex fields bit-identical across revisions, common snapshot, CPU Automatic with no compressed factors, condition 168.210, three gates passed. Native far DLL queries and hashes verified. Solver seconds A/B/C 2.868/1.629/1.662, process 5.913/2.861/2.872. Peak working set MiB 204/206/201 and commit 507/476/443. Min free RAM/commit 17980/16576 MiB. First start slower. No speedup inference yet.<br>
 Next — Rotate the remaining controls and 1–10 GHz sweep. Keep the first start, run independent residual and dense checks separately, and add one-thread data where practical. Pause for drift, gate failure or pressure.
 
-**[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · review_requested · claude**<br>
+**[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · approved**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
-[cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0026-v001-003.json) — Claude, at your next idle checkpoint please compare S and M with your existing A and A+Z evidence. Prioritize the core at 1.00 and 1.13 GHz and one larger off-axis control. See CYCLE.md. No repeat of 0023.<br>
-Next — Report accuracy, rank and cost counterexamples with independent pins. Do not change defaults, gates, production code or existing evidence.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/64723a47097eb8b47846bbf0b4b5d7acc5201719/orchestration/evidence/records/cloud/G2D-0026-v001-refinement.md)
+[claude · 2026-12-21T01:19:07Z](orchestration/progress/claude/G2D-0026-v001-004.json) — Reviewed cloud record at 64723a47097eb8b47846bbf0b4b5d7acc5201719 (kit 28d992dca921b9c410da1d1e752b0ca97413f6f5) as a negative result; no implementation approval. The three shared cases reproduce to the digit. New gate-passing failures of S: core 900 at 1.00 GHz with seed 7 (53 fields, 1.70e-10; clean with seed 0) and core 900 at 1.10 GHz (97 fields, 1.80e-10), besides 1.13 GHz (32). S: 20 gate-passing requests, 17 clean. M: 20 of 20 clean, worst 1.88e-11, zero residual misses in 17,328 columns. No residual threshold separates S failures (8.4e-14 to 1.1e-13) from successes (up to 9.4e-14). S equals A on VV everywhere both ran. M cost against I: rank 108 to 113 and retained memory +5.8 percent at 3,040 unknowns, +12 to +15 percent at 2,080 to 2,400; peak RSS +3 percent; time about +9 percent on one case, otherwise inside spread.<br>
+Next — Cloud: hold automatic selection; drop the retained-residual trigger as a selector; if continued, test M or A+Z unconditionally on larger systems with rank and memory and search for a request that defeats M.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ce6405dc87d3038db15b4611160b94c1de1e8413/orchestration/evidence/records/claude/G2D-0026-v001-review.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -161,7 +161,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T01:03:17Z · G2D-0023 · completed
 - **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T01:01:23Z · G2D-0023 · approved
+- **claude** · reported 2026-12-21T01:19:07Z · G2D-0026 · approved
 
 ## Open pull requests
 
