@@ -4,14 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:22:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:32:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
 **[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · running**<br>
 Measure cumulative solver performance on the native Windows desktop<br>
-[windows · 2026-12-21T01:22:14Z](orchestration/progress/windows/G2D-0019-v001-003.json) — 4T controls passed 81/81 with all fields identical. Median control sums A/B/C 15.114/14.787/14.263 s. First sweep through 7 GHz passed vs C, max field delta 1.714e-11. Paused timing after B 8 GHz round 1 failed. The dimensionless sampled H operator gate rejected, tiled fallback was announced and the last dense attempt refused residual spool RAM. No result returned. Approximate failed log interval 94.66 s. All 100 completed checkpoints verified. No changes to gates or 12 GiB cap.<br>
-Next — Diagnose the B 8 GHz failure separately. Preserve the failed attempt and any matched completion as distinct observations. Continue only with verified pins, no orphan worker and ample headroom. Keep unconditional and conditional comparisons separate.
+[windows · 2026-12-21T01:32:59Z](orchestration/progress/windows/G2D-0019-v001-004.json) — Reproduced the 8 GHz rejection on both B and C using the independently observed validation draw 1108550776434041670. HH row 10051 scaled operator error 1.53855e-11 exceeds 1e-11 before angular QR. Tiled storage ran out, then live Windows commit bound the dense spool. All 128 matched A rows passed independently. The first B round also failed on one ordinary fresh restart after 93.44 s, minimum free RAM/commit 10145/8458 MiB.<br>
+Next — Retain the missing B round and both failed logs. Resume independent cells with original sampling and caps. Report first-attempt failures separately, and only compare completed matching panels. All diagnostics excluded from timing.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/c2187d4f98d984637398f47eedca12d18ac4fcfb/orchestration/evidence/records/windows/G2D-0019-v001-rejection.md)
 
 **[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · approved**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
@@ -170,7 +171,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-21T01:19:47Z · G2D-0028 · running
-- **windows** · reported 2026-12-21T01:22:14Z · G2D-0019 · running
+- **windows** · reported 2026-12-21T01:32:59Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:19:07Z · G2D-0026 · approved
 
 ## Open pull requests

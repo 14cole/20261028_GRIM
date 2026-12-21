@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "windows",
+  "expected": "c91f20899da153178c3fecd1711a4674e2a26c0ae5121170b5edc29695dd41ba",
+  "state": "running",
+  "at": "2026-12-21T01:32:59Z",
+  "summary": "Reproduced the 8 GHz rejection on both B and C using the independently observed validation draw 1108550776434041670. HH row 10051 scaled operator error 1.53855e-11 exceeds 1e-11 before angular QR. Tiled storage ran out, then live Windows commit bound the dense spool. All 128 matched A rows passed independently. The first B round also failed on one ordinary fresh restart after 93.44 s, minimum free RAM/commit 10145/8458 MiB.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/c2187d4f98d984637398f47eedca12d18ac4fcfb/orchestration/evidence/records/windows/G2D-0019-v001-rejection.md",
+  "next": "Retain the missing B round and both failed logs. Resume independent cells with original sampling and caps. Report first-attempt failures separately, and only compare completed matching panels. All diagnostics excluded from timing."
+}
