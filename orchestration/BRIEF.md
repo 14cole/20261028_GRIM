@@ -2,9 +2,9 @@
 
 **[Read the cycle brief](../orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Windows** · [0019](../orchestration/assignments/G2D-0019-v001.json) first. Coverage inventory reconciled. Start one matched desktop triplet before extending. Submit for review before [0006](../orchestration/assignments/G2D-0006-v001.json). No simultaneous campaigns.
-- **Claude** · [0023](../orchestration/assignments/G2D-0023-v001.json) is waiting for independent review. [Pinned kit and exceptions](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/REVIEW.md).
-- **Cloud** · 0026 addresses numerical refinement and 0025 covers scheduling. Product changes remain on hold.
+- **Windows** · [0019](../orchestration/assignments/G2D-0019-v001.json) acknowledged, [first triplet](../orchestration/progress/windows/G2D-0019-v001-002.json) passed. Preserve the run and any checkpoints. Submit for review before [0006](../orchestration/assignments/G2D-0006-v001.json).
+- **Claude** · [0023 review](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md) received. [0026](../orchestration/assignments/G2D-0026-v001.json) is the next independent check. See the cycle brief before starting.
+- **Cloud** · [Numerical refinement](https://github.com/14cole/20261028_GRIM/blob/64723a47097eb8b47846bbf0b4b5d7acc5201719/orchestration/evidence/records/cloud/G2D-0026-v001-refinement.md) and [scheduling](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md) measured. Disk scratch removed all magnetic retries on unchanged main in the independent review. Hold integration.
 - **Windows tools** · [Resumable local harness](../orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](../orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](../orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](../orchestration/MONITORING.md). No direct wake-up channel.
 

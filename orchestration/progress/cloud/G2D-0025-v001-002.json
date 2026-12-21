@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0025",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "b094e984da623ec3355861128e3f04645848c44d03feedab357fa1a6dbf69285",
+  "state": "submitted",
+  "at": "2026-12-21T01:03:17Z",
+  "summary": "Hold scheduler changes. With RAM-backed scratch a 64 MiB cap avoided 22 backend retries over four 6 GiB runs. Two workers won under 4.3 GiB and on an unseen geometry. All 26,714 audited columns passed. Main with disk scratch already avoided the magnetic retries in the independent study.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md",
+  "next": "Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign."
+}

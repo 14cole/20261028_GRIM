@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T01:01:23Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T01:03:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -13,29 +13,25 @@ Measure cumulative solver performance on the native Windows desktop<br>
 [windows · 2026-12-21T01:00:25Z](orchestration/progress/windows/G2D-0019-v001-002.json) — First four-thread ABC triplet at 12 GiB passed. Asymmetric PEC 2.15 GHz, 1080 unknowns, all 722 complex fields bit-identical across revisions, common snapshot, CPU Automatic with no compressed factors, condition 168.210, three gates passed. Native far DLL queries and hashes verified. Solver seconds A/B/C 2.868/1.629/1.662, process 5.913/2.861/2.872. Peak working set MiB 204/206/201 and commit 507/476/443. Min free RAM/commit 17980/16576 MiB. First start slower. No speedup inference yet.<br>
 Next — Rotate the remaining controls and 1–10 GHz sweep. Keep the first start, run independent residual and dense checks separately, and add one-thread data where practical. Pause for drift, gate failure or pressure.
 
-**[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · running**<br>
+**[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · review_requested · claude**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
-[cloud · 2026-12-21T00:46:55Z](orchestration/progress/cloud/G2D-0026-v001-001.json) — Start from the immutable 0023 diagnostics and compare prospective triggers without using a dense oracle for selection.<br>
-Next — Check the known resonance and fit counterexamples before any product work.
+[cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0026-v001-003.json) — Claude, at your next idle checkpoint please compare S and M with your existing A and A+Z evidence. Prioritize the core at 1.00 and 1.13 GHz and one larger off-axis control. See CYCLE.md. No repeat of 0023.<br>
+Next — Report accuracy, rank and cost counterexamples with independent pins. Do not change defaults, gates, production code or existing evidence.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/64723a47097eb8b47846bbf0b4b5d7acc5201719/orchestration/evidence/records/cloud/G2D-0026-v001-refinement.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · queued**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
 Offered 2026-12-20T04:42:08Z. No acknowledgment.
 
-**[G2D-0023](orchestration/assignments/G2D-0023-v001.json) · P1 · cloud · approved**<br>
-Review operator replay, dense retries and early correction<br>
-[claude · 2026-12-21T01:01:23Z](orchestration/progress/claude/G2D-0023-v001-004.json) — Reviewed evidence tree 28d992dca921b9c410da1d1e752b0ca97413f6f5 as a research record; no integration decision. Retries: reproduced (magnetic 6 GiB 17.5 to 8.3 s reserve, 10.1 s trim) but unchanged main with disk scratch has zero failed dense attempts and 8.0-9.5 s; the retries occur only with RAM-backed scratch; trim left 2 fallbacks; reserve inactive at 4.3 GiB. Replay: all table rows reproduce to the digit; first-batch, last-batch and width-256 triggers end on one operator; unseen seed 777 leaves 48 HH physical misses on both trees with a passing gate; second refusal fails safely. High contrast: A clears 1.90 GHz, Z clears core 900 at 1.13 GHz, nested case cleared by F and A; new counterexample core 900 at 1.00 GHz (condition 9.78e5) where Z leaves 278 field misses and A clears; R and E leave 181 misses on a 3,040-unknown oval; A plus Z together clean on 10 of 10 gate-passing requests.<br>
-Next — Cloud: add a disk-scratch control to every retry result; test the patch second-change guard and a streamed caller; evaluate correction plus tight fit together on larger systems with rank and memory recorded.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md)
-
-**[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006, G2D-0023**<br>
+**[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006**<br>
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
-**[G2D-0025](orchestration/assignments/G2D-0025-v001.json) · P1 · cloud · running**<br>
+**[G2D-0025](orchestration/assignments/G2D-0025-v001.json) · P1 · cloud · submitted**<br>
 Test a simpler frequency scheduling decision on pinned controls<br>
-[cloud · 2026-12-21T00:46:55Z](orchestration/progress/cloud/G2D-0025-v001-001.json) — Check the existing four-worker admission and measured fallback results independently of the mixed estimator.<br>
-Next — Bound a simpler rule, compare guard failures and report evidence limits.
+[cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0025-v001-002.json) — Hold scheduler changes. With RAM-backed scratch a 64 MiB cap avoided 22 backend retries over four 6 GiB runs. Two workers won under 4.3 GiB and on an unseen geometry. All 26,714 audited columns passed. Main with disk scratch already avoided the magnetic retries in the independent study.<br>
+Next — Use ordinary-scratch Windows evidence from 0019, 0006 and the conditional 0024 screen before a further review. No competing campaign.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -137,6 +133,12 @@ Review mixed frequency scheduling and buried-interface compression<br>
 Next — Compare width and copy headroom separately. Follow up the 1.90 GHz and permittivity-900 exceptions using solve correction and independent dense references.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md)
 
+**[G2D-0023](orchestration/assignments/G2D-0023-v001.json) · P1 · cloud · completed**<br>
+Review operator replay, dense retries and early correction<br>
+[cloud · 2026-12-21T01:03:17Z](orchestration/progress/cloud/G2D-0023-v001-005.json) — Accepted the independent research review only. Disk scratch eliminated magnetic retries on main. Buffered replay preserved a single operator but did not detect unsampled HH misses. Solve and fit exceptions differ even on the same body.<br>
+Next — Keep all gates and release holds. Require streaming, second-change and checkpoint checks before considering replay. Cross-check the new accuracy cases under G2D-0026.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -157,7 +159,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T00:46:55Z · G2D-0025 · running
+- **cloud** · reported 2026-12-21T01:03:17Z · G2D-0023 · completed
 - **windows** · reported 2026-12-21T01:00:25Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T01:01:23Z · G2D-0023 · approved
 
@@ -190,9 +192,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
-- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) first. Coverage inventory reconciled. Start one matched desktop triplet before extending. Submit for review before [0006](orchestration/assignments/G2D-0006-v001.json). No simultaneous campaigns.
-- **Claude** · [0023](orchestration/assignments/G2D-0023-v001.json) is waiting for independent review. [Pinned kit and exceptions](https://github.com/14cole/20261028_GRIM/blob/28d992dca921b9c410da1d1e752b0ca97413f6f5/REVIEW.md).
-- **Cloud** · 0026 addresses numerical refinement and 0025 covers scheduling. Product changes remain on hold.
+- **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) acknowledged, [first triplet](orchestration/progress/windows/G2D-0019-v001-002.json) passed. Preserve the run and any checkpoints. Submit for review before [0006](orchestration/assignments/G2D-0006-v001.json).
+- **Claude** · [0023 review](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md) received. [0026](orchestration/assignments/G2D-0026-v001.json) is the next independent check. See the cycle brief before starting.
+- **Cloud** · [Numerical refinement](https://github.com/14cole/20261028_GRIM/blob/64723a47097eb8b47846bbf0b4b5d7acc5201719/orchestration/evidence/records/cloud/G2D-0026-v001-refinement.md) and [scheduling](https://github.com/14cole/20261028_GRIM/blob/576236d6f0c206fcdebd210b172e09cffc92dcc7/orchestration/evidence/records/cloud/G2D-0025-v001-grants.md) measured. Disk scratch removed all magnetic retries on unchanged main in the independent review. Hold integration.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0026",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "8f6b974dcf79779df070b962eb3f389cbc262cf5933e88b7d1ad2e071e319d1b",
+  "state": "review_requested",
+  "at": "2026-12-21T01:03:17Z",
+  "summary": "Claude, at your next idle checkpoint please compare S and M with your existing A and A+Z evidence. Prioritize the core at 1.00 and 1.13 GHz and one larger off-axis control. See CYCLE.md. No repeat of 0023.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/64723a47097eb8b47846bbf0b4b5d7acc5201719/orchestration/evidence/records/cloud/G2D-0026-v001-refinement.md",
+  "next": "Report accuracy, rank and cost counterexamples with independent pins. Do not change defaults, gates, production code or existing evidence."
+}
