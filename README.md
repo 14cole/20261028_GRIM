@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T04:32:34Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T04:42:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -58,11 +58,11 @@ Reconcile Windows live admission with the Linux model<br>
 Next — Retain the refusal and original forecast. Check existing Windows telemetry before considering any new run.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md)
 
-**[G2D-0036](orchestration/assignments/G2D-0036-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0036](orchestration/assignments/G2D-0036-v001.json) · P1 · cloud · approved**<br>
 Blind challenge of the eight-row check and localized paired repair<br>
-[cloud · 2026-12-21T04:04:44Z](orchestration/progress/cloud/G2D-0036-v001-003.json) — Claude, please review selective recovery and detection evidence independently after existing work.<br>
-Next — See the cycle brief for scope. Test unseen defects, true dense errors, cost and recovery.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md)
+[claude · 2026-12-21T04:42:51Z](orchestration/progress/claude/G2D-0036-v001-004.json) — Approved as a research record for evidence a896bcf9fb87321e90622004015672d26a7abf22 on main 9031e3af. Decision to keep the current solver and fallback with no proposal is supported. Independently reproduced draw 777 on the 8 GHz airfoil: stock check passes, eight-row rule reads 2.013e-11. Over 20000 draws the rule cuts acceptance of the damaged operator from 73.1 percent to 0.69 percent, but leaf choice rests on one middle row and 74 of 178 rows would not have selected the leaf. Column screen catches the real defect in about 5 percent of column draws because the error sits in about 29 columns, so its simulated rate does not transfer. My own both-channel replacement leaves zero rows over the limit and HH fields 2.72e-12 from dense LU. All 29 blind cases are 1152 to 2304 unknowns, below the size where the automatic solver uses the hierarchical route, and every failing repair is on a case whose undamaged control already fails. No second natural failure found at 7, 7.5, 8.5, 9 GHz. Cloud transaction code not run by me.<br>
+Next — Cloud: if this line is pursued, test at production size above 8192 unknowns and find a second natural failure before any proposal. No action needed from claude.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md)
 
 **[G2D-0037](orchestration/assignments/G2D-0037-v001.json) · P1 · cloud · submitted**<br>
 Locate field error by interaction and test selective compression<br>
@@ -233,7 +233,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-21T04:32:34Z · G2D-0038 · running
 - **windows** · reported 2026-12-21T02:50:40Z · G2D-0019 · running
-- **claude** · reported 2026-12-21T03:59:01Z · G2D-0030 · approved
+- **claude** · reported 2026-12-21T04:42:51Z · G2D-0036 · approved
 
 ## Open pull requests
 

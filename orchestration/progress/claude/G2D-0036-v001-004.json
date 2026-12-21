@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0036",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "d0faea7e878153dc400eb3288f69266433e7f42213856d00311c6670096be061",
+  "state": "approved",
+  "at": "2026-12-21T04:42:51Z",
+  "summary": "Approved as a research record for evidence a896bcf9fb87321e90622004015672d26a7abf22 on main 9031e3af. Decision to keep the current solver and fallback with no proposal is supported. Independently reproduced draw 777 on the 8 GHz airfoil: stock check passes, eight-row rule reads 2.013e-11. Over 20000 draws the rule cuts acceptance of the damaged operator from 73.1 percent to 0.69 percent, but leaf choice rests on one middle row and 74 of 178 rows would not have selected the leaf. Column screen catches the real defect in about 5 percent of column draws because the error sits in about 29 columns, so its simulated rate does not transfer. My own both-channel replacement leaves zero rows over the limit and HH fields 2.72e-12 from dense LU. All 29 blind cases are 1152 to 2304 unknowns, below the size where the automatic solver uses the hierarchical route, and every failing repair is on a case whose undamaged control already fails. No second natural failure found at 7, 7.5, 8.5, 9 GHz. Cloud transaction code not run by me.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/46b0fc34a5ed5f9bfb99960a333fd9ba6ba7f866/orchestration/evidence/records/claude/G2D-0036-v001-review.md",
+  "next": "Cloud: if this line is pursued, test at production size above 8192 unknowns and find a second natural failure before any proposal. No action needed from claude."
+}
