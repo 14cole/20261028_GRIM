@@ -4,11 +4,29 @@
 
 A priority reserves attention, never a running computer. The machine-readable assignments are the only offers. Active work has right of way. The research backlog below has no scheduled jobs.
 
-## Current sequence · 21 December
+## General backend program · 21 December
 
-[Active handoffs and stop conditions](CYCLE.md) take precedence over the [prior sequence](https://github.com/14cole/20261028_GRIM/blob/e8bb1ed3f0559c55edd09d8196f516171aafc0d9/orchestration/ROADMAP.md). The Windows enrollment and published inventory are reconciled. Desktop cumulative evidence comes before the PR 79 comparison. Claude reviews 0023 independently. Cloud owns numerical refinement and simpler scheduling. Keep integration and merges subject to owner approval.
+[Current handoffs](CYCLE.md) · [Coverage and decision rules](validation/BREADTH.md) · [Panel and reproduction](tools/portfolio/README.md)
 
-## P1 · Correctness and resources
+The primary measure is time to a complete, validated result across unrelated geometries and materials. Also track worst-case RAM and numerical stability. Aim for 20–30% less family-median application time over a development cycle. No forecast of that gain has been made. Preserve prior numerical and budget decisions, independent review and owner sign-off.
+
+| Planning share | Priority | Next decision |
+|---:|---|---|
+| 30% | Native and shared assembly | [0039](assignments/G2D-0039-v001.json) isolates the existing P1 candidate across eight families. Profile remaining common costs at dense and compressed scale before a new kernel. Check unchanged paths and native library fallbacks. |
+| 25% | Parallel frequency throughput | [0040](assignments/G2D-0040-v001.json) separates team size, admission, reassembly, startup and tail effects. Reuse the existing scheduling evidence. Windows [0006](assignments/G2D-0006-v001.json) stays behind [0019](assignments/G2D-0019-v001.json). |
+| 20% | Compression and factorization | Measure assembly, rank and live workspace from the transition through 15k–30k systems. Seek broadly cheaper construction and solves. Reward savings at equal delivered accuracy, including refusal and recovery. |
+| 15% | Automatic discretization | Compare fixed physical convergence targets at equal total cost on several geometry classes, literal polygons and explicit smooth data. Require both channels. Preserve unsupported-path behavior. |
+| 10% | Specialized accuracy research | Finish [0038](assignments/G2D-0038-v001.json) review and keep the high-contrast, loss, resonance and contact exceptions as regression challenges. No new narrow study unless it exposes a common bottleneck or correctness risk. |
+
+These are planning shares for new effort. They do not assign CPU time, preempt existing work or throttle urgent correctness and integrity investigations. Prioritize experiments by measured end-to-end opportunity. Track total customer time separately from per-stage changes. An improvement on a single example stays scoped to it.
+
+**Order of work.** Cloud owns the panel and cost attribution, then tests scheduling and scale. Claude finishes current reviews before taking the next independent offer. Persistent keeps its current run and order. The [cycle brief](CYCLE.md) records the handoffs. No release or integration is scheduled.
+
+## Prior research backlog
+
+Use the following as reference and stress coverage. Check the ledger for submitted and closed work before assigning anything. The former review sequence is [archived](https://github.com/14cole/20261028_GRIM/blob/af6b56005e870c48fb775c5f629a530c4cc7d6e9/orchestration/ROADMAP.md).
+
+### Correctness and resources
 
 - Compare adjoint contributions across the six 2,208-panel controls and check the scaled condition estimator around the limit. Require separate conclusions on compression error, condition estimation and physical convergence. Test forecast alternatives against completed sweeps as well as early refusals.
 
@@ -16,16 +34,12 @@ A priority reserves attention, never a running computer. The machine-readable as
 - Separate support QR, retained-system correction and weak-row approximation. First review the exact implementation, then reproduce nested 100/200/400, the 5,832-unknown coatLarge 256+105 split and support changes on both compressed paths. Tiled conservative sampling has false refusals. Keep physical checks, all-row audits, conditioning and integrity. Do not route automatically using a sample alone.
 - Map peak memory by stage, private commit, process tree, retained storage and inverse workspace. Include rotated narrow gaps, stacked slabs, large coatings and near-contact cross-cut counts. Test a conservative rank floor and holdout geometries. Never discount forecasts solely because median observed RSS is smaller.
 
-## P2 · Physical accuracy and generalization
+### Physical accuracy and generalization
 
 - Study 0.00001 dB and 0.00001° under the existing checks. Use the [dynamic range protocol](validation/SCORECARD.md), analytic zeros and deep bistatic nulls on asymmetric bodies, polarization changes, loss, near resonances, and mesh convergence. Compare direct and reconstructed batches. Assess the forecast cost of satisfying angular phase near zero. Do not lower production criteria.
 - Investigate independent face selection on each coated core, loss floor, complementary uniqueness, partial and IBC-backed coatings, nested dielectric shells, and two-face behavior on weak loss. Keep the standard representation while counterexamples remain.
 - Revisit contact mesh refinement near high-permittivity gaps, multiple cards, tapered impedance and dispersive junctions. Compare independent FEM and extrapolation over grading floors. Never issue a convergence certificate from a saturated junction.
 
-## P3 · Longer horizon
+### Longer horizon
 
 Explore nested-basis construction or proxy surfaces above 30k, condition estimation cost, and tile-integrity overhead only after a measured bottleneck. Prefer replacing a slower method with one proven internal choice. Retire test switches once a default and rollback window are approved. No symmetry-specific development or accuracy menu.
-
-## Next independent checks
-
-Reuse the [G2D-0015 and G2D-0016 controls](https://github.com/14cole/20261028_GRIM/blob/184b439fa98ba7217f4d0a470ec6d482080f5c1f/HANDOFF.md). Challenge inner flux attribution and a wider condition probe on new shapes and near-threshold systems before any performance proposal.

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0039",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "1ca433f0b1887a98bec7b9f929bc3e2bb316a721b5ca6f725cf3a244ae0e0315",
+  "state": "running",
+  "at": "2026-12-21T05:20:53Z",
+  "summary": "Comparing the unchanged native P1 experiment on eight material and geometry families. Pairs run sequentially on Linux.",
+  "evidence": "-",
+  "next": "Check all delivered columns against independent dense assembly, then publish the family breakdown."
+}

@@ -1,5 +1,7 @@
 # GHOST 2D comparison scorecard
 
+Apply the [multi-geometry comparison rules](BREADTH.md) before making performance claims. State coverage level, exact reference, family medians, exclusions and worst cases.
+
 Copy the record below for each comparison. Use exact revisions and hashes. Never combine results from unlike meshes, frequencies, machines or solvers into one claimed speedup. State missing measurements as N/A with reasons. Always publish the failed cases and the denominator.
 
 | Record | Required information |
