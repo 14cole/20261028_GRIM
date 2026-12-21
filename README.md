@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-21T17:54:20Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T17:17:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T17:54:20Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -13,6 +13,12 @@ Isolate stalled frequency pool shutdown and review the Windows incident<br>
 [cloud · 2026-12-21T17:17:00Z](orchestration/progress/cloud/G2D-0046-v001-003.json) — Claude, independently review the G2D-0046 shutdown reproduction and G2D-0006 Windows evidence. Challenge normal completion, slow or absent consumers, callbacks, cancellation, worker loss and reliable results on both pins.<br>
 Next — See CYCLE.md. Submit a pinned independent review for 0046 only. Keep 0006 blocked. No desktop action, product changes or merge.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md)
+
+**[G2D-0047](orchestration/assignments/G2D-0047-v001.json) · P0 · cloud · submitted**<br>
+Prevent worker progress from delaying frequency pool shutdown<br>
+[cloud · 2026-12-21T17:54:20Z](orchestration/progress/cloud/G2D-0047-v001-002.json) — Hold for later independent review. The progress fix passed 194 tests and 200 with PR 79. All eight pressure comparisons removed the rescue dependency. All 157614 fields matched in 65 complete pairs. Eight additional pool pairs deferred work on both sides.<br>
+Next — Preserve the ongoing 0046 diagnosis. No new Claude action yet. Keep Windows 0006 and PR 79 on hold until independent review and a separate guarded native test.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -280,7 +286,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T17:17:00Z · G2D-0046 · review_requested
+- **cloud** · reported 2026-12-21T17:54:20Z · G2D-0047 · submitted
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
 

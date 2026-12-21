@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0047",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "47f9a70f78e9fb38953ace8f30ab69d835df5566b5f346dc22d7ca18e5e72d9d",
+  "state": "running",
+  "at": "2026-12-21T17:51:54Z",
+  "summary": "Isolated candidate replaces worker progress queues with two-byte shared counters. Assess both scheduler pins, lifecycle faults, complete requests and transfer across material families.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/commit/3769283ac2234fd4497ab18578458f3d67334556",
+  "next": "Keep the independent 0046 review and Windows 0006 unchanged. Verify source and results before requesting any subsequent review."
+}
