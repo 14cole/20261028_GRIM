@@ -1,0 +1,370 @@
+{
+  "best_observed": {
+    "wall": {
+      "median": 0.0,
+      "worst": 0.0,
+      "total_base": 58.837136606976856,
+      "total_test": 57.19962950699119,
+      "ratio_pct": -2.7831182726038572
+    },
+    "cold": {
+      "median": 0.0,
+      "worst": 0.0,
+      "total_base": 74.05210819201602,
+      "total_test": 72.3225523750225,
+      "ratio_pct": -2.3355929482909654
+    },
+    "rss": {
+      "median": 0.0,
+      "worst": 246.8393755100966
+    },
+    "first": {
+      "median": 0.0,
+      "worst": 90.07790634803416
+    },
+    "pss": {
+      "median": 0.0,
+      "worst": 165.187934204094
+    },
+    "private": {
+      "median": 0.0,
+      "worst": 151.3103131547978
+    },
+    "chosen": {
+      "notch": "auto",
+      "shield": "auto",
+      "ramp": "auto",
+      "prism": "auto",
+      "backed": "auto",
+      "offset": "auto",
+      "gap": "auto",
+      "bridge": "4",
+      "fin": "auto",
+      "lip": "4",
+      "strips": "auto",
+      "magnet": "auto",
+      "foil": "4",
+      "insert": "auto",
+      "islands": "auto",
+      "loose": "2"
+    },
+    "retry_count": 0
+  },
+  "lowest_median_rss": {
+    "wall": {
+      "median": 0.0,
+      "worst": 0.0,
+      "total_base": 58.837136606976856,
+      "total_test": 58.837136606976856,
+      "ratio_pct": 0.0
+    },
+    "cold": {
+      "median": 0.0,
+      "worst": 0.0,
+      "total_base": 74.05210819201602,
+      "total_test": 74.05210819201602,
+      "ratio_pct": 0.0
+    },
+    "rss": {
+      "median": 0.0,
+      "worst": 0.0
+    },
+    "first": {
+      "median": 0.0,
+      "worst": 0.0
+    },
+    "pss": {
+      "median": 0.0,
+      "worst": 0.0
+    },
+    "private": {
+      "median": 0.0,
+      "worst": 0.0
+    },
+    "chosen": {
+      "notch": "auto",
+      "shield": "auto",
+      "ramp": "auto",
+      "prism": "auto",
+      "backed": "auto",
+      "offset": "auto",
+      "gap": "auto",
+      "bridge": "auto",
+      "fin": "auto",
+      "lip": "auto",
+      "strips": "auto",
+      "magnet": "auto",
+      "foil": "auto",
+      "insert": "auto",
+      "islands": "auto",
+      "loose": "auto"
+    },
+    "retry_count": 0
+  },
+  "costs": {
+    "notch": 2.1448932296106666,
+    "shield": 3.59876988508,
+    "ramp": 0.784113703464,
+    "prism": 0.548708331968,
+    "backed": 2.4333376090373338,
+    "offset": 2.0466862895786666,
+    "gap": 2.2700708850346665,
+    "bridge": 0.86679855612,
+    "fin": 4.318943936776,
+    "lip": 4.716130700608,
+    "strips": 1.190464,
+    "magnet": 0.746562229568,
+    "foil": 4.255501555882667,
+    "insert": 3.3382036491093334,
+    "islands": 3.889614000128,
+    "loose": 1.37762598996
+  },
+  "auto_operators": {
+    "notch": 0.8355817109986674,
+    "shield": 0.7579017899915925,
+    "ramp": 0.4798259210001561,
+    "prism": 0.8484883839919348,
+    "backed": 0.8642223580100108,
+    "offset": 1.0204700919857714,
+    "gap": 1.4738714630075265,
+    "bridge": 2.3810018070216756,
+    "fin": 1.1314099510054803,
+    "lip": 0.9181157699931646,
+    "strips": 0.6047735889878822,
+    "magnet": 0.9682949220004957,
+    "foil": 4.9009214990001055,
+    "insert": 1.2434066179775982,
+    "islands": 1.5155896560027031,
+    "loose": 2.199166480015265
+  },
+  "2": {
+    "cutoff": 4.716130700608,
+    "leave_one_out": {
+      "pec": 4.716130700608,
+      "impedance": 8.0,
+      "sheet": 4.716130700608,
+      "dielectric": 4.716130700608,
+      "coating": 4.716130700608,
+      "nested": 4.716130700608,
+      "multiple": 4.716130700608,
+      "sheet_body": 4.716130700608
+    },
+    "optimistic": {
+      "wall": {
+        "median": 0.0,
+        "worst": 0.0,
+        "total_base": 58.837136606976856,
+        "total_test": 58.73211029597587,
+        "ratio_pct": -0.17850343687277892
+      },
+      "cold": {
+        "median": 0.0,
+        "worst": 0.0,
+        "total_base": 74.05210819201602,
+        "total_test": 73.85981611801253,
+        "ratio_pct": -0.25967130267902094
+      },
+      "rss": {
+        "median": 0.0,
+        "worst": 105.08318154219793
+      },
+      "first": {
+        "median": 0.0,
+        "worst": 72.98988629818501
+      },
+      "pss": {
+        "median": 0.0,
+        "worst": 68.87430628943156
+      },
+      "private": {
+        "median": 0.0,
+        "worst": 54.98396509121497
+      },
+      "chosen": {
+        "notch": "auto",
+        "shield": "auto",
+        "ramp": "auto",
+        "prism": "auto",
+        "backed": "auto",
+        "offset": "auto",
+        "gap": "auto",
+        "bridge": "auto",
+        "fin": "auto",
+        "lip": "2",
+        "strips": "auto",
+        "magnet": "auto",
+        "foil": "auto",
+        "insert": "auto",
+        "islands": "auto",
+        "loose": "auto"
+      },
+      "retry_count": 0
+    },
+    "held_out": {
+      "wall": {
+        "median": 0.0,
+        "worst": 0.0,
+        "total_base": 58.837136606976856,
+        "total_test": 58.837136606976856,
+        "ratio_pct": 0.0
+      },
+      "cold": {
+        "median": 0.0,
+        "worst": 0.0,
+        "total_base": 74.05210819201602,
+        "total_test": 74.05210819201602,
+        "ratio_pct": 0.0
+      },
+      "rss": {
+        "median": 0.0,
+        "worst": 0.0
+      },
+      "first": {
+        "median": 0.0,
+        "worst": 0.0
+      },
+      "pss": {
+        "median": 0.0,
+        "worst": 0.0
+      },
+      "private": {
+        "median": 0.0,
+        "worst": 0.0
+      },
+      "chosen": {
+        "notch": "auto",
+        "shield": "auto",
+        "ramp": "auto",
+        "prism": "auto",
+        "backed": "auto",
+        "offset": "auto",
+        "gap": "auto",
+        "bridge": "auto",
+        "fin": "auto",
+        "lip": "auto",
+        "strips": "auto",
+        "magnet": "auto",
+        "foil": "auto",
+        "insert": "auto",
+        "islands": "auto",
+        "loose": "auto"
+      },
+      "retry_count": 0
+    }
+  },
+  "4": {
+    "cutoff": 4.255501555882667,
+    "leave_one_out": {
+      "pec": 4.255501555882667,
+      "impedance": 4.255501555882667,
+      "sheet": 4.255501555882667,
+      "dielectric": 4.255501555882667,
+      "coating": 4.716130700608,
+      "nested": 4.255501555882667,
+      "multiple": 4.255501555882667,
+      "sheet_body": 4.255501555882667
+    },
+    "optimistic": {
+      "wall": {
+        "median": 0.0,
+        "worst": 2.930436616779808,
+        "total_base": 58.837136606976856,
+        "total_test": 58.314448848985194,
+        "ratio_pct": -0.8883636902372372
+      },
+      "cold": {
+        "median": 0.0,
+        "worst": 0.8577089298481111,
+        "total_base": 74.05210819201602,
+        "total_test": 73.38763406401267,
+        "ratio_pct": -0.8973061594416465
+      },
+      "rss": {
+        "median": 0.0,
+        "worst": 234.5458526971459
+      },
+      "first": {
+        "median": 0.0,
+        "worst": 93.08665021478784
+      },
+      "pss": {
+        "median": 0.0,
+        "worst": 161.3742829070394
+      },
+      "private": {
+        "median": 0.0,
+        "worst": 149.31283239429206
+      },
+      "chosen": {
+        "notch": "auto",
+        "shield": "auto",
+        "ramp": "auto",
+        "prism": "auto",
+        "backed": "auto",
+        "offset": "auto",
+        "gap": "auto",
+        "bridge": "auto",
+        "fin": "4",
+        "lip": "4",
+        "strips": "auto",
+        "magnet": "auto",
+        "foil": "4",
+        "insert": "auto",
+        "islands": "auto",
+        "loose": "auto"
+      },
+      "retry_count": 0
+    },
+    "held_out": {
+      "wall": {
+        "median": 0.0,
+        "worst": 2.930436616779808,
+        "total_base": 58.837136606976856,
+        "total_test": 58.71061313098471,
+        "ratio_pct": -0.21504016559694694
+      },
+      "cold": {
+        "median": 0.0,
+        "worst": 0.8577089298481111,
+        "total_base": 74.05210819201602,
+        "total_test": 73.79647911601205,
+        "ratio_pct": -0.3452016184888773
+      },
+      "rss": {
+        "median": 0.0,
+        "worst": 234.5458526971459
+      },
+      "first": {
+        "median": 0.0,
+        "worst": 93.08665021478784
+      },
+      "pss": {
+        "median": 0.0,
+        "worst": 161.3742829070394
+      },
+      "private": {
+        "median": 0.0,
+        "worst": 149.31283239429206
+      },
+      "chosen": {
+        "notch": "auto",
+        "shield": "auto",
+        "ramp": "auto",
+        "prism": "auto",
+        "backed": "auto",
+        "offset": "auto",
+        "gap": "auto",
+        "bridge": "auto",
+        "fin": "4",
+        "lip": "4",
+        "strips": "auto",
+        "magnet": "auto",
+        "foil": "auto",
+        "insert": "auto",
+        "islands": "auto",
+        "loose": "auto"
+      },
+      "retry_count": 0
+    }
+  }
+}
