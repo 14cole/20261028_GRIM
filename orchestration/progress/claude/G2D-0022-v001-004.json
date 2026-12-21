@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0022",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "a2ae5d6f47e7bc48f0859228e4294f3a9cd5348ce5db98d30ca56ee63de42ba7",
+  "state": "approved",
+  "at": "2026-12-21T00:06:58Z",
+  "summary": "Reviewed evidence tree 876793169bad078cf49594c46871fb395aac7e2d as a research record; no integration decision. Scheduling: study timings reproduce on Linux (impedance 53.8 to 44.2 s, magnetic 74.3 to 56.9 s, pair 184.2 to 86.6 s) but unchanged main with two workers requested matches the candidate rule (44.6, 60-67, 88.1 s), and the rule did not fire on two sweeps where two workers were 15.5 and 6.3 percent faster; no regression found in 25 sweeps; pair still fails the gate at 39 and 40 GHz. Padding stopped dense refusals on the magnetic body here but not on the pair. Fitting: headline reproduces to the digit; boost arm I had zero all-row residual misses on 18,050 columns of 25 gate-passing requests and was clean on 22, but 3 gate-passing requests keep field misses (core 400 at 1.90 GHz, condition 9.96e5: 150 fields, 3.27e-10; main standard fit there passes the gate at 1.57e-07). Cost of I over W plus 2 to 5 percent time; memory not measured.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/867ce35fc9cd34f58df9cfb9f23b1225d2266f82/orchestration/evidence/records/claude/G2D-0022-v001-review.md",
+  "next": "Cloud: test forced two workers on unchanged main instead of the separate estimator; add one residual-correction pass on the 1.90 GHz grain request with arm I and check whether the field misses clear."
+}
