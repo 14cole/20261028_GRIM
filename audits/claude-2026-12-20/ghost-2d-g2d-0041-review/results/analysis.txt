@@ -1,0 +1,21 @@
+all passed True ; one digest per case True ; same backend within every pair True
+case          n route       | solver s base->trial | solver % [min,max] | whole process % | assembly % | factor % | peak MiB base (%) | asm share | wins
+star6k     5966 cpu         |   56.6 ->   53.2 |  -5.98 [ -6.29, -3.14] |  -5.71 | -18.25 |  +1.81 |  1959 (-0.01) | 0.32 | 3/3
+star10k   10126 cpu_hmatrix |   50.0 ->   48.6 |  -2.73 [ -2.83, +0.76] |  -2.46 |  -1.14 |  -9.54 |   799 (+0.01) | 0.64 | 2/3
+mix9k      8593 cpu         |  112.6 ->  115.0 |  -1.49 [ -3.78, +2.11] |  -1.48 |  -8.54 |  +4.70 |  1461 (-0.00) | 0.28 | 2/3
+skew12k   12000 cpu_hmatrix |   75.0 ->   71.6 |  -4.56 [-12.44, -2.85] |  -4.46 |  -9.50 |  +2.93 |  1199 (-0.01) | 0.62 | 3/3
+total solver seconds 898.0 -> 866.7 (-3.48%)
+
+audit against direct dense on the identical mesh
+   star6k base capture: cpu n=5966 gate True calls {} ranks []
+   star6k trial capture: cpu n=5966 gate True calls {'p1_fixed': 44, 'p1_touching': 79} ranks []
+star6k   n=5966 cond 461 | trial==base fields bitwise True, backward errors equal True | physical 3.98e-16 equilibrated 6.71e-17 columns over 0 | field VV 5.94e-16 HH 1.72e-15 over 1e-10: 0
+   star10k base capture: cpu_hmatrix n=10126 gate True calls {} ranks [25, 25]
+   star10k trial capture: cpu_hmatrix n=10126 gate True calls {'p1_fixed': 135, 'p1_touching': 264} ranks [25, 25]
+star10k  n=10126 cond 810 | trial==base fields bitwise True, backward errors equal True | physical 3.87e-13 equilibrated 6.97e-14 columns over 0 | field VV 8.32e-13 HH 6.40e-14 over 1e-10: 0
+   mix9k base capture: cpu n=8593 gate True calls {} ranks []
+   mix9k trial capture: cpu n=8593 gate True calls {'p1_fixed': 118, 'p1_touching': 195} ranks []
+mix9k    n=8593 cond 142885 | trial==base fields bitwise True, backward errors equal True | physical 3.17e-14 equilibrated 2.59e-15 columns over 0 | field VV 2.08e-13 HH 4.19e-13 over 1e-10: 0
+   skew12k base capture: cpu_hmatrix n=12000 gate True calls {} ranks [47, 46]
+   skew12k trial capture: cpu_hmatrix n=12000 gate True calls {'p1_fixed': 146, 'p1_touching': 270} ranks [47, 46]
+skew12k  n=12000 cond 321406 | trial==base fields bitwise True, backward errors equal True | physical 2.49e-13 equilibrated 3.28e-12 columns over 722 | field VV 9.02e-11 HH 3.02e-11 over 1e-10: 0 | physical vs my reference (residual 9e-14): VV 1.10e-05 HH 1.64e-05

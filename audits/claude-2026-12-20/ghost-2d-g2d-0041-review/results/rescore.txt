@@ -1,0 +1,15 @@
+rows 72 keys ['GHz', 'arm', 'backend', 'calls', 'cap', 'case', 'cold', 'condition', 'cpu', 'degree', 'fields', 'forecasts', 'mesh', 'mesh_count', 'n', 'peak', 'policy', 'precision', 'quality', 'rep', 'retries', 'rhs', 'scene', 'seconds', 'seeds', 'warnings']
+case            n backend       solver%    cold%     asm%  factor%    peak%  wins digests
+shield15    15263 cpu_hmatrix     -6.98    -6.91    -9.34    +2.89    +0.02 3/3  1  worst -4.19  base 70.84 trial 66.60
+magnet10    10250 cpu_hmatrix     -5.10    -5.11    -6.79    -2.36    +0.02 3/3  1  worst -3.42  base 73.89 trial 70.05
+prism        3532 cpu_hmatrix     -8.60    -8.31   -13.21   -10.50    +0.11 3/3  1  worst -6.41  base 16.75 trial 15.09
+insert       3502 cpu_hmatrix     -5.01    -4.70    -8.13    +2.07    -0.05 2/3  1  worst +3.99  base 22.04 trial 20.98
+notch10     10268 cpu_hmatrix     -7.28    -7.00   -10.24    +1.17    +0.40 3/3  1  worst -4.66  base 70.77 trial 65.62
+lip          3574 cpu_hmatrix     -5.82    -5.20   -12.37    +4.23    -0.11 2/3  1  worst +0.79  base 20.76 trial 19.36
+islands      3530 cpu_hmatrix     -6.13    -5.52   -10.52    +7.24    +0.31 3/3  1  worst -5.02  base 19.56 trial 18.45
+fin9         8624 cpu             -2.31    -2.22    -6.25    +0.32    -0.01 2/3  1  worst +0.08  base 98.70 trial 94.39
+notch        3501 cpu_hmatrix     -8.00    -8.21   -12.54    +1.80    +0.11 3/3  1  worst -5.16  base 12.78 trial 11.83
+ramp         3574 cpu_hmatrix     -9.70    -9.32   -13.32    -0.20    -0.07 3/3  1  worst -8.95  base 11.32 trial 10.11
+backed       3468 cpu_hmatrix     -6.43    -6.08    -9.04    -2.86    +0.10 3/3  1  worst -6.10  base 15.90 trial 14.67
+loose        3529 cpu_hmatrix    -10.31    -9.74   -11.70    +8.03    -0.52 3/3  1  worst -7.98  base 17.69 trial 16.06
+three large compressed: median -6.98 ; eight memory-limited: median -7.22 ; leave-one-out -8.00..-6.43
