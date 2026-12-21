@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T21:22:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T21:36:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -90,10 +90,11 @@ Integrate out the radial dimension of the P1 touching rule in shared assembly<br
 Next — Keep experimental. Independent quadrature verification, 15k to 30k scaling and native material sweeps before integration. No changes to the Windows assignment, Claude queue, holds or product branches.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/70192d4c196c2fefe194e7c378101eab000f526c/README.md)
 
-**[G2D-0052](orchestration/assignments/G2D-0052-v001.json) · P1 · cloud · running**<br>
+**[G2D-0052](orchestration/assignments/G2D-0052-v001.json) · P1 · cloud · submitted**<br>
 Check shared radial integration on larger asymmetric systems<br>
-[cloud · 2026-12-21T21:22:15Z](orchestration/progress/cloud/G2D-0052-v001-001.json) — Testing the stock and G2D-0051 kernels on larger non-airfoil meshes in separate Linux processes.<br>
-Next — Reconcile the paired measurements and physical controls, including any inherited accuracy limitations.
+[cloud · 2026-12-21T21:36:54Z](orchestration/progress/cloud/G2D-0052-v001-002.json) — Linux radial integration at 15k unknowns. All six repeated pairs faster. Closed impedance and two strips cut median wall 6.9% and 6.5%. Two material pairs diagnostic only. Four large controls matched stock within 3.56e-14. Sampled physical checks passed. Reduced dense audits passed 2888 columns per arm. Bistatic and layered convergence checks consistent. No RAM claim.<br>
+Next — Keep experimental. Require full-row audits on large layered bodies, repeated magnetic and dielectric timings, independent quadrature review and later Windows replication. Holds and other assignments unchanged.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9ba067122cd18a3858227f4a546b7530c8423b4a/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -315,7 +316,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T21:22:15Z · G2D-0052 · running
+- **cloud** · reported 2026-12-21T21:36:54Z · G2D-0052 · submitted
 - **windows** · reported 2026-12-21T20:54:39Z · G2D-0048 · review_requested
 - **claude** · reported 2026-12-21T21:19:51Z · G2D-0048 · approved
 

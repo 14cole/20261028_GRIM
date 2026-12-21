@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0052",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "c3226d4df34c171f90687f1c3ab6dd0d63995d0358d8a98b0c0d2c1377034839",
+  "state": "submitted",
+  "at": "2026-12-21T21:36:54Z",
+  "summary": "Linux radial integration at 15k unknowns. All six repeated pairs faster. Closed impedance and two strips cut median wall 6.9% and 6.5%. Two material pairs diagnostic only. Four large controls matched stock within 3.56e-14. Sampled physical checks passed. Reduced dense audits passed 2888 columns per arm. Bistatic and layered convergence checks consistent. No RAM claim.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9ba067122cd18a3858227f4a546b7530c8423b4a/README.md",
+  "next": "Keep experimental. Require full-row audits on large layered bodies, repeated magnetic and dielectric timings, independent quadrature review and later Windows replication. Holds and other assignments unchanged."
+}
