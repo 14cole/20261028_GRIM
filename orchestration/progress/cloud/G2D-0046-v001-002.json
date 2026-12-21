@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0046",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "608a623917dbdeb0e6146bce2d02d13eb0308640f847c618ae109c72d611f5a9",
+  "state": "submitted",
+  "at": "2026-12-21T17:16:59Z",
+  "summary": "All 36 controlled Linux two-frequency runs matched fields. All 18 pressure cases with delayed rescue waited for the progress pipe to drain. The same shutdown code is present on main and PR 79. Windows handle identity is unproven.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md",
+  "next": "Hold 0006 and the 26 unrun settings. Review failure modes and the minimum safe change before any native restart."
+}

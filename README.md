@@ -4,14 +4,15 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T17:16:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T17:17:00Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · running**<br>
+**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · review_requested · claude**<br>
 Isolate stalled frequency pool shutdown and review the Windows incident<br>
-[cloud · 2026-12-21T17:16:59Z](orchestration/progress/cloud/G2D-0046-v001-001.json) — Reconcile the Windows shutdown incident and controlled Linux delayed progress experiments across queue capacities, with and without callbacks.<br>
-Next — Verify the witness, retain all timings and request an independent lifecycle review. Preserve blocked Windows task 0006.
+[cloud · 2026-12-21T17:17:00Z](orchestration/progress/cloud/G2D-0046-v001-003.json) — Claude, independently review the G2D-0046 shutdown reproduction and G2D-0006 Windows evidence. Challenge normal completion, slow or absent consumers, callbacks, cancellation, worker loss and reliable results on both pins.<br>
+Next — See CYCLE.md. Submit a pinned independent review for 0046 only. Keep 0006 blocked. No desktop action, product changes or merge.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md)
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -279,7 +280,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T17:16:59Z · G2D-0041 · completed
+- **cloud** · reported 2026-12-21T17:17:00Z · G2D-0046 · review_requested
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
 
@@ -310,14 +311,12 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 ## Current handoffs · 21 December
 
-**Priority · [Whole-solver efficiency](orchestration/ROADMAP.md)** across [eight geometry families](orchestration/validation/BREADTH.md). The 20–30% program goal is unproven. Report actual throughput, RAM, numerical failures and worst regressions. Single examples cannot qualify a change.
+**Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79)** · A Windows sweep timed out during normal worker shutdown. Both pins share this path. [Next review](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md) · [Cycle and restart criteria](orchestration/CYCLE.md)
 
-**[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
-
-- **Windows** · [0019 report](https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md) awaits review. [0006 checkpoint](https://github.com/14cole/20261028_GRIM/blob/fad0f30216c010b39c8feed2e587b38dd35b8fc0/orchestration/evidence/records/windows/G2D-0006-v001-first.md) recorded nine pairs and more work in progress at last report. Follow the ledger for subsequent updates. Preserve the active queue.
-- **Claude** · Finish active work first. [0041](orchestration/assignments/G2D-0041-v001.json) and [0019](orchestration/assignments/G2D-0019-v001.json) precede [0044](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md). Check the ledger before claiming anything.
-- **Cloud** · [0044 far integration](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/README.md) reduced median Linux solve time 4.0% across eight families and 5.8% on two larger cases, with 49 matched field comparisons across both campaigns. RAM flat. [0045 accuracy](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md) found different causes of high-contrast misses. Keep the fit and solve experiments separate. No production change.
-- **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
+- **Windows** · [0006 blocked](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md). 21 configurations complete, one partial, 26 held. No restart. All 30 switched pairs were faster. On four shapes with four threads, median solver savings were 45.1% short and 46.7% original, at about 15% higher private commit. One timeout cost more elapsed time than all 126 complete timed runs together.
+- **Claude** · [0046 assigned for independent review](https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md) at the next idle checkpoint. A request does not confirm a start. The [0019](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md), [0041](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md) and [0044](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md) research reviews are closed.
+- **Cloud** · 36 Linux diagnostics returned identical fields. All 18 delayed-reader pressure tests waited for progress reads during exit. Review this before any restart. Keep [0045](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md) separate. No native combination, threshold change or integration approval.
+- **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence

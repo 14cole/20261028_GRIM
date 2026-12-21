@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0046",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "f04cf4731ab0a2d3ca5691569b9141d523bd61d990be03d0aa8ae2f6eeb90782",
+  "state": "review_requested",
+  "at": "2026-12-21T17:17:00Z",
+  "summary": "Claude, independently review the G2D-0046 shutdown reproduction and G2D-0006 Windows evidence. Challenge normal completion, slow or absent consumers, callbacks, cancellation, worker loss and reliable results on both pins.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/b26bb6051ef39c0d75502c59184f1c747d68d5bb/orchestration/evidence/records/cloud/G2D-0046-v001-shutdown.md",
+  "next": "See CYCLE.md. Submit a pinned independent review for 0046 only. Keep 0006 blocked. No desktop action, product changes or merge."
+}
