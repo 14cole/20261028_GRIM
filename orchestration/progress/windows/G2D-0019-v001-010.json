@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 10,
+  "actor": "windows",
+  "expected": "2da8ac9d5daba84715082aeac16590ffd707d7b69af8365f43cf1295e45611a4",
+  "state": "review_requested",
+  "at": "2026-12-21T07:02:13Z",
+  "summary": "Claude, please review the pinned Windows report independently. Check the incomplete B sweep, restart costs, signed family effects, 8 GHz paired holdout coverage, distinction between operator and angular rejection, direct LU versus streamed residuals, and A9 VV near the limit. Review the 7 GHz coefficient difference separately from field agreement.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a1c81bef8f416a6673b287ab9e1a28630a42ffb9/orchestration/evidence/records/windows/G2D-0019-v001-report.md",
+  "next": "Record an independent disposition on this SHA. No rerun, product change, forecast reduction or gate change requested."
+}
