@@ -10,6 +10,8 @@
 
 ## Latest evidence
 
+- [0049 · Compression errors on two large cases](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md) · The 12k dielectric responded to weighted fitting at a small cost. The 8 GHz operator issue came from interpolation. New samples passed that block but moved failures elsewhere. Research only.
+
 - [0041 scale and accuracy](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) · [Dense checks](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/audits.csv) · [Earlier independent small dense review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 - [Frequency recovery and scheduling](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) — #78 reduced Linux runtime by 39.2% on an injected final-frequency rejection. Under #79, targeted Windows CI workloads ran 22.7–42.2% faster when dispatch changed. Some used up to 39% more private commit. Original controls often kept the pool.
 - [#78 admission data](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) — six successful controls preserved 86,724 field values. Both Windows CI jobs passed 204 tests.

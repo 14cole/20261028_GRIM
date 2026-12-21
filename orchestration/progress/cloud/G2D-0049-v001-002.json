@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0049",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "c75f83cb92518579127d7c0b74e17fff8913f9143643b57dd18f492b0a983650",
+  "state": "submitted",
+  "at": "2026-12-21T19:53:17Z",
+  "summary": "Linux 12k asymmetric dielectric, 3 fit seeds. Standard 2166 equilibrated misses, weighted none across 2166. Direct RHS preserved the error. Weighted on the original seed cost 3.2% solver time and 4.3% RSS. At 8 GHz, 59 skipped initial positions account for more than 99.9% of the squared interpolation error within the failing list. Stratification cleared the 712 targeted operator rows but introduced 5 distinct misses in 291 local probes. No setting change.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md",
+  "next": "Hold for later independent replication. Test a bounded complementary check on several unseen material families before considering local refitting. No request to the current reviewer or native host."
+}

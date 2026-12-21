@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T19:47:42Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T19:53:17Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -76,10 +76,11 @@ Distinguish fit error from truncation on two asymmetric controls<br>
 Next — Hold. Test selective retained-system correction, measure cost and preserve exact operator audits. Keep separate from 0041 and 0044 review.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/4e0e0c1878f882a2e7ac09852234d6d060f51e10/ACCURACY.md)
 
-**[G2D-0049](orchestration/assignments/G2D-0049-v001.json) · P1 · cloud · running**<br>
+**[G2D-0049](orchestration/assignments/G2D-0049-v001.json) · P1 · cloud · submitted**<br>
 Separate interpolation, rank truncation and solve errors on two large stress cases<br>
-[cloud · 2026-12-21T19:47:42Z](orchestration/progress/cloud/G2D-0049-v001-001.json) — Recording the isolated cloud study already in progress. Completed 12k dense audits and the 8 GHz row checks in scratch. Comparing timings and sensitivity.<br>
-Next — Verify hashes, separate limits of each experiment and publish the reproducible research evidence.
+[cloud · 2026-12-21T19:53:17Z](orchestration/progress/cloud/G2D-0049-v001-002.json) — Linux 12k asymmetric dielectric, 3 fit seeds. Standard 2166 equilibrated misses, weighted none across 2166. Direct RHS preserved the error. Weighted on the original seed cost 3.2% solver time and 4.3% RSS. At 8 GHz, 59 skipped initial positions account for more than 99.9% of the squared interpolation error within the failing list. Stratification cleared the 712 targeted operator rows but introduced 5 distinct misses in 291 local probes. No setting change.<br>
+Next — Hold for later independent replication. Test a bounded complementary check on several unseen material families before considering local refitting. No request to the current reviewer or native host.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -295,7 +296,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T19:47:42Z · G2D-0047 · completed
+- **cloud** · reported 2026-12-21T19:53:17Z · G2D-0049 · submitted
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T19:41:37Z · G2D-0047 · approved
 
@@ -335,6 +336,8 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence
+
+- [0049 · Compression errors on two large cases](https://github.com/14cole/20261028_GRIM/blob/37c28d75f5dae719b6170c4acdd670266a87a8b7/README.md) · The 12k dielectric responded to weighted fitting at a small cost. The 8 GHz operator issue came from interpolation. New samples passed that block but moved failures elsewhere. Research only.
 
 - [0041 scale and accuracy](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) · [Dense checks](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/audits.csv) · [Earlier independent small dense review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 - [Frequency recovery and scheduling](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) — #78 reduced Linux runtime by 39.2% on an injected final-frequency rejection. Under #79, targeted Windows CI workloads ran 22.7–42.2% faster when dispatch changed. Some used up to 39% more private commit. Original controls often kept the pool.
