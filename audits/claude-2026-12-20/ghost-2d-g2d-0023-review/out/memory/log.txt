@@ -1,0 +1,28 @@
+m6-ctl-1 wall 17.49 peak 1015 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu_compressed', 'cpu_hmatrix'] failed attempts 10 gates True
+m6-pad-1 wall 8.27 peak 1131 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m6-trim-1 wall 10.13 peak 1029 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_hmatrix'] failed attempts 2 gates True
+m6-plain-1 wall 14.32 peak 945 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 8 gates True
+m6-disk-1 wall 9.48 peak 1006 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m6-disk-2 wall 8.02 peak 992 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m6-trim-2 wall 10.70 peak 1100 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_hmatrix'] failed attempts 2 gates True
+m6-pad-2 wall 7.94 peak 1129 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m6-ctl-2 wall 15.84 peak 1000 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu_compressed', 'cpu_hmatrix'] failed attempts 10 gates True
+m6-plain-2 wall 15.00 peak 1022 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 9 gates True
+m6-two-1 wall 11.84 peak 695 pool [2] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m6-two-2 wall 11.26 peak 727 pool [2] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu'] failed attempts 0 gates True
+m43-ctl-1 wall 17.42 peak 891 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 7 gates True
+m43-trim-1 wall 13.47 peak 897 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_hmatrix'] failed attempts 2 gates True
+m43-pad-1 wall 19.19 peak 908 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 8 gates True
+m43-trim-2 wall 13.15 peak 904 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_hmatrix'] failed attempts 2 gates True
+m43-ctl-2 wall 17.20 peak 903 pool [4] n [256, 484, 712, 942, 1170, 1400, 1628, 1858, 2088, 2316] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 7 gates True
+p6-ctl-1 wall 11.31 peak 834 pool [4] n [322, 858, 1392, 1926, 2194] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 2 gates True
+p6-pad-1 wall 5.79 peak 942 pool [4] n [322, 858, 1392, 1926, 2194] backends ['cpu'] failed attempts 0 gates True
+p6-pad-2 wall 6.04 peak 945 pool [4] n [322, 858, 1392, 1926, 2194] backends ['cpu'] failed attempts 0 gates True
+p6-ctl-2 wall 11.46 peak 825 pool [4] n [322, 858, 1392, 1926, 2194] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 2 gates True
+p6-disk-1 wall 6.57 peak 873 pool [4] n [322, 858, 1392, 1926, 2194] backends ['cpu'] failed attempts 0 gates True
+d6-ctl-1 wall 22.30 peak 1592 pool [4] n [394, 730, 1070, 1408, 1744, 2080, 2418, 2758, 3094, 3432] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 6 gates True
+d6-pad-1 wall 13.51 peak 1801 pool [4] n [394, 730, 1070, 1408, 1744, 2080, 2418, 2758, 3094, 3432] backends ['cpu'] failed attempts 0 gates True
+d6-trim-1 wall 13.45 peak 1720 pool [4] n [394, 730, 1070, 1408, 1744, 2080, 2418, 2758, 3094, 3432] backends ['cpu', 'cpu_compressed'] failed attempts 1 gates True
+d6-ctl-2 wall 19.91 peak 1560 pool [4] n [394, 730, 1070, 1408, 1744, 2080, 2418, 2758, 3094, 3432] backends ['cpu', 'cpu_compressed', 'cpu_hmatrix'] failed attempts 6 gates True
+d6-pad-2 wall 14.08 peak 1783 pool [4] n [394, 730, 1070, 1408, 1744, 2080, 2418, 2758, 3094, 3432] backends ['cpu'] failed attempts 0 gates True
+QM_DONE

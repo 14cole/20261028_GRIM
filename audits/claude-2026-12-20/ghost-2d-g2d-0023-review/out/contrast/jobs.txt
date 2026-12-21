@@ -1,0 +1,72 @@
+q I 0 fill_1900_300
+q F 0 fill_1900_300
+q A 0 fill_1900_300
+q Z 0 fill_1900_300
+q I 0 fill_1130_260 FILL=900_0_1_0
+q F 0 fill_1130_260 FILL=900_0_1_0
+q A 0 fill_1130_260 FILL=900_0_1_0
+q Z 0 fill_1130_260 FILL=900_0_1_0
+q I 0 nest_1500_300 MID=120_-6_1_0
+q F 0 nest_1500_300 MID=120_-6_1_0
+q A 0 nest_1500_300 MID=120_-6_1_0
+q Z 0 nest_1500_300 MID=120_-6_1_0
+q A 0 nest_1500_300 MID=120_-6_1_0 FITTOL=1e-13
+q A 7 fill_1900_300
+q A 61 fill_1900_300
+q A 0 oval_1000_760
+q R 0 oval_1000_760
+q E 0 oval_1000_760
+q A 0 fill_2600_360
+q R 0 fill_2600_360
+q E 0 fill_2600_360
+q A 0 fill_2200_320
+q R 0 fill_2200_320
+q E 0 fill_2200_320
+q A 0 fill_1130_760
+q R 0 fill_1130_760
+q E 0 fill_1130_760
+q A 0 oval_1000_320
+q R 0 oval_1000_320
+q E 0 oval_1000_320
+q A 0 trio_1000_320
+q R 0 trio_1000_320
+q E 0 trio_1000_320
+q A 0 fill_700_260
+q R 0 fill_700_260
+q E 0 fill_700_260
+q A 0 nest_1130_260
+q R 0 nest_1130_260
+q E 0 nest_1130_260
+q A 0 fill_1130_520
+q R 0 fill_1130_520
+q E 0 fill_1130_520
+q A 0 fill_1130_260 FILL=60_-3_9_-0.5
+q R 0 fill_1130_260 FILL=60_-3_9_-0.5
+q E 0 fill_1130_260 FILL=60_-3_9_-0.5
+q R 0 fill_1130_260
+q E 0 fill_1130_260
+q A 0 fill_1130_260
+q A 0 fill_1600_300
+q A 0 fill_1650_300
+q A 0 fill_1700_300
+q A 0 fill_1750_300
+q A 0 fill_1800_300
+q A 0 fill_1850_300
+q A 0 fill_1950_300
+q A 0 fill_2000_300
+q A 0 fill_2050_300
+q A 0 fill_2100_300
+q A 0 fill_2150_300
+q A 0 fill_2200_300
+q A 0 fill_2250_300
+q A 0 fill_2300_300
+q A 0 fill_2350_300
+q A 0 fill_2400_300
+q A 0 fill_1000_260 FILL=900_0_1_0
+q Z 0 fill_1000_260 FILL=900_0_1_0
+q A 0 fill_1060_260 FILL=900_0_1_0
+q Z 0 fill_1060_260 FILL=900_0_1_0
+q A 0 fill_1200_260 FILL=900_0_1_0
+q Z 0 fill_1200_260 FILL=900_0_1_0
+q A 0 fill_1260_260 FILL=900_0_1_0
+q Z 0 fill_1260_260 FILL=900_0_1_0

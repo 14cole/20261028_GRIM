@@ -1,0 +1,118 @@
+vcontrol 8.86 4500 True 0 6 [] [0.0, 0.0] None 0 0
+v0base 24.3 4500 True 1 28 [] [7.485750887403164e-11, 8.21368921291391e-12] [0, 0] 48 0
+v0fix 24.32 4500 True 1 28 [] [7.485750887403164e-11, 8.21368921291391e-12] [0, 0] 48 0
+v10base 37.89 4500 True 2 28 [[1, 0, 1, 27]] [7.485750887403164e-11, 8.21368921291391e-12] [0, 0] 48 0
+v10fix 38.94 4500 True 2 38 [[1, 0, 1, 27]] [7.485750887403164e-11, 1.8823981017625261e-13] [0, 322] 0 0
+v2base 36.85 4500 True 2 28 [[1, 0, 1, 27]] [7.485750887403164e-11, 1.881439758287288e-12] [0, 0] 0 0
+v2fix 40.01 4500 True 2 30 [[1, 0, 1, 27]] [7.485750887403164e-11, 1.8823981017625261e-13] [0, 135] 0 0
+voff 24.16 4500 True 1 28 [] [7.485750887403164e-11, 8.21368921291391e-12] [81, 361] 48 0
+GEN1_DONE
+s777w256fix 18.6 4500 True 1 4 [] [7.485703078215962e-11, 8.211896132187881e-12] [360, 361] 48 0
+s777w27fix 22.79 4500 True 1 28 [] [7.485750887403164e-11, 8.21368921291391e-12] [0, 334] 48 0
+vguidedbase 40.43 4500 True 2 28 [[1, 0, 1, 27]] [7.485750887403164e-11, 8.21368921291391e-12] [0, 0] 0 0
+vguidedfix 40.72 4500 True 2 35 [[1, 0, 1, 27]] [7.485750887403164e-11, 1.8823981017625261e-13] [0, 243] 0 0
+s777w256base 17.7 4500 True 1 4 [] [7.485703078215962e-11, 8.211896132187881e-12] [0, 0] 48 0
+s777w27base 21.87 4500 True 1 28 [] [7.485750887403164e-11, 8.21368921291391e-12] [0, 0] 48 0
+Traceback (most recent call last):
+  File "$S/r40/kit/src/version2.py", line 112, in <module>
+    if __name__=='__main__':run(*sys.argv[1:])
+                            ~~~^^^^^^^^^^^^^^^
+  File "$S/r40/kit/src/version2.py", line 70, in run
+    res=solver(case,[1.0],list(range(361)),geometry_units='meters',strict_quality_gate=False,compute_condition_number=True)
+  File "$S/r40/t/x/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 973, in call
+    result = invoke_configured(args, kwargs, admission)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 908, in invoke_configured
+    result = invoke()
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 848, in invoke
+    result=function(*args,**kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/metrics.py", line 246, in measured
+    result = function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/cpu.py", line 231, in call
+    result = invoke_with_failure_evidence(function, args, kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/failure.py", line 115, in invoke
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/twod/assembly/session.py", line 121, in call
+    result = function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/twod/solver.py", line 3589, in solve_monostatic_rcs_2d
+    channel_results[export_pol] = solve_monostatic_rcs_2d_single_polarization(
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        geometry_snapshot=geometry_snapshot,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<17 lines>...
+        _shared_discretization_cache=shared_cache,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "$S/r40/t/x/ghost_backend/twod/preparation.py", line 115, in call
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 961, in call
+    return invoke_configured(args,kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 908, in invoke_configured
+    result = invoke()
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 848, in invoke
+    result=function(*args,**kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/metrics.py", line 241, in measured
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/cpu.py", line 224, in call
+    return invoke_with_failure_evidence(function, args, kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/failure.py", line 115, in invoke
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/twod/solver.py", line 2821, in solve_monostatic_rcs_2d_single_polarization
+    rcs_lin_vec, amp_vec, residual_vec, _ = _solve_multi_region_indirect(
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        mesh=mesh,
+        ^^^^^^^^^^
+    ...<6 lines>...
+        return_density=False,
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "$S/r40/t/x/ghost_backend/twod/solver.py", line 2228, in _solve_multi_region_indirect
+    return _solve_fields(mesh, matrix, k0, elevations_deg,
+        lambda angles: rhs_many(mesh, layout, k0, angles), condition_diagnostics,
+    ...<6 lines>...
+        second_element_mask=mask,
+        adaptive_routes=[(layout['ifaces'][mi]['nodes'], offset) for (mi, _), (offset, _) in layout['dof_map'].items()])
+  File "$S/r40/t/x/ghost_backend/twod/solver.py", line 1871, in _solve_fields
+    return solve_bounded_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)
+  File "$S/r40/t/x/ghost_backend/twod/fields.py", line 10, in solve_fields
+    return _solve_fields(mesh, matrix, k0, angles, rhs_builder, diagnostics, label, **kwargs)
+  File "$S/r40/t/x/ghost_backend/twod/fields.py", line 113, in _solve_fields
+    solution = solve_sweep(factor, rhs, sweep_basis,
+        hint=session.compression_hint if session is not None else None)
+  File "$S/r40/kit/src/version2.py", line 47, in batch
+    x=orig(factor,rhs,*a,**kw)
+  File "$S/r40/t/x/ghost_backend/execution/metrics.py", line 231, in measured
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 684, in call
+    return function(factor, *args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/linalg/sweep.py", line 435, in solve
+    return factor.solve(rhs)
+           ~~~~~~~~~~~~^^^^^
+  File "$S/r40/t/x/ghost_backend/execution/metrics.py", line 231, in measured
+    return function(*args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 684, in call
+    return function(factor, *args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/compressed/hmatrix_factor.py", line 368, in solve
+    x, residual = self.inverse(b, return_residual=True)
+                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 684, in call
+    return function(factor, *args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/compressed/hmatrix_factor.py", line 318, in inverse
+    return self.inverse(rhs, trans, return_residual, limit)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$S/r40/t/x/ghost_backend/execution/options.py", line 684, in call
+    return function(factor, *args, **kwargs)
+  File "$S/r40/t/x/ghost_backend/compressed/hmatrix_factor.py", line 307, in inverse
+    raise HMatrixRejected('Hierarchical solve failed its exact sample-row backward error '
+                          '({:.3g} > {:.3g}).'.format(float(np.max(errors)), limit))
+ghost_backend.compressed.hmatrix.HMatrixRejected: Hierarchical solve failed its exact sample-row backward error (2e-12 > 1e-12). Dense override for this mesh at angle batch size 27 is estimated at 1.17 GiB; fits the currently estimated 13.48 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed.
+Solver diagnostics: {"dense_override": {"status": "estimated", "peak_gib": 1.1656625270843506, "available_limit_gib": 13.483645761013031, "fits": true, "system_dofs": 4500, "nodes": 3018, "angle_batch_size": 27, "basis_width": 4, "formulation": "multi_region", "scope": "failed_mesh_only_after_releasing_failed_solve", "automatic_retry": false, "message": "Dense override for this mesh at angle batch size 27 is estimated at 1.17 GiB; fits the currently estimated 13.48 GiB allowance after releasing the failed solve. Select Automatic, or Dense explicitly, to retry. Memory must be checked again; later mesh refinement and convergence are not guaranteed."}}
+FAIL twicefix $S/r40/gw 4 27 auto 10
+v14fix 44.79 4500 True 2 42 [[1, 0, 1, 10]] [7.485750887403164e-11, 1.8823981017625261e-13] [0, 361] 0 0
+v1fix 37.02 4500 True 2 28 [[1, 0, 1, 27]] [7.485750887403164e-11, 1.8823981017625261e-13] [0, 361] 0 0
+w256t1fix 35.55 4500 True 2 4 [[1, 0, 1, 256]] [7.485703078215962e-11, 1.8873469156178192e-13] [360, 361] 0 0
+w256t2fix 36.13 4500 True 2 6 [[1, 0, 1, 105]] [7.485703078215962e-11, 1.8873469156178192e-13] [360, 361] 0 0
+GEN2_DONE
