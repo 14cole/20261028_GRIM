@@ -1,0 +1,24 @@
+pin pipe mode close hold | runs stalled outcomes digests units recv(min-max) close_max late_max term kids cb
+main 4096 nocb stock 0.0 | 30 22 {'result': 30} ['8aca97352af26426'] [5] 688 1302 8.279 0 0 0 (0, 0) rescued 205 lost ['0'] last ['None']
+main 8192 cb stock 0.0 | 30 14 {'result': 30} ['8aca97352af26426'] [5] 892 1302 8.271 0 0 0 (133, 261) rescued 154 lost ['0'] last ['[5000, 5000]']
+main 8192 nocb stock 0.0 | 30 8 {'result': 30} ['8aca97352af26426'] [5] 924 1303 8.14 0 0 0 (0, 0) rescued 154 lost ['0'] last ['None']
+pr 8192 nocb stock 0.0 | 30 9 {'result': 30} ['8aca97352af26426'] [5] 890 1361 8.279 0 0 0 (0, 0) rescued 154 lost ['0'] last ['None']
+pin pipe mode close hold | runs stalled outcomes digests units recv(min-max) close_max late_max term kids cb
+main 4096 nocb drain 0.0 | 20 0 {'result': 20} ['8aca97352af26426'] [5] 840 1304 0.324 205 0 0 (0, 0) rescued 0 lost ['0'] last ['None']
+main 8192 cb drain 0.0 | 20 0 {'result': 20} ['8aca97352af26426'] [5] 1046 1302 0.325 154 0 0 (215, 260) rescued 0 lost ['0'] last ['[5000, 5000]']
+main 8192 nocb drain 0.0 | 20 0 {'result': 20} ['8aca97352af26426'] [5] 943 1304 0.339 154 0 0 (0, 0) rescued 0 lost ['0'] last ['None']
+main 8192 nocb nullq 0.0 | 20 0 {'result': 20} ['67638adba2eafd60', '8aca97352af26426'] [5] 0 0 0.197 0 0 0 (0, 0) rescued 0 lost ['0', '2'] last ['None']
+pin pipe mode close hold | runs stalled outcomes digests units recv(min-max) close_max late_max term kids cb
+main 0 holdparent stock 1.0 | 15 0 {'result': 15} ['8aca97352af26426'] [5] 784 1300 0.288 0 0 0 (0, 0) rescued 0 lost ['0'] last ['None']
+main 8192 cancel drain 0.0 | 15 0 {'InterruptedError': 15} [] [3] 529 786 2.04 0 0 0 (118, 182) rescued 0 lost ['None'] last ['[3354, 5000]', '[3500, 5000]', '[3501, 5000]']
+main 8192 cancel stock 0.0 | 15 0 {'InterruptedError': 15} [] [3] 528 785 2.036 0 0 0 (132, 182) rescued 0 lost ['None'] last ['[3000, 5000]', '[3354, 5000]', '[3500, 5000]']
+main 8192 cbraise drain 0.0 | 15 0 {'RuntimeError': 15} [] [2, 3] 526 783 2.037 0 0 0 (117, 176) rescued 0 lost ['None'] last ['[3000, 5000]', '[3001, 5000]', '[3209, 5000]']
+main 8192 cbraise stock 0.0 | 15 0 {'RuntimeError': 15} [] [2] 527 529 2.036 0 0 0 (118, 180) rescued 0 lost ['None'] last ['[3000, 5000]', '[3001, 5000]', '[3209, 5000]']
+main 8192 holdparent drain 1.0 | 15 0 {'result': 15} ['8aca97352af26426'] [5] 633 1299 0.232 154 0 0 (0, 0) rescued 0 lost ['0'] last ['None']
+main 8192 holdparent stock 1.0 | 15 3 {'result': 15} ['8aca97352af26426'] [5] 740 1044 8.225 0 0 0 (0, 0) rescued 154 lost ['0'] last ['None']
+main 8192 kill drain 0.0 | 15 0 {'result': 15} ['67638adba2eafd60', 'a67144b6241eb80d', 'd8e30c26b143d52b'] [5] 4 262 0.021 0 0 0 (0, 0) rescued 0 lost ['1', '2'] last ['None']
+main 8192 kill stock 0.0 | 15 0 {'result': 15} ['67638adba2eafd60', 'a67144b6241eb80d', 'd8e30c26b143d52b'] [5] 4 263 0.013 0 0 0 (0, 0) rescued 0 lost ['1', '2'] last ['None']
+pin pipe mode close hold | runs stalled outcomes digests units recv(min-max) close_max late_max term kids cb
+main 8192 nocb stock 0.0 | 20 5 {'result': 20} ['8aca97352af26426'] [5] 788 1300 8.127 0 0 0 (0, 0) rescued 154 lost ['0'] last ['None']
+pin pipe mode close hold | runs stalled outcomes digests units recv(min-max) close_max late_max term kids cb
+main 8192 nocb nullq 0.0 | 15 0 {'result': 15} ['8aca97352af26426'] [5] 0 0 0.201 0 0 0 (0, 0) rescued 0 lost ['0'] last ['None']

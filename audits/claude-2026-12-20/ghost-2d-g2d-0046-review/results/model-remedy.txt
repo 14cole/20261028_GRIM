@@ -1,0 +1,41 @@
+pipe burst text strategy event | runs | stalled | outer timeout/crash | workers left | all 4 results | max close s | errors seen
+4096 250 60 canceljoin die       | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+4096 250 60 canceljoin ok        | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+4096 250 60 canceljoin raise     | 30 | 0 | 0 | 0 | 0 | 0.03 | {'MemoryError': 30}
+4096 250 60 canceljoin slowparent | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+8192 250 60 canceljoin die       | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+8192 250 60 canceljoin ok        | 30 | 0 | 0 | 0 | 30 | 0.02 | {}
+8192 250 60 canceljoin raise     | 30 | 0 | 0 | 0 | 0 | 0.02 | {'MemoryError': 30}
+8192 250 60 canceljoin slowparent | 30 | 0 | 0 | 0 | 30 | 0.02 | {}
+4096 250 60 drain die            | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+4096 250 60 drain ok             | 30 | 0 | 0 | 0 | 30 | 0.04 | {}
+4096 250 60 drain raise          | 30 | 0 | 0 | 0 | 0 | 0.07 | {'MemoryError': 30}
+4096 250 60 drain slowparent     | 30 | 0 | 0 | 0 | 30 | 0.04 | {}
+8192 250 60 drain die            | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+8192 250 60 drain ok             | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+8192 250 60 drain raise          | 30 | 0 | 0 | 0 | 0 | 0.03 | {'MemoryError': 30}
+8192 250 60 drain slowparent     | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+4096 250 60 reader die           | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+4096 250 60 reader ok            | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+4096 250 60 reader raise         | 30 | 0 | 0 | 0 | 0 | 0.03 | {'MemoryError': 30}
+4096 250 60 reader slowparent    | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+8192 250 60 reader die           | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+8192 250 60 reader ok            | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+8192 250 60 reader raise         | 30 | 0 | 0 | 0 | 0 | 0.03 | {'MemoryError': 30}
+8192 250 60 reader slowparent    | 30 | 0 | 0 | 0 | 30 | 0.02 | {}
+4096 250 60 stock die            | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+4096 250 60 stock ok             | 30 | 30 | 0 | 0 | 30 | 3.03 | {}
+4096 250 60 stock raise          | 30 | 30 | 0 | 0 | 0 | 3.03 | {'MemoryError': 30}
+4096 250 60 stock slowparent     | 30 | 30 | 0 | 0 | 30 | 3.02 | {}
+8192 250 60 stock die            | 30 | 0 | 0 | 0 | 0 | 0.00 | {'BrokenProcessPool': 30}
+8192 250 60 stock ok             | 30 | 4 | 0 | 0 | 30 | 3.02 | {}
+8192 250 60 stock raise          | 30 | 8 | 0 | 0 | 0 | 3.05 | {'MemoryError': 30}
+8192 250 60 stock slowparent     | 30 | 0 | 0 | 0 | 30 | 0.05 | {}
+4096 250 60 suppress die         | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+4096 250 60 suppress ok          | 30 | 0 | 0 | 0 | 30 | 0.04 | {}
+4096 250 60 suppress raise       | 30 | 0 | 0 | 0 | 0 | 0.02 | {'MemoryError': 30}
+4096 250 60 suppress slowparent  | 30 | 0 | 0 | 0 | 30 | 0.02 | {}
+8192 250 60 suppress die         | 30 | 0 | 0 | 0 | 30 | 0.03 | {}
+8192 250 60 suppress ok          | 30 | 0 | 0 | 0 | 30 | 0.04 | {}
+8192 250 60 suppress raise       | 30 | 0 | 0 | 0 | 0 | 0.02 | {'MemoryError': 30}
+8192 250 60 suppress slowparent  | 30 | 0 | 0 | 0 | 30 | 0.02 | {}
