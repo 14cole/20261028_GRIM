@@ -1,0 +1,28 @@
+{
+ "arch": "x86_64",
+ "available_kernels": {
+  "libghost_far.so": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+  "libghost_near.so": "38445ddcea6ad61bf5650aab851021f2048347e38ddef05eef54f2f03917b2ba",
+  "libghost_table.so": "b8bb1a4af83f3208a0d6ab5a116d0a4125a165a9b90018efcbfc1631939b7fa3"
+ },
+ "blas_files": [
+  "_fblas.cpython-313-x86_64-linux-gnu.so",
+  "cython_blas.cpython-313-x86_64-linux-gnu.so",
+  "libscipy_openblas-6cdc3b4a.so",
+  "libscipy_openblas64_-32a4b2a6.so"
+ ],
+ "fixtures": {
+  "coatSkew.json": "9013603c7e4317c02a5d60567149a62c5d9285a15a68f30060ea48a1f1772b7f",
+  "ibc.geo": "4b2ea41f7dde2087cef0b03f854c145a53049733b9fe6062f7372d758d794e98",
+  "magnet.geo": "86673dce74a943daa7a601b3d98d303789654c384ae2d5bd86faec45b6c5a786",
+  "pair.geo": "8493b412f2e86c0c8faedad99439aefe1d2da54937aaf7eb9d6fe01bb7d596ed"
+ },
+ "libc": [
+  "glibc",
+  "2.41"
+ ],
+ "numpy": "2.4.6",
+ "os": "Linux",
+ "python": "3.13.5",
+ "scipy": "1.17.1"
+}
