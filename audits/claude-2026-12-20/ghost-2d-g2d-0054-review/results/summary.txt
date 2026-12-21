@@ -1,0 +1,87 @@
+ACCURACY: case n backend arm | shared blocks | field vs stock | field vs dense | physical | equilibrated | misses phys/eq/field of columns | ranks equal | passed
+taper 1391 cpu_hmatrix base | - | 0.00e+00 | 4.26e-13 | 2.32e-13 | 1.35e-13 | 0/0/0 of 722 | True True identical to stock
+taper 1391 cpu_hmatrix joint | 0 | 3.75e-13 | 2.91e-13 | 2.23e-13 | 1.20e-13 | 0/0/0 of 722 | False True 
+taper 1391 cpu_hmatrix dual | 93 | 3.75e-13 | 2.91e-13 | 2.23e-13 | 1.20e-13 | 0/0/0 of 722 | False True 
+taper 1391 cpu_hmatrix together | 93 | 3.75e-13 | 2.91e-13 | 2.23e-13 | 1.20e-13 | 0/0/0 of 722 | False True 
+apart 1225 cpu_hmatrix base | - | 0.00e+00 | 4.97e-13 | 4.50e-13 | 3.56e-13 | 0/0/0 of 722 | True True identical to stock
+apart 1225 cpu_hmatrix joint | 0 | 4.77e-13 | 1.42e-13 | 4.54e-13 | 3.50e-13 | 0/0/0 of 722 | True True 
+apart 1225 cpu_hmatrix dual | 142 | 4.77e-13 | 1.42e-13 | 4.54e-13 | 3.50e-13 | 0/0/0 of 722 | True True 
+apart 1225 cpu_hmatrix together | 142 | 4.76e-13 | 1.41e-13 | 4.54e-13 | 3.50e-13 | 0/0/0 of 722 | True True 
+sweep 1227 cpu_hmatrix base | - | 0.00e+00 | 5.23e-13 | 4.71e-13 | 1.99e-13 | 0/0/0 of 1444 | True True identical to stock
+sweep 1227 cpu_hmatrix joint | 0 | 5.00e-13 | 1.81e-13 | 5.01e-13 | 1.90e-13 | 0/0/0 of 1444 | True True 
+sweep 1227 cpu_hmatrix dual | 284 | 5.00e-13 | 1.81e-13 | 5.01e-13 | 1.90e-13 | 0/0/0 of 1444 | True True 
+sweep 1227 cpu_hmatrix together | 284 | 5.01e-13 | 1.83e-13 | 5.01e-13 | 1.90e-13 | 0/0/0 of 1444 | True True 
+sheetbody 1282 cpu_hmatrix base | - | 0.00e+00 | 1.44e-12 | 5.28e-14 | 1.53e-14 | 0/0/0 of 722 | True True identical to stock
+sheetbody 1282 cpu_hmatrix joint | 0 | 0.00e+00 | 1.44e-12 | 5.28e-14 | 1.53e-14 | 0/0/0 of 722 | True True identical to stock
+sheetbody 1282 cpu_hmatrix dual | 0 | 0.00e+00 | 1.44e-12 | 5.28e-14 | 1.53e-14 | 0/0/0 of 722 | True True identical to stock
+sheetbody 1282 cpu_hmatrix together | 0 | 2.78e-15 | 1.44e-12 | 5.28e-14 | 1.53e-14 | 0/0/0 of 722 | True True 
+sheetpec 980 cpu_compressed base | - | 0.00e+00 | 2.26e-15 | 2.03e-14 | 4.26e-16 | 0/0/0 of 722 | True True identical to stock
+sheetpec 980 cpu_compressed joint | 0 | 0.00e+00 | 2.26e-15 | 2.03e-14 | 4.26e-16 | 0/0/0 of 722 | True True identical to stock
+sheetpec 980 cpu_compressed dual | 0 | 0.00e+00 | 2.26e-15 | 2.03e-14 | 4.26e-16 | 0/0/0 of 722 | True True identical to stock
+sheetpec 980 cpu_compressed together | 0 | 2.17e-15 | 2.55e-15 | 2.03e-14 | 3.96e-16 | 0/0/0 of 722 | True True 
+taperp2 929 cpu_compressed base | - | 0.00e+00 | 2.58e-15 | 4.50e-15 | 5.28e-16 | 0/0/0 of 722 | True True identical to stock
+taperp2 929 cpu_compressed joint | 0 | 0.00e+00 | 2.58e-15 | 4.50e-15 | 5.28e-16 | 0/0/0 of 722 | True True identical to stock
+taperp2 929 cpu_compressed dual | 0 | 0.00e+00 | 2.58e-15 | 4.50e-15 | 5.28e-16 | 0/0/0 of 722 | True True identical to stock
+taperp2 929 cpu_compressed together | 0 | 0.00e+00 | 2.58e-15 | 4.50e-15 | 5.28e-16 | 0/0/0 of 722 | True True identical to stock
+bigapart 6932 cpu base | - | 0.00e+00 | 1.49e-15 | 7.66e-16 | 5.89e-17 | 0/0/0 of 722 | True True identical to stock
+bigapart 6932 cpu dual | 0 | 0.00e+00 | 1.49e-15 | 7.66e-16 | 5.89e-17 | 0/0/0 of 722 | True True identical to stock
+bigapart 6932 cpu together | 0 | 4.73e-15 | 5.14e-15 | 8.72e-16 | 6.23e-17 | 0/0/0 of 722 | True True 
+huge 11490 cpu_hmatrix base | - | 0.00e+00 | 2.16e-12 | 3.51e-13 | 1.18e-13 | 0/0/0 of 722 | True True identical to stock
+huge 11490 cpu_hmatrix dual | 1172 | 2.61e-12 | 1.98e-12 | 3.57e-13 | 9.89e-14 | 0/0/0 of 722 | True True 
+huge 11490 cpu_hmatrix together | 1172 | 2.61e-12 | 1.98e-12 | 3.57e-13 | 9.89e-14 | 0/0/0 of 722 | True True 
+
+BLOCK PROBE: case arm blocks entries | largest TE and TM block difference / block peak
+taper dual 93 980011 | 0.0e+00 2.1e-16
+taper together 93 980011 | 0.0e+00 2.1e-16
+apart dual 142 992055 | 0.0e+00 2.4e-16
+apart together 142 992055 | 0.0e+00 2.4e-16
+sweep dual 284 1988766 | 0.0e+00 2.6e-16
+sweep together 284 1988766 | 0.0e+00 2.6e-16
+
+THREADS: 4-thread runs against the 1-thread capture
+taper dual threads 4 digest equal to 1-thread capture: True error None events 93 live caches 0
+taper dual threads 4 digest equal to 1-thread capture: True error None events 93 live caches 0
+taper together threads 4 digest equal to 1-thread capture: True error None events 93 live caches 0
+taper together threads 4 digest equal to 1-thread capture: True error None events 93 live caches 0
+apart dual threads 4 digest equal to 1-thread capture: True error None events 142 live caches 0
+apart dual threads 4 digest equal to 1-thread capture: True error None events 142 live caches 0
+apart together threads 4 digest equal to 1-thread capture: True error None events 142 live caches 0
+apart together threads 4 digest equal to 1-thread capture: True error None events 142 live caches 0
+
+FAULTS: case arm fault fired | error | live caches | digest equals stock/dual capture
+apart dual memory:5 ['memory'] | None | 0 | True False True {'chunks': 2, 'shared': 70151, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1}
+apart dual interrupt:5 ['interrupt'] | InterruptedError: injected | 0 | False False None {'chunks': 2, 'shared': 70151, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1}
+apart dual value:5 ['value'] | ValueError: injected | 0 | False False None {'chunks': 2, 'shared': 70151, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1}
+apart dual memory:1 ['memory'] | None | 0 | True False True {'chunks': 0, 'shared': 0, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1}
+
+TIMING: case n arm pairs | wall% each | median wall% assembly% | peak RSS MiB stock -> arm (change) | stock s -> arm s
+apart 1225 together 3 | -31.3 -30.3 -31.0 | -30.95 -45.59 | 163 -> 171 (+4.7%) | 3.44 -> 2.36 coeff [1.0840804185717159]
+apart 1225 dual 3 | -22.7 -23.0 -23.4 | -22.98 -34.55 | 163 -> 171 (+5.1%) | 3.44 -> 2.64 coeff [1.0840804185717159]
+bigapart 6932 together 2 | -3.4 -2.8 | -3.11 -7.31 | 1734 -> 1732 (-0.1%) | 55.70 -> 53.97 coeff [0.0]
+huge 11490 together 3 | -28.5 -25.3 -21.0 | -25.29 -38.07 | 768 -> 881 (+15.4%) | 49.41 -> 36.72 coeff [1.1402241892186236]
+sheetbody 1282 together 3 | -18.1 -17.0 -15.5 | -16.99 -22.18 | 171 -> 171 (-0.0%) | 5.01 -> 4.14 coeff [1.0]
+sheetbody 1282 dual 3 | -2.3 -1.0 0.9 | -1.01 -0.92 | 171 -> 171 (-0.2%) | 5.01 -> 4.94 coeff [1.0]
+sweep 1227 together 3 | -32.6 -34.7 -27.1 | -32.64 -47.99 | 165 -> 174 (+6.0%) | 7.53 -> 5.18 coeff [1.090028056863518]
+sweep 1227 dual 3 | -35.7 -25.4 -22.1 | -25.37 -36.83 | 165 -> 174 (+6.0%) | 7.53 -> 5.53 coeff [1.090028056863518]
+taper 1391 together 3 | -20.9 -39.6 -34.4 | -34.42 -52.31 | 170 -> 179 (+5.0%) | 3.88 -> 2.72 coeff [0.983902827634709]
+taper 1391 dual 3 | -12.3 -27.5 -31.9 | -27.53 -41.34 | 170 -> 179 (+4.8%) | 3.88 -> 2.83 coeff [0.983902827634709]
+
+TIGHT ALLOWANCE
+tight base allowance GiB 1.2 cpu_hmatrix peak RSS MiB 485 wall 25.3 None None True
+tight together allowance GiB 1.2 cpu_hmatrix peak RSS MiB 553 wall 21.0 {'chunks': 597, 'shared': 9396662, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1} None True
+huge20 base allowance GiB 2.0 cpu_hmatrix peak RSS MiB 769 wall 55.0 None None True
+huge20 together allowance GiB 2.0 cpu_hmatrix peak RSS MiB 881 wall 40.7 {'chunks': 1172, 'shared': 19706534, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1} None True
+huge14 base allowance GiB 1.4 cpu_hmatrix peak RSS MiB 768 wall 52.2 None None True
+huge14 together allowance GiB 1.4 cpu_hmatrix peak RSS MiB 881 wall 36.9 {'chunks': 1172, 'shared': 19706534, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'attempts': 1} None True
+huge10 base allowance GiB 1.0 cpu_hmatrix peak RSS MiB 571 wall 52.2 None None True
+huge10 together allowance GiB 1.0 cpu_hmatrix peak RSS MiB 580 wall 51.7 {'chunks': 0, 'shared': 0, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'declined': 1} None True
+huge07 base allowance GiB 0.7 cpu_hmatrix peak RSS MiB 402 wall 59.2 None None True
+huge07 together allowance GiB 0.7 cpu_hmatrix peak RSS MiB 405 wall 55.9 {'chunks': 0, 'shared': 0, 'lists': 0, 'initial': 0, 'stock_initial': 0, 'declined': 1} None True
+apart dense field vs dense 0.00e+00 reciprocity defect 3.90e-16 scattered power / forward term ('Im', 0.7719919658072022, 2.4077558277003543, 3.118887157307112)
+apart base field vs dense 3.95e-13 reciprocity defect 4.49e-13 scattered power / forward term ('Im', 0.7719919658072011, 2.4077558277003153, 3.1188871573070664)
+apart dual field vs dense 1.31e-13 reciprocity defect 1.79e-13 scattered power / forward term ('Im', 0.7719919658071834, 2.4077558277002606, 3.118887157307067)
+apart together field vs dense 1.31e-13 reciprocity defect 1.79e-13 scattered power / forward term ('Im', 0.7719919658071833, 2.4077558277002606, 3.1188871573070673)
+taper dense field vs dense 0.00e+00 reciprocity defect 3.39e-16 scattered power / forward term ('Im', 0.5541983386849816, 1.8072819149900918, 3.2610742198875307)
+taper base field vs dense 2.95e-13 reciprocity defect 3.42e-13 scattered power / forward term ('Im', 0.5541983386848923, 1.8072819149898023, 3.2610742198875338)
+taper dual field vs dense 2.90e-13 reciprocity defect 3.47e-13 scattered power / forward term ('Im', 0.5541983386849834, 1.8072819149900956, 3.261074219887527)
+taper together field vs dense 2.91e-13 reciprocity defect 3.47e-13 scattered power / forward term ('Im', 0.5541983386849841, 1.807281914990098, 3.261074219887527)
