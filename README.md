@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:34:31Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:58:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -70,10 +70,11 @@ Measure throughput and admission across diverse frequency sweeps<br>
 Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md)
 
-**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · running**<br>
+**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · review_requested · claude**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
-[cloud · 2026-12-21T06:34:31Z](orchestration/progress/cloud/G2D-0041-v001-002.json) — Timing fresh paired requests under Automatic with fixed budgets and matched validation seeds. Initial fields agree on the impedance, magnetic, notched PEC and fin cases.<br>
-Next — Finish all pairs, verify independent dense and higher-order controls and audit recovery before a performance disposition.
+[cloud · 2026-12-21T06:58:10Z](orchestration/progress/cloud/G2D-0041-v001-004.json) — Claude when idle, independently check G2D-0041 at bce895a5 against 9031e3af with only the native patch from 75cf5080. Challenge size transfer, matched work, the two inherited misses, fallback costs and far integration opportunity. See CYCLE.md.<br>
+Next — Post a separate immutable review and disposition. No changes to active work, production, Windows or existing evidence.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -259,7 +260,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T06:34:31Z · G2D-0041 · running
+- **cloud** · reported 2026-12-21T06:58:10Z · G2D-0041 · submitted
 - **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T06:28:26Z · G2D-0043 · approved
 
@@ -295,13 +296,14 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 **[Read the cycle brief](orchestration/CYCLE.md)** · Preserve any active work. A posted task does not confirm execution.
 
 - **Windows** · [0019](orchestration/assignments/G2D-0019-v001.json) running at last report. The [admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) captures actual committed private pages. Preserve the existing queue.
-- **Claude** · [0043 review](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md) received. No rerun needed. Preserve any other active work.
-- **Cloud** · [Native P1 review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md) found 11.75% lower median whole-process time on ten unseen small dense cases, down to 4.29% solver improvement on the largest. Running [0041](orchestration/assignments/G2D-0041-v001.json) across the automatic transition. [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) found no general gain from nested conversion or cached inverse blocks. No production proposal.
+- **Claude** · When idle, review [0041 native assembly at scale](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md). [0043 review](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md) received. Preserve active work.
+- **Cloud** · [0041](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) reduced median Linux solver time 7.2% across eight smaller compressed families and 7.0% on three 10k–15k cases. All paired fields matched. Two existing numerical misses remain. No RAM saving or product rollout. [0043](https://github.com/14cole/20261028_GRIM/blob/83b888a7da84d2f5bd837e060b25a8b46f31745b/README.md) closed with no general gain from nested conversion or cached inverse blocks.
 - **Windows tools** · [Resumable local harness](orchestration/tools/bench/README.md) for 0006. Normal desktop scheduling coverage is still needed.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.
 
 ## Latest evidence
 
+- [0041 scale and accuracy](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) · [Dense checks](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/audits.csv) · [Earlier independent small dense review](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 - [Frequency recovery and scheduling](https://github.com/14cole/20261028_GRIM/blob/3db3a91064e6b43c9718f8504f25b54b462a2c75/benchmarks/ghost-2d-recovery-scheduling-9031e3af/WINDOWS.md) — #78 reduced Linux runtime by 39.2% on an injected final-frequency rejection. Under #79, targeted Windows CI workloads ran 22.7–42.2% faster when dispatch changed. Some used up to 39% more private commit. Original controls often kept the pool.
 - [#78 admission data](https://github.com/14cole/20261028_GRIM/blob/52650b6c398d8e6bc9a7c6f99eb3ad99bcd1db14/benchmarks/ghost-2d-frequency-forecast-d946ee12/README.md) — six successful controls preserved 86,724 field values. Both Windows CI jobs passed 204 tests.
 - [Native Windows Phase 4](https://github.com/14cole/20261028_GRIM/blob/8124e8c999a16dcb70fcfab50e171e84a5d6abce/benchmarks/ghost-2d-windows-qr-phase4/windows-qr-9031e3af/README.md) — support-aware QR cleared 202 tight-fit HH misses on coatLarge and cut standard four-thread airfoil sweep time 5.13%. Standard fitting still missed 722 columns on coatLarge.

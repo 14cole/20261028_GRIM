@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0041",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "1d045795e5be9a817414b39c923ba3abb8a06aa072861923ca6285de7bb40966",
+  "state": "submitted",
+  "at": "2026-12-21T06:58:10Z",
+  "summary": "Native P1 on Linux reduced median solver time 7.2% across eight budget-limited families and 7.0% across three 10k to 15k compressed cases. All 45 paired fields were bit-identical. Dense audits of 10,830 columns found the same 53 coating field and 361 nested residual misses on both builds. No RAM gain or general release claim.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md",
+  "next": "Request independent transfer review. Separate matrix approximation misses from acceleration. Keep 0042 behind its dependencies."
+}

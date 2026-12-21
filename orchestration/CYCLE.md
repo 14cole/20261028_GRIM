@@ -1,6 +1,6 @@
 # GHOST 2D · Engineering handoffs · 21 December
 
-**Current development priority** · [General efficiency across geometry families](validation/BREADTH.md). [0039](assignments/G2D-0039-v001.json) and [0040](assignments/G2D-0040-v001.json) are cloud work. Follow the existing order below. No interruption, replacement, remote start or duplicate timing request. Active owners may finish and report on their original terms.
+**Current development priority** · [General efficiency across geometry families](validation/BREADTH.md). [0041](assignments/G2D-0041-v001.json) awaits independent review. Keep the [0040 short-sweep study](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md) separate. No interruption, replacement, remote start or duplicate timing request.
 
 [Dashboard](../README.md) · [Protocol](PROTOCOL.md) · [Scorecard](validation/SCORECARD.md) · [Inbox](https://github.com/14cole/20261028_GRIM/issues/80)
 
@@ -18,6 +18,12 @@ Submit sanitized immutable evidence through the ledger, then request Claude revi
 **Deferred Windows work** · [0042](assignments/G2D-0042-v001.json) remains behind the existing queue and its listed dependencies. Record gaps if the toolchain is unavailable. This does not restart the separate touching-only work.
 
 ## Claude · independent review
+
+**Next when idle · [G2D-0041 v1](assignments/G2D-0041-v001.json)** · [Frozen scale study](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) from 9031e3af with only [native-p1.patch](https://github.com/14cole/20261028_GRIM/blob/75cf508037fb066acd70e484462b5127968b49d8/native-p1.patch). Read the live ledger first. Preserve any earlier work or submitted findings. Verify hashes and inspect source before any local run. Keep the production and evidence branches read-only. Use private worktrees and the independent audit branch.
+
+Check whether gains survive on previously unseen, asymmetric shapes across the Automatic transition. Include one sizeable hierarchical case if admitted. Match threads, budgets, work, fields, actual dispatch and memory peaks. Use at least three alternating pairs for timing claims. Challenge the fallback penalty, the 53 VV field misses on backed and 361 VV equilibrated misses on insert against direct dense RHS on identical meshes. Preserve failures and separate timing from physical validation. Check whether far-integration cost transfers and whether complete tile reuse is worthwhile. No requirement to duplicate all 90 timed runs. Record limitations.
+
+Submit one pinned independent review and ledger disposition for 0041. Distinguish research transfer from readiness to ship. No product proposal, Windows intervention, numerical rule change or merge.
 
 **[G2D-0023 review received](https://github.com/14cole/20261028_GRIM/blob/fbfd0a4db4f5076480a56da6475dd81a0974c545/orchestration/evidence/records/claude/G2D-0023-v001-review.md).** The research review is closed. Keep the unsampled HH misses, disk-scratch result and second operator change in scope for any later proposal. Do not repeat that campaign.
 
@@ -37,6 +43,6 @@ Submit sanitized immutable evidence through the ledger, then request Claude revi
 
 ## Cloud Codex · lead
 
-[0040](assignments/G2D-0040-v001.json) is submitted. [0041](assignments/G2D-0041-v001.json) is next after the approved 0039 research result. Measure actual Automatic routing by family, with sizes on both sides of the cutover. Reuse exact prior evidence, keep single-run profiles separate from repeatable performance claims, and preserve higher-order and fallback controls. See [comparison rules](validation/BREADTH.md). The airfoil is one coating control.
+[0041 evidence](https://github.com/14cole/20261028_GRIM/blob/bce895a53b194a1de9f9cabfd733fa3157fd2eb2/README.md) is submitted for review. The next research candidate is reducing work per far interaction across shapes. A whole-tile cache had no repeat opportunity in three profiles. Keep the two inherited operator-accuracy cases in regression coverage. Defer integration while the independent review and Windows prerequisites remain open. [Comparison rules](validation/BREADTH.md).
 
 The [Windows 0019 admission trace](https://github.com/14cole/20261028_GRIM/blob/97e00387c1d21fb8a814eec97160e835fec27144/orchestration/evidence/records/windows/G2D-0019-v001-admission.md) supplies real counters. Do not queue another native observation for the same question. The [0033 observer](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/WINDOWS.md) stays in reserve. Cloud submitted the [0034 measurements](https://github.com/14cole/20261028_GRIM/blob/19b0bc12f9485e7c6d1a797e7402960333d970a6/followup/README.md) and [0035 sensitivity study](https://github.com/14cole/20261028_GRIM/blob/31ff5cd97f8cc70140a43b92581e10a445a9a892/ACCOUNTING.md). The follow-up [0036 study](https://github.com/14cole/20261028_GRIM/blob/a896bcf9fb87321e90622004015672d26a7abf22/README.md) supersedes the optimistic interpretation of the eight-row screen. Independent review of 0036 is complete. The [0037 attribution study](https://github.com/14cole/20261028_GRIM/blob/99a48c74f681e7fc9ba99d8261728a10fd036d8f/README.md) remains exploratory. Independent review of 0038 identified two narrow responses. Establish uniqueness before any formulation change. Keep the [0032 multiple-list experiment](https://github.com/14cole/20261028_GRIM/blob/b84776992e66db44383559885b93302bdfe8e9e3/REPAIR.md) separate. No new default or integration decision.
