@@ -1,0 +1,8 @@
+Baseline 9031e3af37857db4cd78c330b57722d0f03885a4. Linux, fixed solver resources.
+Freeze all 16 G2D-0050 panel members, use 2.25 x panel discretization except built-in foil,
+plus the nine stresses. P1 exact common endpoints, nonacute, electrical sum <= 1.5.
+Compare inclusive monostatic 0..360 at 1 degree VV and HH. Main and candidate
+Automatic and compressed with 1 thread, reference forced dense, RHS off.
+Keep 1e-12 physical and equilibrated, 1e-10 peak normalized field, 1e-11 operator,
+unchanged condition and quality gates. Record misses, mesh evidence and measured resources.
+Use alternating fresh pairs and retain negative cases. Do not infer Windows results.
