@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0006",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "windows",
+  "expected": "ca7a4b214fd0d3f145471a76e7e7d681b5aa68e6a7b5186478a362e78c7d0841",
+  "state": "running",
+  "at": "2026-12-21T08:56:41Z",
+  "summary": "New launches held. The last automatic-thread adaptive control on PR 79 is stuck in executor shutdown. Three stack samples show the surviving worker joining a blocked pipe feeder. Main and candidate share that shutdown path. First 21 studies verified. No result for control B3.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/46e86fb24f5803a618afa9c566c65ac07565b2aa/orchestration/evidence/records/windows/G2D-0006-v001-stall.md",
+  "next": "Observe the existing one-hour guard, preserve the partial series, and post the final incident record. Request independent pool-lifecycle review. No retry or new solver work."
+}
