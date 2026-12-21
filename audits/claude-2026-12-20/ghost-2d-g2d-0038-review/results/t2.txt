@@ -1,0 +1,10 @@
+skew (200, 300) (3, 3) vs cloud smooth ref ['9.52e-13', '2.81e-11'] resid ['2.6e-07', '5.9e-07'] coef ['2.9e+01', '1.4e+00'] 5s
+skew (300, 400) (4, 4) vs cloud smooth ref ['8.66e-13', '1.96e-14'] resid ['4.5e-10', '1.0e-09'] coef ['2.2e+01', '1.0e+00'] 10s
+skew (400, 500) (4, 4) vs cloud smooth ref ['7.94e-13', '2.12e-14'] resid ['2.3e-10', '4.8e-10'] coef ['1.7e+01', '6.0e-01'] 16s
+skew (400, 500) (6, 6) vs cloud smooth ref ['7.98e-13', '2.36e-14'] resid ['1.7e-13', '3.5e-14'] coef ['1.8e+01', '1.1e+00'] 14s
+skew (500, 640) (5, 5) vs cloud smooth ref ['8.60e-13', '2.09e-14'] resid ['4.3e-13', '8.5e-13'] coef ['1.4e+01', '4.6e-01'] 26s
+lobes (200, 300) (3, 3) vs cloud smooth ref ['1.03e-14', '4.75e-15'] resid ['1.2e-08', '2.1e-08'] coef ['1.1e-01', '6.6e-02'] 5s
+lobes (300, 400) (4, 4) vs cloud smooth ref ['9.39e-15', '3.51e-15'] resid ['2.1e-11', '3.8e-11'] coef ['7.1e-02', '4.3e-02'] 10s
+lobes (400, 500) (4, 4) vs cloud smooth ref ['6.84e-15', '3.53e-15'] resid ['2.0e-11', '3.6e-11'] coef ['5.1e-02', '3.1e-02'] 15s
+lobes (400, 500) (6, 6) vs cloud smooth ref ['7.80e-15', '5.73e-15'] resid ['3.0e-15', '6.0e-15'] coef ['5.5e-02', '3.3e-02'] 16s
+lobes (500, 640) (5, 5) vs cloud smooth ref ['9.85e-15', '4.86e-15'] resid ['3.7e-14', '6.8e-14'] coef ['4.1e-02', '2.5e-02'] 28s

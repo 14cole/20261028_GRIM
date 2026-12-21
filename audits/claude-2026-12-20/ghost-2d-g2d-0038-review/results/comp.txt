@@ -1,0 +1,9 @@
+u250 fit seed 11 cpu_hmatrix gate True max field difference vs same-mesh dense VV 2.05e-09 HH 6.25e-11 columns over 1e-10: 323 of 722
+u250 fit seed 12 cpu_hmatrix gate True max field difference vs same-mesh dense VV 2.01e-09 HH 3.56e-11 columns over 1e-10: 322 of 722
+u250 fit seed 13 cpu_hmatrix gate True max field difference vs same-mesh dense VV 2.04e-09 HH 8.04e-11 columns over 1e-10: 322 of 722
+u250b fit seed 11 cpu_hmatrix gate True max field difference vs same-mesh dense VV 5.85e-08 HH 2.05e-10 columns over 1e-10: 542 of 722
+u250b fit seed 12 cpu_hmatrix gate True max field difference vs same-mesh dense VV 6.13e-08 HH 1.09e-09 columns over 1e-10: 704 of 722
+u250b fit seed 13 cpu_hmatrix gate True max field difference vs same-mesh dense VV 6.15e-08 HH 1.08e-09 columns over 1e-10: 701 of 722
+e800 fit seed 11 cpu_hmatrix gate False max field difference vs same-mesh dense VV 3.63e-07 HH 2.07e-08 columns over 1e-10: 710 of 722
+e800 fit seed 12 cpu_hmatrix gate False max field difference vs same-mesh dense VV 3.52e-07 HH 6.28e-09 columns over 1e-10: 710 of 722
+e800 fit seed 13 cpu_hmatrix gate False max field difference vs same-mesh dense VV 3.59e-07 HH 8.08e-09 columns over 1e-10: 698 of 722

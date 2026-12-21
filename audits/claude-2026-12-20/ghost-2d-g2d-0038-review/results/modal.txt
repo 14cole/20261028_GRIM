@@ -1,0 +1,9 @@
+relative modal factor |H -/+ iH'| / |H| at real z (minimum over m <= z)
+ z=   2.0 present sign: min 2.411e-01 (m=0) max(all m) 7.50 | reversed: min 1.695 max 7.50
+ z=   5.0 present sign: min 9.922e-02 (m=0) max(all m) 4.80 | reversed: min 1.497 max 4.80
+ z=  17.0 present sign: min 2.939e-02 (m=0) max(all m) 3.53 | reversed: min 1.323 max 3.53
+ z=  30.0 present sign: min 1.666e-02 (m=0) max(all m) 3.30 | reversed: min 1.265 max 3.30
+ z=  60.0 present sign: min 8.333e-03 (m=0) max(all m) 3.15 | reversed: min 1.209 max 3.15
+ z= 120.0 present sign: min 4.167e-03 (m=0) max(all m) 3.07 | reversed: min 1.165 max 3.07
+sign -1: zeros with Re z>0, Im z<=0 found: 0
+sign +1: zeros with Re z>0, Im z<=0 found: 0

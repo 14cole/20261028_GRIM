@@ -1,0 +1,9 @@
+skew 1.48 800.0 (400, 500) resid ['1.2e-13', '7.8e-13'] change from previous -
+skew 1.48 800.0 (400, 700) resid ['1.4e-13', '6.0e-13'] change from previous ['7.27e-15', '2.42e-13']
+skew 1.48 800.0 (500, 800) resid ['2.3e-13', '1.6e-11'] change from previous ['1.75e-14', '8.06e-14']
+skew 1.31 250.0 (400, 500) resid ['2.2e-14', '8.5e-14'] change from previous -
+skew 1.31 250.0 (400, 700) resid ['2.4e-14', '9.5e-14'] change from previous ['4.85e-15', '1.39e-14']
+skew 1.31 250.0 (500, 800) resid ['4.6e-14', '1.1e-12'] change from previous ['5.89e-15', '1.60e-14']
+skew 1.4815 400.0 (400, 500) resid ['5.4e-14', '7.1e-14'] change from previous -
+skew 1.4815 400.0 (400, 700) resid ['6.1e-14', '7.9e-14'] change from previous ['8.27e-15', '9.21e-15']
+skew 1.4815 400.0 (500, 800) resid ['1.1e-13', '1.1e-12'] change from previous ['1.02e-14', '1.03e-14']

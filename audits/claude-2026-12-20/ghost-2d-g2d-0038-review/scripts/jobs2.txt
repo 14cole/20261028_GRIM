@@ -1,0 +1,15 @@
+e800-base328	{"n":328,"p":1,"variant":"sample","form":"base","family":"skew","f":1.48,"core":800.0}
+e800-joint328	{"n":328,"p":1,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+e800-joint656	{"n":656,"p":1,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+e800-p1x1312-joint	{"n":1312,"p":1,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+e800-p2x656-joint	{"n":656,"p":2,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+e800-p1x1312-mean	{"n":1312,"p":1,"variant":"mean","form":"base","family":"skew","f":1.48,"core":800.0}
+e800-p2x656-mean	{"n":656,"p":2,"variant":"mean","form":"base","family":"skew","f":1.48,"core":800.0}
+e800-p2x328-joint	{"n":328,"p":2,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+e800-p3x328-joint	{"n":328,"p":3,"variant":"mean","form":"core","family":"skew","f":1.48,"core":800.0}
+u250-p1x656-joint	{"n":656,"p":1,"variant":"mean","form":"core","family":"skew","f":1.31,"core":250.0}
+u250-p2x328-joint	{"n":328,"p":2,"variant":"mean","form":"core","family":"skew","f":1.31,"core":250.0}
+e400-p1x656-joint	{"n":656,"p":1,"variant":"mean","form":"core","family":"skew","f":1.48,"core":400.0}
+e400-p2x328-joint	{"n":328,"p":2,"variant":"mean","form":"core","family":"skew","f":1.48,"core":400.0}
+f1.4815-p1x656-joint	{"n":656,"p":1,"variant":"mean","form":"core","family":"skew","f":1.4815,"core":400.0}
+f1.4815-p2x328-joint	{"n":328,"p":2,"variant":"mean","form":"core","family":"skew","f":1.4815,"core":400.0}

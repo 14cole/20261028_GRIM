@@ -1,0 +1,12 @@
+c-u250-dense	{"family":"skew","f":1.31,"core":250.0,"n":328}
+c-u250-h11	{"fit":"compressed","seed":11,"family":"skew","f":1.31,"core":250.0,"n":328}
+c-u250-h12	{"fit":"compressed","seed":12,"family":"skew","f":1.31,"core":250.0,"n":328}
+c-u250-h13	{"fit":"compressed","seed":13,"family":"skew","f":1.31,"core":250.0,"n":328}
+c-u250b-dense	{"family":"skew","f":1.31,"core":250.0,"n":656}
+c-u250b-h11	{"fit":"compressed","seed":11,"family":"skew","f":1.31,"core":250.0,"n":656}
+c-u250b-h12	{"fit":"compressed","seed":12,"family":"skew","f":1.31,"core":250.0,"n":656}
+c-u250b-h13	{"fit":"compressed","seed":13,"family":"skew","f":1.31,"core":250.0,"n":656}
+c-e800-dense	{"family":"skew","f":1.48,"core":800.0,"n":656}
+c-e800-h11	{"fit":"compressed","seed":11,"family":"skew","f":1.48,"core":800.0,"n":656}
+c-e800-h12	{"fit":"compressed","seed":12,"family":"skew","f":1.48,"core":800.0,"n":656}
+c-e800-h13	{"fit":"compressed","seed":13,"family":"skew","f":1.48,"core":800.0,"n":656}

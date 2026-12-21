@@ -1,0 +1,6 @@
+curve 0 polygon/smooth area ratio 0.999932083  linear scale 0.999966041  predicted frequency shift of a size-scaled mode 50.3 kHz at 1480 MHz
+curve 1 polygon/smooth area ratio 0.999916190  linear scale 0.999958094  predicted frequency shift of a size-scaled mode 62.0 kHz at 1480 MHz
+product 328-chord P1 vs smooth reference ['1.719e-01', '4.818e-03'] ; 656 collinear P1 vs smooth ['1.722e-01', '5.522e-03']
+equal-area smooth body, scaled curves (1,) : product 328 P1 vs it ['3.197e-02', '1.489e-03'] ; 656 collinear P1 vs it ['2.313e-02', '5.027e-04'] ; it vs smooth reference ['1.952e-01', '5.308e-03']
+equal-area smooth body, scaled curves (0,) : product 328 P1 vs it ['1.719e-01', '4.624e-03'] ; 656 collinear P1 vs it ['1.721e-01', '5.326e-03'] ; it vs smooth reference ['5.707e-04', '3.776e-04']
+equal-area smooth body, scaled curves (0, 1) : product 328 P1 vs it ['3.219e-02', '1.537e-03'] ; 656 collinear P1 vs it ['2.326e-02', '5.545e-04'] ; it vs smooth reference ['1.953e-01', '5.504e-03']
