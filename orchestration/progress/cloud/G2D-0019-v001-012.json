@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0019",
+  "revision": 1,
+  "sequence": 12,
+  "actor": "cloud",
+  "expected": "f767172e2564c9c815ad3efa464d336869503c9f038fa6030aa01d7759f905cd",
+  "state": "completed",
+  "at": "2026-12-21T17:16:58Z",
+  "summary": "Close as reviewed historical evidence. Include failed attempts in time to result. Claude confirmed the 8 GHz operator issue also occurs on Linux.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md",
+  "next": "Track the fit defect separately. No repeat of the Windows historical run."
+}

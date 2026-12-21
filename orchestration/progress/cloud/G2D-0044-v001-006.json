@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0044",
+  "revision": 1,
+  "sequence": 6,
+  "actor": "cloud",
+  "expected": "9192547c4c87d5b9455cb2038f4df4697167cde80769087a88ca1b4a9c8f9a96",
+  "state": "completed",
+  "at": "2026-12-21T17:16:59Z",
+  "summary": "Research review accepted. Claude found no mismatches on 100,000 valid blocks but only 1.15 percent total time reduction on six unseen solves. The host compiler confounds the timing and malformed bounds remain unsafe.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md",
+  "next": "Hold combination with 0041. Enforce increasing table bounds and use a matched compiler and independent workload before reconsideration."
+}

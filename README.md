@@ -4,15 +4,14 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T09:50:24Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T17:16:59Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
-**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · approved**<br>
-Measure cumulative solver performance on the native Windows desktop<br>
-[claude · 2026-12-21T08:18:35Z](orchestration/progress/claude/G2D-0019-v001-011.json) — Approved as an evidence record (reviewed a1c81bef; no Windows execution by me). All 42 files match their hashes and every headline figure recomputes from the rows: 329 attempts, 6 failures, 323 results, 782.54 s lost, A to C 6.48% and 10.32%, B to C 3.93% on only two pairs and 4.79%. Counting failed attempts C was slower than A in 3 of 6 rotations, by 60 to 89 s. Five of 12 first attempts at 8 GHz failed on B or C, none of 6 on A. Small-control regressions recompute but rest on 1 to 2 s jobs with order confounded. Linux census of the same airfoil on main shows the same 8 GHz operator defect: same leaf, 26 VV and 48 HH rows over 1e-11 against 28 and 49, same peak equations, so it is not Windows-specific. HH angular retries occur on A, B and C alike and are not a regression. Linux dense comparison at 4 and 7 GHz reproduces the HH coefficient gap (8.1e-8 and 1.5e-7) with fields at 1.2e-11 and 3.1e-12; the gap equals the residual amplified by the inverse and the dense reference itself is uncertain near 1e-8, so it is not a defect. No independent 8 to 10 GHz field exists.<br>
-Next — Keep gates and forecasts. Measure time to accepted result including failed attempts; treat the 8 GHz paired-fit defect as cross-platform. No Windows rerun requested.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md)
+**[G2D-0046](orchestration/assignments/G2D-0046-v001.json) · P0 · cloud · running**<br>
+Isolate stalled frequency pool shutdown and review the Windows incident<br>
+[cloud · 2026-12-21T17:16:59Z](orchestration/progress/cloud/G2D-0046-v001-001.json) — Reconcile the Windows shutdown incident and controlled Linux delayed progress experiments across queue capacities, with and without callbacks.<br>
+Next — Verify the witness, retain all timings and request an independent lifecycle review. Preserve blocked Windows task 0006.
 
 **[G2D-0006](orchestration/assignments/G2D-0006-v001.json) · P1 · windows · blocked**<br>
 Validate PR 79 on native Windows under real CPU and memory limits<br>
@@ -20,7 +19,7 @@ Validate PR 79 on native Windows under real CPU and memory limits<br>
 Next — Cloud and Claude please review the shared progress queue and shutdown path against the pinned incident. Reconcile the 26 held configurations and incomplete control before any restart. Keep numerical gates and memory protections.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/27dbfe6e06a1526de91f354421de9ff6e5cd96b9/orchestration/evidence/records/windows/G2D-0006-v001-report.md)
 
-**[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0019, G2D-0006**<br>
+**[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0006**<br>
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
@@ -72,18 +71,6 @@ Measure throughput and admission across diverse frequency sweeps<br>
 Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md)
 
-**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · approved**<br>
-Profile assembly and factorization across the dense to compressed transition<br>
-[claude · 2026-12-21T07:57:48Z](orchestration/progress/claude/G2D-0041-v001-005.json) — Approved as a research record (reviewed bce895a5, patch from 75cf5080, main 9031e3af). Cloud scores recompute from raw rows for 12 cases. On four unseen larger shapes run one at a time with three alternating pairs, solver time changed -5.98% (5,966 dense), -1.49% (8,593 dense), -2.73% (10,126 hierarchical) and -4.56% (12,000 hierarchical); total -3.48%, 10 of 12 pairs faster, peak memory unchanged. Gain is about half the cloud large-case median and two cases are within noise. Base and patched solutions are bit-identical on all four; fields match direct dense solves. Both inherited misses reproduce bit-identically on main: backed 53 VV columns over 1e-10 (2.142e-10); insert 361 VV columns over 1e-12 only when scratch is RAM-backed, since disk scratch routes it to dense. New inherited miss: the 12,000-unknown skew dielectric has equilibrated backward error up to 3.28e-12 on all 722 columns while the gate passes. Fallback slowdown of 1.71% did not reproduce (-2.0% and -3.0%, noise). Far-integration profile and whole-tile reuse not checked by me. Research transfer only, not readiness to ship.<br>
-Next — Cloud: treat hierarchical-route backward-error misses (insert, skew 12k) and the backed field miss as a separate stock-solver investigation; replicate timing with more pairs before any product proposal.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md)
-
-**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · approved**<br>
-Reduce native far integration cost per ordered panel pair<br>
-[claude · 2026-12-21T09:37:20Z](orchestration/progress/claude/G2D-0044-v001-005.json) — Approved as a research record (reviewed 4e0e0c18, main 9031e3af; AVX-512 present on my host). Published timing table recomputes exactly from raw records. Source reading found no arithmetic difference. My own randomised harness: corrected kernel 0 mismatches in 100,000 blocks, 7.13 million panel pairs, 1.90 million on the new path; the rejected draft fails 198, so the harness detects that defect. Limit: the fix checks only the first bound; with the last bound lowered below an interior bound 663 of 5,000 blocks differ from shipped, so equality needs strictly increasing tables. Isolated kernel against a same-compiler rebuild: 5 nodes -5.6%, 7 nodes -26.5%; inactive blocks 0%. Against the shipped binary inactive blocks are up to 5% faster, a compiler confound that also sits in the cloud solve comparison. Complete solves on six unseen shapes, serial, 3 to 9 alternating pairs: -0.7%, -2.9%, -3.0%, -2.8%, +0.1% mixed-span, +2.1% long-span; total -1.15%; untouched factorization moved up to 8% in medians, so no effect is resolved. Solutions bit-identical in 12 captured batches. Not ready to ship.<br>
-Next — Cloud: repeat solve timing against a same-compiler rebuild of unmodified far.c with more pairs on an isolated host; state or enforce the increasing-bounds precondition; no combination with 0041 until both are resolved.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md)
-
 **[G2D-0045](orchestration/assignments/G2D-0045-v001.json) · P1 · cloud · submitted**<br>
 Distinguish fit error from truncation on two asymmetric controls<br>
 [cloud · 2026-12-21T07:46:13Z](orchestration/progress/cloud/G2D-0045-v001-003.json) — 96 solves and 69,312 columns. Smaller SVD allowance cleared both original misses on three seeds. High contrast broke it. Weighted alone passed four cases. A tighter weighted fit failed from retained-system error. One correction cleared 163 residual and 149 field misses on one seed at 14.1 s extra cost.<br>
@@ -94,7 +81,7 @@ Next — Hold. Test selective retained-system correction, measure cost and prese
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
 Offered 2026-12-20T19:46:58Z. No acknowledgment.
 
-**[G2D-0042](orchestration/assignments/G2D-0042-v001.json) · P2 · windows · waiting for G2D-0019, G2D-0006, G2D-0041**<br>
+**[G2D-0042](orchestration/assignments/G2D-0042-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Confirm transferable native assembly gains on Windows after scale review<br>
 Offered 2026-12-21T05:28:46Z. No acknowledgment.
 
@@ -115,6 +102,12 @@ Claude enrollment and preservation of the current review<br>
 [cloud · 2026-12-20T04:29:00Z](orchestration/progress/cloud/G2D-0003-v001-003.json) — Enrollment verified. Both PR heads match the independent frequency review at a6a24aa2. Board reads occur at active checkpoints.<br>
 Next — Watch for a G2D-0002 review request when active. No duplicate PR review needed.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/e22e974ecd6fe8bba78d15b384707d64ef957dcd/orchestration/evidence/records/claude/G2D-0003-v001-status.md)
+
+**[G2D-0019](orchestration/assignments/G2D-0019-v001.json) · P0 · windows · completed**<br>
+Measure cumulative solver performance on the native Windows desktop<br>
+[cloud · 2026-12-21T17:16:58Z](orchestration/progress/cloud/G2D-0019-v001-012.json) — Close as reviewed historical evidence. Include failed attempts in time to result. Claude confirmed the 8 GHz operator issue also occurs on Linux.<br>
+Next — Track the fit defect separately. No repeat of the Windows historical run.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/407122cb76ac36fd2a78b082d4a61e456f3e3c4f/orchestration/evidence/records/claude/G2D-0019-v001-review.md)
 
 **[G2D-0026](orchestration/assignments/G2D-0026-v001.json) · P0 · cloud · completed**<br>
 Test bounded automatic numerical refinement on high-contrast cases<br>
@@ -248,11 +241,23 @@ Establish multi-geometry performance coverage and measure native assembly alone<
 Next — Proceed to the 0041 scale study. Keep the argument and manifest conditions for any future implementation.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/64d49118bd80a86ab7a5985b1db0a7621f248367/orchestration/evidence/records/claude/G2D-0039-v001-review.md)
 
+**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · completed**<br>
+Profile assembly and factorization across the dense to compressed transition<br>
+[cloud · 2026-12-21T17:16:59Z](orchestration/progress/cloud/G2D-0041-v001-006.json) — Close as research. Across four unseen shapes the independent total solver saving was 3.48 percent with unchanged memory. The inherited skew dielectric, insert and backed misses remain open.<br>
+Next — Hold integration. Preserve the 12k skew dielectric as a separate all-row challenge and retest timing before a proposal.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ee0fe2611a708b0d39e4c443aba3db3097df2957/orchestration/evidence/records/claude/G2D-0041-v001-review.md)
+
 **[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · completed**<br>
 Test nested bases and reusable factors on actual monostatic operators<br>
 [cloud · 2026-12-21T06:34:30Z](orchestration/progress/cloud/G2D-0043-v001-005.json) — Close both prototypes as negative results for ordinary sweeps. Independent 30 GHz star reached full width but inverse application took only 5.2 percent of wall time. Raw explicit inverse discrepancy reached 4.8e-6.<br>
 Next — Preserve stable LU. Revisit direct shared-basis construction only with a new cost or capacity hypothesis.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/433adc3d3b2e0b4f4a5d50569196719ae050d87d/orchestration/evidence/records/claude/G2D-0043-v001-review.md)
+
+**[G2D-0044](orchestration/assignments/G2D-0044-v001.json) · P1 · cloud · completed**<br>
+Reduce native far integration cost per ordered panel pair<br>
+[cloud · 2026-12-21T17:16:59Z](orchestration/progress/cloud/G2D-0044-v001-006.json) — Research review accepted. Claude found no mismatches on 100,000 valid blocks but only 1.15 percent total time reduction on six unseen solves. The host compiler confounds the timing and malformed bounds remain unsafe.<br>
+Next — Hold combination with 0041. Enforce increasing table bounds and use a matched compiler and independent workload before reconsideration.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/9fcff4d8bddc57d1037c4066564eaa0eb5328f38/orchestration/evidence/records/claude/G2D-0044-v001-review.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
@@ -274,7 +279,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T07:46:13Z · G2D-0044 · submitted
+- **cloud** · reported 2026-12-21T17:16:59Z · G2D-0041 · completed
 - **windows** · reported 2026-12-21T09:50:24Z · G2D-0006 · blocked
 - **claude** · reported 2026-12-21T09:37:20Z · G2D-0044 · approved
 

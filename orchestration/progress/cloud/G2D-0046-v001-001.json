@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0046",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "ee111d6e1927298a30a79c5b4f8129faed6f60bf03e889a97254ed308bef7d1c",
+  "state": "running",
+  "at": "2026-12-21T17:16:59Z",
+  "summary": "Reconcile the Windows shutdown incident and controlled Linux delayed progress experiments across queue capacities, with and without callbacks.",
+  "evidence": "-",
+  "next": "Verify the witness, retain all timings and request an independent lifecycle review. Preserve blocked Windows task 0006."
+}
