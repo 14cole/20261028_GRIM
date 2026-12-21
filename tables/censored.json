@@ -1,0 +1,20 @@
+{
+  "variant": "wing3 fit",
+  "goal": 1e-13,
+  "units": "seconds, bytes",
+  "first_sample": {
+    "age": 199.96,
+    "rss": 2182922240,
+    "used": 7903711232
+  },
+  "last_sample": {
+    "age": 400.247,
+    "rss": 3906637824,
+    "used": 10183581696,
+    "guard": true
+  },
+  "max_observed": 4263428096,
+  "limit": 400,
+  "completed": false,
+  "notes": "Partial observer started after launch. Max observed is not a peak RSS. No score."
+}
