@@ -1,0 +1,23 @@
+TIME oval_1000_760             I  wall ['14.27', '15.06'] peak MiB ['494', '495'] rank 108 retained 241.1 digests {'e44e79f76166541d'}
+TIME oval_1000_760             S  wall ['14.46', '15.30'] peak MiB ['497', '495'] rank 108 retained 241.1 digests {'e44e79f76166541d'}
+TIME oval_1000_760             M  wall ['16.43', '15.65'] peak MiB ['509', '510'] rank 113 retained 255.1 digests {'e285c0d30d074e38'}
+TIME oval_1000_760             A  wall ['15.61', '16.65'] peak MiB ['493', '494'] rank 108 retained 241.1 digests {'0184d313681607d0'}
+TIME oval_1000_760             AZ wall ['18.04', '15.62'] peak MiB ['509', '512'] rank 113 retained 255.1 digests {'1c0935ecb3d9bab0'}
+TIME fill_1130_260  900_0_1_0  I  wall ['4.88'] peak MiB ['196'] rank 56 retained 33.4 digests {'5245874e4fea078c'}
+TIME fill_1130_260             S  wall ['5.48', '4.22'] peak MiB ['193', '196'] rank 48 retained 33.4 digests {'278c0cf60cbb2925'}
+TIME fill_1130_260             M  wall ['4.71', '4.20'] peak MiB ['195', '195'] rank 80 retained 33.9 digests {'cf5b2e623e9d5939'}
+TIME fill_1130_260             A  wall ['5.21', '4.59'] peak MiB ['194', '193'] rank 48 retained 33.4 digests {'cdabf60bbb06eb9c'}
+TIME fill_1130_260             AZ wall ['5.34'] peak MiB ['195'] rank 80 retained 33.9 digests {'c559cb6d78d92ad4'}
+TIME fill_1900_600             I  wall ['16.94', '12.65'] peak MiB ['374', '374'] rank 123 retained 131.5 digests {'c65282af38a33178'}
+TIME fill_1900_600             S  wall ['14.96', '12.14'] peak MiB ['374', '373'] rank 123 retained 131.5 digests {'5286eaa281b26a52'}
+TIME fill_1900_600             M  wall ['15.19', '13.05'] peak MiB ['387', '387'] rank 153 retained 147.4 digests {'a792cfc58c0e835d'}
+TIME fill_1900_600             A  wall ['13.45', '14.03'] peak MiB ['373', '373'] rank 123 retained 131.5 digests {'0cd8891925bf5d98'}
+TIME fill_1900_600             AZ wall ['14.46', '13.65'] peak MiB ['390', '392'] rank 153 retained 147.4 digests {'a2e8f3cc7b212fc0'}
+TIME fill_1130_260  900_0_1_0  AZ wall ['5.79'] peak MiB ['197'] rank 81 retained 34.0 digests {'2b0f4dac9ff33a89'}
+TIME fill_1130_260             I  wall ['4.37'] peak MiB ['194'] rank 48 retained 33.4 digests {'278c0cf60cbb2925'}
+timing digests equal audits: False
+I requests 8 gate-pass 6 clean 2 field-miss requests 4 residual misses 0 columns 5776 worst gp field 5.70e-10 gate-fail w/ miss 2
+S requests 24 gate-pass 20 clean 17 field-miss requests 3 residual misses 0 columns 17328 worst gp field 1.80e-10 gate-fail w/ miss 2
+M requests 24 gate-pass 20 clean 20 field-miss requests 0 residual misses 0 columns 17328 worst gp field 1.88e-11 gate-fail w/ miss 0
+A requests 5 gate-pass 5 clean 4 field-miss requests 1 residual misses 0 columns 3610 worst gp field 1.65e-10 gate-fail w/ miss 0
+AZ requests 8 gate-pass 6 clean 6 field-miss requests 0 residual misses 0 columns 5776 worst gp field 8.81e-12 gate-fail w/ miss 0
