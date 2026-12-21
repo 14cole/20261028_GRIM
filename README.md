@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:33:44Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T23:36:13Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -95,6 +95,11 @@ Opus only · Independent solver architecture for many-angle scattering<br>
 [claude · 2026-12-21T23:33:44Z](orchestration/progress/claude/G2D-0055-v001-002.json) — Opus · Ranked decision published before prototyping. Own split at about 10k unknowns in four families: far lists cost 35 to 41 percent of wall, so replacing them alone caps the gain near 1.55 to 1.7x. Selected direct nested proxy skeletons that evaluate only skeleton coefficients. Conversion, FMM and a new discretization ranked lower.<br>
 Next — Prototype on actual coefficients. Stop if far construction exceeds 40 percent of stock, unchanged gates reject, or median wall improves under 15 percent.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ca97da1f16ba567f695924c333304e25feb93c25/research/g2d-0055/DECISION.md)
+
+**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · running**<br>
+Nested transmission fits and shared assembly peak memory<br>
+[cloud · 2026-12-21T23:36:13Z](orchestration/progress/cloud/G2D-0056-v001-001.json) — Matched nested-material fits and shared sheet memory profiles in isolated Linux scratch.<br>
+Next — Audit every column, check physical convergence and repeat resource measurements.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -334,7 +339,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T23:03:19Z · G2D-0054 · submitted
+- **cloud** · reported 2026-12-21T23:36:13Z · G2D-0056 · running
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-21T23:33:44Z · G2D-0055 · running
 
