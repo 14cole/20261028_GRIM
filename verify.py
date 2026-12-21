@@ -52,7 +52,9 @@ def main():
     assert sum(int(v['misses']) for v in checks if v['method']=='stock0')==1002
     samples=records('timing')
     assert len(samples)==100 and sum(int(t['include']) for t in samples)==96
-    for r in samples:
+    extra=records('additional')
+    assert len(extra)==8 and len(set((r['key'],r['rep']) for r in extra))==8
+    for r in samples+extra:
         numbers(r)
         for arm in ['base','radial']:
             tag='stock0' if r['mode']=='compressed' and arm=='base' else r['mode']+arm
@@ -64,6 +66,9 @@ def main():
         for label,rows in [('cases',cases),('families',fams)]:
             assert [d for d in records(label) if d['mode']==mode]==[{k:str(v) for k,v in d.items()}for d in rows]
         assert json.loads(json.dumps(s))==read('scores')[mode]
+    for k in CASES[:4]:
+        times=([float(r['wall']) for r in extra+samples if r['key']==k and int(r['include']) and r['mode']=='auto'])
+        assert len(times)==5
     for r in records('scale'):
         numbers(r)
         assert r['backend']=='cpu_hmatrix' and int(r['size'])>4000
@@ -83,5 +88,5 @@ def main():
     assert read('replay')['stock']['draws']==178**2
     assert max(read('kernel')['independent_max_rel'])<1e-12
     assert all('OK' in t for t in read('suites').values())
-    print('Verified checksums, 132 numerical arms plus 6 scale arms, 100 paired runs, physical controls and timing aggregates.')
+    print('Verified checksums, 132 numerical arms plus 6 scale arms, 108 paired runs, physical controls and timing aggregates.')
 if __name__=='__main__':main()

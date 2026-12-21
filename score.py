@@ -23,7 +23,7 @@ def trial(key,mode,j,arm):
         assert z.get(name,{})==ref.get(name,{}),(name,stem)
     stages=z['stages']
     return dict(wall=float(stem.with_suffix('.wall').read_text()),solver=z['seconds'],
-        assembly=stages.get('compressed_assembly',stages['operators']),
+        assembly=stages['hmatrix_assembly' if mode=='compressed' else 'operators'],
         operators=stages['operators'],factor=stages['factorization'],peak=z['peak'],
         field_sha=z['fields'],backend=z['backend'],n=z['n'],rhs=z['rhs'])
 
