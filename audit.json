@@ -1,0 +1,341 @@
+{
+  "checks": [
+    {
+      "channel": "0-TE",
+      "columns": 256,
+      "equilibrated": 9.095996968456089e-17,
+      "first": 0,
+      "physical": 4.934116462863916e-16
+    },
+    {
+      "channel": "0-TE",
+      "columns": 105,
+      "equilibrated": 9.56096354951741e-17,
+      "first": 256,
+      "physical": 2.7122752946134933e-16
+    },
+    {
+      "channel": "0-TM",
+      "columns": 256,
+      "equilibrated": 1.112060192672148e-16,
+      "first": 0,
+      "physical": 6.85122096480314e-16
+    },
+    {
+      "channel": "0-TM",
+      "columns": 105,
+      "equilibrated": 1.1920235864882308e-16,
+      "first": 256,
+      "physical": 3.711958531777304e-16
+    },
+    {
+      "channel": "1-TE",
+      "columns": 256,
+      "equilibrated": 8.242078523123723e-17,
+      "first": 0,
+      "physical": 3.932059127231235e-16
+    },
+    {
+      "channel": "1-TE",
+      "columns": 105,
+      "equilibrated": 9.715914508144697e-17,
+      "first": 256,
+      "physical": 2.7131260781770193e-16
+    },
+    {
+      "channel": "1-TM",
+      "columns": 256,
+      "equilibrated": 9.720436424659416e-17,
+      "first": 0,
+      "physical": 4.781005581133115e-16
+    },
+    {
+      "channel": "1-TM",
+      "columns": 105,
+      "equilibrated": 1.0816822279428732e-16,
+      "first": 256,
+      "physical": 4.463067645091999e-16
+    },
+    {
+      "channel": "2-TE",
+      "columns": 256,
+      "equilibrated": 7.94911807319121e-17,
+      "first": 0,
+      "physical": 4.735423073144044e-16
+    },
+    {
+      "channel": "2-TE",
+      "columns": 105,
+      "equilibrated": 7.763024948716252e-17,
+      "first": 256,
+      "physical": 2.7656611559134787e-16
+    },
+    {
+      "channel": "2-TM",
+      "columns": 256,
+      "equilibrated": 9.585907554647246e-17,
+      "first": 0,
+      "physical": 3.9814202549703165e-16
+    },
+    {
+      "channel": "2-TM",
+      "columns": 105,
+      "equilibrated": 9.532851041778982e-17,
+      "first": 256,
+      "physical": 3.801568638134358e-16
+    },
+    {
+      "channel": "3-TE",
+      "columns": 256,
+      "equilibrated": 7.505573752667408e-17,
+      "first": 0,
+      "physical": 3.4537704132504473e-16
+    },
+    {
+      "channel": "3-TE",
+      "columns": 105,
+      "equilibrated": 7.389437228016464e-17,
+      "first": 256,
+      "physical": 2.4871463952248667e-16
+    },
+    {
+      "channel": "3-TM",
+      "columns": 256,
+      "equilibrated": 9.89923623688199e-17,
+      "first": 0,
+      "physical": 4.730038168735279e-16
+    },
+    {
+      "channel": "3-TM",
+      "columns": 105,
+      "equilibrated": 1.0030806527566998e-16,
+      "first": 256,
+      "physical": 3.908565378316106e-16
+    },
+    {
+      "channel": "4-TE",
+      "columns": 256,
+      "equilibrated": 7.140284461986093e-17,
+      "first": 0,
+      "physical": 4.102315684954885e-16
+    },
+    {
+      "channel": "4-TE",
+      "columns": 105,
+      "equilibrated": 7.410142477838322e-17,
+      "first": 256,
+      "physical": 2.403436934721953e-16
+    },
+    {
+      "channel": "4-TM",
+      "columns": 256,
+      "equilibrated": 1.0596686764239311e-16,
+      "first": 0,
+      "physical": 1.8642871165650242e-15
+    },
+    {
+      "channel": "4-TM",
+      "columns": 105,
+      "equilibrated": 1.0798930649356869e-16,
+      "first": 256,
+      "physical": 1.12824857979969e-15
+    }
+  ],
+  "validation": {
+    "errors": {
+      "columns": 3610,
+      "field": 3.7491189605439127e-14,
+      "vv": 3.7491189605439127e-14,
+      "hh": 2.2524418626454827e-14,
+      "db": 2.2835274407978837e-12,
+      "degrees": 2.4738966576533094e-11,
+      "under60": 0,
+      "nulls": 0,
+      "below": 0.0,
+      "weakest": 0.024137928794042283
+    },
+    "exploratory": true,
+    "audited_hash_match": true
+  },
+  "field_hash": "8aca97352af264261fc95424ddff4399315028d62e214e58afbbb0edc7aa71fb",
+  "reference_hash": "2ebe1218b565fa66538d44d035fccac9aff701417874d1a0b0013a12e3844ca8",
+  "mesh_digest": "273fb12555096f300b014a628f0dc63bbe9ff1b56989f4ba67e85fb71f04a8cb",
+  "job": {
+    "case": "control",
+    "name": "rotated80",
+    "frequencies": [
+      0.7,
+      1.0,
+      1.25,
+      1.45,
+      1.65
+    ],
+    "cap": 3.2,
+    "size": 94,
+    "mesh": "adaptive",
+    "threads": "auto",
+    "workers": "auto",
+    "backend": "automatic",
+    "ref_cap": 6.0,
+    "arm": "B",
+    "pair": 0
+  },
+  "run": {
+    "seconds": 10.550901716007502,
+    "geometry": "6803ce9052c8df581ace01e5389817f051a7b62ff88b1e585d3970a271d2d273",
+    "native": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+    "plan": {
+      "cpu_budget": 4,
+      "maximum_active_workers": 2,
+      "memory_budget_gib": 3.2,
+      "mode": "parallel",
+      "peak_reserved_gib": 2.2426940388977528,
+      "peak_reserved_scratch_bytes": 0,
+      "units_deferred_for_memory": 0,
+      "units_deferred_for_scratch": 0,
+      "units_lost_to_worker_failure": 0,
+      "workers": 2
+    },
+    "units": [
+      {
+        "backend": "cpu",
+        "condition": 7387.70097979449,
+        "grant": {
+          "cpus": 2,
+          "memory_reservation_gib": 0.6211768835783005
+        },
+        "mesh": "global",
+        "n": 1554,
+        "residual": 1.500348649958054e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 10056.569882632914,
+        "grant": {
+          "cpus": 2,
+          "memory_reservation_gib": 0.620924923568964
+        },
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.548300303830451e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 12224.345535981329,
+        "grant": {
+          "cpus": 2,
+          "memory_reservation_gib": 0.620924923568964
+        },
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.7480710483889713e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 13670.968970819093,
+        "grant": {
+          "cpus": 2,
+          "memory_reservation_gib": 0.620924923568964
+        },
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.8525971529943887e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 15594.780870440893,
+        "grant": {
+          "cpus": 2,
+          "memory_reservation_gib": 0.620924923568964
+        },
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.9340911569061187e-13,
+        "retries": 0
+      }
+    ],
+    "resources": {
+      "wall_s": 11.698963492002804,
+      "sampled_cpu_s": 31.16,
+      "peak_tree_rss_mib": 527.47265625,
+      "peak_private_mib": null,
+      "ram_start_mib": 16647,
+      "commit_start_mib": null,
+      "min_ram_mib": 15995,
+      "min_commit_mib": null,
+      "samples": 112,
+      "incomplete_samples": 0
+    }
+  },
+  "reference": {
+    "seconds": 15.24469353700988,
+    "geometry": "6803ce9052c8df581ace01e5389817f051a7b62ff88b1e585d3970a271d2d273",
+    "native": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+    "plan": {
+      "mode": "sequential"
+    },
+    "units": [
+      {
+        "backend": "cpu",
+        "condition": 7387.700979794499,
+        "grant": null,
+        "mesh": "global",
+        "n": 1554,
+        "residual": 1.490642757821865e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 10056.569882632954,
+        "grant": null,
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.5712210327043378e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 12224.345535981372,
+        "grant": null,
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.7759548349547198e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 13670.968970819096,
+        "grant": null,
+        "mesh": "global",
+        "n": 1550,
+        "residual": 1.9005923775563843e-13,
+        "retries": 0
+      },
+      {
+        "backend": "cpu",
+        "condition": 15594.780870440936,
+        "grant": null,
+        "mesh": "global",
+        "n": 1550,
+        "residual": 2.004703271398839e-13,
+        "retries": 0
+      }
+    ],
+    "resources": {
+      "wall_s": 16.283280743999057,
+      "sampled_cpu_s": 16.21,
+      "peak_tree_rss_mib": 221.81640625,
+      "peak_private_mib": null,
+      "ram_start_mib": 16160,
+      "commit_start_mib": null,
+      "min_ram_mib": 16087,
+      "min_commit_mib": null,
+      "samples": 157,
+      "incomplete_samples": 0
+    }
+  }
+}
