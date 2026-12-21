@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0041",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "66e846f2c66d82341750f394c22c7ab530ccefdcef26522010f2081fc86d3941",
+  "state": "running",
+  "at": "2026-12-21T06:25:18Z",
+  "summary": "Opening the scale study on pinned main and the isolated native P1 candidate after 0039 review. Independent Windows and 0043 work stay separate.",
+  "evidence": "-",
+  "next": "Verify prior measurements, automatic choices, performance attribution and accuracy on matched meshes."
+}

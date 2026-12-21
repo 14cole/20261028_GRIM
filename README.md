@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-20T18:20:35Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T06:20:29Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-21T06:25:18Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -70,9 +70,10 @@ Measure throughput and admission across diverse frequency sweeps<br>
 Next — After current commitments, check the repeated evidence independently. Prefer assembly and factorization profiling at scale. Preserve the native Windows run and the active review queue.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/09a8c18ca3dec26327e7f5d2f4ff78121c3af3b4/README.md)
 
-**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · queued**<br>
+**[G2D-0041](orchestration/assignments/G2D-0041-v001.json) · P1 · cloud · running**<br>
 Profile assembly and factorization across the dense to compressed transition<br>
-Offered 2026-12-21T05:28:46Z. No acknowledgment.
+[cloud · 2026-12-21T06:25:18Z](orchestration/progress/cloud/G2D-0041-v001-001.json) — Opening the scale study on pinned main and the isolated native P1 candidate after 0039 review. Independent Windows and 0043 work stay separate.<br>
+Next — Verify prior measurements, automatic choices, performance attribution and accuracy on matched meshes.
 
 **[G2D-0043](orchestration/assignments/G2D-0043-v001.json) · P1 · cloud · review_requested · claude**<br>
 Test nested bases and reusable factors on actual monostatic operators<br>
@@ -258,7 +259,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T06:20:29Z · G2D-0039 · completed
+- **cloud** · reported 2026-12-21T06:25:18Z · G2D-0041 · running
 - **windows** · reported 2026-12-21T06:14:49Z · G2D-0019 · running
 - **claude** · reported 2026-12-21T06:13:51Z · G2D-0039 · approved
 
