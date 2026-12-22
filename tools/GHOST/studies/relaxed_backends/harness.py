@@ -63,6 +63,7 @@ def field_metrics(fields, reference):
 
 
 def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=False, mirror=False, options=None):
+    from ghost_backend.execution import memory_budget
     from ghost_backend.execution.options import execution_scope
     from ghost_backend.twod.samples import compact_samples
     from ghost_backend.twod.solver import solve_monostatic_rcs_2d
@@ -74,6 +75,8 @@ def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=Fa
     opts.update(options or {})
     if not mirror:
         os.environ['GHOST_2D_MIRROR_LU'] = '0'
+    plans, record = [], memory_budget.record_plan
+    memory_budget.record_plan = lambda plan: (plans.append(plan or {}), record(plan))[1]
     start, cpu = time.perf_counter(), time.process_time()
     with execution_scope(opts, limit_blas=True), compact_samples():
         result = solve_monostatic_rcs_2d(shot, [frequency], grid, material_base_dir=directory,
@@ -91,6 +94,9 @@ def solve(case, method, threads=4, degree=1, angles=361, batch=256, condition=Fa
         formulation=meta.get('formulation'), stages=meta['runtime_profile']['stage_seconds'],
         condition=meta.get('condition_est_max'), residual=meta.get('residual_norm_max'),
         gate=meta['quality_gate'].get('passed'))
+    memory_budget.record_plan = record
+    planned = [p['peak_bytes'] for p in plans if 'peak_bytes' in p]
+    report['planned_mib'] = max(planned)/2**20 if planned else None
     factors = meta.get('compressed_factors') or []
     if factors:
         report['operator_bytes'] = sum(f['compressed'].get('retained_bytes', 0) for f in factors)

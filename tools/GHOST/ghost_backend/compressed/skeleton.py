@@ -194,6 +194,8 @@ CHUNK = 192
 PIECE = 32
 CLOSE = 3.5         # core lengths to other panels within which every Gauss point may become a skeleton point
 FEW = lambda q: ([1, q-2], [q//2])      # points of the other panels: values, slopes
+NEIGHBOUR = 100     # bytes that the search for close panels takes for each pair
+SIGHT = 8.          # panel lengths within which the cost of a cut is counted
 ROUNDING = 1e-14    # of an interpolated value, relative to the sum of its terms
 WIDTH, FILL = .9, .7
 
@@ -358,37 +360,68 @@ class Sketch:
     """Columns of a test matrix, or sparse random sign mixtures of them (norms kept on average)."""
     def __init__(self, total, width):
         self.exact = total <= 1.5*width
-        self.parts, self.width = [], width
+        self.matrix, self.filled, self.width = None, 0, total if self.exact else width
         # Tasks run on threads: every sketch owns a generator, seeded by its size.
         self.random = np.random.default_rng(total)
 
     def add(self, x):
-        if self.exact:
-            self.parts.append(x)
-            return
         n = x.shape[1]
-        if not self.parts:
-            self.parts = [np.zeros((len(x), self.width), complex)]
+        if self.matrix is None:
+            self.matrix = np.zeros((len(x), self.width), complex)
+        if self.exact:
+            self.matrix[:, self.filled:self.filled+n] = x
+            self.filled += n
+            return
         # Eight entries per source; repeated columns simply add up.
         mix = csr_matrix((self.random.choice([-1., 1.], 8*n)/math.sqrt(8),
                           self.random.integers(self.width, size=8*n), np.arange(0, 8*n+1, 8)), shape=(n, self.width))
-        self.parts[0] += (mix.T @ x.T).T
+        self.matrix += (mix.T @ x.T).T
 
-    def result(self):
-        return np.hstack(self.parts) if self.exact else self.parts[0]
+
+def facing(centre, length, used):
+    """Panel pairs within SIGHT lengths of the longer one that share a medium, and what it costs to separate them.
+
+    The field that a contour receives from another at distance d(s) has a rank
+    of about the integral of ds/d(s), the sum of h_a h_b/d**2 over the pairs of
+    panels. The same sum describes the two sides of a cut through one contour.
+    ``used`` holds a mask of the panels of every medium.
+    """
+    kd, found = cKDTree(centre), []
+    for start in range(0, len(length), CHUNK):
+        part = np.arange(start, min(start+CHUNK, len(length)))
+        a, b = _within(kd, centre[part], SIGHT*length[part])
+        a = part[a]
+        keep = (length[b] < length[a]) | (length[b] == length[a]) & (b > a)
+        a, b = a[keep], b[keep]
+        common = np.zeros(len(a))
+        for mask in used:
+            common += mask[a] & mask[b]
+        keep = common > 0
+        a, b, common = a[keep], b[keep], common[keep]
+        gap = np.maximum(np.hypot(*(centre[a]-centre[b]).T), .5*length[a])
+        found.append((a, b, common*length[a]*length[b]/gap**2))
+    return tuple(np.concatenate(x) for x in zip(*found))
+
+
+def _within(kd, points, reach):
+    """Index pairs (point, tree point) closer than ``reach`` of the point."""
+    lists = kd.query_ball_point(points, reach)
+    return np.repeat(np.arange(len(points)), [len(x) for x in lists]), np.concatenate([np.asarray(x, int) for x in lists])
 
 
 class Tree:
-    """Bisection of the distinct unknown locations along the longer side of their box.
+    """Bisection of the distinct unknown locations by the cheapest straight cuts.
 
     ``places`` replaces the locations of bodies that must not be cut by one point
     each; a leaf still holds at most ``leaf`` true locations, or one such body.
     ``pairs`` are close unknowns and ``cost`` what separating each pair costs.
-    The cut is the cheapest within ``SLACK`` of the median, so clusters end
-    neither inside a graded corner nor, where avoidable, across the faces of a
-    coating: every close pair that is separated becomes a port.
+    A cut is the cheapest within ``SLACK`` of the median in any of ``WAYS``
+    directions and along the principal axes of the cluster, longer extents first
+    when the costs are similar. So clusters end neither inside a graded corner
+    nor, where avoidable, across the faces of a coating or along two surfaces
+    that face each other.
     """
-    SLACK = .15
+    SLACK, PREFER, WAYS = .15, .25, 4
 
     def __init__(self, xy, leaf, pairs, cost, places=None):
         n = len(xy)
@@ -396,14 +429,13 @@ class Tree:
         def distinct(x):
             _, first, inverse = np.unique(np.round(x/max(np.ptp(x, axis=0).max(), 1e-300)*1e12), axis=0,
                                           return_index=True, return_inverse=True)
-            return first, inverse.ravel()
+            return first, inverse.ravel().astype(np.int32)
         true = distinct(xy)[0]
         xy = xy if places is None else places
         first, inverse = distinct(xy)
         points, weight = xy[first], np.maximum(np.bincount(inverse[true], minlength=len(first)), 1)
-        a, b = inverse[pairs[0]], inverse[pairs[1]]
-        apart = a != b
-        close = csr_matrix((np.asarray(cost)[apart], (a[apart], b[apart])), shape=(len(points),)*2)
+        # Pairs at one place cost nothing: they cannot be separated.
+        close = csr_matrix((np.asarray(cost, np.float32), (inverse[pairs[0]], inverse[pairs[1]])), shape=(len(points),)*2)
         rank = np.full(len(points), -1)
         self.order = np.empty(n, int)
         members = np.argsort(inverse, kind='stable')
@@ -420,23 +452,31 @@ class Tree:
                 (self.right if side else self.left)[parent] = index
             if len(ids) > 1 and weight[ids].sum() > leaf:
                 p = points[ids]
-                axis = int(np.argmax(np.ptp(p, axis=0)))
-                by = ids[np.lexsort((p[:, 1-axis], p[:, axis]))]
-                rank[by] = np.arange(len(by))
-                rows, partners = _gather(close.indptr, np.arange(close.nnz), by)[::-1]
-                other = rank[close.indices[partners]]
-                crossing = other > rows          # each pair once, both ends in this cluster
-                step = np.bincount(rows[crossing]+1, close.data[partners][crossing], len(by)+1)
-                step -= np.bincount(other[crossing]+1, close.data[partners][crossing], len(by)+1)
-                rank[by] = -1
-                before = np.cumsum(weight[by])
-                off = np.abs(before-before[-1]//2)[:-1]     # of a cut after each point but the last
-                slack = max(1, int(self.SLACK*before[-1]), off.min())
-                window = 1+np.flatnonzero(off <= slack)
-                price = np.cumsum(step)[window]
-                price = price-price.min()+1e-3*(1+price.min())*off[window-1]/slack
-                half = int(window[np.argmin(price)])
-                a, b = by[:half], by[half:]
+                spread = np.cov(p.T)
+                main = .5*np.arctan2(2*spread[0, 1], spread[0, 0]-spread[1, 1])
+                turn = np.r_[np.arange(self.WAYS)*np.pi/self.WAYS, main, main+np.pi/2]
+                x, y = np.round(np.cos(turn), 12), np.round(np.sin(turn), 12)
+                along, beside = np.outer(p[:, 0], x)+np.outer(p[:, 1], y), np.outer(p[:, 1], x)-np.outer(p[:, 0], y)
+                extent, choices = np.ptp(along, axis=0), []
+                for way in np.flatnonzero(extent > 0):
+                    by = ids[np.lexsort((beside[:, way], along[:, way]))]
+                    rank[by] = np.arange(len(by))
+                    rows, partners = _gather(close.indptr, np.arange(close.nnz), by)[::-1]
+                    other = rank[close.indices[partners]]
+                    crossing = other > rows          # each pair once, both ends in this cluster
+                    step = np.bincount(rows[crossing]+1, close.data[partners][crossing], len(by)+1)
+                    step -= np.bincount(other[crossing]+1, close.data[partners][crossing], len(by)+1)
+                    rank[by] = -1
+                    before = np.cumsum(weight[by])
+                    off = np.abs(before-before[-1]//2)[:-1]     # of a cut after each point but the last
+                    slack = max(1, int(self.SLACK*before[-1]), off.min())
+                    window = 1+np.flatnonzero(off <= slack)
+                    price = np.cumsum(step)[window]
+                    lowest = price.min()
+                    price = price-lowest+1e-3*(1+lowest)*off[window-1]/slack
+                    half = int(window[np.argmin(price)])
+                    choices.append(((lowest+1)*(extent.max()/extent[way])**self.PREFER, by[:half], by[half:]))
+                _, a, b = min(choices, key=lambda x: x[0])
                 sa = int((ptr[a+1]-ptr[a]).sum())
                 pending.append((b, start+sa, level+1, index, 1))
                 pending.append((a, start, level+1, index, 0))
@@ -570,12 +610,18 @@ class SkeletonSolver:
     ``blunt`` smallest core, relative to the ordinary panel length, of a tiny panel
     ``tracers`` unknowns sampled for the error estimate (``Estimate``)
     ``batch`` directions solved at a time
+    ``space`` bytes that the lists of close panels may take
+
+    ``watch(level, size)`` is called before the clusters of a level are joined, with
+    the size of the pair, and with level None and a number of bytes for a leaf. It
+    may raise ``Unsupported``.
     """
     ALPHA = 1.7
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-10, leaf=128, order=None, near=1., top=2,
-                 blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None):
+                 blunt=.25, tracers=64, finer=0, workers=1, batch=128, checkpoint=None, space=math.inf):
         self.checkpoint = checkpoint or (lambda: None)
+        self.watch = lambda level, size: None
         self.oracle, self.sources = oracle, list(getattr(oracle, 'oracles', [oracle]))
         self.n, self.tol, self.top, self.workers, self.batch = oracle.n, tol, top, workers, batch
         self.identity = np.arange(self.n)
@@ -605,7 +651,7 @@ class SkeletonSolver:
         self.slopes = [any(np.any(f['b'] != 0) for media in self.media for f in (media[m].row, media[m].col))
                        for m in range(len(waves))]
         self.slowest = min(abs(k) for k in waves)
-        self._near_pairs(near, leaf)
+        self._near_pairs(near, leaf, space)
         self.leaves = Leaves(self)
         tree, count = self.tree, len(self.tree)
         self.centre, self.radius = np.zeros((count, 2)), np.zeros(count)
@@ -623,8 +669,13 @@ class SkeletonSolver:
         # junctions, where the solution and the conditioning are at their worst.
         # The order is shuffled locally: traces and fluxes alternate along the tree,
         # and a regular step could pick one kind only.
-        count, special = min(tracers, self.n), self._singular_places()
+        # Unknowns at junctions of three or more panels are always in the sample: the
+        # largest columns of the inverse, which the condition number needs, are there.
+        special, junction = self._singular_places()
+        always = np.flatnonzero(junction)[:tracers]
+        count = min(tracers+len(always), self.n)
         share = count*(.4/self.n+.4*self.length/self.length.sum()+.2*special/max(special.sum(), 1))
+        share[always] = 1
         for _ in range(20):                         # chances of at most one, summing to count
             free = share < 1
             share[~free] = 1
@@ -648,7 +699,7 @@ class SkeletonSolver:
         self.rounding = []          # backward errors of the eliminations
 
     def _singular_places(self):
-        """Mask of the active unknowns at corners, open ends and junctions of the panels."""
+        """Masks of the active unknowns beside corners, open ends and junctions of the panels, and of those on junctions."""
         p = self.panels
         ends = np.vstack([p.p0, p.p1])
         away = (p.p1-p.p0)/p.length[:, None]
@@ -664,52 +715,67 @@ class SkeletonSolver:
         spread = np.hypot(total(away[:, 0]**2-away[:, 1]**2), 2*total(away[:, 0]*away[:, 1]))
         short = np.full(len(nodes), np.inf)
         np.minimum.at(short, node, np.tile(p.length, 2))
-        special = (pull > .5) | (np.bincount(node)-spread > .25)
-        out = np.zeros(self.n, bool)
+        meeting = np.bincount(node)
+        special = (pull > .5) | (meeting-spread > .25)
+        out, on = np.zeros((2, self.n), bool)
         if special.any():
             gap, which = cKDTree(nodes[special]).query(self.xy)
             out = gap <= 1.01*short[special][which]
+        if (meeting > 2).any():
+            on = cKDTree(nodes[meeting > 2]).query(self.xy)[0] <= 1e-9*span
         for media in self.media:            # pinned unknowns act on nothing
-            out &= sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0
-        return out
+            active = sum(np.diff(m.row['ptr'])+np.diff(m.col['ptr']) for m in media) > 0
+            out, on = out & active, on & active
+        return out, on
 
     # ---- near coupling ----------------------------------------------------
-    def _near_pairs(self, near, leaf):
+    def _near_pairs(self, near, leaf, space):
         """The tree, and unknown pairs in different leaves with panels closer than ``near`` extents."""
         p = self.panels
         ne = len(p.length)
         centre = (p.p0+p.p1)/2
         kd = cKDTree(centre)
         reach = .5*p.length+near*self.extent+.5*p.length.max()
-        found = []
+        found, count = [], 0
         for start in range(0, ne, CHUNK):       # far more candidates than pairs beside a fine stretch
             part = np.arange(start, min(start+CHUNK, ne))
-            lists = kd.query_ball_point(centre[part], reach[part])
-            a, b = np.repeat(part, [len(x) for x in lists]), np.concatenate([np.asarray(x, int) for x in lists])
+            a, b = _within(kd, centre[part], reach[part])
+            a = part[a]
             keep = _segment_distance(p.p0[a], p.p1[a], p.p0[b], p.p1[b]) < near*np.maximum(self.extent[a], self.extent[b])
-            found.append((a[keep], b[keep]))
+            found.append((a[keep].astype(np.int32), b[keep].astype(np.int32)))
+            count += len(found[-1][0])
+            if NEIGHBOUR*count > space:
+                raise Unsupported('there is no room for the list of panels beside each other')
         a, b = (np.concatenate(x) for x in zip(*found))
-        a, b = np.r_[a, b], np.r_[b, a]
-        # Panels -> unknowns, over every medium (a coating couples its faces).
+        # Panels -> unknowns, medium by medium: a coating couples its two faces only.
         from scipy.sparse import coo_matrix
-        touch = []
-        for media in self.media:
-            for m in media:
-                for f in (m.row, m.col):
-                    dof = np.repeat(np.arange(self.n), np.diff(f['ptr']))
-                    touch.append((dof, f['elem']))
-        dof, elem = (np.concatenate(x) for x in zip(*touch))
-        t = coo_matrix((np.ones(len(dof)), (dof, elem)), shape=(self.n, ne)).tocsr()
-        t.data[:] = 1
-        e = coo_matrix((np.ones(len(a)), (a, b)), shape=(ne, ne)).tocsr()
-        pairs = (t @ e @ t.T).tocoo()
+        e = coo_matrix((np.ones(len(a), np.float32), (a, b)), shape=(ne, ne)).tocsr()
+        a = b = found = None
+        e = e+e.T
+        every, used, pairs = [], [], csr_matrix((self.n, self.n), dtype=np.float32)
+        for m in range(len(self.media[0])):
+            touch = [(np.repeat(np.arange(self.n), np.diff(f['ptr'])), f['elem'])
+                     for media in self.media for f in (media[m].row, media[m].col)]
+            dof, elem = (np.concatenate(x) for x in zip(*touch))
+            t = coo_matrix((np.ones(len(dof), np.float32), (dof, elem)), shape=(self.n, ne)).tocsr()
+            pairs = pairs+t @ e @ t.T
+            every.append((dof, elem)); used.append(np.bincount(elem, minlength=ne) > 0)
+        dof, elem = (np.concatenate(x) for x in zip(*every))
+        e, t = None, coo_matrix((np.ones(len(dof), np.float32), (dof, elem)), shape=(self.n, ne)).tocsr()
+        pairs = (pairs+t @ t.T).tocoo()         # those on one panel share its local terms
+        pairs.data = None
         shortest = np.full(self.n, np.inf)
         np.minimum.at(shortest, dof, p.length[elem])
         shortest[np.isinf(shortest)] = p.length.max()
         self.length = np.bincount(dof, p.length[elem], self.n)
         self.length[self.length == 0] = p.length.min()
-        self.tree = tree = Tree(self.xy, leaf, (pairs.row, pairs.col), np.sqrt(
-            p.length.max()/np.minimum(shortest[pairs.row], shortest[pairs.col])), self._places(dof, elem, leaf))
+        first = np.zeros(ne, np.int32); first[elem] = dof        # one unknown of every panel
+        a, b, rank = facing(centre, p.length, used)
+        # Every close pair that is separated becomes a port, and the fields of all others need points.
+        weight = np.sqrt(p.length.max()/shortest).astype(np.float32)
+        cost = np.maximum(weight[pairs.row], weight[pairs.col])
+        self.tree = tree = Tree(self.xy, leaf, (np.r_[pairs.row, first[a], first[b]], np.r_[pairs.col, first[b], first[a]]),
+                                np.r_[cost, np.float32(np.r_[rank, rank])], self._places(dof, elem, leaf))
         leaf_of = np.empty(self.n, int)
         for c in np.flatnonzero(tree.left < 0):
             leaf_of[tree.members(c)] = c
@@ -1013,17 +1079,19 @@ class SkeletonSolver:
             keep_u, keep_n = np.tile(full[:, None], (1, q)), np.tile(full[:, None], (1, q))
             keep_u[:, FEW(q)[0]] = True; keep_n[:, FEW(q)[1]] = True
             keep_u, keep_n = np.flatnonzero(keep_u), np.flatnonzero(keep_n) if slopes else np.empty(0, int)
-            width = max(width, (len(keep_u)+len(keep_n))//2)
+            held, moment = len(keep_u)+len(keep_n), len(own)*nl*(2 if slopes else 1)
+            width = max(width, held//2)
             sketch = Sketch(total, width)
+            self.watch(None, 26*(held+moment)*sketch.width+32*1024**2)
             for u, un in responses():
                 part = [u[keep_u], moments(u)]
                 if slopes:
                     part[1:1] = [un[keep_n]*scale]
                     part.append(moments(un))
                 sketch.add(np.vstack(part))
-            b = sketch.result()
-            held = len(keep_u)+len(keep_n)
+            b, sketch.matrix = sketch.matrix, None
             chosen, _, (moment, lost) = self._skeleton(b[:held], b[held:])
+            b = None
             if not sketch.exact and len(chosen) >= .7*width:
                 width *= 2
                 continue
@@ -1174,7 +1242,7 @@ class SkeletonSolver:
                 sketch.add(coupling(self.green[m], both, tests[slice(start, start+CHUNK)]))
             if waves is not None:
                 sketch.add(.25*self.waves(m, both, waves))
-            rows, p, _ = self._skeleton(sketch.result())
+            rows, p, _ = self._skeleton(sketch.matrix)
             if sketch.exact or len(rows) < FILL*width:
                 break
             width *= 2
@@ -1187,6 +1255,7 @@ class SkeletonSolver:
     def _parent(self, c):
         tree = self.tree
         a, b = tree.left[c], tree.right[c]
+        self.watch(int(tree.level[c])+1, sum(self.sizes(a))+sum(self.sizes(b)))
         built = [self._parent_points(m, c, self._own(m, c)) for m in range(len(self.points))]
         ports = self._ports(c, np.r_[self.ports[a], self.ports[b]])
         sa, sb = self.sizes(a), self.sizes(b)
@@ -1241,7 +1310,7 @@ class SkeletonSolver:
                     at = np.flatnonzero((columns >= low) & (columns < low+upper.shape[1]))
                     for to in np.array_split(at, 1+len(at)//CHUNK):
                         out[:na, to], out[na:, to] = upper[:, columns[to]-low], lower[:, columns[to]-low]
-                upper = lower = None
+                upper = lower = out = None
             # q_kept = q_c - P^T q_surplus
             for rows, columns, p in back:
                 if p.size:
@@ -1377,6 +1446,7 @@ class SkeletonSolver:
         parts = [slice(off[i], off[i+1]) for i in range(len(cut))]
         n = int(off[-1])
         self.stats['final'] = n
+        self.watch(0, n)
         self.error, self.residual, self.condition = [], [], []
         # Tracers of the cut (in its order) and their ports in the final system.
         tracers = np.concatenate([self.traced[c][0] for c in cut])
@@ -1390,6 +1460,7 @@ class SkeletonSolver:
         shape = (len(self.angles),) if self.monostatic else (len(self.angles), len(self.receive))
         out = np.empty((len(self.media), *shape), complex)
         for index, media in enumerate(self.media):
+            w = lu = f = fields = solution = far = seen = unit = None       # of the polarization before
             w, fields, exchange = np.zeros((n, n), complex, order='F'), [], {}
             for (i, j), k in plain.items():
                 kij, kji = self._near_blocks(index, cut[i], cut[j], k)
