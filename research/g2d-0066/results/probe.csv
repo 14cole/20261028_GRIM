@@ -1,0 +1,15 @@
+case,order,digest_equal,normalized_equal,baseline_bytes,lean_bytes,requested,method,input_columns,solved_columns,accepted_batches,fallback_batches,fallback_columns,max_rhs_error,max_reconstructed_backward_error,retained_basis_columns,reused_basis_batches,sampled_basis_attempts,sampled_basis_accepts,basis_restarts
+low,C,True,True,67854122,53051083,on,incremental_pivoted_qr,361,10,2,0,0,5.000841811148815e-16,3.758229336039022e-15,10,1,1,1,
+low,F,True,True,67851668,53039209,on,incremental_pivoted_qr,361,10,2,0,0,5.00084181114882e-16,3.758229336039022e-15,10,1,1,1,
+support,C,False,True,10586516,8152169,on,incremental_pivoted_qr,361,6,2,0,0,2.9959438844386517e-16,5.523752205021858e-16,6,1,1,1,
+support,F,False,True,10586516,8152123,on,incremental_pivoted_qr,361,6,2,0,0,2.9959438844386517e-16,5.523752205021858e-16,6,1,1,1,
+restart,C,True,True,3620741,2972928,on,incremental_pivoted_qr,288,24,3,0,0,6.496805626909142e-16,7.367484335722764e-15,8,0,,,2
+restart,F,True,True,3620741,2972409,on,incremental_pivoted_qr,288,24,3,0,0,6.49680562690914e-16,7.367484335722764e-15,8,0,,,2
+forced,C,True,True,3601641,2716648,on,incremental_pivoted_qr,192,206,0,2,192,5.572072277892759e-16,1e-08,0,0,,,
+forced,F,True,True,3601641,2716648,on,incremental_pivoted_qr,192,206,0,2,192,5.57207227789276e-16,1e-08,0,0,,,
+zeros,C,True,True,9641671,4824886,on,incremental_pivoted_qr,361,361,0,0,0,0.0,0.0,0,0,1,1,
+zeros,F,True,True,9641671,5086901,on,incremental_pivoted_qr,361,361,0,0,0,0.0,0.0,0,0,1,1,
+rank,C,True,True,3404777,2568936,on,incremental_pivoted_qr,96,96,0,1,0,0.0,0.0,0,0,,,
+rank,F,True,True,3404777,2568936,on,incremental_pivoted_qr,96,96,0,1,0,0.0,0.0,0,0,,,
+wide,C,True,True,2144388,1659617,on,incremental_pivoted_qr,256,6,1,0,0,4.538262650799803e-16,9.563523110803324e-16,6,0,1,1,
+wide,F,True,True,2144388,1659617,on,incremental_pivoted_qr,256,6,1,0,0,4.538262650799803e-16,9.563523110803324e-16,6,0,1,1,

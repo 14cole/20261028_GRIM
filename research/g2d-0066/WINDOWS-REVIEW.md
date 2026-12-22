@@ -3,7 +3,7 @@
 **Approve the diagnostic submission. Hold integration of 0061.** No Windows timing conclusion. This is a read-only reconstruction of the submitted evidence, separate from 0063 validation.
 
 - [Windows source tables and qualification log](https://github.com/14cole/20261028_GRIM/tree/c7ab5d28772b40f2caa03c9a063d56078063494b)
-- [Linux baseline tables](https://github.com/14cole/20261028_GRIM/tree/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/results)
+- [Linux baseline tables](https://github.com/14cole/20261028_GRIM/tree/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/results)
 - [Independent checks](windows.py) and [computed totals](windows.json). Run Python with assertions enabled. Give windows.py the extracted Windows evidence root and the Linux results directory in that order. Count vectors are physical, equilibrated, field and union. The JSON key "pass counts different" counts rows with different miss counts.
 
 ## Finding
@@ -26,3 +26,5 @@ The 36 manifest entries matched SHA-256. Checked 70 process records, 280 RHS blo
 Five of eight mesh digests and all 280 compared RHS hashes differed from Linux. Combined failure counts agree, but 18 of 56 method rows have differing counts in stock or near. Cross-platform bit identity is unsupported. The dense cylinder series errors fall by 4.002x VV and 3.976x HH from 384 to 768 sides, consistent with second-order convergence. This ratio uses the published numerical maxima.
 
 I did not run Windows, rebuild its libraries or reconstruct unavailable per-angle vectors. The audit can test internal consistency and compare platforms. It cannot independently validate every clean row or establish physical accuracy on other shapes. Keep all thresholds and forecasts unchanged. The next candidate must recheck both channels at high contrast and include asymmetric controls.
+
+The solver kit is pinned at [2285e103](https://github.com/14cole/20261028_GRIM/tree/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061). The populated Linux audit and batch tables are at 5aa32d4d. Both CSV digests matched the local inputs. This corrects the original results link without changing any comparison.

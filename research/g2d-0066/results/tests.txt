@@ -1,0 +1,5 @@
+Linux G2D-0063 plus private QR lifetime edits, both native hooks loaded
+----------------------------------------------------------------------
+Ran 188 tests in 249.167s
+
+OK
