@@ -1,0 +1,79 @@
+"""Benchmark matrix: every case and backend in a fresh process, one at a time.
+
+    python matrix.py --out results/matrix.jsonl --refs /tmp/refs \
+        --cases airfoil:1 airfoil:3 --methods dense hmatrix skeleton --threads 4 [--repeat 2]
+
+Results are appended; finished combinations are skipped, so an interrupted run
+continues. Fields are compared with the dense solution of the same case, saved
+under ``--refs`` by the first dense run. Without one (too large for dense LU)
+the H-matrix at its default 1e-12 is the reference. Run it on a quiet machine:
+the load average at the start of each run is recorded.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+METHODS = {
+    'dense': ('dense', {}),
+    'hmatrix': ('compressed', {}),
+    'skeleton': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton'}),
+    'skeleton-1e-7': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': '1e-7'}),
+    'skeleton-1e-6': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': '1e-6',
+                                     'GHOST_SKELETON_TARGET_DB': '1e-2'}),
+}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--out', required=True); p.add_argument('--refs', required=True)
+    p.add_argument('--cases', nargs='+', required=True); p.add_argument('--methods', nargs='+', required=True)
+    p.add_argument('--threads', type=int, default=4); p.add_argument('--degree', type=int, default=1)
+    p.add_argument('--repeat', type=int, default=1); p.add_argument('--timeout', type=float, default=3600)
+    a = p.parse_args()
+    out, refs = Path(a.out), Path(a.refs)
+    out.parent.mkdir(parents=True, exist_ok=True); refs.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if out.exists():
+        for line in out.read_text().splitlines():
+            r = json.loads(line)
+            done.add((r['case'], r['label'], r['threads'], r['degree'], r['run']))
+    for run in range(a.repeat):
+        for case in a.cases:
+            for label in a.methods:
+                if (case, label, a.threads, a.degree, run) in done:
+                    continue
+                method, environment = METHODS[label]
+                stem = '%s.p%d' % (case.replace(':', '_'), a.degree)
+                dense, fine = refs/(stem+'.dense.npz'), refs/(stem+'.hmatrix.npz')
+                report = refs/'last.json'
+                report.unlink(missing_ok=True)
+                command = [sys.executable, str(HERE/'harness.py'), case, method, '--threads', str(a.threads),
+                           '--degree', str(a.degree), '--json', str(report), '--verbose']
+                own = dense if label == 'dense' else fine if label == 'hmatrix' else None
+                if own is not None and not own.exists():
+                    command += ['--save', str(own)]
+                reference = next((x for x in (dense, fine) if x.exists() and x != own), None)
+                if reference is not None:
+                    command += ['--ref', str(reference)]
+                load = os.getloadavg()[0]
+                try:
+                    code = subprocess.run(command, env=dict(os.environ, **environment), stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.PIPE, text=True, timeout=a.timeout)
+                    failure = '' if code.returncode == 0 else code.stderr[-400:]
+                except subprocess.TimeoutExpired:
+                    failure = 'timeout'
+                row = json.loads(report.read_text()) if report.exists() and not failure else dict(failure=failure)
+                row.update(case=case, label=label, threads=a.threads, degree=a.degree, run=run, load=load,
+                           reference=None if reference is None else reference.name)
+                with out.open('a') as f:
+                    f.write(json.dumps(row)+'\n')
+                print(case, label, row.get('dofs'), '%.1f s' % row['seconds'] if 'seconds' in row else failure,
+                      '%.0f MiB' % row['peak_mib'] if 'peak_mib' in row else '', flush=True)
+
+
+if __name__ == '__main__':
+    main()

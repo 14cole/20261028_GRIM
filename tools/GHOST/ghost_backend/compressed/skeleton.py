@@ -569,18 +569,40 @@ class SkeletonSolver:
         receiver). Errors dA, db and dc change the field by z^T (dA x + db) + dc^T x.
         Returned: the magnitude of that sum, estimated from the sample for every
         field, the sum of its absolute terms (same shape), and the relative
-        residual per angle. Errors confined to a few pairs, such as the
+        residual per angle.
+
+        Scaled up, a sum over s of n terms of random sign is sqrt(n/s) too large:
+        E |sum|^2 = (n/s)^2 (|sample sum|^2 - squares) + (n/s) squares, and the
+        square of that for pairs of samples. Residuals are corrected so over the
+        rows, fields over the angles. Errors confined to a few pairs, such as the
         quadrature just outside the near zone (1e-8), can escape the sample.
         """
         share, (loads, receiving) = self.n/len(self.tracers), self._loads(index)
-        change = self.mismatch[index] @ density*share+(incident-loads)
-        size = np.abs(self.mismatch[index]) @ np.abs(density)*share+np.abs(incident-loads)
-        output = received-receiving
-        rule = 'ia,ia->a' if self.monostatic else 'ia,ir->ar'
-        signed = np.einsum(rule, change, adjoint)+np.einsum(rule, density, output)
-        total = np.einsum(rule, size, np.abs(adjoint))+np.einsum(rule, np.abs(density), np.abs(output))
+        gap, output, error = incident-loads, received-receiving, self.mismatch[index]
+        change = error @ density
+        squares = np.sum(np.abs(error)**2 @ np.abs(density)**2, 0)
+        residual = np.sum(np.abs(share*change+gap)**2, 0)
+        residual = np.sqrt(np.maximum(residual-share**2*squares, 0)+share*squares)
         norm = np.linalg.norm(loads, axis=0)
-        return np.abs(signed)*share, total*share, np.linalg.norm(change, axis=0)/np.where(norm > 0, norm, 1)
+        residual = residual/np.where(norm > 0, norm, 1)
+
+        rule = 'ia,ia->a' if self.monostatic else 'ia,ir->ar'
+
+        def three(first, second, third, power):
+            """Coefficient, load and receiving terms with moduli raised to ``power`` (0: signed)."""
+            f = (lambda x: x) if not power else (lambda x: np.abs(x)**power)
+            return [np.einsum(rule, first, f(adjoint)), np.einsum(rule, f(second), f(adjoint)),
+                    np.einsum(rule, f(density), f(third))]
+        signed = three(change, gap, output, 0)
+        total = three(np.abs(error) @ np.abs(density), gap, output, 1)
+        squares = three(np.abs(error)**2 @ np.abs(density)**2, gap, output, 2)
+        size = np.abs(share**2*signed[0]+share*(signed[1]+signed[2]))
+        # Means over all fields: one direction alone is too noisy to correct.
+        noise = share**4*squares[0]+share**2*(squares[1]+squares[2])
+        floor = share**2*squares[0]+share*(squares[1]+squares[2])
+        kept = max(np.mean(size**2)-np.mean(noise), 0)+np.mean(floor)
+        size = size*math.sqrt(min(kept/max(np.mean(size**2), 1e-300), 1))
+        return size, share**2*total[0]+share*(total[1]+total[2]), residual
 
     # ---- interpolation ------------------------------------------------------
     def _beyond(self, m, c, rho):

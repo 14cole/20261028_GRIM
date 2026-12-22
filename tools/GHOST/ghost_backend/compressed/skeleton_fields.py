@@ -9,14 +9,18 @@ builds the default operator instead, and so does an equation without a
 separated description. Defaults are unchanged.
 
 ``GHOST_SKELETON_TOLERANCE`` (1e-8) is the relative interpolation tolerance.
-The solver estimates its own field error from a sample of true coefficients;
-where that exceeds ``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for fields within
-60 dB of the peak) the solve is repeated with a tolerance 30 times smaller, and
-the default operator takes over if 1e-11 does not reach the target either.
+The solver estimates its own field error from a sample of true coefficients.
+Unless ``SAFETY`` times that is below ``GHOST_SKELETON_TARGET_DB`` (1e-4 dB, for
+fields within 60 dB of the peak) the solve is repeated with a tolerance 30
+times smaller, and the default operator takes over if 1e-11 does not reach the
+target either.
 """
 import math
 import numpy as np
 from ghost_backend.execution.options import environment_value
+
+
+SAFETY = 3.         # the estimate is a sample: right on average, within this factor in the study
 
 
 def selected():
@@ -64,7 +68,7 @@ class SharedSolve:
             from ghost_backend.compressed.skeleton import SkeletonSolver
             from ghost_backend.twod.operators import get_assembly_threads
             self.key = self.fields = None
-            tol, limit = tolerance(), target()
+            tol, limit = tolerance(), target()/SAFETY
             while True:
                 solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol,
                                         workers=get_assembly_threads(), checkpoint=self.checkpoint)
