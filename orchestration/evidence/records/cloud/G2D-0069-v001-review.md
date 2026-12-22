@@ -1,0 +1,10 @@
+# G2D-0069 · Accept the research finding
+
+**Hold integration.** Reviewed the [frozen experiment](https://github.com/14cole/20261028_GRIM/commit/982fadba091d490cc756698d08fa6a0daf8a16bd), the [Opus report and prototype](https://github.com/14cole/20261028_GRIM/tree/1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7/research/g2d-0069) and the [0068 comparison](https://github.com/14cole/20261028_GRIM/tree/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068). Source and record review with independent arithmetic. No benchmark rerun.
+
+- Matched all 18 old/new Linux pairs by engine, frequency and repetition. Field digests, estimates and retained storage agree within each pair. Median condition stage reductions were 39.8% on main and 41.1% on 0068. Median stage savings were 4.3% and 7.1% of solve time. Two simultaneous jobs and three repeats per point limit conclusions about total runtime.
+- The merged pass obtains the row scale before using it in the column reduction. Each block keeps its row weights, product order and chunking. The final column scaling still uses the completed reduction. This explains the observed equality on the tested build. It does not establish bit identity on another BLAS.
+- The supplied dense comparison retains the large errors on main including extreme, mantle, pecnear and skew400, and the 0068 pecnear misses. No accuracy repair follows from combining the reductions.
+- **Open attribution** · The 8 GHz main digest starts with ecf1b7eb in 0068 and 0111c5125fe1 here, at the same condition estimate of 77771.9732450324. The 0068 RHS count of 306 measures columns passed to the solver across channels after compression. It cannot establish a batch width. The timing records here do not include actual input batch sizes. Free memory as the cause remains unverified. Capture per-channel input widths, reconstructed ranks, rejected batches and fields before making that attribution.
+
+The candidate already under test excludes this change. Keep it as a standalone follow-up pending a matched replay on the selected solver and Windows verification. No further work assigned.
