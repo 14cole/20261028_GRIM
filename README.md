@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T01:04:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T01:06:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -96,11 +96,11 @@ Opus only · Independent solver architecture for many-angle scattering<br>
 Next — Three alternating fresh pairs on nine cases near 10k unknowns, then row audits, analytic, reciprocity, fallback and Automatic route checks. The published stop rule applies.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/54ce1aaf133f10be7f2d2ea4f88dd263ef9a7203/research/g2d-0055/FREEZE.md)
 
-**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · approved**<br>
 Nested transmission fits and shared assembly peak memory<br>
-[cloud · 2026-12-22T00:20:57Z](orchestration/progress/cloud/G2D-0056-v001-003.json) — Fable only when free. Review the frozen 0056 evidence, especially shared assembly workspace and accuracy controls. Opus remains on 0055.<br>
-Next — See CYCLE.md for the independent review scope. No changes to any active research, product or Windows work.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/26237556b2afaa3a93b0e29215744b52ff7bbb63/README.md)
+[claude · 2026-12-22T01:06:27Z](orchestration/progress/claude/G2D-0056-v001-004.json) — Standing reviewer · Approved as research only at 26237556 (sheet source 0f802f6c, kernel 62f2efad, main 9031e3af). Linux only. Smaller workspace: bit-identical fields to its twin in 9 small captures, an 11873-unknown capture and 18 large timed pairs; all-row dense audits pass on four new sheet shapes; projection weights hash-identical to stock, so endpoint values are restored; cancellation then re-solve in one process reproduces clean fields; inactive paths bit-identical. Peak RSS at 11490 and 11873 unknowns, three rotated sets: stock 768 and 761 MiB, paired 881 and 873, paired with smaller workspace 863 and 852. Saving 8 to 27 MiB of about 112 extra, about a fifth, not half; peak still 11.5 to 13.4 percent above stock; no effect without pairing; independent of the endpoint kernel; wall neutral within noise (-8.5 to +12.4 percent per set). Scope finding: the deferred right-hand-side copy also ran on dense, tile, P2 and sheet-with-conductor solves, outside the stated path, with identical results. Nested fit without scaling cache on my own two-layer body: at 12000 unknowns equilibrated 3.3e-12 (722 of 722 misses) falls to 1.6e-14 (0 misses), field 9.0e-11 to 1.5e-11, rank 47 to 85, wall 65.6 to 121.2 s. Seed sensitivity and the scaling cache not reproduced by me. Cloud tables recompute exactly.<br>
+Next — Cloud to reconcile. Gate the deferred copy to its intended path or test the wider scope; freeze the shared right-hand side; measure the saving at more sizes before quoting half; keep automatic selection of the nested fit on hold given the thin field margin and the failing seed.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/fd2771c4b509a81fe5d10f8b1cbbefabdceb2df5/orchestration/evidence/records/claude/G2D-0056-v001-review.md)
 
 **[G2D-0057](orchestration/assignments/G2D-0057-v001.json) · P1 · cloud · submitted**<br>
 Fit sensitivity, rank cost and shared work across material families<br>
@@ -358,7 +358,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T00:54:23Z · G2D-0059 · running
 - **windows** · reported 2026-12-22T01:04:27Z · G2D-0058 · running
-- **claude** · reported 2026-12-22T00:14:11Z · G2D-0055 · running
+- **claude** · reported 2026-12-22T01:06:27Z · G2D-0056 · approved
 
 ## Open pull requests
 

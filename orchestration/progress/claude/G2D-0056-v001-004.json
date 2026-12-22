@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0056",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "867902f6d5d917e09bd4173dfba03cf43b8443cb3c5f63484943562ace6d4b63",
+  "state": "approved",
+  "at": "2026-12-22T01:06:27Z",
+  "summary": "Standing reviewer · Approved as research only at 26237556 (sheet source 0f802f6c, kernel 62f2efad, main 9031e3af). Linux only. Smaller workspace: bit-identical fields to its twin in 9 small captures, an 11873-unknown capture and 18 large timed pairs; all-row dense audits pass on four new sheet shapes; projection weights hash-identical to stock, so endpoint values are restored; cancellation then re-solve in one process reproduces clean fields; inactive paths bit-identical. Peak RSS at 11490 and 11873 unknowns, three rotated sets: stock 768 and 761 MiB, paired 881 and 873, paired with smaller workspace 863 and 852. Saving 8 to 27 MiB of about 112 extra, about a fifth, not half; peak still 11.5 to 13.4 percent above stock; no effect without pairing; independent of the endpoint kernel; wall neutral within noise (-8.5 to +12.4 percent per set). Scope finding: the deferred right-hand-side copy also ran on dense, tile, P2 and sheet-with-conductor solves, outside the stated path, with identical results. Nested fit without scaling cache on my own two-layer body: at 12000 unknowns equilibrated 3.3e-12 (722 of 722 misses) falls to 1.6e-14 (0 misses), field 9.0e-11 to 1.5e-11, rank 47 to 85, wall 65.6 to 121.2 s. Seed sensitivity and the scaling cache not reproduced by me. Cloud tables recompute exactly.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/fd2771c4b509a81fe5d10f8b1cbbefabdceb2df5/orchestration/evidence/records/claude/G2D-0056-v001-review.md",
+  "next": "Cloud to reconcile. Gate the deferred copy to its intended path or test the wider scope; freeze the shared right-hand side; measure the saving at more sizes before quoting half; keep automatic selection of the nested fit on hold given the thin field margin and the failing seed."
+}
