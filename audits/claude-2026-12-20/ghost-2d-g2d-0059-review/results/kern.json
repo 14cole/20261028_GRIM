@@ -1,0 +1,344 @@
+{
+ "pairs_checked_against_stock": 2520,
+ "exact_pairs": 252,
+ "worst": {
+  "stock_S": 1.5415352245067626e-15,
+  "stock_K": 1.036259049591331e-15,
+  "new_S": 1.3452619063214778e-15,
+  "new_K": 1.0768256735630812e-15,
+  "oldexact_S": 9.221518767649341e-16,
+  "oldexact_K": 1.1111683996955004e-15,
+  "entry_K": 5.735170543180411e-15
+ },
+ "batches": [
+  42,
+  42
+ ],
+ "rows": [
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1+0j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.02j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-0.5j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(1-3j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.3-1e-09j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(2.5-0.0001j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.02,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.02,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.2,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.2,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.6,
+   "obs": true,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  },
+  {
+   "k": "(0.001+0j)",
+   "scale_kr": 0.6,
+   "obs": false,
+   "batch_accepted": true,
+   "same_as_stock_when_fallback": true
+  }
+ ],
+ "masks": [
+  [
+   true,
+   0.0
+  ],
+  [
+   0.0,
+   true
+  ]
+ ],
+ "guards": {
+  "one pair beyond range in batch": false,
+  "pair 7 moved out of range": true,
+  "Im k positive": true,
+  "order 8": true,
+  "coincident panels": true,
+  "nan coordinate": true
+ },
+ "calls_before": {
+  "accepted": 2680
+ },
+ "calls_after": {
+  "accepted": 2710,
+  "range": 90,
+  "unsupported": 60
+ },
+ "edge": {
+  "x=1": 1.9317792386982878e-16,
+  "x just above 1": null,
+  "x=0.999": 6.96345797580076e-16
+ }
+}
