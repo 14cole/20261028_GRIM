@@ -1,0 +1,7 @@
+work/
+logs/
+__pycache__/
+*.npy
+*.npz
+published/
+*.so

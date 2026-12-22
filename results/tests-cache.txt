@@ -1,0 +1,8 @@
+test_failure (__main__.Scaling.test_failure) ... ok
+test_independence (__main__.Scaling.test_independence) ... ok
+test_rebuild (__main__.Scaling.test_rebuild) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.736s
+
+OK

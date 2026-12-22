@@ -1,0 +1,11 @@
+test_cancelled_fit (__main__.Tests.test_cancelled_fit) ... ok
+test_failed_allocation (__main__.Tests.test_failed_allocation) ... ok
+test_lazy_projection (__main__.Tests.test_lazy_projection) ... ok
+test_relative_residual_boundaries (__main__.Tests.test_relative_residual_boundaries) ... ok
+test_scope (__main__.Tests.test_scope) ... ok
+test_weighted_peak_and_zero_safety (__main__.Tests.test_weighted_peak_and_zero_safety) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.027s
+
+OK
