@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T23:42:30Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T23:53:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -20,8 +20,8 @@ Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-22T23:42:30Z](orchestration/progress/windows/G2D-0070-v001-008.json) — Two historical 1 to 10 GHz compressed four-thread ABC and CBA rounds. A main 450.70 and 427.60 s, B native only 414.78 and 409.87 s, C 0068 326.28 and 326.39 s. C saved 27.61 and 23.67 percent driver wall vs A with 5.10 percent more job peak commit, 3463 vs 3295 MiB. Outer assembly A 308.17 and 294.20 s vs C 188.26 and 189.51 s. Both B and C exercised the adapters. Each arm repeated fields bit for bit. Worst vs A 3.64e-12, pending separate direct checks. All six retried 256 HH columns at 8, 9, 10 GHz. First A had higher estimated background CPU. All observations retained.<br>
-Next — Measure specified graded P1 Automatic in two full three-arm rounds, then cover the numerical panel, safe direct anchors and single-frequency costs.
+[windows · 2026-12-22T23:53:06Z](orchestration/progress/windows/G2D-0070-v001-009.json) — Main specified graded P1 Automatic hit an observed 8 GHz deferral. Dimensionless sampled H-matrix rejection switched to tiled, which requested 3913624560 bytes against 3913297336 allowed at tile 41,32. The worker raised MemoryError. Parent recovered with eight assembly threads in 67.75 solver s. The request completed in 546.22 s, 1245.42 job CPU s and 7470.82 MiB peak job commit. All ten fields match the main pilot exactly. The observer expected ten child successes, got nine and stopped the triplet. Retained separately. The rejected seed is unavailable. No resource or quality override.<br>
+Next — Preserve the anomalous request, include failed worker receipts with original validation draws in new matched rounds and report deferrals separately. Do not count a worker failure as a clean timing.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:14:20Z · G2D-0073 · submitted
-- **windows** · reported 2026-12-22T23:42:30Z · G2D-0070 · running
+- **windows** · reported 2026-12-22T23:53:06Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
