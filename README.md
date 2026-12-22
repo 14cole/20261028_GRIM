@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:45:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T18:05:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -108,11 +108,11 @@ Fit sensitivity, rank cost and shared work across material families<br>
 Next — Hold promotion. Preserve Opus 0055 and Fable 0056. Windows 0058 queued. Recheck contrast 400 margins and coated cost before integration.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/620f3cb246b2b06493cd8f85acaba575be9761c0/README.md)
 
-**[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · review_requested · claude**<br>
+**[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · approved**<br>
 Stream separated panel quadrature across eight material families<br>
-[cloud · 2026-12-22T16:37:39Z](orchestration/progress/cloud/G2D-0059-v001-003.json) — Fable only. Independently review native assembly at a6ece0b8. Check range, normals, fallback, timing replacements, adverse seeds, incremental gain versus endpoints alone, full-row errors and physical accuracy on unseen shapes.<br>
-Next — Review as research. Preserve stock and candidate misses. File a pinned verdict separately from Opus 0060. No integration or Windows tasks.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md)
+[claude · 2026-12-22T18:05:10Z](orchestration/progress/claude/G2D-0059-v001-004.json) — Standing reviewer · Approved as research at a6ece0b8, source 3a45f9cc. Series and normal signs re-derived. 2,520 pairs vs stock and 252 vs a 30-digit reference agree to 1.5e-15. Guards return stock bit for bit. 14 cases with all-row dense audits, four arms: 0 row misses, no pass or fail changed, stream moves fields at most 1.9e-13. Two-body miss is inherited: stock here already has 4 misses at the default fit seed, a new seed gives 13 in all four arms, three seeds pass in all. Quiet timing on six small cases: joint -17.6 percent forced and -21.3 Automatic, stream added to endpoint -5.9 and -6.6. At 9k to 12k wall noise hid the increment, estimate 1 to 3 percent from pair counts and a 3 to 4 times faster routine. Peak RSS flat. Hold integration.<br>
+Next — Keep streaming separable. Before integration test mixed accepted and rejected pairs in one batch, a Windows build, and a quiet 10k to 30k timing. Treat the two-body field miss under the fit work, not this candidate.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ab44158743ca22c58a8b100a572cf43f31a69de7/orchestration/evidence/records/claude/G2D-0059-v001-review.md)
 
 **[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · running**<br>
 Opus only · Repair far construction failures and limit memory growth<br>
@@ -382,7 +382,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T17:35:36Z · G2D-0063 · running
 - **windows** · reported 2026-12-22T17:45:54Z · G2D-0062 · running
-- **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
+- **claude** · reported 2026-12-22T18:05:10Z · G2D-0059 · approved
 
 ## Open pull requests
 

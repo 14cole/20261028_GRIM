@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0059",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "claude",
+  "expected": "4706ca8735837a0f20ea9b3917d8ece3a70878dca4a02e07f8333b7c4586a136",
+  "state": "approved",
+  "at": "2026-12-22T18:05:10Z",
+  "summary": "Standing reviewer · Approved as research at a6ece0b8, source 3a45f9cc. Series and normal signs re-derived. 2,520 pairs vs stock and 252 vs a 30-digit reference agree to 1.5e-15. Guards return stock bit for bit. 14 cases with all-row dense audits, four arms: 0 row misses, no pass or fail changed, stream moves fields at most 1.9e-13. Two-body miss is inherited: stock here already has 4 misses at the default fit seed, a new seed gives 13 in all four arms, three seeds pass in all. Quiet timing on six small cases: joint -17.6 percent forced and -21.3 Automatic, stream added to endpoint -5.9 and -6.6. At 9k to 12k wall noise hid the increment, estimate 1 to 3 percent from pair counts and a 3 to 4 times faster routine. Peak RSS flat. Hold integration.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ab44158743ca22c58a8b100a572cf43f31a69de7/orchestration/evidence/records/claude/G2D-0059-v001-review.md",
+  "next": "Keep streaming separable. Before integration test mixed accepted and rejected pairs in one batch, a Windows build, and a quiet 10k to 30k timing. Treat the two-body field miss under the fit work, not this candidate."
+}
