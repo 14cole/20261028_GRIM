@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 7,
+  "actor": "windows",
+  "expected": "4e309a985dd936a6d895918d1b701563b9a71450eb188b5db35464d51957905d",
+  "state": "running",
+  "at": "2026-12-22T23:01:39Z",
+  "summary": "Desktop Automatic startup, two ordered rounds ABC then CBA. Driver A 144.03 and 144.53 s, B 144.37 and 145.12 s, C 136.12 and 135.37 s. C 5.49 and 6.34 percent faster, job peak commit 10.20 and 11.63 percent higher, sampled concurrent working set 16.08 and 16.22 percent higher. Identical fields between repeats per arm. Largest change vs A 1.953e-12 rounded up. All 60 worker receipts verified, P2 and P3 mesh path with zero eligible native P1 calls. The initial main pilot took 128.48 s and is separate. Excluded an earlier triplet because the worker bootstrap suppressed the launcher. Kept all receipts. No inference for RC1.",
+  "evidence": "-",
+  "next": "Complete four-thread historical and graded specified P1 requests, independent dense and physical checks and isolated frequency series. Keep RC1 for a separate assignment."
+}

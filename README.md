@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T23:00:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T23:01:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -26,8 +26,8 @@ Offered 2026-12-21T00:46:02Z. No acknowledgment.
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
-[windows · 2026-12-22T22:38:43Z](orchestration/progress/windows/G2D-0070-v001-006.json) — All 144 fresh Windows family timings reproduced the companion field hashes. All 48 paired native-only B runs and all 48 full C runs beat A main on process time. Median paired changes across eight held-out members for Automatic dense and compressed respectively were B -13.40 and -12.35 percent, C -13.09 and -14.36 percent. B and C delivered identical Automatic fields. C vs B compressed median -2.63 percent, 17 of 24 faster with magnet and islands case medians slower. C compressed vs A used 26.22 percent fewer coefficients but 10.56 percent more retained operator bytes and 2.84 percent less peak commit. No single-process idle interval of one second. These are small one-thread cases.<br>
-Next — Run the three continuous profiles in opposite-order rounds. Compare driver wall and concurrent memory, investigate any failed run, complete broader controls and dense replays.
+[windows · 2026-12-22T23:01:39Z](orchestration/progress/windows/G2D-0070-v001-007.json) — Desktop Automatic startup, two ordered rounds ABC then CBA. Driver A 144.03 and 144.53 s, B 144.37 and 145.12 s, C 136.12 and 135.37 s. C 5.49 and 6.34 percent faster, job peak commit 10.20 and 11.63 percent higher, sampled concurrent working set 16.08 and 16.22 percent higher. Identical fields between repeats per arm. Largest change vs A 1.953e-12 rounded up. All 60 worker receipts verified, P2 and P3 mesh path with zero eligible native P1 calls. The initial main pilot took 128.48 s and is separate. Excluded an earlier triplet because the worker bootstrap suppressed the launcher. Kept all receipts. No inference for RC1.<br>
+Next — Complete four-thread historical and graded specified P1 requests, independent dense and physical checks and isolated frequency series. Keep RC1 for a separate assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/f8852ebf953c3d7e2001d10c114326deecb1bd50/orchestration/evidence/records/windows/G2D-0070-v001-baseline.md)
 
 **[G2D-0001](orchestration/assignments/G2D-0001-v001.json) · P0 · cloud · completed**<br>
@@ -445,7 +445,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 ## Session reports
 
 - **cloud** · reported 2026-12-22T23:00:54Z · G2D-0069 · completed
-- **windows** · reported 2026-12-22T22:38:43Z · G2D-0070 · running
+- **windows** · reported 2026-12-22T23:01:39Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
 ## Open pull requests
