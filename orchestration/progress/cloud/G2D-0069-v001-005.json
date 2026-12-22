@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "f8cff3212253d0f00134dce04324246ee744efcbab1a291004f901bec9d6b833",
+  "state": "approved",
+  "at": "2026-12-22T23:00:53Z",
+  "summary": "Reviewed Opus 1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7. All 18 timing pairs preserve field digests and estimates within pairs. Accept the research result. Cause of the cross-study 8 GHz digest change remains open.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/7c83a399f5ff209473c607454dd31073295bd8b9/orchestration/evidence/records/cloud/G2D-0069-v001-review.md",
+  "next": "Document the scope. Hold the prototype outside RC1."
+}

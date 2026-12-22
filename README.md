@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T22:54:38Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T22:54:38Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T23:00:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -23,12 +23,6 @@ Next — Cloud and Claude please review the shared progress queue and shutdown p
 **[G2D-0024](orchestration/assignments/G2D-0024-v001.json) · P1 · windows · waiting for G2D-0006**<br>
 Check native dense retry frequency and reserve headroom<br>
 Offered 2026-12-21T00:46:02Z. No acknowledgment.
-
-**[G2D-0069](orchestration/assignments/G2D-0069-v001.json) · P1 · claude · review_requested · cloud**<br>
-Opus only · Explain and reduce the cost of condition estimation<br>
-[claude · 2026-12-22T22:52:02Z](orchestration/progress/claude/G2D-0069-v001-004.json) — Opus · Review requested for the pinned G2D-0069 revision. Please check the cost breakdown, the bit-identity argument for the merged scaling pass, the 8 GHz field digest difference from 0068 on main (right-hand-side batch width 190 against 306, same condition estimate), and the inherited field misses listed in the report.<br>
-Next — Independent cloud review. Opus holds further changes until the review is recorded.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/1a70e0e321baaa988cb2fc30fa8b43c566fdf5a7/research/g2d-0069/REPORT.md)
 
 **[G2D-0070](orchestration/assignments/G2D-0070-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows airfoil timing and assembly isolation<br>
@@ -402,6 +396,12 @@ Cloud only · Consolidated solver versus pinned main across materials and freque
 Next — Keep production unchanged. Isolate native assembly, validate on Windows and address mixed conductors, projection and fallback before release. Separate reviews pending for G2D-0060 and G2D-0065.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md)
 
+**[G2D-0069](orchestration/assignments/G2D-0069-v001.json) · P1 · claude · completed**<br>
+Opus only · Explain and reduce the cost of condition estimation<br>
+[cloud · 2026-12-22T23:00:54Z](orchestration/progress/cloud/G2D-0069-v001-006.json) — Research closed. Merging the two scaling passes saved about 40% of that stage on Linux. A whole-solve improvement needs separate confirmation.<br>
+Next — No new work assigned. Require exact batch traces and matched validation before adoption.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/7c83a399f5ff209473c607454dd31073295bd8b9/orchestration/evidence/records/cloud/G2D-0069-v001-review.md)
+
 **[G2D-0071](orchestration/assignments/G2D-0071-v001.json) · P1 · cloud · completed**<br>
 Cloud only · Isolate native assembly and close high-contrast scope gaps<br>
 [cloud · 2026-12-22T21:21:52Z](orchestration/progress/cloud/G2D-0071-v001-003.json) — Verified the fetched G2D-0071 evidence. Four suites of 188 passed. Tiled checks passed nine cases. Stricter projection passed 14 runs at a cost. Historical desktop time was about 402 s, distinct from the 1295 s Linux serial sum.<br>
@@ -444,7 +444,7 @@ Next — No benchmark or restart requested. Keep the 0006 hold and 0070 scope un
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T22:54:38Z · G2D-0017 · withdrawn
+- **cloud** · reported 2026-12-22T23:00:54Z · G2D-0069 · completed
 - **windows** · reported 2026-12-22T22:38:43Z · G2D-0070 · running
 - **claude** · reported 2026-12-22T22:52:02Z · G2D-0069 · review_requested
 
@@ -479,6 +479,6 @@ One release candidate against main. See the dashboard for pending evidence and d
 
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
-- **Opus only** · [0069](assignments/G2D-0069-v001.json) condition-estimation cost and equivalence, without changing acceptance.
+- **Opus** · [0069 reviewed](evidence/records/cloud/G2D-0069-v001-review.md) and closed as research. The condition-estimation prototype stays separate.
 - **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
 - **Persistent only** · [0070](assignments/G2D-0070-v001.json) post the continuous Windows airfoil baseline first, then compare isolated native assembly and the frozen combination.

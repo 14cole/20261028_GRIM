@@ -10,7 +10,7 @@
 
 - **Cloud 0073** · [Frozen comparison](assignments/G2D-0073-v001.json) in progress on Linux. All 188 existing tests passed. Await paired timings, dense and physical comparisons, release and recovery checks.
 - **Windows** · [0070](assignments/G2D-0070-v001.json) measures earlier versions. Its results cannot certify this build. Exact RC1 validation waits for a separate idle window after that report.
-- **Independent review** · Required on the actual code and the evidence. [Opus 0069](progress/claude/G2D-0069-v001-004.json) submitted a separate condition study for cloud review. Its prototype is outside RC1.
+- **Independent review** · Required on the actual code and the evidence. [Opus 0069 reviewed](evidence/records/cloud/G2D-0069-v001-review.md). Its prototype stays outside RC1.
 - **Owner** · No action until the outstanding checks have a disposition. Main and deployment require explicit authorization.
 
 ## Parked
