@@ -1,0 +1,169 @@
+{
+  "assignment": "G2D-0058-v001",
+  "checker_exits": 5,
+  "committed_crlf_text_count": 208,
+  "execution": {
+    "angle_compression": "auto for compressed and off for dense",
+    "arms": [
+      "stock",
+      "paired",
+      "light",
+      "dense"
+    ],
+    "assembly_and_blas_cap_match_budget": true,
+    "azimuth_degrees": [
+      0,
+      360,
+      1
+    ],
+    "batch_widths_per_polarization": [
+      256,
+      105
+    ],
+    "budgets_threads": [
+      1,
+      4
+    ],
+    "compressed_gib": 2,
+    "dense_gib": 5,
+    "dense_residual_storage": "memory",
+    "fit": "standard",
+    "job_live_reserve_mib": 512,
+    "job_start_reserve_mib": 1024,
+    "job_timeout_s": 3600,
+    "large_fan": false,
+    "mesh": "global",
+    "mirror_lu": false,
+    "mode": "monostatic",
+    "order": "P1",
+    "polarization_map": {
+      "HH": "TM",
+      "VV": "TE"
+    },
+    "pool_workers": 0,
+    "requested_columns": 722,
+    "solver_processes": 1,
+    "thread_variables": [
+      "OMP_NUM_THREADS",
+      "OPENBLAS_NUM_THREADS",
+      "MKL_NUM_THREADS"
+    ],
+    "units": "meters"
+  },
+  "first_coverage_certificate_sha256": "b6540c91e4f0fd165d6e0b3c3b40117c5492053249ab36756dffc5680415c30f",
+  "first_supervisor_sha256": "e0bbe2744bd5baec7de87e62c7d86b4407956dd61b77d03c847ae4747e0d1c39",
+  "gates": {
+    "compute_condition_number": true,
+    "db_phase_amplitude_floor": 0.0001,
+    "equilibrated": 1e-12,
+    "peak_normalized_field": 1e-10,
+    "physical": 1e-12,
+    "strict_quality_gate": true
+  },
+  "kit": "9f84c262075accdf78937785053ebffbbb1bf9a8",
+  "kit_count": 13,
+  "kit_file_map_sha256": "f2b5024227ba2cb6378d1210d92d747cac666f1c42bd3033880f8703a4b2a2af",
+  "kit_sha256sums_sha256": "2011ef87448eda6d471ac3baec3fb3d7f96819ac3eb187d4bbfb2f4f422a08b3",
+  "kit_tree": "a2c72d477945d563a7e449bfee0234c7df419cef",
+  "last_seal_sha256": "0cb2f4d241cee54fa7cee530f0c3ce175e63ad5228ba3004ffff08c085e4410a",
+  "launch_order_cards": [
+    "paired",
+    "light",
+    "light",
+    "paired",
+    "paired",
+    "light"
+  ],
+  "main": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "main_ghost_tree": "dd7d372d3ad4619c20c3316508ff661fc354b56c",
+  "measurements": 44,
+  "native_manifest_sha256": "eff150d17283b91148eaa7bf8ccf00231776e6d2db8927a57fb25c594ad4501a",
+  "number_equation_entries_per_metric": 28378932,
+  "number_small_rhs_comparisons": 17328,
+  "owner": "windows",
+  "preflight": {
+    "affinity_count": 16,
+    "blas_files": {
+      "libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll": "64eda39e79589aedb16f58e5547eb599f0b5855505d56b9d40022e2eee354a0b",
+      "libscipy_openblas64_-63c857e738469261263c764a36be9436.dll": "63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080"
+    },
+    "build_update": 10251,
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "cpu_snapshots": [
+      0.5,
+      3.0,
+      0.4
+    ],
+    "git": "git version 2.50.1.windows.1",
+    "machine": {
+      "bits": 64,
+      "logical": 16,
+      "numpy": "2.4.6",
+      "os_version": "10.0.26300",
+      "physical": 8,
+      "psutil": "7.2.2",
+      "python": "3.13.18",
+      "ram_mib": 31849,
+      "scipy": "1.17.1",
+      "system": "Windows"
+    },
+    "os": "Windows-11-10.0.26300-SP0",
+    "other_compute_count": 0,
+    "power_plan": "Balanced",
+    "python_base_sha256": "0f1df55e74e13d26a51cae41ee59932aaa0fab4973bc5936320d030c8094edb9",
+    "python_venv_sha256": "feb6d284ea1eaa400a5477a6027e60c5731dcd264e48a62540be26f6e3ffdf2d",
+    "ram_commit_mib": [
+      15105,
+      13418
+    ],
+    "start_space_gib": 580,
+    "utc": "2026-12-22T00:52:18.279042+00:00"
+  },
+  "reviewer": "cloud",
+  "solver_pins": {
+    "compressed/coefficients.py": "a9221d2e13c99b3351f68cbb3cad604a8229b144b2f963d6651d3ff66e0670dd",
+    "compressed/hmatrix.py": "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b",
+    "compressed/hmatrix_factor.py": "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e",
+    "linalg/sweep.py": "6fe4ff7c41edbd6b75ed54f8145ba37c3b0cc06befeb4d0a9dde391a0b813ee3",
+    "twod/assembly/kernels.py": "717b7004ac5bcdc1baae62af3f5b9f2bcd34068a4fc3b68c758913c64ac228fd",
+    "twod/assembly/native/ghost_far.dll": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+    "twod/assembly/native/libghost_far.so": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155",
+    "twod/formulations/sheet.py": "4c10509e9945a11ce4194643f59aa501701a1314f7b7dad85b8f949795b88a5e",
+    "twod/solver.py": "bd6c3bcb6b44cab4d14c81ad1786aad0153c320fe89b112c2f2ced54e4f90bd4"
+  },
+  "source_count": 334,
+  "source_file_map_sha256": "9befdddf6e5fa848d8dcd33679f757bbec3a692d55d674b8f33d179f4ddcf03f",
+  "supervision_sha256": {
+    "observe_job.py": "f75fdf101016f10dd0371dd0706f53739a14c0ff71f098890fbc398322e02867",
+    "record.py": "3ae001c91328a55c7c65a76b383d39e2b66da744d7adf83f79856b0c344a10ee",
+    "supervise_v2.py": "c040aa45d69e4274139951724336a0b1587a1a40f569bcfb129223ccf1e00070"
+  },
+  "utc_end": "2026-12-22T01:11:31.854471700Z",
+  "utc_start": "2026-12-22T00:58:42.530941900Z",
+  "verified_kit": {
+    "README.md": "5c8a8310d5e4ac83893ca011c299cc2b29ea48bb29d46c1d27c2cbb45dedb15e",
+    "SHA256SUMS": "2011ef87448eda6d471ac3baec3fb3d7f96819ac3eb187d4bbfb2f4f422a08b3",
+    "candidates.py": "937fa9e5c4109d5784012fa664a438ce57c2e2a986a0ff5ee7a0a5868ce2be7a",
+    "cases.py": "392d643fb7d6fac3bb7bf4d8310566d63e81546a82c66dc650c54b4c8c422162",
+    "check.py": "29323748c3b0856bac04bfb3984d3a9bce841f957d129546bba2b6af4b6d4477",
+    "counters.py": "5e8e3205be42d64195998f51eb3527e11bb00a2b188754ef5fba91b45ead6f58",
+    "measure.py": "6c6d3b58e1dbc1bfdace5ecba7c646809be6876fa6c18e702192f16971baed56",
+    "memory.py": "8794f1a8a161fef5d3e1ea62c7ecf35d3f8880d925c22017554ef9444af1b4f3",
+    "pins.json": "8f8d3536529d3349f7a1a670da6acc2d60b5a8d129010f614f0921a43a6c3f87",
+    "scenes.py": "99f29017c765a4d2259ce911bb87e47e00a61780f0ba175eb5574b0654c7f72e",
+    "shapes.py": "18747814bf8d8fd354fd8a82f35f7e2270cb4036ce410b09acf4f03df6da0d83",
+    "sweep_case.py": "dfe73f7c76e7a92bcdb046d4130f080d89e306b2cf1c0f475fe3143a7669043c",
+    "test_check.py": "6fb06512cbbbbc52c54de64e33cc9448a298afecec5bf75a2a785bf69384e710"
+  },
+  "verified_native": {
+    "ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll": "f3668662feb457c341b8fc41d44b733659615e6ec010f9298f9a004f0c9ca07b",
+    "ghost_backend/twod/assembly/native/ghost_far.dll": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+    "ghost_backend/twod/assembly/native/ghost_near.dll": "8e65a4e613ee3bf83e5b53c9bb6bffdede3fb86b0cb87f5c021a727837e40cb2",
+    "ghost_backend/twod/assembly/native/ghost_table.dll": "cf6144a802fac9787ed58b797069b8b97176cf192584c2e088e92a80d7ca628a"
+  },
+  "verified_tools": {
+    "orchestration/tools/bench/catalog.py": "c455ee3f2b3443a428172519742eabf86bec6d3701e0ddd636b4a8d3dde175b6",
+    "orchestration/tools/bench/host.py": "5afce6d89eb0433174f556a0ee2a021ca4d393e45efe9f823fb105eff909a31d",
+    "orchestration/tools/board.py": "ebbb36b927aceee78d4d16e00752e665ab19e20a8996a09935aa75aabf995f72"
+  }
+}
