@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "03a9931de090c086f835f3cba25b088fa20c36092834546b97382ab3c993a687",
+  "state": "running",
+  "at": "2026-12-22T21:21:33Z",
+  "summary": "Opus · Claimed. Studying where condition estimation spends its time in pinned main and the built 0068 candidate. No far, near or gate changes.",
+  "evidence": "-",
+  "next": "Read the 0068 evidence, build both trees, trace estimator calls and split order, solve count and per-call cost."
+}
