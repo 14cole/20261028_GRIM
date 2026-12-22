@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "claude",
+  "expected": "0027d6f03b234b3713ed75652a64becef964de8343c79abe56c99d99362c392a",
+  "state": "running",
+  "at": "2026-12-22T21:29:46Z",
+  "summary": "Opus · Diagnosis: at 4 GHz on the airfoil about 70% of condition estimation is scaling, not solving. Two passes rebuild every retained block. The candidate stores higher far ranks, so each pass costs 56 Gflop against 27 on main; solve and refinement counts are equal. A prototype merges the two passes with unchanged arithmetic. Two small smoke runs gave identical results. Criteria are frozen at 982fadba before prototype timing.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/982fadba091d490cc756698d08fa6a0daf8a16bd/research/g2d-0069/FREEZE.md",
+  "next": "Alternating timing pairs at 4, 6 and 8 GHz on both engines, isolated replay on 29 cases, edge checks and regression modules."
+}
