@@ -1,0 +1,55 @@
+seven insert -20.26 -24.17 -24.34 -19.34 -2.66 -35.86
+seven loose -24.08 -23.5 -24.08 -22.87 -2.2 -32.0
+seven strips 7.23 6.45 6.3 10.69 -8.94 7.92
+seven foil -11.31 -11.31 -12.01 -10.03 -0.07 -20.59
+seven whorl -15.66 -19.19 -25.28 -15.66 -4.52 -27.02
+seven ember -7.87 -7.87 -8.02 -5.23 5.31 -17.5
+seven nestle -32.61 -34.32 -35.34 -31.97 -2.02 -48.85
+seven medians [-15.660377358490562, -19.193857965451055, -2.2026431718061623]
+held sliver -19.74 -19.74 -22.92 -17.57 0.57 -32.46
+blades failures 6
+held onion -32.18 -32.56 -32.95 -28.51 -0.51 -45.64
+held comb -18.16 -21.81 -23.54 -18.16 -5.63 -34.46
+held disc -80.08 -80.08 -80.17 -78.99 -71.0 -89.71
+held medians [-19.73929236499069, -21.805792163543448, -0.5148741418764313]
+notch 0.418
+foil 0.6922
+insert 0.4525
+nestle 0.5357
+magnet 0.4738
+ember 0.4175
+whorl 0.3582
+strips 0.3861
+loose 0.3724
+above 40% 6
+audited 6 1.4e-13
+Windows 114076 mismatches 0 13804 13804
+audit 1 new {'columns': 14440}
+audit 1 old {'columns': 14440, 'eq': 1683, 'any': 1683, 'larger_operator': 1322, 'op_above': 1560, 'h_above': 722, 'VV': 1444, 'field': 727, 'HH': 239, 'larger_solve': 361}
+audit 1 stock {'columns': 14440, 'eq': 4494, 'any': 4497, 'larger_operator': 4494, 'op_above': 4491, 'h_above': 722, 'VV': 2790, 'field': 1425, 'HH': 1704}
+audit 4 new {'columns': 14440}
+audit 4 old {'columns': 14440, 'eq': 1683, 'any': 1683, 'larger_operator': 1322, 'op_above': 1560, 'h_above': 722, 'VV': 1444, 'field': 727, 'HH': 239, 'larger_solve': 361}
+audit 4 stock {'columns': 14440, 'eq': 4494, 'any': 4497, 'larger_operator': 4494, 'op_above': 4491, 'h_above': 722, 'VV': 2790, 'field': 1425, 'HH': 1704}
+fault 1 checked {'columns': 5776}
+fault 1 new {'columns': 5776}
+tile 1 bare {'columns': 2888, 'eq': 361, 'any': 361, 'larger_operator': 361, 'op_above': 361, 'h_above': 0, 'VV': 361}
+tile 1 checked {'columns': 2888}
+tile 1 solve {'columns': 722, 'eq': 361, 'any': 361, 'larger_operator': 361, 'op_above': 361, 'h_above': 0, 'VV': 361}
+tile 4 bare {'columns': 2888, 'eq': 361, 'any': 361, 'larger_operator': 361, 'op_above': 361, 'h_above': 0, 'VV': 361}
+tile 4 checked {'columns': 2888}
+tile 4 solve {'columns': 722, 'eq': 361, 'any': 361, 'larger_operator': 361, 'op_above': 361, 'h_above': 0, 'VV': 361}
+wide 1 new {'columns': 1444}
+wide 1 old {'columns': 1444}
+timing 1 solver_s 3.065
+timing 1 process_s 2.224
+timing 1 working_set_peak_B 0.583
+timing 1 process_commit_peak_B 0.577
+timing 4 solver_s 2.056
+timing 4 process_s 1.221
+timing 4 working_set_peak_B 1.115
+timing 4 process_commit_peak_B 0.335
+timing 1 solver_s 5.928
+timing 1 process_s 5.713
+timing 1 working_set_peak_B 0.986
+timing 1 process_commit_peak_B 0.957
+verified spool and refusal metadata
