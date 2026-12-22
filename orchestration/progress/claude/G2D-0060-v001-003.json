@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0060",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "claude",
+  "expected": "59b72b7647dac06faac21663af3502ff2722f38e6d09ae1c29ca180003d9e549",
+  "state": "submitted",
+  "at": "2026-12-22T20:25:50Z",
+  "summary": "Opus · Revision measured; recommendation is not to integrate it and not to retire it yet. Seven frozen cases: median wall 15.7% lower, median peak 2.2% lower, foil memory growth gone. Worst field error 5.0e-11, worst all-row backward error 1.4e-13. Two published limits missed: strips is 7.2% slower against a 5% limit, and far construction is above 40% of stock on six of nine checks, so the original stop rule stays a negative. The failing circle now solves through one return to stock sampling, at about 8% extra time. The blades shape fails the condition gate in both versions. Correction: the 13 failure-mode tests cited at the freeze had last run before the final code change; they were rerun on the frozen file and pass.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/7720979d58ab02877e3f4588b9b04aeb45edafff/research/g2d-0060/REPORT.md",
+  "next": "Independent cloud review of the exact pinned revision."
+}

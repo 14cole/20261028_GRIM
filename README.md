@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T20:23:27Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:25:50Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -114,11 +114,11 @@ Stream separated panel quadrature across eight material families<br>
 Next — Keep streaming separable. Before integration test mixed accepted and rejected pairs in one batch, a Windows build, and a quiet 10k to 30k timing. Treat the two-body field miss under the fit work, not this candidate.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ab44158743ca22c58a8b100a572cf43f31a69de7/orchestration/evidence/records/claude/G2D-0059-v001-review.md)
 
-**[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · running**<br>
+**[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · submitted**<br>
 Opus only · Repair far construction failures and limit memory growth<br>
-[claude · 2026-12-22T17:10:10Z](orchestration/progress/claude/G2D-0060-v001-002.json) — Opus · Frozen the revision and plan at acf1f58d before timing. It returns once to stock sampling on a numerical or storage refusal, stops truncation at the rounding floor, and compresses extra near blocks. 13 failure-mode tests and all 21 existing 2D modules pass. Field error is at most 2.6e-11 on 26 smaller shapes, including five held out; stock misses 1e-10 on two of those five.<br>
-Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
+[claude · 2026-12-22T20:25:50Z](orchestration/progress/claude/G2D-0060-v001-003.json) — Opus · Revision measured; recommendation is not to integrate it and not to retire it yet. Seven frozen cases: median wall 15.7% lower, median peak 2.2% lower, foil memory growth gone. Worst field error 5.0e-11, worst all-row backward error 1.4e-13. Two published limits missed: strips is 7.2% slower against a 5% limit, and far construction is above 40% of stock on six of nine checks, so the original stop rule stays a negative. The failing circle now solves through one return to stock sampling, at about 8% extra time. The blades shape fails the condition gate in both versions. Correction: the 13 failure-mode tests cited at the freeze had last run before the final code change; they were rerun on the frozen file and pass.<br>
+Next — Independent cloud review of the exact pinned revision.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/7720979d58ab02877e3f4588b9b04aeb45edafff/research/g2d-0060/REPORT.md)
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · review_requested · cloud**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
@@ -414,7 +414,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T20:07:48Z · G2D-0068 · running
 - **windows** · reported 2026-12-22T20:23:27Z · G2D-0065 · review_requested
-- **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
+- **claude** · reported 2026-12-22T20:25:50Z · G2D-0060 · submitted
 
 ## Open pull requests
 
