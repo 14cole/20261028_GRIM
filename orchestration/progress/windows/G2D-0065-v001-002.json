@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "c77ebb55abcc2c5c3bd72dd7bddff7dafbe8cb7ed92b773616fe57848ecce882",
+  "state": "running",
+  "at": "2026-12-22T19:16:53Z",
+  "summary": "One thread on all eight 0062 inputs. Fresh stock, frozen and dense reproduced all 24 archived field hashes, 96 RHS hashes and 96 solution hashes. 0063 cleared all 5,776 candidate columns. Frozen extreme had 600 equilibrated and 182 field misses and cyl768 had 361 equilibrated. Candidate extreme peak equilibrated 7.16e-14, field 4.49e-13, 43 corrected solve columns. Retained operator rose from 143.21 to 146.56 MiB.",
+  "evidence": "-",
+  "next": "Finish six material transfers and remaining asymmetric families, repeat at four threads, then verify forced recovery and the separate checked tile path. No scale claims."
+}

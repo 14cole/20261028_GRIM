@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:04:40Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:16:53Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -128,8 +128,8 @@ Next — Derive the guard and scaling, then run all-row audits and fallback test
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T19:04:40Z](orchestration/progress/windows/G2D-0065-v001-001.json) — Claimed the released native Windows validation of 53fc0fd3 against frozen 2285e103 on main 9031e3af. Verified the 0062 harness and previous inputs in a new workspace. Installed tools and initial headroom are available.<br>
-Next — Verify the complete kit, build isolated variants, then run fresh references on the six failing inputs, six transfers and eight asymmetric controls at one and four threads. Gate timing and scale on candidate accuracy and recovery safety. Preserve all refusals and existing holds.
+[windows · 2026-12-22T19:16:53Z](orchestration/progress/windows/G2D-0065-v001-002.json) — One thread on all eight 0062 inputs. Fresh stock, frozen and dense reproduced all 24 archived field hashes, 96 RHS hashes and 96 solution hashes. 0063 cleared all 5,776 candidate columns. Frozen extreme had 600 equilibrated and 182 field misses and cyl768 had 361 equilibrated. Candidate extreme peak equilibrated 7.16e-14, field 4.49e-13, 43 corrected solve columns. Retained operator rose from 143.21 to 146.56 MiB.<br>
+Next — Finish six material transfers and remaining asymmetric families, repeat at four threads, then verify forced recovery and the separate checked tile path. No scale claims.
 
 **[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · running**<br>
 Cloud only · Shared polarization memory without duplicated assembly<br>
@@ -405,7 +405,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
-- **windows** · reported 2026-12-22T19:04:40Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T19:16:53Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T18:39:46Z · G2D-0064 · running
 
 ## Open pull requests
