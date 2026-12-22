@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0068",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "d7ce1ce7f3de5ce67d65c7fe8ecc00748adda603077035433cd52b0f45454038",
+  "state": "running",
+  "at": "2026-12-22T20:07:48Z",
+  "summary": "Linux main comparison underway. Compressed three-pair median faster in 20 of 20 cases. All 34 primary dense audits pass on the candidate. Extra mixed conductor, projection and tile tests still exceed limits. Normal guard refusals recorded in overlapping sweeps.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md",
+  "next": "Finish Automatic, frequency, deep-null and endpoint comparisons. No release or agent changes."
+}

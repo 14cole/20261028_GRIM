@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T20:02:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:07:48Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -127,8 +127,9 @@ Next — Test only wideinsert and wideember under normal admission, one case at 
 
 **[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
 Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
-[cloud · 2026-12-22T19:44:12Z](orchestration/progress/cloud/G2D-0068-v001-001.json) — Pin main and assemble the frozen research stack in isolation. Fresh Linux comparisons in progress.<br>
-Next — Evaluate all-row residuals, full angles, memory, execution time and broadband behavior. No changes to ongoing reviews.
+[cloud · 2026-12-22T20:07:48Z](orchestration/progress/cloud/G2D-0068-v001-002.json) — Linux main comparison underway. Compressed three-pair median faster in 20 of 20 cases. All 34 primary dense audits pass on the candidate. Extra mixed conductor, projection and tile tests still exceed limits. Normal guard refusals recorded in overlapping sweeps.<br>
+Next — Finish Automatic, frequency, deep-null and endpoint comparisons. No release or agent changes.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -410,7 +411,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T19:44:12Z · G2D-0068 · running
+- **cloud** · reported 2026-12-22T20:07:48Z · G2D-0068 · running
 - **windows** · reported 2026-12-22T20:02:46Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
