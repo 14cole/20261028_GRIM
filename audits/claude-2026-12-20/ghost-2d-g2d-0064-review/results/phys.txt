@@ -1,0 +1,8 @@
+skew400 skew400-stock.0-direct VV 2.862e-03 HH 1.140e-03
+skew400 skew400-new.0-capture VV 2.862e-03 HH 1.140e-03
+skew400 skew400fine-new.0-time VV 7.195e-04 HH 2.888e-04
+lobes250 lobes250-stock.0-direct VV 2.688e-04 HH 1.517e-04
+lobes250 lobes250-new.0-capture VV 2.688e-04 HH 1.517e-04
+lobes250 lobes250fine-new.0-time VV 6.724e-05 HH 3.763e-05
+ring400 ring400-stock.0-direct VV 8.290e-05 HH 7.515e-05
+ring400 ring400-new.0-capture VV 8.290e-05 HH 7.515e-05
