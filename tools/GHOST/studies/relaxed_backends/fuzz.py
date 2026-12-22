@@ -8,8 +8,10 @@ sizes, materials, separations (down to 0.002 wavelengths) and basis degree. One
 line per seed reports the largest level error within 60 dB of the peak, the
 solver's own estimates, its tolerance, condition numbers, quality gates and
 which operator served the request. Seeds from 10000 on draw arrays of small
-bodies instead, some beside a larger one. ``--frequency`` solves the scene at
-another frequency than the 1 GHz it is drawn for.
+bodies instead, some beside a larger one, and seeds from 20000 on bodies whose
+sides have stretches of panels up to 40 times shorter than their neighbours.
+``--frequency`` solves the scene at another frequency than the 1 GHz it is
+drawn for.
 """
 import argparse
 import json
@@ -63,7 +65,31 @@ def geometry(seed):
         impedances.append('%d constant %.6g %.6g 0 0' % (flag, 10**rng.uniform(-1, 3), rng.uniform(-200, 200)))
         return flag
 
-    if seed >= 10000:
+    if seed >= 20000:
+        # Uneven panels: every side in one to three pieces, some with their own number of panels.
+        kind = rng.choice(['conductor', 'impedance', 'dielectric', 'sheet'])
+        shape = polygon(rng, rng.uniform(.3, .7 if kind == 'dielectric' else 1.3), rng.integers(3, 7))
+        flags = dict(conductor=(2, '0 0'), impedance=(2, '%d 0' % (impedance() if kind == 'impedance' else 0)),
+                     dielectric=(3, '0 %d' % (dielectric() if kind == 'dielectric' else 0)),
+                     sheet=(1, '%d 0' % (impedance() if kind == 'sheet' else 0)))[kind]
+        index = abs(complex(*map(float, dielectrics[0].split()[1:3])))**.5 if kind == 'dielectric' else 1.
+        steepest = 1.
+        for i in range(len(shape) if kind != 'sheet' else rng.integers(1, len(shape))):
+            start, end = shape[i], shape[(i+1) % len(shape)]
+            cuts = np.r_[0., np.sort(rng.uniform(.05, .95, rng.integers(0, 3))), 1.]
+            for t, u in zip(cuts, cuts[1:]):
+                ratio = 10**rng.uniform(0, 1.6) if rng.random() < .5 else 0.
+                panels = min(250, math.ceil(20*index*ratio*(u-t)*math.hypot(*(end-start))))
+                steepest = max(steepest, ratio if panels < 250 else 1.)
+                segments.append(('s%d' % len(segments), flags[0], '%d %d %s 0' % (flags[0], panels, flags[1]),
+                                 rows((start+np.array([[t], [u]])*(end-start))*WAVELENGTH, closed=False)))
+        words.append('%s, panels up to %.0f times shorter' % (kind, steepest))
+        if rng.random() < .4 and kind in ('conductor', 'dielectric'):
+            other = polygon(rng, .4, rng.integers(3, 6))
+            other[:, 0] += shape[:, 0].max()-other[:, 0].min()+10**rng.uniform(-2.5, 0)
+            segments.append(('other', 2, '2 0 0 0 0', rows(other*WAVELENGTH)))
+            words.append('conductor beside')
+    elif seed >= 10000:
         # A jittered grid of small bodies of one kind, and perhaps a larger conductor below.
         across, up = rng.integers(3, 9), rng.integers(1, 6)
         size = 10**rng.uniform(-2.3, -1.1)

@@ -7,7 +7,8 @@ Results are appended; finished combinations are skipped, so an interrupted run
 continues. Fields are compared with the dense solution of the same case, saved
 under ``--refs`` by the first dense run. Without one (too large for dense LU)
 the H-matrix at its default 1e-12 is the reference. Run it on a quiet machine:
-the load average at the start of each run is recorded.
+the load average at the start of each run is recorded. ``skeleton@1e-7`` is one
+solve at that tolerance, returned whatever its error estimate.
 """
 import argparse
 import json
@@ -17,14 +18,23 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-METHODS = {
-    'dense': ('dense', {}),
-    'hmatrix': ('compressed', {}),
-    'skeleton': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton'}),
-    'skeleton-1e-7': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': '1e-7'}),
-    'skeleton-1e-6': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': '1e-6',
-                                     'GHOST_SKELETON_TARGET_DB': '1e-2'}),
+LOOSENED = ['--batch', '64', '--plugin', str(HERE/'loosened.py')+':install']
+for setting in ('tol=1e-8', 'leaf=64', 'rhs=1e-12', 'refine=1e-12', 'pre=1e-8', 'upgrade=1e-10'):
+    LOOSENED += ['--param', setting]
+METHODS = {                         # factorization, environment, harness options
+    'dense': ('dense', {}, []),
+    'hmatrix': ('compressed', {}, []),
+    'hmatrix-batch64': ('compressed', {}, ['--batch', '64']),
+    'hmatrix-loosened': ('compressed', {}, LOOSENED),
+    'skeleton': ('compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton'}, []),
 }
+
+
+def method_of(label):
+    if '@' not in label:
+        return METHODS[label]
+    return 'compressed', {'GHOST_COMPRESSED_FORMAT': 'skeleton', 'GHOST_SKELETON_TOLERANCE': label.split('@')[1]}, [
+        '--plugin', str(HERE/'tuned.py')+':install', '--param', 'accept=1']
 
 
 def main():
@@ -46,13 +56,13 @@ def main():
             for label in a.methods:
                 if (case, label, a.threads, a.degree, run) in done:
                     continue
-                method, environment = METHODS[label]
+                method, environment, extra = method_of(label)
                 stem = '%s.p%d' % (case.replace(':', '_'), a.degree)
                 dense, fine = refs/(stem+'.dense.npz'), refs/(stem+'.hmatrix.npz')
                 report = refs/'last.json'
                 report.unlink(missing_ok=True)
                 command = [sys.executable, str(HERE/'harness.py'), case, method, '--threads', str(a.threads),
-                           '--degree', str(a.degree), '--json', str(report), '--verbose']
+                           '--degree', str(a.degree), '--json', str(report), '--verbose', *extra]
                 own = dense if label == 'dense' else fine if label == 'hmatrix' else None
                 if own is not None and not own.exists():
                     command += ['--save', str(own)]
