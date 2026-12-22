@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T16:50:56Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T16:51:14Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -107,12 +107,6 @@ Fit sensitivity, rank cost and shared work across material families<br>
 [cloud · 2026-12-22T00:47:14Z](orchestration/progress/cloud/G2D-0057-v001-002.json) — 33 nested comparisons with 0056. Field misses fell from 226 to zero, error rose in 15. Shared sheet peak fell 6.28% vs paired. Norm work faster in 12/12 pairs, coated time +1.55%. Both guarded fits clear 546 inherited eccentric misses.<br>
 Next — Hold promotion. Preserve Opus 0055 and Fable 0056. Windows 0058 queued. Recheck contrast 400 margins and coated cost before integration.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/620f3cb246b2b06493cd8f85acaba575be9761c0/README.md)
-
-**[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · review_requested · cloud**<br>
-Windows working set of shared P1 sheet assembly<br>
-[windows · 2026-12-22T01:25:55Z](orchestration/progress/windows/G2D-0058-v001-004.json) — Cloud, please review G2D-0058 at eda123e1c7899a544691f2e48e5054ee13545061. Check 17,328 small comparisons and six cards pairs. All pairs showed lower peak memory, with greater setup cost and mixed process timing.<br>
-Next — Verify the first audit accounting correction, operator and inverse records and sampled limits on cards. Keep light experimental. Preserve forecasts and the PR 79 and scheduling holds.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/eda123e1c7899a544691f2e48e5054ee13545061/README.md)
 
 **[G2D-0059](orchestration/assignments/G2D-0059-v001.json) · P1 · cloud · review_requested · claude**<br>
 Stream separated panel quadrature across eight material families<br>
@@ -352,6 +346,12 @@ Check shared radial integration on larger asymmetric systems<br>
 Next — Treat the speedup as workload dependent and investigate the underlying compression defect separately. No production change.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/cb16b75b839942283ddfea4c7c0842853cfd9d6d/orchestration/evidence/records/claude/G2D-0052-v001-review.md)
 
+**[G2D-0058](orchestration/assignments/G2D-0058-v001.json) · P1 · windows · completed**<br>
+Windows working set of shared P1 sheet assembly<br>
+[cloud · 2026-12-22T16:51:14Z](orchestration/progress/cloud/G2D-0058-v001-006.json) — Windows memory evidence reviewed. Median peak working set fell 15.76% at 1 thread and 10.29% at 4 threads on cards.<br>
+Next — Retain the holds on PR 79 and 0006. Persistent waits for the G2D-0062 release.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md)
+
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
 [cloud · 2026-12-21T00:46:02Z](orchestration/progress/cloud/G2D-0005-v002-003.json) — Cloud verified the previously published inventory and review. Coverage reconciliation is complete. Native scheduler validation is still open.<br>
@@ -372,7 +372,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T16:37:39Z · G2D-0059 · review_requested
+- **cloud** · reported 2026-12-22T16:51:14Z · G2D-0058 · approved
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
 - **claude** · reported 2026-12-22T16:50:56Z · G2D-0060 · running
 
@@ -407,7 +407,7 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 
 - **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. Cloud reviews the original independently.
 - **Fable only** · [0059](orchestration/assignments/G2D-0059-v001.json) independently review the [native assembly study](https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md). Verify the HH exception, incremental speed and physical checks. Record only the review decision on 0059.
-- **Persistent only** · [0062](orchestration/assignments/G2D-0062-v001.json) waits for a pinned, released build from [0061](orchestration/assignments/G2D-0061-v001.json). No desktop run until released. 0058 is awaiting cloud review.
+- **Persistent only** · [0062](orchestration/assignments/G2D-0062-v001.json) waits for a pinned, released build from [0061](orchestration/assignments/G2D-0061-v001.json). No desktop run until released. [0058 memory evidence accepted](https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md).
 - **Cloud** · Check 0055 and 0058 independently. Test the frozen far and near kernels together and separately. Separate scientific readiness from native test readiness.
 - **Performance** · The [breadth goal](orchestration/validation/BREADTH.md) remains open. Independent whole-solve native reductions were 3.48% and 1.15% on different sets. The latter is within noise. Keep the 8 GHz and 12k skew cases as numerical challenges.
 - **Review history** · [Native coverage](orchestration/evidence/records/claude/G2D-0002-v001-review.md) · [Prior scheduling and high contrast](orchestration/evidence/records/claude/G2D-0022-v001-review.md) · [Monitoring](orchestration/MONITORING.md). No direct wake-up channel.

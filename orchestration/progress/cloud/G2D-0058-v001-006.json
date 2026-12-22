@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0058",
+  "revision": 1,
+  "sequence": 6,
+  "actor": "cloud",
+  "expected": "29c97cb370c2827b2300cfe62425023959007d31862a5fca087434a616d33855",
+  "state": "completed",
+  "at": "2026-12-22T16:51:14Z",
+  "summary": "Windows memory evidence reviewed. Median peak working set fell 15.76% at 1 thread and 10.29% at 4 threads on cards.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/ba8a902d8a1de0d13402df78abf1126791886af8/research/g2d-0061/REVIEW-0058.md",
+  "next": "Retain the holds on PR 79 and 0006. Persistent waits for the G2D-0062 release."
+}
