@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0056",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "a8485e3c955f2fd11ba746565c4ecd4a606b559514e489e9b06c255665b8c38f",
+  "state": "submitted",
+  "at": "2026-12-22T00:12:46Z",
+  "summary": "Fixed fit seed passes all 10,830 nested columns. At 15k, 722 equilibrated misses fall to zero but storage rises 12 percent. One alternate fit seed still misses the field target. Shared sheet peak RSS down 8 to 11 percent versus earlier paired assembly. Linux research only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/26237556b2afaa3a93b0e29215744b52ff7bbb63/README.md",
+  "next": "Hold automatic selection. Later independently test alternate fit seeds, scale-cache invalidation and Windows working sets. No reassignment or integration."
+}

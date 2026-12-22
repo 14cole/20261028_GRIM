@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-21T23:39:50Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T00:12:46Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -96,10 +96,11 @@ Opus only · Independent solver architecture for many-angle scattering<br>
 Next — Prototype on actual coefficients. Stop if far construction exceeds 40 percent of stock, unchanged gates reject, or median wall improves under 15 percent.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/ca97da1f16ba567f695924c333304e25feb93c25/research/g2d-0055/DECISION.md)
 
-**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · running**<br>
+**[G2D-0056](orchestration/assignments/G2D-0056-v001.json) · P1 · cloud · submitted**<br>
 Nested transmission fits and shared assembly peak memory<br>
-[cloud · 2026-12-21T23:36:13Z](orchestration/progress/cloud/G2D-0056-v001-001.json) — Matched nested-material fits and shared sheet memory profiles in isolated Linux scratch.<br>
-Next — Audit every column, check physical convergence and repeat resource measurements.
+[cloud · 2026-12-22T00:12:46Z](orchestration/progress/cloud/G2D-0056-v001-002.json) — Fixed fit seed passes all 10,830 nested columns. At 15k, 722 equilibrated misses fall to zero but storage rises 12 percent. One alternate fit seed still misses the field target. Shared sheet peak RSS down 8 to 11 percent versus earlier paired assembly. Linux research only.<br>
+Next — Hold automatic selection. Later independently test alternate fit seeds, scale-cache invalidation and Windows working sets. No reassignment or integration.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/26237556b2afaa3a93b0e29215744b52ff7bbb63/README.md)
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -339,7 +340,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-21T23:36:13Z · G2D-0056 · running
+- **cloud** · reported 2026-12-22T00:12:46Z · G2D-0056 · submitted
 - **windows** · reported 2026-12-21T22:51:35Z · G2D-0053 · review_requested
 - **claude** · reported 2026-12-21T23:39:50Z · G2D-0054 · approved
 
