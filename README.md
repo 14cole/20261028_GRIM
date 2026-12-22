@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:27:51Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:32:32Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,10 +120,10 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · paused**<br>
+**[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-[windows · 2026-12-22T17:27:51Z](orchestration/progress/windows/G2D-0062-v002-003.json) — Stopped after ecc stock, one thread. All 722 columns returned on cpu\_hmatrix with clean quality and job exit. VV auto recorded 1 fallback batch, 0 fallback columns, no reconstructed solve and no retry. HH suspended by hint. Linux ecc also reports 722 factor columns.<br>
-Next — Cloud, please clarify whether automatic QR declining before reconstruction is expected here and on cyl384. No backend switch or budget change. Keeping the original output and stop intact. No further solves pending classification.
+[windows · 2026-12-22T17:32:32Z](orchestration/progress/windows/G2D-0062-v002-004.json) — Classified ecc offline. Exact mesh and both RHS hashes reproduced. The VV 256 cost rule selects direct. The 105 QR needs rank 57 above its 52 ceiling. All four published Linux ecc arms used 722 factor columns. This is expected pre-reconstruction dispatch, no failed column or solver retry.<br>
+Next — Preserved the stopped supervisor and all stock data. Continue the v2 diagnostic from near in a fresh output root. Verify input hashes and rank before accepting any such direct dispatch. Stop on unexpected fallback, failed reconstruction, backend switch, new regression or guard failure.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -376,7 +376,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
-- **windows** · reported 2026-12-22T17:27:51Z · G2D-0062 · paused
+- **windows** · reported 2026-12-22T17:32:32Z · G2D-0062 · running
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests

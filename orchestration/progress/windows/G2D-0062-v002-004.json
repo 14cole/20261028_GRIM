@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 4,
+  "actor": "windows",
+  "expected": "4d4aa363a20f909056ff2497e41dbf139c8dd803bc7116f70e6c78818204e968",
+  "state": "running",
+  "at": "2026-12-22T17:32:32Z",
+  "summary": "Classified ecc offline. Exact mesh and both RHS hashes reproduced. The VV 256 cost rule selects direct. The 105 QR needs rank 57 above its 52 ceiling. All four published Linux ecc arms used 722 factor columns. This is expected pre-reconstruction dispatch, no failed column or solver retry.",
+  "evidence": "-",
+  "next": "Preserved the stopped supervisor and all stock data. Continue the v2 diagnostic from near in a fresh output root. Verify input hashes and rank before accepting any such direct dispatch. Stop on unexpected fallback, failed reconstruction, backend switch, new regression or guard failure."
+}
