@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0059",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "a9f532cf6f90674e9a5ee2acb0ba770ec727063abc4943ae0cbce21cd2bee877",
+  "state": "review_requested",
+  "at": "2026-12-22T16:37:39Z",
+  "summary": "Fable only. Independently review native assembly at a6ece0b8. Check range, normals, fallback, timing replacements, adverse seeds, incremental gain versus endpoints alone, full-row errors and physical accuracy on unseen shapes.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md",
+  "next": "Review as research. Preserve stock and candidate misses. File a pinned verdict separately from Opus 0060. No integration or Windows tasks."
+}

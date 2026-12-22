@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0062",
+  "revision": 1,
+  "title": "Persistent only \u00b7 Native Windows qualification of the consolidated candidate",
+  "owner": "windows",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "a6ece0b816c30f254a13c12d2dbaa6c0534aed82",
+  "created": "2026-12-22T16:37:11Z",
+  "supersedes": null,
+  "objective": "Independently qualify the pinned 0061 build once released for native testing. This initial pin is the near input only.",
+  "hypothesis": "Native Windows performance will distinguish broadly useful reductions in elapsed time from Linux-only effects.",
+  "scope": "WAIT for 0061 completion and read the exact Windows target in the completed evidence. Never benchmark this placeholder or a moving head. No installs. Use only existing trusted local compilers and Python or report a blocker. One fresh process at a time. No frequency pools or desktop changes.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Inspect sources first. Confirm native path and hashes. Test Automatic and hierarchical across eight families, independent shapes, 361 angles and both channels, one and four threads. Dense reference full-row checks before scaling. Preserve original seeds and diagnostic cases. Three alternating matched pairs at scale where admission allows. Stop on any new guard failure. No fan or PR 79 runs.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0061"
+  ],
+  "completion": "Submit independent checksummed tables, deployment caveats and every hold. Pin actual sources and report any inability to build or measure safely.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/a6ece0b816c30f254a13c12d2dbaa6c0534aed82/README.md",
+  "review": "Publish separate sanitized evidence. Request cloud review of the exact revision.",
+  "recommendation": "No timing claims from failed arms. Wait if there is no explicit native release in 0061."
+}

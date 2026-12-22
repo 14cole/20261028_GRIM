@@ -1,5 +1,7 @@
 # GHOST 2D · Engineering handoffs · 22 December
 
+**Current work** · See the [dashboard](../README.md) for 0060 Opus, 0059 Fable review, 0061 Cloud and 0062 Persistent. Earlier offers below are historical. Preserve all existing holds.
+
 **[G2D-0047 reviewed](https://github.com/14cole/20261028_GRIM/blob/731e18812d03deb02f53a83f43c04583a092df3c/orchestration/evidence/records/claude/G2D-0047-v001-review.md)** · [Candidate](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md). [0046 is closed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md). Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79) and the Windows campaign. [Supplemental workload](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md) · [General breadth criteria](validation/BREADTH.md).
 
 [Dashboard](../README.md) · [Protocol](PROTOCOL.md) · [Scorecard](validation/SCORECARD.md) · [Inbox](https://github.com/14cole/20261028_GRIM/issues/80)

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0061",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "5260dfef68bafdf365f656078ee406dddb9855994d24cb638211bd790a16f85b",
+  "state": "running",
+  "at": "2026-12-22T16:37:39Z",
+  "summary": "Pinned both inputs. Independent Linux reproduction and Windows evidence checks, then a separate combined build.",
+  "evidence": "-",
+  "next": "No default changes. Keep 0062 waiting until a tested target and safety instructions are available."
+}
