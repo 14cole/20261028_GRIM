@@ -73,10 +73,11 @@ class SharedSolve:
                 solver = SkeletonSolver(self.oracle, self.xy, angles, observations, tol=tol,
                                         workers=get_assembly_threads(), checkpoint=self.checkpoint)
                 fields = solver.solve()
-                estimate = [decibels(signed, f) for (signed, _), f in zip(solver.error, fields)]
-                bound = [float(total.max()/max(np.abs(f).max(), 1e-300)) for (_, total), f in zip(solver.error, fields)]
+                estimate, cautious = ([decibels(e[i], f) for e, f in zip(solver.error, fields)] for i in (0, 1))
+                bound = [float(e[2].max()/max(np.abs(f).max(), 1e-300)) for e, f in zip(solver.error, fields)]
                 self.evidence.update(solver.stats, tolerance=tol, solves=self.evidence['solves']+1,
-                                     estimated_error_db=estimate, sampled_error_bound=bound)
+                                     estimated_error_db=estimate, cautious_error_db=cautious,
+                                     sampled_error_bound=bound)
                 if max(estimate) <= limit or tol <= 1e-11 or not np.all(np.isfinite(fields)):
                     break
                 tol = max(tol/30, 1e-11)

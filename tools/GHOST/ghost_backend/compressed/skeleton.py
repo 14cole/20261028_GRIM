@@ -420,6 +420,7 @@ class SkeletonSolver:
     ``tracers`` unknowns sampled for the error estimate (``_estimate``)
     """
     ALPHA = 1.7
+    OFFSET = .5         # of the systematic sample of tracers
 
     def __init__(self, oracle, xy, angles, receive=None, tol=1e-8, leaf=128, order=None, near=1., top=2,
                  blunt=.25, tracers=64, workers=1, checkpoint=None):
@@ -436,7 +437,7 @@ class SkeletonSolver:
         if any([m.k for m in media] != waves for media in self.media):
             raise Unsupported('polarizations use different media')
         mesh = self.sources[0].mesh
-        self.panels = Panels(mesh, order or 3+len(mesh.elements[0].node_ids))
+        self.panels = Panels(mesh, order or 4+len(mesh.elements[0].node_ids))
         self.xy = np.asarray(xy, float)
         span = float(np.hypot(*np.ptp(self.panels.xy.reshape(-1, 2), axis=0)))+2*self.panels.length.max()
         # Test circles of large clusters reach outside the scene.
@@ -463,9 +464,21 @@ class SkeletonSolver:
             self.radius[c] = np.hypot(*(q-self.centre[c]).T).max()+h.max()
         self.points = [[None]*count for _ in waves]
         self.ports, self.near, self.relation = [None]*count, {}, {}
-        # Tracers: a systematic sample of the unknowns, kept as ports up to the top.
+        # Tracers: a systematic sample of the unknowns along the tree, kept as ports up
+        # to the top. Half the sample follows panel length: the many unknowns of a
+        # graded corner carry little of the field.
         count = min(tracers, self.n)
-        self.tracers = np.sort(tree.order[((np.arange(count)+.5)*self.n/max(count, 1)).astype(int)])
+        share = count*(.5/self.n+.5*self.length/self.length.sum())
+        for _ in range(20):                         # chances of at most one, summing to count
+            free = share < 1
+            share[~free] = 1
+            if free.any():
+                share[free] *= max(count-np.sum(~free), 0)/share[free].sum()
+        reached = np.cumsum(np.minimum(share, 1)[tree.order])
+        picks = np.unique(np.searchsorted(reached, np.arange(count)+self.OFFSET).clip(max=self.n-1))
+        self.tracers = np.sort(tree.order[picks])
+        count = len(self.tracers)
+        self.weight = 1/share[self.tracers][:, None]
         self.tracer = np.zeros(self.n, bool); self.tracer[self.tracers] = True
         self.traced = {}
         self.mismatch = [np.zeros((count, count), complex) for _ in self.sources]
@@ -503,6 +516,8 @@ class SkeletonSolver:
         shortest = np.full(self.n, np.inf)
         np.minimum.at(shortest, dof, p.length[elem])
         shortest[np.isinf(shortest)] = p.length.max()
+        self.length = np.bincount(dof, p.length[elem], self.n)
+        self.length[self.length == 0] = p.length.min()
         self.tree = tree = Tree(self.xy, leaf, (pairs.row, pairs.col), np.sqrt(
             p.length.max()/np.minimum(shortest[pairs.row], shortest[pairs.col])))
         leaf_of = np.empty(self.n, int)
@@ -567,42 +582,42 @@ class SkeletonSolver:
         Values at the tracers: ``density`` x and represented load ``incident`` b
         (tracer, angle), ``adjoint`` z and represented load ``received`` c (tracer,
         receiver). Errors dA, db and dc change the field by z^T (dA x + db) + dc^T x.
-        Returned: the magnitude of that sum, estimated from the sample for every
-        field, the sum of its absolute terms (same shape), and the relative
-        residual per angle.
+        Returned for every field: the magnitude of that sum as the sample suggests
+        it, the same without the correction below, and the sum of the absolute
+        terms. Then the relative residual per angle.
 
-        Scaled up, a sum over s of n terms of random sign is sqrt(n/s) too large:
-        E |sum|^2 = (n/s)^2 (|sample sum|^2 - squares) + (n/s) squares, and the
-        square of that for pairs of samples. Residuals are corrected so over the
-        rows, fields over the angles. Errors confined to a few pairs, such as the
-        quadrature just outside the near zone (1e-8), can escape the sample.
+        A sampled term counts ``w`` times, one over its chance of being sampled.
+        For terms of random sign the weighted sum is too large by sqrt(w):
+        E |sum t|^2 = E(|sum w t|^2 - sum w^2 |t|^2 + sum w |t|^2). Residuals are
+        corrected so over the rows, fields over the angles. The corrected field
+        error can be too small when errors add up unseen, the plain one rarely is.
+        Errors confined to a few pairs, such as the quadrature just outside the
+        near zone, can escape both.
         """
-        share, (loads, receiving) = self.n/len(self.tracers), self._loads(index)
-        gap, output, error = incident-loads, received-receiving, self.mismatch[index]
-        change = error @ density
-        squares = np.sum(np.abs(error)**2 @ np.abs(density)**2, 0)
-        residual = np.sum(np.abs(share*change+gap)**2, 0)
-        residual = np.sqrt(np.maximum(residual-share**2*squares, 0)+share*squares)
-        norm = np.linalg.norm(loads, axis=0)
-        residual = residual/np.where(norm > 0, norm, 1)
+        w, (loads, receiving), error = self.weight, self._loads(index), self.mismatch[index]
+        gap, output = incident-loads, received-receiving
+        square = lambda x: np.abs(x)**2
+
+        def corrected(raw, noise, floor):
+            return np.maximum(raw-noise, 0)+floor
+        residual = corrected(np.sum(w*square(error @ (w*density)+gap), 0),
+                             np.sum(w*(square(error) @ square(w*density)), 0),
+                             np.sum(w*(square(error) @ (w*square(density))), 0))
+        norm = np.sqrt(np.sum(w*square(loads), 0))
+        residual = np.sqrt(residual)/np.where(norm > 0, norm, 1)
 
         rule = 'ia,ia->a' if self.monostatic else 'ia,ir->ar'
 
-        def three(first, second, third, power):
-            """Coefficient, load and receiving terms with moduli raised to ``power`` (0: signed)."""
-            f = (lambda x: x) if not power else (lambda x: np.abs(x)**power)
-            return [np.einsum(rule, first, f(adjoint)), np.einsum(rule, f(second), f(adjoint)),
-                    np.einsum(rule, f(density), f(third))]
-        signed = three(change, gap, output, 0)
-        total = three(np.abs(error) @ np.abs(density), gap, output, 1)
-        squares = three(np.abs(error)**2 @ np.abs(density)**2, gap, output, 2)
-        size = np.abs(share**2*signed[0]+share*(signed[1]+signed[2]))
+        def field(error, gap, output, density, adjoint):
+            return np.einsum(rule, error @ density+gap, adjoint)+np.einsum(rule, density, output)
+        size = np.abs(field(error, gap, output, w*density, w*adjoint))
+        total = field(np.abs(error), np.abs(gap), np.abs(output), w*np.abs(density), w*np.abs(adjoint))
+        squares = square(error), square(gap), square(output)
         # Means over all fields: one direction alone is too noisy to correct.
-        noise = share**4*squares[0]+share**2*(squares[1]+squares[2])
-        floor = share**2*squares[0]+share*(squares[1]+squares[2])
-        kept = max(np.mean(size**2)-np.mean(noise), 0)+np.mean(floor)
-        size = size*math.sqrt(min(kept/max(np.mean(size**2), 1e-300), 1))
-        return size, share**2*total[0]+share*(total[1]+total[2]), residual
+        kept = corrected(np.mean(size**2), np.mean(field(*squares, square(w*density), square(w*adjoint))),
+                         np.mean(field(*squares, w*square(density), w*square(adjoint))))
+        likely = size*math.sqrt(min(kept/max(np.mean(size**2), 1e-300), 1))
+        return (likely, size, total), residual
 
     # ---- interpolation ------------------------------------------------------
     def _beyond(self, m, c, rho):
@@ -1090,9 +1105,9 @@ class SkeletonSolver:
             out.append(np.einsum('pa,pa->a', psi, q) if self.monostatic else q.T @ psi)
             if len(place):
                 by, rank = np.argsort(ports), np.argsort(tracers)
-                signed, total, residual = self._estimate(index, q[place[by]], (unit.T @ psi)[by],
-                                                         np.vstack(incident)[rank], np.vstack(received)[rank])
-                self.error.append((signed, total))
+                errors, residual = self._estimate(index, q[place[by]], (unit.T @ psi)[by],
+                                                   np.vstack(incident)[rank], np.vstack(received)[rank])
+                self.error.append(errors)
                 self.residual.append(residual)
         self.stats['seconds']['final'] = time.perf_counter()-clock
         return np.asarray(out)

@@ -716,6 +716,33 @@ Use `sheet384 compressed` for the larger timing case. The report identifies
 the actual mode and temporary file size. Use fresh processes to compare
 peak memory. An audit holds extra dense data and is unsuitable for timing.
 
+### Experimental skeleton solver
+
+`GHOST_COMPRESSED_FORMAT=skeleton` replaces the H-matrix, its inverse and the
+refinement of a 2D Compressed solve with one elimination over a tree of
+clusters. The default `hmatrix` is unchanged. Each cluster keeps a few skeleton
+points per medium. They reproduce the waves of its unknowns outside the cluster
+to `GHOST_SKELETON_TOLERANCE` (default `1e-8`), and the same points serve both
+polarizations, rows and columns. Clusters are eliminated from the leaves up.
+The far fields come out of the last merge, so neither the matrix, its factors
+nor the densities are stored. Peak RAM is close to that of the largest merge.
+
+A few dozen unknowns are kept through all merges. The solver compares their
+coefficients and plane-wave moments with exact ones and derives an error
+estimate for every field. If the estimate does not support
+`GHOST_SKELETON_TARGET_DB` (default `1e-4` dB, fields within 60 dB of the peak),
+the solve repeats with a tolerance 30 times smaller. If `1e-11` does not reach
+the target either, the default operator takes over. The evidence of a run lists
+the tolerance, the number of solves, the estimates and the skeleton sizes. The
+estimate is a sample and not a bound: treat it as an order of magnitude.
+
+The solver serves monostatic and bistatic amplitudes of the coefficient-based
+2D formulations with P1 to P3 elements. Requests for densities, condition
+estimates and adaptive meshing use the default operator, as do thin-coating
+sources without a separated description. See
+[the study](studies/relaxed_backends/README.md) for measurements, limits and
+rejected alternatives.
+
 ### Experimental near-contact ordering and weighted approximation
 
 The 2D CPU H-matrix path reads `GHOST_HMATRIX_EXPERIMENT` at launch.
