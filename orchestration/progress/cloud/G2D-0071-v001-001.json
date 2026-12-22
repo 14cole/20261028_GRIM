@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0071",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "dd5afb46ad28ee156ad4f343962d16b2b3c5dd801a6d1b522508a410068bf2a9",
+  "state": "running",
+  "at": "2026-12-22T20:56:37Z",
+  "summary": "Both independent reports reviewed. Separating assembly from compression and reproducing remaining errors.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md",
+  "next": "Check and benchmark isolated candidates on identical meshes."
+}

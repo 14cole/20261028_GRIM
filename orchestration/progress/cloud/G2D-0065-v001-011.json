@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 11,
+  "actor": "cloud",
+  "expected": "3f8b56da5362e5b28da49f546a2f677c9e1f839074306810920e3392b3266af7",
+  "state": "completed",
+  "at": "2026-12-22T20:56:37Z",
+  "summary": "Windows evidence reviewed. Ordinary 0063 accuracy replicated, default tile gap remains.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md",
+  "next": "Prioritize continuous desktop timing and the native comparison."
+}

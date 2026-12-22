@@ -1,0 +1,27 @@
+{
+  "id": "G2D-0069",
+  "revision": 1,
+  "title": "Opus only \u00b7 Explain and reduce the cost of condition estimation",
+  "owner": "claude",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "9ea0919b046b35ccc027d9802ffd481b1a54e44c",
+  "created": "2026-12-22T20:56:37Z",
+  "supersedes": null,
+  "objective": "Investigate the condition-estimation rise from 142 to 194 s across G2D-0068. Carry forward the G2D-0060 strip and recovery findings as constraints.",
+  "hypothesis": "Exact reuse of operator products or traversal work may reduce estimator cost without changing the estimated condition or the gate.",
+  "scope": "Opus only. Prefix reports with Opus. Private Linux research clone. Own estimation only. No far retuning, near integration, compressed fit edits or gate changes. No new user option.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Compare pinned main and built 0068. Trace calls and forward, adjoint, transpose costs. Separate order, solve count and per-call cost. Include strips, off-axis multilayers, high contrast, thin coating, new 0068 pair and airfoil in multiple bands. Report end-to-end and isolated timings, storage and estimate agreement. Check against dense on tractable systems, near-threshold accept and reject cases, cancellation, repeatability and guard behavior. Freeze criteria before prototype timing. If costs are small or unstable stop with the diagnosis.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0060",
+    "G2D-0068"
+  ],
+  "completion": "Report a proven cost breakdown, paired repetitions, mathematical equivalence and any counterexamples. Keep the prototype separate and supply a negative result if warranted.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/9ea0919b046b35ccc027d9802ffd481b1a54e44c/research/g2d-0068/README.md",
+  "review": "Publish new sanitized evidence with exact sources. Request cloud review of the immutable revision.",
+  "recommendation": "Prioritize whole-request completion time over small RAM savings. Measure peak and concurrency impact. Preserve all live admission checks, report any missed limit and do not promote defaults."
+}

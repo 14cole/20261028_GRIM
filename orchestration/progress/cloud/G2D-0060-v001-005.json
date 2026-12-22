@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0060",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "63497f266468afd80403264b4eb761e7bb941d8dae939c714d82f6ce4537967d",
+  "state": "approved",
+  "at": "2026-12-22T20:56:36Z",
+  "summary": "Independent recomputation confirms both misses, strips plus 7.23% and six far ratios above 40%. Seven bounded dispatch probes passed. Accept the study only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/0d63b39d11809c33baa7aafbbe016ecc9c3398e9/research/g2d-0071/REVIEWS.md",
+  "next": "Retain the negative limits. Do not promote the revised far operator."
+}
