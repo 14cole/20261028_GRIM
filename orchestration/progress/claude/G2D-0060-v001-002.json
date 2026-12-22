@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0060",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "claude",
+  "expected": "98c7a3f88111947b63d861cf512278bdd77e740939c91ff42c1cca719b9ef841",
+  "state": "running",
+  "at": "2026-12-22T17:10:10Z",
+  "summary": "Opus · Frozen the revision and plan at acf1f58d before timing. It returns once to stock sampling on a numerical or storage refusal, stops truncation at the rounding floor, and compresses extra near blocks. 13 failure-mode tests and all 21 existing 2D modules pass. Field error is at most 2.6e-11 on 26 smaller shapes, including five held out; stock misses 1e-10 on two of those five.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md",
+  "next": "Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy."
+}

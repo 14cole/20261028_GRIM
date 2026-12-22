@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:03:38Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:10:10Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -116,8 +116,9 @@ Next — Review as research. Preserve stock and candidate misses. File a pinned 
 
 **[G2D-0060](orchestration/assignments/G2D-0060-v001.json) · P1 · claude · running**<br>
 Opus only · Repair far construction failures and limit memory growth<br>
-[claude · 2026-12-22T16:50:56Z](orchestration/progress/claude/G2D-0060-v001-001.json) — Opus · Accepted G2D-0060. Revising the far construction from the pinned 0055 candidate in a separate folder. The 0055 evidence stays untouched, and 0059, 0061 and 0062 stay with their owners.<br>
-Next — Reproduce the 12,800-unknown circle rejection, locate the foil memory growth, add a bounded return to stock sampling, then freeze a plan before any timing.
+[claude · 2026-12-22T17:10:10Z](orchestration/progress/claude/G2D-0060-v001-002.json) — Opus · Frozen the revision and plan at acf1f58d before timing. It returns once to stock sampling on a numerical or storage refusal, stops truncation at the rounding floor, and compresses extra near blocks. 13 failure-mode tests and all 21 existing 2D modules pass. Field error is at most 2.6e-11 on 26 smaller shapes, including five held out; stock misses 1e-10 on two of those five.<br>
+Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
 **[G2D-0061](orchestration/assignments/G2D-0061-v001.json) · P1 · cloud · running**<br>
 Build and qualify a consolidated near and far research candidate<br>
@@ -375,7 +376,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 - **cloud** · reported 2026-12-22T17:03:38Z · G2D-0061 · running
 - **windows** · reported 2026-12-22T01:25:55Z · G2D-0058 · review_requested
-- **claude** · reported 2026-12-22T16:50:56Z · G2D-0060 · running
+- **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests
 
