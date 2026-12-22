@@ -1,0 +1,73 @@
+{
+  "counts": {
+    "1-stock": [
+      0,
+      2068,
+      634,
+      2071
+    ],
+    "1-near": [
+      0,
+      2068,
+      634,
+      2071
+    ],
+    "1-far": [
+      0,
+      961,
+      182,
+      961
+    ],
+    "1-both": [
+      0,
+      961,
+      182,
+      961
+    ],
+    "4-stock": [
+      0,
+      2068,
+      634,
+      2071
+    ],
+    "4-near": [
+      0,
+      2068,
+      634,
+      2071
+    ],
+    "4-far": [
+      0,
+      961,
+      182,
+      961
+    ],
+    "4-both": [
+      0,
+      961,
+      182,
+      961
+    ]
+  },
+  "summary": {
+    "files": 36,
+    "eq": 12116,
+    "retained-over": 2888,
+    "operator-over": 12104,
+    "neither": 12,
+    "miss entries": 12128,
+    "far-over": 12104,
+    "near-over": 0,
+    "direct-over": 12104,
+    "pass counts different": 18,
+    "mesh mismatch": 5,
+    "RHS same across OS": 0,
+    "RHS batches": 280,
+    "empty fallback batches": 16,
+    "condition upgrades": 8
+  },
+  "ratio": {
+    "VV": 4.001842334778459,
+    "HH": 3.976277304235693
+  }
+}
