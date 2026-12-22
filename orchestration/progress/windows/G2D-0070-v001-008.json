@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0070",
+  "revision": 1,
+  "sequence": 8,
+  "actor": "windows",
+  "expected": "41b8856f39370dfdacf0bdb66c2ac8bb560415aef577194d532d0def826f6c14",
+  "state": "running",
+  "at": "2026-12-22T23:42:30Z",
+  "summary": "Two historical 1 to 10 GHz compressed four-thread ABC and CBA rounds. A main 450.70 and 427.60 s, B native only 414.78 and 409.87 s, C 0068 326.28 and 326.39 s. C saved 27.61 and 23.67 percent driver wall vs A with 5.10 percent more job peak commit, 3463 vs 3295 MiB. Outer assembly A 308.17 and 294.20 s vs C 188.26 and 189.51 s. Both B and C exercised the adapters. Each arm repeated fields bit for bit. Worst vs A 3.64e-12, pending separate direct checks. All six retried 256 HH columns at 8, 9, 10 GHz. First A had higher estimated background CPU. All observations retained.",
+  "evidence": "-",
+  "next": "Measure specified graded P1 Automatic in two full three-arm rounds, then cover the numerical panel, safe direct anchors and single-frequency costs."
+}
