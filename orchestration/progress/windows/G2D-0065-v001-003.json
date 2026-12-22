@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "windows",
+  "expected": "a1164705a2f7802628d284ec8213429415be5b2b657d28267352743a8533c7a6",
+  "state": "running",
+  "at": "2026-12-22T19:25:02Z",
+  "summary": "All six transfer cases passed on the candidate at one thread. Frozen xfer_skew missed 361 equilibrated and 307 field checks, xfer_p2 missed 361 and 238. Retained the stop after job 38. An observer assumed eligible P1 calls on P2. Both libraries loaded, the P2 near path correctly delegated all 7734 pairs to stock, and the proxy was active. Verified all original bytes and resumed at job 39 without repeating a solve.",
+  "evidence": "-",
+  "next": "Complete remaining asymmetric cases and all 20 at four threads. Guard the P2 dispatch by exact scene, degree and counters and keep the original failed observer seal."
+}

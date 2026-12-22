@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:23:54Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:25:02Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -128,8 +128,8 @@ Next — Cloud review requested. Five requests listed in the record: conductor g
 
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T19:16:53Z](orchestration/progress/windows/G2D-0065-v001-002.json) — One thread on all eight 0062 inputs. Fresh stock, frozen and dense reproduced all 24 archived field hashes, 96 RHS hashes and 96 solution hashes. 0063 cleared all 5,776 candidate columns. Frozen extreme had 600 equilibrated and 182 field misses and cyl768 had 361 equilibrated. Candidate extreme peak equilibrated 7.16e-14, field 4.49e-13, 43 corrected solve columns. Retained operator rose from 143.21 to 146.56 MiB.<br>
-Next — Finish six material transfers and remaining asymmetric families, repeat at four threads, then verify forced recovery and the separate checked tile path. No scale claims.
+[windows · 2026-12-22T19:25:02Z](orchestration/progress/windows/G2D-0065-v001-003.json) — All six transfer cases passed on the candidate at one thread. Frozen xfer\_skew missed 361 equilibrated and 307 field checks, xfer\_p2 missed 361 and 238. Retained the stop after job 38. An observer assumed eligible P1 calls on P2. Both libraries loaded, the P2 near path correctly delegated all 7734 pairs to stock, and the proxy was active. Verified all original bytes and resumed at job 39 without repeating a solve.<br>
+Next — Complete remaining asymmetric cases and all 20 at four threads. Guard the P2 dispatch by exact scene, degree and counters and keep the original failed observer seal.
 
 **[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · running**<br>
 Cloud only · Shared polarization memory without duplicated assembly<br>
@@ -405,7 +405,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
-- **windows** · reported 2026-12-22T19:16:53Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T19:25:02Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests
