@@ -9,20 +9,26 @@ at the same points. Points and interpolation depend on geometry and wavenumber
 only. They are shared by both polarizations, by rows and columns, and couple
 through one kernel evaluation per pair of points.
 
-Elimination works on scattering matrices. For a cluster with diagonal block D,
+A cluster is reduced to the relation between the incident field ``f`` at its
+ports and its equivalent sources ``q``. The scattering matrix ``q = S f`` would
+be the obvious form, but S = V^T D^-1 U is huge whenever the cluster on its own
+is nearly singular, which says nothing about the whole body, and products S K
+then lose digits. The solver keeps the scaled implicit relation
 
-    S = V^T D^-1 U        (incident field at the ports -> equivalent sources)
+    A q + B f = 0
 
-and two children merge through ``[[I, Sa Kab], [Sb Kba, I]]`` where K couples
-their ports. Unknowns whose panels touch or nearly touch another cluster are
-kept as explicit extra ports: their coupling is corrected to the true Galerkin
+instead. Two children merge through ``f_a = K_ab q_b + T_a f`` and
+``q = T_a^T q_a + T_b^T q_b``; the surplus sources are eliminated by a
+rectangular LU with row pivoting, which is stable whatever S is.
+Unknowns whose panels touch or nearly touch another cluster are kept as
+explicit extra ports: their coupling is corrected to the true Galerkin
 coefficients, the only ones (with the leaf blocks) that are ever assembled.
 
 The plane wave and the far-field functional are a field and a source of the
 exterior medium, so they are known at the skeleton points too. Monostatic
 amplitudes follow at the top of the tree without a downward pass, right-hand
 sides or densities. Levels are processed bottom-up, geometry and elimination
-together, so only the S matrices of one level are in memory.
+together, so only the relations of one level are in memory.
 """
 import math
 import time
@@ -168,6 +174,19 @@ def coupling(green, p, q):
     return out
 
 
+def eliminate(g, h):
+    """Equations ``g x + h y = 0`` without ``x``: the scaled remaining rows of ``h``."""
+    n = g.shape[1]
+    lu, swaps = la.lu_factor(g, overwrite_a=True, check_finite=False)
+    for i, j in enumerate(swaps):
+        if i != j:
+            h[[i, j]] = h[[j, i]]
+    top = la.solve_triangular(lu[:n], h[:n], lower=True, unit_diagonal=True, overwrite_b=True, check_finite=False)
+    rest = h[n:]-lu[n:] @ top
+    size = np.abs(rest).max(1, initial=0)
+    return rest/np.where(size > 0, size, 1)[:, None]
+
+
 def block(green, p, z, slopes, dipoles):
     """Kernels between plain points: value/slope receivers x monopole/dipole sources.
 
@@ -308,7 +327,9 @@ class SkeletonSolver:
             self.centre[c] = (lo+hi)/2
             self.radius[c] = np.hypot(*(q-self.centre[c]).T).max()+h.max()
         self.points = [[None]*count for _ in waves]
-        self.ports, self.near, self.scatter = [None]*count, {}, {}
+        self.ports, self.near, self.relation = [None]*count, {}, {}
+        # Units of the near ports: residuals of a row, amplitudes of an unknown.
+        self.unit = [np.ones((2, self.n)) for _ in self.sources]
         self.stats = dict(near_coefficients=0, ports={}, final=0, seconds={})
 
     # ---- near coupling ----------------------------------------------------
@@ -517,12 +538,22 @@ class SkeletonSolver:
                         if mn is not None:
                             part = part+f['b'][entry][:, None]*mn[e, l]
                         np.add.at(target[:, off[m]:off[m+1]], row, part)
-            i = np.arange(len(ports))
+            # D x + U f = 0 and V^T x = q, in units that make every entry of order one.
+            n, r, i = len(dofs), off[-1], np.arange(len(ports))
+            d = b[:, :n]
+            row = np.abs(d).max(1)
+            d = d/row[:, None]
+            col = np.abs(d).max(0)
+            self.unit[index][:, dofs] = row, col
+            u /= row[:, None]; v /= col[:, None]
             u[at, off[-2]+i] = 1
             v[at, off[-2]+i] = 1
-            x = la.solve(b[:, :len(dofs)], u, overwrite_a=True, overwrite_b=True, check_finite=False)
-            result.append((v.T @ x).astype(self.dtype))
-        self.scatter[c] = result
+            g, h = np.zeros((n+r, n), complex, order='F'), np.zeros((n+r, 2*r), complex, order='F')
+            g[:n], g[n:] = d/col, v.T
+            h[:n, r:] = u
+            h[n+np.arange(r), np.arange(r)] = -1
+            result.append(eliminate(g, h).astype(self.dtype))
+        self.relation[c] = result
 
     def _separated(self, index, rows, cols):
         """Gauss-point coupling of single coefficients, all media."""
@@ -546,7 +577,7 @@ class SkeletonSolver:
         tree = self.tree
         both = Points.join([self.points[m][tree.left[c]], self.points[m][tree.right[c]]])
         if not len(both):
-            return both, np.zeros((0, 0))
+            return both, np.zeros((0, 0)), np.empty(0, int)
         rho = self.ALPHA*self.radius[c]
         close = ((owner < tree.start[c]) | (owner >= tree.stop[c])) & (np.hypot(*(scene.xy-self.centre[c]).T) < rho)
         circle, waves = self._beyond(m, c, rho)
@@ -557,43 +588,53 @@ class SkeletonSolver:
         if waves is not None:
             parts.append(.25*self.waves(m, both, waves))
         if not parts:
-            return both[:0], np.zeros((len(both), 0))
+            return both[:0], np.zeros((len(both), 0)), np.empty(0, int)
         b = np.hstack(parts)
         rows, lift = self._skeleton(b.copy())
         order = np.argsort(rows)
         rows, p = rows[order], b @ lift[:, order]
         p[rows] = np.eye(len(rows))
-        return both[rows], p
+        return both[rows], p, rows
 
     def _parent(self, c, scenes, owners):
         tree = self.tree
         a, b = tree.left[c], tree.right[c]
         built = [self._parent_points(m, c, scenes[m], owners[m]) for m in range(len(self.points))]
         ports = self._ports(c, np.r_[self.ports[a], self.ports[b]])
-        # Transfer: children ports (a, b) x ports of c.
         sa, sb = self.sizes(a), self.sizes(b)
         sc = [len(x[0]) for x in built]+[len(ports)]
         oa, ob, oc = np.r_[0, np.cumsum(sa)], np.r_[0, np.cumsum(sb)], np.r_[0, np.cumsum(sc)]
-        ta, tb = np.zeros((oa[-1], oc[-1]), complex), np.zeros((ob[-1], oc[-1]), complex)
-        for m, (_, p) in enumerate(built):
-            ta[oa[m]:oa[m+1], oc[m]:oc[m+1]] = p[:sa[m]]
-            tb[ob[m]:ob[m+1], oc[m]:oc[m+1]] = p[sa[m]:]
-        where = np.full(self.n, -1); where[ports] = np.arange(len(ports))
-        for t, off, held in ((ta, oa, self.ports[a]), (tb, ob, self.ports[b])):
-            j = where[held]
-            t[off[-2]+np.flatnonzero(j >= 0), oc[-2]+j[j >= 0]] = 1
-        ta, tb = ta.astype(self.dtype), tb.astype(self.dtype)
+        na, n, r = oa[-1], oa[-1]+ob[-1], oc[-1]
+        # Transfer T: children ports (a, then b) x ports of c. It holds the
+        # identity on the ports ``kept``; the others are ``surplus``.
+        t, kept = np.zeros((n, r), complex), np.empty(r, int)
+        for m, (_, p, rows) in enumerate(built):
+            place = np.r_[np.arange(oa[m], oa[m+1]), na+np.arange(ob[m], ob[m+1])]
+            t[place, oc[m]:oc[m+1]] = p
+            kept[oc[m]:oc[m+1]] = place[rows]
+        where = np.full(self.n, -1)
+        where[self.ports[a]] = np.arange(oa[-2], oa[-1]); where[self.ports[b]] = na+np.arange(ob[-2], ob[-1])
+        kept[oc[-2]:] = where[ports]
+        t[kept[oc[-2]:], np.arange(oc[-2], r)] = 1
+        surplus = np.ones(n, bool); surplus[kept] = False
+        surplus = np.flatnonzero(surplus)
+        t = t.astype(self.dtype)
         plain = self._between(a, b)
         result = []
         for index in range(len(self.sources)):
-            x, y = self.scatter[a][index], self.scatter[b][index]
+            x, y = self.relation[a][index], self.relation[b][index]
             kab, kba = self._near_blocks(index, a, b, plain)
-            ra, rb = x @ ta, y @ tb
-            x, y = x @ kab, y @ kba
-            # [[I, x], [y, I]] z = [ra, rb]
-            zb = la.solve(np.eye(len(y), dtype=self.dtype)-y @ x, rb-y @ ra,
-                          overwrite_a=True, overwrite_b=True, check_finite=False)
-            result.append(ta.T @ (ra-x @ zb)+tb.T @ zb)
+            nb = n-na
+            w = np.empty((n, n), self.dtype, order='F')
+            w[:na, :na], w[:na, na:] = x[:, :na], x[:, na:] @ kab
+            w[na:, :na], w[na:, na:] = y[:, nb:] @ kba, y[:, :nb]
+            h = np.empty((n, 2*r), self.dtype, order='F')
+            h[:, :r] = w[:, kept]
+            h[:na, r:], h[na:, r:] = x[:, na:] @ t[:na], y[:, nb:] @ t[na:]
+            # q_kept = q_c - P^T q_surplus
+            g = np.asfortranarray(w[:, surplus]-h[:, :r] @ t[surplus].T)
+            del w
+            result.append(eliminate(g, h))
         return c, [x[0] for x in built], ports, result
 
     def _between(self, a, b):
@@ -623,6 +664,7 @@ class SkeletonSolver:
                             by = np.argsort(ports)
                             at = by[np.searchsorted(ports[by], rows[i])]
                             corner[np.ix_(i, j[j >= 0])] = e[index][np.ix_(at, j >= 0)]
+                corner /= self.unit[index][0, rows][:, None]*self.unit[index][1, cols]
                 out[len(out)-len(rows):, out.shape[1]-len(cols):] = corner
         return ab, ba
 
@@ -648,7 +690,7 @@ class SkeletonSolver:
                 self.checkpoint()
 
     def reduce(self):
-        """Eliminate everything below the cut; S of the cut clusters stays in ``scatter``."""
+        """Eliminate everything below the cut; ``relation`` keeps the clusters of the cut."""
         tree, clock = self.tree, time.perf_counter()
         cut = self._cut()
         active, stack = [], list(cut)
@@ -674,8 +716,8 @@ class SkeletonSolver:
             for c, points, ports, result in self._each(lambda c: self._parent(c, scenes, owners), parents):
                 for m, p in enumerate(points):
                     self.points[m][c] = p
-                self.ports[c], self.scatter[c] = ports, result
-                del self.scatter[tree.left[c]], self.scatter[tree.right[c]]
+                self.ports[c], self.relation[c] = ports, result
+                del self.relation[tree.left[c]], self.relation[tree.right[c]]
             self.stats['ports'][level] = float(np.mean([sum(self.sizes(c)) for c in parents]))
             self.stats['seconds'][level] = time.perf_counter()-clock
         return cut
@@ -704,13 +746,14 @@ class SkeletonSolver:
                     at += len(p)
             for (i, j), k in plain.items():
                 kij, kji = self._near_blocks(index, cut[i], cut[j], k)
-                w[off[i]:off[i+1], off[j]:off[j+1]] = self.scatter[cut[i]][index] @ kij
-                w[off[j]:off[j+1], off[i]:off[i+1]] = self.scatter[cut[j]][index] @ kji
+                ni, nj = off[i+1]-off[i], off[j+1]-off[j]
+                w[off[i]:off[i+1], off[j]:off[j+1]] = self.relation[cut[i]][index][:, ni:] @ kij
+                w[off[j]:off[j+1], off[i]:off[i+1]] = self.relation[cut[j]][index][:, nj:] @ kji
             for i, a in enumerate(cut):
-                part = slice(off[i], off[i+1])
-                rhs[part] = -(self.scatter[a][index] @ phi[part].astype(self.dtype))
-                self.scatter[a][index] = None
-            w[np.arange(n), np.arange(n)] = 1
+                part, x = slice(off[i], off[i+1]), self.relation[a][index]
+                w[part, part] = x[:, :len(x)]
+                rhs[part] = -(x[:, len(x):] @ phi[part].astype(self.dtype))
+                self.relation[a][index] = x = None
             self.checkpoint()
             q = la.solve(w, rhs, overwrite_a=True, overwrite_b=True, check_finite=False)
             out.append(np.einsum('pa,pa->a', psi, q) if receive is None else q.T @ psi)
