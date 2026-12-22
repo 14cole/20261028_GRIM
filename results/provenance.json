@@ -1,0 +1,162 @@
+{
+  "environment": {
+    "admin": false,
+    "bits": 64,
+    "logical": 16,
+    "numpy": "2.4.6",
+    "physical": 8,
+    "psutil": "7.2.2",
+    "python": "3.13.18",
+    "ram_mib": 31849,
+    "scipy": "1.17.1"
+  },
+  "hardware": "AMD Ryzen 7 9800X3D",
+  "platform": "Native x64 Windows 11 build 26300.10251",
+  "power_plan": "Balanced",
+  "private_method_sha256": {
+    "action62.py": "c3cb229c0915c3170a2790690d1d32a59670c19fbe8ccb98fc20e6d2594f5d58",
+    "modal62.py": "53177891f7994502a1310b3336f3b993e09919aac2f349e5ddc1e4f2eda1f1ff",
+    "observe.py": "4a8c1f71d1adaa59eabfffb282004dae1be59dbff9e0e0fa8a9760536081687d",
+    "observe_job.py": "f75fdf101016f10dd0371dd0706f53739a14c0ff71f098890fbc398322e02867",
+    "observe_v2.py": "4ab815e5ca37826fd6a5fbdf013a47267d3b2a29b48cef5661159f97917d46ca",
+    "observe_v3.py": "7308c8162cf21b49fddb58f9f68b5dfa7bfeb49642f1cda8b7e29ce300d8ce28",
+    "rank_gate.py": "45050bbdc253a1d9cc7b465b869a58f3b0435386a6ecf65dabbe22666784d5f9",
+    "reduce62.py": "3e02e57aa59f9dedcbdfa2d2e9a6dc03eb15355890d2bd5f18a099ad02cbf3b1",
+    "rows62.py": "3413f73e8cab37379e4a7842bfe296dc11c0d56af6c688588b03a734d7d3aa74",
+    "split.py": "aa9b7626e37698c12765a25230e66b7f1f0b94eb1f10c9424de19b774985f4fd",
+    "supervise.py": "e2003eb9e59b7856063e59d1b802f416a392825a50d3b6abca457f6be13a9d7b",
+    "supervise_v2.py": "1083a971d74a694972e98ec705f7c5a45afa681248113e4935119cf9af8b72b3",
+    "supervise_v3.py": "15c2eceaad53d509417f497ad457c71f25634ac6cc74e5bcd6ea0f934b049da8"
+  },
+  "private_seal_sha256": "10b6bfd0784c215e3908604938ab12c020571cc03e550d8b4db7ba4ebe9dec29",
+  "revision": 2,
+  "settings": {
+    "azimuth_degrees": [
+      0,
+      360
+    ],
+    "basis_order": 1,
+    "batches": [
+      256,
+      105
+    ],
+    "cluster_limit": 1024,
+    "compressed_budget_GiB": 2,
+    "compute_condition_number": true,
+    "dense_budget_GiB": 5,
+    "equilibrated_limit": 1e-12,
+    "field_limit": 1e-10,
+    "increment": 1,
+    "mesh_strategy": "global",
+    "mirror_lu": 0,
+    "operator_limit": 1e-11,
+    "physical_limit": 1e-12,
+    "polarizations": [
+      "VV",
+      "HH"
+    ],
+    "rep": 0,
+    "seed": 4100500,
+    "standard_fit": true,
+    "strict_quality_gate": true,
+    "thread_budgets": [
+      1,
+      4
+    ]
+  },
+  "source": {
+    "SOURCE_sha256": "39f0203f64915c6d9b40ca897a5f6a89530d6279cbb483f874b6cece3e7ceea7",
+    "assignment_at": "d16d50d867dd887397765ff80aa512428cdf514f",
+    "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+    "candidate": "2285e103038fd2445e56b25652d153ebfe453f50",
+    "compiler_file_sha256": {
+      "ucrt64/bin/as.exe": "f81ccfe9d5d7eac346387ed37c4673ad3b41ab2525d57747f2c0e641b6284a3a",
+      "ucrt64/bin/gcc.exe": "75e87953e9d04e8a5d81225397292e9f8ae599a0ed85f70ed175767577aaa9f6",
+      "ucrt64/bin/ld.exe": "9c44080673239aa8c541daa0f534d0f8f3d434e4db0641d2e7cbda22875942c2",
+      "ucrt64/bin/objdump.exe": "4f79d1db631c0717f0dcac8cdb7d28a2adfa371553a698c95663eb79664e324c",
+      "ucrt64/include/c++/16.2.0/complex.h": "4207c5739a6914f5cf263ead4dd66ba8baaabc181ed2fb7e2b8e1cc7bc5e39bf",
+      "ucrt64/include/c++/16.2.0/math.h": "e3146e72d4b7f7f474235fcb11a93776a51a5bc6ed01b5d86e0da29e0788c1b8",
+      "ucrt64/include/c++/16.2.0/tr1/complex.h": "ee8d4f97a2c74b906b812046d26ae204c7ec0b95f90e6cc88225e7f4992396c4",
+      "ucrt64/include/c++/16.2.0/tr1/math.h": "b58507a1bac1011fe2e13c6a0efd81f967140f7b1c1c165b864937f57844000e",
+      "ucrt64/include/complex.h": "fe3c482e54748755ff4da2ee9fcfe00f1a8c989716300ede1f748013a4e20e4f",
+      "ucrt64/include/math.h": "79b7d1865c619e828553a64de72a5dd33ecd95d91b0c29d761b9ba2c6aceaf01",
+      "ucrt64/lib/dllcrt2.o": "33ae0c45b425a3a9e256d96c324ccf129b2c69ed64126e08757e38a8d3144b55",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/cc1.exe": "87a47a53d45991f1f1cbebbc5705152a09c7910b35888fd1770e4724e721210f",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/collect2.exe": "0bd1082f90948a887240c54ee9d4ced6b72afa7ad50d8d1166544bcf1e0fd9d0",
+      "ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/libgcc.a": "2fb177d002383f802852ce7506096af5ff9ea22836f0d31d51849de485214ed2",
+      "ucrt64/lib/libmingwex.a": "4971d1bc807e3c49021f7a60320d28910e7052cea64b04132a9008fff3ec4779",
+      "ucrt64/x86_64-w64-mingw32/bin/as.exe": "f81ccfe9d5d7eac346387ed37c4673ad3b41ab2525d57747f2c0e641b6284a3a",
+      "ucrt64/x86_64-w64-mingw32/bin/ld.exe": "9c44080673239aa8c541daa0f534d0f8f3d434e4db0641d2e7cbda22875942c2",
+      "ucrt64/x86_64-w64-mingw32/bin/objdump.exe": "4f79d1db631c0717f0dcac8cdb7d28a2adfa371553a698c95663eb79664e324c"
+    },
+    "compiler_flags": [
+      "-O3",
+      "-std=c11",
+      "-shared",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-fexcess-precision=standard",
+      "-static-libgcc",
+      "-Wl,--export-all-symbols",
+      "-Wl,--no-insert-timestamp",
+      "-Wall",
+      "-Wextra",
+      "native/NAME.c",
+      "-o",
+      "native/libNAME.dll",
+      "-lm"
+    ],
+    "compiler_packages": [
+      "mingw-w64-ucrt-x86_64-gcc-16.2.0-3",
+      "mingw-w64-ucrt-x86_64-binutils-2.47-3",
+      "mingw-w64-ucrt-x86_64-crt-14.0.0.r353.g6df76fa52-4",
+      "mingw-w64-ucrt-x86_64-headers-14.0.0.r353.g6df76fa52-2",
+      "mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r353.g6df76fa52-2",
+      "mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-3"
+    ],
+    "compiler_target": "x86_64-w64-mingw32",
+    "linux_evidence": "5aa32d4d181a01993391be775c2f17a8edee072b",
+    "native_manifest_sha256": "eff150d17283b91148eaa7bf8ccf00231776e6d2db8927a57fb25c594ad4501a",
+    "pe": {
+      "moments": {
+        "exports": [
+          "radial"
+        ],
+        "imports": [
+          "KERNEL32.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll"
+        ]
+      },
+      "panels": {
+        "exports": [
+          "panel59"
+        ],
+        "imports": [
+          "KERNEL32.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll"
+        ]
+      }
+    },
+    "private_proxy_sha256": {
+      "ghost_backend/compressed/hmatrix.py": "42376a0b7e03e4354b1e105c00771e9369f42fbfdb4edc044585af9d27d163f7",
+      "ghost_backend/compressed/nested.py": "e02d7bfdb6726e59bb2b0b4b2249d2aa78f6d96ff11347d0f9525e53fa27f331"
+    },
+    "python_base_sha256": "0f1df55e74e13d26a51cae41ee59932aaa0fab4973bc5936320d030c8094edb9",
+    "python_venv_sha256": "feb6d284ea1eaa400a5477a6027e60c5731dcd264e48a62540be26f6e3ffdf2d",
+    "record_sha256": {
+      "board": "73d83d2bb3d31f7505dd0d0ce8d7af93e14f7bb9daf1d0656425a7a7e422dde9",
+      "release": "fd52fd4eaaf4c42533844ef1d80d687dce3be87a8fd357f9e4eaa93b225e4712"
+    },
+    "research_G2D_0061_tree": "d37a533f7a63da5b95e3ef19bd19d8a3b846d4fc",
+    "stock_hmatrix_sha256": "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b",
+    "tools_GHOST_tree": "dd7d372d3ad4619c20c3316508ff661fc354b56c",
+    "verified_entries": 27
+  },
+  "task": "G2D-0062"
+}

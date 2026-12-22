@@ -1,0 +1,79 @@
+{
+  "decisions": {
+    "cyl384": {
+      "case": "cyl384",
+      "costs": [
+        {
+          "best_saving": 0.9921875,
+          "qr_cost": 1.0,
+          "width": 256
+        },
+        {
+          "best_saving": 0.9809523809523809,
+          "qr_cost": 0.41015625,
+          "width": 105
+        }
+      ],
+      "mesh": "de9cc7779143f1a2207f31d45a4884936eb77d1f6e1c942280cea3990d6e44b1",
+      "n": 1536,
+      "nonzero_rows": 768,
+      "norm": 245.91782730639395,
+      "rank": 54,
+      "rank_declines": true,
+      "rank_limit": 52,
+      "rhs_hashes": [
+        "364b97ad65f36b38277ad6d49b27eebd8d589687a7535a4b6807a743682a2471",
+        "2ca04b0132f50e99f15847baf132fb0456c76c3fa04c8a5e5569af3b9f9e8708"
+      ],
+      "scene": "8675dd2aab5127d101ad1f3808b9a65c2a706d37eaf0b45a44485bfb105ca49f",
+      "tail_after_limit": 5.04728255233698e-13,
+      "tail_after_rank": 4.863612021833435e-13,
+      "threshold": 4.918356546127879e-13
+    },
+    "ecc": {
+      "case": "ecc",
+      "costs": [
+        {
+          "best_saving": 0.9921875,
+          "qr_cost": 1.0172185430463576,
+          "width": 256
+        },
+        {
+          "best_saving": 0.9809523809523809,
+          "qr_cost": 0.41721854304635764,
+          "width": 105
+        }
+      ],
+      "mesh": "8f7de8a17a099b440ca3578031f015cbb9a24b9aad35f610e12c8bfddf4f1801",
+      "n": 1510,
+      "nonzero_rows": 840,
+      "norm": 260.4990306931841,
+      "rank": 57,
+      "rank_declines": true,
+      "rank_limit": 52,
+      "rhs_hashes": [
+        "f5dec3ab8db9a92bc0e544b34e47f60451e40e7606ffc0346581bfd9c12d9ebe",
+        "4edc3bbe8d3a3513c907629e3d61670355e13de2462b3dfdd5ced7e5e67df2f4"
+      ],
+      "scene": "2b8908d7f37743681643fdcf1f6623ce04f3dc566de15e03869c1290ffaae615",
+      "tail_after_limit": 5.560894170619631e-13,
+      "tail_after_rank": 5.16311582144812e-13,
+      "threshold": 5.209980613863683e-13
+    }
+  },
+  "linux_rhs_factor": {
+    "cyl384": {
+      "both": 722,
+      "far": 722,
+      "near": 722,
+      "stock": 722
+    },
+    "ecc": {
+      "both": 722,
+      "far": 722,
+      "near": 722,
+      "stock": 722
+    }
+  },
+  "linux_source": "5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/results/audits.csv"
+}
