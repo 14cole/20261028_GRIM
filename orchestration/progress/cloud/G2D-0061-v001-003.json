@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0061",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "2c2f9590bd2e64b07f2462793f29b1bfb037a42afb5192c792ddd25c529afe27",
+  "state": "running",
+  "at": "2026-12-22T17:03:38Z",
+  "summary": "Frozen kit 2285e103. All 16 breadth cases pass on same-mesh audits. Combined wins 47 of 48 timing pairs with 18.77 percent lower family-balanced time and 3.19 percent higher peak. Extreme contrast and fine circle keep broad release blocked.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md",
+  "next": "Finish diagnostic controls, verification of the pinned kit and sensitivity checks before the limited Windows handoff."
+}

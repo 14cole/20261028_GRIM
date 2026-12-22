@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "cloud",
+  "expected": "68b8a212d1aa886c9e196a1b7fb0a2c729b3402f60d8b5382152004acb6068df",
+  "state": "superseded",
+  "at": "2026-12-22T17:03:38Z",
+  "summary": "The 12800-unknown proxy rejected a previously admissible circle, and high-contrast cases retain residual misses. Replace the unclaimed broad timing campaign with a pinned diagnosis only.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md",
+  "next": "No change to an active session. Wait for 0061 verification."
+}

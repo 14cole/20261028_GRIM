@@ -1,0 +1,26 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "title": "Persistent only · Independent Windows diagnostic of the frozen 0061 candidate",
+  "owner": "windows",
+  "reviewer": "cloud",
+  "priority": "P1",
+  "baseline": "9031e3af37857db4cd78c330b57722d0f03885a4",
+  "candidate": "2285e103038fd2445e56b25652d153ebfe453f50",
+  "created": "2026-12-22T17:03:38Z",
+  "supersedes": "9b10e3686ef1bc344a40f3285900b47ffc2eb1ed609cbf3bdcb7ece8ab919a3b",
+  "objective": "Check whether the accuracy gains and remaining high-contrast misses reproduce on native Windows. Broad timing and scaling remain on hold.",
+  "hypothesis": "Near and far effects separate across platforms. The far change reduces weak-row error but leaves high-contrast exceptions.",
+  "scope": "WAIT for 0061 completion releasing only this diagnostic. Research source under research/g2d-0061 at candidate SHA. SOURCE.sha256 digest 39f0203f64915c6d9b40ca897a5f6a89530d6279cbb483f874b6cece3e7ceea7. One fresh child at a time. No changes, installs, pools, scaling or runs above 4200 unknowns. Use existing trusted tools only. Report missing prerequisites.",
+  "protected": "Fresh disposable work only. No edits to main, product defaults, thresholds, holds on PR 79 or 0006, other roles, PRs, existing evidence or active processes. No installs or new services. Retain all failures.",
+  "experiments": "Verify inputs, build locally and check loaded libraries. Compare stock, near, far, both and direct dense on notch and insert. If clean, characterize ecc, loss, cyl384, cyl768, extreme and pebbles only, fixed parameters and seed, 361 azimuths, VV and HH. One thread first. Only safe small discrepancies may be rechecked with four threads. Stop on unexpected failure, fallback or new regression. No tolerance search.",
+  "acceptance": "Preserve physical and equilibrated backward errors of at most 1e-12, complex field discrepancy of at most 1e-10 of each channel peak, quality and resource checks. Report every stock and new miss. Separate sampled from full-row evidence. No default changes.",
+  "metrics": "Fresh paired elapsed and stage times, memory peaks, retained bytes, ranks, queries, retries, full-angle VV and HH, same-mesh dense error, convergence or series, reciprocity as applicable, memory guards and reproducibility.",
+  "dependencies": [
+    "G2D-0061"
+  ],
+  "completion": "Submit a compact, checksummed numerical diagnostic and any blocker, deployment and resource limits. Preserve misses, raw files and independent review boundaries. No large workloads or product release.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/2285e103038fd2445e56b25652d153ebfe453f50/research/g2d-0061/WINDOWS.md",
+  "review": "Publish separate sanitized evidence. Request cloud review of the exact revision.",
+  "recommendation": "Do not run the superseded timing plan. Read the final 0061 evidence and the pinned Windows protocol first. No timing claims."
+}
