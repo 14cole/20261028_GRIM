@@ -1,0 +1,11 @@
+{
+  "linalg/sweep.py": "6fe4ff7c41edbd6b75ed54f8145ba37c3b0cc06befeb4d0a9dde391a0b813ee3",
+  "compressed/hmatrix.py": "33174230a303396074bddde4b4a7f4f691f356f454b784706c5a6e483c29c50b",
+  "compressed/hmatrix_factor.py": "d84536b95c400a332be5fabf5a9ee02cda8f8116aca8f72231685036d6aedf5e",
+  "compressed/coefficients.py": "a9221d2e13c99b3351f68cbb3cad604a8229b144b2f963d6651d3ff66e0670dd",
+  "twod/solver.py": "bd6c3bcb6b44cab4d14c81ad1786aad0153c320fe89b112c2f2ced54e4f90bd4",
+  "twod/formulations/sheet.py": "4c10509e9945a11ce4194643f59aa501701a1314f7b7dad85b8f949795b88a5e",
+  "twod/assembly/kernels.py": "717b7004ac5bcdc1baae62af3f5b9f2bcd34068a4fc3b68c758913c64ac228fd",
+  "twod/assembly/native/ghost_far.dll": "1bf5122fcd5de7a8a09bff11597a3655cf6f240047329ae11aa008ab0e4570ba",
+  "twod/assembly/native/libghost_far.so": "10f6f02dee62f943f3375be99eb6631632d930c93fd25695ab8cdf3846f62155"
+}
