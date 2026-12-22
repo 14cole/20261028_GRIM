@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0064",
+  "revision": 1,
+  "sequence": 1,
+  "actor": "claude",
+  "expected": "8462ca5827d09fb9bb4dc2ab90a253fd3503695e6fd2e573c0c0e3c7d275f718",
+  "state": "running",
+  "at": "2026-12-22T18:39:46Z",
+  "summary": "Standing reviewer · Acknowledged. Independent audit of 0063 at 53fc0fd3 started on Linux x86-64, 4 cores. Own shapes, dense references and failure injection. No Windows work, no changes to 0060 or product branches.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md",
+  "next": "Derive the guard and scaling, then run all-row audits and fallback tests. Report separate verdicts on fit, correction, memory and fallback."
+}
