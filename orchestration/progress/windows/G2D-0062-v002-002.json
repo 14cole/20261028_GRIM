@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0062",
+  "revision": 2,
+  "sequence": 2,
+  "actor": "windows",
+  "expected": "ab7f52cb1fbbc5ccfd7d35f6454d32a60a8568fac84a4d12f73ca032e9e76080",
+  "state": "running",
+  "at": "2026-12-22T17:26:04Z",
+  "summary": "Notch and insert passed all 5,776 one-thread compressed columns against same-mesh dense LU. All four paths, two native exports and shipped far DLL confirmed. Maximum physical 1.78e-13, equilibrated 7.09e-13, field 1.96e-11. No recovery or warning.",
+  "evidence": "-",
+  "next": "Proceed with the six named one-thread cases only. Preserve every original exceedance and isolate retained versus operator error. No timing claims or change to holds."
+}

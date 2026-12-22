@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T17:17:15Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T17:26:04Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -122,8 +122,8 @@ Next — Audits, then alternating timing pairs on the seven frozen cases, nine f
 
 **[G2D-0062](orchestration/assignments/G2D-0062-v002.json) · P1 · windows · running**<br>
 Persistent only · Independent Windows diagnostic of the frozen 0061 candidate<br>
-[windows · 2026-12-22T17:17:15Z](orchestration/progress/windows/G2D-0062-v002-001.json) — Claiming only G2D-0062 revision 2 after the explicit 0061 release. Confirmed 9031e3af and 2285e103, matching GHOST trees, 27 source digests, shipped DLLs and local headroom. Existing MSYS2 UCRT64 GCC 16.2.0 is available.<br>
-Next — Inspect and build the isolated sources, verify loaded modules and check notch and insert at one thread before the six allowed diagnostics. No scaling, timing campaign, installs or changes to holds.
+[windows · 2026-12-22T17:26:04Z](orchestration/progress/windows/G2D-0062-v002-002.json) — Notch and insert passed all 5,776 one-thread compressed columns against same-mesh dense LU. All four paths, two native exports and shipped far DLL confirmed. Maximum physical 1.78e-13, equilibrated 7.09e-13, field 1.96e-11. No recovery or warning.<br>
+Next — Proceed with the six named one-thread cases only. Preserve every original exceedance and isolate retained versus operator error. No timing claims or change to holds.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -376,7 +376,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T17:11:24Z · G2D-0061 · submitted
-- **windows** · reported 2026-12-22T17:17:15Z · G2D-0062 · running
+- **windows** · reported 2026-12-22T17:26:04Z · G2D-0062 · running
 - **claude** · reported 2026-12-22T17:10:10Z · G2D-0060 · running
 
 ## Open pull requests
