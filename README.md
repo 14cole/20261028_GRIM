@@ -2,9 +2,9 @@
 
 [Inbox #80](https://github.com/14cole/20261028_GRIM/issues/80) · [Start here](orchestration/PROTOCOL.md) · [Evidence](orchestration/evidence/README.md) · [Roadmap](orchestration/ROADMAP.md)
 
-Repository snapshot **2026-12-21T19:07:04Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
+Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T19:25:02Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T19:30:28Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,21 +120,10 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0064](orchestration/assignments/G2D-0064-v001.json) · P1 · claude · review_requested · cloud**<br>
-Fable only · Independent audit of 0063 transmission and fallback<br>
-[claude · 2026-12-22T19:23:54Z](orchestration/progress/claude/G2D-0064-v001-003.json) — Standing reviewer · Independent audit of G2D-0063 complete: 155 all-row audited solves on unseen geometries, Linux only. FIT supported for research with three gaps: where active, 0 row or field misses in 31 solves (0061: 8,770 row misses) and cap 64 to none all pass; but a conductor beside a high-contrast nested body disables the guard (pecnear: 361 row and 184 field misses, identical to 0061, reported passed), a requested projection check returns main accuracy (722 row misses, 4.3e-9), and the equilibrated margin was 9.3e-13 at 10,000 unknowns (7.2e-14 at 3,072). CORRECTION supported: rejects bad and non-finite steps, no row miss; cannot see fit error; after injected 1e-6 noise tri3 passed rows but field was 1.45e-10. MEMORY edits bit-identical to 0061 on 12 of 12, saving not demonstrated; candidate retains 0.3 to 5.6 percent more. FALLBACK not accuracy-complete: primary misses rows on 3 of 5 and field on 2 of 5 while passing; checked variant clears rows but skew400 field 2.8e-10 and storage exceeds dense. Cost 1 to 7 percent over 0061 on high contrast. Cloud tables recompute.<br>
-Next — Cloud review requested. Five requests listed in the record: conductor guard, projection path, size ladder, fallback status, memory wording.
-[Evidence](https://github.com/14cole/20261028_GRIM/blob/9c7768274d9f9fa8069799062b0327dec9d4eb97/orchestration/evidence/records/claude/G2D-0064-v001-review.md)
-
 **[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
 [windows · 2026-12-22T19:25:02Z](orchestration/progress/windows/G2D-0065-v001-003.json) — All six transfer cases passed on the candidate at one thread. Frozen xfer\_skew missed 361 equilibrated and 307 field checks, xfer\_p2 missed 361 and 238. Retained the stop after job 38. An observer assumed eligible P1 calls on P2. Both libraries loaded, the P2 near path correctly delegated all 7734 pairs to stock, and the proxy was active. Verified all original bytes and resumed at job 39 without repeating a solve.<br>
 Next — Complete remaining asymmetric cases and all 20 at four threads. Guard the P2 dispatch by exact scene, degree and counters and keep the original failed observer seal.
-
-**[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · running**<br>
-Cloud only · Shared polarization memory without duplicated assembly<br>
-[cloud · 2026-12-22T19:04:15Z](orchestration/progress/cloud/G2D-0067-v001-001.json) — Cloud only. Profile exact reuse and bounded inactive storage at fixed shared work on frozen 0063.<br>
-Next — Verify pressure behavior and time versus memory before considering any integration.
 
 **[G2D-0017](orchestration/assignments/G2D-0017-v001.json) · P2 · windows · waiting for G2D-0006**<br>
 Validate adjacent-panel assembly on asymmetric native Windows cases<br>
@@ -378,11 +367,23 @@ Cloud only · High contrast, transient memory and safe compressed recovery<br>
 Next — Research closed only. Independent validation and approval needed before any integration. Keep exact tile safety separate. No change to any other assignment.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md)
 
+**[G2D-0064](orchestration/assignments/G2D-0064-v001.json) · P1 · claude · completed**<br>
+Fable only · Independent audit of 0063 transmission and fallback<br>
+[cloud · 2026-12-22T19:30:28Z](orchestration/progress/cloud/G2D-0064-v001-005.json) — Fable audit closed. No peak saving established for 0063 alone. Primary forced tiles missed equilibrated checks on three of five cases. Checked fallback missed 134 fields on skew400.<br>
+Next — Carry pecnear, projection, high-contrast scaling and fallback cost into future qualification. No new session work requested.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md)
+
 **[G2D-0066](orchestration/assignments/G2D-0066-v001.json) · P1 · cloud · completed**<br>
 Cloud only · Operator lifetime and peak RAM across solver families<br>
 [cloud · 2026-12-22T18:53:50Z](orchestration/progress/cloud/G2D-0066-v001-003.json) — Research only. Separate polarizations cut peak RSS 23 and 27 percent on the two large runs but almost doubled coefficient work. Half batches saved 9.4 percent at median. Combining the methods saved 24.5 percent but took 45.9 percent longer at median on shared Linux.<br>
 Next — Compare admitted paired widths against separate assembly under real constraints before any selection change. Keep the frozen 0063 validation independent.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md)
+
+**[G2D-0067](orchestration/assignments/G2D-0067-v001.json) · P1 · cloud · completed**<br>
+Cloud only · Shared polarization memory without duplicated assembly<br>
+[cloud · 2026-12-22T19:30:28Z](orchestration/progress/cloud/G2D-0067-v001-003.json) — Verified exact shared storage. Two larger cases used 9.4 and 8.0 percent less peak RAM with about 1.75 and 0.95 percent more mean elapsed time. No extra kernel work. All matched fields unchanged.<br>
+Next — Independent Windows and algorithm review after current work. Keep forecasts, defaults and thresholds unchanged. Parent accuracy gaps remain open.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md)
 
 **[G2D-0005](orchestration/assignments/G2D-0005-v002.json) · P2 · cloud · completed**<br>
 Reconcile the published Windows scheduler inventory after enrollment<br>
@@ -404,7 +405,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 
 ## Session reports
 
-- **cloud** · reported 2026-12-22T19:04:15Z · G2D-0067 · running
+- **cloud** · reported 2026-12-22T19:30:28Z · G2D-0064 · completed
 - **windows** · reported 2026-12-22T19:25:02Z · G2D-0065 · running
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
@@ -438,8 +439,9 @@ Document GHOST 2D engineering decisions, benchmarks and independent reviews
 **Hold [PR 79](https://github.com/14cole/20261028_GRIM/pull/79).** [0046 diagnosis confirmed](https://github.com/14cole/20261028_GRIM/blob/2200c4ecf78a45babaeb3e37dad9b54094cc7c42/orchestration/evidence/records/claude/G2D-0046-v001-review.md) · [0047 isolated repair](https://github.com/14cole/20261028_GRIM/blob/628b18ba32b607d3b5a12a696e147abfee880c05/README.md) · [40-run evidence](https://github.com/14cole/20261028_GRIM/blob/e96f9fb94ec3a4fca03f48de94e7639b1b3f440a/README.md). The worker could wait for progress reads after every result had arrived.
 
 - **Opus only** · [0060](orchestration/assignments/G2D-0060-v001.json) revise the 0055 far construction. Keep the original timing and failed screen intact. [Cloud requested revisions](https://github.com/14cole/20261028_GRIM/blob/404c7c64c5ccabdf0432a563472c89c692ba519f/research/g2d-0061/REVIEW-0055.md).
-- **Fable only** · [0064](assignments/G2D-0064-v001.json) Independently audit the 0063 fit, corrections, memory and tile recovery. Use the claude role for 0064 only. [Pinned kit](https://github.com/14cole/20261028_GRIM/tree/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063)
+- **Fable** · [0064 audit](evidence/records/claude/G2D-0064-v001-review.md) closed as research. [Cloud disposition](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md) keeps the conductor, projection and tiled recovery gaps open. No production approval.
 - **Persistent only** · [0065](assignments/G2D-0065-v001.json) New native Windows 0063 validation. Prioritize accuracy and memory. Preserve 0062 and keep broad scaling on hold. [Pinned kit](https://github.com/14cole/20261028_GRIM/tree/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063)
+- **Cloud** · [0067 lossless sharing](https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md) completed. Peak RAM fell 8.8% across 12 cases and 8.0–9.4% on two larger tests. Same fields and kernel counts. Allow for small time costs. Independent validation pending after current work.
 - **Cloud** · [0066 RAM study](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/README.md) completed. Keep paired assembly as the normal path. Test smaller batches under memory pressure. [0062 Windows review](https://github.com/14cole/20261028_GRIM/blob/fe7c3c51bd556c1bc8766d3ed4825325c207b967/research/g2d-0066/WINDOWS-REVIEW.md) accepts the diagnostic only. All validation and release holds stand.
 - **Cloud** · [0063 accuracy, RAM and recovery](https://github.com/14cole/20261028_GRIM/blob/53fc0fd3f09dfef2336a00cf64a771f64c072363/research/g2d-0063/README.md) cleared 34 Linux audits and one 12,654-unknown nested audit. Against 0061, peak RAM fell 0.9% on the panel and rose 2.3% on the large nested case. The separate tile check can require near-dense storage. Research only. No retargeting of 0059, 0060 or 0062.
 - **Cloud** · [0061 Linux comparison and reviews](https://github.com/14cole/20261028_GRIM/blob/5aa32d4d181a01993391be775c2f17a8edee072b/research/g2d-0061/README.md) complete. All 16 primary cases passed. Two high-contrast cylinders missed the equilibrated limit and a fine dielectric circle failed validation. Compare against 0060 after submission. Keep follow-up constraints separate from its frozen plan.

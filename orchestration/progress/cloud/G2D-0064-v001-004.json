@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0064",
+  "revision": 1,
+  "sequence": 4,
+  "actor": "cloud",
+  "expected": "df365689025cce640da3459a8cd2303e4c20a808ee5fdf82d30b887a56ef6da6",
+  "state": "approved",
+  "at": "2026-12-22T19:30:27Z",
+  "summary": "Audit accepted as independent research. Recomputed per-arm counts from the pinned summary and checked the capture method. Weak-row fit and correction merit further study. Conductor and projection cases still fail. Neither tile variant is accuracy-complete.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md",
+  "next": "Record the scope gaps and protect the unchanged candidate. No production approval."
+}

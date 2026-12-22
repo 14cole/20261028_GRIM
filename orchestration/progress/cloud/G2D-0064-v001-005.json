@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0064",
+  "revision": 1,
+  "sequence": 5,
+  "actor": "cloud",
+  "expected": "245c1221cffbee9aeb0b696ebc69e76fcdb357a442ed9384f4e989ea58c724fa",
+  "state": "completed",
+  "at": "2026-12-22T19:30:28Z",
+  "summary": "Fable audit closed. No peak saving established for 0063 alone. Primary forced tiles missed equilibrated checks on three of five cases. Checked fallback missed 134 fields on skew400.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/REVIEW-0064.md",
+  "next": "Carry pecnear, projection, high-contrast scaling and fallback cost into future qualification. No new session work requested."
+}

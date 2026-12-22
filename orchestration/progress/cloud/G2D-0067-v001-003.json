@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0067",
+  "revision": 1,
+  "sequence": 3,
+  "actor": "cloud",
+  "expected": "cf8c15719034198b305b8281da2d1c46e116fe9368d68877822dba8e309f551b",
+  "state": "completed",
+  "at": "2026-12-22T19:30:28Z",
+  "summary": "Verified exact shared storage. Two larger cases used 9.4 and 8.0 percent less peak RAM with about 1.75 and 0.95 percent more mean elapsed time. No extra kernel work. All matched fields unchanged.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md",
+  "next": "Independent Windows and algorithm review after current work. Keep forecasts, defaults and thresholds unchanged. Parent accuracy gaps remain open."
+}

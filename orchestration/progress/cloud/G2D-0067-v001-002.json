@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0067",
+  "revision": 1,
+  "sequence": 2,
+  "actor": "cloud",
+  "expected": "2421eb97008f5e6d4f6429630eb4c140d75c40c7aa96458586201de53a2c4f27",
+  "state": "submitted",
+  "at": "2026-12-22T19:30:28Z",
+  "summary": "Packed partner preserved 34 full-angle cases plus early and late variants and seed repeats. All 188 tests and 9 live fault probes passed. Median peak RSS fell 8.8 percent on 12 cases.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/3d2914998a166c7199076f8060cea9c63c0a8587/research/g2d-0067/README.md",
+  "next": "Verify published artifacts and retain as a Linux research candidate."
+}
