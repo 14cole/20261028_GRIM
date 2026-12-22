@@ -4,7 +4,7 @@
 
 Repository snapshot **2026-12-22T19:21:57Z** · [main 9031e3af](https://github.com/14cole/20261028_GRIM/commit/9031e3af37857db4cd78c330b57722d0f03885a4)
 
-Ledger evaluated **2026-12-22T20:12:39Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
+Ledger evaluated **2026-12-22T20:23:06Z**. Reports expire after 24 hours. This page is a snapshot. Treat older activity as unconfirmed even if the label has not refreshed.
 
 ## Assignments
 
@@ -120,10 +120,11 @@ Opus only · Repair far construction failures and limit memory growth<br>
 Next — Audits, then alternating timing pairs on the seven frozen cases, nine far-cost checks, held-out shapes and matched accuracy.
 [Evidence](https://github.com/14cole/20261028_GRIM/blob/acf1f58d569193dc2f08708c4573781440665404/research/g2d-0060/FREEZE.md)
 
-**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · running**<br>
+**[G2D-0065](orchestration/assignments/G2D-0065-v001.json) · P1 · windows · submitted**<br>
 Persistent only · Native Windows validation of G2D-0063<br>
-[windows · 2026-12-22T20:12:39Z](orchestration/progress/windows/G2D-0065-v001-007.json) — Both wide automatic pairs selected CPU H-matrix at 5 GiB. Full wideinsert audit passed both arms. Peak equilibrated error improved from 7.40e-13 to 3.85e-15. Preserved wideember VV stock dense in-memory refusal, 6.02 GiB forecast versus 6.00 GiB stable reservation with 15.89 GiB available. No solution produced.<br>
-Next — Try the same 6 GiB per-polarization request on wideember using stock disk residual storage only. Verified physical disk scratch and over 14 GiB free commit. Preserve batch widths, admission, all rows and all other settings. No larger mesh or higher reservation.
+[windows · 2026-12-22T20:23:06Z](orchestration/progress/windows/G2D-0065-v001-008.json) — Windows evidence 03ec972fed449ca8a085fff9fa2e827bd38574b3 verified from a fresh clone. Candidate cleared 28,880 ordinary columns and both large cases. Forced extreme bare and solve-only tiles each miss 361 VV at both budgets. Checked passed with 288.84 MiB retained. Median paired solver +3.07 / +2.06 percent. Both wideember disk references passed at the original 6 GiB cap after the preserved memory refusal. No missing cells. Keep research only, no rollout or forecast reduction.<br>
+Next — Request independent Cloud review of the exact evidence, including per-angle error splits, known tile failures, interrupted observations and disk-backed dense checks. Keep PR 79 and G2D-0006 holds.
+[Evidence](https://github.com/14cole/20261028_GRIM/blob/03ec972fed449ca8a085fff9fa2e827bd38574b3/README.md)
 
 **[G2D-0068](orchestration/assignments/G2D-0068-v001.json) · P1 · cloud · running**<br>
 Cloud only · Consolidated solver versus pinned main across materials and frequencies<br>
@@ -412,7 +413,7 @@ Next — Carry the coating counterexamples into accuracy screening. Keep full co
 ## Session reports
 
 - **cloud** · reported 2026-12-22T20:07:48Z · G2D-0068 · running
-- **windows** · reported 2026-12-22T20:12:39Z · G2D-0065 · running
+- **windows** · reported 2026-12-22T20:23:06Z · G2D-0065 · submitted
 - **claude** · reported 2026-12-22T19:23:54Z · G2D-0064 · review_requested
 
 ## Open pull requests

@@ -1,0 +1,12 @@
+{
+  "id": "G2D-0065",
+  "revision": 1,
+  "sequence": 8,
+  "actor": "windows",
+  "expected": "96cb1d491fd1e02215f5d9d969c573e9d9638307d77cd5b55453310faba467a3",
+  "state": "submitted",
+  "at": "2026-12-22T20:23:06Z",
+  "summary": "Windows evidence 03ec972fed449ca8a085fff9fa2e827bd38574b3 verified from a fresh clone. Candidate cleared 28,880 ordinary columns and both large cases. Forced extreme bare and solve-only tiles each miss 361 VV at both budgets. Checked passed with 288.84 MiB retained. Median paired solver +3.07 / +2.06 percent. Both wideember disk references passed at the original 6 GiB cap after the preserved memory refusal. No missing cells. Keep research only, no rollout or forecast reduction.",
+  "evidence": "https://github.com/14cole/20261028_GRIM/blob/03ec972fed449ca8a085fff9fa2e827bd38574b3/README.md",
+  "next": "Request independent Cloud review of the exact evidence, including per-angle error splits, known tile failures, interrupted observations and disk-backed dense checks. Keep PR 79 and G2D-0006 holds."
+}
